@@ -7043,8 +7043,8 @@ CaseTyped.ContextualSufficiencyMixed.jointlyIncompatible	Experiments.CaseTyped.C
 CaseTyped.ContextualSufficiencyMixed.mixedCensus	Experiments.CaseTyped.ContextualSufficiencyMixed	base	generated	G1.eqc	S0.*,L.hMGU	7409005871	proved
 CaseTyped.ContextualSufficiencyMixed.mixedCensusAt	Experiments.CaseTyped.ContextualSufficiencyMixed	base	support	S0.exec	-	7409005871	target
 CaseTyped.ContextualSufficiencyMixed.mixedContains	Experiments.CaseTyped.ContextualSufficiencyMixed	base	generated	G0.roles	S0.*	7409005871	proved
-CaseTyped.ContextualSufficiencyMixed.mixedMultiplicity	Experiments.CaseTyped.ContextualSufficiencyMixed	base	generated	G1.eqc	S0.*	7409005871	target
-CaseTyped.ContextualSufficiencyMixed.mixedMultiplicityAt	Experiments.CaseTyped.ContextualSufficiencyMixed	base	generated	G1.eqc	S0.*	7409005871	target
+CaseTyped.ContextualSufficiencyMixed.mixedMultiplicity	Experiments.CaseTyped.ContextualSufficiencyMixed	base	generated	G1.eqc	S0.*	7409005871	proved
+CaseTyped.ContextualSufficiencyMixed.mixedMultiplicityAt	Experiments.CaseTyped.ContextualSufficiencyMixed	base	generated	G1.eqc	S0.*	7409005871	proved
 CaseTyped.ContextualSufficiencyMixed.mixedPoleConstant	Experiments.CaseTyped.ContextualSufficiencyMixed	base	generated	G0.roles	S0.*	7409005871	proved
 CaseTyped.ContextualSufficiencyMixed.mixedTestAdmissible	Experiments.CaseTyped.ContextualSufficiencyMixed	base	generated	G0.roles	S0.*	7409005871	proved
 CaseTyped.ContextualSufficiencyMixed.exists_jointFork	Experiments.CaseTyped.ContextualSufficiencyMixedProofs	base	support	S0.exec	-	-	proved
@@ -7054,6 +7054,9 @@ CaseTyped.ContextualSufficiencyMixed.jointForkSemantic_holds	Experiments.CaseTyp
 CaseTyped.ContextualSufficiencyMixed.matchesAt_outputMeets_of_jointFork	Experiments.CaseTyped.ContextualSufficiencyMixedProofs	base	support	S0.exec	-	-	proved
 CaseTyped.ContextualSufficiencyMixed.mixedCensus_holds	Experiments.CaseTyped.ContextualSufficiencyMixedProofs	base	generated	G1.eqc	S0.*,L.hMGU	7409005871	proved
 CaseTyped.ContextualSufficiencyMixed.mixedContains_holds	Experiments.CaseTyped.ContextualSufficiencyMixedProofs	base	generated	G0.roles	S0.*	7409005871	proved
+CaseTyped.ContextualSufficiencyMixed.mixedIndex_nonempty	Experiments.CaseTyped.ContextualSufficiencyMixedProofs	base	support	S0.exec	-	-	proved
+CaseTyped.ContextualSufficiencyMixed.mixedMultiplicityAt_holds	Experiments.CaseTyped.ContextualSufficiencyMixedProofs	base	generated	G1.eqc	S0.*	7409005871	proved
+CaseTyped.ContextualSufficiencyMixed.mixedMultiplicity_holds	Experiments.CaseTyped.ContextualSufficiencyMixedProofs	base	generated	G1.eqc	S0.*	7409005871	proved
 CaseTyped.ContextualSufficiencyMixed.mixedPoleConstant_holds	Experiments.CaseTyped.ContextualSufficiencyMixedProofs	base	generated	G0.roles	S0.*	7409005871	proved
 CaseTyped.ContextualSufficiencyMixed.mixedTestAdmissible_holds	Experiments.CaseTyped.ContextualSufficiencyMixedProofs	base	generated	G0.roles	S0.*	7409005871	proved
 CaseTyped.ContextualSufficiencyMixed.genericPointForks_holds	Experiments.CaseTyped.ContextualSufficiencyMixedCalibration	base	calibration	G1.eqc	S0.*,L.hMGU	7409005871	proved

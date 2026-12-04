@@ -10,10 +10,12 @@ reconstruction in the main library. This module proves the general statements of
 `CaseTyped.ContextualSufficiencyMixed`, after the retrospective review of #571 (review 7409005871),
 next work item 1. No statement of `CaseTyped.ContextualSufficiencyMixed`, or of any other module,
 is changed here, and every declaration is in the namespace `ContextualSufficiencyMixed`. **Status:
-items 1 to 3 are proved, as stated, and none was found false: the mixed tests' admissibility, the
-class's containing the split tests and the typed points against `ε`, and the pole's constancy; the
-joint forks' semantic index, and the joint forks at a closed point; and the census at the mixed
-tests. The two fixtures of item 4 are proved in `CaseTyped.ContextualSufficiencyMixedCalibration`.**
+the eight general statements are proved, as stated, and none was found false: of item 1, the mixed
+tests' admissibility, the class's containing the split tests and the typed points against `ε`, and
+the pole's constancy; of item 2, the joint forks' semantic index and the joint forks at a closed
+point; of item 3, the census at the mixed tests; of item 5, class multiplicity at a mixed test and
+over the mixed class. The two fixtures of item 4 are proved in
+`CaseTyped.ContextualSufficiencyMixedCalibration`.**
 
 **What it proves.**
 - *The test class* (`mixedTestAdmissible_holds`, `isSplit_var`, `mixedContains_holds`,
@@ -36,6 +38,15 @@ tests. The two fixtures of item 4 are proved in `CaseTyped.ContextualSufficiency
   and its own solution read on the two links (`forget_solves_link`) is a joint solution, the star's
   variables shared by its two rays: so it is a joint pair's fork. A pair that links with no joint
   solution has no class, and a consumer that only such pairs reach is on no class's stars.
+- *Class multiplicity* (`mixedMultiplicityAt_holds`, `mixedIndex_nonempty`,
+  `mixedMultiplicity_holds`): at a mixed test, a bijection of the classes is one of the indices; one
+  guarded partition gives a bijection of the stars keeping their blocks (#570's
+  `exists_blockBijection`), which keeps the matched stars (`matchesAt_iff_meets`), the joint forks
+  (`jointForkSemantic_holds`) and which consumers each output meets (`outputMeetsSemantic_holds`),
+  so a bijection of the indices. So the guarded partition meets B1.5's contract for class
+  multiplicity over the mixed class, and so do the guarded incidence and the sharing, which refine
+  it (#570's `splitMultiplicityStated_holds`): the count reads the blocks, the function and the
+  instances of `p` only.
 
 **Where `HMGU` enters.** Only where an entry is read: the legs' and the lone consumers' entries,
 through #570's and #564's lemmas, and the forks' `[]`.
@@ -45,8 +56,9 @@ of #571 (review 7409005871), next work item 1; its source contract is theirs. Th
 #570 (`CaseTyped.ContextualSufficiencyFullProofs`): `testUniverse_familyConsumers`,
 `rayKind_splitUnion`, `rayRef_splitUnion_even`, `rayRef_splitUnion_point`,
 `rayRef_splitUnion_consumer`, `occurs_splitUnion`, `linkedRefs_splitUnion_iff`,
-`exists_legClassAt`, `exists_forkClassAtLinks`, `forget_solves_link` and `exists_outputMeets` (ll.
-206, 271, 292, 299, 308, 323, 356, 661, 1049, 1120 and 1270); from #571
+`exists_legClassAt`, `exists_forkClassAtLinks`, `forget_solves_link`, `exists_outputMeets`,
+`outputMeetsSemantic_holds`, `exists_blockBijection` and `splitMultiplicityStated_holds` (ll. 206,
+271, 292, 299, 308, 323, 356, 661, 1049, 1120, 1270, 1658, 1736 and 1854); from #571
 (`CaseTyped.ContextualSufficiencyFullTable`): `exists_matchesAt` and `matchesAt_iff_meets` (ll. 202
 and 594); from #566 (`CaseTyped.ContextualSufficiencyKernels`): `functionOf_of_matched` (l. 512);
 from #564 (`CaseTyped.ContextualSufficiencyProofs`): `rayRef_caseStars`,
@@ -55,8 +67,9 @@ from #564 (`CaseTyped.ContextualSufficiencyProofs`): `rayRef_caseStars`,
 `rayInjectiveSaturated_iff_not_linkable` (`TranscendentalSyntax.RayInjectiveSaturation`, l. 954),
 `RayInjectiveCorrectSaturatedDiagram.onRaw_correct` (`TranscendentalSyntax.ExecutionConstellation`,
 l. 184), `SourceDualDescent.subst_subst` (`TranscendentalSyntax.RayDuality`, l. 261),
-`Term.subst_of_ground` (`TranscendentalSyntax.TermVariables`, l. 127) and `PlainTerm.underlying_eq`
-(`TranscendentalSyntax.ObjectiveFragment`, l. 48). From R_c⁺: `typeMembers_holds`
+`Term.subst_of_ground` (`TranscendentalSyntax.TermVariables`, l. 127), `PlainTerm.underlying_eq`
+(`TranscendentalSyntax.ObjectiveFragment`, l. 48) and `IndexBijection.sum`
+(`TranscendentalSyntax.FusionFinPositions`, l. 124). From R_c⁺: `typeMembers_holds`
 (`CaseTyped.InternalCompleteness`, l. 627), `universeOne_point` and `arrowSequentTests_holds`
 (`CaseTyped.Roles`, ll. 288 and 707), `familyConsumers_apply` and `coPoints_of_shape`
 (`CaseTyped.CoPoints`, ll. 211 and 537), `inT_X` (`CaseTyped.CopyLawExecutions`, l. 583),
@@ -71,8 +84,10 @@ l. 184), `SourceDualDescent.subst_subst` (`TranscendentalSyntax.RayDuality`, l. 
 **What is not claimed.** Anything beyond the statements proved, over the fragment of list
 presentations and the mixed tests in G2′'s normal form, for selections of both boundary sites'
 colours: no test only `~E` to a mixed test, nothing transported through `~E`. The census is not a
-combination of #570's and #571's: a fork is read off a joint solution. No closure of B1.5 or of
-C3; nothing about HoTT, dependent or identity types; nothing at N.
+combination of #570's and #571's: a fork is read off a joint solution. For class multiplicity over
+the mixed class, no kernel and no minimum among the stated maps: only that the guarded partition,
+and the maps that refine it, meet the contract. No closure of B1.5 or of C3; nothing about HoTT,
+dependent or identity types; nothing at N.
 
 **Choices made here.**
 - *The split `[(x : B)]` is stated once* (`isSplit_var`), so that `ε` is a mixed test's co-point.
@@ -85,10 +100,12 @@ C3; nothing about HoTT, dependent or identity types; nothing at N.
   building it: the census does not decide which pairs have a joint solution.
 - *What creates no class is read off the labels* of the classes, every class being one of the
   index's, with its list of stars.
+- *Class multiplicity is transported through the stars' bijection*, as #570's
+  `splitIndex_nonempty`, with the forks indexed by the joint pairs and kept by the semantic index.
 - *The private helpers copy #570's* (`unifiable_iff_subst`, `underlying_siteRay`, `onRaw_sealed`,
   `labels_of_onStars`, `labels_sub_of_eq`, `plain_of`, `plainG_of`, `splitUnion_consumer_star`,
-  `split_rays`, `splitLinks_guard`, `splitLinks_output`, `splitLinks_point` and
-  `splitLinks_consumer`), private there, and adapt its `split_classes` (`mixed_classes`).
+  `split_rays`, `splitLinks_guard`, `splitLinks_output`, `splitLinks_point`, `splitLinks_consumer`
+  and `indexBijection`), private there, and adapt its `split_classes` (`mixed_classes`).
 
 **Choice.** As the axiom probe reports: `mixedTestAdmissible_holds`, `mixedContains_holds` and
 `mixedPoleConstant_holds` use `Classical.choice`, through `typeMembers_holds` and
@@ -97,9 +114,10 @@ C3; nothing about HoTT, dependent or identity types; nothing at N.
 **Ledger** (plan §4). Scope: base. Supplied here: nothing. Generated here, proved:
 `mixedTestAdmissible_holds`, `mixedContains_holds` and `mixedPoleConstant_holds` (G0.roles, given
 S0.*); `jointForkSemantic_holds` and `jointForkClosed_holds` (G1.eqc, given S0.*);
-`mixedCensus_holds` (G1.eqc, given S0.* and L.hMGU). Support, proved: the split with one variable
-guard (S0.sequent); a joint fork's two links and the joint fork of a matched star (S0.exec). The
-private helpers have no rows.
+`mixedCensus_holds` (G1.eqc, given S0.* and L.hMGU); `mixedMultiplicityAt_holds` and
+`mixedMultiplicity_holds` (G1.eqc, given S0.*). Support, proved: the split with one variable guard
+(S0.sequent); a joint fork's two links, the joint fork of a matched star and the indices' bijection
+(S0.exec). The private helpers have no rows.
 
 **Imports.** `CaseTyped.ContextualSufficiencyMixed`, for the statements;
 `CaseTyped.ContextualSufficiencyFullTable`, for #571's lemmas, and through it #570's, #566's,
@@ -784,6 +802,146 @@ theorem mixedCensus_holds : mixedCensus := by
       exact hno k₁ hk₁
 
 end Census
+
+/-! ## 5. Class multiplicity over the mixed class -/
+
+section Multiplicity
+
+variable {A B : CaseSort genSignature.Base} {l l' : Cases} {p : Term signature}
+  {G : GuardFamily genSignature}
+
+/-- A bijection from an index onto the classes (a private helper; #564's `starsBijection` and
+#570's and #571's `indexBijection`, private there). -/
+private noncomputable def indexBijection {α β : Type} (cls : α → β) (hs : ∀ d, ∃ i, d = cls i)
+    (hi : ∀ i i', cls i = cls i' → i = i') : IndexBijection α β where
+  forward := cls
+  backward d := Classical.choose (hs d)
+  leftInv i := hi _ _ (Classical.choose_spec (hs (cls i))).symm
+  rightInv d := (Classical.choose_spec (hs d)).symm
+
+/-- **Class multiplicity at a mixed test: the index of the classes, proved** (generated; ledger
+G1.eqc, given S0.*; the statement `mixedMultiplicityAt`): the classes of each arrow are in
+bijection with its index (`mixedCensus_holds`), so a bijection of the classes is one of the
+indices, and conversely. Choice: through the class carrier and the bijections. -/
+theorem mixedMultiplicityAt_holds : mixedMultiplicityAt := by
+  intro A B Asel hA l l' hf hf' Δ p G hp hG
+  obtain ⟨-, -, hcen⟩ := mixedCensus_holds A B l hf Δ p hp G hG
+  obtain ⟨-, cls, hs, hi, -⟩ := hcen Asel hA
+  obtain ⟨-, -, hcen'⟩ := mixedCensus_holds A B l' hf' Δ p hp G hG
+  obtain ⟨-, cls', hs', hi', -⟩ := hcen' Asel hA
+  constructor
+  · rintro ⟨f⟩
+    exact ⟨((indexBijection cls hs hi).trans f).trans (indexBijection cls' hs' hi').symm⟩
+  · rintro ⟨f⟩
+    exact ⟨((indexBijection cls hs hi).symm.trans f).trans (indexBijection cls' hs' hi')⟩
+
+/-- **A bijection of the stars keeping their blocks, under one function, is one of the indices at a
+mixed test** (support; ledger S0.exec): it keeps the matched stars, a star's matching `p` being
+its block's meeting `⟦p⟧` (#571's `matchesAt_iff_meets`); the joint forks, a joint fork being
+`⟦p⟧ ∩ ⟦gₖ⟧ ∩ f⁻¹⟦hₛ⟧ ≠ ∅` (`jointForkSemantic_holds`); and which consumers each output meets
+(#570's `outputMeetsSemantic_holds`); so the lone consumers are the same. #570's
+`splitIndex_nonempty` with the forks indexed by the joint pairs. Choice: through
+`outputMeetsSemantic_holds` and `jointForkSemantic_holds`. -/
+theorem mixedIndex_nonempty (hf : InFragment A B l) (hf' : InFragment A B l')
+    (hfun : functionOf A B l = functionOf A B l')
+    (π : IndexBijection (Fin l.length) (Fin l'.length))
+    (hπ : ∀ j : Fin l.length, blockOf A (l[(j : Nat)]).1 = blockOf A (l'[(π.forward j : Nat)]).1)
+    {Δ : SortCtx genSignature} (hp : InT genSignature Δ A p) (hG : IsSplit B G) :
+    Nonempty (IndexBijection (MixedIndex l p G) (MixedIndex l' p G)) := by
+  have hmat : ∀ {l : Cases}, InFragment A B l → ∀ j : Fin l.length,
+      MatchesAt l p j ↔ ∃ v, blockOf A (l[(j : Nat)]).1 v ∧ InstanceSet genSignature Δ p v :=
+    fun hf j => matchesAt_iff_meets hf hp (List.getElem?_eq_getElem j.isLt)
+  have hjoint : ∀ {l : Cases}, InFragment A B l → ∀ (j : Fin l.length) (s : Nat),
+      JointFork l p G j s ↔ ∃ h, G[s]? = some h ∧ ∃ v w, InstanceSet genSignature Δ p v ∧
+        blockOf A (l[(j : Nat)]).1 v ∧ functionOf A B l v w ∧
+        InstanceSet genSignature h.1 h.2 w := by
+    intro l hf j s
+    rw [jointForkSemantic_holds A B l hf Δ p hp G hG.2.1 j s]
+    constructor
+    · rintro ⟨q, h, hq, hs, rest⟩
+      rw [List.getElem?_eq_getElem j.isLt] at hq
+      obtain rfl := Option.some.inj hq
+      exact ⟨h, hs, rest⟩
+    · rintro ⟨h, hs, rest⟩
+      exact ⟨_, h, List.getElem?_eq_getElem j.isLt, hs, rest⟩
+  have hsem : ∀ {l : Cases}, InFragment A B l → ∀ (j : Fin l.length) (s : Nat),
+      OutputMeets l G j s ↔ ∃ h, G[s]? = some h ∧ ∃ v w, blockOf A (l[(j : Nat)]).1 v ∧
+        functionOf A B l v w ∧ InstanceSet genSignature h.1 h.2 w := by
+    intro l hf j s
+    rw [outputMeetsSemantic_holds A B l hf G hG.2.1 j s]
+    constructor
+    · rintro ⟨q, h, hq, hs, rest⟩
+      rw [List.getElem?_eq_getElem j.isLt] at hq
+      obtain rfl := Option.some.inj hq
+      exact ⟨h, hs, rest⟩
+    · rintro ⟨h, hs, rest⟩
+      exact ⟨_, h, List.getElem?_eq_getElem j.isLt, hs, rest⟩
+  have hm : ∀ j : Fin l.length, MatchesAt l p j ↔ MatchesAt l' p (π.forward j) := fun j => by
+    rw [hmat hf, hmat hf', hπ j]
+  have hJ : ∀ (j : Fin l.length) (s : Nat), JointFork l p G j s ↔
+      JointFork l' p G (π.forward j) s := fun j s => by
+    rw [hjoint hf, hjoint hf', hπ j, hfun]
+  have ho : ∀ (j : Fin l.length) (s : Nat), OutputMeets l G j s ↔
+      OutputMeets l' G (π.forward j) s := fun j s => by
+    rw [hsem hf, hsem hf', hπ j, hfun]
+  have hm' : ∀ j' : Fin l'.length, MatchesAt l' p j' ↔ MatchesAt l p (π.backward j') :=
+    fun j' => by rw [hm (π.backward j'), π.rightInv]
+  have hJ' : ∀ (j' : Fin l'.length) (s : Nat), JointFork l' p G j' s ↔
+      JointFork l p G (π.backward j') s := fun j' s => by
+    rw [hJ (π.backward j') s, π.rightInv]
+  have ho' : ∀ (j' : Fin l'.length) (s : Nat), OutputMeets l' G j' s ↔
+      OutputMeets l G (π.backward j') s := fun j' s => by
+    rw [ho (π.backward j') s, π.rightInv]
+  have hlt : ∀ {l : Cases} {j s : Nat}, OutputMeets l G j s → j < l.length :=
+    fun ⟨_, _, hk, _, _⟩ => (List.getElem?_eq_some_iff.mp hk).1
+  have hltJ : ∀ {l : Cases} {j s : Nat}, JointFork l p G j s → j < l.length :=
+    fun ⟨_, _, hk, _, _⟩ => (List.getElem?_eq_some_iff.mp hk).1
+  let forkF : IndexBijection (ForkIndex l p G) (ForkIndex l' p G) :=
+    { forward := fun q => ⟨((π.forward ⟨q.1.1, hltJ q.2⟩ : Nat), q.1.2), (hJ _ _).mp q.2⟩
+      backward := fun q => ⟨((π.backward ⟨q.1.1, hltJ q.2⟩ : Nat), q.1.2), (hJ' _ _).mp q.2⟩
+      leftInv := fun q => Subtype.ext (Prod.ext (by simp [π.leftInv]) rfl)
+      rightInv := fun q => Subtype.ext (Prod.ext (by simp [π.rightInv]) rfl) }
+  let legF : IndexBijection (LegIndex l p G) (LegIndex l' p G) :=
+    { forward := fun q => ⟨((π.forward ⟨q.1.1, hlt q.2.2⟩ : Nat), q.1.2),
+        fun h' => q.2.1 ((hm _).mpr h'), (ho _ _).mp q.2.2⟩
+      backward := fun q => ⟨((π.backward ⟨q.1.1, hlt q.2.2⟩ : Nat), q.1.2),
+        fun h' => q.2.1 ((hm' _).mpr h'), (ho' _ _).mp q.2.2⟩
+      leftInv := fun q => Subtype.ext (Prod.ext (by simp [π.leftInv]) rfl)
+      rightInv := fun q => Subtype.ext (Prod.ext (by simp [π.rightInv]) rfl) }
+  have hlone : ∀ s, (∀ k, ¬ OutputMeets l G k s) ↔ (∀ k, ¬ OutputMeets l' G k s) := fun s =>
+    ⟨fun h k hk => h _ ((ho' ⟨k, hlt hk⟩ s).mp hk),
+      fun h k hk => h _ ((ho ⟨k, hlt hk⟩ s).mp hk)⟩
+  let loneF : IndexBijection (LoneIndex l G) (LoneIndex l' G) :=
+    { forward := fun s => ⟨s.1, s.2.1, (hlone s.1).mp s.2.2⟩
+      backward := fun s => ⟨s.1, s.2.1, (hlone s.1).mpr s.2.2⟩
+      leftInv := fun _ => rfl
+      rightInv := fun _ => rfl }
+  exact ⟨forkF.sum (legF.sum loneF)⟩
+
+/-- **Class multiplicity over the mixed class: the guarded partition, and the stated maps that
+refine it, proved** (generated; ledger G1.eqc, given S0.*; the statement `mixedMultiplicity`): one
+guarded partition gives a bijection of the stars keeping their blocks (#570's
+`exists_blockBijection`), so a bijection of the indices at every mixed test
+(`mixedIndex_nonempty`), so of the classes (`mixedMultiplicityAt_holds`). The guarded incidence and
+the sharing refine the guarded partition on the fragment (#570's `splitMultiplicityStated_holds`).
+The count reads the blocks, the function and the instances of `p` only. Choice: through the class
+carrier and the bijections. -/
+theorem mixedMultiplicity_holds : mixedMultiplicity := by
+  intro A B Asel hA
+  have hpart : FragmentContract A B (guardedPartition A B) (MixedTestClass A B)
+      (AgreeMultiplicity Asel) := by
+    intro l l' hf hf' hI T hT
+    have hfun : functionOf A B l = functionOf A B l' := congrArg Prod.fst hI
+    have hP : guardPartition A l = guardPartition A l' := congrArg Prod.snd hI
+    obtain ⟨π, hπ⟩ := exists_blockBijection hf hf' hP
+    obtain ⟨Δ, p, G, hp, hG, rfl⟩ := hT
+    exact (mixedMultiplicityAt_holds A B Asel hA l l' hf hf' Δ p G hp hG).mpr
+      (mixedIndex_nonempty hf hf' hfun π hπ hp hG)
+  obtain ⟨-, -, -, hinc, hsh⟩ := splitMultiplicityStated_holds A B Asel hA
+  exact ⟨hpart, fun l l' hf hf' h => hpart l l' hf hf' (hinc l l' hf hf' h),
+    fun l l' hf hf' h => hpart l l' hf hf' (hsh l l' hf hf' h)⟩
+
+end Multiplicity
 
 end ContextualSufficiencyMixed
 
