@@ -393,7 +393,8 @@ theorem starsIn_execution_nil {Ψ : RawConstellation σ} (hp : AllPartnered Ψ) 
   have ho : (rayInjectiveExecutionRaw hMGU Ψ S i).isSome := by rw [hs]; rfl
   have h := rayInjectiveExecutionRaw_starAt hMGU (A := S) ⟨i, ho⟩
   rw [entry_empty_of_allPartnered hMGU hp,
-    show (rayInjectiveExecutionRaw hMGU Ψ S).starAt ⟨i, ho⟩ = s from Option.get_of_eq_some ho hs] at h
+    show (rayInjectiveExecutionRaw hMGU Ψ S).starAt ⟨i, ho⟩ = s from
+      Option.get_of_eq_some ho hs] at h
   obtain ⟨π, -, -⟩ := Quotient.exact h
   obtain ⟨n, f⟩ := s
   obtain rfl : n = 0 := π.eq_of_fin
@@ -905,7 +906,8 @@ theorem Φ23_subsingleton
         · rfl) _ _)
 
 /-- `[]`, as the star with no ray. -/
-theorem starOf_nil : (Quotient.mk _ (starOf []) : UnorderedAlphaStar σ) = UnorderedAlphaStar.empty :=
+theorem starOf_nil :
+    (Quotient.mk _ (starOf []) : UnorderedAlphaStar σ) = UnorderedAlphaStar.empty :=
   congrArg (Quotient.mk _) (congrArg (Sigma.mk 0) (funext fun k => Fin.elim0 k))
 
 variable (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists σ (Fin n))
