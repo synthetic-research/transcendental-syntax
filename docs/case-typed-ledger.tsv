@@ -3169,9 +3169,13 @@ CaseTyped.Naturals.not_isPMFunction_halvingGraph	Experiments.CaseTyped.Naturals.
 CaseTyped.Naturals.not_isPMFunction_parityGraph	Experiments.CaseTyped.Naturals.PMCalibration	naturals	calibration	G3.PM	S0.*,S3.N	7238107856,7238822093	proved
 CaseTyped.Naturals.subst_pair_values	Experiments.CaseTyped.Naturals.PMCalibration	naturals	support	S0.sorts	-	-	proved
 CaseTyped.Naturals.twoCtx	Experiments.CaseTyped.Naturals.PMCalibration	naturals	calibration	G3.PM	-	6164060826	proved
-CaseTyped.Naturals.DoublingObstruction.doublingNoCaseArrow	Experiments.CaseTyped.Naturals.DoublingObstruction	naturals	generated	G3.noinit	S0.*,S3.N	7238107856,7238822093,7404343201	target
-CaseTyped.Naturals.DoublingObstruction.doublingNoMember	Experiments.CaseTyped.Naturals.DoublingObstruction	naturals	generated	G3.noinit	S0.*,S3.N	7238107856,7238822093,7404343201	target
-CaseTyped.Naturals.DoublingObstruction.doublingNotUnaryNormalForm	Experiments.CaseTyped.Naturals.DoublingObstruction	naturals	generated	G3.noinit	S0.*,S3.N	7238107856,7238822093,7404343201	target
+CaseTyped.Naturals.DoublingObstruction.doublingNoCaseArrow	Experiments.CaseTyped.Naturals.DoublingObstruction	naturals	generated	G3.noinit	S0.*,S3.N	7238107856,7238822093,7404343201	proved
+CaseTyped.Naturals.DoublingObstruction.doublingNoMember	Experiments.CaseTyped.Naturals.DoublingObstruction	naturals	generated	G3.noinit	S0.*,S3.N	7238107856,7238822093,7404343201	proved
+CaseTyped.Naturals.DoublingObstruction.doublingNotUnaryNormalForm	Experiments.CaseTyped.Naturals.DoublingObstruction	naturals	generated	G3.noinit	S0.*,S3.N	7238107856,7238822093,7404343201	proved
+CaseTyped.Naturals.DoublingObstruction.doublingGraph_functional	Experiments.CaseTyped.Naturals.DoublingObstructionProofs	naturals	support	G3.noinit	-	-	proved
+CaseTyped.Naturals.DoublingObstruction.doublingNoCaseArrow_holds	Experiments.CaseTyped.Naturals.DoublingObstructionProofs	naturals	generated	G3.noinit	S0.*,S3.N	7238107856,7238822093,7404343201	proved
+CaseTyped.Naturals.DoublingObstruction.doublingNoMember_holds	Experiments.CaseTyped.Naturals.DoublingObstructionProofs	naturals	generated	G3.noinit	S0.*,S3.N	7238107856,7238822093,7404343201	proved
+CaseTyped.Naturals.DoublingObstruction.doublingNotUnaryNormalForm_holds	Experiments.CaseTyped.Naturals.DoublingObstructionProofs	naturals	generated	G3.noinit	S0.*,S3.N	7238107856,7238822093,7404343201	proved
 CaseTyped.Naturals.IsNatArrowCategory	Experiments.CaseTyped.Naturals.CategoryTargets	naturals	support	G3.PM	-	7238107856,7238822093,6157092229,6164060826	target
 CaseTyped.Naturals.NatArrowRep	Experiments.CaseTyped.Naturals.CategoryTargets	naturals	support	G3.PM	-	7238107856,7238822093,6157092229,6164060826	target
 CaseTyped.Naturals.natArrowCategory	Experiments.CaseTyped.Naturals.CategoryTargets	naturals	target	G3.PM	S0.*,S1.wire,L.hMGU,S3.N	7238107856,7238822093,6157092229,6164060826	proved

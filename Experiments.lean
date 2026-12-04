@@ -140,6 +140,7 @@ import Experiments.CaseTyped.Naturals.PMQuadrant
 import Experiments.CaseTyped.Naturals.PMMembers
 import Experiments.CaseTyped.Naturals.PMCalibration
 import Experiments.CaseTyped.Naturals.DoublingObstruction
+import Experiments.CaseTyped.Naturals.DoublingObstructionProofs
 import Experiments.CaseTyped.ContextualCongruence
 import Experiments.CaseTyped.ContextualCongruenceProofs
 import Experiments.CaseTyped.ContextualCongruenceCalibration
