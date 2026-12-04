@@ -13,7 +13,8 @@ checked tables, the total category with its factorisation and liftings, H8-13c's
 and the equivalence of admitted codes with factorisation-normal pseudofunctor records by explicit
 encoding and decoding. The specification was committed before any of these proofs, and none of
 its statements has changed since. `centralComparison_normalisation` and
-`centralComparison_baseChange` stay targets. No Gate 0 definition, existing module or statement,
+`centralComparison_baseChange` are proved in `CaseTyped.CentralComparisonGate`. No Gate 0
+definition, existing module or statement,
 or checker changes. The fixture at `C2` is proved in `CaseTyped.CentralComparisonCalibration`.
 
 **Three things are kept apart,** as in the specification.
@@ -74,7 +75,8 @@ items 5 and 6); H8-13 (#58 record 7341828593), §§b and c, ll. 19–39; H8-15 (
 `CentralTables.WellFormed.ident_lt` and their companions; and `CentralBundles.admitted_value_iff`.
 
 **What is not claimed.**
-- `centralComparison_normalisation` and `centralComparison_baseChange`: stated, not proved here.
+- `centralComparison_normalisation` and `centralComparison_baseChange`: proved in
+  `CaseTyped.CentralComparisonGate`, not here.
 - A comparison of mapping bicategories; anything for an arbitrary target `W`; a classification up
   to icons or cohomology; a quotient by icons.
 - That the decoded total category is #556's `strictCategory`, an ordinary category of checked
