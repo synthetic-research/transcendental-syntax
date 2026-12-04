@@ -26,14 +26,16 @@ item 1 are proved as stated, and none was found false: `splitTestAdmissible`, `s
 `splitCensus`, `outputMeetsSemantic`, `splitMultiplicityAt` and `splitMultiplicityStated`, in
 `CaseTyped.ContextualSufficiencyFullProofs`, and the separators `splitCountSeparator` and
 `splitKernelCoarser`, in `CaseTyped.ContextualSufficiencyFullCalibration`; each docstring names its
-proof. The nine statements of items 2 and 3 stay targets, each with its hand argument in its
-docstring: the proofs passed the brief's 1,500 lines, so the step stopped after item 1, as the brief
-asks. The module's code has not changed since the commit that stated it, apart from one renaming
-that the review of #570 asked for: the union of the two classes, `FullTestClass` when stated, is
-`SplitOrVarPointTestClass`, a name for what it is, a selected subfamily of B18's tests; and the five
-statements of item 3, `fullMultiplicity`, `fullFin`, `fullRoots`, `fullEntries` and
-`fullSeparators` when stated, are `splitOrVarPointMultiplicity`, `splitOrVarPointFin`,
-`splitOrVarPointRoots`, `splitOrVarPointEntries` and `splitOrVarPointSeparators`.**
+proof. That step left the nine statements of items 2 and 3 as targets, its proofs having passed its
+brief's 1,500 lines. The next step proves `varPointTestAdmissible`, in
+`CaseTyped.ContextualSufficiencyFullTable`; the other eight stay targets, each with its hand
+argument in its docstring. The module's code has not changed since the commit that stated it, apart
+from one renaming that the review of #570 asked for: the union of the two classes, `FullTestClass`
+when stated, is `SplitOrVarPointTestClass`, a name for what it is, a selected subfamily of B18's
+tests; and the five statements of item 3, `fullMultiplicity`, `fullFin`, `fullRoots`,
+`fullEntries` and `fullSeparators` when stated, are `splitOrVarPointMultiplicity`,
+`splitOrVarPointFin`, `splitOrVarPointRoots`, `splitOrVarPointEntries` and
+`splitOrVarPointSeparators`.**
 
 **B1.5's contract**, as #564 states it (`FragmentContract`): an interface `I` on presentations meets
 it for an observation over a test class when any two arrows of the fragment with one interface
@@ -539,8 +541,9 @@ def varPointCensusAt (l : Cases) (p : Term signature) (e : Bool) : Prop :=
             ∀ hMGU : HMGU,
               rayInjectiveExecution hMGU (cls k) = cond e (guardEntry q.1) (starEntry q))
 
-/-- **Every typed point with `∅` or `ε` is a test of the sequent** (generated; ledger G0.roles,
-given S0.*): `[−i(p)]`, `p ∈ T_A`, is a member of `⟦A⟧` (`typeMembers`), and `∅` and `ε` are
+/-- **Every typed point with `∅` or `ε` is a test of the sequent** (generated, proved in
+`CaseTyped.ContextualSufficiencyFullTable`: `varPointTestAdmissible_holds`; ledger G0.roles, given
+S0.*): `[−i(p)]`, `p ∈ T_A`, is a member of `⟦A⟧` (`typeMembers`), and `∅` and `ε` are
 co-points of every type, so `[−i(p)] ⊎ (Q ⊎ ∅)` is a test of `⊢ A^⊥, B` by `arrowSequentTests`. -/
 def varPointTestAdmissible : Prop :=
   ∀ (A B : CaseSort genSignature.Base) (X : RawConstellation signature), VarPointTestClass A X →
