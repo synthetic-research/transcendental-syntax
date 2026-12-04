@@ -18,14 +18,18 @@ and VET's report).
 **Supplied and proved.** Every item of R_c⁰ is supplied (ET's record, l. 15: "The extension R_c⁰:
 every item is supplied"): the sort `0` with Z2, RA, Ex⁰, the empty wiring and `≃_in`
 (`CaseTyped.Empty.Regime`, `CaseTyped.InputEquality`). The targets are what interaction is to
-generate from them, given the regime (ET's report, §2, ll. 350–361); none is proved yet.
+generate from them, given the regime (ET's report, §2, ll. 350–361). The statements were
+committed before any proof; two are now proved, elsewhere: conservativity, in
+`CaseTyped.Empty.Conservativity` (`conservativity_holds`), and P2's item 1, in
+`CaseTyped.InputEquality.ProbeInclusion`. The others are not proved.
 
 **The targets, in the plan's P2 order.**
 0. *Conservativity on the overlap with the base* (`conservativity`; ET's record ll. 85–93; ET's
    report §1.7, ll. 322–341; VET's report §1.6, ll. 265–280, with its wording repair, l. 279): on
    `0`-free types R_c⁰ changes no verdict, no `≃_c`, no member and no case-defined arrow, and M⁰'s
    representatives, `≃_c`, identities and composites there are M_c^gen's; on inhabited types, M⁰'s
-   identities and composites are R_c⁺'s at the same types.
+   identities and composites are R_c⁺'s at the same types. Proved, in
+   `CaseTyped.Empty.Conservativity` (`conservativity_holds`).
    With it, *the empty-sort convention* (the plan, l. 277; below): `contextComparison`, the
    comparison under inhabited contexts, and `normalisedInstances`, what the convention gives.
 1. *The shared `≃_in`*: `≃_c ⇒ ≃_in`, by probe inclusion, is `equivCImpliesEquivIn`, in the shared
@@ -215,7 +219,7 @@ relocate (`SiteRelocation.relocate`), and the other statements mention a relocat
 (through `LinkDiagram.outputStar`) or M⁰'s category data (through `ZeroRep.comp`), which use it.
 
 **Ledger** (plan §4). Scope: empty. Targets (generated, lean target until their proofs):
-`conservativity` (G2.FinSet: "M_c^gen ≃ FinSet_{≠∅} is unchanged", ET's record l. 88);
+`conservativity` (G2.FinSet: "M_c^gen ≃ FinSet_{≠∅} is unchanged", ET's record l. 88; proved);
 `contextComparison`, `normalisedInstances` and `zeroTypeEmpty` (G2.T0); `noTestOutOfEmpty`,
 `relaxedMemberIffExhaustive` and `homSets` (G2.notest); `strictness` and `zeroStrictInitial`
 (G2.strict); `concealedIsSelected`, `absorption` and `zeroCategory` (G2.absorb); `trilemmaAtEmpty`,
@@ -274,7 +278,8 @@ def ClosurePrinciple (A B C : ZeroSort) (ρ₀ ρ₁ : SiteRelocation)
 
 /-! ## 0. Conservativity, and the empty-sort convention -/
 
-/-- **The statement: on the overlap with the base, R_c⁰ changes nothing** (target; ledger G2.FinSet,
+/-- **The statement: on the overlap with the base, R_c⁰ changes nothing** (target, proved in
+`CaseTyped.Empty.Conservativity`: `conservativity_holds`; ledger G2.FinSet,
 given S0.*, S1.wire, S2.zero, S2.RA and S2.Ex0; ET record ll. 85–93, "Unchanged: verdicts and ≃_c;
 M⁰ restricted to 0-free types is M_c^gen, and restricted to inhabited types it is equivalent to it
 (VET)"; ET report §1.7, R13, ll. 322–341; VET report §1.6, ll. 265–280, its repair l. 279;
@@ -290,7 +295,7 @@ the plan, l. 650):
    `[+i(x), −o(x)]`, and for case-defined arrows the composites under Ex⁰ are the composites under
    freezing (`CompositeExecution`), both factors having a star.
 Equivalence with M_c^gen on the inhabited types, which have isomorphic copies such as `1 + 0 ≅ 1`
-(VET's repair), is not stated: it is the plan's item 6. Not proved here. -/
+(VET's repair), is not stated: it is the plan's item 6. -/
 def conservativity : Prop :=
   (ConservativeVerdicts emptyBaseSignature ∧ ConservativeEquivC emptyBaseSignature ∧
     ConservativeArrows emptyBaseSignature) ∧
