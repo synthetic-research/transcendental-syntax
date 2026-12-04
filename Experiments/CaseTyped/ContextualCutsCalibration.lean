@@ -531,6 +531,163 @@ theorem splitCutSeparator_holds : splitCutSeparator := by
 
 end SplitComposites
 
+/-! ## 4. The entry kernels under cut -/
+
+section EntryCut
+
+/-- **Every arrow to `1` has one function** (a private helper; #566's calibration's
+`functionOf_eq_one`, private there): `R_f` relates each closed value of the domain to `⋆`. -/
+private theorem functionOf_eq_one {A : CaseSort genSignature.Base} {l : Cases}
+    (hf : InFragment A .one l) :
+    functionOf A .one l = fun c y => IsValue genSignature A c ∧ y = unitTerm := by
+  have hV := valueFunction_arrowRel hf
+  funext c y
+  refine propext ⟨fun h => ⟨(hV.1 c y h).1, eq_unitTerm_of_isValue_one (hV.1 c y h).2⟩,
+    fun ⟨hc, hy⟩ => ?_⟩
+  obtain ⟨y', hy'⟩ := hV.2.1 c hc
+  rw [hy, ← eq_unitTerm_of_isValue_one (hV.1 c y' hy').2]
+  exact hy'
+
+/-- **The presentations of the composites of `h` with `[(x, x)]`** (a private helper): in the
+fragment, with `h`'s stars up to renaming; each output `x` of `h` unifies with the guard `x`, and
+the principal unifier sends both to one variable (`compositeStars_holds`). -/
+private theorem forkId_presents {b : Nat} {E : RawConstellation signature}
+    (hE : CompositeExecution b (caseStars forkTwoOne) (caseStars idOne) E) {n : Cases}
+    (hn : Presents E n) : InFragment Fixtures.two .one n ∧ sharing n = sharing forkTwoOne := by
+  obtain ⟨hnf, π, hπ⟩ := ((compositeStars_holds Fixtures.two .one .one _ _
+    inFragment_forkTwoOne inFragment_idOne).2 b E hE).2 n hn
+  refine ⟨hnf, sharing_eq_of_pairs π hπ (fun kj => if kj.1.1 = 0 then (inlTerm X, X)
+    else (inrTerm X, X)) ?_ (fun kj => ?_) fun r hr => ?_⟩
+  · rintro ⟨kj, hkj⟩ r ⟨p, q, σ, τ, hp, hq, hpu, rfl⟩
+    dsimp only at hp hq ⊢
+    obtain ⟨-, rfl⟩ := getElem?_single hq
+    rcases getElem?_pair hp with ⟨hk, rfl⟩ | ⟨hk, rfl⟩
+    · obtain ⟨m, hσ, hτ⟩ := principal_var_var hpu
+      show starEntry (inlTerm (σ 0), τ 0) = starEntry (if kj.1 = 0 then _ else _)
+      rw [hσ, hτ, ite_eq_left hk]
+      exact (starEntry_inlVar m).symm
+    · obtain ⟨m, hσ, hτ⟩ := principal_var_var hpu
+      have hk' : kj.1 ≠ 0 := by omega
+      show starEntry (inrTerm (σ 0), τ 0) = starEntry (if kj.1 = 0 then _ else _)
+      rw [hσ, hτ, ite_eq_right hk']
+      exact (starEntry_inrVar m).symm
+  · by_cases h : kj.1.1 = 0
+    · simp only [h, ↓reduceIte]
+      exact List.mem_cons_self
+    · simp only [h, ↓reduceIte]
+      exact List.mem_cons_of_mem _ List.mem_cons_self
+  · rcases List.mem_cons.mp hr with rfl | hr
+    · exact ⟨⟨(0, 0), (pairs_fork idOne rfl _).mpr (.inl rfl)⟩, rfl⟩
+    · rw [List.mem_singleton.mp hr]
+      exact ⟨⟨(1, 0), (pairs_fork idOne rfl _).mpr (.inr rfl)⟩, rfl⟩
+
+/-- **The presentations of the composites of `h` with `[(⋆, ⋆)]`** (a private helper): in the
+fragment, with the stars of `[(inl ⋆, ⋆), (inr ⋆, ⋆)]`; each principal unifier sends `h`'s output
+`x` to the guard `⋆`. -/
+private theorem forkUnit_presents {b : Nat} {E : RawConstellation signature}
+    (hE : CompositeExecution b (caseStars forkTwoOne) (caseStars unitOne) E) {n : Cases}
+    (hn : Presents E n) : InFragment Fixtures.two .one n ∧ sharing n = sharing unitForkTwoOne := by
+  obtain ⟨hnf, π, hπ⟩ := ((compositeStars_holds Fixtures.two .one .one _ _
+    inFragment_forkTwoOne inFragment_unitOne).2 b E hE).2 n hn
+  refine ⟨hnf, sharing_eq_of_pairs π hπ (fun kj => if kj.1.1 = 0 then (inlTerm unitTerm, unitTerm)
+    else (inrTerm unitTerm, unitTerm)) ?_ (fun kj => ?_) fun r hr => ?_⟩
+  · rintro ⟨kj, hkj⟩ r ⟨p, q, σ, τ, hp, hq, hpu, rfl⟩
+    dsimp only at hp hq ⊢
+    obtain ⟨-, rfl⟩ := getElem?_single hq
+    rcases getElem?_pair hp with ⟨hk, rfl⟩ | ⟨hk, rfl⟩
+    · have hσ := principal_var_ground ground_unit hpu
+      show starEntry (inlTerm (σ 0), Term.subst τ unitTerm) =
+        starEntry (if kj.1 = 0 then _ else _)
+      rw [hσ, subst_ground ground_unit, ite_eq_left hk]
+    · have hσ := principal_var_ground ground_unit hpu
+      have hk' : kj.1 ≠ 0 := by omega
+      show starEntry (inrTerm (σ 0), Term.subst τ unitTerm) =
+        starEntry (if kj.1 = 0 then _ else _)
+      rw [hσ, subst_ground ground_unit, ite_eq_right hk']
+  · by_cases h : kj.1.1 = 0
+    · simp only [h, ↓reduceIte]
+      exact List.mem_cons_self
+    · simp only [h, ↓reduceIte]
+      exact List.mem_cons_of_mem _ List.mem_cons_self
+  · rcases List.mem_cons.mp hr with rfl | hr
+    · exact ⟨⟨(0, 0), (pairs_fork unitOne rfl _).mpr (.inl rfl)⟩, rfl⟩
+    · rw [List.mem_singleton.mp hr]
+      exact ⟨⟨(1, 0), (pairs_fork unitOne rfl _).mpr (.inr rfl)⟩, rfl⟩
+
+/-- The entries that two presentations with one star set expect agree (a private helper):
+`expectedEntry_of_starEntry_eq`. -/
+private theorem expected_iff_of_sharing {n t : Cases} (h : sharing n = sharing t)
+    {c : Term signature} (hc : Term.Ground c) {e : Bool} {s : UnorderedAlphaStar signature} :
+    (∃ p ∈ n, ExpectedEntry p c e s) ↔ ∃ p ∈ t, ExpectedEntry p c e s := by
+  have key : ∀ {n t : Cases}, sharing n = sharing t →
+      (∃ p ∈ n, ExpectedEntry p c e s) → ∃ p ∈ t, ExpectedEntry p c e s := by
+    rintro n t h ⟨p, hp, hE⟩
+    obtain ⟨p', hp', he⟩ := Eq.mp (congrFun h _) ⟨p, hp, rfl⟩
+    exact ⟨p', hp', expectedEntry_of_starEntry_eq hc he hE⟩
+  exact ⟨key h, key h.symm⟩
+
+/-- A guard entry is not the empty star (a private helper): one ray against none. -/
+private theorem guardEntry_ne_empty (g : Term signature) :
+    guardEntry g ≠ UnorderedAlphaStar.empty := fun h => by
+  obtain ⟨π, -, -⟩ := Quotient.exact h
+  exact (π.forward ⟨0, Nat.one_pos⟩).elim0
+
+/-- **The unmatched guard `[+i(inr y)]` is no entry of `[(inl ⋆, ⋆), (inr ⋆, ⋆)]` at
+`[−i(inl ⋆)] ⊎ (ε ⊎ ∅)`** (a private helper): the matched entry is `[]`, and the unmatched guard
+`inr ⋆` is closed, while `inr y` is not, so no renaming relates them. -/
+private theorem not_expected_unitFork (p : Term signature × Term signature)
+    (hp : p ∈ unitForkTwoOne) :
+    ¬ ExpectedEntry p (inlTerm unitTerm) true (guardEntry (inrTerm X)) := by
+  rintro (⟨σ, -, he⟩ | ⟨-, he⟩)
+  · exact guardEntry_ne_empty _ he
+  · obtain ⟨ρ, hρ⟩ := guardEntry_eq_iff.mp he
+    have hg : Term.Ground p.1 := by
+      rcases List.mem_cons.mp hp with rfl | hp
+      · exact ground_inl
+      · rw [List.mem_singleton.mp hp]
+        exact ground_inr
+    have hv : (Term.rename ρ.forward (inrTerm X)).HasVar (ρ.forward 0) :=
+      Term.HasVar.rename ρ.forward ⟨⟨0, lt_arity_of_six_le (by decide)⟩, rfl⟩
+    rw [hρ] at hv
+    exact Term.ground_iff_forall_not_hasVar.mp hg _ hv
+
+/-- **The entry kernels are no congruence for composition, proved** (calibration; ledger G1.comp,
+given S0.*, S1.wire and L.hMGU; the statement `entryCutSeparator`): `[(x, x)]` and `[(⋆, ⋆)]` have
+one star and one function each (`functionOf_eq_one`), so they agree in entry support over the class
+(`entriesKernel_holds`). After `h`, every composite with `[(x, x)]` presents `h`'s stars up to
+renaming, and every composite with `[(⋆, ⋆)]` presents `[(inl ⋆, ⋆), (inr ⋆, ⋆)]`
+(`forkId_presents`, `forkUnit_presents`); at `[−i(inl ⋆)] ⊎ (ε ⊎ ∅)` the entries are #564's census's
+(`entryCensus_holds`, through the presentations, `rayInjectiveExecutionEntries_presentationEquiv`),
+and the unmatched guard `[+i(inr y)]` of the first is no entry of the second
+(`not_expected_unitFork`). Choice: through the class carrier and `CompositeExecution`. -/
+theorem entryCutSeparator_holds : entryCutSeparator := by
+  have hfun : functionOf .one .one idOne = functionOf .one .one unitOne :=
+    (functionOf_eq_one inFragment_idOne).trans (functionOf_eq_one inFragment_unitOne).symm
+  refine ⟨inFragment_idOne, inFragment_unitOne, inFragment_forkTwoOne, hfun, .inl ⟨rfl, rfl, hfun⟩,
+    .inl ⟨rfl, rfl⟩, ⟨inlTerm unitTerm, isValue_inl, rfl⟩, fun hMGU =>
+    ⟨exists_composite_arrowTyping hMGU inFragment_forkTwoOne inFragment_idOne,
+      exists_composite_arrowTyping hMGU inFragment_forkTwoOne inFragment_unitOne⟩,
+    fun Asel hA hMGU => ⟨(entriesKernel_holds .one .one Asel hA hMGU _ _ inFragment_idOne
+      inFragment_unitOne).mpr (.inl ⟨rfl, rfl, hfun⟩), fun b b' E E' hE hE' =>
+      ⟨fun n hn => (forkId_presents hE hn).2, fun n' hn' => (forkUnit_presents hE' hn').2,
+        fun hagree => ?_⟩⟩⟩
+  obtain ⟨n, hn⟩ := ((compositeStars_holds _ _ _ _ _ inFragment_forkTwoOne
+    inFragment_idOne).2 b E hE).1
+  obtain ⟨n', hn'⟩ := ((compositeStars_holds _ _ _ _ _ inFragment_forkTwoOne
+    inFragment_unitOne).2 b' E' hE').1
+  obtain ⟨hnf, hsh⟩ := forkId_presents hE hn
+  obtain ⟨hnf', hsh'⟩ := forkUnit_presents hE' hn'
+  have h := hagree (guardEntry (inrTerm X))
+  rw [entries_eq hn hMGU Asel, entries_eq hn' hMGU Asel,
+    entryCensus_holds Fixtures.two .one n hnf (inlTerm unitTerm) isValue_inl true Asel hA hMGU,
+    entryCensus_holds Fixtures.two .one n' hnf' (inlTerm unitTerm) isValue_inl true Asel hA hMGU,
+    expected_iff_of_sharing hsh ground_inl, expected_iff_of_sharing hsh' ground_inl] at h
+  obtain ⟨p, hp, hpe⟩ := h.mp ⟨(inrTerm X, X), List.mem_cons_of_mem _ List.mem_cons_self,
+    .inr ⟨fun hu => not_unifiable_inl_inr_terms _ _ hu.symm, rfl⟩⟩
+  exact not_expected_unitFork p hp hpe
+
+end EntryCut
+
 end ContextualCuts
 
 end TranscendentalSyntax.MLL.CaseTyped
