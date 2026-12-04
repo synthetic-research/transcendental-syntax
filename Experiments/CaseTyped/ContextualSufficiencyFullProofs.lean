@@ -1514,6 +1514,244 @@ theorem splitCensus_holds : splitCensus := by
 
 end SplitCensus
 
+/-! ## The census reads the function and the guard partition; class multiplicity -/
+
+section Multiplicity
+
+variable {A B : CaseSort genSignature.Base} {l l' : Cases} {c : Term signature}
+  {G : GuardFamily genSignature} {Asel : Bool → Nat → Prop}
+
+/-- **An output meets a guard exactly when the function sends some value of its block into the
+guard's instances, proved** (generated; ledger G1.eqc, given S0.*; the statement
+`outputMeetsSemantic`): a unifier of the output, of `T_B` under the case's context, and the guard,
+of `T_B` under its own, gives a common closed sorted instance `w` (`exists_commonInstance`), which
+is `f` of the same instance of the case's guard (`functionOf_of_matched`); conversely `f v` is the
+matched output, `f` being a function (`valueFunction_arrowRel`), and a common instance unifies.
+Nothing finer than the function and the blocks is read, at sorts with one closed value too. Choice:
+through `caseConditions_of_inFragment`. -/
+theorem outputMeetsSemantic_holds : outputMeetsSemantic := by
+  intro A B l hf G hws k s
+  have h := caseConditions_of_inFragment hf
+  constructor
+  · rintro ⟨p, g, hk, hs, hu⟩
+    refine ⟨p, g, hk, hs, ?_⟩
+    obtain ⟨Γ, hg, ht⟩ := h.typed p (List.mem_of_getElem? hk)
+    obtain ⟨w, -, ⟨θ, hθ, hθt⟩, hgw⟩ :=
+      exists_commonInstance ht (hws g (List.mem_of_getElem? hs)) hu
+    have hv := isValue_subst_of_closedSorted hθ hg
+    refine ⟨Term.subst θ p.1, w, ⟨hv, θ, Term.var, by rw [Term.subst_var]⟩, ?_, hgw⟩
+    have hfv := functionOf_of_matched hf hv (List.mem_of_getElem? hk) (σ := θ) rfl
+    rwa [hθt] at hfv
+  · rintro ⟨p, g, hk, hs, v, w, ⟨hv, hvu⟩, hfw, hgw⟩
+    refine ⟨p, g, hk, hs, ?_⟩
+    obtain ⟨σ, hσ⟩ := (unifiable_iff_subst (ground_of_isValue hv)).mp hvu
+    have hww : w = Term.subst σ p.2 := (valueFunction_arrowRel hf).2.2 v w _ hfw
+      (functionOf_of_matched hf hv (List.mem_of_getElem? hk) hσ)
+    obtain ⟨θ, -, hθ⟩ := hgw
+    exact ⟨σ, θ, hww.symm.trans hθ.symm⟩
+
+/-- A bijection from an index onto the classes (a private helper; #564's `starsBijection`, private
+there). -/
+private noncomputable def indexBijection {α β : Type} (cls : α → β) (hs : ∀ d, ∃ i, d = cls i)
+    (hi : ∀ i i', cls i = cls i' → i = i') : IndexBijection α β where
+  forward := cls
+  backward d := Classical.choose (hs d)
+  leftInv i := hi _ _ (Classical.choose_spec (hs (cls i))).symm
+  rightInv d := (Classical.choose_spec (hs d)).symm
+
+/-- **Class multiplicity at a split test: the index of the classes, proved** (generated; ledger
+G1.eqc, given S0.*; the statement `splitMultiplicityAt`): the classes of each arrow are in bijection
+with its index (`splitCensus_holds`), so a bijection of the classes is one of the indices, and
+conversely. Choice: through the class carrier and the bijections. -/
+theorem splitMultiplicityAt_holds : splitMultiplicityAt := by
+  intro A B Asel hA l l' hf hf' c G hc hG
+  obtain ⟨-, cls, hs, hi, -⟩ := (splitCensus_holds A B l hf c G hc hG).2 Asel hA
+  obtain ⟨-, cls', hs', hi', -⟩ := (splitCensus_holds A B l' hf' c G hc hG).2 Asel hA
+  constructor
+  · rintro ⟨f⟩
+    exact ⟨((indexBijection cls hs hi).trans f).trans (indexBijection cls' hs' hi').symm⟩
+  · rintro ⟨f⟩
+    exact ⟨((indexBijection cls hs hi).symm.trans f).trans (indexBijection cls' hs' hi')⟩
+
+/-- **A guard's variant has its block** (support; ledger S0.interface): one guard set gives one
+guard partition, a renaming of a guard keeping the closed values it matches (`guardEntry_eq_iff`,
+#566's `unifiable_rename_iff`). No choice. -/
+theorem guardPartition_eq_of_guardSet (h : guardSet l = guardSet l') :
+    guardPartition A l = guardPartition A l' := by
+  have key : ∀ {l l' : Cases}, guardSet l = guardSet l' →
+      ∀ β, guardPartition A l β → guardPartition A l' β := by
+    rintro l l' h β ⟨p, hp, rfl⟩
+    obtain ⟨p', hp', he⟩ := Eq.mp (congrFun h _) ⟨p, hp, rfl⟩
+    obtain ⟨ρ, hρ⟩ := guardEntry_eq_iff.mp he
+    refine ⟨p', hp', funext fun v => ?_⟩
+    rw [← hρ]
+    have hr := fun hv : IsValue genSignature A v =>
+      ContextualSufficiencyKernels.unifiable_rename_iff (g := p.1) (ground_of_isValue hv) ρ
+    exact propext ⟨fun ⟨hv, hu⟩ => ⟨hv, (hr hv).mpr hu⟩, fun ⟨hv, hu⟩ => ⟨hv, (hr hv).mp hu⟩⟩
+  funext β
+  exact propext ⟨key h β, key h.symm β⟩
+
+/-- **Two stars of an arrow with one block are one** (support; ledger S0.interface): blocks are
+nonempty (`exists_value_of_mem`), and two stars at two positions have non-unifiable guards, so no
+common closed instance. Choice: through `caseConditions_of_inFragment`. -/
+theorem eq_of_blockOf_eq (hf : InFragment A B l) {j j' : Nat}
+    {p p' : Term signature × Term signature} (hj : l[j]? = some p) (hj' : l[j']? = some p')
+    (h : blockOf A p.1 = blockOf A p'.1) : j = j' := by
+  obtain ⟨v, hv, σ, hσ⟩ := exists_value_of_mem hf (List.mem_of_getElem? hj)
+  have hb : blockOf A p.1 v := ⟨hv, (unifiable_iff_subst (ground_of_isValue hv)).mpr ⟨σ, hσ⟩⟩
+  rw [h] at hb
+  obtain ⟨σ', hσ'⟩ := (unifiable_iff_subst (ground_of_isValue hv)).mp hb.2
+  exact Classical.byContradiction fun hne =>
+    (caseConditions_of_inFragment hf).disjoint j j' p p' hj hj' hne ⟨σ, σ', hσ.trans hσ'.symm⟩
+
+/-- **One guard partition gives a bijection of the stars keeping their blocks** (support; ledger
+S0.interface): each star's block is a block of the other arrow, at one star only
+(`eq_of_blockOf_eq`). Choice: the stars are chosen. -/
+theorem exists_blockBijection (hf : InFragment A B l) (hf' : InFragment A B l')
+    (hP : guardPartition A l = guardPartition A l') :
+    ∃ π : IndexBijection (Fin l.length) (Fin l'.length),
+      ∀ j : Fin l.length, blockOf A (l[(j : Nat)]).1 = blockOf A (l'[(π.forward j : Nat)]).1 := by
+  have across : ∀ {l l' : Cases}, guardPartition A l = guardPartition A l' →
+      ∀ j : Fin l.length, ∃ j' : Fin l'.length,
+        blockOf A (l[(j : Nat)]).1 = blockOf A (l'[(j' : Nat)]).1 := by
+    intro l l' hP j
+    have hmem : guardPartition A l' (blockOf A (l[(j : Nat)]).1) := by
+      rw [← hP]
+      exact ⟨l[(j : Nat)], List.getElem_mem j.isLt, rfl⟩
+    obtain ⟨p', hp', he⟩ := hmem
+    obtain ⟨j', hj'lt, hj'⟩ := List.mem_iff_getElem.mp hp'
+    exact ⟨⟨j', hj'lt⟩, he.trans (by rw [← hj'])⟩
+  let fwd := fun j => Classical.choose (across hP j)
+  let bwd := fun j' => Classical.choose (across hP.symm j')
+  have hfwd : ∀ j : Fin l.length, blockOf A (l[(j : Nat)]).1 = blockOf A (l'[(fwd j : Nat)]).1 :=
+    fun j => Classical.choose_spec (across hP j)
+  have hbwd : ∀ j' : Fin l'.length,
+      blockOf A (l'[(j' : Nat)]).1 = blockOf A (l[(bwd j' : Nat)]).1 :=
+    fun j' => Classical.choose_spec (across hP.symm j')
+  refine ⟨⟨fwd, bwd, fun j => Fin.ext ?_, fun j' => Fin.ext ?_⟩, hfwd⟩
+  · exact eq_of_blockOf_eq hf (List.getElem?_eq_getElem (bwd (fwd j)).isLt)
+      (List.getElem?_eq_getElem j.isLt) ((hbwd (fwd j)).symm.trans (hfwd j).symm)
+  · exact eq_of_blockOf_eq hf' (List.getElem?_eq_getElem (fwd (bwd j')).isLt)
+      (List.getElem?_eq_getElem j'.isLt) ((hfwd (bwd j')).symm.trans (hbwd j').symm)
+
+/-- A bijection of `Option (α ⊕ γ)` from two (a private helper). -/
+private def optionSumBijection {α β γ δ : Type} (f : IndexBijection α β)
+    (g : IndexBijection γ δ) : IndexBijection (Option (α ⊕ γ)) (Option (β ⊕ δ)) where
+  forward
+    | none => none
+    | some (.inl a) => some (.inl (f.forward a))
+    | some (.inr c) => some (.inr (g.forward c))
+  backward
+    | none => none
+    | some (.inl b) => some (.inl (f.backward b))
+    | some (.inr d) => some (.inr (g.backward d))
+  leftInv := by
+    rintro (_ | (a | c))
+    · rfl
+    · exact congrArg (some ∘ Sum.inl) (f.leftInv a)
+    · exact congrArg (some ∘ Sum.inr) (g.leftInv c)
+  rightInv := by
+    rintro (_ | (b | d))
+    · rfl
+    · exact congrArg (some ∘ Sum.inl) (f.rightInv b)
+    · exact congrArg (some ∘ Sum.inr) (g.rightInv d)
+
+/-- **A bijection of the stars keeping their blocks, under one function, is one of the indices at
+a split test** (support; ledger S0.exec): it keeps the matched star, a star's matching being its
+block's holding `c`, and which consumers each output meets (`outputMeetsSemantic_holds`); the lone
+consumers are the same. Choice: through `outputMeetsSemantic_holds`. -/
+theorem splitIndex_nonempty (hf : InFragment A B l) (hf' : InFragment A B l')
+    (hfun : functionOf A B l = functionOf A B l')
+    (π : IndexBijection (Fin l.length) (Fin l'.length))
+    (hπ : ∀ j : Fin l.length, blockOf A (l[(j : Nat)]).1 = blockOf A (l'[(π.forward j : Nat)]).1)
+    (hc : IsValue genSignature A c) (hG : IsSplit B G) :
+    Nonempty (IndexBijection (SplitIndex l c G) (SplitIndex l' c G)) := by
+  have hmat : ∀ {l : Cases} (j : Fin l.length), MatchesAt l c j ↔ blockOf A (l[(j : Nat)]).1 c := by
+    intro l j
+    constructor
+    · rintro ⟨p, hp, hu⟩
+      rw [List.getElem?_eq_getElem j.isLt] at hp
+      obtain rfl := Option.some.inj hp
+      exact ⟨hc, hu⟩
+    · rintro ⟨-, hu⟩
+      exact ⟨_, List.getElem?_eq_getElem j.isLt, hu⟩
+  have hsem : ∀ {l : Cases}, InFragment A B l → ∀ (j : Fin l.length) (s : Nat),
+      OutputMeets l G j s ↔ ∃ h, G[s]? = some h ∧ ∃ v w, blockOf A (l[(j : Nat)]).1 v ∧
+        functionOf A B l v w ∧ InstanceSet genSignature h.1 h.2 w := by
+    intro l hf j s
+    rw [outputMeetsSemantic_holds A B l hf G hG.2.1 j s]
+    constructor
+    · rintro ⟨p, h, hp, hs, rest⟩
+      rw [List.getElem?_eq_getElem j.isLt] at hp
+      obtain rfl := Option.some.inj hp
+      exact ⟨h, hs, rest⟩
+    · rintro ⟨h, hs, rest⟩
+      exact ⟨_, h, List.getElem?_eq_getElem j.isLt, hs, rest⟩
+  have hm : ∀ j : Fin l.length, MatchesAt l c j ↔ MatchesAt l' c (π.forward j) := fun j => by
+    rw [hmat, hmat, hπ j]
+  have ho : ∀ (j : Fin l.length) (s : Nat), OutputMeets l G j s ↔
+      OutputMeets l' G (π.forward j) s := fun j s => by
+    rw [hsem hf, hsem hf', hπ j, hfun]
+  have hlt : ∀ {l : Cases} {j s : Nat}, OutputMeets l G j s → j < l.length :=
+    fun ⟨_, _, hk, _, _⟩ => (List.getElem?_eq_some_iff.mp hk).1
+  have hm' : ∀ j' : Fin l'.length, MatchesAt l' c j' ↔ MatchesAt l c (π.backward j') :=
+    fun j' => by rw [hm (π.backward j'), π.rightInv]
+  have ho' : ∀ (j' : Fin l'.length) (s : Nat), OutputMeets l' G j' s ↔
+      OutputMeets l G (π.backward j') s := fun j' s => by
+    rw [ho (π.backward j') s, π.rightInv]
+  let legF : IndexBijection (LegIndex l c G) (LegIndex l' c G) :=
+    { forward := fun q => ⟨((π.forward ⟨q.1.1, hlt q.2.2⟩ : Nat), q.1.2),
+        fun h' => q.2.1 ((hm _).mpr h'), (ho _ _).mp q.2.2⟩
+      backward := fun q => ⟨((π.backward ⟨q.1.1, hlt q.2.2⟩ : Nat), q.1.2),
+        fun h' => q.2.1 ((hm' _).mpr h'), (ho' _ _).mp q.2.2⟩
+      leftInv := fun q => Subtype.ext (Prod.ext (by simp [π.leftInv]) rfl)
+      rightInv := fun q => Subtype.ext (Prod.ext (by simp [π.rightInv]) rfl) }
+  have hlone : ∀ s, (∀ k, ¬ OutputMeets l G k s) ↔ (∀ k, ¬ OutputMeets l' G k s) := fun s =>
+    ⟨fun h k hk => h _ ((ho' ⟨k, hlt hk⟩ s).mp hk),
+      fun h k hk => h _ ((ho ⟨k, hlt hk⟩ s).mp hk)⟩
+  let loneF : IndexBijection (LoneIndex l G) (LoneIndex l' G) :=
+    { forward := fun s => ⟨s.1, s.2.1, (hlone s.1).mp s.2.2⟩
+      backward := fun s => ⟨s.1, s.2.1, (hlone s.1).mpr s.2.2⟩
+      leftInv := fun _ => rfl
+      rightInv := fun _ => rfl }
+  exact ⟨optionSumBijection legF loneF⟩
+
+/-- **Class multiplicity over the closed points with every co-point: the guarded partition and the
+stated maps that refine it, proved** (generated; ledger G1.eqc, given S0.*; the statement
+`splitMultiplicityStated`): one guarded partition gives a bijection of the stars keeping their
+blocks (`exists_blockBijection`), so one star count, and at `∅` and `ε` the kernel is the star count
+(#564's `multiplicityKernel_holds`); at a split test it gives a bijection of the indices
+(`splitIndex_nonempty`), so of the classes (`splitMultiplicityAt_holds`). The guard set fixes the
+guard partition (`guardPartition_eq_of_guardSet`), and the sharing the function and the guard set
+(#566's `functionOf_eq_of_sharing`, `guardSet_eq_of_sharing`). Choice: through the class carrier and
+the bijections. -/
+theorem splitMultiplicityStated_holds : splitMultiplicityStated := by
+  intro A B Asel hA
+  have hpart : FragmentContract A B (guardedPartition A B) (ClosedTestClass A B)
+      (AgreeMultiplicity Asel) := by
+    intro l l' hf hf' hI X hX
+    have hfun : functionOf A B l = functionOf A B l' := congrArg Prod.fst hI
+    have hP : guardPartition A l = guardPartition A l' := congrArg Prod.snd hI
+    obtain ⟨π, hπ⟩ := exists_blockBijection hf hf' hP
+    rcases hX with hT | ⟨c, G, hc, hG, rfl⟩
+    · exact (multiplicityKernel_holds A B Asel hA l l' hf hf' X hT).mpr (IndexBijection.eq_of_fin π)
+    · exact (splitMultiplicityAt_holds A B Asel hA l l' hf hf' c G hc hG).mpr
+        (splitIndex_nonempty hf hf' hfun π hπ hc hG)
+  have hinc : RefinesOn A B (guardedIncidence A B)
+      (fun l l' => guardedPartition A B l = guardedPartition A B l') := by
+    intro l l' _ _ h
+    have h1 : functionOf A B l = functionOf A B l' := congrArg Prod.fst h
+    have h2 : guardSet l = guardSet l' := congrArg Prod.snd h
+    exact Prod.ext h1 (guardPartition_eq_of_guardSet h2)
+  have hsh : RefinesOn A B sharing
+      (fun l l' => guardedPartition A B l = guardedPartition A B l') := fun l l' hf hf' h =>
+    Prod.ext (functionOf_eq_of_sharing hf hf' h)
+      (guardPartition_eq_of_guardSet (guardSet_eq_of_sharing h))
+  exact ⟨hpart, fun l l' hf hf' h => hpart l l' hf hf' (hinc l l' hf hf' h),
+    fun l l' hf hf' h => hpart l l' hf hf' (hsh l l' hf hf' h), hinc, hsh⟩
+
+end Multiplicity
+
 end ContextualSufficiencyFull
 
 end TranscendentalSyntax.MLL.CaseTyped
