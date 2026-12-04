@@ -36,8 +36,9 @@ explicit finite fragment and an explicit test class, and which fail, each failur
 `l = [(g₀, t₀), …]` of cases; its constellation `caseStars l` has the star `[+i(gₖ), −o(tₖ)]`
 (`groundStar gₖ tₖ`) at `k`. The fragment at `A → B` is the presentations whose constellation is a
 case-defined arrow `A → B` at the fixed typing (`CaseArrow (arrowTyping A B) 0 1`), for generated
-types `A` and `B`. It is finite up to renaming: a generated type has finitely many patterns up to
-renaming, so `A → B` has finitely many presentations up to renaming and order. The restriction to
+types `A` and `B`. At fixed generated `A` and `B`, it is finite up to renaming and order: a
+generated type has finitely many patterns up to renaming, so `A → B` has finitely many
+presentations up to renaming and order, but not across all generated types. The restriction to
 lists is one of presentation: an R_c-admissible arrow's stars hold one `+i` and one `−o` ray each
 and otherwise pads (`ArrowShape`); the fragment takes them with no pad, the input ray first and the
 stars at `0, 1, …`. `fragmentCharacterised` states what the fragment is: a nonempty list of typed,
@@ -93,6 +94,8 @@ forgets is stated, so that none is vacuous.
   `ε`, linked to the consumer). The entries are the matched output `[−o(f c)]` (with `ε`, `[]`) and
   each unmatched star whole (with `ε`, its guard ray `[+i(gⱼ)]`). So `⊥1` in both readings holds
   exactly at one star, `⊥R` in both readings exactly at one star against `ε`, and `⊥fin` always.
+  `⊥fin` counts classes; the entries' finiteness is no separate statement, following from the
+  finite carrier.
 - *The kernels* (`multiplicityKernel`, `orthogonalOneKernel`, `rootsKernel`, `finConstant`,
   `epsilonEntriesKernel`, `entriesKernel`): for each observation, exactly when two arrows of the
   fragment agree over the class. Class multiplicity agrees at a test exactly when the star counts
@@ -103,18 +106,23 @@ forgets is stated, so that none is vacuous.
   to renaming (`SameEntries`).
 - *The stated interfaces* (`statedRefinements`, and the calibration's four separators): an interface
   meets the contract for an observation exactly when it refines the observation's kernel on the
-  fragment, since the contract asks that one interface give agreement at every test, and the
-  kernel says when two arrows agree there (by hand; not a stated theorem). So `starCount` is the
-  minimum for class multiplicity, `oneStar` for `⊥1` and `⊥R`, the trivial interface suffices for
-  `⊥fin`, `guardSet` for entries at `ε`, and `sharing` for entries over the class. The separators:
-  the function fails for multiplicity, `⊥1` and `⊥R` (`functionSeparator`, #557's constant and its
-  split); `oneStar` and the function fail for multiplicity (`countSeparator`); the guarded
-  incidence, the guarded partition and the guard set fail for entries over the class
-  (`sharingSeparator`: an output that shares the guard's variable of sort `1` against the constant
-  `⋆`); the guarded partition fails for entries at `ε` (`guardSeparator`: the guards `inl x` and
-  `inl ⋆` at a variable of sort `1`, one block).
+  fragment, since the contract asks that one interface give agreement at every test, and the kernel
+  says when two arrows agree there (by hand; not a stated theorem). So `starCount` is the kernel of
+  class multiplicity, `oneStar` that of `⊥1` and `⊥R`, and the trivial interface suffices for
+  `⊥fin`. For the entries the stated maps are sufficient, not exact. `guardSet` suffices at `ε` and
+  is the minimum among the stated maps there, but not the kernel, which identifies all the arrows
+  with one star (`SameEpsilonEntries`). `sharing` suffices over the class and is forced only at two
+  stars or more; at one star the kernel is the function (`SameEntries`). At `1 → 1`, `[(x, x)]` and
+  `[(⋆, ⋆)]` have one function and different guards and stars up to renaming, and their entries
+  agree at both tests. The separators: the function fails for multiplicity, `⊥1` and `⊥R`
+  (`functionSeparator`, #557's constant and its split); `oneStar` and the function fail for
+  multiplicity (`countSeparator`); the guarded incidence, the guarded partition and the guard set
+  fail for entries over the class (`sharingSeparator`: an output that shares the guard's variable of
+  sort `1` against the constant `⋆`); the guarded partition fails for entries at `ε`
+  (`guardSeparator`: the guards `inl x` and `inl ⋆` at a variable of sort `1`, one block).
 
-**The brief's hand analysis, checked here** ([Lean] where proved here, [hand] where only argued).
+**The brief's hand analysis, checked here** ([Lean] where proved, here or in
+`CaseTyped.ContextualSufficiencyKernels` and its calibration; [hand] where only argued).
 - *One class per star*: right, against `∅` and `ε`, for a selection of both sites' colours, with
   the entries the brief names [Lean: `classCensus`, `entryCensus`]. With pads, which the fragment
   excludes, every entry would carry its star's pads [hand].
@@ -122,17 +130,18 @@ forgets is stated, so that none is vacuous.
   classes"*: right, and more holds: the star count alone suffices for multiplicity and is its
   kernel, one test deciding [Lean: `multiplicityKernel`], and neither `oneStar` nor the function
   suffices [Lean: `countSeparator`]; `oneStar` alone suffices for `⊥1` in both readings and for
-  `⊥R` in both readings [hand: `orthogonalOneKernel`, `rootsKernel`].
+  `⊥R` in both readings [Lean: `orthogonalOneKernel`, `rootsKernel`].
 - *"Guarded star incidence" names two different maps*: the guard partition (blocks as sets of
   values) and the guards up to renaming. They differ at sorts with one closed value, where the
   guards `inl x` (`x : 1`) and `inl ⋆` have one block. The difference matters: entries at `ε` need
-  the guards up to renaming [hand: `guardSeparator`], and the partition is compositional while
+  more than the guard partition [Lean: `guardSeparator`], and the partition is compositional while
   the guards are not [hand, below].
 - *"Entries need variable sharing"*: right at input evaluation, where an unmatched star is an entry
-  whole [Lean: `entryCensus`; hand: `sharingSeparator`]; and at `ε` the outputs are not seen at all
-  [Lean: `entryCensus`], so `guardSet` suffices there [hand]. For two stars or more, the sharing is
-  then forced: entry support over the class agrees exactly when the stars agree up to renaming
-  [hand: `entriesKernel`]. At one star the function suffices [hand].
+  whole [Lean: `entryCensus`, `sharingSeparator`]; and at `ε` the outputs are not seen at all [Lean:
+  `entryCensus`], so `guardSet` suffices there [Lean: `epsilonEntriesKernel`]. For two stars or
+  more, the sharing is then forced: entry support over the class agrees exactly when the stars agree
+  up to renaming [Lean: `entriesKernel`]. At one star the function suffices, and is the kernel there
+  [Lean: `entriesKernel`].
 - *"The interface would be compositional: the composite's blocks are `f`'s blocks intersected with
   the preimages of `g`'s"*: right for the function with the guard partition, wrong for the guards up
   to renaming [hand, below].
@@ -151,7 +160,8 @@ forgets is stated, so that none is vacuous.
   ground cases, has two; `g ∘ f` has one star and `g ∘ f'` two.
 - *The guards up to renaming, and the guarded incidence*: not compositional. `f = {[+i(inl x),
   −o(x)], [+i(inr y), −o(⋆)]}` and `f' = {[+i(inl x), −o(⋆)], [+i(inr y), −o(⋆)]}`, `x, y : 1`, are
-  arrows `2 → 1` with one function and one guard set; with `g = [+i(⋆), −o(w)] : 1 → C`, `g ∘ f` has
+  arrows `2 → 1` with one function and one guard set; with `g = [+i(⋆), −o(w)] : 1 → C`, `w` a
+  closed value of `C` (say `⋆`, at `C = 1`; a variable `w` would break determinacy), `g ∘ f` has
   the guards `{inl ⋆, inr y}` and `g ∘ f'` the guards `{inl x, inr y}`.
 - *The sharing*: compositional: the composite's stars up to renaming are the `[+i(σgₖ), −o(σt'ⱼ)]`,
   determined up to renaming by the factors' stars up to renaming, an mgu being unique up to
@@ -169,10 +179,12 @@ both: it proves the first [Lean], and the second stays a target there [hand].
   with each consumer whose guard unifies with `tⱼ`; and each consumer that no output meets is a
   class alone (`ContextualSufficiencyFull.splitCensus`). So the count is
   `1 + Σ_{j ≠ k₀} #{m : tⱼ ~ hₘ} + #{m : no tₖ ~ hₘ}`, `k₀` the matched star: the star count no
-  longer suffices (the split identity of `2` and the split constant `inl ⋆` have two stars each and
-  three against two classes at `[−i(inl ⋆)] ⊎ ([+o(inl ⋆)] + [+o(inr ⋆)])`,
-  `ContextualSufficiencyFull.splitCountSeparator`), while the function with the guard partition
-  does, typed patterns over generated types unifying exactly when they share a closed instance
+  longer suffices. At `[−i(inl ⋆)] ⊎ ([+o(inl ⋆)] + [+o(inr ⋆)])`, the split identity of `2` and
+  the split constant `inl ⋆` have two stars each, and two and three classes: the identity the
+  matched fork and the leg of its `inr` star; the constant the matched fork, the leg of its `inr`
+  star to the consumer `inl ⋆`, and the consumer `inr ⋆` alone
+  (`ContextualSufficiencyFull.splitCountSeparator`). The function with the guard partition does
+  suffice, typed patterns over generated types unifying exactly when they share a closed instance
   (`ContextualSufficiencyFull.outputMeetsSemantic` and `splitMultiplicityStated`). It is not the
   kernel: the split identity and the swap of `2` agree at every closed-point test
   (`ContextualSufficiencyFull.splitKernelCoarser`).
@@ -227,7 +239,9 @@ construction is an analogy of motivation only, and not used.
   (`CaseTyped.Targets`, l. 869) and D-3's Lemma A (`CaseTyped.Composition`).
 
 **What is not claimed.**
-- Any proof here: every statement is a `Prop`.
+- *A proof in this module*: every statement here is a `Prop`; the proofs are in
+  `CaseTyped.ContextualSufficiencyProofs`, `CaseTyped.ContextualSufficiencyKernels` and the two
+  calibrations.
 - *Anything beyond the fragment and the test class*: no theorem here about pads, other
   presentations, split co-points, points with variables or other selections; the hand analyses
   above are not statements here (`CaseTyped.ContextualSufficiencyFull` states the split co-points
