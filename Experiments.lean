@@ -77,6 +77,9 @@ import Experiments.CaseTyped.FibreComprehensionProofs
 import Experiments.CaseTyped.FibreComprehensionCalibration
 import Experiments.CaseTyped.DirectWitnesses
 import Experiments.CaseTyped.DirectWitnessesProofs
+import Experiments.CaseTyped.FibreComprehensionUniform
+import Experiments.CaseTyped.FibreComprehensionUniformProofs
+import Experiments.CaseTyped.FibreComprehensionUniformCalibration
 import Experiments.CaseTyped.EmptyTypeCalibration
 import Experiments.CaseTyped.ProvenanceCalibration
 import Experiments.CaseTyped.AnchoredProbes
@@ -227,6 +230,10 @@ import Experiments.CaseTyped.ContextualSufficiencyProofs
 import Experiments.CaseTyped.ContextualSufficiencyCalibration
 import Experiments.CaseTyped.ContextualSufficiencyKernels
 import Experiments.CaseTyped.ContextualSufficiencyKernelsCalibration
+import Experiments.CaseTyped.CentralComparisonGate
+import Experiments.CaseTyped.CentralComparisonGateCalibration
+import Experiments.CaseTyped.CentralComparisonTwist
+import Experiments.CaseTyped.CentralComparisonMixedCalibration
 import Experiments.CaseTyped.ContextualSufficiencyFull
 import Experiments.CaseTyped.ContextualSufficiencyFullProofs
 import Experiments.CaseTyped.ContextualSufficiencyFullCalibration
