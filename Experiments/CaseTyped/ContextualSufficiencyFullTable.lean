@@ -10,34 +10,62 @@ reconstruction in the main library. This module proves the general statements of
 the variable-point census and separators and the full table as stated". No statement of
 `CaseTyped.ContextualSufficiencyFull`, or of any other module, is changed here. Each proof is
 `ContextualSufficiencyFull.X_holds` for its statement `X`, and every other declaration is in the
-namespace `ContextualSufficiencyFullTable`. **Status: `varPointTestAdmissible` is proved, as
-stated.**
+namespace `ContextualSufficiencyFullTable`. **Status: two statements of item 2 are proved, as
+stated, and none was found false: `varPointTestAdmissible` and `varPointCensus`.**
 
 **What it proves.**
 - *The typed points are tests of the sequent* (`varPointTestAdmissible_holds`): `[−i(p)]`,
   `p ∈ T_A`, is a member of `⟦A⟧` (`typeMembers_holds`, with `universeOne_point`), and `∅` and `ε`
   are co-points of every type, so `[−i(p)] ⊎ (Q ⊎ ∅)` is a test of `⊢ A^⊥, B`
   (`arrowSequentTests_holds`).
+- *The census at a typed point* (`exists_matchesAt`, `varPointCensus_holds`): some star matches `p`,
+  `p` having a closed instance that a guard covers; the links are #564's, for any plain point; there
+  is one class per star, each matched star with its own copy of the point. Each class is #564's,
+  alone, a leg to the consumer or a fork, but for a matched star against `∅`: its leg to the point
+  is #570's `exists_legClassAt`, whose entry is the output `[−o(tσ)]` for a principal unifier `σ` of
+  the guard and `p`. Every class has a vertex at a star of the arrow, the point's and the consumer's
+  rays being linked to stars only, and the labels tell the classes apart.
 
 **Source contract.** The statements are `CaseTyped.ContextualSufficiencyFull`'s, from the review of
 #557 (review 6177802951), item 5, and the review of #570 (review 6184892318), item 1; their source
 contract is theirs. The facts used: from #561 (`CaseTyped.BoundaryTestCensusProofs`):
-`coPoints_empty` (l. 1341); from R_c⁺: `typeMembers_holds` (`CaseTyped.InternalCompleteness`,
-l. 627), `universeOne_point`, `arrowSequentTests_holds` and `discardStar_coPoints`
-(`CaseTyped.Roles`, ll. 288, 707 and 610), `sortInhabited_gen` (`CaseTyped.Sorts`, l. 961) and
-`ErasedEquivalent.refl` (`LocalisedStellar.ErasedMatching`).
+`exists_edgeAt` and `coPoints_empty` (ll. 541 and 1341); from #564
+(`CaseTyped.ContextualSufficiencyProofs`): `caseStars_eq_some`, `occurs_caseStars`,
+`rayRef_caseStars`, `rayKind_union`, `rayRef_union_even`, `rayRef_union_point`,
+`rayRef_union_consumer`, `occurs_union`, `linkedRefs_union_iff`, `caseConditions_of_inFragment`,
+`exists_isolatedClass`, `exists_boundLegClass` and `exists_forkClassAt` (ll. 168, 175, 182, 249,
+265, 272, 281, 292, 341, 432, 751, 993 and 1335); from #570
+(`CaseTyped.ContextualSufficiencyFullProofs`): `exists_legClassAt` (l. 659). From the main
+library: `rayInjectiveSaturated_iff_not_linkable` (`TranscendentalSyntax.RayInjectiveSaturation`,
+l. 954) and `Term.subst_of_ground` (`TranscendentalSyntax.TermVariables`, l. 127). From R_c⁺:
+`typeMembers_holds` (`CaseTyped.InternalCompleteness`, l. 627), `universeOne_point`,
+`arrowSequentTests_holds` and `discardStar_coPoints` (`CaseTyped.Roles`, ll. 288, 707 and 610),
+`exists_closedSorted_gen` (`CaseTyped.NegativeGuardProofs`, l. 254), `ground_of_isValue` and
+`isValue_subst_of_closedSorted` (`CaseTyped.Grounding`, ll. 561 and 1284), `InTWith.plainTerm` and
+`sortInhabited_gen` (`CaseTyped.Sorts`, ll. 410 and 961); from R00: `ErasedEquivalent.refl`
+(`LocalisedStellar.ErasureCongruence`, l. 621).
 
 **What is not claimed.** Anything beyond the statements proved: the fragment of list presentations,
 the typed points with `∅` or `ε`, and selections of both boundary sites' colours. No closure of
 B1.5 or of C3; nothing about HoTT, dependent or identity types; nothing at N.
 
-**Choices made here.** None beyond the statements'.
+**Choices made here.**
+- *The classes are found by saturation and embeddings*, #561's and #564's method: a class with a
+  vertex at a star is that star's, by the uniqueness of #564's and #570's classes around one star.
+- *The private helpers copy #564's census links and #564's and #570's ray and class helpers*,
+  private there: `plainTerm_X`, `underlying_siteRay`, `onRaw_sealed`, `labels_of_onStars`,
+  `plain_of`, `census_link_guard`, `census_not_link_guard`, `census_link_output`,
+  `census_link_test`, `census_isolated` and `census_rays`.
 
-**Choice.** `varPointTestAdmissible_holds` rests on `propext` and `Quot.sound` at most, as the axiom
-probe reports.
+**Choice.** As the axiom probe reports, `Classical.choice` is in all three public declarations:
+`varPointTestAdmissible_holds`, through `typeMembers_holds`, whose (⇐) half reads the co-points'
+shadows; `exists_matchesAt`, through `caseConditions_of_inFragment`; and `varPointCensus_holds`,
+through the class carrier.
 
 **Ledger** (plan §4). Scope: base. Supplied here: nothing. Generated here, proved:
-`varPointTestAdmissible_holds` (G0.roles, given S0.*).
+`varPointTestAdmissible_holds` (G0.roles, given S0.*); `varPointCensus_holds` (G1.eqc, given S0.*
+and L.hMGU). Support, proved: the match at a typed point, `exists_matchesAt` (S0.exec). The private
+helpers have no rows.
 
 **Imports.** `CaseTyped.ContextualSufficiencyFullProofs`, for #570's lemmas, and through it the
 statements, #564's and #566's lemmas and the regime's roles and members. No calibration module.
@@ -47,15 +75,377 @@ namespace TranscendentalSyntax.MLL.CaseTyped
 
 open SourceStellar
 
+namespace ContextualSufficiencyFullTable
+
+open ConstantSplitCensus BoundaryTestCensus ContextualSufficiency ContextualSufficiencyKernels
+  ContextualSufficiencyFull
+
+/-! ## Terms, rays and classes: private copies
+
+#564's and #570's helpers that this module needs are private there; these are copies, listed in
+the header. -/
+
+section Helpers
+
+private theorem plainTerm_X : PlainTerm X := .var 0
+
+/-- The colour-erased site ray (a private helper; #564's and #570's are private). -/
+private theorem underlying_siteRay (b : Bool) (ℓ : StableSite) {t : Term signature}
+    (ht : PlainTerm t) :
+    Term.underlying (LocalisedStellar.siteRay b ℓ t) = Term.app (.plain ℓ.colour) fun _ => t := by
+  show Term.app (.plain ℓ.colour) (fun _ => Term.underlying t) = _
+  rw [PlainTerm.underlying_eq ht]
+
+/-- A class's representative on `R` uses every linkable port (a private helper; #561's, #564's and
+#570's are private). -/
+private theorem onRaw_sealed {R : RawConstellation signature} {A : Bool → Nat → Prop}
+    (d : RayInjectiveCorrectSaturatedDiagram (quotientOfRaw R) A) :
+    ∀ p, ¬ PortIncident (presentedDiagramOver d.onRaw) p →
+      ¬ (presentedDiagramOver d.onRaw).Linkable p :=
+  (rayInjectiveSaturated_iff_not_linkable _ d.onRaw_rayInjective).mp d.onRaw_saturated
+
+/-- The labels of any representative of a class are the stars that `OnStars` names (a private
+helper; #564's and #570's are private). -/
+private theorem labels_of_onStars {R : RawConstellation signature} {A : Bool → Nat → Prop}
+    {d : RayInjectiveCorrectSaturatedDiagram (quotientOfRaw R) A}
+    {L : List Nat} {m : Nat} (h : OnStars d L m) {δ : DiagramOver (quotientOfRaw R) A}
+    (hδ : sourceDiagramOf δ = d.val.val) :
+    (∀ a ∈ L, ∃ v, δ.diagram.presentation.map.vertex v = a) ∧
+      ∀ v, δ.diagram.presentation.map.vertex v ∈ L := by
+  obtain ⟨δ₁, hδ₁, hv₁, -, hl₁⟩ := h
+  obtain ⟨iso⟩ := Quotient.exact (hδ₁.trans hδ.symm)
+  refine ⟨fun a ha => ?_, fun v => ?_⟩
+  · obtain ⟨k, hk, rfl⟩ := List.getElem_of_mem ha
+    let v₁ : Fin δ₁.graph.vertexCount := ⟨k, by omega⟩
+    refine ⟨iso.vertex.forward v₁, (iso.starLabel v₁).symm.trans ?_⟩
+    have h1 := hl₁ v₁
+    rw [List.getElem?_eq_getElem hk] at h1
+    exact (Option.some.inj h1).symm
+  · have h1 := hl₁ (iso.vertex.backward v)
+    rw [iso.starLabel, iso.vertex.rightInv] at h1
+    exact List.mem_of_getElem? h1
+
+/-- The cases of a presentation that meets the conditions are plain (a private helper; #564's and
+#570's are private). -/
+private theorem plain_of {A B : CaseSort genSignature.Base} {l : Cases} (h : CaseConditions A B l) :
+    ∀ q ∈ l, PlainTerm q.1 ∧ PlainTerm q.2 :=
+  fun q hq => by
+    obtain ⟨Γ, hg, ht⟩ := h.typed q hq
+    exact ⟨InTWith.plainTerm hg, InTWith.plainTerm ht⟩
+
+end Helpers
+
+/-! ## The census at a typed point
+
+#564's census against `[−i(c)] ⊎ (Q ⊎ ∅)`, for a point `p` with variables: several stars match, and
+each matched star's class has its own copy of the point. Each star's class is #564's, but for the
+matched star against `∅`, whose leg to the point is #570's `exists_legClassAt`, its entry the output
+instantiated by a principal unifier of the guard and `p`. The links' helpers copy #564's, private
+there; they hold for any point. -/
+
+section VarCensus
+
+variable {A B : CaseSort genSignature.Base} {l : Cases} {p : Term signature} {e : Bool}
+  {Asel : Bool → Nat → Prop}
+
+/-- **A typed point is matched by some star** (support; ledger S0.exec): `p ∈ T_A` has a closed
+sorted instance, a closed value of `A` (`exists_closedSorted_gen`, `isValue_subst_of_closedSorted`),
+which some guard unifies with, the guards being exhaustive; the closed instance unified, the guard
+unifies with `p`. Choice: through `caseConditions_of_inFragment`. -/
+theorem exists_matchesAt (hf : InFragment A B l) {Δ : SortCtx genSignature}
+    (hp : InT genSignature Δ A p) : ∃ k, MatchesAt l p k := by
+  obtain ⟨θ, hθ⟩ := exists_closedSorted_gen Δ
+  have hv := isValue_subst_of_closedSorted hθ hp
+  obtain ⟨q, hq, α, β, hαβ⟩ := (caseConditions_of_inFragment hf).exhaustive _ hv
+  obtain ⟨k, hk⟩ := List.mem_iff_getElem?.mp hq
+  exact ⟨k, q, hk, α, θ, hαβ.trans (Term.subst_of_ground (ground_of_isValue hv) β)⟩
+
+/-- The census links, from either end (private helpers; #564's, private there). -/
+private theorem census_link_guard
+    (hL : ∀ a b, ((caseStars l).disjointUnion (inputTest p e)).LinkedRefs Asel a b ↔
+      CensusLink l p e a b ∨ CensusLink l p e b a)
+    {j : Nat} (hj : MatchesAt l p j) (b : Nat × Nat) :
+    ((caseStars l).disjointUnion (inputTest p e)).LinkedRefs Asel (2 * j, 0) b ↔ b = (1, 0) := by
+  rw [hL]
+  unfold CensusLink
+  constructor
+  · rintro ((⟨j', -, h1, rfl⟩ | ⟨-, j', -, h1, -⟩) | (⟨j', -, -, h2⟩ | ⟨-, j', -, -, h2⟩))
+    · rfl
+    · simp only [Prod.mk.injEq] at h1
+      omega
+    · simp only [Prod.mk.injEq] at h2
+      omega
+    · simp only [Prod.mk.injEq] at h2
+      omega
+  · rintro rfl
+    exact .inl (.inl ⟨j, hj, rfl, rfl⟩)
+
+private theorem census_not_link_guard
+    (hL : ∀ a b, ((caseStars l).disjointUnion (inputTest p e)).LinkedRefs Asel a b ↔
+      CensusLink l p e a b ∨ CensusLink l p e b a)
+    {j : Nat} (hj : ¬ MatchesAt l p j) (b : Nat × Nat) :
+    ¬ ((caseStars l).disjointUnion (inputTest p e)).LinkedRefs Asel (2 * j, 0) b := by
+  rw [hL]
+  unfold CensusLink
+  rintro ((⟨j', hj', h1, -⟩ | ⟨-, j', -, h1, -⟩) | (⟨j', -, -, h2⟩ | ⟨-, j', -, -, h2⟩))
+  · simp only [Prod.mk.injEq] at h1
+    have hjj : j' = j := by omega
+    exact hj (hjj ▸ hj')
+  · simp only [Prod.mk.injEq] at h1
+    omega
+  · simp only [Prod.mk.injEq] at h2
+    omega
+  · simp only [Prod.mk.injEq] at h2
+    omega
+
+private theorem census_link_output
+    (hL : ∀ a b, ((caseStars l).disjointUnion (inputTest p e)).LinkedRefs Asel a b ↔
+      CensusLink l p e a b ∨ CensusLink l p e b a)
+    {j : Nat} (hjn : j < l.length) (b : Nat × Nat) :
+    ((caseStars l).disjointUnion (inputTest p e)).LinkedRefs Asel (2 * j, 1) b ↔
+      e = true ∧ b = (3, 0) := by
+  rw [hL]
+  unfold CensusLink
+  constructor
+  · rintro ((⟨j', -, h1, -⟩ | ⟨he, j', -, -, rfl⟩) | (⟨j', -, -, h2⟩ | ⟨-, j', -, -, h2⟩))
+    · simp only [Prod.mk.injEq] at h1
+      omega
+    · exact ⟨he, rfl⟩
+    · simp only [Prod.mk.injEq] at h2
+      omega
+    · simp only [Prod.mk.injEq] at h2
+      omega
+  · rintro ⟨he, rfl⟩
+    exact .inl (.inr ⟨he, j, hjn, rfl, rfl⟩)
+
+private theorem census_link_test
+    (hL : ∀ a b, ((caseStars l).disjointUnion (inputTest p e)).LinkedRefs Asel a b ↔
+      CensusLink l p e a b ∨ CensusLink l p e b a)
+    {k q x y : Nat} (hk : k = 1 ∨ k = 3)
+    (h : ((caseStars l).disjointUnion (inputTest p e)).LinkedRefs Asel (k, q) (x, y)) :
+    ∃ j, j < l.length ∧ x = 2 * j := by
+  rw [hL] at h
+  unfold CensusLink at h
+  rcases h with ((⟨j', -, h1, -⟩ | ⟨-, j', -, h1, -⟩) |
+    (⟨j', ⟨q', hq', -⟩, h1, -⟩ | ⟨-, j', hj', h1, -⟩))
+  · simp only [Prod.mk.injEq] at h1
+    omega
+  · simp only [Prod.mk.injEq] at h1
+    omega
+  · simp only [Prod.mk.injEq] at h1
+    exact ⟨j', (List.getElem?_eq_some_iff.mp hq').1, h1.1⟩
+  · simp only [Prod.mk.injEq] at h1
+    exact ⟨j', hj', h1.1⟩
+
+private theorem census_isolated
+    (hL : ∀ a b, ((caseStars l).disjointUnion (inputTest p false)).LinkedRefs Asel a b ↔
+      CensusLink l p false a b ∨ CensusLink l p false b a)
+    {j : Nat} (hj : ¬ MatchesAt l p j) (a b : Nat × Nat)
+    (h : ((caseStars l).disjointUnion (inputTest p false)).LinkedRefs Asel a b) :
+    a.1 ≠ 2 * j ∧ b.1 ≠ 2 * j := by
+  rw [hL] at h
+  unfold CensusLink at h
+  rcases h with ((⟨j', hj', rfl, rfl⟩ | ⟨h, -⟩) | (⟨j', hj', rfl, rfl⟩ | ⟨h, -⟩))
+  · refine ⟨fun h1 => hj ?_, fun h1 => by change 1 = 2 * j at h1; omega⟩
+    have hjj : j' = j := by change 2 * j' = 2 * j at h1; omega
+    exact hjj ▸ hj'
+  · cases h
+  · refine ⟨fun h1 => by change 1 = 2 * j at h1; omega, fun h1 => hj ?_⟩
+    have hjj : j' = j := by change 2 * j' = 2 * j at h1; omega
+    exact hjj ▸ hj'
+  · cases h
+
+/-- The positions of the union's rays (a private helper; #564's, private there). -/
+private theorem census_rays {k q : Nat} {x : Term signature}
+    (h : ((caseStars l).disjointUnion (inputTest p e)).rayRef k q = some x) :
+    (k % 2 = 0 → q = 0 ∨ q = 1) ∧ (k = 1 → q = 0) ∧ (k = 3 → q = 0) := by
+  rcases rayKind_union h with ⟨j, q', -, rfl, rfl, -⟩ | ⟨j, q', -, rfl, rfl, -⟩ | ⟨rfl, rfl, -⟩ |
+    ⟨-, rfl, rfl, -⟩
+  · exact ⟨fun _ => .inl rfl, fun h => by omega, fun h => by omega⟩
+  · exact ⟨fun _ => .inr rfl, fun h => by omega, fun h => by omega⟩
+  · exact ⟨fun h => by omega, fun _ => rfl, fun h => by omega⟩
+  · exact ⟨fun h => by omega, fun h => by omega, fun _ => rfl⟩
+
+/-- **The class of one star against `[−i(p)] ⊎ (Q ⊎ ∅)`** (a private helper): a matched star's leg
+to the point (`∅`), whose entry is its output instantiated by a principal unifier of its guard and
+`p`, or its fork with the point and the consumer (`ε`), with entry `[]`; an unmatched star alone
+(`∅`) or its leg to the consumer (`ε`), with the star or its guard ray as its entry; in each case
+equal to every class with a vertex at the star. -/
+private theorem varCensus_starClass (h : CaseConditions A B l) (plainP : PlainTerm p)
+    (hA : MatchesBoth Asel) {j : Nat} {q : Term signature × Term signature}
+    (hq : l[j]? = some q) :
+    ∃ cl : Classes Asel (caseStars l) (inputTest p e),
+      (∀ d : Classes Asel (caseStars l) (inputTest p e),
+        (∃ u, d.onRaw.presentation.map.vertex u = 2 * j) → d = cl) ∧
+      (MatchesAt l p j → OnStars cl (cond e [2 * j, 1, 3] [2 * j, 1]) (cond e 2 1) ∧
+        ∀ hMGU : HMGU,
+          (e = true → rayInjectiveExecution hMGU cl = UnorderedAlphaStar.empty) ∧
+          (e = false → ∃ σ ρ, PrincipalUnifier q.1 p σ ρ ∧
+            rayInjectiveExecution hMGU cl = outputEntry (Term.subst σ q.2))) ∧
+      (¬ MatchesAt l p j → OnStars cl (cond e [2 * j, 3] [2 * j]) (cond e 1 0) ∧
+        ∀ hMGU : HMGU, rayInjectiveExecution hMGU cl = cond e (guardEntry q.1) (starEntry q)) := by
+  have hL := linkedRefs_union_iff (e := e) hA (plain_of h) plainP
+  have hqm : q ∈ l := List.mem_of_getElem? hq
+  have hjn : j < l.length := (List.getElem?_eq_some_iff.mp hq).1
+  have pq1 := (plain_of h q hqm).1
+  have pq2 := (plain_of h q hqm).2
+  have hx0 : ((caseStars l).disjointUnion (inputTest p e)).rayRef (2 * j) 0 =
+      some (LocalisedStellar.siteRay true (rootSite 0) q.1) :=
+    (rayRef_union_even _ _).trans (rayRef_caseStars.mpr ⟨q, hq, .inl ⟨rfl, rfl⟩⟩)
+  have hx1 : ((caseStars l).disjointUnion (inputTest p e)).rayRef (2 * j) 1 =
+      some (LocalisedStellar.siteRay false (rootSite 1) q.2) :=
+    (rayRef_union_even _ _).trans (rayRef_caseStars.mpr ⟨q, hq, .inr ⟨rfl, rfl⟩⟩)
+  by_cases hm : MatchesAt l p j
+  · have hu : LocalisedStellar.Unifiable q.1 p := by
+      obtain ⟨q', hq', hu⟩ := hm
+      rw [hq] at hq'
+      cases hq'
+      exact hu
+    cases e with
+    | false =>
+        have hfree : ∀ b, ¬ ((caseStars l).disjointUnion (inputTest p false)).LinkedRefs Asel
+            (2 * j, 1) b := fun b hb => absurd ((census_link_output hL hjn b).mp hb).1 (by decide)
+        have hrays : ∀ k r x, ((caseStars l).disjointUnion (inputTest p false)).rayRef k r =
+            some x → (k = 2 * j → r = 0 ∨ r = 1) ∧ (k = 1 → r = 0) :=
+          fun k r x hx => ⟨fun hk => (census_rays hx).1 (by omega), (census_rays hx).2.1⟩
+        obtain ⟨cl, hOn, hE, huniq⟩ := exists_legClassAt (i := 2 * j) (j := 1) (qL := 0) (qF := 1)
+          (by omega) (by decide) ((census_link_guard hL hm _).mpr rfl) hfree hrays (bL := true)
+          pq1 plainP hx0 rayRef_union_point hx1 hu
+        refine ⟨cl, fun d ⟨u, hu'⟩ => ?_,
+          fun _ => ⟨hOn, fun hMGU => ⟨fun he => absurd he (by decide), fun _ => hE hMGU⟩⟩,
+          fun hn => absurd hm hn⟩
+        obtain ⟨a, w, r, hla, ha⟩ := exists_edgeAt (onRaw_sealed d) u (p := 0) (b := (1, 0))
+          (by rw [hu']; exact (census_link_guard hL hm _).mpr rfl)
+        rw [hu'] at hla
+        obtain ⟨hw, rfl⟩ := Prod.mk.inj ((census_link_guard hL hm _).mp hla)
+        exact huniq d u w a hu' hw ha
+    | true =>
+        have hrays : ∀ k r x, ((caseStars l).disjointUnion (inputTest p true)).rayRef k r =
+            some x → (k = 2 * j → r = 0 ∨ r = 1) ∧ (k = 1 → r = 0) ∧ (k = 3 → r = 0) :=
+          fun k r x hx => ⟨fun hk => (census_rays hx).1 (by omega), (census_rays hx).2⟩
+        obtain ⟨α, β, hαβ⟩ := hu
+        have hsol : ∃ θa θb θc : Nat → Term signature,
+            Term.subst θa (Term.underlying (LocalisedStellar.siteRay true (rootSite 0) q.1)) =
+              Term.subst θb (Term.underlying (LocalisedStellar.siteRay false (rootSite 0) p)) ∧
+            Term.subst θa (Term.underlying (LocalisedStellar.siteRay false (rootSite 1) q.2)) =
+              Term.subst θc (Term.underlying (LocalisedStellar.siteRay true (rootSite 1) X)) := by
+          refine ⟨α, β, fun _ => Term.subst α q.2, ?_, ?_⟩
+          · rw [underlying_siteRay _ _ pq1, underlying_siteRay _ _ plainP]
+            show Term.app _ (fun _ => Term.subst α q.1) = Term.app _ (fun _ => Term.subst β p)
+            rw [hαβ]
+          · rw [underlying_siteRay _ _ pq2, underlying_siteRay _ _ plainTerm_X]
+            rfl
+        obtain ⟨cl, hOn, hE, huniq⟩ := exists_forkClassAt (a := 2 * j) (b := 1) (c := 3)
+          (by omega) (by omega) (by decide) (census_link_guard hL hm)
+          (fun y => (census_link_output hL hjn y).trans ⟨fun h => h.2, fun h => ⟨rfl, h⟩⟩) hrays
+          hx0 hx1 rayRef_union_point rayRef_union_consumer hsol
+        exact ⟨cl, huniq, fun _ => ⟨hOn, fun hMGU => ⟨fun _ => hE hMGU, fun he => absurd he
+          (by decide)⟩⟩, fun hn => absurd hm hn⟩
+  · cases e with
+    | false =>
+        have hocc : (((caseStars l).disjointUnion (inputTest p false)) (2 * j)).isSome := by
+          rw [RawConstellation.disjointUnion_even]
+          exact occurs_caseStars.mpr hjn
+        obtain ⟨cl, hOn, hE, huniq⟩ :=
+          exists_isolatedClass (A := Asel) ⟨2 * j, hocc⟩ (census_isolated hL hm)
+        have hstar : ((caseStars l).disjointUnion (inputTest p false)).starAt ⟨2 * j, hocc⟩ =
+            groundStar q.1 q.2 :=
+          Option.get_of_eq_some _ ((RawConstellation.disjointUnion_even _ _ _).trans
+            (caseStars_eq_some.mpr ⟨q, hq, rfl⟩))
+        refine ⟨cl, huniq, fun hm' => absurd hm' hm, fun _ => ⟨hOn, fun hMGU => ?_⟩⟩
+        rw [hE hMGU, hstar]
+        rfl
+    | true =>
+        have hrays : ∀ k r x, ((caseStars l).disjointUnion (inputTest p true)).rayRef k r =
+            some x → (k = 2 * j → r = 1 ∨ r = 0) ∧ (k = 3 → r = 0) :=
+          fun k r x hx => ⟨fun hk => ((census_rays hx).1 (by omega)).symm, (census_rays hx).2.2⟩
+        obtain ⟨cl, hOn, hE, huniq⟩ := exists_boundLegClass (i := 2 * j) (j := 3) (qL := 1)
+          (qF := 0) (by omega) (by decide)
+          (fun y => (census_link_output hL hjn y).trans ⟨fun h => h.2, fun h => ⟨rfl, h⟩⟩)
+          (census_not_link_guard hL hm) hrays (b := false) pq2 hx1 rayRef_union_consumer hx0
+        exact ⟨cl, huniq, fun hm' => absurd hm' hm, fun _ => ⟨hOn, fun hMGU => hE hMGU⟩⟩
+
+/-- **The classes of a presentation's union with a typed point's test** (a private helper): one
+class per star, distinct, and no other, with the shapes and entries of `varCensus_starClass`; a
+class with a vertex at the point or at the consumer has one at a star, their rays being linked to
+stars only, and the point is matched (`exists_matchesAt`). -/
+private theorem varCensus_classes (hf : InFragment A B l) {Δ : SortCtx genSignature}
+    (hp : InT genSignature Δ A p) (hA : MatchesBoth Asel) :
+    ∃ cls : Fin l.length → Classes Asel (caseStars l) (inputTest p e),
+      (∀ d, ∃ k, d = cls k) ∧ (∀ k k', cls k = cls k' → k = k') ∧
+      ∀ (k : Fin l.length) (q : Term signature × Term signature), l[(k : Nat)]? = some q →
+        (MatchesAt l p k →
+          OnStars (cls k) (cond e [2 * (k : Nat), 1, 3] [2 * (k : Nat), 1]) (cond e 2 1) ∧
+          ∀ hMGU : HMGU,
+            (e = true → rayInjectiveExecution hMGU (cls k) = UnorderedAlphaStar.empty) ∧
+            (e = false → ∃ σ ρ, PrincipalUnifier q.1 p σ ρ ∧
+              rayInjectiveExecution hMGU (cls k) = outputEntry (Term.subst σ q.2))) ∧
+        (¬ MatchesAt l p k →
+          OnStars (cls k) (cond e [2 * (k : Nat), 3] [2 * (k : Nat)]) (cond e 1 0) ∧
+          ∀ hMGU : HMGU, rayInjectiveExecution hMGU (cls k) =
+            cond e (guardEntry q.1) (starEntry q)) := by
+  have h := caseConditions_of_inFragment hf
+  have plainP : PlainTerm p := InTWith.plainTerm hp
+  have hspec := fun k : Fin l.length =>
+    varCensus_starClass (e := e) h plainP hA (List.getElem?_eq_getElem k.isLt)
+  let cls := fun k => Classical.choose (hspec k)
+  have hcls : ∀ k, _ := fun k => Classical.choose_spec (hspec k)
+  have hL := linkedRefs_union_iff (e := e) hA (plain_of h) plainP
+  have hsym : ∀ {a b}, ((caseStars l).disjointUnion (inputTest p e)).LinkedRefs Asel a b →
+      ((caseStars l).disjointUnion (inputTest p e)).LinkedRefs Asel b a :=
+    fun ⟨x, y, hx, hy, hd⟩ => ⟨y, x, hy, hx, hd.symm⟩
+  -- the stars of a class's representative
+  have hshape : ∀ k : Fin l.length, ∃ L m, OnStars (cls k) L m ∧ 2 * (k : Nat) ∈ L ∧
+      ∀ a ∈ L, a = 2 * (k : Nat) ∨ a = 1 ∨ a = 3 := fun k => by
+    by_cases hm : MatchesAt l p k
+    · refine ⟨_, _, ((hcls k).2.1 hm).1, ?_, ?_⟩ <;> cases e <;> simp
+    · refine ⟨_, _, ((hcls k).2.2 hm).1, ?_, ?_⟩ <;> cases e <;> simp
+  refine ⟨cls, fun d => ?_, fun k k' hkk => ?_, fun k q hq => ?_⟩
+  · have hsat := onRaw_sealed d
+    let v₀ : Fin d.onRaw.presentation.graph.vertexCount := ⟨0, d.onRaw.connected.1⟩
+    have hat : ∀ j (hj : j < l.length) u, d.onRaw.presentation.map.vertex u = 2 * j →
+        ∃ k, d = cls k := fun j hj u hu => ⟨⟨j, hj⟩, (hcls ⟨j, hj⟩).1 d ⟨u, hu⟩⟩
+    rcases occurs_union (d.onRaw.presentation.map.vertexDefined v₀) with ⟨h1, h2⟩ | h1 | ⟨he, h1⟩
+    · exact hat _ h2 v₀ (by omega)
+    · obtain ⟨k₀, hk₀⟩ := exists_matchesAt hf hp
+      obtain ⟨-, w, q, hlw, -⟩ := exists_edgeAt hsat v₀ (p := 0) (b := (2 * k₀, 0))
+        (by rw [h1]; exact hsym ((census_link_guard hL hk₀ _).mpr rfl))
+      rw [h1] at hlw
+      obtain ⟨j, hj, hw⟩ := census_link_test hL (.inl rfl) hlw
+      exact hat j hj w hw
+    · have hn : 0 < l.length := List.length_pos_iff.mpr h.nonempty
+      obtain ⟨-, w, q, hlw, -⟩ := exists_edgeAt hsat v₀ (p := 0) (b := (2 * 0, 1))
+        (by rw [h1]; exact hsym ((census_link_output hL hn _).mpr ⟨he, rfl⟩))
+      rw [h1] at hlw
+      obtain ⟨j, hj, hw⟩ := census_link_test hL (.inr rfl) hlw
+      exact hat j hj w hw
+  · obtain ⟨L, m, hOn, hmem, -⟩ := hshape k
+    obtain ⟨L', m', hOn', -, hsub⟩ := hshape k'
+    rw [hkk] at hOn
+    obtain ⟨v, hv⟩ := (labels_of_onStars hOn (cls k').onRaw_class).1 _ hmem
+    have hin := (labels_of_onStars hOn' (cls k').onRaw_class).2 v
+    rw [hv] at hin
+    rcases hsub _ hin with h1 | h1 | h1
+    · exact Fin.ext (by omega)
+    · omega
+    · omega
+  · have hqk : q = l[(k : Nat)] := Option.some.inj (hq.symm.trans (List.getElem?_eq_getElem k.isLt))
+    subst hqk
+    exact (hcls k).2
+
+end VarCensus
+
+end ContextualSufficiencyFullTable
+
 namespace ContextualSufficiencyFull
 
-open ConstantSplitCensus BoundaryTestCensus ContextualSufficiency
+open ConstantSplitCensus BoundaryTestCensus ContextualSufficiency ContextualSufficiencyFullTable
 
 /-- **Every typed point with `∅` or `ε` is a test of the sequent, proved** (generated; ledger
 G0.roles, given S0.*; the statement `varPointTestAdmissible`): by `arrowSequentTests`, the point
 `[−i(p)]`, `p ∈ T_A`, being a member of `⟦A⟧` (`typeMembers_holds`: a point of `T_A` in the
 universe, `universeOne_point`), `∅` a co-point of every type (#561's `coPoints_empty`) and `ε` one
-too (`discardStar_coPoints`). No choice. -/
+too (`discardStar_coPoints`). Choice: through `typeMembers_holds`. -/
 theorem varPointTestAdmissible_holds : varPointTestAdmissible := by
   rintro A B _ ⟨Δ, p, e, hp, rfl⟩
   refine (arrowSequentTests_holds genSignature (arrowTyping A B) 0 1 A B
@@ -65,6 +455,21 @@ theorem varPointTestAdmissible_holds : varPointTestAdmissible := by
   cases e with
   | false => exact coPoints_empty B
   | true => exact discardStar_coPoints (sortInhabited_gen B)
+
+/-- **The census at the typed points, proved** (generated; ledger G1.eqc, given S0.* and L.hMGU; the
+statement `varPointCensus`): some star matches the point (`exists_matchesAt`); the links are #564's
+(`linkedRefs_union_iff`), for any plain point; each star's class is #564's, alone, a leg to the
+consumer or a fork (`exists_isolatedClass`, `exists_boundLegClass`, `exists_forkClassAt`), but for a
+matched star against `∅`, whose leg to the point is #570's `exists_legClassAt`, its entry the output
+instantiated by a principal unifier of the guard and `p`; every class has a vertex at a star of the
+arrow (`exists_edgeAt`), and the labels tell the classes apart. Choice: through the class
+carrier. -/
+theorem varPointCensus_holds : varPointCensus := by
+  intro A B l hf Δ p hp e
+  refine ⟨exists_matchesAt hf hp, fun Asel hA => ?_⟩
+  obtain ⟨cls, hsurj, hinj, hspec⟩ := varCensus_classes (e := e) hf hp hA
+  exact ⟨linkedRefs_union_iff hA (plain_of (caseConditions_of_inFragment hf))
+    (InTWith.plainTerm hp), cls, hsurj, hinj, hspec⟩
 
 end ContextualSufficiencyFull
 

@@ -27,13 +27,13 @@ item 1 are proved as stated, and none was found false: `splitTestAdmissible`, `s
 `CaseTyped.ContextualSufficiencyFullProofs`, and the separators `splitCountSeparator` and
 `splitKernelCoarser`, in `CaseTyped.ContextualSufficiencyFullCalibration`; each docstring names its
 proof. That step left the nine statements of items 2 and 3 as targets, its proofs having passed its
-brief's 1,500 lines. The next step proves `varPointTestAdmissible`, in
-`CaseTyped.ContextualSufficiencyFullTable`; the other eight stay targets, each with its hand
-argument in its docstring. The module's code has not changed since the commit that stated it, apart
-from one renaming that the review of #570 asked for: the union of the two classes, `FullTestClass`
-when stated, is `SplitOrVarPointTestClass`, a name for what it is, a selected subfamily of B18's
-tests; and the five statements of item 3, `fullMultiplicity`, `fullFin`, `fullRoots`,
-`fullEntries` and `fullSeparators` when stated, are `splitOrVarPointMultiplicity`,
+brief's 1,500 lines. The next step proves `varPointTestAdmissible` and `varPointCensus`, in
+`CaseTyped.ContextualSufficiencyFullTable`, and none was found false; the other seven stay targets,
+each with its hand argument in its docstring. The module's code has not changed since the commit
+that stated it, apart from one renaming that the review of #570 asked for: the union of the two
+classes, `FullTestClass` when stated, is `SplitOrVarPointTestClass`, a name for what it is, a
+selected subfamily of B18's tests; and the five statements of item 3, `fullMultiplicity`, `fullFin`,
+`fullRoots`, `fullEntries` and `fullSeparators` when stated, are `splitOrVarPointMultiplicity`,
 `splitOrVarPointFin`, `splitOrVarPointRoots`, `splitOrVarPointEntries` and
 `splitOrVarPointSeparators`.**
 
@@ -549,14 +549,15 @@ def varPointTestAdmissible : Prop :=
   ∀ (A B : CaseSort genSignature.Base) (X : RawConstellation signature), VarPointTestClass A X →
     SequentTestAt A B X
 
-/-- **The census at the typed points** (generated; ledger G1.eqc, given S0.* and L.hMGU; #564's hand
-argument: "with `∅` or `ε`, each star whose guard unifies with the point makes one class with a copy
-of it, and the others are as above, so one class per star again; the entries then depend on how
-each guard unifies with the point"): for every arrow `l` of the fragment at `A → B`, every typed
-point `p` of `A` and both co-points, `varPointCensusAt l p e`. *By hand:* a star's guard ray has the
-point as its only partner and its output ray `ε` as its only partner, so the classes around one star
-are #564's; the point and `ε` lie only in classes with a star, `p` having a closed instance that
-some guard matches. -/
+/-- **The census at the typed points** (generated, proved in
+`CaseTyped.ContextualSufficiencyFullTable`: `varPointCensus_holds`; ledger G1.eqc, given S0.* and
+L.hMGU; #564's hand argument: "with `∅` or `ε`, each star whose guard unifies with the point makes
+one class with a copy of it, and the others are as above, so one class per star again; the entries
+then depend on how each guard unifies with the point"): for every arrow `l` of the fragment at
+`A → B`, every typed point `p` of `A` and both co-points, `varPointCensusAt l p e`. *By hand:* a
+star's guard ray has the point as its only partner and its output ray `ε` as its only partner, so
+the classes around one star are #564's; the point and `ε` lie only in classes with a star, `p`
+having a closed instance that some guard matches. -/
 def varPointCensus : Prop :=
   ∀ (A B : CaseSort genSignature.Base) (l : Cases), InFragment A B l →
     ∀ (Δ : SortCtx genSignature) (p : Term signature), InT genSignature Δ A p →
