@@ -634,6 +634,7 @@ Experiments.CaseTyped.ContextualSufficiencyKernelsCalibration	X
 Experiments.CaseTyped.ContextualSufficiencyFull	X
 Experiments.CaseTyped.ContextualSufficiencyFullProofs	X
 Experiments.CaseTyped.ContextualSufficiencyFullCalibration	X
+Experiments.CaseTyped.ContextualCuts	X
 Experiments.ColouredResidualRealisation	X
 Experiments.ContextualSharingCounterexample	X
 Experiments.DynamicPortExposure	X
