@@ -9,9 +9,10 @@ The case-typed regime R_c⁺ (#58, C3) is an experimental alternative in the blu
 (role X): semantics that the sources do not define, not ES2022 as printed; (c) stays the established
 reconstruction in the main library. This module proves the generated statements of
 `CaseTyped.ContextualPermutations`. Every declaration is in the namespace `ContextualPermutations`,
-and no statement or definition of any module is changed here. **Status: items 1 and 2 are proved
-as stated, and none was found false: `fullySplitCharacterised`, `fullySplitFragment`,
-`splitTwoFullySplit` and `swapTwoContextual`.**
+and no statement or definition of any module is changed here. **Status: the five generated
+statements are proved as stated, and none was found false: of item 1, `fullySplitCharacterised`,
+`fullySplitFragment` and `splitTwoFullySplit`; of item 2, `swapTwoContextual`; of item 3,
+`permutationVisible`, in general, at every generated type with three or more closed values.**
 
 **What it proves.**
 - *1. Fully split arrows* (`fullySplitCharacterised_holds`, `fullySplitFragment_holds`,
@@ -44,6 +45,17 @@ as stated, and none was found false: `fullySplitCharacterised`, `fullySplitFragm
   split permutations of `2` are contextually equivalent in the five observations, through #575's law
   (`guardedPartition_of_filling`) and the invariants above; the split identity and the swap are
   such, with different functions.
+- *3. Every nontrivial permutation of three or more values is visible* (`permutationVisible_holds`):
+  the context of the review's construction exists, `i = [(inl ⋆, a), (inr ⋆, c)]`
+  (`fullySplit_pair`, with a third value `c`) and the indicator `h` of `b = σ(a)`
+  (`exists_indicator`, its rows read off its relation by #528's `exists_rows_of_forall_mem`). Every
+  filling of it has the blocks of `i`, the singletons of `2`, and the function `h ∘ l ∘ i`
+  (`indicatorFilling`). At the split test of `inl ⋆` against the discrete split of `2` an arrow with
+  those blocks that sends `inr ⋆` to `inl ⋆` has 2 indices if it sends `inl ⋆` to `inr ⋆` and 3 if
+  to `inl ⋆` (`splitIndexTwo`); the indices are the classes (`classes_splitIndex`); and `σ`'s
+  fillings are of the first kind, `σ(c) ≠ σ(a) = b`, and `ι`'s of the second. With principal
+  unifiers both have fillings (#575's `fillingExists`), so the relation fails at the selection of
+  every colour (`matchesBoth_all`).
 
 **The coordinator's hand argument, checked.** It holds, with one precision, recorded in
 `swapTwoContextual`'s docstring: after the pre-factors, the blocks are not singletons in general;
@@ -52,16 +64,16 @@ hole's singleton blocks give. The census reads that constancy, not the outputs' 
 
 **Source contract.** The statements are `CaseTyped.ContextualPermutations`'; its source contract is
 theirs. The facts used, none changed:
-- #575 (`CaseTyped.ContextualCutContextsProofs`): `inFragment_of_filling` and
-  `guardedPartition_of_filling` (ll. 139 and 265);
-- #528 (`CaseTyped.TableCategoryProofs`): `perm_of_nodup_of_mem_iff`, `IsTableArrow.nodup_inputs`,
-  `IsTableArrow.input_mem`, `IsTableArrow.output_mem`, `IsTableArrow.total`, `valuesCarrier`,
-  `valuesCarrier_isValuesOf` and `caseArrow_rowTable` (ll. 290, 353, 361, 366, 371, 1101, 1106 and
-  1580);
+- #575 (`CaseTyped.ContextualCutContextsProofs`): `inFragment_of_filling`, `fillingExists_holds`
+  and `guardedPartition_of_filling` (ll. 139, 196 and 265);
+- #528 (`CaseTyped.TableCategoryProofs`): `perm_of_nodup_of_mem_iff`, `exists_rows_of_forall_mem`,
+  `IsTableArrow.nodup_inputs`, `IsTableArrow.input_mem`, `IsTableArrow.output_mem`,
+  `IsTableArrow.total`, `valuesCarrier`, `valuesCarrier_isValuesOf` and `caseArrow_rowTable`
+  (ll. 290, 333, 353, 361, 366, 371, 1101, 1106 and 1580);
 - #570 (`CaseTyped.ContextualSufficiencyFullProofs`): `unifiable_of_commonInstance`,
-  `not_unifiable_of_disjointFamily`, `exists_outputMeets`, `outputMeetsSemantic_holds`,
-  `splitMultiplicityAt_holds` and `exists_blockBijection` (ll. 190, 1229, 1270, 1658, 1692 and
-  1736);
+  `not_unifiable_of_disjointFamily`, `exists_outputMeets`, `splitCensus_holds`,
+  `outputMeetsSemantic_holds`, `splitMultiplicityAt_holds`, `eq_of_blockOf_eq` and
+  `exists_blockBijection` (ll. 190, 1229, 1270, 1634, 1658, 1692, 1723 and 1736);
 - #571 (`CaseTyped.ContextualSufficiencyFullTable`): `varPoint_starsBijection`,
   `matchesAt_iff_meets`, `varPointRoots_iff`, `splitRoots_iff` and `splitOrVarPointFin_holds`
   (ll. 545, 594, 628, 695 and 831);
@@ -69,8 +81,10 @@ theirs. The facts used, none changed:
   `valueFunction_arrowRel` (`CaseTyped.ArrowCategory`, l. 546); `mem_genValues_iff` and
   `genValues_nodup` (`CaseTyped.PointBiorthogonals`, ll. 179 and 209);
   `LocalisedStellar.unifiable_ground_iff` (`LocalisedStellar.InstanceTerms`, l. 131);
-  `IndexBijection.subtypeCongr` (`TranscendentalSyntax.Indexing`, l. 186) and
-  `IndexBijection.eq_of_fin` (`TranscendentalSyntax.CyclicCovers`, l. 80).
+  `Fixtures.wellSorted_inl_inr` and `Fixtures.disjoint_inl_inr` (`CaseTyped.CoPoints`, ll. 994 and
+  1002); `IndexBijection.ofBijective` and `IndexBijection.subtypeCongr`
+  (`TranscendentalSyntax.Indexing`, ll. 137 and 186) and `IndexBijection.eq_of_fin`
+  (`TranscendentalSyntax.CyclicCovers`, l. 80).
 
 **What is not claimed.** Nothing beyond the statements: no completeness, no quotient or category,
 no context beyond #575's chains of cuts, no test beyond `SplitOrVarPointTestClass`. The invariants
@@ -86,28 +100,39 @@ nothing at N; nothing about HoTT, dependent types or identity types.
   it, one image or two constants, which is what the census reads.
 - *The lone consumers of two constants* are matched by the exchange of the two consumers that hold
   the two values.
+- *Item 3 is proved in general*, at every generated type with three or more closed values, within
+  the brief's size limit, so no instance at `1 + 1 + 1` is stated.
+- *Item 3's indicator is read off its relation* by #528's `exists_rows_of_forall_mem`, a list of
+  rows along `genValues X`, rather than defined with a decision of equality of terms.
+- *Item 3 counts the indices directly*, the matched class, one leg and the lone consumers, as #570's
+  calibration counts its fixtures', rather than through those fixtures, which cannot be imported.
 - *Helpers*: `exchangeBijection`, `optionSumBijection`, `agreeOneClasses_of_agreeMultiplicity`,
-  `allMatch_iff_meets`, `mem_pair_iff`, `isValue_inl` and `isValue_inr` are private; the fourth to
-  sixth are copies of #570's and #571's private helpers.
+  `allMatch_iff_meets`, `mem_pair_iff`, `isValue_inl`, `isValue_inr`, `instanceSet_closed_iff`,
+  `discreteTwo_getElem?` and `exists_third` are private; the second to fourth are copies of #570's
+  and #571's private helpers. `isSplit_discreteTwo` is public, for the calibration, and copies
+  #570's and #575's calibrations' private ones; `isValue_two_cases` copies theirs too.
 
 **Choice.** `Classical.choice` is used through `caseArrow_rowTable`, `valueFunction_arrowRel`,
 `caseConditions_of_inFragment`, `outputMeetsSemantic_holds`, the class carrier and the fillings, and
-in `countingPair_of_twistedPair`, `loneBijection` and `splitIndexBijection`, which decide or choose.
-Choice-free: `isValue_two_cases`, `blockOf_value`, `isValue_of_fullySplit`,
-`guardPartition_fullySplit`, `mem_guardPartition_fullySplit`, `fullySplit_pair` and
-`fullySplitCharacterised_holds`, and the three structures.
+in `countingPair_of_twistedPair`, `loneBijection`, `splitIndexBijection`, `exists_indicator` and
+`classes_splitIndex`, which decide or choose. Choice-free: `isValue_two_cases`, `blockOf_value`,
+`isValue_of_fullySplit`, `guardPartition_fullySplit`, `mem_guardPartition_fullySplit`,
+`fullySplit_pair`, `fullySplitCharacterised_holds`, `isSplit_discreteTwo` and `matchesBoth_all`,
+and the three structures.
 
 **Ledger** (plan §4). Scope: base. Supplied here: nothing. Generated, proved:
 `fullySplitCharacterised_holds`, `fullySplitFragment_holds` and `splitTwoFullySplit_holds` (G1.cmor,
-given S0.*); `swapTwoContextual_holds` (G1.comp, given S0.*, S1.wire and L.hMGU). Support, proved:
-`isValue_two_cases` and `blockOf_value` (S0.pres); `inFragment_rel_of_fullySplit`,
-`isValue_of_fullySplit`, `fullySplit_pair` and `fullySplitPermutation_pair` (S0.sequent);
+given S0.*); `swapTwoContextual_holds` and `permutationVisible_holds` (G1.comp, given S0.*, S1.wire
+and L.hMGU). Support, proved: `isValue_two_cases` and `blockOf_value` (S0.pres);
+`inFragment_rel_of_fullySplit`, `isValue_of_fullySplit`, `fullySplit_pair`,
+`fullySplitPermutation_pair`, `isSplit_discreteTwo` and `exists_indicator` (S0.sequent);
 `guardPartition_fullySplit`, `mem_guardPartition_fullySplit`, the structures `BlockValued`,
 `TwistedPair` and `CountingPair` with their fields, `blockValued_fullySplit`, `blockValued_pre`,
 `composeGuarded_snd`, `blockValued_post`, `twistedPair_pre`, `countingPair_post`,
 `twistedPair_preGuarded`, `countingPair_postGuarded`, `countingPair_of_twistedPair`,
-`twistedPair_hole` and `fullySplitPermutationsTwo` (S0.interface); `outputMeets_unique`,
-`lone_iff_image`, `loneBijection`, `splitIndexBijection` and `agree_of_countingPair` (S0.exec).
+`twistedPair_hole`, `fullySplitPermutationsTwo` and `indicatorFilling` (S0.interface);
+`outputMeets_unique`, `lone_iff_image`, `loneBijection`, `splitIndexBijection`,
+`agree_of_countingPair`, `matchesBoth_all`, `splitIndexTwo` and `classes_splitIndex` (S0.exec).
 Private helpers have no rows.
 
 **Imports.** `CaseTyped.ContextualPermutations`, the statements;
@@ -933,6 +958,386 @@ theorem swapTwoContextual_holds : swapTwoContextual := by
   exact ⟨fun O _ _ hl hl' => fullySplitPermutationsTwo O hl hl', hne,
     fun O => fullySplitPermutationsTwo O hid hsw,
     fun O hk => hne (hk _ _ (fullySplitPermutationsTwo O hid hsw))⟩
+
+/-! ## 3. Every nontrivial permutation of three or more values is visible -/
+
+section Visible
+
+/-- **The discrete split of `2` is an exhaustive disjoint split** (support; ledger S0.sequent):
+CoPoints' fixtures (`Fixtures.wellSorted_inl_inr`, `Fixtures.disjoint_inl_inr`), each value its own
+instance. A copy of #570's and #575's calibrations' private `isSplit_discreteTwo`, which cannot be
+imported. No choice. -/
+theorem isSplit_discreteTwo : IsSplit Fixtures.two discreteTwo := by
+  refine ⟨List.cons_ne_nil _ _, Fixtures.wellSorted_inl_inr, Fixtures.disjoint_inl_inr,
+    fun v hv => ?_⟩
+  rcases isValue_two_cases hv with rfl | rfl
+  · exact ⟨_, List.mem_cons_self, Term.var, (fun _ _ h => by simp at h), Term.subst_var _⟩
+  · exact ⟨_, List.mem_cons_of_mem _ List.mem_cons_self, Term.var,
+      (fun _ _ h => by simp at h), Term.subst_var _⟩
+
+/-- **The selection of every colour matches both boundary sites** (support; ledger S0.exec). No
+choice. -/
+theorem matchesBoth_all : MatchesBoth fun _ _ => True :=
+  ⟨⟨trivial, trivial⟩, trivial, trivial⟩
+
+/-- The closed instances of a closed guard are itself (a private helper). -/
+private theorem instanceSet_closed_iff {t w : Term signature} (ht : Term.Ground t) :
+    InstanceSet genSignature (fun _ => none) t w ↔ w = t := by
+  constructor
+  · rintro ⟨θ, -, rfl⟩
+    exact Term.subst_of_ground ht θ
+  · rintro rfl
+    exact ⟨Term.var, fun _ _ h => by simp at h, Term.subst_var _⟩
+
+/-- The guards of the discrete split of `2`, by position (a private helper). -/
+private theorem discreteTwo_getElem? {s : Nat} {g : SortCtx genSignature × Term signature}
+    (hg : discreteTwo[s]? = some g) :
+    (s = 0 ∧ g = ((fun _ => none), inlTerm unitTerm)) ∨
+      (s = 1 ∧ g = ((fun _ => none), inrTerm unitTerm)) := by
+  match s, hg with
+  | 0, hg => exact .inl ⟨rfl, (Option.some.inj hg).symm⟩
+  | 1, hg => exact .inr ⟨rfl, (Option.some.inj hg).symm⟩
+  | _ + 2, hg => simp at hg
+
+/-- A third value, distinct from two given ones, among three distinct values (a private
+helper). -/
+private theorem exists_third {X : CaseSort genSignature.Base} {a b v₁ v₂ v₃ : Term signature}
+    (hv₁ : IsValue genSignature X v₁) (hv₂ : IsValue genSignature X v₂)
+    (hv₃ : IsValue genSignature X v₃) (h₁₂ : v₁ ≠ v₂) (h₁₃ : v₁ ≠ v₃) (h₂₃ : v₂ ≠ v₃) :
+    ∃ c, IsValue genSignature X c ∧ c ≠ a ∧ c ≠ b := by
+  by_cases e1a : v₁ = a
+  · by_cases e2b : v₂ = b
+    · exact ⟨v₃, hv₃, fun h => h₁₃ (e1a.trans h.symm), fun h => h₂₃ (e2b.trans h.symm)⟩
+    · exact ⟨v₂, hv₂, fun h => h₁₂ (e1a.trans h.symm), e2b⟩
+  · by_cases e1b : v₁ = b
+    · by_cases e2a : v₂ = a
+      · exact ⟨v₃, hv₃, fun h => h₂₃ (e2a.trans h.symm), fun h => h₁₃ (e1b.trans h.symm)⟩
+      · exact ⟨v₂, hv₂, e2a, fun h => h₁₂ (e1b.trans h.symm)⟩
+    · exact ⟨v₁, hv₁, e1a, e1b⟩
+
+/-- **The indicator of a value is fully split** (support; ledger S0.sequent): for a closed value `b`
+of `X`, a fully split arrow `X → 2` whose function sends `b` to `inr ⋆` and every other value of `X`
+to `inl ⋆`. Its rows are read off that relation along `genValues X` (#528's
+`exists_rows_of_forall_mem`), so its function is its rows (`inFragment_rel_of_fullySplit`). Choice:
+each value's case is decided classically. -/
+theorem exists_indicator (X : CaseSort genSignature.Base) (b : Term signature) :
+    ∃ h : Cases, FullySplit X Fixtures.two h ∧ ∀ x y, functionOf X Fixtures.two h x y ↔
+      IsValue genSignature X x ∧
+        (x = b ∧ y = inrTerm unitTerm ∨ x ≠ b ∧ y = inlTerm unitTerm) := by
+  obtain ⟨F, hF, hP⟩ := exists_rows_of_forall_mem (l := genValues X)
+    (P := fun x y => x = b ∧ y = inrTerm unitTerm ∨ x ≠ b ∧ y = inlTerm unitTerm)
+    fun x _ => by
+      by_cases e : x = b
+      · exact ⟨_, .inl ⟨e, rfl⟩⟩
+      · exact ⟨_, .inr ⟨e, rfl⟩⟩
+  have hfs : FullySplit X Fixtures.two F := by
+    refine ⟨valuesCarrier X, valuesCarrier Fixtures.two, valuesCarrier_isValuesOf _,
+      valuesCarrier_isValuesOf _, ?_, fun r hr => ?_⟩
+    · show (F.map Prod.fst).Perm (genValues X)
+      rw [hF]
+    · rcases hP r hr with ⟨-, e⟩ | ⟨-, e⟩
+      · rw [e]
+        exact mem_genValues_iff.mpr isValue_inr
+      · rw [e]
+        exact mem_genValues_iff.mpr isValue_inl
+  refine ⟨F, hfs, fun x y => ?_⟩
+  rw [(inFragment_rel_of_fullySplit hfs).2]
+  constructor
+  · intro hxy
+    refine ⟨mem_genValues_iff.mp ?_, hP _ hxy⟩
+    rw [← hF]
+    exact List.mem_map.mpr ⟨(x, y), hxy, rfl⟩
+  · rintro ⟨hx, hxy⟩
+    have hmem : x ∈ F.map Prod.fst := by
+      rw [hF]
+      exact mem_genValues_iff.mpr hx
+    obtain ⟨r, hr, rfl⟩ := List.mem_map.mp hmem
+    have hy : y = r.2 := by
+      rcases hxy with ⟨e, hy⟩ | ⟨e, hy⟩ <;> rcases hP r hr with ⟨e', hy'⟩ | ⟨e', hy'⟩
+      · exact hy.trans hy'.symm
+      · exact absurd e e'
+      · exact absurd e' e
+      · exact hy.trans hy'.symm
+    rw [hy]
+    exact hr
+
+/-- **A filling of `i` before the hole and `h` after it** (support; ledger S0.interface): by
+#575's law at this context, its guarded partition is the composite of `i`'s, the hole's and `h`'s;
+for a fully split `i : 2 → X` its blocks are `i`'s, the singletons of `2`, no cut dividing a block
+(`composeGuarded_snd`, `blockValued_post`); and its function is `h ∘ l ∘ i`. Choice: through the
+fillings. -/
+theorem indicatorFilling {X : CaseSort genSignature.Base} {i h l r : Cases}
+    (hi : FullySplit Fixtures.two X i) (hh : InFragment X Fixtures.two h) (hl : InFragment X X l)
+    (hr : Filling (indicatorContext i h) l r) :
+    InFragment Fixtures.two Fixtures.two r ∧
+      guardPartition Fixtures.two r =
+        (fun β => ∃ v, IsValue genSignature Fixtures.two v ∧ β = fun x => x = v) ∧
+      ∀ x z, functionOf Fixtures.two Fixtures.two r x z ↔
+        ∃ y, (∃ m, functionOf Fixtures.two X i x m ∧ functionOf X X l m y) ∧
+          functionOf X Fixtures.two h y z := by
+  have hK : CutContextAt X X Fixtures.two Fixtures.two (indicatorContext i h) :=
+    ⟨⟨(inFragment_rel_of_fullySplit hi).1, rfl⟩, hh, rfl⟩
+  have hg := guardedPartition_of_filling hr hK hl
+  have hvi := blockValued_fullySplit hi
+  have hsnd : (guardedPartition Fixtures.two Fixtures.two r).2 = guardPartition Fixtures.two i := by
+    rw [hg]
+    exact (composeGuarded_snd hh (blockValued_post hl hvi)).trans (composeGuarded_snd hl hvi)
+  refine ⟨inFragment_of_filling hr hK hl, hsnd.trans (guardPartition_fullySplit hi),
+    fun x z => Iff.of_eq (congrFun (congrFun (congrArg Prod.fst hg) x) z)⟩
+
+/-- **At the discrete split of `2`, an arrow `2 → 2` with the two singleton blocks that sends
+`inr ⋆` to `inl ⋆`** (support; ledger S0.exec): at `[−i(inl ⋆)] ⊎ ([+o(inl ⋆)] + [+o(inr ⋆)] ⊎ ∅)`
+its indices are the matched class, the leg of its one unmatched star, `inr ⋆`'s, to the consumer
+`inl ⋆`, and the lone consumers. If it sends `inl ⋆` to `inr ⋆`, every consumer is met: 2 indices;
+if it sends `inl ⋆` to `inl ⋆`, the consumer `inr ⋆` is lone: 3 indices (#570's `splitCensus`, read
+through `outputMeetsSemantic_holds`). Choice: through `outputMeetsSemantic_holds`. -/
+theorem splitIndexTwo {r : Cases} (hf : InFragment Fixtures.two Fixtures.two r)
+    (hP : guardPartition Fixtures.two r =
+      fun β => ∃ v, IsValue genSignature Fixtures.two v ∧ β = fun x => x = v)
+    (hr : functionOf Fixtures.two Fixtures.two r (inrTerm unitTerm) (inlTerm unitTerm)) :
+    (functionOf Fixtures.two Fixtures.two r (inlTerm unitTerm) (inrTerm unitTerm) →
+      Nonempty (IndexBijection (SplitIndex r (inlTerm unitTerm) discreteTwo) (Fin 2))) ∧
+    (functionOf Fixtures.two Fixtures.two r (inlTerm unitTerm) (inlTerm unitTerm) →
+      Nonempty (IndexBijection (SplitIndex r (inlTerm unitTerm) discreteTwo) (Fin 3))) := by
+  have hR := valueFunction_arrowRel hf
+  have hG := isSplit_discreteTwo
+  have ground_inl : Term.Ground (inlTerm unitTerm : Term signature) := ground_of_isValue isValue_inl
+  have ground_inr : Term.Ground (inrTerm unitTerm : Term signature) := ground_of_isValue isValue_inr
+  -- each star's block is a singleton of `2`
+  have hblock : ∀ {j : Nat} {p : Term signature × Term signature}, r[j]? = some p →
+      ∃ v, IsValue genSignature Fixtures.two v ∧ blockOf Fixtures.two p.1 = fun x => x = v := by
+    intro j p hp
+    have hmem : guardPartition Fixtures.two r (blockOf Fixtures.two p.1) :=
+      ⟨p, List.mem_of_getElem? hp, rfl⟩
+    rw [hP] at hmem
+    exact hmem
+  -- the star whose block is `inr ⋆`'s
+  obtain ⟨p₀, hp₀, hb₀⟩ : ∃ p₀ ∈ r,
+      (fun x => x = inrTerm unitTerm) = blockOf Fixtures.two p₀.1 := by
+    have hmem : guardPartition Fixtures.two r (fun x => x = inrTerm unitTerm) := by
+      rw [hP]
+      exact ⟨_, isValue_inr, rfl⟩
+    exact hmem
+  obtain ⟨j₀, hj₀⟩ := List.mem_iff_getElem?.mp hp₀
+  have hmatch : ∀ {j : Nat} {p : Term signature × Term signature}, r[j]? = some p →
+      (MatchesAt r (inlTerm unitTerm) j ↔ blockOf Fixtures.two p.1 (inlTerm unitTerm)) := by
+    intro j p hp
+    constructor
+    · rintro ⟨p', hp', hu⟩
+      rw [hp] at hp'
+      obtain rfl := Option.some.inj hp'
+      exact ⟨isValue_inl, hu⟩
+    · rintro ⟨-, hu⟩
+      exact ⟨p, hp, hu⟩
+  have hnm₀ : ¬ MatchesAt r (inlTerm unitTerm) j₀ := fun hm => by
+    have h := (hmatch hj₀).mp hm
+    rw [← hb₀] at h
+    exact inlTerm_ne_inrTerm h
+  have hunm : ∀ j, ¬ MatchesAt r (inlTerm unitTerm) j → j < r.length → j = j₀ := by
+    intro j hnm hj
+    obtain ⟨v, hv, hbv⟩ := hblock (List.getElem?_eq_getElem hj)
+    rcases isValue_two_cases hv with rfl | rfl
+    · exact absurd ((hmatch (List.getElem?_eq_getElem hj)).mpr (by rw [hbv])) hnm
+    · exact eq_of_blockOf_eq hf (List.getElem?_eq_getElem hj) hj₀ (hbv.trans hb₀)
+  -- which consumers an output meets
+  have hmeet : ∀ {j : Nat} {p : Term signature × Term signature}, r[j]? = some p → ∀ s,
+      OutputMeets r discreteTwo j s ↔ ∃ v, blockOf Fixtures.two p.1 v ∧
+        (s = 0 ∧ functionOf Fixtures.two Fixtures.two r v (inlTerm unitTerm) ∨
+          s = 1 ∧ functionOf Fixtures.two Fixtures.two r v (inrTerm unitTerm)) := by
+    intro j p hp s
+    rw [outputMeetsSemantic_holds _ _ r hf discreteTwo hG.2.1 j s]
+    constructor
+    · rintro ⟨p', g, hp', hg, v, w, hv, hvw, hgw⟩
+      rw [hp] at hp'
+      obtain rfl := Option.some.inj hp'
+      refine ⟨v, hv, ?_⟩
+      rcases discreteTwo_getElem? hg with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+      · exact .inl ⟨rfl, (instanceSet_closed_iff ground_inl).mp hgw ▸ hvw⟩
+      · exact .inr ⟨rfl, (instanceSet_closed_iff ground_inr).mp hgw ▸ hvw⟩
+    · rintro ⟨v, hv, ⟨rfl, hvw⟩ | ⟨rfl, hvw⟩⟩
+      · exact ⟨p, _, hp, rfl, v, _, hv, hvw, (instanceSet_closed_iff ground_inl).mpr rfl⟩
+      · exact ⟨p, _, hp, rfl, v, _, hv, hvw, (instanceSet_closed_iff ground_inr).mpr rfl⟩
+  -- the one leg: the unmatched star with the consumer `inl ⋆`
+  have hinr₀ : blockOf Fixtures.two p₀.1 (inrTerm unitTerm) := by
+    rw [← hb₀]
+  have hleg₀ : ¬ MatchesAt r (inlTerm unitTerm) j₀ ∧ OutputMeets r discreteTwo j₀ 0 :=
+    ⟨hnm₀, (hmeet hj₀ 0).mpr ⟨_, hinr₀, .inl ⟨rfl, hr⟩⟩⟩
+  have hlegq : ∀ q : LegIndex r (inlTerm unitTerm) discreteTwo, q = ⟨(j₀, 0), hleg₀⟩ := by
+    rintro ⟨⟨j, s⟩, hnm, hmt⟩
+    have hj : j = j₀ :=
+      hunm j hnm (let ⟨_, _, hk, _, _⟩ := hmt; (List.getElem?_eq_some_iff.mp hk).1)
+    subst hj
+    obtain ⟨v, hv, hvs⟩ := (hmeet hj₀ s).mp hmt
+    rw [← hb₀] at hv
+    have hv' : v = inrTerm unitTerm := hv
+    subst hv'
+    have hs : s = 0 := by
+      rcases hvs with ⟨hs, -⟩ | ⟨-, hvw⟩
+      · exact hs
+      · exact absurd (hR.2.2 _ _ _ hr hvw) inlTerm_ne_inrTerm
+    subst hs
+    rfl
+  -- the lone consumers
+  have L := lone_iff_image hf hG.2.1
+  have hmetAt : ∀ s v w, discreteTwo[s]? = some ((fun _ => none), w) →
+      functionOf Fixtures.two Fixtures.two r v w → ¬ ∀ k, ¬ OutputMeets r discreteTwo k s :=
+    fun s v w hs hvw hn => (L s).mp hn _ hs v w hvw ((instanceSet_closed_iff
+      (ground_of_isValue (hR.1 v w hvw).2)).mpr rfl)
+  have hlt2 : ∀ s : LoneIndex r discreteTwo, s.1 = 0 ∨ s.1 = 1 := fun s => by
+    have := s.2.1
+    simp only [List.length_cons, List.length_nil] at this
+    omega
+  refine ⟨fun hl => ?_, fun hl => ?_⟩
+  · have hnolone : ∀ s : LoneIndex r discreteTwo, False := fun s => by
+      rcases hlt2 s with h0 | h1
+      · exact hmetAt 0 _ _ rfl hr (h0 ▸ s.2.2)
+      · exact hmetAt 1 _ _ rfl hl (h1 ▸ s.2.2)
+    let toFin : SplitIndex r (inlTerm unitTerm) discreteTwo → Fin 2
+      | none => 0
+      | some (.inl _) => 1
+      | some (.inr s) => (hnolone s).elim
+    let ofFin : Fin 2 → SplitIndex r (inlTerm unitTerm) discreteTwo
+      | ⟨0, _⟩ => none
+      | _ => some (.inl ⟨(j₀, 0), hleg₀⟩)
+    refine ⟨⟨toFin, ofFin, fun i => ?_, fun k => ?_⟩⟩
+    · rcases i with _ | (q | s)
+      · rfl
+      · rw [hlegq q]
+        rfl
+      · exact (hnolone s).elim
+    · match k with
+      | ⟨0, _⟩ => rfl
+      | ⟨1, _⟩ => rfl
+  · have hlone₁ : (1 : Nat) < discreteTwo.length ∧ ∀ k, ¬ OutputMeets r discreteTwo k 1 := by
+      refine ⟨by decide, (L 1).mpr fun g hg v w hvw hgw => ?_⟩
+      rcases discreteTwo_getElem? hg with ⟨h10, -⟩ | ⟨-, rfl⟩
+      · exact absurd h10 (by decide)
+      · have hw := (instanceSet_closed_iff ground_inr).mp hgw
+        subst hw
+        rcases isValue_two_cases (hR.1 v _ hvw).1 with rfl | rfl
+        · exact inlTerm_ne_inrTerm (hR.2.2 _ _ _ hl hvw)
+        · exact inlTerm_ne_inrTerm (hR.2.2 _ _ _ hr hvw)
+    have hloneq : ∀ s : LoneIndex r discreteTwo, s = ⟨1, hlone₁⟩ := fun s => by
+      rcases hlt2 s with h0 | h1
+      · exact absurd (h0 ▸ s.2.2) (hmetAt 0 _ _ rfl hl)
+      · exact Subtype.ext h1
+    let toFin : SplitIndex r (inlTerm unitTerm) discreteTwo → Fin 3
+      | none => 0
+      | some (.inl _) => 1
+      | some (.inr _) => 2
+    let ofFin : Fin 3 → SplitIndex r (inlTerm unitTerm) discreteTwo
+      | ⟨0, _⟩ => none
+      | ⟨1, _⟩ => some (.inl ⟨(j₀, 0), hleg₀⟩)
+      | _ => some (.inr ⟨1, hlone₁⟩)
+    refine ⟨⟨toFin, ofFin, fun i => ?_, fun k => ?_⟩⟩
+    · rcases i with _ | (q | s)
+      · rfl
+      · rw [hlegq q]
+        rfl
+      · rw [hloneq s]
+        rfl
+    · match k with
+      | ⟨0, _⟩ => rfl
+      | ⟨1, _⟩ => rfl
+      | ⟨2, _⟩ => rfl
+
+/-- **The classes at a split test are its indices** (support; ledger S0.exec): #570's
+`splitCensus`, one class for each index, distinct, and no other. Choice: the inverse is chosen. -/
+theorem classes_splitIndex {A B : CaseSort genSignature.Base} {r : Cases}
+    (hf : InFragment A B r) {c : Term signature} (hc : IsValue genSignature A c)
+    {G : GuardFamily genSignature} (hG : IsSplit B G) {Asel : Bool → Nat → Prop}
+    (hA : MatchesBoth Asel) :
+    Nonempty (IndexBijection (SplitIndex r c G) (Classes Asel (caseStars r) (splitTest c G))) := by
+  obtain ⟨-, cls, hs, hi, -⟩ := (splitCensus_holds A B r hf c G hc hG).2 Asel hA
+  exact ⟨IndexBijection.ofBijective cls (fun i i' h => hi i i' h)
+    fun d => let ⟨i, hi⟩ := hs d; ⟨i, hi.symm⟩⟩
+
+end Visible
+
+/-- **Class multiplicity sees every nontrivial permutation of three or more values, proved**
+(generated; ledger G1.comp, given S0.*, S1.wire and L.hMGU; the statement `permutationVisible`):
+`σ` moves `a` to `b`, and a third value `c` is neither (`exists_third`); `i` is the fully split
+`[(inl ⋆, a), (inr ⋆, c)]` (`fullySplit_pair`), `h` the indicator of `b` (`exists_indicator`). Every
+filling has the singleton blocks of `2` and the function `h ∘ l ∘ i` (`indicatorFilling`), which
+sends `inr ⋆` to `inl ⋆` for `σ`, as `σ(c) ≠ σ(a) = b`, and for `ι`; and `inl ⋆` to `inr ⋆` for `σ`
+and to `inl ⋆` for `ι`. So the fillings by `σ` have 2 classes and those by `ι` 3
+(`splitIndexTwo`, `classes_splitIndex`), and with principal unifiers both have fillings
+(`fillingExists_holds`), so the relation fails at the selection of every colour. Choice: through
+the fillings, the class carrier and `exists_indicator`. -/
+theorem permutationVisible_holds : permutationVisible := by
+  intro X σ ι hσ hι ⟨v₁, v₂, v₃, hv₁, hv₂, hv₃, h₁₂, h₁₃, h₂₃⟩ ⟨a, ha, hna⟩
+  have hfσ := (inFragment_rel_of_fullySplit hσ.1).1
+  have hfι := (inFragment_rel_of_fullySplit hι.1).1
+  have hRσ := valueFunction_arrowRel hfσ
+  obtain ⟨b, hab⟩ := hRσ.2.1 a ha
+  have hb : IsValue genSignature X b := (hRσ.1 a b hab).2
+  have hba : b ≠ a := fun e => hna (e ▸ hab)
+  obtain ⟨c, hc, hca, hcb⟩ := exists_third (a := a) (b := b) hv₁ hv₂ hv₃ h₁₂ h₁₃ h₂₃
+  have hi := fullySplit_pair (B := X) ha hc
+  obtain ⟨h, hh, hhR⟩ := exists_indicator X b
+  have hfi := (inFragment_rel_of_fullySplit hi).1
+  have hfh := (inFragment_rel_of_fullySplit hh).1
+  have hiR : ∀ x y, functionOf Fixtures.two X [(inlTerm unitTerm, a), (inrTerm unitTerm, c)] x y ↔
+      x = inlTerm unitTerm ∧ y = a ∨ x = inrTerm unitTerm ∧ y = c := fun x y => by
+    rw [(inFragment_rel_of_fullySplit hi).2, mem_pair_iff]
+  have hK : CutContextAt X X Fixtures.two Fixtures.two
+      (indicatorContext [(inlTerm unitTerm, a), (inrTerm unitTerm, c)] h) :=
+    ⟨⟨hfi, rfl⟩, hfh, rfl⟩
+  have hT : SplitOrVarPointTestClass Fixtures.two Fixtures.two
+      (splitTest (inlTerm unitTerm) discreteTwo) :=
+    .inl ⟨_, _, isValue_inl, isSplit_discreteTwo, rfl⟩
+  -- `h` at a value other than `b`, and at `b`
+  have hh_inl : ∀ y, IsValue genSignature X y → y ≠ b →
+      functionOf X Fixtures.two h y (inlTerm unitTerm) :=
+    fun y hy hyb => (hhR y _).mpr ⟨hy, .inr ⟨hyb, rfl⟩⟩
+  have hh_inr : functionOf X Fixtures.two h b (inrTerm unitTerm) :=
+    (hhR b _).mpr ⟨hb, .inl ⟨rfl, rfl⟩⟩
+  have hi_inl := (hiR (inlTerm unitTerm) a).mpr (.inl ⟨rfl, rfl⟩)
+  have hi_inr := (hiR (inrTerm unitTerm) c).mpr (.inr ⟨rfl, rfl⟩)
+  -- the counts of the two fillings
+  have hcount : ∀ Asel : Bool → Nat → Prop, MatchesBoth Asel →
+      ∀ r r', Filling (indicatorContext [(inlTerm unitTerm, a), (inrTerm unitTerm, c)] h) σ r →
+        Filling (indicatorContext [(inlTerm unitTerm, a), (inrTerm unitTerm, c)] h) ι r' →
+        Nonempty (IndexBijection
+          (Classes Asel (caseStars r) (splitTest (inlTerm unitTerm) discreteTwo)) (Fin 2)) ∧
+        Nonempty (IndexBijection
+          (Classes Asel (caseStars r') (splitTest (inlTerm unitTerm) discreteTwo)) (Fin 3)) := by
+    intro Asel hA r r' hr hr'
+    obtain ⟨hfr, hPr, hFr⟩ := indicatorFilling hi hfh hfσ hr
+    obtain ⟨hfr', hPr', hFr'⟩ := indicatorFilling hi hfh hfι hr'
+    -- `σ(c)`, not `b`
+    obtain ⟨d, hcd⟩ := hRσ.2.1 c hc
+    have hdb : d ≠ b := fun e => hca (hσ.2.1 c a b (e ▸ hcd) hab)
+    have hd : IsValue genSignature X d := (hRσ.1 c d hcd).2
+    have hσ_inr : functionOf Fixtures.two Fixtures.two r (inrTerm unitTerm) (inlTerm unitTerm) :=
+      (hFr _ _).mpr ⟨d, ⟨c, hi_inr, hcd⟩, hh_inl d hd hdb⟩
+    have hσ_inl : functionOf Fixtures.two Fixtures.two r (inlTerm unitTerm) (inrTerm unitTerm) :=
+      (hFr _ _).mpr ⟨b, ⟨a, hi_inl, hab⟩, hh_inr⟩
+    have hι_inr : functionOf Fixtures.two Fixtures.two r' (inrTerm unitTerm) (inlTerm unitTerm) :=
+      (hFr' _ _).mpr ⟨c, ⟨c, hi_inr, (hι.2 c c).mpr ⟨hc, rfl⟩⟩, hh_inl c hc hcb⟩
+    have hι_inl : functionOf Fixtures.two Fixtures.two r' (inlTerm unitTerm) (inlTerm unitTerm) :=
+      (hFr' _ _).mpr ⟨a, ⟨a, hi_inl, (hι.2 a a).mpr ⟨ha, rfl⟩⟩, hh_inl a ha hba.symm⟩
+    obtain ⟨e₂⟩ := (splitIndexTwo hfr hPr hσ_inr).1 hσ_inl
+    obtain ⟨e₃⟩ := (splitIndexTwo hfr' hPr' hι_inr).2 hι_inl
+    obtain ⟨c₂⟩ := classes_splitIndex hfr isValue_inl isSplit_discreteTwo hA
+    obtain ⟨c₃⟩ := classes_splitIndex hfr' isValue_inl isSplit_discreteTwo hA
+    exact ⟨⟨c₂.symm.trans e₂⟩, ⟨c₃.symm.trans e₃⟩⟩
+  have hnot : ∀ Asel : Bool → Nat → Prop, MatchesBoth Asel →
+      ∀ r r', Filling (indicatorContext [(inlTerm unitTerm, a), (inrTerm unitTerm, c)] h) σ r →
+        Filling (indicatorContext [(inlTerm unitTerm, a), (inrTerm unitTerm, c)] h) ι r' →
+        ¬ AgreeMultiplicity Asel (caseStars r) (caseStars r')
+          (splitTest (inlTerm unitTerm) discreteTwo) := by
+    rintro Asel hA r r' hr hr' ⟨f⟩
+    obtain ⟨⟨e₂⟩, ⟨e₃⟩⟩ := hcount Asel hA r r' hr hr'
+    have h23 := IndexBijection.eq_of_fin ((e₂.symm.trans f).trans e₃)
+    omega
+  refine ⟨a, b, c, _, h, hab, hba, hc, hca, hcb, hi, hiR, hh, hhR, hK, hT,
+    fun Asel hA r r' hr hr' => ⟨(hcount Asel hA r r' hr hr').1, (hcount Asel hA r r' hr hr').2,
+      hnot Asel hA r r' hr hr'⟩, fun hMGU hCE => ?_⟩
+  obtain ⟨r, hr⟩ := fillingExists_holds hMGU X X Fixtures.two Fixtures.two _ hK σ hfσ
+  obtain ⟨r', hr'⟩ := fillingExists_holds hMGU X X Fixtures.two Fixtures.two _ hK ι hfι
+  exact hnot _ matchesBoth_all r r' hr hr'
+    (hCE.2.2 Fixtures.two Fixtures.two _ hK r r' hr hr' _ hT _ matchesBoth_all)
 
 end ContextualPermutations
 
