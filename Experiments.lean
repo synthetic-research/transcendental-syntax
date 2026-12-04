@@ -211,6 +211,8 @@ import Experiments.CaseTyped.CentralComparisonProofs
 import Experiments.CaseTyped.CentralComparisonCalibration
 import Experiments.CaseTyped.CentralComparisonGate
 import Experiments.CaseTyped.CentralComparisonGateCalibration
+import Experiments.CaseTyped.CentralComparisonTwist
+import Experiments.CaseTyped.CentralComparisonMixedCalibration
 import Experiments.ColouredResidualRealisation
 import Experiments.ContextualSharingCounterexample
 import Experiments.DynamicPortExposure

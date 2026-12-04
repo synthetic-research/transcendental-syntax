@@ -5,78 +5,66 @@ import Experiments.CaseTyped.CentralComparisonGate
 
 The case-typed regime R_c⁺ (#58, C3) is an experimental alternative in the blueprint's sense
 (role X): semantics that the sources do not define, not ES2022 as printed; (c) stays the established
-reconstruction in the main library. This module defines the twist of pseudofunctor data into
-`B²(Z/m)` by a cochain on the 1-cells, `twist F B = F − δB`, and proves its laws: it is the
-inverse of H8-13c's normalisation `N` (`CentralTwoCategories.normalise`), which #567's
-`CaseTyped.CentralComparisonGate` proves an invertible icon. Its laws hold for every strict
-2-groupoid `Γ` with a strict action `A` on groupoids, and so at every decoded table; no table is
-read here. No statement, definition or existing module changes.
+reconstruction in the main library. This module defines the twist `twist F B = F − δB` of
+pseudofunctor data into `B²(Z/m)` by a cochain on the 1-cells, and proves that it inverts
+H8-13c's normalisation `N` (`CentralTwoCategories.normalise`), which #567's
+`CaseTyped.CentralComparisonGate` proves an invertible icon. The laws hold for every strict
+2-groupoid `Γ` with a strict action `A` on groupoids, so at every decoded table; no table is read.
+No existing module changes.
 
 **What it proves.**
-1. *The twist keeps normal units* (`CentralComparisonTwist.twist_normalUnit`): on a strict
-   2-category, the twist of normal-unit data by a cochain that is `0` at the identities is
-   normal-unit, each law `F`'s with the coboundary `δB` cancelling.
-2. *It inverts the normalisation* on `∫_Γ A`, for a factorisation-normal `F` and a cochain `B`
-   that vanishes at the vertical arrows and the lifts (`CentralComparisonTwist.Vanishes`):
-   the correcting cochain of `twist F B` is `B` (`correction_twist`), and `N (twist F B) = F`
-   (`normalise_twist`); and for all data `β`, `twist (N β) (correction β) = β`
-   (`twist_normalise`), the correction of a normal-unit `β` vanishing
-   (`vanishes_correction`, by #567's `CentralComparisonGate.correction_vertical` and
-   `correction_lift`).
-3. *So the normal-unit `β` over a factorisation-normal `F` are its twists*
-   (`CentralComparisonTwist.normalise_eq_iff`): `N β = F` iff `β = twist F B` for a cochain `B`
-   that vanishes; and two twists are equal only with equal data and cochains (`twist_inj`).
+1. *Normal units* (`CentralComparisonTwist.twist_normalUnit`): on a strict 2-category, the twist
+   of normal-unit data by a cochain `0` at the identities is normal-unit, `δB` cancelling.
+2. *The inverse of `N`*, on `∫_Γ A`: for a factorisation-normal `F` and a cochain `B` that
+   vanishes at the vertical arrows and the lifts (`CentralComparisonTwist.Vanishes`),
+   `correction (twist F B) = B` (`correction_twist`) and `N (twist F B) = F`
+   (`normalise_twist`); for all data, `twist (N β) (correction β) = β` (`twist_normalise`); and
+   the correction of a normal-unit `β` vanishes (`vanishes_correction`, by #567's
+   `CentralComparisonGate.correction_vertical` and `correction_lift`).
+3. *So the normal-unit `β` with `N β = F` are the twists of `F` by the cochains that vanish*
+   (`normalise_eq_iff`), twists with distinct data or cochains being distinct (`twist_inj`).
 
 **Source contract.**
-- H8-13 (#58 record 7341828593), §c, l. 29: "Normalize by cochain B(f)=C(V_h,L_u(a));
-  C_N=C+δB, L_N(θ:f⇒g)=L(θ)+B(f)-B(g). B vanishes on pure lift and pure vertical arrows, and
-  C_N(V_h,L_u)=0. B is the invertible icon Nβ⇒β; (f,z)↦(f,z+B(f)) is isomorphism of lifted
-  extensions over T. N²=N". The twist is this isomorphism read backwards.
-- H8-12 (#58 record 7341647813), §e, l. 23: "Normalization N has c_N((0,x),(g,0))=0, since
-  factorization vertical after lift. For F2 coefficients define cochain b(g,x)=c((0,x),(g,0));
-  c_N=c+δb"; and l. 31, "normalization yields eight triples, each with two original tables, two
-  distinct coboundaries".
-- Porter H8G's report on #567, "What is left" (h8g-report-left.md, ll. 4–7): "A proof needs an
-  inverse "twist" of the normalisation (generic: twist F B normal-unit, N(twist F B) = F,
-  correction(twist F B) = B, twist (N β) (correction β) = β)".
+- H8-13 (#58 record 7341828593), §c, l. 29: "Normalize by cochain B(f)=C(V_h,L_u(a)); C_N=C+δB,
+  L_N(θ:f⇒g)=L(θ)+B(f)-B(g). B vanishes on pure lift and pure vertical arrows … B is the
+  invertible icon Nβ⇒β; (f,z)↦(f,z+B(f)) is isomorphism of lifted extensions over T". The twist
+  is this isomorphism read backwards.
+- H8-12 (#58 record 7341647813), §e, l. 23: "define cochain b(g,x)=c((0,x),(g,0)); c_N=c+δb".
+- Porter H8G's report on #567 (h8g-report-left.md, l. 7): "A proof needs an inverse "twist" of
+  the normalisation (generic: twist F B normal-unit, N(twist F B) = F, correction(twist F B) = B,
+  twist (N β) (correction β) = β)".
 - The review of #556 (review 6177271465), item 6: "arbitrary normal-unit pseudofunctors require
   normalization with an invertible icon, not literal equality or automatic quotient by icons".
-- `CaseTyped.CentralTwoCategories`: `PseudofunctorData`, `NormalUnit`, `FactorisationNormal`,
-  `correction`, `normalise`, `total`, `TotalArrow.vertical` and `TotalArrow.lift`, as stated.
-  #563's `CaseTyped.CentralComparisonProofs`: `factor`, `vertical_id`,
-  `PseudofunctorData.eq_of_values` and the residues of `Z/m`. #567's
-  `CaseTyped.CentralComparisonGate`: the linear identities (`eqMod_val_add` and its companions)
-  and `correction_vertical`, `correction_lift`.
+- As stated: `CaseTyped.CentralTwoCategories`' data with `normalise` and `correction`; #563's
+  `factor`, `PseudofunctorData.eq_of_values` and the residues of `Z/m`; #567's linear identities
+  (`CentralComparisonGate.eqMod_val_add` and its companions), `correction_vertical` and
+  `correction_lift`.
 
-**What is not claimed.**
-- An equality of `β` and `N β`, or a quotient by icons: `β` is recovered from `N β` and the
-  cochain, and the normal units and the factorisation stay two predicates.
-- That the twist is an icon or an equivalence of anything: it is an operation on data, with the
-  laws above; no comparison of mapping bicategories, nothing for an arbitrary target `W`, no
-  classification up to icons or cohomology.
-- Any fixture: H8-12e's mixed cocycle is proved in `CaseTyped.CentralComparisonMixedCalibration`.
-- Stellar execution; anything about dependent or higher types, identity types or univalence. It
-  closes none of C3, B1.5 or H8.
+**What is not claimed.** No equality of `β` and `N β` and no quotient by icons: `β` is recovered
+from `N β` and its cochain, and the normal units and the factorisation stay two predicates. The
+twist is an operation on data, not claimed an icon or an equivalence; no comparison of mapping
+bicategories, nothing for an arbitrary `W`, no classification up to icons or cohomology. No
+fixture: H8-12e's mixed cocycle is proved in `CaseTyped.CentralComparisonMixedCalibration`. No
+stellar execution, and nothing about dependent or higher types, identity types or univalence; it
+closes none of C3, B1.5 or H8.
 
 **Choices made here.**
-- *The twist is defined on any 2-category's data*, and its normal units proved on any strict one;
-  only its laws with the normalisation are on the total category, where `N` is defined.
-- *The sign*: `twist F B = F − δB`, the compositor `C(g, f) − B(g) − B(f) + B(g ∘ f)` and the
-  2-action `L(θ) − B(f) + B(f′)`, so that `N (twist F B) = F` with #563's `N β = β + δB`.
-- *A cochain vanishes* at the vertical arrows and the lifts (`CentralComparisonTwist.Vanishes`),
-  where the correcting cochain of a normal-unit pseudofunctor does; it then vanishes at the
-  identities, which are vertical.
-- *Linear identities through congruences*, as in #567's `CaseTyped.CentralComparisonGate`: each
-  identity of residues is read as integers modulo `m`, closed by `omega`; no `simp`.
+- *The twist is defined on any 2-category's data*, its normal units proved on any strict one; its
+  laws with `N` are on the total category, where `N` is defined.
+- *The sign*: `twist F B` has the compositor `C(g, f) − B(g) − B(f) + B(g ∘ f)` and the 2-action
+  `L(θ) − B(f) + B(f′)`, so that `N (twist F B) = F` with #563's `N β = β + δB`.
+- *A cochain vanishes* at the vertical arrows and the lifts, as the correcting cochain of a
+  normal-unit pseudofunctor does; it then vanishes at the identities, which are vertical.
+- *Linear identities through congruences*, as in #567: read as integers modulo `m`, closed by
+  `omega`; no `simp`.
 
 **Choice.** No declaration of this module uses `Classical.choice`.
 
-**Ledger** (plan §4). Scope: base. Support: the twist and `Vanishes` (L.encoding, lean target, as
-definitions are), and the laws (L.encoding, proved). No generated row and no target.
+**Ledger** (plan §4). Scope: base. Support: `twist` and `Vanishes` (L.encoding, lean target, as
+definitions are) and the laws (L.encoding, proved). No generated row and no target.
 
-**Imports.** `CaseTyped.CentralComparisonGate`, for #567's normalisation lemmas and linear
-identities, and through it #563's `CaseTyped.CentralComparisonProofs` and the independent data.
-No calibration module.
+**Imports.** `CaseTyped.CentralComparisonGate`, and through it #563's proofs and the independent
+data. No calibration module.
 -/
 
 namespace TranscendentalSyntax.MLL.CaseTyped
