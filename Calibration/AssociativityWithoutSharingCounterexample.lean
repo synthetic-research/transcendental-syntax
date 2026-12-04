@@ -826,6 +826,180 @@ theorem competitionNotAssoc_holds : competitionNotAssoc := fun hMGU =>
     Competition.left_finiteClasses hMGU, Competition.right_finiteClasses hMGU,
     ⟨Competition.Φ1_starsIn.noLinkAcross Gc_starsIn (by decide), Competition.noLinkAcross_23⟩⟩
 
+/-! ## The competition, counting classes -/
+
+namespace CompetitionClasses
+
+theorem Φ1_starsIn : StarsIn Φ1 [[(c, false)], [(c, true)]] :=
+  starsIn_ofList_map [[(c, false)], [(c, true)]]
+
+theorem Φ23_starsIn : StarsIn (Φ2.disjointUnion Φ3) ([[(c, true)], [(c, false)]] ++ []) :=
+  Competition.Φ2_starsIn.disjointUnion starsIn_empty
+
+theorem Φ23_partnered : AllPartnered (Φ2.disjointUnion Φ3) :=
+  allPartnered_of_tags Φ23_starsIn (by decide) (a := 0) (b := 2) rfl rfl
+
+theorem Φ12_starsIn :
+    StarsIn (Φ1.disjointUnion Φ2) ([[(c, false)], [(c, true)]] ++ [[(c, true)], [(c, false)]]) :=
+  Φ1_starsIn.disjointUnion Competition.Φ2_starsIn
+
+theorem Φ12_partnered : AllPartnered (Φ1.disjointUnion Φ2) :=
+  allPartnered_of_tags Φ12_starsIn (by decide) (a := 2) (b := 0) rfl rfl
+
+/-- **`[−c] + [+c]` has one class**, the pair. -/
+theorem Φ1_subsingleton (d d' : RayInjectiveCorrectSaturatedDiagram (quotientOfRaw Φ1) S) :
+    d = d' :=
+  classes_subsingleton Φ1_starsIn (by decide) (a₀ := 1) (b₀ := 0) rfl rfl
+    (fun _ h => by
+      rcases ofList_two (x := starC false) (y := starC true) h with ⟨rfl, h'⟩ | ⟨rfl, -⟩
+      · exact absurd (starC_inj h') (by decide)
+      · rfl)
+    (fun _ h => by
+      rcases ofList_two (x := starC false) (y := starC true) h with ⟨rfl, -⟩ | ⟨rfl, h'⟩
+      · rfl
+      · exact absurd (starC_inj h') (by decide))
+    d d'
+
+/-- **So has `[+c] + [−c]`, and so has its union with `∅`**, an equivalent presentation. -/
+theorem Φ23_subsingleton
+    (d d' : RayInjectiveCorrectSaturatedDiagram (quotientOfRaw (Φ2.disjointUnion Φ3)) S) :
+    d = d' :=
+  (RayInjectiveCorrectSaturatedDiagram.transportBijection (A := S)
+    (RawConstellation.disjointUnion_empty_right Φ2)).forward_injective
+    (classes_subsingleton Competition.Φ2_starsIn (by decide) (a₀ := 0) (b₀ := 1) rfl rfl
+      (fun _ h => by
+        rcases ofList_two (x := starC true) (y := starC false) h with ⟨rfl, -⟩ | ⟨rfl, h'⟩
+        · rfl
+        · exact absurd (starC_inj h') (by decide))
+      (fun _ h => by
+        rcases ofList_two (x := starC true) (y := starC false) h with ⟨rfl, h'⟩ | ⟨rfl, -⟩
+        · exact absurd (starC_inj h') (by decide)
+        · rfl) _ _)
+
+/-- `[]`, as the star with no ray. -/
+theorem starOf_nil : (Quotient.mk _ (starOf []) : UnorderedAlphaStar σ) = UnorderedAlphaStar.empty :=
+  congrArg (Quotient.mk _) (congrArg (Sigma.mk 0) (funext fun k => Fin.elim0 k))
+
+variable (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists σ (Fin n))
+
+theorem E_starsIn : StarsIn (rayInjectiveExecutionRaw hMGU (Φ2.disjointUnion Φ3) S) [[]] :=
+  starsIn_execution_nil hMGU Φ23_partnered
+
+theorem left_partnered :
+    AllPartnered (Φ1.disjointUnion (rayInjectiveExecutionRaw hMGU (Φ2.disjointUnion Φ3) S)) :=
+  allPartnered_of_tags (Φ1_starsIn.disjointUnion (E_starsIn hMGU)) (by decide) (a := 2) (b := 0)
+    rfl rfl
+
+theorem right_starsIn :
+    StarsIn ((rayInjectiveExecutionRaw hMGU (Φ1.disjointUnion Φ2) S).disjointUnion Φ3)
+      ([[]] ++ []) :=
+  (starsIn_execution_nil hMGU Φ12_partnered).disjointUnion starsIn_empty
+
+theorem right_unlinked :
+    DependencyEdge ((rayInjectiveExecutionRaw hMGU (Φ1.disjointUnion Φ2) S).disjointUnion Φ3) S →
+      False :=
+  (right_starsIn hMGU).no_edge (by decide)
+
+/-- **The left side's only entry is `[]`**: every ray of its union has a partner, and the pair in
+`Φ₁` is a class. -/
+theorem left_entries (s : UnorderedAlphaStar σ) :
+    rayInjectiveExecutionEntries hMGU
+        (Φ1.disjointUnion (rayInjectiveExecutionRaw hMGU (Φ2.disjointUnion Φ3) S)) S s ↔
+      s = UnorderedAlphaStar.empty :=
+  ⟨fun ⟨d, hd⟩ => hd.symm.trans (entry_empty_of_allPartnered hMGU (left_partnered hMGU) d),
+    fun hs => ⟨pairClass (Ψ := Φ1.disjointUnion (rayInjectiveExecutionRaw hMGU
+      (Φ2.disjointUnion Φ3) S)) (a := 2) (b := 0) rfl rfl,
+      (pairClass_entry _ _ hMGU).trans hs.symm⟩⟩
+
+/-- **So is the right side's**: its union has no ray, and `Φ₁ ⊎ Φ₂` has a class. -/
+theorem right_entries (s : UnorderedAlphaStar σ) :
+    rayInjectiveExecutionEntries hMGU
+        ((rayInjectiveExecutionRaw hMGU (Φ1.disjointUnion Φ2) S).disjointUnion Φ3) S s ↔
+      s = UnorderedAlphaStar.empty := by
+  have hstar : ∀ o, (Quotient.mk _ (((rayInjectiveExecutionRaw hMGU (Φ1.disjointUnion Φ2)
+      S).disjointUnion Φ3).starAt o) : UnorderedAlphaStar σ) = UnorderedAlphaStar.empty := by
+    intro o
+    obtain ⟨L, hL, hs⟩ := starAt_of_starsIn (right_starsIn hMGU) o
+    rw [hs, (by decide : ∀ L ∈ [[]] ++ ([] : List (List Tag)), L = []) L hL]
+    exact starOf_nil
+  rw [entries_unlinked hMGU (right_unlinked hMGU)]
+  exact ⟨fun ⟨o, ho⟩ => ho.symm.trans (hstar o), fun hs =>
+    ⟨(RawConstellation.disjointUnionOccurrences _ _).backward (.inl
+      ((rayInjectiveExecutionRaw_occurrences hMGU).backward
+        (pairClass (Ψ := Φ1.disjointUnion Φ2) (a := 2) (b := 0) rfl rfl))),
+      (hstar _).trans hs.symm⟩⟩
+
+theorem entries : ExecutionAssocEntries hMGU S Φ1 Φ2 Φ3 :=
+  funext fun s => propext ((left_entries hMGU s).trans (right_entries hMGU s).symm)
+
+/-- **The two sides are not equivalent presentations**: the right side has an occurrence for each
+class of `Φ₁ ⊎ Φ₂`, which has the three different pairs at `(2, 0)`, `(2, 3)` and `(1, 0)`
+(`pairClass_eq`); the left side's occurrences inject into the classes of `Φ₁` and those of
+`Ex(Φ₂ ⊎ Φ₃)`, which correspond to those of `Φ₂ ⊎ Φ₃`, one each. -/
+theorem not_presentations : ¬ ExecutionAssocPresentations hMGU S Φ1 Φ2 Φ3 := by
+  rintro ⟨eq⟩
+  have h12 : pairClass (Ψ := Φ1.disjointUnion Φ2) (a := 2) (b := 0) rfl rfl ≠
+      pairClass (Ψ := Φ1.disjointUnion Φ2) (a := 2) (b := 3) rfl rfl :=
+    fun h => absurd (pairClass_eq h).2 (by decide)
+  have h13 : pairClass (Ψ := Φ1.disjointUnion Φ2) (a := 2) (b := 0) rfl rfl ≠
+      pairClass (Ψ := Φ1.disjointUnion Φ2) (a := 1) (b := 0) rfl rfl :=
+    fun h => absurd (pairClass_eq h).1 (by decide)
+  have h23 : pairClass (Ψ := Φ1.disjointUnion Φ2) (a := 2) (b := 3) rfl rfl ≠
+      pairClass (Ψ := Φ1.disjointUnion Φ2) (a := 1) (b := 0) rfl rfl :=
+    fun h => absurd (pairClass_eq h).1 (by decide)
+  have hE := rayInjectiveExecutionRaw_no_dependencyEdge hMGU (Φ2.disjointUnion Φ3) S
+  have h1E : Φ1.NoLinkAcross (rayInjectiveExecutionRaw hMGU (Φ2.disjointUnion Φ3) S) S :=
+    Φ1_starsIn.noLinkAcross (E_starsIn hMGU) (by decide)
+  have hsubE : ∀ x y : RayInjectiveCorrectSaturatedDiagram
+      (quotientOfRaw (rayInjectiveExecutionRaw hMGU (Φ2.disjointUnion Φ3) S)) S, x = y :=
+    fun x y => (unlinkedCensus hE).forward_injective
+      ((rayInjectiveExecutionRaw_occurrences hMGU).forward_injective (Φ23_subsingleton _ _))
+  let g := fun d : RayInjectiveCorrectSaturatedDiagram (quotientOfRaw (Φ1.disjointUnion Φ2)) S =>
+    (RayInjectiveCorrectSaturatedDiagram.unionBijection h1E).forward
+      ((rayInjectiveExecutionRaw_occurrences hMGU).forward (eq.occurrence.backward
+        ((rayInjectiveExecutionRaw_occurrences hMGU).backward
+          ((unlinkedCensus (right_unlinked hMGU)).backward
+            ((RawConstellation.disjointUnionOccurrences _ _).backward
+              (.inl ((rayInjectiveExecutionRaw_occurrences hMGU).backward d)))))))
+  have hg : ∀ {x y}, g x = g y → x = y := fun h =>
+    (rayInjectiveExecutionRaw_occurrences hMGU).backward_injective (Sum.inl.inj
+      ((RawConstellation.disjointUnionOccurrences _ _).backward_injective
+        ((unlinkedCensus (right_unlinked hMGU)).backward_injective
+          ((rayInjectiveExecutionRaw_occurrences hMGU).backward_injective
+            (eq.occurrence.backward_injective
+              ((rayInjectiveExecutionRaw_occurrences hMGU).forward_injective
+                ((RayInjectiveCorrectSaturatedDiagram.unionBijection h1E).forward_injective h)))))))
+  exact not_three Φ1_subsingleton hsubE (fun h => h12 (hg h)) (fun h => h13 (hg h))
+    (fun h => h23 (hg h))
+
+theorem left_finiteClasses :
+    (Φ1.disjointUnion (rayInjectiveExecutionRaw hMGU (Φ2.disjointUnion Φ3) S)).FiniteClasses S :=
+  normalisingClasses_disjointUnion (Φ1_starsIn.noLinkAcross (E_starsIn hMGU) (by decide))
+    (finiteClasses_of_pairs Φ1_starsIn (by decide) (a₀ := 1) (b₀ := 0) rfl rfl
+      (supportBelow_ofList _))
+    (finiteClasses_execution hMGU (finiteClasses_of_pairs Φ23_starsIn (by decide) (a₀ := 0)
+      (b₀ := 2) rfl rfl (supportBelow_disjointUnion (supportBelow_ofList _) supportBelow_empty)))
+
+theorem right_finiteClasses :
+    ((rayInjectiveExecutionRaw hMGU (Φ1.disjointUnion Φ2) S).disjointUnion Φ3).FiniteClasses S :=
+  normalisingClasses_disjointUnion
+    ((starsIn_execution_nil hMGU Φ12_partnered).noLinkAcross starsIn_empty (by decide))
+    (finiteClasses_execution hMGU (finiteClasses_of_pairs Φ12_starsIn (by decide) (a₀ := 2)
+      (b₀ := 0) rfl rfl (supportBelow_disjointUnion (supportBelow_ofList _)
+        (supportBelow_ofList _))))
+    (normalisingClasses_empty S)
+
+end CompetitionClasses
+
+/-- **Target 2 holds.** -/
+theorem competitionClassesNotAssoc_holds : competitionClassesNotAssoc := fun hMGU =>
+  ⟨CompetitionClasses.entries hMGU, CompetitionClasses.not_presentations hMGU,
+    objective _, locatedAt S _,
+    noLocationOfThree_of_tags CompetitionClasses.Φ1_starsIn starsIn_empty (by decide),
+    CompetitionClasses.left_finiteClasses hMGU, CompetitionClasses.right_finiteClasses hMGU,
+    ⟨CompetitionClasses.Φ1_starsIn.noLinkAcross starsIn_empty (by decide),
+      Competition.Φ2_starsIn.noLinkAcross starsIn_empty (by decide)⟩⟩
+
 /-! ## The stuck star -/
 
 namespace Stuck
