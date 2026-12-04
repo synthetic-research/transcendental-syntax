@@ -12,6 +12,11 @@ reconstruction of ES2022's execution, which it does not change. The question is 
 execution itself produces self-identifications. This module states the experiment: every
 target is a `def … : Prop`, stated before any proof. The proofs are in
 `Experiments.WitnessSymmetryProofs`. Every declaration is in the namespace `WitnessSymmetry`.
+**Status: all seventeen targets are proved as stated, in `Experiments.WitnessSymmetryProofs`,
+and none was found false; each docstring names its proof. The outcome is positive: the
+automorphisms are not trivial under the library's isomorphisms, and their action downstream is
+not trivial.** The module's code has not changed since the commit that stated it; only these
+docstrings have.
 
 **The groupoid `Wit(Ψ)`** (HS's W5). Its objects are the correct saturated ray-injective
 diagrams over a constellation `Ψ` (`WitnessDiagram`), and its morphisms are the library's own
@@ -101,7 +106,8 @@ identity types, univalence or HoTT.
 **What is not claimed.**
 - *A proof in this module*: every target here is a `Prop`. The definitions carry the structure
   proofs they need (the shift's labels and links, the fixtures' graphs and links, `extendEntry`'s
-  cast), and no target is proved here.
+  cast), with three support lemmas for them (`nextLevel_arrivalLevel`,
+  `mapRayPort_shiftIndex_coverLift`, `entryTest_starAt_zero`), and no target is proved here.
 - *Anything beyond one groupoid of diagrams for one constellation and its automorphism groups*:
   `Wit(Ψ)` is a 1-groupoid by definition, no 2-cells are defined, and nothing is said of maps
   between the groupoids of different constellations.
@@ -134,10 +140,13 @@ identity types, univalence or HoTT.
   (`plusShiftOnEntry`). The self-map acts downstream through `extendEntry`, by the library's
   transport of classes.
 
-**Choice.** `rayInjectiveExecution`, `DiagramOver.freeRayValue`, `SourceDiagram.transport` and
-`RayInjectiveCorrectSaturatedDiagram.transport` depend on `Classical.choice`, so `plusCoverEntry`,
-`plusCoverFreeRays`, `entrySwapExchanges` and `shiftActsNontrivially` do. The other definitions
-and targets rest on `propext` and `Quot.sound` at most.
+**Choice** (checked by a `#print axioms` probe). The class carrier
+(`RayInjectiveCorrectSaturatedDiagram`, through its correctness), `rayInjectiveExecution`,
+`DiagramOver.freeRayValue`, `SourceDiagram.transport` and
+`RayInjectiveCorrectSaturatedDiagram.transport` depend on `Classical.choice`, so
+`WitnessDiagram.toClass`, `witnessComponents`, `plusCoverEntry`, `plusCoverFreeRays`,
+`entrySwapExchanges` and `shiftActsNontrivially` do. The other definitions and targets rest on
+`propext` and `Quot.sound` at most.
 
 **Ledger.** None: the case-typed ledger covers `CaseTyped` only, and this module is outside it.
 
@@ -199,7 +208,8 @@ end Aut
 
 end Groupoid
 
-/-- **Two isomorphisms are equal exactly when their vertex and edge maps are** (target): the
+/-- **Two isomorphisms are equal exactly when their vertex and edge maps are**
+(proved in `Experiments.WitnessSymmetryProofs`: `isoEqIff_holds`): the
 star labels and the links are properties, so an isomorphism is its two bijections, and each
 bijection its forward map. HS's witness equality, "equality of the vertex and edge bijections". -/
 def isoEqIff : Prop :=
@@ -207,7 +217,9 @@ def isoEqIff : Prop :=
     (f g : DiagramOverIsomorphism δ ε),
     f = g ↔ f.vertex.forward = g.vertex.forward ∧ f.edge.forward = g.edge.forward
 
-/-- **The groupoid laws** (target): composition of isomorphisms is associative, `refl` is a
+/-- **The groupoid laws**
+(proved in `Experiments.WitnessSymmetryProofs`: `witnessGroupoidLaws_holds`):
+composition of isomorphisms is associative, `refl` is a
 unit on both sides, and `symm` is a two-sided inverse. So the diagrams over `Ψ` and their
 isomorphisms form a groupoid, and `Wit(Ψ)` is its full subgroupoid on the correct saturated
 ray-injective ones. -/
@@ -221,7 +233,8 @@ def witnessGroupoidLaws : Prop :=
       f.trans f.symm = DiagramOverIsomorphism.refl δ ∧
       f.symm.trans f = DiagramOverIsomorphism.refl ε
 
-/-- **The automorphisms of a diagram form a group** (target, item 1): `Aut.comp` is associative,
+/-- **The automorphisms of a diagram form a group**
+(item 1; proved in `Experiments.WitnessSymmetryProofs`: `autGroupLaws_holds`): `Aut.comp` is associative,
 `Aut.one` is a unit and `Aut.inv` an inverse, on both sides. -/
 def autGroupLaws : Prop :=
   ∀ {σ : Signature} {Ψ : Constellation σ} {A : Bool → Nat → Prop} (δ : DiagramOver Ψ A)
@@ -229,7 +242,8 @@ def autGroupLaws : Prop :=
     (a.comp b).comp c = a.comp (b.comp c) ∧ (Aut.one δ).comp a = a ∧ a.comp (Aut.one δ) = a ∧
       a.comp a.inv = Aut.one δ ∧ a.inv.comp a = Aut.one δ
 
-/-- **The connected components of `Wit(Ψ)` are the classes that execution indexes** (target):
+/-- **The connected components of `Wit(Ψ)` are the classes that execution indexes**
+(proved in `Experiments.WitnessSymmetryProofs`: `witnessComponents_holds`):
 two objects are isomorphic exactly when they have one class, and every correct saturated class
 is the class of an object. So the library's classes are the quotient of `Wit(Ψ)` that forgets
 which isomorphism, and so every automorphism. -/
@@ -383,21 +397,25 @@ def loopCover (k : Nat) : DiagramOver (quotientOfRaw Φloop) Sb :=
 def loopCoverShift (k : Nat) : Aut (loopCover k) :=
   deckShift _ _ _ k
 
-/-- **Every cover of the loop is an object of `Wit(Φloop)`** (target): ray-injective, saturated
+/-- **Every cover of the loop is an object of `Wit(Φloop)`**
+(proved in `Experiments.WitnessSymmetryProofs`: `loopCoverWitness_holds`): ray-injective, saturated
 and correct. -/
 def loopCoverWitness : Prop :=
   ∀ k : Nat, ∃ hi : DiagramRayInjective (loopCover k),
     RayInjectiveSaturated (⟨sourceDiagramOf (loopCover k), hi⟩ :
       RayInjectiveDiagram (quotientOfRaw Φloop) Sb) ∧ (loopCover k).correct2022
 
-/-- **The shift has order `k + 1`** (target, item 2): composed `k + 1` times it is the identity,
+/-- **The shift has order `k + 1`**
+(item 2; proved in `Experiments.WitnessSymmetryProofs`: `loopCoverShiftOrder_holds`):
+composed `k + 1` times it is the identity,
 and composed `m` times, `0 < m < k + 1`, it is not. With `m = 1`, it is not the identity for
 `k ≥ 1`. -/
 def loopCoverShiftOrder : Prop :=
   ∀ k : Nat, (loopCoverShift k).pow (k + 1) = Aut.one _ ∧
     ∀ m : Nat, 0 < m → m < k + 1 → (loopCoverShift k).pow m ≠ Aut.one _
 
-/-- **The automorphisms of the cover with `k + 1` levels are `ℤ/(k + 1)`** (target, item 3):
+/-- **The automorphisms of the cover with `k + 1` levels are `ℤ/(k + 1)`**
+(item 3; proved in `Experiments.WitnessSymmetryProofs`: `loopCoverAutCyclic_holds`):
 `m ↦ shift^m` is a bijection from `Fin (k + 1)`, so every automorphism is a power of the shift,
 and it turns the addition of `Fin (k + 1)`, modulo `k + 1`, into composition. A reflection would
 exchange the `+b` and `−b` ends of a link, which the isomorphisms keep apart. -/
@@ -406,7 +424,8 @@ def loopCoverAutCyclic : Prop :=
     (∀ m : Fin (k + 1), c.forward m = (loopCoverShift k).pow m.val) ∧
     ∀ m m' : Fin (k + 1), (c.forward m).comp (c.forward m') = c.forward (m + m')
 
-/-- **With two levels, exactly two automorphisms** (target, item 3 at `k = 1`): every
+/-- **With two levels, exactly two automorphisms**
+(item 3 at `k = 1`; proved in `Experiments.WitnessSymmetryProofs`: `loopCoverAutTwo_holds`): every
 automorphism of the cover with two levels is the identity or the shift `p`, `p` is not the
 identity, `p · p` is, and `p⁻¹ = p`: the groupoid with one object and automorphism group `ℤ/2`,
 on the class of #207's cycle through two copies. -/
@@ -416,7 +435,8 @@ def loopCoverAutTwo : Prop :=
     (loopCoverShift 1).comp (loopCoverShift 1) = Aut.one _ ∧
     (loopCoverShift 1).inv = loopCoverShift 1
 
-/-- **`Φloop` itself has no nontrivial symmetry** (target): every equivalence of its
+/-- **`Φloop` itself has no nontrivial symmetry**
+(proved in `Experiments.WitnessSymmetryProofs`: `loopStarRigid_holds`): every equivalence of its
 presentation with itself fixes its one occurrence, each ray of its star and the variable `X`.
 Its variable permutation may move other variables, which occur nowhere. So the shift's symmetry
 comes from the covers, the execution's diagrams, not from the constellation. -/
@@ -489,14 +509,15 @@ def entryShift (k : Nat) : (entryStar (k + 1)).VariantMap (entryStar (k + 1)) wh
   maps _ := Term.rename_id _
 
 /-- **Every cover of `Φ⁺`'s loop is an object of `Wit(Φ⁺)`, and its automorphisms are the powers
-of its shift** (target). -/
+of its shift** (proved in `Experiments.WitnessSymmetryProofs`: `plusCoverWitness_holds`). -/
 def plusCoverWitness : Prop :=
   ∀ k : Nat, (∃ hi : DiagramRayInjective (plusCover k),
       RayInjectiveSaturated (⟨sourceDiagramOf (plusCover k), hi⟩ :
         RayInjectiveDiagram (quotientOfRaw Φplus) Sb) ∧ (plusCover k).correct2022) ∧
     ∀ a : Aut (plusCover k), ∃ m : Nat, m < k + 1 ∧ a = (plusShift k).pow m
 
-/-- **The free rays of the cover are the `+e(X)`, one at each level** (target): a port of the
+/-- **The free rays of the cover are the `+e(X)`, one at each level**
+(proved in `Experiments.WitnessSymmetryProofs`: `plusCoverFreeRays_holds`): a port of the
 cover with `k + 1` levels is free exactly when it is the `+e(X)` port of a copy, one copy for
 each level, and the free ray there is `+e(X)`. -/
 def plusCoverFreeRays : Prop :=
@@ -507,7 +528,8 @@ def plusCoverFreeRays : Prop :=
       (plusCover k).freeRayValue ⟨_, h⟩ = colE true X
 
 /-- **The entry of the cover with `k + 1` levels is `[+e(X), …, +e(X)]`**, one ray for each level
-(target): for every `hMGU` and every class whose representative is the cover. With two levels it
+(proved in `Experiments.WitnessSymmetryProofs`: `plusCoverEntry_holds`):
+for every `hMGU` and every class whose representative is the cover. With two levels it
 is `[+e(X), +e(X)]`. -/
 def plusCoverEntry : Prop :=
   ∀ (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists sig (Fin n)) (k : Nat)
@@ -515,7 +537,8 @@ def plusCoverEntry : Prop :=
     d.val.val = sourceDiagramOf (plusCover k) →
       rayInjectiveExecution hMGU d = Quotient.mk _ (entryStar (k + 1))
 
-/-- **The shift induces `entryShift` on the entry** (target): it moves the free port of each
+/-- **The shift induces `entryShift` on the entry**
+(proved in `Experiments.WitnessSymmetryProofs`: `plusShiftOnEntry_holds`): it moves the free port of each
 level to the next level's, which is how `entryShift` reindexes the entry's rays; for `k ≥ 1` that
 reindexing is not the identity, and with two levels it exchanges the two rays of
 `[+e(X), +e(X)]`. -/
@@ -645,14 +668,16 @@ def entryTestDiagram (x y : Bool) : PresentedDiagram entryTest Se where
     · exact Nat.succ_ne_zero _ (congrArg (fun p : RayPort entryTestGraph => p.vertex.val) h).symm
 
 /-- **The four diagrams of the entry against the test are correct saturated ray-injective**
-(target). -/
+(proved in `Experiments.WitnessSymmetryProofs`: `entryTestWitness_holds`). -/
 def entryTestWitness : Prop :=
   ∀ x y : Bool, ∃ hi : DiagramRayInjective (presentedDiagramOver (entryTestDiagram x y)),
     RayInjectiveSaturated (⟨sourceDiagramOf (presentedDiagramOver (entryTestDiagram x y)), hi⟩ :
       RayInjectiveDiagram (quotientOfRaw entryTest) Se) ∧
     (presentedDiagramOver (entryTestDiagram x y)).correct2022
 
-/-- **They are four different classes** (target): an isomorphism keeps the entry's vertex and
+/-- **They are four different classes**
+(proved in `Experiments.WitnessSymmetryProofs`: `entryTestDistinct_holds`):
+an isomorphism keeps the entry's vertex and
 the position of each of its rays, so it keeps which test star each ray is linked to. -/
 def entryTestDistinct : Prop :=
   ∀ x y x' y' : Bool,
@@ -661,7 +686,8 @@ def entryTestDistinct : Prop :=
       x = x' ∧ y = y'
 
 /-- **A self-map of the entry that moves its first ray exchanges the classes `(x, y)` and
-`(y, x)`** (target): every variant self-map `f` of `[+e(X), +e(X)]` with `f(0) = 1`, extended by
+`(y, x)`** (proved in `Experiments.WitnessSymmetryProofs`: `entrySwapExchanges_holds`):
+every variant self-map `f` of `[+e(X), +e(X)]` with `f(0) = 1`, extended by
 the identity on the test, carries the class `(x, y)` to the class `(y, x)`. So it fixes
 `(false, false)` and `(true, true)` and exchanges `(false, true)` and `(true, false)`: two of the
 four classes. -/
@@ -672,7 +698,9 @@ def entrySwapExchanges : Prop :=
           (sourceDiagramOf (presentedDiagramOver (entryTestDiagram x y))) =
         sourceDiagramOf (presentedDiagramOver (entryTestDiagram y x))
 
-/-- **The shift acts nontrivially downstream** (target, E1b): the self-map that the shift of the
+/-- **The shift acts nontrivially downstream**
+(E1b; proved in `Experiments.WitnessSymmetryProofs`: `shiftActsNontrivially_holds`):
+the self-map that the shift of the
 cover with two levels induces on its entry (`plusShiftOnEntry`), extended by the identity on the
 test, moves a correct saturated class of the entry beside the test. With `plusCoverWitness`, the
 automorphisms of that cover are the identity and the shift, so their action on these classes is

@@ -3,23 +3,107 @@ import Experiments.WitnessSymmetry
 /-!
 # Witness symmetry: the proofs
 
-#58, question IV, experiment E1 (role X). This module proves the targets of
-`Experiments.WitnessSymmetry`, whose scope and source contract are theirs. Every declaration is
-in the namespace `WitnessSymmetry`; no statement or definition of any module is changed here.
+#58, question IV (higher identity), experiment E1 of agent HS's design study. An experimental
+alternative in the blueprint's sense (role X). This module proves the seventeen targets of
+`Experiments.WitnessSymmetry`, whose scope is theirs. Every declaration is in the namespace
+`WitnessSymmetry`; no statement or definition of any module is changed here. **All seventeen are
+proved as stated, and none was found false. The outcome is positive**: under the library's own
+diagram isomorphisms, the cover of `[+b(X), −b(X)]` with `k + 1` levels has `ℤ/(k + 1)` as its
+automorphisms, two of them at `k = 1`, while the star itself has none; and the shift's action
+on the entry of `[+b(X), −b(X), +e(X)]`'s cover moves a class downstream.
 
-**What it proves so far.**
+**What it proves.**
 - *1. The groupoid* (`isoEqIff_holds`, `witnessGroupoidLaws_holds`, `autGroupLaws_holds`,
-  `witnessComponents_holds`): an isomorphism is its vertex and edge maps (`iso_ext`), the
-  groupoid laws hold, by definition for associativity and units, and the components are the
-  classes, by `sourceDiagram_eq_of_iso` and `Quotient.exact`.
+  `witnessComponents_holds`): an isomorphism is its vertex and edge maps (`indexBijection_ext`,
+  `iso_ext`), its other fields being proofs; associativity and the unit laws hold by
+  definition, and the inverse laws by those of the two bijections; the components are the
+  classes, by `sourceDiagram_eq_of_iso` and `Quotient.exact`, and a representative of a class is
+  ray-injective, saturated and correct, as the class is.
 - *2. The deck shift, for every cyclic cover* (`deckShift_pow`, `deckShift_pow_succ`,
-  `deckShift_pow_ne_one`): its `m`-th power moves every copy up `m` levels, so it has order
-  exactly `k + 1`; at the loop, `loopCoverShiftOrder_holds`.
-- *3. On a one-vertex loop whose two ends have different positions, the automorphisms of the
-  cover are the powers of the shift* (`eq_pow_deckShift`, `deckShift_autCyclic`,
-  `deckShift_autTwo`): an automorphism keeps positions, so it cannot reverse the loop's copies,
-  and it moves the levels one at a time; at the loop, `loopCoverAutCyclic_holds` and
-  `loopCoverAutTwo_holds`, with the covers objects of `Wit(Φloop)` (`loopCoverWitness_holds`).
+  `deckShift_pow_ne_one`): its `m`-th power moves every copy of a vertex and of an edge up `m`
+  levels (`levelMap`, `levelAdd`), so it has order exactly `k + 1`; at the loop,
+  `loopCoverShiftOrder_holds`.
+- *3. The automorphisms of the cover of a one-vertex loop whose two ends have different
+  positions are the powers of the shift* (`eq_pow_deckShift`): an automorphism keeps positions,
+  so it carries the copy of the loop leaving a level to a copy leaving a level, never reversed,
+  and the level of the image of a vertex goes up one level at a time, so the automorphism is the
+  shift's power by the level of the image of the copy at the level `0`. Hence
+  `m ↦ shift^m` is a bijection from `Fin (k + 1)` turning addition into composition
+  (`deckShift_pow_level`, `deckShift_pow_comp`, `deckShift_autCyclic`), and with two levels there
+  are exactly the identity and an involution (`deckShift_autTwo`). At the loop:
+  `loopCoverWitness_holds` (the loop is ray-injective, saturated and correct, `loop_saturated`,
+  `loop_correct`, and the library's cover lemmas keep this), `loopCoverAutCyclic_holds` and
+  `loopCoverAutTwo_holds`. *The star is rigid* (`loopStarRigid_holds`): a variant self-map of
+  `[+b(X), −b(X)]` keeps each ray, since renaming keeps the polarity of a ray's head, and fixes
+  `X`, the one variable of `+b(X)` (`loopStar_variantMap`).
+- *4. E1b.* `[+b(X), −b(X), +e(X)]`'s loop is ray-injective, saturated (its `+e(X)` has no link
+  for `{±b}`, `plus_selected`) and correct, so its covers are objects with the powers of their
+  shift as automorphisms (`plusCoverWitness_holds`). A port of a cover is free exactly when it
+  is a `+e(X)` (`plusCover_freePort_iff`); numbered by levels (`plusFreePortOrder`), the free rays
+  are `+e(X)` (`plusCoverFreeRays_holds`), and since every ray of the star has the one variable
+  `X` and its link joins equal colour-erased terms, the entry is the star of the free rays
+  (`rayInjectiveExecution_oneVariable_eq`; `plusCoverEntry_holds`). The shift moves the free
+  port of each level to the next level's (`plusShiftOnEntry_holds`). Downstream: each class
+  `(x, y)` of the entry beside the test is ray-injective, saturated (a linkable port carries the
+  colour `e`, so it is a ray of the entry or the `−e(a)` of a test star, `entryTest_selected`)
+  and correct (`X := a`) (`entryTestWitness_holds`); an isomorphism keeps the entry's vertex,
+  the only one labelled `0`, and the positions of its rays, so the four classes differ
+  (`entryTestDistinct_holds`); transporting the class `(x, y)` along `extendEntry f` transports
+  its diagram (`SourceDiagram.transport_presented`), whose links from the entry's rays move by
+  `f` and whose test stars stay (`port_entry`, `port_test`), and exchanging the two test
+  vertices and the two links relates it to the class `(y, x)` (`transportIso`;
+  `entrySwapExchanges_holds`). So `entryShift 1` moves the class `(false, true)`
+  (`shiftActsNontrivially_holds`).
+
+**Source contract.** The statements are `Experiments.WitnessSymmetry`'s; its source contract is
+theirs. The facts used, none changed:
+- `TranscendentalSyntax.CyclicCovers`: `pairLevel_pairIndex`, `pairBase_pairIndex`,
+  `pairIndex_pairLevel_pairBase`, `nextLevel_of_lt`, `DiagramPresentation.cyclicCover_leftPort`,
+  `DiagramPresentation.cyclicCover_rightPort`, `DiagramOver.cyclicCover_rayInjective`,
+  `DiagramOver.cyclicCover_correct`, `DiagramOver.cyclicCover_freePort_iff` and
+  `DiagramOver.cyclicCover_saturated` (ll. 190, 197, 202, 232, 383, 391, 506, 553, 591 and 599).
+- `sourceDiagram_eq_of_iso` (`TranscendentalSyntax.DiagramQuotient`, l. 134);
+  `rayInjectiveSaturated_of_not_linkable` (`TranscendentalSyntax.RayInjectiveSaturation`,
+  l. 930); `RayInjectiveCorrectSaturatedDiagram.rayInjective_of_class`, `correct_of_class` and
+  `saturated_of_class` (`TranscendentalSyntax.Execution`, ll. 317, 325 and 333).
+- `DiagramOver.freeRayValue_eq` and `rayInjectiveExecution_oneVariable_eq`
+  (`TranscendentalSyntax.ExecutionOneVariable`, ll. 245 and 324).
+- `RawConstellation.PresentationEquiv.port`, `leftPort_presentation` and
+  `rightPort_presentation` (`TranscendentalSyntax.PresentationTransport`, ll. 134, 166 and 176);
+  `RawConstellation.PresentationEquiv.ofEq_rays_val` and `SourceDiagram.transport_presented`
+  (`TranscendentalSyntax.PresentationSaturation`, ll. 75 and 470);
+  `IndexedRay.value_eq_of_position` (`TranscendentalSyntax.Diagrams`, l. 240);
+  `Term.HasVar.rename` (`TranscendentalSyntax.TermVariables`, l. 72).
+
+**What is not claimed.** Nothing beyond the statements: no census of the classes of the entry
+beside the test (that the four are all of them is by hand), nothing on whether witness
+symmetries separate executions that agree on classes, nothing on K1, and no control W1.
+
+**Choices made here.**
+- *The generic forms are proved once*, for every cyclic cover (the shift's order) and for every
+  one-vertex loop whose ends have different positions (the automorphisms), and the loop's and
+  `Φ⁺`'s statements are their instances.
+- *The inverse of `m ↦ shift^m`* reads the level of the image of the copy at the level `0`, so it
+  is computed, not chosen.
+- *The entry* is computed through the library's one-variable criterion, with the free ports
+  numbered by levels, which is the order in which the shift's action is stated.
+- *The class `(y, x)` is reached by an explicit isomorphism* (`transportIso`), not by a census.
+
+**Choice** (checked by a `#print axioms` probe over every public declaration of the two modules).
+Besides the statements that mention it (`Experiments.WitnessSymmetry`'s docstring), the proofs
+of saturation use `rayInjectiveSaturated_of_not_linkable`, which depends on `Classical.choice`:
+`loop_saturated`, `plus_saturated`, `entryTest_saturated`, and so `loopCoverWitness_holds`,
+`plusCoverWitness_holds` and `entryTestWitness_holds`. `witnessComponents_holds`,
+`plusCoverEntry_holds`, `plusCoverFreeRays_holds`, `entrySwapExchanges_holds` and
+`shiftActsNontrivially_holds` depend on it through their statements. Every other public theorem
+here, the group laws, the shift's order, `eq_pow_deckShift`, `loopCoverAutCyclic_holds`,
+`loopCoverAutTwo_holds`, `loopStarRigid_holds`, `plusShiftOnEntry_holds` and
+`entryTestDistinct_holds` among them, rests on `propext` and `Quot.sound` at most.
+
+**Ledger.** None: the case-typed ledger covers `CaseTyped` only.
+
+**Imports.** `Experiments.WitnessSymmetry`, for the statements and, through it, the main
+library's covers, isomorphisms, execution and transport. No calibration module.
 -/
 
 namespace TranscendentalSyntax.SourceStellar.WitnessSymmetry
