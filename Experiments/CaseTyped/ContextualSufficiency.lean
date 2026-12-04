@@ -177,7 +177,8 @@ and compositional. Whether a compositional map strictly between the guard set an
 suffices for entries at `ε` is open.
 
 **Beyond the test class.** Neither is stated here. `CaseTyped.ContextualSufficiencyFull` states
-both: it proves the first [Lean], and the second stays a target there [hand].
+both, and both are proved [Lean]: the first in `CaseTyped.ContextualSufficiencyFullProofs`, the
+second in `CaseTyped.ContextualSufficiencyFullTable`.
 - *An exhaustive disjoint split `[+o(h₁)] + … + [+o(hₘ)]` as the co-point*: the matched star takes
   the point and the one consumer whose guard holds `f c`; each unmatched star `j` makes one class
   with each consumer whose guard unifies with `tⱼ`; and each consumer that no output meets is a
@@ -195,7 +196,7 @@ both: it proves the first [Lean], and the second stays a target there [hand].
 - *A point with variables at the input*: with `∅` or `ε`, each star whose guard unifies with the
   point makes one class with a copy of it, and the others are as above, so one class per star again;
   the entries then depend on how each guard unifies with the point
-  (`ContextualSufficiencyFull.varPointCensus`, a target).
+  (`ContextualSufficiencyFull.varPointCensus`, proved).
 
 **Which observation, which reading, which equality.** Each statement names its interface, its
 observation, the test class and the fragment. Extensional equality stays the equality for

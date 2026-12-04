@@ -655,6 +655,8 @@ Experiments.CaseTyped.CentralComparisonMixedCalibration	X
 Experiments.CaseTyped.ContextualSufficiencyFull	X
 Experiments.CaseTyped.ContextualSufficiencyFullProofs	X
 Experiments.CaseTyped.ContextualSufficiencyFullCalibration	X
+Experiments.CaseTyped.ContextualSufficiencyFullTable	X
+Experiments.CaseTyped.ContextualSufficiencyFullTableCalibration	X
 Experiments.CaseTyped.ContextualCuts	X
 Experiments.CaseTyped.ContextualCutsProofs	X
 Experiments.CaseTyped.ContextualCutsCalibration	X

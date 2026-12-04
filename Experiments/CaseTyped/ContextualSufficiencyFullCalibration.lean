@@ -1,7 +1,7 @@
 import Experiments.CaseTyped.ContextualSufficiencyFullProofs
 
 /-!
-# R_c⁺: positive B1.5 over the sequent's full test class, calibration
+# R_c⁺: positive B1.5 over the split tests and the typed points, calibration
 
 The case-typed regime R_c⁺ (#58, C3) is an experimental alternative in the blueprint's sense
 (role X): semantics that the sources do not define, not ES2022 as printed; (c) stays the established
@@ -10,7 +10,9 @@ reconstruction in the main library. This module proves the separators of item 1 
 item 5. Nothing imports it, no statement of any module is changed here, and every declaration is in
 the namespace `ContextualSufficiencyFull`. **Two separators are proved, as stated, and none was
 found false: `splitCountSeparator` and `splitKernelCoarser`. The calibration statements of items 2
-and 3, `varPointEntriesSeparator`, `varPointOneSeparator` and `fullSeparators`, stay targets.**
+and 3, `varPointEntriesSeparator`, `varPointOneSeparator` and `splitOrVarPointSeparators`
+(`fullSeparators` when stated), are proved in the step after this one, in
+`CaseTyped.ContextualSufficiencyFullTableCalibration`.**
 
 **What it proves.**
 - *The fixtures* are arrows of the fragment (`inFragment_of_caseConditions`): the split identity,
