@@ -14,8 +14,13 @@ combine the existing two census proofs." #570 took a closed point against a spli
 It is a statement-first specification: every target and every fixture is a `def … : Prop`, stated
 before any proof. The proofs are in `CaseTyped.ContextualSufficiencyMixedProofs`, the fixtures' in
 `CaseTyped.ContextualSufficiencyMixedCalibration`, which nothing imports; each docstring names its
-proof. Every declaration here is in the namespace `ContextualSufficiencyMixed`. **Status: stated,
-not proved.**
+proof. Every declaration here is in the namespace `ContextualSufficiencyMixed`. **Status: all ten
+statements are proved as stated, and none was found false: the eight general statements,
+`mixedTestAdmissible`, `mixedContains`, `mixedPoleConstant`, `jointForkSemantic`,
+`jointForkClosed`, `mixedCensus`, `mixedMultiplicityAt` and `mixedMultiplicity`, in
+`CaseTyped.ContextualSufficiencyMixedProofs`, and the two fixtures, `genericPointForks` and
+`jointlyIncompatible`, in `CaseTyped.ContextualSufficiencyMixedCalibration`; each docstring names
+its proof. The module's code has not changed since the commit that stated it.**
 
 **The fragment** is #564's: list presentations `l = [(g₀, t₀), …]` whose constellation
 `caseStars l` is a case-defined arrow `A → B` between generated types (`InFragment`). **The
@@ -149,15 +154,18 @@ its provenance keep their own equality, the agreement of each observation.
 
 **Choice.** As in #557, #561, #564 and #570, the library's class carrier depends on
 `Classical.choice`, through its correctness, and so do the observations and `rayInjectiveExecution`:
-every declaration here that mentions a class, an entry or an observation depends on it.
+every declaration here that mentions a class, an entry or an observation depends on it, six as the
+axiom probe reports: `mixedCensusAt`, `mixedCensus`, `genericPointForks`, `jointlyIncompatible`,
+`mixedMultiplicityAt` and `mixedMultiplicity`. The test class, the joint forks, their semantic
+index, the indices and the other statements rest on `propext` and `Quot.sound` at most.
 
 **Ledger** (plan §4). Scope: base. Supplied here: nothing. Support, lean targets, as a statement
 module's definitions are: `MixedTestClass` (S0.sequent); `JointFork`, `ForkMeets`, `ForkIndex`,
-`MixedIndex` and `mixedCensusAt` (S0.exec). Generated, each stated here, lean target until its
-proof `X_holds` in `CaseTyped.ContextualSufficiencyMixedProofs`: `mixedTestAdmissible`,
-`mixedContains` and `mixedPoleConstant` (G0.roles, given S0.*); `jointForkSemantic`,
-`jointForkClosed`, `mixedMultiplicityAt` and `mixedMultiplicity` (G1.eqc, given S0.*);
-`mixedCensus` (G1.eqc, given S0.* and L.hMGU). Calibration, lean target until its proof in
+`MixedIndex` and `mixedCensusAt` (S0.exec). Generated, each stated here and proved, its proof
+`X_holds` in `CaseTyped.ContextualSufficiencyMixedProofs`: `mixedTestAdmissible`, `mixedContains`
+and `mixedPoleConstant` (G0.roles, given S0.*); `jointForkSemantic`, `jointForkClosed`,
+`mixedMultiplicityAt` and `mixedMultiplicity` (G1.eqc, given S0.*); `mixedCensus` (G1.eqc, given
+S0.* and L.hMGU). Calibration, proved, its proof `X_holds` in
 `CaseTyped.ContextualSufficiencyMixedCalibration`: `genericPointForks` and `jointlyIncompatible`
 (G1.eqc, given S0.* and L.hMGU).
 

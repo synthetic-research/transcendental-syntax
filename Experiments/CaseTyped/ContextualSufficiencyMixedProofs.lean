@@ -107,9 +107,13 @@ dependent or identity types; nothing at N.
   `split_rays`, `splitLinks_guard`, `splitLinks_output`, `splitLinks_point`, `splitLinks_consumer`
   and `indexBijection`), private there, and adapt its `split_classes` (`mixed_classes`).
 
-**Choice.** As the axiom probe reports: `mixedTestAdmissible_holds`, `mixedContains_holds` and
-`mixedPoleConstant_holds` use `Classical.choice`, through `typeMembers_holds` and
-`coPoints_of_shape`; `isSplit_var` rests on `propext` at most.
+**Choice.** As the axiom probe reports, `Classical.choice` is in eight of the module's fourteen
+public declarations: `mixedTestAdmissible_holds` and `mixedPoleConstant_holds`, through
+`typeMembers_holds` and `coPoints_of_shape`; `jointForkSemantic_holds`, `exists_jointFork` and
+`mixedIndex_nonempty`, through `caseConditions_of_inFragment` and the semantic readings; and
+`mixedCensus_holds`, `mixedMultiplicityAt_holds` and `mixedMultiplicity_holds`, through the class
+carrier and the bijections. `isSplit_var`, `mixedContains_holds`, `jointForkClosed_holds` and
+`matchesAt_outputMeets_of_jointFork` rest on `propext` and `Quot.sound` at most.
 
 **Ledger** (plan §4). Scope: base. Supplied here: nothing. Generated here, proved:
 `mixedTestAdmissible_holds`, `mixedContains_holds` and `mixedPoleConstant_holds` (G0.roles, given
