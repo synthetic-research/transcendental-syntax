@@ -392,4 +392,147 @@ theorem noTestOutOfEmpty_holds : noTestOutOfEmpty := by
         (hAB.imp (hinh A) (hinh B)) f hrc.toRcShaped).elim
     · exact he
 
+/-! ## Point tests, at inhabited inputs: strictness, and `∅` is no member -/
+
+section PointTests
+
+variable {S : SortSignature} {κ : Nat → Option (CaseSort S.Base)} {a b : Nat}
+  {A B : CaseSort S.Base}
+
+/-- **A closed point of an inhabited input beside a co-point of the output is a test of the
+sequent** (support; ledger S0.sequent; B18's families at the two literals, `b18TestFamilies`, read
+at one inhabited sort, with no `BasesInhabited`): the point is a member of `⟦A⟧` with no internal
+link (`caseType_of_basisPoints`, `noInternalLinks_of_caseType`), so a test of the positive literal,
+whose members are orthogonal to `⟦A⟧`; the co-point is a test of the negative literal
+(`testsC_negAtom_iff`). No choice. -/
+theorem placedTestsC_point_coPoint (ha : κ a = some A) (hb : κ b = some B)
+    (hA : SortInhabited S A) {v : Term signature} (hv : IsValue S A v)
+    {Q : RawConstellation signature} (hQ : coPoints B (rootSite 1) Q) :
+    placedTestsC κ (arrowPlacement a b)
+      ((point (rootSite 0) v).disjointUnion (Q.disjointUnion (emptyConstellation signature))) := by
+  have hc : caseType A (rootSite 0) (point (rootSite 0) v) := caseType_of_basisPoints ⟨v, hv, rfl⟩
+  have hP : testsC κ (.atom a) (0, []) (point (rootSite 0) v) := by
+    have e : posLiteral κ a (rootSite 0) =
+        membersOf (Location.single (rootSite 0) A) (caseType A (rootSite 0)) := by
+      unfold posLiteral
+      rw [ha, literalLocation_eq ha]
+    show testsOf (formulaLocation κ (.atom a) (0, [])) (posLiteral κ a (rootSite 0)) _
+    rw [(formulaLocation_literal ha (0, [])).1, e]
+    exact ⟨⟨hc.1, noInternalLinks_of_caseType hA hc⟩, fun Φ hΦ => hΦ.2 _ hc⟩
+  exact ⟨_, _, hP, ⟨Q, _, (testsC_negAtom_iff hb (1, []) Q).mpr hQ, rfl, rfl⟩, rfl⟩
+
+/-- **Strictness, at every signature: no member out of an inhabited type into an uninhabited one**
+(support; ledger S0.psh; ET record ll. 72–75; ET report §1.5, R8): the output has no point, so `∅`
+and `[]` are both co-points of it; a closed point of the input beside each is a test of the
+sequent (`placedTestsC_point_coPoint`), and the two tests differ by one blank star, so no
+constellation passes both (`not_pSh_both_of_blank`). Membership is not vacuous here: the input's
+points are tests. No choice. -/
+theorem not_arrowSequent_of_target_uninhabited (ha : κ a = some A) (hb : κ b = some B)
+    (hA : SortInhabited S A) (hB : ¬ SortInhabited S B) (f : RawConstellation signature) :
+    ¬ arrowSequent κ a b f := by
+  intro hmem
+  obtain ⟨v, hv⟩ := hA
+  have hQ : ∀ Q, TestUniverse (Location.single (rootSite 1) B) Q → coPoints B (rootSite 1) Q :=
+    fun _ hQ => ⟨hQ, fun Φ hΦ => ((caseType_empty_of_not_inhabited hB _ Φ).2 hΦ).elim⟩
+  have h₁ := hmem.2 _ (placedTestsC_point_coPoint ha hb ⟨v, hv⟩ hv (hQ _ testUniverse_empty))
+  have h₂ := hmem.2 _ (placedTestsC_point_coPoint ha hb ⟨v, hv⟩ hv (hQ _ (blanks_testUniverse _ 1)))
+  refine not_pSh_both_of_blank (k := 1) (fun j s h => ?_) (fun j s h hs => ?_) rfl rfl ⟨h₁, h₂⟩
+  · change (if j % 2 = 0 then _ else _) = some s at h
+    show (if j % 2 = 0 then _ else _) = some s
+    by_cases hj : j % 2 = 0
+    · rw [ite_eq_left hj] at h ⊢
+      exact h
+    · rw [ite_eq_right hj] at h
+      change (if j / 2 % 2 = 0 then none else none) = some s at h
+      split at h <;> cases h
+  · change (if j % 2 = 0 then _ else _) = some s at h
+    show (if j % 2 = 0 then _ else _) = some s
+    by_cases hj : j % 2 = 0
+    · rw [ite_eq_left hj] at h ⊢
+      exact h
+    · rw [ite_eq_right hj] at h
+      change (if j / 2 % 2 = 0 then blanks 1 (j / 2 / 2) else none) = some s at h
+      split at h
+      · rw [blanks_apply] at h
+        split at h
+        · cases h
+          exact absurd hs (Nat.lt_irrefl 0)
+        · cases h
+      · cases h
+
+/-- **`∅` is no member out of an inhabited type into an inhabited one** (support; ledger S0.psh;
+ET record l. 33: "At an inhabited domain, ∅ fails [−p(c)] ⊎ ε"; ET report §1.2, R1 (c), l. 117):
+`∅` would pass `[−i(v)] ⊎ ∅` and `[−i(v)] ⊎ ε` (`placedTestsC_point_coPoint`, `∅` and `ε` being
+co-points), and a constellation that passes both has a `+` ray at the input (DT's step 1,
+`hasPlusInput_of_pSh_at`, which reads no value of any sort). No choice. -/
+theorem not_arrowSequent_empty_of_inhabited (ha : κ a = some A) (hb : κ b = some B)
+    (hA : SortInhabited S A) (hB : SortInhabited S B) :
+    ¬ arrowSequent κ a b (emptyConstellation signature) := by
+  intro hmem
+  obtain ⟨v, hv⟩ := hA
+  have hemp : PSh (arrowLocation κ a b) (emptyConstellation signature)
+      (pointConsumers (rootSite 0) (rootSite 1) v ([] : GuardFamily S)) := by
+    have h := hmem.2 _ (placedTestsC_point_coPoint ha hb ⟨v, hv⟩ hv
+      (coPoints_of_shape_at testUniverse_empty (.inl (LocalisedStellar.ErasedEquivalent.refl _))))
+    rw [disjointUnion_empty_empty, ← familyConsumers_nil (S := S) (rootSite 1)] at h
+    exact h
+  have hε : PSh (arrowLocation κ a b) (emptyConstellation signature)
+      (pointConsumers (rootSite 0) (rootSite 1) v [((fun _ => none : SortCtx S), X)]) := by
+    have h := hmem.2 _ (placedTestsC_point_coPoint ha hb ⟨v, hv⟩ hv (discardStar_coPoints hB))
+    rw [discardStar_disjointUnion_empty] at h
+    exact h
+  obtain ⟨N, hN⟩ := (testUniverse_empty (L := arrowLocation κ a b)).1.2
+  obtain ⟨k, p, t, h⟩ := hasPlusInput_of_pSh_at ha hb typed_empty hN rfl
+    (fun g hg => by
+      rw [List.mem_singleton] at hg
+      subst hg
+      exact plainTerm_X) hemp hε
+  exact Bool.false_ne_true (RawConstellation.isSome_of_rayRef h)
+
+end PointTests
+
+/-! ## E9, strictness, and M⁰'s hom-sets -/
+
+/-- **Strictness, proved** (generated; ledger G2.strict, given S0.* and S2.zero; the target
+`Empty.strictness`; ET record ll. 72–75; ET report §1.5, R8; VET report §1.4): at an inhabited `A`
+and an uninhabited `B`, `⊢ A^⊥, B` has no member (`not_arrowSequent_of_target_uninhabited`), RA or
+not: membership itself excludes them, a point of `A` beside `∅` and beside `[]` being two tests that
+nothing passes together. Supplied: S1 (the sort `0` with Z2); RA plays no part. No choice. -/
+theorem strictness_holds : strictness := fun A B hA hB f =>
+  not_arrowSequent_of_target_uninhabited (κ := arrowQuotientTyping A B) (a := 0) (b := 1) rfl rfl
+    ((inhabited_iff_sortInhabited A).mp hA)
+    (fun h => by rw [(inhabited_iff_sortInhabited B).mpr h] at hB; cases hB) f
+
+/-- **M⁰'s hom-sets, proved** (generated; ledger G2.notest, given S0.*, S2.zero and S2.RA; the
+target `Empty.homSets`; ET record ll. 35–38; ET report §1.2, R1 (d), and §1.3, R2):
+1. at an inhabited `A`, an arrow of M⁰ is R_c-admissible, `∅` being no member there
+   (`not_arrowSequent_empty_of_inhabited` at an inhabited `B`, strictness at an uninhabited one):
+   here membership does the work, against the input's points;
+2. at an uninhabited `A`, RA is `∅` alone and `∅` is a member (`noTestOutOfEmpty_holds`): here
+   membership is vacuous, and the one arrow is RA's (S2), with Z2 (S1) excluding every R_c-shaped
+   one;
+3. at an inhabited `A` and an uninhabited `B` there is no member (`strictness_holds`).
+No choice. -/
+theorem homSets_holds : homSets := by
+  have hinh : ∀ τ : ZeroSort, inhabited τ = false → ¬ SortInhabited emptyBaseSignature τ :=
+    fun τ hτ h => by
+      rw [(inhabited_iff_sortInhabited τ).mpr h] at hτ
+      cases hτ
+  refine ⟨fun A B hA f => ⟨fun ⟨hra, hmem⟩ => ?_, fun h => ⟨.inl h.1, h.2⟩⟩,
+    fun A B hA f => ⟨fun h => (noTestOutOfEmpty_holds.2 A B (.inl hA) f).mp h.1, fun h => ?_⟩,
+    fun A B hA hB f h => strictness_holds A B hA hB f h.2⟩
+  · rcases hra with hrc | he
+    · exact ⟨hrc, hmem⟩
+    · have hf : f = emptyConstellation signature := funext he
+      subst hf
+      exfalso
+      cases hB : inhabited B
+      · exact strictness_holds A B hA hB _ hmem
+      · exact not_arrowSequent_empty_of_inhabited (κ := arrowQuotientTyping A B) (a := 0) (b := 1)
+          rfl rfl ((inhabited_iff_sortInhabited A).mp hA) ((inhabited_iff_sortInhabited B).mp hB)
+          hmem
+  · have hf : f = emptyConstellation signature := funext h
+    subst hf
+    exact (noTestOutOfEmpty_holds.1 A B hA).2.2
+
 end TranscendentalSyntax.MLL.CaseTyped.Empty
