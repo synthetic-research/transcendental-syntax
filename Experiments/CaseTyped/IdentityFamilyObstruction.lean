@@ -13,7 +13,8 @@ The owner is `CaseTyped.ArrowQuotient`'s: the `≃_c`-classes of the case-define
 typing over a sort signature `S`, composition by execution, with #555's binary products. It is one
 typed category built from interaction, not the unique or a logically prior calculus. Statement
 first: this module holds the definitions and every target as a `def … : Prop`, **with no proof but
-those a definition needs**; the proofs go to `CaseTyped.IdentityFamilyObstructionProofs`.
+those a definition needs**. The statements were committed before any proof; the three targets are
+now proved, each in full, in `CaseTyped.IdentityFamilyObstructionProofs`.
 
 An identity family over a type with two distinct closed values needs an empty fibre, and the
 owner's category has no empty object; P2, the empty sort, is the planned repair, and the identity
@@ -100,7 +101,7 @@ mention the owner's category or #555's pairing, whose composition and pairing ch
 `Classical.choose`, and so use it.
 
 **Ledger** (plan §4). Scope: base. Support, definitions of a specification (lean target):
-`DiagonalAt` and `diagonal` (G1.comp). Targets (generated, lean target until their proofs):
+`DiagonalAt` and `diagonal` (G1.comp). Targets (generated, lean proved, each by its `X_holds`):
 `diagonalMap`, `diagonalNotAdmitted` and `identityFamilyTwo` (G1.comp, given S0.*, S1.syntax and
 S1.wire).
 
@@ -137,7 +138,8 @@ def diagonal {S : SortSignature} {A : CaseSort S.Base} (h : DiagonalAt S A) :
 
 /-! ## The targets -/
 
-/-- **The statement: the diagonal, its parts apart** (target; ledger G1.comp, given S0.*,
+/-- **The statement: the diagonal, its parts apart** (target, proved in
+`CaseTyped.IdentityFamilyObstructionProofs`: `diagonalMap_holds`; ledger G1.comp, given S0.*,
 S1.syntax and S1.wire; #562's check of TS's display map, `displayMap`, which it follows), over every
 sort signature with a closed value of each sort, at every sort `A`:
 1. *typing and membership*: the star `Diag` is R_c-shaped at `⊢ A^⊥, A × A` and a member of it,
@@ -167,7 +169,8 @@ def diagonalMap : Prop :=
           (ArrowQuotientHom.id hι A) = diagonal h
 
 /-- **The statement: the diagonal of a type with two distinct closed values is not admitted**
-(target; ledger G1.comp, given S0.*, S1.syntax and S1.wire; the review of #568, 7404350076, item 5:
+(target, proved in `CaseTyped.IdentityFamilyObstructionProofs`: `diagonalNotAdmitted_holds`; ledger
+G1.comp, given S0.*, S1.syntax and S1.wire; the review of #568, 7404350076, item 5:
 "distinct-point identity requires an empty fibre"; the review that the user shared on 2026-12-04:
 "Establish the discrete identity-family obstruction"), at the owner, over every sort signature with
 a closed value of each sort where Result S holds, in the owner's category at every proof of its
@@ -197,8 +200,9 @@ def diagonalNotAdmitted : Prop :=
         ¬ (arrowQuotientCategoryOf hι hex hA hc hl).HasPullback (fun _ => True) (diagonal h)
           (const hpt)
 
-/-- **The statement: the identity family of `2`, read as the diagonal** (target; ledger G1.comp,
-given S0.*, S1.syntax and S1.wire; the review that the user shared on 2026-12-04: "the ordinary
+/-- **The statement: the identity family of `2`, read as the diagonal** (target, proved in
+`CaseTyped.IdentityFamilyObstructionProofs`: `identityFamilyTwo_holds`; ledger G1.comp, given S0.*,
+S1.syntax and S1.wire; the review that the user shared on 2026-12-04: "the ordinary
 identity family of a discrete two-element type cannot be admitted in this model"), over every sort
 signature with a closed value of each sort where Result S holds, `2` being `1 + 1`, `a = inl ⋆` and
 `b = inr ⋆`:

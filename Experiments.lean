@@ -81,6 +81,7 @@ import Experiments.CaseTyped.FibreComprehensionUniform
 import Experiments.CaseTyped.FibreComprehensionUniformProofs
 import Experiments.CaseTyped.FibreComprehensionUniformCalibration
 import Experiments.CaseTyped.IdentityFamilyObstruction
+import Experiments.CaseTyped.IdentityFamilyObstructionProofs
 import Experiments.CaseTyped.EmptyTypeCalibration
 import Experiments.CaseTyped.ProvenanceCalibration
 import Experiments.CaseTyped.AnchoredProbes
