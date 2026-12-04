@@ -22,8 +22,9 @@ generate from them, given the regime (ET's report, §2, ll. 350–361). The stat
 committed before any proof; some are now proved, elsewhere: conservativity, in
 `CaseTyped.Empty.Conservativity` (`conservativity_holds`); P2's item 1, in
 `CaseTyped.InputEquality.ProbeInclusion`; and the empty-sort convention's two, in
-`CaseTyped.Empty.ConventionProofs` (`contextComparison_holds`, `normalisedInstances_holds`). The
-others are not proved.
+`CaseTyped.Empty.ConventionProofs` (`contextComparison_holds`, `normalisedInstances_holds`); and
+E6's first two, in `CaseTyped.Empty.HomSetProofs` (`zeroTypeEmpty_holds`,
+`noTestOutOfEmpty_holds`). The others are not proved.
 
 **The targets, in the plan's P2 order.**
 0. *Conservativity on the overlap with the base* (`conservativity`; ET's record ll. 85–93; ET's
@@ -45,7 +46,8 @@ others are not proved.
    `Bas_τ^⊥⊥ = ∅` at an uninhabited `τ`); `noTestOutOfEmpty` (at an uninhabited domain the sequent
    has no test, every located constellation is a member, and the only RA arrow is `∅`);
    `relaxedMemberIffExhaustive` (an RA arrow is a member iff it is exhaustive, in all cases); and
-   `homSets` (M⁰'s hom-sets).
+   `homSets` (M⁰'s hom-sets). `zeroTypeEmpty` and `noTestOutOfEmpty` are proved, in
+   `CaseTyped.Empty.HomSetProofs`.
 3. *E9, strictness* (l. 661): `strictness`, no member of `⊢ A^⊥, B` at an inhabited `A` and an
    uninhabited `B`, so arrows into `0` come only from uninhabited types.
 4. *Ex⁰, absorption on the nose, and `0` as a strict initial object* (l. 662):
@@ -227,9 +229,8 @@ relocate (`SiteRelocation.relocate`), and the other statements mention a relocat
 
 **Ledger** (plan §4). Scope: empty. Targets (generated, lean target until their proofs):
 `conservativity` (G2.FinSet: "M_c^gen ≃ FinSet_{≠∅} is unchanged", ET's record l. 88; proved);
-`contextComparison` and `normalisedInstances` (G2.T0; proved) and `zeroTypeEmpty` (G2.T0);
-`noTestOutOfEmpty`,
-`relaxedMemberIffExhaustive` and `homSets` (G2.notest); `strictness` and `zeroStrictInitial`
+`contextComparison`, `normalisedInstances` and `zeroTypeEmpty` (G2.T0; proved);
+`noTestOutOfEmpty` (G2.notest; proved), `relaxedMemberIffExhaustive` and `homSets` (G2.notest); `strictness` and `zeroStrictInitial`
 (G2.strict); `concealedIsSelected`, `absorption` and `zeroCategory` (G2.absorb); `trilemmaAtEmpty`,
 `trilemmaPassingArrows` and `blankPairMeetsAll` (G2.trilemma); `emptyFibrePullbacks` (G2.FinSet,
 E10). Each row's `given` is the supplied items its statement reads. Support (lean target):
@@ -352,14 +353,14 @@ def normalisedInstances : Prop :=
 
 /-! ## 2. E6, with `T_0 = ∅` -/
 
-/-- **The statement: `T_0 = ∅ = Bas_0^⊥⊥`** (target; ledger G2.T0, given S0.* and S2.zero; ET record
-l. 97, "T_0 = ∅ = Bas_0^⊥⊥"; ET report §1.1, Lemma 0, ll. 98–103: "T_τ = ∅ iff V_τ = ∅"; tfsorts
-`inhabited`, ll. 86–87): for every type `τ` of R_c⁰,
+/-- **The statement: `T_0 = ∅ = Bas_0^⊥⊥`** (target, proved in `CaseTyped.Empty.HomSetProofs`:
+`zeroTypeEmpty_holds`; ledger G2.T0, given S0.* and S2.zero; ET record l. 97, "T_0 = ∅ = Bas_0^⊥⊥";
+ET report §1.1, Lemma 0, ll. 98–103: "T_τ = ∅ iff V_τ = ∅"; tfsorts `inhabited`, ll. 86–87): for
+every type `τ` of R_c⁰,
 1. `inhabited` decides `SortInhabited`;
 2. `T_τ` is nonempty under some sort context iff `τ` is inhabited (with Z2, built into `InT`);
 3. at an uninhabited `τ` and every site, the basis `Bas_τ` and the type `⟦τ⟧ = Bas_τ^⊥⊥` have no
-   member.
-Not proved here. -/
+   member. -/
 def zeroTypeEmpty : Prop :=
   (∀ τ : ZeroSort, inhabited τ = true ↔ SortInhabited emptyBaseSignature τ) ∧
   (∀ τ : ZeroSort, (∃ (Γ : SortCtx emptyBaseSignature) (t : Term signature),
@@ -368,14 +369,14 @@ def zeroTypeEmpty : Prop :=
     ∀ Φ : RawConstellation signature, ¬ basisPoints emptyBaseSignature τ ℓ Φ ∧ ¬ caseType τ ℓ Φ
 
 /-- **The statement: at an uninhabited domain the sequent has no test, and the only RA arrow is
-`∅`** (target; ledger G2.notest, given S0.*, S2.zero and S2.RA; ET record l. 31: "At an uninhabited
-domain the sequent has no test. Bas_0^⊥⊥ = ∅, so ⊢ 0^⊥, B has no test, and every located universe
-constellation is a member, ∅ among them. The only RA arrow is ∅"; ET report §1.2, R1 (a) and (c),
-ll. 113, 118; VET report §1.3 (b), ll. 193–202):
+`∅`** (target, proved in `CaseTyped.Empty.HomSetProofs`: `noTestOutOfEmpty_holds`; ledger
+G2.notest, given S0.*, S2.zero and S2.RA; ET record l. 31: "At an uninhabited domain the sequent
+has no test. Bas_0^⊥⊥ = ∅, so ⊢ 0^⊥, B has no test, and every located universe constellation is a
+member, ∅ among them. The only RA arrow is ∅"; ET report §1.2, R1 (a) and (c), ll. 113, 118; VET
+report §1.3 (b), ll. 193–202):
 1. at an uninhabited `A`, `⊢ A^⊥, B` has no test; its members are the members' universe at its
    location, typed with finite support; and `∅` is an arrow of M⁰;
-2. if `A` or `B` is uninhabited, the only RA constellation at `⊢ A^⊥, B` is `∅`.
-Not proved here. -/
+2. if `A` or `B` is uninhabited, the only RA constellation at `⊢ A^⊥, B` is `∅`. -/
 def noTestOutOfEmpty : Prop :=
   (∀ A B : ZeroSort, inhabited A = false →
     (∀ T, ¬ placedTestsC (arrowQuotientTyping A B) (arrowPlacement 0 1) T) ∧
