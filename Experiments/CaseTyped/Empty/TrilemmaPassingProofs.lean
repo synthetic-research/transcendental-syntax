@@ -52,8 +52,20 @@ a composite (`CompositeRelocations`). The base's F3 (`CaseTyped.TreeComponents`:
 `LinkDiagram.edgeHolds_iff_payloads`, `CaseTyped.Grounding`) and the argument of
 `Fixtures.fixtureBlankPair_holds` (`CaseTyped.Examples`).
 
-**What is not claimed.** The two blank stars (`blankPairMeetsAll`) stay a target: they are not
-proved here. No resolution among A, B and C: the trilemma is a constraint, not a choice; neither
+**What fails, and what does not follow** (the review of #584). What fails is the conjunction: a
+located arrow `e` out of `0` that passes a test; the identity law up to `≃_c`, with
+`const_a ∘ e ≃_c const_b ∘ e`; and GC's closure principle (B2) at `(e, id_B)`, `(e, const_a)` and
+`(e, const_b)`, each at the ordinary wired cut `K ⊎ g ⊎ T` (`closureTest`), with the pole `P_sh`
+unchanged. The composites are any constellations, so changing the composition alone, with these
+premises kept, cannot repair it. Nothing else follows: not that interaction under the unchanged pole
+cannot host an empty type, since #584 has the empty type and its RA arrow `∅` under the unchanged
+pole; nor that admitting empty fibres needs a change of the pole or of the composition. Restricting
+(B2)'s domain, or changing the observational equality, the tested cut or its wiring, the pole or the
+arrow carrier, are alternatives. No no-go theorem is claimed, for empty fibres, for all stellar
+regimes or for all located arrows.
+
+**What is not claimed.** The two blank stars (`blankPairMeetsAll`) are not proved here. No
+resolution among A, B and C: the trilemma is a constraint, not a choice; neither
 Resolution B's pole, nor GC's `Ex_sl`, nor GC's dead constellation is defined or used. No congruence
 claim, no closure of any gate, and nothing about identity types beyond the target's own wording. Not
 the review of #577's step 4 (`concealedIsSelected`, `absorption`, `zeroCategory`,
@@ -804,12 +816,12 @@ theorem exists_wireDiagram (hρ : CompositeRelocations ρ₀ ρ₁)
     · obtain ⟨-, u, hu⟩ := hgq hP
       exact (hcase ⟨_, _, _, hu⟩).elim
 
-/-- **Case 2: with no `−` ray at the output, a member that passes a test has no star** (support;
-ledger S0.psh; VET report §1.1 (c), case 2: "e's stars are isolated in every cut union, and give
-c(e) classes … Then the right side of (∗) always fails"): if the identity's cut union at `T`
-passes, each star of `e` is alone a correct saturated diagram there (`not_hasPartner_member`), one
-vertex against `K`'s component's diagram of more (`exists_wireDiagram`): two shadow classes. No
-choice beyond the relocation's. -/
+/-- **Case 2: with no `−` ray at the output, a member whose cut union with `id_B` passes a test
+has no star** (support; ledger S0.psh; VET report §1.1 (c), case 2: "e's stars are isolated in
+every cut union, and give c(e) classes … Then the right side of (∗) always fails"): if the
+identity's cut union at `T` passes, each star of `e` is alone a correct saturated diagram there
+(`not_hasPartner_member`), one vertex against `K`'s component's diagram of more
+(`exists_wireDiagram`): two shadow classes. No choice beyond the relocation's. -/
 theorem noStar_of_noMinus (hρ : CompositeRelocations ρ₀ ρ₁)
     (he : Typed emptyBaseSignature (zeroLocation zero B) e)
     (hT : TestUniverse (zeroLocation zero B) T)
@@ -1332,10 +1344,13 @@ passes `T` too, and
    classes of that cut union (`not_pSh_of_two_singles`); with one more, `τ`, the constants are
    told apart at `[+(1)(inl ⋆)]`, and with none at `[+(1)(inl ⋆)] ⊎ []` (`constants_apart`),
    against `const_a ∘ e ≃_c const_b ∘ e` and the closure principle at the two constants.
-So the three requirements, the identity law and `const_a ∘ e ≃_c const_b ∘ e` up to `≃_c`, a
-located arrow that passes a test, and (B2) with the pole unchanged, cannot all hold. Only the
-composites' verdicts against interface tests are used, so this holds for every execution. No
-resolution among A, B and C is claimed: the trilemma is a constraint, not a choice. -/
+So the conjunction fails: a located arrow out of `0` that passes a test, the identity law and
+`const_a ∘ e ≃_c const_b ∘ e` up to `≃_c`, and (B2) at the ordinary wired cut with the pole
+unchanged. The composites are any constellations, so this holds for every execution, and changing
+the composition alone, with these premises kept, cannot repair it. Nothing more is claimed (the
+module docstring): restricting (B2)'s domain, or changing the observational equality, the tested cut
+or its wiring, the pole or the arrow carrier, are alternatives, and no resolution among A, B and C
+is claimed: the trilemma is a constraint, not a choice. -/
 theorem trilemmaPassingArrows_holds : trilemmaPassingArrows := by
   intro B hB e he ρ₀ ρ₁ hρ Eid Ea Eb hEid hEab hcid hca hcb T hT hpass
   have hBi := (inhabited_iff_sortInhabited B).mp hB
