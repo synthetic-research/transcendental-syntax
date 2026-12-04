@@ -576,6 +576,9 @@ Experiments.CaseTyped.Naturals.PMCutsProofs	X
 Experiments.CaseTyped.Naturals.PMCutsCalibration	X
 Experiments.CaseTyped.Naturals.ArrowQuotientDistributiveInstances	X
 Experiments.CaseTyped.Naturals.ArrowQuotientDistributiveCalibration	X
+Experiments.CaseTyped.Naturals.ClassCategory	X
+Experiments.CaseTyped.Naturals.ClassCategoryProofs	X
+Experiments.CaseTyped.Naturals.ClassCategoryCalibration	X
 Experiments.CaseTyped.Naturals.DirectWitnesses	X
 Experiments.CaseTyped.Naturals.DirectWitnessesProofs	X
 Experiments.CaseTyped.ContextualCongruenceLaws	X
@@ -627,6 +630,9 @@ Experiments.CaseTyped.CentralBundleCalibration	X
 Experiments.CaseTyped.ConstantSplitCensus	X
 Experiments.CaseTyped.ConstantSplitCensusProofs	X
 Experiments.CaseTyped.ConstantSplitCensusCalibration	X
+Experiments.CaseTyped.BoundaryTestCensus	X
+Experiments.CaseTyped.BoundaryTestCensusProofs	X
+Experiments.CaseTyped.BoundaryTestCensusCalibration	X
 Experiments.ColouredResidualRealisation	X
 Experiments.ContextualSharingCounterexample	X
 Experiments.DynamicPortExposure	X
