@@ -13,7 +13,9 @@ spec §9.5, items 1–11, `evidence/recursion-FS/spec.md` on the evidence branch
 extension E-rec, P4 of the R_c⁺ Lean plan (issuecomment-7284732686, the row E-rec, l. 136). Every
 target is a `def … : Prop`: **nothing is proved here**, and nothing here is a hypothesis of any
 definition. FS's evidence is a script for `n ≤ 12` and a hand proof for every `n`; the targets are
-what Lean is to prove.
+what Lean is to prove. Revised after the review of #585 (porter P4R, wave 6), whose verdict is to
+merge this as an experimental target specification, not as a recursion result: no target is
+proved, and a green build proves none of them.
 
 **What the targets test.** In the base, case analysis cannot recurse: no case-defined arrow, class
 or member computes parity (`Naturals.parityNoMember`, proved in `CaseTyped.Naturals.Parity`) or
@@ -21,20 +23,29 @@ doubling (`Naturals.DoublingObstruction.doublingNoMember`, #576). FS found that 
 from interaction with one private internal site: PAR and DBL (`CaseTyped.Recursion.ParityDoubling`)
 are finite constellations of two-ray stars with a private case-typed site `k`. The hypothesis is
 that in E-rec, R_c⁺ with private internal sites and two waivers, they are members whose actual
-executions compute parity and doubling on every numeral, with exactly one run on each input and
-no spurious or divergent execution, and that they compose with the case-defined arrows. The
-targets meet the bar that #576's review sets ("construct a finite interaction object with private
-sites, prove its actual executions realize precisely doubling (and parity) for all numeral inputs,
-account for saturation, uniqueness/multiplicity and absence of spurious/divergent executions …,
-then test whether the iterator is a member and composes in the intended category. Supplying the
-graph as a relation or checking 0–12 is not that theorem"): the object is supplied (item 1's
-members), the runs are for every `n` (item 2), saturation, multiplicity and the absence of
-spurious or divergent diagrams are the census (item 3) with no solvable member cycle (item 2),
-membership and the observed relation are read off the pole (items 4–5), the executions are actual
-ones (item 6), and composition and congruence are items 8–9. If they are proved, recursion is
-derived from interaction relative to supplied private sites, and P3's obstruction belongs to the
-base's lack of internal sites; if one fails, the private-site discipline does not give recursion
-as recorded, at that target.
+executions compute parity and doubling on every numeral, with exactly one run on each input, no
+spurious execution and no divergence reachable from a fixed closed input, and that they compose
+with the case-defined arrows. The targets meet the bar that #576's review sets ("construct a finite
+interaction object with private sites, prove its actual executions realize precisely doubling (and
+parity) for all numeral inputs, account for saturation, uniqueness/multiplicity and absence of
+spurious/divergent executions …, then test whether the iterator is a member and composes in the
+intended category. Supplying the graph as a relation or checking 0–12 is not that theorem"): the
+object is supplied (item 1's members), the runs are for every `n` (item 2), saturation,
+multiplicity and the absence of spurious diagrams are the census (item 3) with no solvable member
+cycle (item 2), membership and the observed relation are read off the pole (items 4–5), the
+executions are actual ones (item 6), and composition and congruence are items 8–9. The absence of
+divergence is read as the review of #585 (item 1) settles it: no infinite run and a bound on every
+step sequence reachable from a fixed closed input (`parityMemberTerminates`,
+`doublingMemberTerminates`, on the operational successor `RunStep`, in
+`CaseTyped.Recursion.Contracts`), not global normalisation, which is not claimed: a member of the
+run class may diverge from a state that no closed input reaches (the boundary example there), and
+the bound grows with the input. If they are proved, recursion is derived from interaction relative
+to supplied private sites, and P3's obstruction belongs to the base's lack of internal sites; if one
+fails, the private-site discipline does not give recursion as recorded, at that target. The
+novelty is not that stellar interaction can recurse, which Eng and Seiller's recursive addition
+(ES2022, Example 2.9 and Figure 11) and their universality show, but whether this case-typed
+judgment and observation discipline admits recursive members, with two internal-site waivers,
+without losing its tested substitutability (the review of #585).
 
 **What it proves.** Nothing: every target is a statement, for review before its proof.
 
@@ -76,10 +87,13 @@ l. 4), for every typing `κ` of the atoms.
    FS's second doubling DBL2 (`Fixtures.fixtureDoublingEquivIn`), DBL2 being in the run class with
    doubling's outputs (`Fixtures.doublingMember₂RunClass`), so that the fixture follows from the run
    class and `equivInRecIffOutputs`.
-8. *Composition with case-defined arrows, on either side* (`cutUnionPre`, `cutUnionPost`): the
-   cut-union stays in the run class, with the composite outputs.
+8. *Composition with case-defined arrows, on either side only* (`cutUnionPre`, `cutUnionPost`): the
+   cut-union stays in the run class, with the composite outputs. No closure for two arbitrary
+   members of E-rec, no category, no general fold and no natural numbers object follows. The
+   location contract they rest on is `CaseTyped.Recursion.Contracts`' (`recPoleAtRecLocation`,
+   `recPoleRelocate`).
 9. *Congruence* (`cutUnionCongr`): the cuts keep `≃_in` of run-class members, and a case-defined
-   arrow before a member may be replaced by a `≃_c` one.
+   arrow before a member may be replaced by a `≃_c` one; for these cuts only.
 10. *The overlap with the base, at no internal site* (calibrations): `recConservative` (on `B_rec`
     members and interface tests, E-rec's pole is `P_sh`) and, on R_c-shaped candidates,
     `recMemberIffMember` (the members under (b) are the base's) and `recRelEqArrowRel` (the
@@ -94,7 +108,45 @@ l. 4), for every typing `κ` of the atoms.
     (`parityMemberGenericRejected`); DBL's is an admitted pair with two classes
     (`doublingMemberSepAdmitted`).
 
+**The proof order** (the review of #585, "Proof order and scope"), for the proof tranche:
+1. the concrete run, termination and cycle facts for PAR and DBL: `parityMemberRuns`,
+   `doublingMemberRuns`, `parityMemberTerminates`, `doublingMemberTerminates`,
+   `parityMemberNoCycle`, `doublingMemberNoCycle`, with the shapes and the run-class memberships;
+2. the all-diagram census, including that no nontrivial correct saturated diagram is free of the
+   input, from the case sites' structural linkability under `D_c` and no solvable cycle:
+   `closedPointCensus` with its domain and its path (`runClassTestsAdmitted`, `runClassPath`), and
+   `runClassTerminates`;
+3. diagram-isomorphism uniqueness and principal actualisation for the two `IsExecution` targets,
+   `parityExecution` and `doublingExecution`;
+4. then membership and the probes (`runClassMember`, `runClassRel`, `parityByInteraction`,
+   `doublingByInteraction`), the equality (`equivInRecIffOutputs`, the DBL/DBL2 fixture through the
+   run class), and, after the location contract (`recPoleAtRecLocation`, `recPoleRelocate`), the
+   cut-unions and their congruence (`cutUnionPre`, `cutUnionPost`, `cutUnionCongr`).
+Ground principality is to be proved for the actual run diagrams, not inferred from an existential
+substitution or one shadow class, and `HMGU` kept out (FS's D12). The general census may give way
+to the concrete results if it proves too broad.
+
+**FS's decisions, as the review of #585 accepts them** (FS's spec §9.7).
+- D1, D3–D5, D7 and D9–D14 are provisional research choices, with their documented restrictions:
+  PAR as the parity member; convention (b) with E-rec's pole; the probes `RecRel` as the observed
+  relation, with the §61.3 execution beside them; `≃_in` as the shared `EquivInBy`; (S2) up to
+  pads; the cut-union as the composite, with no partial execution; the closed-point census; `D_c`
+  for the execution; no `HMGU`; the base's doubling obstruction (#576); `RunFrom` as support only.
+- D2's two waivers are a candidate supplied universe, not a derived law or a minimality theorem.
+- D6 (no SCT) takes the termination scope of the review's item 1: termination reachable from a
+  fixed closed input, as targets (`CaseTyped.Recursion.Contracts`); global normalisation is not
+  claimed.
+- D8 (the internal sites and relocations) takes the location contract of the review's item 3:
+  `OffInterface` and `DeclaredOnce` for every member, `InternalApart` for initial allocations and
+  relocations only, with `recPoleAtRecLocation` and `recPoleRelocate`.
+- D15 (the `≃_c` calibration) takes the review's item 2 classification of the negative tests:
+  `parityMemberGenericRejected`, a universe rejection by finiteness, and `doublingMemberSepAdmitted`,
+  an admitted pair with two classes; DBL2's pass stays [hand] and [script].
+
 **Source contract.**
+- The review of #585: its items 1–3 (the termination scope, the census's proof domain, the location
+  contract), its proof order, and its disposition of FS's decisions; Eng and Seiller 2022 (Example
+  2.9, Figure 11, §§3.1 and 3.4), which the review cites for recursion by repeated stars.
 - FS's spec: §0, §2 (the members), §3 (their executions, by script, `n ≤ 12`), §4 (termination and
   correctness for every `n`, by hand: the census §4.1, no correct member cycle §4.2, the induction
   §4.3), §5 (composition: §5.3 for every case-defined arrow, §5.4 the cut-union needed and the
@@ -113,10 +165,15 @@ l. 4), for every typing `κ` of the atoms.
 **What is not claimed** (FS's spec §9.1). No general fold, no fold equation
 `h ∘ [z, s] ≃_in [c₀, step] ∘ (1 + h)`, no initiality, no natural numbers object, no `N + N ≅ N`,
 no reading (ii), no closure principle in block form, and no closure of any gate (P4's items 2, 4,
-5, 7 beyond the run class, and 8–11 of the plan's order are not stated). No SCT (FS's D6), no
-pruned partial execution (D9), no quotient by `≃_in` and no category M^rec. That `≃_c` is a
-congruence for these cuts is not stated (RE's open problem 3). DBL2's pass of the separating test
-needs a census at a generic point (Lemma G's territory) and stays [hand] and [script] (FS's D15).
+5, 7 beyond the run class, and 8–11 of the plan's order are not stated); no closure of #58's
+question I or of C3. No SCT (FS's D6) and no global normalisation: termination is from a fixed
+closed input only. No pruned partial execution (D9), no quotient by `≃_in` and no category M^rec.
+No composite of two members of E-rec: composition is with case-defined arrows on either side.
+That `≃_c` is a congruence for these cuts is not stated (RE's open problem 3). DBL2's pass of the
+separating test needs a census at a generic point (Lemma G's territory) and stays [hand] and
+[script] (FS's D15). That a failure of H3_c, or of the universe's finiteness, is an observed
+negative result of execution: such a pair is outside the universe, and the two negative
+calibrations say which kind each is.
 
 **Reading choices.**
 - *The general targets are at N's signature*, E-rec's (RE report l. 4: "R_c⁺ as fixed in TFa's

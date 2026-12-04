@@ -63,16 +63,24 @@ only.
   interface or that the arguments are members").
 
 **What is not claimed.** That the universe, the pole, convention (b) or `≃_in` is generated: all are
-supplied (S4.int, S4.convB, with S2.in shared). That the members are the run class's, that
-`RecRel` is a function's graph, or that `≃_in` is output equality: the targets `runClassMember`,
-`runClassRel` and `equivInRecIffOutputs`. No quotient by `≃_in`, no congruence, no category
-M^rec, no closure principle, in closed-point or block form, and no reading (ii).
+supplied (S4.int, S4.convB, with S2.in shared). That the two waivers are the least change to H3_c
+that admits recursive members: they are a candidate (FS's D2, as the review of #585 accepts it).
+That the members are the run class's, that `RecRel` is a function's graph, or that `≃_in` is output
+equality: the targets `runClassMember`, `runClassRel` and `equivInRecIffOutputs`. That `recPole`
+observes no more than a member's own pole: the target `recPoleAtRecLocation`. No quotient by
+`≃_in`, no congruence, no category M^rec, no closure principle, in closed-point or block form, and
+no reading (ii).
 
 **Choices made here, where the sources leave them open.**
 - *The universe is FS's two waivers* (D2), not RE's `𝒰_c^rec`, in which the member is one skeleton
   vertex: they agree on every closed sequent test of the members and of FS's 22 composites, and on
   RE's pole on 1,040 pairs (FS's spec §2.3, §3.4), and the two waivers are smaller in general: H's
-  is-even and VR's D3 fail it (FS's spec §2.3).
+  is-even and VR's D3 fail it (FS's spec §2.3). As the review of #585 accepts D2, the two waivers
+  are a candidate supplied universe, not a derived law or a minimality theorem: that agreement and
+  those exclusions are evidence for the choice, not a proof that no smaller change would do.
+- *A failure of the universe is a rejection, not an observation*: a pair outside H3_c with its
+  waivers, or with infinitely many classes, is outside the pole's domain, and no target reads it as
+  a negative result of execution (the review of #585, item 2; `parityMemberGenericRejected`).
 - *The second waiver is read on a ray* (`PlusAtInternal`): B11(ii) is waived at a skeleton key whose
   ray is a `+` site ray at an internal site, a lone ray or a ray of a `+` bundle, as FS's §1.8,
   item 4, rewords the plan's "+ bundle"; a test has no ray at an internal site.
@@ -138,7 +146,10 @@ ll. 93–98, the first two of the three relaxations; the plan, l. 136, the secon
 need not have even profiles (`RecSplitsWellShaped`), and (2) AtMostOnePartner on the skeleton is not
 asked of a key whose rays are `+` rays at an internal site, a lone ray or a bundle (FS's
 `h3c_two_waivers`: "B11(ii) for a + ray or + bundle at an internal site"). RJ's third relaxation is
-not used. No choice. -/
+not used. The second waiver rests on `D_c` (`DualC`), which links at a case-typed site whatever the
+payloads: the heads at `k` face the entry's tail and the steps' tails there, two skeleton keys,
+however their payloads clash. A candidate supplied universe (FS's D2, as the review of #585 accepts
+it), not a derived law. No choice. -/
 structure H3cRec (L : Location S) (K : InternalSites S) (M T : RawConstellation signature) :
     Prop where
   /-- (i) The member's splits are well-shaped, even profiles off the internal sites. -/

@@ -75,7 +75,9 @@ diagram, or that the run class's members are members: those are the targets `clo
 
 **Choices made here, where the sources leave them open.**
 - *(S2) up to pads* reads a pad as a plain ray, as the base's arrow stars do (`IsArrowStar`); pads
-  never link under the typed duality, which relates site rays only (`DualC`).
+  never link under the typed duality, which relates site rays only (`DualC`). FS's D7, and D14's
+  `RunFrom` as support only, are provisional research choices, as the review of #585 accepts them;
+  D6, no SCT, takes its termination scope (item 1).
 - *(S4)* compares the `+` rays at one site of two distinct stars (`GuardAt`); under (S2) these are
   the heads.
 - *(S6) and (S7)* ask a `−` and a `+` site ray at every internal site (`HasSiteRay`).

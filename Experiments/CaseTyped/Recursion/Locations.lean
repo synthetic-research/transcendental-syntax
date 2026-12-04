@@ -85,6 +85,9 @@ about members, verdicts or runs: these are locations.
   composite's sites are then declared once and off the interface.
 - *Relocated internal sites keep their sorts* (`InternalSites.relocate`): a relocation moves sites,
   not sorts, as `SiteRelocation.relocate` moves a ray's site and keeps its payload.
+- *FS's D8 takes this location contract*, as the review of #585 accepts it (its item 3): the sites
+  at `.address (n, [])` with `n ≥ 4` in the calibrations, `OffInterface` and `DeclaredOnce` for
+  every member, `InternalApart` for initial allocations and relocations only.
 
 **Choice.** No `Classical.choice` (the axiom probe): every definition and lemma here is choice-free.
 `InternalSites.relocate` reads the relocation's map of sites only, not `SiteRelocation.relocate`,
