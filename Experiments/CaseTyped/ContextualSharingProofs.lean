@@ -10,10 +10,10 @@ X): semantics that the sources do not define, not ES2022 as printed; (c) stays t
 reconstruction in the main library. This module proves the generated statements of
 `CaseTyped.ContextualSharing`, after the review of #572 (6187045648), next research item 3, and the
 review of #571 (7409005871). Every declaration is in the namespace `ContextualSharing`, and no
-statement or definition of any module is changed here. **Proved so far, as stated, and none found
-false: item 1, `distinctVariants`, `sharingBridge` and `presentsSharing`; item 2,
-`sharingCongruence` and `compositesEquivalent`. The stronger congruence that the review asks to
-prove or refute holds.**
+statement or definition of any module is changed here. **All six generated statements are proved
+as stated, and none was found false: item 1, `distinctVariants`, `sharingBridge` and
+`presentsSharing`; item 2, `sharingCongruence` and `compositesEquivalent`; item 3,
+`compositeEntries`. The stronger congruence that the review asks to prove or refute holds.**
 
 **What it proves.**
 - *1. The sharing and presentation equivalence*:
@@ -33,9 +33,9 @@ prove or refute holds.**
   - *representative invariance* (`presentsSharing_holds`): two presentations of one constellation
     are equivalent presentations of each other, through it.
 - *2. The congruence*:
-  - *mutual instances are variants* (`exists_perm_of_undo`): two terms whose instance under `ν₁`
-    `ν₂` gives back are renamed to it by one permutation, `ν₁` sending their variables to
-    variables injectively;
+  - *mutual instances are variants* (`exists_perm_of_undo`): if `ν₂` gives two terms back from
+    their instances under `ν₁`, one permutation renames both to those instances, `ν₁` sending
+    their variables to variables injectively;
   - *the principal case of a renamed pair* (`starEntry_principalCase`): renamings `ρ` of a star of
     the first factor and `μ` of one of the second carry a principal unifier `(σ, τ)` of the pair to
     a unifier `(σρ⁻¹, τμ⁻¹)` of the renamed pair, and back; principal unifiers factoring through
@@ -48,13 +48,21 @@ prove or refute holds.**
   - *the actual-cut transport* (`compositesEquivalent_holds`): two composites' presentations are in
     the fragment with one sharing, so equivalent (#571's `presentationEquivalent_of_sharing`), and
     so are the composites, through them.
+- *3. The entries after one composition* (`compositeEntries_holds`): the presentations of the two
+  composites are arrows of the fragment at `A → C` with one sharing, so #571's
+  `splitOrVarPointEntries_holds` gives their agreement in entry support and in `⊥1` on sets of
+  entries at every test of `SplitOrVarPointTestClass A C`; and a constellation has its
+  presentation's entries against every test (`presents_entries`), so the composites agree too. One
+  composition step only: a chained form follows the same way, each composite's presentations being
+  again arrows of the fragment, and is not stated.
 
 **Source contract.** The statements are `CaseTyped.ContextualSharing`'s; its source contract is
 theirs. The facts used, none changed:
 - #564 (`CaseTyped.ContextualSufficiencyProofs`): `occurs_caseStars` (l. 175); #566
   (`CaseTyped.ContextualSufficiencyKernels`): `unifiable_rename_iff`, `starEntry_eq_iff`,
   `not_unifiable_of_ne` and `exists_value_of_mem` (ll. 172, 197, 281 and 312); #571
-  (`CaseTyped.ContextualSufficiencyFullTable`): `presentationEquivalent_of_sharing` (l. 746); #572
+  (`CaseTyped.ContextualSufficiencyFullTable`): `presentationEquivalent_of_sharing` and
+  `splitOrVarPointEntries_holds` (ll. 746 and 891); #572
   (`CaseTyped.ContextualCutsProofs`): `eq_var_of_subst_eq_var`, `principalUnifier_factor`,
   `starAt_caseStars`, `positionsOccurrences`, `presents_principalCases`, `inFragment_of_presents`
   and `exists_presents` (ll. 169, 177, 578, 585, 624, 675 and 768).
@@ -66,8 +74,11 @@ theirs. The facts used, none changed:
   (`TranscendentalSyntax.TermVariables`, l. 93); `Term.rename_eq_subst`, `Term.varList`,
   `Term.mem_varList` and `Term.hasVar_of_mem_varList`
   (`TranscendentalSyntax.PartialExecutionFragment`, ll. 95, 225, 229 and 236).
-- Presentations: `RawConstellation.PresentationEquiv.symm` and `trans`
-  (`TranscendentalSyntax.ConstellationIdentity`, ll. 383 and 388).
+- Presentations and entries: `RawConstellation.PresentationEquiv.refl`, `symm` and `trans`
+  (`TranscendentalSyntax.ConstellationIdentity`, ll. 380, 383 and 388);
+  `RawConstellation.PresentationEquiv.disjointUnion` (`TranscendentalSyntax.ConstellationUnion`,
+  l. 149); `rayInjectiveExecutionEntries_presentationEquiv`
+  (`TranscendentalSyntax.ExecutionEntries`, l. 256).
 
 **What is not claimed.** Nothing beyond the statements: the sharing is no compression and no
 solution to the interface problem, and its congruence is the library's identity of constellations
@@ -89,25 +100,29 @@ types.
 - *Mutual instances for a pair of terms* (`exists_perm_of_undo`): the argument of
   `LocalisedStellar.variantOn_of_instanceOn`, which reads tuples on sites, written for the guard and
   the output of one star.
+- *The entries at the composites through their presentations* (`presents_entries`), the content
+  of #572's calibration's private `entries_eq`, which no module can import.
 - *A private helper*, `sharing_le_of_principalCases`, one inclusion of the congruence.
 
-**Choice.** `Classical.choice` is in `distinctVariants_holds` and `sharingBridge_holds`, through
-`caseConditions_of_inFragment` and #571's chosen bijection, and in `sharingCongruence_holds` and
-`compositesEquivalent_holds`, through `CompositeExecution` and the presentations' bijections.
-Choice-free: `sharing_eq_of_presentationEquivalent`, `presentsSharing_holds`,
+**Choice.** `Classical.choice` is in five of the ten public declarations: `distinctVariants_holds`
+and `sharingBridge_holds`, through `caseConditions_of_inFragment` and #571's chosen bijection;
+`sharingCongruence_holds`, `compositesEquivalent_holds` and `compositeEntries_holds`, through
+`CompositeExecution`, the presentations' bijections and the entries; and `presents_entries`,
+through the entries. Choice-free: `sharing_eq_of_presentationEquivalent`, `presentsSharing_holds`,
 `exists_perm_of_undo` and `starEntry_principalCase`.
 
 **Ledger** (plan §4). Scope: base. Supplied here: nothing. Generated, proved:
 `distinctVariants_holds` (G0.exhaustive, given S0.*); `sharingBridge_holds` (G1.eqc, given S0.*);
 `presentsSharing_holds` (G1.comp, given S0.*); `sharingCongruence_holds` and
-`compositesEquivalent_holds` (G1.comp, given S0.* and S1.wire). Support, proved:
-`sharing_eq_of_presentationEquivalent` (S0.interface); `exists_perm_of_undo` (S0.pres);
-`starEntry_principalCase` (S0.exec). The private helper has no row.
+`compositesEquivalent_holds` (G1.comp, given S0.* and S1.wire); `compositeEntries_holds` (G1.comp,
+given S0.*, S1.wire and L.hMGU). Support, proved: `sharing_eq_of_presentationEquivalent` and
+`presents_entries` (S0.interface); `exists_perm_of_undo` (S0.pres); `starEntry_principalCase`
+(S0.exec). The private helper has no row.
 
 **Imports.** `CaseTyped.ContextualSharing`, the statements; `CaseTyped.ContextualCutsProofs`, for
 #572's presentations of composites, and through it #564's and #566's lemmas, the regime's terms and
-the library's presentations; `CaseTyped.ContextualSufficiencyFullTable`, for #571's
-`presentationEquivalent_of_sharing`. No calibration module.
+the library's presentations and entries; `CaseTyped.ContextualSufficiencyFullTable`, for #571's
+`presentationEquivalent_of_sharing` and `splitOrVarPointEntries_holds`. No calibration module.
 -/
 
 namespace TranscendentalSyntax.MLL.CaseTyped
@@ -359,6 +374,56 @@ theorem compositesEquivalent_holds : compositesEquivalent := by
   exact ⟨(e.trans f).trans e'.symm⟩
 
 end Congruence
+
+/-! ## 3. The entries after one composition -/
+
+section Entries
+
+/-- **A constellation has its presentation's entries against every test** (support; ledger
+S0.interface): an equivalence of presentations extends to the unions with any test
+(`PresentationEquiv.disjointUnion`), and equivalent presentations have the same entries
+(`rayInjectiveExecutionEntries_presentationEquiv`). The content of a private helper of #572's
+calibration, `entries_eq`, which no module can import. Choice: through the entries. -/
+theorem presents_entries {E : RawConstellation signature} {n : Cases} (hn : Presents E n)
+    (hMGU : HMGU) (Asel : Bool → Nat → Prop) (X : RawConstellation signature) :
+    rayInjectiveExecutionEntries hMGU (E.disjointUnion X) Asel =
+      rayInjectiveExecutionEntries hMGU ((caseStars n).disjointUnion X) Asel := by
+  obtain ⟨e⟩ := hn
+  exact rayInjectiveExecutionEntries_presentationEquiv hMGU
+    (e.disjointUnion (RawConstellation.PresentationEquiv.refl X))
+
+/-- **After one composition, the entries agree over `SplitOrVarPointTestClass`, proved**
+(generated; ledger G1.comp, given S0.*, S1.wire and L.hMGU; the statement `compositeEntries`): every
+presentation of either composite is an arrow of the fragment at `A → C`
+(`inFragment_of_presents`), the two have one sharing (`sharingCongruence_holds`), so #571's
+`splitOrVarPointEntries_holds` gives their agreement in entry support and in `⊥1` on sets of
+entries at every test of the class; and the composites have their presentations' entries
+(`presents_entries`), each having a presentation (`exists_presents`). Choice: through
+`CompositeExecution` and the entries. -/
+theorem compositeEntries_holds : compositeEntries := by
+  intro A B C l l' m m' hl hl' hm hm' hsl hsm Asel hA hMGU b b' E E' hE hE' X hX
+  have hpres : ∀ n n', Presents E n → Presents E' n' →
+      AgreeEntries hMGU Asel (caseStars n) (caseStars n') X ∧
+        AgreeOne hMGU Asel (caseStars n) (caseStars n') X := by
+    intro n n' hn hn'
+    have hs := sharingCongruence_holds A B C l l' m m' hl hl' hm hm' hsl hsm b b' E E' hE hE' n n'
+      hn hn'
+    have hf := inFragment_of_presents hl hm hE hn
+    have hf' := inFragment_of_presents hl' hm' hE' hn'
+    obtain ⟨hent, hone⟩ := splitOrVarPointEntries_holds A C Asel hA hMGU
+    exact ⟨hent n n' hf hf' hs X hX, hone n n' hf hf' hs X hX⟩
+  refine ⟨?_, hpres⟩
+  obtain ⟨n, hn⟩ := exists_presents hl hm hE
+  obtain ⟨n', hn'⟩ := exists_presents hl' hm' hE'
+  obtain ⟨hent, hone⟩ := hpres n n' hn hn'
+  refine ⟨fun s => ?_, ?_⟩
+  · rw [presents_entries hn hMGU Asel X, presents_entries hn' hMGU Asel X]
+    exact hent s
+  · unfold AgreeOne OrthogonalOne
+    rw [presents_entries hn hMGU Asel X, presents_entries hn' hMGU Asel X]
+    exact hone
+
+end Entries
 
 end ContextualSharing
 

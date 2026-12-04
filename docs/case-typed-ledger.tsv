@@ -7016,7 +7016,7 @@ CaseTyped.ContextualCuts.testClass_nonempty	Experiments.CaseTyped.ContextualCuts
 CaseTyped.ContextualCuts.entryCutSeparator_holds	Experiments.CaseTyped.ContextualCutsCalibration	base	calibration	G1.comp	S0.*,S1.wire,L.hMGU	7404353405,7404349667,6184892318	proved
 CaseTyped.ContextualCuts.splitComposites_holds	Experiments.CaseTyped.ContextualCutsCalibration	base	calibration	G1.comp	S0.*,S1.wire,L.hMGU	7404353405,7404349667,6184892318	proved
 CaseTyped.ContextualCuts.splitCutSeparator_holds	Experiments.CaseTyped.ContextualCutsCalibration	base	calibration	G1.comp	S0.*,S1.wire,L.hMGU	7404353405,7404349667,6184892318	proved
-CaseTyped.ContextualSharing.compositeEntries	Experiments.CaseTyped.ContextualSharing	base	generated	G1.comp	S0.*,S1.wire,L.hMGU	6187045648,7409005871	target
+CaseTyped.ContextualSharing.compositeEntries	Experiments.CaseTyped.ContextualSharing	base	generated	G1.comp	S0.*,S1.wire,L.hMGU	6187045648,7409005871	proved
 CaseTyped.ContextualSharing.compositesEquivalent	Experiments.CaseTyped.ContextualSharing	base	generated	G1.comp	S0.*,S1.wire	6187045648,7409005871	proved
 CaseTyped.ContextualSharing.distinctVariants	Experiments.CaseTyped.ContextualSharing	base	generated	G0.exhaustive	S0.*	6187045648,7409005871	proved
 CaseTyped.ContextualSharing.duplicatesOffFragment	Experiments.CaseTyped.ContextualSharing	base	calibration	G1.eqc	S0.*	6187045648,7409005871	target
@@ -7025,10 +7025,12 @@ CaseTyped.ContextualSharing.presentsSharing	Experiments.CaseTyped.ContextualShar
 CaseTyped.ContextualSharing.sharingBridge	Experiments.CaseTyped.ContextualSharing	base	generated	G1.eqc	S0.*	6187045648,7409005871	proved
 CaseTyped.ContextualSharing.sharingCongruence	Experiments.CaseTyped.ContextualSharing	base	generated	G1.comp	S0.*,S1.wire	6187045648,7409005871	proved
 CaseTyped.ContextualSharing.varPointSeparatorsSharing	Experiments.CaseTyped.ContextualSharing	base	calibration	G1.eqc	S0.*	6187045648,7409005871	target
+CaseTyped.ContextualSharing.compositeEntries_holds	Experiments.CaseTyped.ContextualSharingProofs	base	generated	G1.comp	S0.*,S1.wire,L.hMGU	6187045648,7409005871	proved
 CaseTyped.ContextualSharing.compositesEquivalent_holds	Experiments.CaseTyped.ContextualSharingProofs	base	generated	G1.comp	S0.*,S1.wire	6187045648,7409005871	proved
 CaseTyped.ContextualSharing.distinctVariants_holds	Experiments.CaseTyped.ContextualSharingProofs	base	generated	G0.exhaustive	S0.*	6187045648,7409005871	proved
 CaseTyped.ContextualSharing.exists_perm_of_undo	Experiments.CaseTyped.ContextualSharingProofs	base	support	S0.pres	-	-	proved
 CaseTyped.ContextualSharing.presentsSharing_holds	Experiments.CaseTyped.ContextualSharingProofs	base	generated	G1.comp	S0.*	6187045648,7409005871	proved
+CaseTyped.ContextualSharing.presents_entries	Experiments.CaseTyped.ContextualSharingProofs	base	support	S0.interface	-	-	proved
 CaseTyped.ContextualSharing.sharingBridge_holds	Experiments.CaseTyped.ContextualSharingProofs	base	generated	G1.eqc	S0.*	6187045648,7409005871	proved
 CaseTyped.ContextualSharing.sharingCongruence_holds	Experiments.CaseTyped.ContextualSharingProofs	base	generated	G1.comp	S0.*,S1.wire	6187045648,7409005871	proved
 CaseTyped.ContextualSharing.sharing_eq_of_presentationEquivalent	Experiments.CaseTyped.ContextualSharingProofs	base	support	S0.interface	-	-	proved

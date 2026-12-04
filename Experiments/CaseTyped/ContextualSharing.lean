@@ -19,11 +19,12 @@ invariance and the existing variable-point separators." It is a statement-first 
 every target and every fixture is a `def … : Prop`, stated before any proof. The proofs are in
 `CaseTyped.ContextualSharingProofs`, the fixtures' in `CaseTyped.ContextualSharingCalibration`,
 which nothing imports. Every declaration here is in the namespace `ContextualSharing`. **Status:
-the five statements of items 1 and 2 are proved as stated, and none was found false:
-`distinctVariants`, `sharingBridge`, `presentsSharing`, `sharingCongruence` and
-`compositesEquivalent`, in `CaseTyped.ContextualSharingProofs`; each docstring names its proof. So
-the stronger congruence that the review asks to prove or refute holds. The others are targets.**
-The module's code has not changed since the commit that stated it.
+the six generated statements of items 1 to 3 are proved as stated, and none was found false:
+`distinctVariants`, `sharingBridge`, `presentsSharing`, `sharingCongruence`,
+`compositesEquivalent` and `compositeEntries`, in `CaseTyped.ContextualSharingProofs`; each
+docstring names its proof. So the stronger congruence that the review asks to prove or refute
+holds. The three calibration statements are targets.** The module's code has not changed since the
+commit that stated it.
 
 **What the sharing is.** `sharing l` is the set of the stars `[+i(gₖ), −o(tₖ)]` of `l` up to
 renaming and reindexing of their rays. On the fragment it is the constellation up to the library's
@@ -267,9 +268,9 @@ def compositesEquivalent : Prop :=
 
 /-! ## 3. The entries after one composition -/
 
-/-- **After one composition, the entries agree over `SplitOrVarPointTestClass`** (generated, a
-target, its proof due in `CaseTyped.ContextualSharingProofs`: `compositeEntries_holds`; ledger
-G1.comp, given S0.*, S1.wire and L.hMGU; the review of #572, next item 3: "For entries, investigate
+/-- **After one composition, the entries agree over `SplitOrVarPointTestClass`** (generated,
+proved in `CaseTyped.ContextualSharingProofs`: `compositeEntries_holds`; ledger G1.comp, given
+S0.*, S1.wire and L.hMGU; the review of #572, next item 3: "For entries, investigate
 sharing as a compositional sufficient invariant"): for arrows `l, l' : A → B` of the fragment with
 one sharing and `m, m' : B → C` of the fragment with one sharing, every selection of both boundary
 sites' colours, every `hMGU`, every composite `E` of `l` and `m` and every composite `E'` of `l'`
