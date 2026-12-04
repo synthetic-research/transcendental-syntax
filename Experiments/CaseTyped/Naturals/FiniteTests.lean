@@ -12,8 +12,9 @@ justifies orthogonality to every test): in R_c⁺, some finite family of sequent
 by members exactly when the input type has finitely many closed values. It states FG's direction at
 `N`, at the sequent `⊢ N^⊥, 1`, and, as the contrast, its other direction at the finite generated
 types. Statement first: this module holds the definitions and every target as a `def … : Prop`,
-with no proof. The proofs are in `CaseTyped.Naturals.FiniteTestsProofs`. Every name is in the
-namespace `Naturals.FiniteTests`.
+with no proof; the statements were committed before any proof (0e1f2510). The proofs are in
+`CaseTyped.Naturals.FiniteTestsProofs`: `holeArrowNonMember` is proved there; the other five are
+targets still. Every name is in the namespace `Naturals.FiniteTests`.
 
 **The regime.** R_c⁺ at `N` (`natSignature`), with its own pole `P_sh` (`PSh`: in `𝒰_c`, the correct
 saturated `D_c`-diagrams of the pair form exactly one trace-shadow class, with finitely many),
@@ -94,9 +95,10 @@ many tests certifies membership: exhaustiveness is what the tests cannot see.
 
 **Ledger** (plan §4). Scope: naturals. Support, definitions of a specification (lean target):
 `holeGuards` and `holeArrow` (S3.N), `SequentTestPoint`, `AvoidsAt` and `PointAt` (S0.sequent).
-Targets (generated, lean target until proved): `holeArrowNonMember`, `holeArrowPasses`,
-`holeArrowFailsAt`, `holeArrowVerdict` and `noFiniteGabaritNat` (G3.PM, given S0.* and S3.N);
-`finiteGabaritGen` (G1.rel, given S0.*). Records: FC's, 7411803118.
+Targets (generated, lean target until proved, then proved with their proofs `X_holds`):
+`holeArrowNonMember` (proved), `holeArrowPasses`, `holeArrowFailsAt`, `holeArrowVerdict` and
+`noFiniteGabaritNat` (G3.PM, given S0.* and S3.N); `finiteGabaritGen` (G1.rel, given S0.*).
+Records: FC's, 7411803118.
 
 **Imports.** `CaseTyped.Naturals.Sorts`, for N's signature, its numerals and tails; and
 `CaseTyped.Realisation`, for DT's split `groundSplit`, and through it the regime's definitions
@@ -166,7 +168,7 @@ def holeArrowNonMember : Prop :=
         ¬ arrowSequent κ a b (holeArrow m)
 
 /-- **The statement: the hole arrow passes every sequent test whose point has a closed instance
-other than `m`** (target, proved in `CaseTyped.Naturals.FiniteTestsProofs`:
+other than `m`** (target, to be proved in `CaseTyped.Naturals.FiniteTestsProofs`:
 `Naturals.FiniteTests.holeArrowPasses_holds`; ledger G3.PM, given S0.* and S3.N; FC §5, l. 232,
 step 2: "Some guard covers that instance and gives a correct saturated diagram, so f_m passes"),
 under `P_sh` at `{i : N, o : 1}`. A test of that kind that `holeArrow m` fails would refute FC's
@@ -177,7 +179,7 @@ def holeArrowPasses : Prop :=
       PSh (arrowLocation κ a b) (holeArrow m) T
 
 /-- **The statement: the hole arrow fails every sequent test at the closed point `m`** (target,
-proved in `CaseTyped.Naturals.FiniteTestsProofs`: `Naturals.FiniteTests.holeArrowFailsAt_holds`;
+to be proved in `CaseTyped.Naturals.FiniteTestsProofs`: `Naturals.FiniteTests.holeArrowFailsAt_holds`;
 ledger G3.PM, given S0.* and S3.N; FC §5, l. 233, step 3: "Only [−i(s^m 0)] ⊎ Q is failed
 [not_shadowClassCount_one_arrowPair]"), under `P_sh`, whatever the test's co-point: `∅`, the case
 that `not_shadowClassCount_one_arrowPair` reads, `ε`, or an exhaustive split. -/
@@ -187,7 +189,7 @@ def holeArrowFailsAt : Prop :=
       ¬ PSh (arrowLocation κ a b) (holeArrow m) T
 
 /-- **The statement: against the sequent tests, the hole arrow fails exactly the tests at `m`**
-(target, proved in `CaseTyped.Naturals.FiniteTestsProofs`:
+(target, to be proved in `CaseTyped.Naturals.FiniteTestsProofs`:
 `Naturals.FiniteTests.holeArrowVerdict_holds`; ledger G3.PM, given S0.* and S3.N; FC §5, l. 233,
 "Only [−i(s^m 0)] ⊎ Q is failed"): every sequent test of `⊢ N^⊥, 1` is passed by `holeArrow m`
 under `P_sh` iff its point is not the closed numeral `m`. -/
@@ -198,7 +200,7 @@ def holeArrowVerdict : Prop :=
         (PSh (arrowLocation κ a b) (holeArrow m) T ↔ ¬ PointAt m T)
 
 /-- **The statement: no finite family of sequent tests certifies membership at `⊢ N^⊥, 1`**
-(target, proved in `CaseTyped.Naturals.FiniteTestsProofs`:
+(target, to be proved in `CaseTyped.Naturals.FiniteTestsProofs`:
 `Naturals.FiniteTests.noFiniteGabaritNat_holds`; ledger G3.PM, given S0.* and S3.N; FC §5,
 l. 234, step 4: "A finite 𝒯₀ names finitely many closed numerals, so some f_m passes it"; l. 223,
 conjecture FG, its direction (⇒) at `N → 1`): for every list of sequent tests of `⊢ N^⊥, 1`, some
@@ -213,7 +215,7 @@ def noFiniteGabaritNat : Prop :=
 /-! ## The contrast at the finite generated types -/
 
 /-- **The statement: at the generated types, `2|V_A|` sequent tests certify membership** (target,
-proved in `CaseTyped.Naturals.FiniteTestsProofs`: `Naturals.FiniteTests.finiteGabaritGen_holds`;
+to be proved in `CaseTyped.Naturals.FiniteTestsProofs`: `Naturals.FiniteTests.finiteGabaritGen_holds`;
 ledger G1.rel, given S0.*; FC §5, l. 226, "(⇐) is `arrowSequent_iff_pointTests` at the generated
 types"; FC §2, R2, l. 105): between generated types `A` and `B`, at every assignment, some list of
 `2 * (genValues A).length` sequent tests of `⊢ A^⊥, B` is passed under `P_sh` exactly by the members.

@@ -170,6 +170,7 @@ import Experiments.CaseTyped.Naturals.ClassCategoryCalibration
 import Experiments.CaseTyped.Naturals.DirectWitnesses
 import Experiments.CaseTyped.Naturals.DirectWitnessesProofs
 import Experiments.CaseTyped.Naturals.FiniteTests
+import Experiments.CaseTyped.Naturals.FiniteTestsProofs
 import Experiments.CaseTyped.ContextualCongruenceLaws
 import Experiments.CaseTyped.ContextualCongruenceLawsCalibration
 import Experiments.CaseTyped.ConstraintCompilerChecked
