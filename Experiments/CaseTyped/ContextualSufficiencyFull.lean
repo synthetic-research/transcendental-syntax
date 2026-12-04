@@ -27,13 +27,14 @@ item 1 are proved as stated, and none was found false: `splitTestAdmissible`, `s
 `CaseTyped.ContextualSufficiencyFullProofs`, and the separators `splitCountSeparator` and
 `splitKernelCoarser`, in `CaseTyped.ContextualSufficiencyFullCalibration`; each docstring names its
 proof. That step left the nine statements of items 2 and 3 as targets, its proofs having passed its
-brief's 1,500 lines. The next step proves the four statements of item 2, and none was found false:
+brief's 1,500 lines; the next step proves them as stated, and none was found false. Item 2:
 `varPointTestAdmissible` and `varPointCensus`, in `CaseTyped.ContextualSufficiencyFullTable`, and
 the separators `varPointEntriesSeparator` and `varPointOneSeparator`, in
-`CaseTyped.ContextualSufficiencyFullTableCalibration`. Of item 3, `splitOrVarPointMultiplicity`,
-`splitOrVarPointFin`, `splitOrVarPointRoots` and `splitOrVarPointEntries` are proved, in
-`CaseTyped.ContextualSufficiencyFullTable`; `splitOrVarPointSeparators` stays a target, with its
-hand argument in its docstring. The module's code has not changed since the commit that stated it,
+`CaseTyped.ContextualSufficiencyFullTableCalibration`. Item 3: `splitOrVarPointMultiplicity`,
+`splitOrVarPointFin`, `splitOrVarPointRoots` and `splitOrVarPointEntries`, in
+`CaseTyped.ContextualSufficiencyFullTable`, and the separators' statement
+`splitOrVarPointSeparators`, in `CaseTyped.ContextualSufficiencyFullTableCalibration`. Every
+statement here is proved. The module's code has not changed since the commit that stated it,
 apart from one renaming that the review of #570 asked for: the union of the two classes,
 `FullTestClass` when stated, is `SplitOrVarPointTestClass`, a name for what it is, a selected
 subfamily of B18's tests; and the five statements of item 3, `fullMultiplicity`, `fullFin`,
@@ -682,7 +683,8 @@ def splitOrVarPointEntries : Prop :=
 
 /-- **Over `SplitOrVarPointTestClass`, `oneStar`, the star count and the guard set do not meet the
 contract for `⊥1` or `⊥R`, and the guarded partition is not the kernel of class multiplicity**
-(calibration; ledger G1.eqc, given S0.* and L.hMGU):
+(calibration, proved in `CaseTyped.ContextualSufficiencyFullTableCalibration`:
+`splitOrVarPointSeparators_holds`; ledger G1.eqc, given S0.* and L.hMGU):
 - at `2 → 2`, the one-star identity `[(x, x)]` and constant `[(x, inl ⋆)]` are arrows of the
   fragment with one guard set, and against `[−i(inl ⋆)] ⊎ ([+o(inl ⋆)] + [+o(inr ⋆)] ⊎ ∅)` the
   identity has one class, with entry `[]`, and the constant two, the consumer `inr ⋆` being lone;

@@ -6654,7 +6654,7 @@ CaseTyped.ContextualSufficiencyFull.splitOrVarPointEntries	Experiments.CaseTyped
 CaseTyped.ContextualSufficiencyFull.splitOrVarPointFin	Experiments.CaseTyped.ContextualSufficiencyFull	base	generated	G1.eqc	S0.*	6177802951	proved
 CaseTyped.ContextualSufficiencyFull.splitOrVarPointMultiplicity	Experiments.CaseTyped.ContextualSufficiencyFull	base	generated	G1.eqc	S0.*	6177802951	proved
 CaseTyped.ContextualSufficiencyFull.splitOrVarPointRoots	Experiments.CaseTyped.ContextualSufficiencyFull	base	generated	G1.eqc	S0.*,L.hMGU	6177802951	proved
-CaseTyped.ContextualSufficiencyFull.splitOrVarPointSeparators	Experiments.CaseTyped.ContextualSufficiencyFull	base	calibration	G1.eqc	S0.*,L.hMGU	6177802951	target
+CaseTyped.ContextualSufficiencyFull.splitOrVarPointSeparators	Experiments.CaseTyped.ContextualSufficiencyFull	base	calibration	G1.eqc	S0.*,L.hMGU	6177802951	proved
 CaseTyped.ContextualSufficiencyFull.splitPoleConstant	Experiments.CaseTyped.ContextualSufficiencyFull	base	generated	G0.roles	S0.*	6177802951	proved
 CaseTyped.ContextualSufficiencyFull.splitSwapTwo	Experiments.CaseTyped.ContextualSufficiencyFull	base	calibration	G1.eqc	-	6177802951	target
 CaseTyped.ContextualSufficiencyFull.splitTest	Experiments.CaseTyped.ContextualSufficiencyFull	base	support	S0.sequent	-	6177802951	target
@@ -6705,6 +6705,7 @@ CaseTyped.ContextualSufficiencyFullTable.presentationEquivalent_of_sharing	Exper
 CaseTyped.ContextualSufficiencyFullTable.splitRoots_iff	Experiments.CaseTyped.ContextualSufficiencyFullTable	base	support	S0.exec	-	-	proved
 CaseTyped.ContextualSufficiencyFullTable.varPointRoots_iff	Experiments.CaseTyped.ContextualSufficiencyFullTable	base	support	S0.exec	-	-	proved
 CaseTyped.ContextualSufficiencyFullTable.varPoint_starsBijection	Experiments.CaseTyped.ContextualSufficiencyFullTable	base	support	S0.exec	-	-	proved
+CaseTyped.ContextualSufficiencyFull.splitOrVarPointSeparators_holds	Experiments.CaseTyped.ContextualSufficiencyFullTableCalibration	base	calibration	G1.eqc	S0.*,L.hMGU	6177802951	proved
 CaseTyped.ContextualSufficiencyFull.varPointEntriesSeparator_holds	Experiments.CaseTyped.ContextualSufficiencyFullTableCalibration	base	calibration	G1.eqc	S0.*,L.hMGU	6177802951	proved
 CaseTyped.ContextualSufficiencyFull.varPointOneSeparator_holds	Experiments.CaseTyped.ContextualSufficiencyFullTableCalibration	base	calibration	G1.eqc	S0.*,L.hMGU	6177802951	proved
 CaseTyped.CaseDefinedContexts.FixedCaseDefined	Experiments.CaseTyped.CaseDefinedContexts	base	support	S0.interface	-	6173378116,6175160045	target

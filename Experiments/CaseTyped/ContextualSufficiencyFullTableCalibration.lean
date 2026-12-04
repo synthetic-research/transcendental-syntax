@@ -301,6 +301,128 @@ private theorem guardPartition_single (A : CaseSort genSignature.Base)
 
 end Fixtures
 
+/-! ## The fixtures of item 3 at `2 → 2`, and the indices at a split test -/
+
+section Table
+
+private theorem ground_inr : Term.Ground (inrTerm unitTerm : Term signature) :=
+  ground_of_isValue (S := genSignature) (τ := Fixtures.two) (InTWith.inr InTWith.unit)
+
+private theorem isValue_inl : IsValue genSignature Fixtures.two (inlTerm unitTerm) :=
+  InTWith.inl InTWith.unit
+
+private theorem isValue_inr : IsValue genSignature Fixtures.two (inrTerm unitTerm) :=
+  InTWith.inr InTWith.unit
+
+/-- The element at `j` of a one-element and of a two-element list (private helpers; #570's
+calibration's `getElem?_pair`, private there). -/
+private theorem getElem?_single {α : Type} {a x : α} {j : Nat} (h : [a][j]? = some x) :
+    j = 0 ∧ x = a := by
+  match j, h with
+  | 0, h => exact ⟨rfl, (Option.some.inj h).symm⟩
+  | _ + 1, h => simp at h
+
+private theorem getElem?_pair {α : Type} {a b x : α} {j : Nat} (h : [a, b][j]? = some x) :
+    (j = 0 ∧ x = a) ∨ (j = 1 ∧ x = b) := by
+  match j, h with
+  | 0, h => exact .inl ⟨rfl, (Option.some.inj h).symm⟩
+  | 1, h => exact .inr ⟨rfl, (Option.some.inj h).symm⟩
+  | _ + 2, h => simp at h
+
+/-- **`[(inl ⋆, v), (inr ⋆, w)]` at `2 → 2`, `v` and `w` closed values** (a private helper; #570's
+calibration's `caseConditions_closedPair`, private there). -/
+private theorem caseConditions_closedPair {v w : Term signature}
+    (hv : IsValue genSignature Fixtures.two v) (hw : IsValue genSignature Fixtures.two w) :
+    CaseConditions Fixtures.two Fixtures.two [(inlTerm unitTerm, v), (inrTerm unitTerm, w)] :=
+  caseConditions_inlInr (Γ₁ := fun _ => none) (Γ₂ := fun _ => none) InTWith.unit
+    (InTWith.mono (fun _ _ h => h.elim) hv) InTWith.unit (InTWith.mono (fun _ _ h => h.elim) hw)
+    (fun x hx => absurd hx (Term.ground_iff_forall_not_hasVar.mp (ground_of_isValue hv) x))
+    (fun x hx => absurd hx (Term.ground_iff_forall_not_hasVar.mp (ground_of_isValue hw) x))
+
+private theorem inFragment_idTwo : InFragment Fixtures.two Fixtures.two idTwo :=
+  inFragment_of_caseConditions (caseConditions_oneStar inT_X_two fun _ h => h)
+
+private theorem inFragment_constTwo : InFragment Fixtures.two Fixtures.two constTwo :=
+  inFragment_of_caseConditions (caseConditions_oneStar
+    (InTWith.mono (fun _ _ h => h.elim) isValue_inl)
+    fun x hx => absurd hx (Term.ground_iff_forall_not_hasVar.mp ground_inl x))
+
+private theorem inFragment_splitIdTwo : InFragment Fixtures.two Fixtures.two splitIdTwo :=
+  inFragment_of_caseConditions (caseConditions_closedPair isValue_inl isValue_inr)
+
+private theorem inFragment_splitSwapTwo : InFragment Fixtures.two Fixtures.two splitSwapTwo :=
+  inFragment_of_caseConditions (caseConditions_closedPair isValue_inr isValue_inl)
+
+/-- **The discrete split of `2` is an exhaustive disjoint split** (a private helper; #570's
+calibration's `isSplit_discreteTwo`, private there). -/
+private theorem isSplit_discreteTwo : IsSplit Fixtures.two discreteTwo := by
+  refine ⟨List.cons_ne_nil _ _, Fixtures.wellSorted_inl_inr, Fixtures.disjoint_inl_inr,
+    fun v hv => ?_⟩
+  rcases isValue_two_cases hv with rfl | rfl
+  · exact ⟨_, List.mem_cons_self, Term.var, (fun _ _ h => by simp at h), Term.subst_var _⟩
+  · exact ⟨_, List.mem_cons_of_mem _ List.mem_cons_self, Term.var,
+      (fun _ _ h => by simp at h), Term.subst_var _⟩
+
+/-- **Each closed output meets one consumer of a split** (a private helper; #570's calibration's
+`outputMeets_unique`, private there). -/
+private theorem outputMeets_unique {B : CaseSort genSignature.Base} {l : Cases}
+    {G : GuardFamily genSignature} (hcl : ∀ p ∈ l, Term.Ground p.2) (hG : IsSplit B G)
+    {j s s' : Nat} (h : OutputMeets l G j s) (h' : OutputMeets l G j s') : s = s' := by
+  obtain ⟨p, g, hp, hs, α, β, e⟩ := h
+  obtain ⟨p', g', hp', hs', α', β', e'⟩ := h'
+  rw [hp] at hp'
+  obtain rfl := Option.some.inj hp'
+  have gp := hcl p (List.mem_of_getElem? hp)
+  rw [Term.subst_of_ground gp] at e e'
+  exact Classical.byContradiction fun hne =>
+    not_unifiable_of_disjointFamily hG.2.2.1 hs hs' hne ⟨β, β', e.symm.trans e'⟩
+
+/-- **At an arrow whose closed outputs cover `B`, the classes at a split test are the matched class
+and one per unmatched star** (a private helper; #570's calibration's `splitIndex_closedOnto`,
+private there). Choice: the consumer of each leg is chosen. -/
+private theorem splitIndex_closedOnto {A B : CaseSort genSignature.Base} {l : Cases}
+    {c : Term signature} {G : GuardFamily genSignature} (hf : InFragment A B l)
+    (hcl : ∀ p ∈ l, Term.Ground p.2) (honto : ∀ w, IsValue genSignature B w → ∃ p ∈ l, p.2 = w)
+    (hG : IsSplit B G) :
+    Nonempty (IndexBijection (SplitIndex l c G)
+      (Option {j : Nat // j < l.length ∧ ¬ MatchesAt l c j})) := by
+  have hnolone : ∀ s : LoneIndex l G, False := by
+    rintro ⟨s, hslt, hno⟩
+    obtain ⟨g, hg⟩ : ∃ g, G[s]? = some g := ⟨G[s], List.getElem?_eq_getElem hslt⟩
+    obtain ⟨θ, hθ⟩ := exists_closedSorted_gen g.1
+    obtain ⟨p, hp, hpw⟩ :=
+      honto _ (isValue_subst_of_closedSorted hθ (hG.2.1 g (List.mem_of_getElem? hg)))
+    obtain ⟨k, hk⟩ := List.mem_iff_getElem?.mp hp
+    exact hno k ⟨p, g, hk, hg, Term.var, θ, by rw [Term.subst_var, hpw]⟩
+  have hlt : ∀ {j s : Nat}, OutputMeets l G j s → j < l.length :=
+    fun ⟨_, _, hk, _, _⟩ => (List.getElem?_eq_some_iff.mp hk).1
+  have hex : ∀ j, j < l.length → ∃ s, OutputMeets l G j s :=
+    fun j hj => exists_outputMeets hf hG (List.getElem?_eq_getElem hj)
+  let legF : IndexBijection (LegIndex l c G) {j : Nat // j < l.length ∧ ¬ MatchesAt l c j} :=
+    { forward := fun q => ⟨q.1.1, hlt q.2.2, q.2.1⟩
+      backward := fun j => ⟨(j.1, Classical.choose (hex j.1 j.2.1)), j.2.2,
+        Classical.choose_spec (hex j.1 j.2.1)⟩
+      leftInv := fun q => Subtype.ext (Prod.ext rfl
+        (outputMeets_unique hcl hG (Classical.choose_spec (hex q.1.1 (hlt q.2.2))) q.2.2))
+      rightInv := fun _ => rfl }
+  let fwd : SplitIndex l c G → Option {j : Nat // j < l.length ∧ ¬ MatchesAt l c j}
+    | none => none
+    | some (.inl q) => some (legF.forward q)
+    | some (.inr s) => (hnolone s).elim
+  let bwd : Option {j : Nat // j < l.length ∧ ¬ MatchesAt l c j} → SplitIndex l c G
+    | none => none
+    | some j => some (.inl (legF.backward j))
+  refine ⟨⟨fwd, bwd, ?_, ?_⟩⟩
+  · rintro (_ | (q | s))
+    · rfl
+    · exact congrArg (some ∘ Sum.inl) (legF.leftInv q)
+    · exact (hnolone s).elim
+  · rintro (_ | j)
+    · rfl
+    · exact congrArg some (legF.rightInv j)
+
+end Table
+
 end ContextualSufficiencyFullTable
 
 namespace ContextualSufficiencyFull
@@ -429,6 +551,142 @@ theorem varPointOneSeparator_holds : varPointOneSeparator := by
     cases h'
   exact ⟨hOne, hNot, fun hCtr => hNot ((hCtr _ _ inFragment_constGuardsTwo
     inFragment_sharedGuardsTwo (Prod.ext hfun hgs) _ hTest).mp hOne)⟩
+
+/-- **Over the split tests or the typed points, `oneStar`, the star count and the guard set do not
+meet the contract for `⊥1` or `⊥R`, and the guarded partition is not the kernel of class
+multiplicity, proved** (calibration; ledger G1.eqc, given S0.* and L.hMGU; the statement
+`splitOrVarPointSeparators`): the one-star identity and constant are arrows of the fragment
+(`inFragment_of_caseConditions`), with one guard. At
+`[−i(inl ⋆)] ⊎ ([+o(inl ⋆)] + [+o(inr ⋆)] ⊎ ∅)`, by `splitCensus_holds`, the identity's index has
+only its matched class, its one star being matched and its output `x` meeting both consumers; the
+constant's has the lone consumer `inr ⋆` too, which its output `inl ⋆` does not meet. So the
+identity has one class, with entry `[]`, `⊥1` and `⊥R` holding in both readings (`splitRoots_iff`),
+and the constant two, with the entries `[]` and `[+o(inr ⋆)]`, `⊥1` and `⊥R` failing in both. The
+split identity and the swap have two functions (`functionOf_of_matched`, `valueFunction_arrowRel`)
+and agree in class multiplicity at every test of the class: at a typed point both have two stars
+(`varPoint_starsBijection`); at a split test, closed outputs that cover `2` and one matching
+pattern, so their indices are in bijection (`splitIndex_closedOnto`, `splitMultiplicityAt_holds`).
+Choice: through the class carrier. -/
+theorem splitOrVarPointSeparators_holds : splitOrVarPointSeparators := by
+  have hgs : guardSet idTwo = guardSet constTwo := by
+    rw [guardSet_single, guardSet_single]
+  have hT : SplitOrVarPointTestClass Fixtures.two Fixtures.two
+      (splitTest (inlTerm unitTerm) discreteTwo) :=
+    .inl ⟨_, _, isValue_inl, isSplit_discreteTwo, rfl⟩
+  -- the identity's index: its matched class only
+  have hId : ∀ i : SplitIndex idTwo (inlTerm unitTerm) discreteTwo, i = none := by
+    rintro (_ | (⟨⟨j, s⟩, hnm, p, g, hp, -, -⟩ | ⟨s, hs, hno⟩))
+    · rfl
+    · obtain ⟨rfl, rfl⟩ := getElem?_single hp
+      exact absurd ⟨_, rfl, LocalisedStellar.unifiable_X _⟩ hnm
+    · obtain ⟨g, hg⟩ : ∃ g, discreteTwo[s]? = some g := ⟨_, List.getElem?_eq_getElem hs⟩
+      exact absurd ⟨_, g, rfl, hg, LocalisedStellar.unifiable_X _⟩ (hno 0)
+  -- the constant's lone consumer `inr ⋆`
+  have hlone : (1 : Nat) < discreteTwo.length ∧ ∀ k, ¬ OutputMeets constTwo discreteTwo k 1 := by
+    refine ⟨by decide, fun k ⟨p, g, hp, hg, hu⟩ => ?_⟩
+    obtain ⟨rfl, rfl⟩ := getElem?_single hp
+    rcases getElem?_pair hg with ⟨h1, -⟩ | ⟨-, rfl⟩
+    · exact absurd h1 (by decide)
+    · exact not_unifiable_inl_inr_terms _ _ hu
+  refine ⟨inFragment_idTwo, inFragment_constTwo, hgs, fun Asel hA hMGU => ?_, ?_, ?_⟩
+  · obtain ⟨-, hcI⟩ := splitCensus_holds _ _ _ inFragment_idTwo _ _ isValue_inl
+      isSplit_discreteTwo
+    obtain ⟨-, clsI, hsI, -, -, -, -⟩ := hcI Asel hA
+    obtain ⟨⟨k₀, s₀, hpair, -⟩, hcC⟩ := splitCensus_holds _ _ _ inFragment_constTwo _ _
+      isValue_inl isSplit_discreteTwo
+    obtain ⟨-, clsC, -, hiC, hforkC, -, hloneC⟩ := hcC Asel hA
+    let iL : SplitIndex constTwo (inlTerm unitTerm) discreteTwo := some (.inr ⟨1, hlone⟩)
+    -- `⊥1` counting classes: one class for the identity, two for the constant
+    have hOneI : OrthogonalOneClasses Asel (caseStars idTwo)
+        (splitTest (inlTerm unitTerm) discreteTwo) :=
+      ⟨clsI none, fun d => let ⟨i, hi⟩ := hsI d; hi.trans (congrArg clsI (hId i))⟩
+    have hOneC : ¬ OrthogonalOneClasses Asel (caseStars constTwo)
+        (splitTest (inlTerm unitTerm) discreteTwo) :=
+      fun ⟨d, hd⟩ => nomatch hiC _ _ ((hd (clsC none)).trans (hd (clsC iL)).symm)
+    -- `⊥1` on sets of entries: `[]` and `[+o(inr ⋆)]` for the constant
+    have hEntC : ¬ OrthogonalOne hMGU Asel (caseStars constTwo)
+        (splitTest (inlTerm unitTerm) discreteTwo) := by
+      obtain ⟨h, -, hE⟩ := (hloneC ⟨1, hlone⟩).2 hMGU
+      refine not_singleEntry_of_two ⟨clsC none, (hforkC k₀ s₀ hpair).2 hMGU⟩ ⟨clsC iL, hE⟩
+        fun he => ?_
+      have hs := congrArg UnorderedAlphaStar.size he
+      change 0 = 1 at hs
+      exact Nat.zero_ne_one hs
+    -- `⊥R`, in both readings
+    have RI := splitRoots_iff inFragment_idTwo isValue_inl isSplit_discreteTwo hA hMGU
+    have RC := splitRoots_iff inFragment_constTwo isValue_inl isSplit_discreteTwo hA hMGU
+    have hnotC : ¬ ∀ i : SplitIndex constTwo (inlTerm unitTerm) discreteTwo, i = none :=
+      fun h => nomatch h iL
+    have hnC : ∀ {ι : Type} (I : Cases → ι), I idTwo = I constTwo →
+        ∀ Agree : RawConstellation signature → RawConstellation signature →
+          RawConstellation signature → Prop,
+        ¬ Agree (caseStars idTwo) (caseStars constTwo) (splitTest (inlTerm unitTerm) discreteTwo) →
+        ¬ FragmentContract Fixtures.two Fixtures.two I
+          (SplitOrVarPointTestClass Fixtures.two Fixtures.two) Agree :=
+      fun I hI _ hn hC => hn (hC _ _ inFragment_idTwo inFragment_constTwo hI _ hT)
+    have hnOC : ¬ AgreeOneClasses Asel (caseStars idTwo) (caseStars constTwo)
+        (splitTest (inlTerm unitTerm) discreteTwo) := fun h => hOneC (h.mp hOneI)
+    exact ⟨hnC oneStar rfl _ hnOC,
+      hnC oneStar rfl _ fun h => hEntC (h.mp (OrthogonalOneClasses.orthogonalOne hMGU Asel hOneI)),
+      hnC oneStar rfl _ fun h => hnotC (RC.1.mp (h.mp (RI.1.mpr hId))),
+      hnC oneStar rfl _ fun h => hnotC (RC.2.mp (h.mp (RI.2.mpr hId))),
+      hnC starCount rfl _ hnOC, hnC guardSet hgs _ hnOC⟩
+  · intro h
+    have h1 := functionOf_of_matched inFragment_splitIdTwo isValue_inl List.mem_cons_self
+      (σ := Term.var) (Term.subst_var (inlTerm unitTerm))
+    have h2 := functionOf_of_matched inFragment_splitSwapTwo isValue_inl List.mem_cons_self
+      (σ := Term.var) (Term.subst_var (inlTerm unitTerm))
+    rw [Term.subst_var] at h1 h2
+    rw [h] at h1
+    exact inlTerm_ne_inrTerm ((valueFunction_arrowRel inFragment_splitSwapTwo).2.2 _ _ _ h1 h2)
+  · intro Asel hA X hX
+    rcases hX with ⟨c, G, hc, hG, rfl⟩ | ⟨Δ, p, e, hp, rfl⟩
+    · have hcl : ∀ {t t' : Term signature}, Term.Ground t → Term.Ground t' →
+          ∀ q ∈ [(inlTerm unitTerm, t), (inrTerm unitTerm, t')], Term.Ground q.2 := by
+        intro t t' gt gt' q hq
+        simp only [List.mem_cons, List.mem_nil_iff, or_false] at hq
+        rcases hq with rfl | rfl
+        · exact gt
+        · exact gt'
+      have hontoId : ∀ w, IsValue genSignature Fixtures.two w → ∃ q ∈ splitIdTwo, q.2 = w := by
+        intro w hw
+        rcases isValue_two_cases hw with rfl | rfl
+        · exact ⟨_, List.mem_cons_self, rfl⟩
+        · exact ⟨_, List.mem_cons_of_mem _ List.mem_cons_self, rfl⟩
+      have hontoSwap : ∀ w, IsValue genSignature Fixtures.two w →
+          ∃ q ∈ splitSwapTwo, q.2 = w := by
+        intro w hw
+        rcases isValue_two_cases hw with rfl | rfl
+        · exact ⟨_, List.mem_cons_of_mem _ List.mem_cons_self, rfl⟩
+        · exact ⟨_, List.mem_cons_self, rfl⟩
+      refine (splitMultiplicityAt_holds _ _ Asel hA _ _ inFragment_splitIdTwo
+        inFragment_splitSwapTwo c G hc hG).mpr ?_
+      obtain ⟨f⟩ := splitIndex_closedOnto (c := c) inFragment_splitIdTwo
+        (hcl ground_inl ground_inr) hontoId hG
+      obtain ⟨f'⟩ := splitIndex_closedOnto (c := c) inFragment_splitSwapTwo
+        (hcl ground_inr ground_inl) hontoSwap hG
+      have hm : ∀ j, MatchesAt splitIdTwo c j ↔ MatchesAt splitSwapTwo c j := by
+        intro j
+        constructor
+        · rintro ⟨q, hq, hu⟩
+          rcases getElem?_pair hq with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+          · exact ⟨_, rfl, hu⟩
+          · exact ⟨_, rfl, hu⟩
+        · rintro ⟨q, hq, hu⟩
+          rcases getElem?_pair hq with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+          · exact ⟨_, rfl, hu⟩
+          · exact ⟨_, rfl, hu⟩
+      let g : IndexBijection
+          (Option {j : Nat // j < splitIdTwo.length ∧ ¬ MatchesAt splitIdTwo c j})
+          (Option {j : Nat // j < splitSwapTwo.length ∧ ¬ MatchesAt splitSwapTwo c j}) :=
+        { forward := Option.map fun j => ⟨j.1, j.2.1, fun h => j.2.2 ((hm j.1).mpr h)⟩
+          backward := Option.map fun j => ⟨j.1, j.2.1, fun h => j.2.2 ((hm j.1).mp h)⟩
+          leftInv := by rintro (_ | j) <;> rfl
+          rightInv := by rintro (_ | j) <;> rfl }
+      exact ⟨(f.trans g).trans f'.symm⟩
+    · obtain ⟨f⟩ := varPoint_starsBijection inFragment_splitIdTwo hp hA e
+      obtain ⟨f'⟩ := varPoint_starsBijection inFragment_splitSwapTwo hp hA e
+      exact ⟨f.symm.trans f'⟩
 
 end ContextualSufficiencyFull
 
