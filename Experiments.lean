@@ -246,6 +246,7 @@ import Experiments.CaseTyped.ContextualCutContexts
 import Experiments.CaseTyped.ContextualCutContextsProofs
 import Experiments.CaseTyped.ContextualCutContextsCalibration
 import Experiments.CaseTyped.ContextualPermutations
+import Experiments.CaseTyped.ContextualPermutationsProofs
 import Experiments.ColouredResidualRealisation
 import Experiments.ContextualSharingCounterexample
 import Experiments.DynamicPortExposure
