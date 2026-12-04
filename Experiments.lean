@@ -77,6 +77,9 @@ import Experiments.CaseTyped.FibreComprehensionProofs
 import Experiments.CaseTyped.FibreComprehensionCalibration
 import Experiments.CaseTyped.DirectWitnesses
 import Experiments.CaseTyped.DirectWitnessesProofs
+import Experiments.CaseTyped.FibreComprehensionUniform
+import Experiments.CaseTyped.FibreComprehensionUniformProofs
+import Experiments.CaseTyped.FibreComprehensionUniformCalibration
 import Experiments.CaseTyped.EmptyTypeCalibration
 import Experiments.CaseTyped.ProvenanceCalibration
 import Experiments.CaseTyped.AnchoredProbes
