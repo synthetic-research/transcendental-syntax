@@ -7324,6 +7324,7 @@ CaseTyped.Recursion.parityMember	Experiments.CaseTyped.Recursion.ParityDoubling	
 CaseTyped.Recursion.doublingMemberTerminates	Experiments.CaseTyped.Recursion.Contracts	recursion	generated	G4.runs	S0.*,S3.N,S4.folds	7239589034,7411227784	target
 CaseTyped.Recursion.parityMemberTerminates	Experiments.CaseTyped.Recursion.Contracts	recursion	generated	G4.runs	S0.*,S3.N,S4.folds	7239589034,7411227784	target
 CaseTyped.Recursion.runClassTerminates	Experiments.CaseTyped.Recursion.Contracts	recursion	generated	G4.runs	S0.*,S3.N,S4.int	7239589034,7411227784	target
+CaseTyped.Recursion.CensusDomain	Experiments.CaseTyped.Recursion.Targets	recursion	support	G4.CIR	-	7411227784	target
 CaseTyped.Recursion.ClosedPointCensusAt	Experiments.CaseTyped.Recursion.Targets	recursion	support	G4.CIR	-	7411227784	target
 CaseTyped.Recursion.ClosedPointCensusAt.count	Experiments.CaseTyped.Recursion.Targets	recursion	support	G4.CIR	-	7411227784	target
 CaseTyped.Recursion.ClosedPointCensusAt.onePath	Experiments.CaseTyped.Recursion.Targets	recursion	support	G4.CIR	-	7411227784	target
@@ -7332,11 +7333,16 @@ CaseTyped.Recursion.ClosedPointCensusAt.pathOrLone	Experiments.CaseTyped.Recursi
 CaseTyped.Recursion.Fixtures.caseSite	Experiments.CaseTyped.Recursion.Targets	recursion	calibration	G4.CIR	-	7411227784	target
 CaseTyped.Recursion.Fixtures.doublingInternalSites₂	Experiments.CaseTyped.Recursion.Targets	recursion	calibration	G4.CIR	-	7411227784	target
 CaseTyped.Recursion.Fixtures.doublingMember₂	Experiments.CaseTyped.Recursion.Targets	recursion	calibration	G4.CIR	-	7411227784	target
+CaseTyped.Recursion.Fixtures.doublingMember₂RunClass	Experiments.CaseTyped.Recursion.Targets	recursion	calibration	G4.CIR	S0.*,S3.N,S4.int,S4.folds	7411227784	target
 CaseTyped.Recursion.Fixtures.fixtureDoublingEquivIn	Experiments.CaseTyped.Recursion.Targets	recursion	calibration	G4.CIR	S0.*,S2.in,S3.N,S4.int,S4.convB,S4.folds	7411227784	target
 CaseTyped.Recursion.Fixtures.genericTest	Experiments.CaseTyped.Recursion.Targets	recursion	calibration	G4.CIR	-	7411227784	target
 CaseTyped.Recursion.Fixtures.separatingTest	Experiments.CaseTyped.Recursion.Targets	recursion	calibration	G4.CIR	-	7411227784	target
 CaseTyped.Recursion.OutputMeets	Experiments.CaseTyped.Recursion.Targets	recursion	support	G4.CIR	-	7411227784	target
 CaseTyped.Recursion.Partnerless	Experiments.CaseTyped.Recursion.Targets	recursion	support	G4.CIR	-	7411227784	target
+CaseTyped.Recursion.RunPathAt	Experiments.CaseTyped.Recursion.Targets	recursion	support	G4.CIR	-	7411227784	target
+CaseTyped.Recursion.RunPathAt.onRun	Experiments.CaseTyped.Recursion.Targets	recursion	support	G4.CIR	-	7411227784	target
+CaseTyped.Recursion.RunPathAt.oneClass	Experiments.CaseTyped.Recursion.Targets	recursion	support	G4.CIR	-	7411227784	target
+CaseTyped.Recursion.RunPathAt.output	Experiments.CaseTyped.Recursion.Targets	recursion	support	G4.CIR	-	7411227784	target
 CaseTyped.Recursion.closedPointCensus	Experiments.CaseTyped.Recursion.Targets	recursion	generated	G4.CIR	S0.*,S2.in,S3.N,S4.int	7239589034,7411227784	target
 CaseTyped.Recursion.cutUnionCongr	Experiments.CaseTyped.Recursion.Targets	recursion	generated	G4.runs	S0.*,S1.wire,S2.in,S3.N,S4.int,S4.convB,S4.comp	7239589034,7240128805,7411227784	target
 CaseTyped.Recursion.cutUnionPost	Experiments.CaseTyped.Recursion.Targets	recursion	generated	G4.runs	S0.*,S1.wire,S3.N,S4.int,S4.comp	7239589034,7240128805,7411227784	target
@@ -7345,7 +7351,9 @@ CaseTyped.Recursion.doublingByInteraction	Experiments.CaseTyped.Recursion.Target
 CaseTyped.Recursion.doublingExecution	Experiments.CaseTyped.Recursion.Targets	recursion	generated	G4.runs	S0.*,S3.N,S4.int,S4.folds	7239589034,7411227784	target
 CaseTyped.Recursion.doublingMemberFailsSep	Experiments.CaseTyped.Recursion.Targets	recursion	calibration	G4.CIR	S0.*,S2.in,S3.N,S4.int,S4.folds	7240128805,7411227784	target
 CaseTyped.Recursion.doublingMemberNoCycle	Experiments.CaseTyped.Recursion.Targets	recursion	generated	G4.runs	S0.*,S3.N,S4.folds	7239589034,7411227784	target
+CaseTyped.Recursion.doublingMemberRunClass	Experiments.CaseTyped.Recursion.Targets	recursion	generated	G4.runs	S0.*,S3.N,S4.int,S4.folds	7239589034,7411227784	target
 CaseTyped.Recursion.doublingMemberRuns	Experiments.CaseTyped.Recursion.Targets	recursion	generated	G4.runs	S0.*,S3.N,S4.folds	7239589034,7411227784	target
+CaseTyped.Recursion.doublingMemberSepAdmitted	Experiments.CaseTyped.Recursion.Targets	recursion	calibration	G4.CIR	S0.*,S2.in,S3.N,S4.int,S4.folds	7240128805,7411227784	target
 CaseTyped.Recursion.doublingMemberShape	Experiments.CaseTyped.Recursion.Targets	recursion	generated	G4.runs	S0.*,S3.N,S4.int,S4.folds	7239589034,7411227784	target
 CaseTyped.Recursion.doublingNoMemberRec	Experiments.CaseTyped.Recursion.Targets	recursion	calibration	G4.runs	S0.*,S2.in,S3.N,S4.int,S4.convB	7239353499,7411227784	target
 CaseTyped.Recursion.doublingObstructionBaseNotRec	Experiments.CaseTyped.Recursion.Targets	recursion	calibration	G4.runs	S0.*,S2.in,S3.N,S4.int,S4.convB	7239353499,7411227784	target
@@ -7353,7 +7361,9 @@ CaseTyped.Recursion.equivInRecIffOutputs	Experiments.CaseTyped.Recursion.Targets
 CaseTyped.Recursion.parityByInteraction	Experiments.CaseTyped.Recursion.Targets	recursion	generated	G4.runs	S0.*,S2.in,S3.N,S4.int,S4.convB,S4.folds	7239589034,7411227784	target
 CaseTyped.Recursion.parityExecution	Experiments.CaseTyped.Recursion.Targets	recursion	generated	G4.runs	S0.*,S3.N,S4.int,S4.folds	7239589034,7411227784	target
 CaseTyped.Recursion.parityMemberFailsGeneric	Experiments.CaseTyped.Recursion.Targets	recursion	calibration	G4.CIR	S0.*,S2.in,S3.N,S4.int,S4.folds	7240128805,7411227784	target
+CaseTyped.Recursion.parityMemberGenericRejected	Experiments.CaseTyped.Recursion.Targets	recursion	calibration	G4.CIR	S0.*,S2.in,S3.N,S4.int,S4.folds	7240128805,7411227784	target
 CaseTyped.Recursion.parityMemberNoCycle	Experiments.CaseTyped.Recursion.Targets	recursion	generated	G4.runs	S0.*,S3.N,S4.folds	7239589034,7411227784	target
+CaseTyped.Recursion.parityMemberRunClass	Experiments.CaseTyped.Recursion.Targets	recursion	generated	G4.runs	S0.*,S3.N,S4.int,S4.folds	7239589034,7411227784	target
 CaseTyped.Recursion.parityMemberRuns	Experiments.CaseTyped.Recursion.Targets	recursion	generated	G4.runs	S0.*,S3.N,S4.folds	7239589034,7411227784	target
 CaseTyped.Recursion.parityMemberShape	Experiments.CaseTyped.Recursion.Targets	recursion	generated	G4.runs	S0.*,S3.N,S4.int,S4.folds	7239589034,7411227784	target
 CaseTyped.Recursion.parityNoMemberRec	Experiments.CaseTyped.Recursion.Targets	recursion	calibration	G4.runs	S0.*,S2.in,S3.N,S4.int,S4.convB	7239353499,7411227784	target
@@ -7362,7 +7372,9 @@ CaseTyped.Recursion.recConservative	Experiments.CaseTyped.Recursion.Targets	recu
 CaseTyped.Recursion.recMemberIffMember	Experiments.CaseTyped.Recursion.Targets	recursion	calibration	G4.CIR	S0.*,S3.N,S4.int,S4.convB	7239589034,7411227784	target
 CaseTyped.Recursion.recRelEqArrowRel	Experiments.CaseTyped.Recursion.Targets	recursion	calibration	G4.CIR	S0.*,S2.in,S3.N,S4.int,S4.convB	7239589034,7411227784	target
 CaseTyped.Recursion.runClassMember	Experiments.CaseTyped.Recursion.Targets	recursion	generated	G4.CIR	S0.*,S3.N,S4.int,S4.convB	7239353499,7239589034,7411227784	target
+CaseTyped.Recursion.runClassPath	Experiments.CaseTyped.Recursion.Targets	recursion	generated	G4.CIR	S0.*,S2.in,S3.N,S4.int	7239589034,7411227784	target
 CaseTyped.Recursion.runClassRel	Experiments.CaseTyped.Recursion.Targets	recursion	generated	G4.CIR	S0.*,S2.in,S3.N,S4.int,S4.convB	7237443079,7239589034,7411227784	target
+CaseTyped.Recursion.runClassTestsAdmitted	Experiments.CaseTyped.Recursion.Targets	recursion	generated	G4.CIR	S0.*,S2.in,S3.N,S4.int,S4.convB	7239589034,7411227784	target
 CaseTyped.ContextualSharing.compositeEntries	Experiments.CaseTyped.ContextualSharing	base	generated	G1.comp	S0.*,S1.wire,L.hMGU	6187045648,7409005871	proved
 CaseTyped.ContextualSharing.compositesEquivalent	Experiments.CaseTyped.ContextualSharing	base	generated	G1.comp	S0.*,S1.wire	6187045648,7409005871	proved
 CaseTyped.ContextualSharing.distinctVariants	Experiments.CaseTyped.ContextualSharing	base	generated	G0.exhaustive	S0.*	6187045648,7409005871	proved

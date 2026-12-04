@@ -50,14 +50,21 @@ l. 4), for every typing `κ` of the atoms.
 1. *The members' shape* (`parityMemberShape`, `doublingMemberShape`): `B_rec`, (S3), exhaustive at
    the input and at `k`, one output key.
 2. *Their runs, for every `n`* (`parityMemberRuns`, `doublingMemberRuns`): from `sⁿ(z)` at the
-   input to `parity(n)`, respectively `s²ⁿ(z)`; and *no solvable member cycle*
-   (`parityMemberNoCycle`, `doublingMemberNoCycle`), FS's occurs check (§4.2).
+   input to `parity(n)`, respectively `s²ⁿ(z)`; *no solvable member cycle*
+   (`parityMemberNoCycle`, `doublingMemberNoCycle`), FS's occurs check (§4.2); and their
+   *membership of the run class*, with those outputs (`parityMemberRunClass`,
+   `doublingMemberRunClass`). Their termination from a fixed closed input is stated on forward
+   interaction in `CaseTyped.Recursion.Contracts` (`parityMemberTerminates`,
+   `doublingMemberTerminates`).
 3. *The closed-point census* (`closedPointCensus`, G4.CIR; FS's §4.1): on the run class, against a
    closed point at the input beside a test `T` at the output, in the universe's H3_c, every correct
    saturated diagram passes through the point or is a lone partnerless star of `T`; those through
    the point are one trace-shadow class, present exactly when the run's output meets `T`
    (`OutputMeets`); so the class count is that, plus the number of partnerless stars
-   (`ClosedPointCensusAt`).
+   (`ClosedPointCensusAt`). Its two intermediate targets (the review of #585, item 2): (a) on the
+   run class, the tests of (b) and the closed graph probes are in its domain (`CensusDomain`,
+   `runClassTestsAdmitted`); (b) the correct saturated path through the point is the run, with its
+   exact output, in one diagram class (`RunPathAt`, `runClassPath`).
 4. *Membership and the observed relation on the run class* (`runClassMember`, `runClassRel`): a
    run-class member is a member under (b), and its observed relation is the graph of its outputs.
 5. *Parity and doubling by interaction* (`parityByInteraction`, `doublingByInteraction`): PAR and
@@ -66,7 +73,9 @@ l. 4), for every typing `κ` of the atoms.
    beside a closed point executes, under the typed duality, nothing frozen, to the point `[−o(v)]`
    of its output.
 7. *`≃_in` on the run class is equality of outputs* (`equivInRecIffOutputs`); and DBL is `≃_in` to
-   FS's second doubling DBL2 (`Fixtures.fixtureDoublingEquivIn`).
+   FS's second doubling DBL2 (`Fixtures.fixtureDoublingEquivIn`), DBL2 being in the run class with
+   doubling's outputs (`Fixtures.doublingMember₂RunClass`), so that the fixture follows from the run
+   class and `equivInRecIffOutputs`.
 8. *Composition with case-defined arrows, on either side* (`cutUnionPre`, `cutUnionPost`): the
    cut-union stays in the run class, with the composite outputs.
 9. *Congruence* (`cutUnionCongr`): the cuts keep `≃_in` of run-class members, and a case-defined
@@ -80,7 +89,10 @@ l. 4), for every typing `κ` of the atoms.
     `parityNoMemberRec` and `doublingNoMemberRec`); PAR fails a generic test
     (`parityMemberFailsGeneric`), and DBL fails FS's separating test (`doublingMemberFailsSep`),
     which DBL2 passes [hand; script], so `≃_c` separates two presentations of doubling that `≃_in`
-    identifies.
+    identifies. The two failures are of different kinds (the review of #585, item 2): PAR's is a
+    rejection by the universe's finiteness clause, a correct saturated path for every run length
+    (`parityMemberGenericRejected`); DBL's is an admitted pair with two classes
+    (`doublingMemberSepAdmitted`).
 
 **Source contract.**
 - FS's spec: §0, §2 (the members), §3 (their executions, by script, `n ≤ 12`), §4 (termination and
@@ -115,7 +127,19 @@ needs a census at a generic point (Lemma G's territory) and stays [hand] and [sc
   class through the point, present exactly when the run's output `e c` meets `T` (`OutputMeets`: `T`
   has no `+` ray at the output, or one of its guards there matches `e c`). Its hypothesis is the
   universe's H3_c with the two waivers, the one clause of the universe not given by the run class
-  and the test; finiteness is in its conclusion.
+  and the test; finiteness is in its conclusion. Which path it is, with its exact output and its
+  diagram class, is `runClassPath`'s (`RunPathAt`): a path's member vertex is read, under a solution
+  of its equations (`LinkDiagram.Solves`), at the state of forward interaction that its head's
+  payload makes, and a diagram class is one of diagram isomorphism (`LinkDiagram.IsoRel`).
+- *The census's domain* (`CensusDomain`) is the census's hypotheses with the test clause of E-rec's
+  universe; that the tests of (b) and the closed graph probes lie in it on the run class is a target
+  (`runClassTestsAdmitted`), so that membership and the observed relation do not inherit it.
+- *The run class's outputs* are stated on the numerals (`parityMemberRunClass`,
+  `doublingMemberRunClass`, `Fixtures.doublingMember₂RunClass`): `e` is any function that sends the
+  numeral `j` to the expected output, N's closed values being the numerals.
+- *The negative calibrations' kinds*: a universe rejection is stated as every clause of
+  `RecPairUniverse` but finiteness, with no finite class count (`parityMemberGenericRejected`); an
+  admitted pair as `RecPairUniverse` with its class count (`doublingMemberSepAdmitted`).
 - *The census's test* is an interface test at `{o : B}`, the tests `≃_in` reads (ET's R5), and its
   observer is the shared `inputObserver`.
 - *A case arrow's function* `h̄` is any function that computes its relation on the closed values
@@ -133,23 +157,27 @@ needs a census at a generic point (Lemma G's territory) and stays [hand] and [sc
   `equivInRecIffOutputs`, `recMemberIffMember` and `recRelEqArrowRel`, as the base names its target
   statements.
 
-**Choice.** By the axiom probe, `OutputMeets`, `Partnerless`, `ClosedPointCensusAt`, the fixtures
-and the statements of items 1–5, 7, 10 and 11 use no `Classical.choice` (`propext` and
-`Quot.sound` only). Five statements use it: `parityExecution` and `doublingExecution` mention
+**Choice.** By the axiom probe, `OutputMeets`, `Partnerless`, `ClosedPointCensusAt`,
+`CensusDomain`, `RunPathAt`, the fixtures and the statements of items 1–5, 7, 10 and 11, those that
+the review of #585 added included, use no `Classical.choice` (`propext` and `Quot.sound` only).
+Five statements use it: `parityExecution` and `doublingExecution` mention
 `IsExecution`, whose output stars freeze with R00's `freezeRay`, which decides by excluded middle;
 `cutUnionPre`, `cutUnionPost` and `cutUnionCongr` relocate their factors
 (`SiteRelocation.relocate`), which renames colours by choice.
 
 **Ledger** (plan §4). Scope: recursion. Targets (generated, lean target until their proofs):
 `parityMemberShape`, `doublingMemberShape`, `parityMemberRuns`, `doublingMemberRuns`,
-`parityMemberNoCycle`, `doublingMemberNoCycle`, `parityByInteraction`, `doublingByInteraction`,
-`parityExecution`, `doublingExecution`, `cutUnionPre`, `cutUnionPost` and `cutUnionCongr` (G4.runs);
-`closedPointCensus`, `runClassMember`, `runClassRel` and `equivInRecIffOutputs` (G4.CIR). Each row's
-`given` is the supplied items its statement reads. Calibrations (lean target): `recConservative`,
-`recMemberIffMember`, `recRelEqArrowRel`, `parityMemberFailsGeneric`, `doublingMemberFailsSep` and
-the fixtures (G4.CIR); `parityNoMemberRec`, `doublingNoMemberRec`, `parityObstructionBaseNotRec`
-and `doublingObstructionBaseNotRec` (G4.runs). Support (lean target): `OutputMeets`, `Partnerless`
-and `ClosedPointCensusAt` (G4.CIR). Supplied here: nothing.
+`parityMemberNoCycle`, `doublingMemberNoCycle`, `parityMemberRunClass`, `doublingMemberRunClass`,
+`parityByInteraction`, `doublingByInteraction`, `parityExecution`, `doublingExecution`,
+`cutUnionPre`, `cutUnionPost` and `cutUnionCongr` (G4.runs); `closedPointCensus`,
+`runClassTestsAdmitted`, `runClassPath`, `runClassMember`, `runClassRel` and `equivInRecIffOutputs`
+(G4.CIR). Each row's `given` is the supplied items its statement reads. Calibrations (lean target):
+`recConservative`, `recMemberIffMember`, `recRelEqArrowRel`, `parityMemberFailsGeneric`,
+`doublingMemberFailsSep`, `parityMemberGenericRejected`, `doublingMemberSepAdmitted` and the
+fixtures, `Fixtures.doublingMember₂RunClass` among them (G4.CIR); `parityNoMemberRec`,
+`doublingNoMemberRec`, `parityObstructionBaseNotRec` and `doublingObstructionBaseNotRec` (G4.runs).
+Support (lean target): `OutputMeets`, `Partnerless`, `ClosedPointCensusAt`, `CensusDomain` and
+`RunPathAt` (G4.CIR). Supplied here: nothing.
 
 **Imports.** `CaseTyped.Recursion.Universe`, for E-rec's universe, pole, convention (b), `RecRel`
 and `EquivInRec`, and through it the run class and the internal sites; the base's `cutUnion`,
@@ -187,8 +215,11 @@ def Partnerless (L : Location S) (X : RawConstellation signature) (k : Nat) : Pr
 ledger G4.CIR; FS's spec §4.1): every correct saturated diagram passes through the point `[−i(c)]`,
 the star at index `1` of the union, or is one vertex, with no edge, at a star with no partner; the
 correct saturated diagrams through the point are one trace-shadow class, present exactly when `v`
-meets `T`; and the number of classes is that, plus the number `m` of stars with no partner. No
-choice. -/
+meets `T`; and the number of classes is that, plus the number `m` of stars with no partner.
+Partners are under `D_c` (`DualC`), which at a case-typed site links rays whatever their payloads:
+a star of `T` with a `+` ray at the output has a partner whenever `M` has a `−` ray there, so the
+stars with no partner are the blank stars and the points of `T`, and a consumer whose guard does
+not match `v` is linked, its diagram then incorrect. No choice. -/
 structure ClosedPointCensusAt (L : Location S) (M : RawConstellation signature)
     (c v : Term signature) (T : RawConstellation signature) : Prop where
   /-- (a) or (b): through the point, or a lone star with no partner. -/
@@ -207,6 +238,52 @@ structure ClosedPointCensusAt (L : Location S) (M : RawConstellation signature)
   count : ∃ m, ClassCount (Partnerless L (pairUnion M (inputObserver (rootSite 0) c T))) Eq m ∧
     ∀ n, ShadowClassCount L M (inputObserver (rootSite 0) c T) n ↔
       (OutputMeets T v ∧ n = m + 1) ∨ (¬ OutputMeets T v ∧ n = m)
+
+/-- **The census's domain at the closed input `c` and the output test `T`** (support; ledger
+G4.CIR; FS's spec §4.1, its setting: "c a closed value of A; T_o a typed test at {o} with no
+internal links; (M, T) in the universe"; the review of #585, item 2 (a)): `c` is a closed value of
+`A`, `T` an interface test at `{o : B}`, the observer `[−i(c)] ⊎ T` an interface test at
+`{i : A, o : B}`, and the pair `(M, [−i(c)] ⊎ T)` satisfies H3_c with the two waivers at
+`{i : A, o : B; K}`: the hypotheses of `closedPointCensus` and `runClassPath`, with the test clause
+of E-rec's universe. No choice. -/
+def CensusDomain (κ : Nat → Option (CaseSort S.Base)) (a b : Nat) (A B : CaseSort S.Base)
+    (K : InternalSites S) (M : RawConstellation signature) (c : Term signature)
+    (T : RawConstellation signature) : Prop :=
+  IsValue S A c ∧ TestUniverse (Location.single (rootSite 1) B) T ∧
+    TestUniverse (arrowLocation κ a b) (inputObserver (rootSite 0) c T) ∧
+      H3cRec (recLocation κ a b K) K M (inputObserver (rootSite 0) c T)
+
+/-- **§4.1's path is the run, with its output and its class** (support; ledger G4.CIR; FS's spec
+§4.1, step 4, "The path is the run … By induction the path is the run from c. It ends exactly when a
+tail reaches o"; the review of #585, item 2 (b): "the correct saturated path corresponds to the
+supplied run with the exact output and appropriate class identity"): for the pair
+`(M, [−i(c)] ⊎ T)` at `L` and the output `v`, the correct saturated diagrams through the point
+1. *follow the run*: under every solution, the head's payload of each member vertex is a state that
+   the input `(rootSite 0, c)` reaches by forward interaction (`RunSteps`), and from which a run
+   reaches `v` (`RunFrom`);
+2. *carry the exact output*: under every solution, a member vertex whose tail is at the output has
+   the payload `v` there, not merely a payload that meets `T`;
+3. *are one diagram class*: any two are isomorphic (`LinkDiagram.IsoRel`), the classes that
+   execution counts, finer than the trace-shadow classes that the pole counts.
+
+Under `D_c` (`DualC`) a tail at a case-typed site is linked to every head there, whatever the
+payloads: the links to the wrong guards are in the dependency graph, and correctness, the joint
+solution, not local matching, excludes them. No choice. -/
+structure RunPathAt (L : Location S) (M : RawConstellation signature) (c v : Term signature)
+    (T : RawConstellation signature) : Prop where
+  /-- (1) Each member vertex of the path is at a state of the run. -/
+  onRun : ∀ δ : PairDiagram L M (inputObserver (rootSite 0) c T), δ.CorrectSaturated →
+    (∃ w, δ.map.vertex w = 1) → ∀ ξ, δ.Solves ξ → ∀ w k s ℓ ℓ' π t, δ.map.vertex w = 2 * k →
+      M k = some s → IsArrowStar ℓ ℓ' s π t →
+        (∃ m, RunSteps M m (rootSite 0, c) (ℓ, Term.subst (ξ w) π)) ∧
+          RunFrom M ℓ (Term.subst (ξ w) π) v
+  /-- (2) The exact output. -/
+  output : ∀ δ : PairDiagram L M (inputObserver (rootSite 0) c T), δ.CorrectSaturated →
+    (∃ w, δ.map.vertex w = 1) → ∀ ξ, δ.Solves ξ → ∀ w k s ℓ π t, δ.map.vertex w = 2 * k →
+      M k = some s → IsArrowStar ℓ (rootSite 1) s π t → Term.subst (ξ w) t = v
+  /-- (3) One diagram class. -/
+  oneClass : ∀ δ δ' : PairDiagram L M (inputObserver (rootSite 0) c T), δ.CorrectSaturated →
+    δ'.CorrectSaturated → (∃ w, δ.map.vertex w = 1) → (∃ w, δ'.map.vertex w = 1) → δ.IsoRel δ'
 
 /-! ## 1. The members' shape -/
 
@@ -266,6 +343,32 @@ and S4.folds; FS's spec §4.2 and §9.5, item 2). Not proved here. -/
 def doublingMemberNoCycle : Prop :=
   ¬ SolvableCycle (doublingMember (rootSite 0) (rootSite 1) loopSite)
 
+/-- **The statement: PAR is in the run class, its outputs parity** (target; ledger G4.runs, given
+S0.*, S3.N, S4.int and S4.folds; FS's spec §§4.1–4.3 and §9.4, the run class; the review of #585,
+item 2: membership is to be established, not inherited): at every typing with `N` at the input and
+`2` at the output, PAR at `{i : N, o : 2; k : N × 2}` is in the run class, with outputs that send
+the numeral `j` to `parity(j)`. With the shape, the runs and no cycle, it asks B10 with the first
+waiver, which `parityMemberShape` does not; with `runClassMember` and `runClassRel` it gives
+`parityByInteraction`. Not proved here. -/
+def parityMemberRunClass : Prop :=
+  ∀ (κ : Nat → Option (CaseSort natSignature.Base)) (n t : Nat), κ n = some sortNat →
+    κ t = some sortTwo → ∃ e : Term signature → Term signature,
+      RunClass κ n t (parityInternalSites loopSite)
+          (parityMember (rootSite 0) (rootSite 1) loopSite) e ∧
+        ∀ j, e (numeral j) = if j % 2 = 0 then valueA else valueB
+
+/-- **The statement: DBL is in the run class, its outputs doubling** (target; ledger G4.runs, given
+S0.*, S3.N, S4.int and S4.folds; FS's spec §§4.1–4.3 and §9.4; the review of #585, item 2): as
+`parityMemberRunClass`, for DBL at `{i : N, o : N; k : N × N}`, with outputs that send the numeral
+`j` to `2j`. With `Fixtures.doublingMember₂RunClass` and `equivInRecIffOutputs` it gives the
+fixture `Fixtures.fixtureDoublingEquivIn`. Not proved here. -/
+def doublingMemberRunClass : Prop :=
+  ∀ (κ : Nat → Option (CaseSort natSignature.Base)) (n m : Nat), κ n = some sortNat →
+    κ m = some sortNat → ∃ e : Term signature → Term signature,
+      RunClass κ n m (doublingInternalSites loopSite)
+          (doublingMember (rootSite 0) (rootSite 1) loopSite) e ∧
+        ∀ j, e (numeral j) = numeral (2 * j)
+
 /-! ## 3. The closed-point census -/
 
 /-- **The statement: the closed-point census on the run class** (target; ledger G4.CIR, given S0.*,
@@ -277,7 +380,15 @@ closed value `c` of `A` and an interface test `T` at `{o : B}` such that the pai
 output `e c` (`ClosedPointCensusAt`): every correct saturated diagram passes through the point, as
 the run's path does, or is a lone star with no partner; those through the point are one class,
 present exactly when `e c` meets `T`; and the class count is that plus the number of stars with no
-partner. Not proved here. -/
+partner.
+
+*Its domain.* It assumes H3_c with the two waivers of the pair: `runClassMember` and `runClassRel`
+must establish it for the tests they read (`runClassTestsAdmitted`), not inherit it, and a pair
+outside H3_c is outside E-rec's universe, a rejection, not an observed result of execution (the
+review of #585, item 2). *Its use of `D_c`.* At a case-typed site `DualC` links a tail to every
+head, whatever the payloads, so the census cannot read the path off local matches: the proof is to
+show that joint correctness, with (S3) and (S4), excludes every wrong guard (FS's step 4). Not
+proved here. -/
 def closedPointCensus : Prop :=
   ∀ (κ : Nat → Option (CaseSort natSignature.Base)) (a b : Nat) (A B : CaseSort natSignature.Base)
     (K : InternalSites natSignature) (M : RawConstellation signature)
@@ -286,12 +397,46 @@ def closedPointCensus : Prop :=
       H3cRec (recLocation κ a b K) K M (inputObserver (rootSite 0) c T) →
         ClosedPointCensusAt (recLocation κ a b K) M c (e c) T
 
+/-- **The statement: on the run class, the tests of (b) and the closed graph probes are in the
+census's domain** (target; ledger G4.CIR, given S0.*, S2.in, S3.N, S4.int and S4.convB; the review
+of #585, item 2 (a): "every convention-(b) test and closed graph probe lies in the intended test
+universe and satisfies H3cRec under RunClass"; FS's spec §4.1, "Membership under (b)" and "The
+probe"): for a member of the run class at `{i : A, o : B; K}`, every test of (b) is a closed point
+`[−i(c)]` beside an interface test at `{o : B}`, in the census's domain (`CensusDomain`), and so is
+every closed graph probe `[−i(x)] ⊎ [+o(y)]`: in E-rec's test universe, with H3_c and its two
+waivers on the pair. So `runClassMember` and `runClassRel` establish the census's hypotheses, and
+do not inherit them. Not proved here. -/
+def runClassTestsAdmitted : Prop :=
+  ∀ (κ : Nat → Option (CaseSort natSignature.Base)) (a b : Nat) (A B : CaseSort natSignature.Base)
+    (K : InternalSites natSignature) (M : RawConstellation signature)
+    (e : Term signature → Term signature), κ a = some A → κ b = some B → RunClass κ a b K M e →
+      (∀ T', closedArrowTests κ a b T' → ∃ c T, T' = inputObserver (rootSite 0) c T ∧
+        CensusDomain κ a b A B K M c T) ∧
+      ∀ x y, IsValue natSignature A x → IsValue natSignature B y →
+        CensusDomain κ a b A B K M x (consumers (rootSite 1) [y])
+
+/-- **The statement: on the run class, the correct saturated path is the run** (target; ledger
+G4.CIR, given S0.*, S2.in, S3.N and S4.int; the review of #585, item 2 (b); FS's spec §4.1, step 4):
+with `closedPointCensus`'s hypotheses, the correct saturated diagrams of `(M, [−i(c)] ⊎ T)` through
+the point follow the run from `c`, carry exactly its output `e c` at the output, and are one
+diagram class (`RunPathAt`). The census states the path by its observable consequences; this states
+which path it is. Its proof is to use that under `D_c` the links to the wrong guards exist and that
+correctness excludes them. Not proved here. -/
+def runClassPath : Prop :=
+  ∀ (κ : Nat → Option (CaseSort natSignature.Base)) (a b : Nat) (A B : CaseSort natSignature.Base)
+    (K : InternalSites natSignature) (M : RawConstellation signature)
+    (e : Term signature → Term signature), κ a = some A → κ b = some B → RunClass κ a b K M e →
+    ∀ c, IsValue natSignature A c → ∀ T, TestUniverse (Location.single (rootSite 1) B) T →
+      H3cRec (recLocation κ a b K) K M (inputObserver (rootSite 0) c T) →
+        RunPathAt (recLocation κ a b K) M c (e c) T
+
 /-! ## 4. Membership and the observed relation on the run class -/
 
 /-- **The statement: a run-class member is a member under convention (b)** (target; ledger G4.CIR,
 given S0.*, S3.N, S4.int and S4.convB; FS's spec §4.1, "Membership under (b)", and §9.5, item 4):
 it passes every test of (b), a closed point beside a co-point of the output's sort, under E-rec's
-pole. Not proved here. -/
+pole. The route: each test of (b) is in the census's domain (`runClassTestsAdmitted`), which this
+target establishes and does not assume, and then the census counts one class. Not proved here. -/
 def runClassMember : Prop :=
   ∀ (κ : Nat → Option (CaseSort natSignature.Base)) (a b : Nat) (A B : CaseSort natSignature.Base)
     (K : InternalSites natSignature) (M : RawConstellation signature)
@@ -300,7 +445,9 @@ def runClassMember : Prop :=
 
 /-- **The statement: on the run class, the observed relation is the graph of the outputs** (target;
 ledger G4.CIR, given S0.*, S2.in, S3.N, S4.int and S4.convB; FS's spec §4.1, "The probe … passes iff
-d = e_c. So the observed relation is the graph of c ↦ e_c", and §9.5, item 4). Not proved here. -/
+d = e_c. So the observed relation is the graph of c ↦ e_c", and §9.5, item 4). The route: each
+closed graph probe is in the census's domain (`runClassTestsAdmitted`), and the path is the run,
+with the exact output (`runClassPath`). Not proved here. -/
 def runClassRel : Prop :=
   ∀ (κ : Nat → Option (CaseSort natSignature.Base)) (a b : Nat) (A B : CaseSort natSignature.Base)
     (K : InternalSites natSignature) (M : RawConstellation signature)
@@ -344,7 +491,11 @@ has one correct saturated diagram, whose actualisation is [−o(e_c)]", §9.5, i
 typed duality `D_c`; the synthesis 7240184179, §3, "(b) is the thesis's own notion of computation
 (§61.3)"): at every typing with `N` at the input and `2` at the output, for every `m`, the base's
 `IsExecution` under `D_c` at `{i : N, o : 2; k : N × 2}`, nothing frozen, relates PAR beside the
-point to the one point of its output. Not proved here. -/
+point to the one point of its output. `IsExecution` counts diagram classes, not trace shadows: the
+proof is diagram-isomorphism uniqueness of the run diagram and its principal actualisation, the
+principal solution of the actual run diagram, which every variable of it is forced to, with no
+`HMGU`. Under `D_c` each tail at `k` is linked to all three heads at `k`, and correctness, not
+local matching, excludes the wrong ones. Not proved here. -/
 def parityExecution : Prop :=
   ∀ (κ : Nat → Option (CaseSort natSignature.Base)) (n t : Nat), κ n = some sortNat →
     κ t = some sortTwo → ∀ m : Nat,
@@ -354,7 +505,8 @@ def parityExecution : Prop :=
         (point (rootSite 1) (if m % 2 = 0 then valueA else valueB))
 
 /-- **The statement: DBL beside the point `[−i(sᵐ(z))]` executes to `[−o(s²ᵐ(z))]`** (target;
-ledger G4.runs, given S0.*, S3.N, S4.int and S4.folds; FS's spec §4.1, §9.5, item 6, and D11). Not
+ledger G4.runs, given S0.*, S3.N, S4.int and S4.folds; FS's spec §4.1, §9.5, item 6, and D11): as
+`parityExecution`, for DBL, whose tails at `k` are linked under `D_c` to both heads at `k`. Not
 proved here. -/
 def doublingExecution : Prop :=
   ∀ (κ : Nat → Option (CaseSort natSignature.Base)) (n m' : Nat), κ n = some sortNat →
@@ -560,10 +712,28 @@ def doublingMember₂ (i o m k : StableSite) : RawConstellation signature :=
 def doublingInternalSites₂ (m k : StableSite) : InternalSites natSignature :=
   [(m, sortNat), (k, .prod sortNat sortNat)]
 
+/-- **The fixture: DBL2 is in the run class, its outputs doubling** (calibration; ledger G4.CIR,
+given S0.*, S3.N, S4.int and S4.folds; the review of #585, item 2: "For DBL/DBL2, prove the fixture
+via RunClass and the shared equality theorem"; FS's spec §6.2, "It is a second doubling inside the
+slice's universe: its m-split is even, and there is one −o bundle"): at every typing with `N` at
+both atoms, DBL2 at `{i : N, o : N; m : N, k : N × N}` is in the run class, with outputs that send
+the numeral `j` to `2j`: the entry, the `m`-alternative of `0`, `1` or `ss y`, then DBL's steps and
+exit. Not proved here. -/
+def doublingMember₂RunClass : Prop :=
+  ∀ (κ : Nat → Option (CaseSort natSignature.Base)) (n m : Nat), κ n = some sortNat →
+    κ m = some sortNat → ∃ e : Term signature → Term signature,
+      RunClass κ n m (doublingInternalSites₂ caseSite loopSite)
+          (doublingMember₂ (rootSite 0) (rootSite 1) caseSite loopSite) e ∧
+        ∀ j, e (numeral j) = numeral (2 * j)
+
 /-- **The fixture: DBL is `≃_in` to DBL2** (calibration; ledger G4.CIR, given S0.*, S2.in, S3.N,
 S4.int, S4.convB and S4.folds; FS's spec §6.2, "DBL ≃_in DBL2: 182 tests, 0 disagreements", §9.5,
 item 7, and D15, "the ≃_in equality"): at every typing with `N` at both atoms, the two doublings,
-at their own internal sites, are `≃_in`. Not proved here. -/
+at their own internal sites, are `≃_in`. Its route (the review of #585, item 2): both doublings are
+in the run class, with outputs that agree on the numerals, N's closed values
+(`doublingMemberRunClass`, `doublingMember₂RunClass`), and on the run class `≃_in` is equality of
+outputs (`equivInRecIffOutputs`); not a generic-test rejection, and not the script's 182 tests.
+Not proved here. -/
 def fixtureDoublingEquivIn : Prop :=
   ∀ (κ : Nat → Option (CaseSort natSignature.Base)) (n m : Nat), κ n = some sortNat →
     κ m = some sortNat →
@@ -578,7 +748,9 @@ S3.N, S4.int and S4.folds; FS's spec §7.2, "it fails the base's sequent tests a
 partial points", J1 at PAR, and §9.5, item 11, "with two diagrams of different vertex counts"): at
 every typing with `N` at the input and `2` at the output, PAR does not pass the generic test under
 E-rec's pole: the paths from the generic point through `n` steps, for two values of `n`, are
-correct and saturated with different numbers of vertices. Not proved here. -/
+correct and saturated with different numbers of vertices. The kind of failure (the review of #585,
+item 2) is `parityMemberGenericRejected`'s: a rejection by the universe's finiteness clause, there
+being such a path for every `n`, not an admitted pair with two classes. Not proved here. -/
 def parityMemberFailsGeneric : Prop :=
   ∀ (κ : Nat → Option (CaseSort natSignature.Base)) (n t : Nat), κ n = some sortNat →
     κ t = some sortTwo →
@@ -589,12 +761,49 @@ def parityMemberFailsGeneric : Prop :=
 S2.in, S3.N, S4.int and S4.folds; FS's spec §6.4, "DBL fails it, with 2 classes … Its diagrams for
 inputs 0 and 1 have 4 and 5 vertices", and D15, "the failing half"): at every typing with `N` at
 both atoms, DBL does not pass FS's separating test under E-rec's pole. DBL2 passes it [hand;
-script], so `≃_c` separates the two doublings that `fixtureDoublingEquivIn` makes `≃_in`. Not
-proved here. -/
+script], so `≃_c` separates the two doublings that `fixtureDoublingEquivIn` makes `≃_in`. The kind
+of failure (the review of #585, item 2) is `doublingMemberSepAdmitted`'s: an admitted pair, with
+two classes. Not proved here. -/
 def doublingMemberFailsSep : Prop :=
   ∀ (κ : Nat → Option (CaseSort natSignature.Base)) (n m : Nat), κ n = some sortNat →
     κ m = some sortNat →
       ¬ PShRec κ n m (doublingInternalSites loopSite)
         (doublingMember (rootSite 0) (rootSite 1) loopSite) Fixtures.separatingTest
+
+/-- **The calibration: PAR's failure of the generic test is a rejection by the universe's
+finiteness clause** (calibration; ledger G4.CIR, given S0.*, S2.in, S3.N, S4.int and S4.folds; the
+review of #585, item 2: "report separately whether failure is a universe rejection or an admitted
+pair with a non-one class count"; FS's spec §7.2, with 5 and 9 classes at the bounds 8 and 12): at
+every typing with `N` at the input and `2` at the output, PAR and the generic test satisfy every
+clause of E-rec's universe but finiteness (`B_rec`, the interface test, H3_c with the two waivers),
+and have no finite number of trace-shadow classes: from the generic point there is a correct
+saturated path through `n` steps for every `n`, of `n + 4` vertices, one class each. So the
+failure is a universe rejection, by the finiteness clause, whose cause is an observation of
+execution: neither an admitted pair with a class count other than one, nor a failure of H3_c. Not
+proved here. -/
+def parityMemberGenericRejected : Prop :=
+  ∀ (κ : Nat → Option (CaseSort natSignature.Base)) (n t : Nat), κ n = some sortNat →
+    κ t = some sortTwo →
+      BRec κ n t (parityInternalSites loopSite) (parityMember (rootSite 0) (rootSite 1) loopSite) ∧
+      TestUniverse (arrowLocation κ n t) Fixtures.genericTest ∧
+      H3cRec (recLocation κ n t (parityInternalSites loopSite)) (parityInternalSites loopSite)
+        (parityMember (rootSite 0) (rootSite 1) loopSite) Fixtures.genericTest ∧
+      ¬ ∃ j, ShadowClassCount (recLocation κ n t (parityInternalSites loopSite))
+        (parityMember (rootSite 0) (rootSite 1) loopSite) Fixtures.genericTest j
+
+/-- **The calibration: DBL's failure of the separating test is an admitted pair with two classes**
+(calibration; ledger G4.CIR, given S0.*, S2.in, S3.N, S4.int and S4.folds; the review of #585,
+item 2; FS's spec §6.4, "DBL fails it, with 2 classes, exactly"): at every typing with `N` at both
+atoms, DBL and FS's separating test are in E-rec's universe, and have exactly two trace-shadow
+classes, the paths from the generic point at the inputs `0` and `1`, of 4 and 5 vertices, whose
+outputs `0` and `2` meet the two consumers. So the failure is an observed result of execution, a
+class count other than one, not a rejection by the universe. Not proved here. -/
+def doublingMemberSepAdmitted : Prop :=
+  ∀ (κ : Nat → Option (CaseSort natSignature.Base)) (n m : Nat), κ n = some sortNat →
+    κ m = some sortNat →
+      RecPairUniverse κ n m (doublingInternalSites loopSite)
+          (doublingMember (rootSite 0) (rootSite 1) loopSite) Fixtures.separatingTest ∧
+        ShadowClassCount (recLocation κ n m (doublingInternalSites loopSite))
+          (doublingMember (rootSite 0) (rootSite 1) loopSite) Fixtures.separatingTest 2
 
 end TranscendentalSyntax.MLL.CaseTyped.Recursion
