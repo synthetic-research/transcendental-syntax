@@ -80,6 +80,8 @@ import Experiments.CaseTyped.DirectWitnessesProofs
 import Experiments.CaseTyped.FibreComprehensionUniform
 import Experiments.CaseTyped.FibreComprehensionUniformProofs
 import Experiments.CaseTyped.FibreComprehensionUniformCalibration
+import Experiments.CaseTyped.IdentityFamilyObstruction
+import Experiments.CaseTyped.IdentityFamilyObstructionProofs
 import Experiments.CaseTyped.EmptyTypeCalibration
 import Experiments.CaseTyped.ProvenanceCalibration
 import Experiments.CaseTyped.AnchoredProbes
@@ -137,6 +139,8 @@ import Experiments.CaseTyped.Naturals.PM
 import Experiments.CaseTyped.Naturals.PMQuadrant
 import Experiments.CaseTyped.Naturals.PMMembers
 import Experiments.CaseTyped.Naturals.PMCalibration
+import Experiments.CaseTyped.Naturals.DoublingObstruction
+import Experiments.CaseTyped.Naturals.DoublingObstructionProofs
 import Experiments.CaseTyped.ContextualCongruence
 import Experiments.CaseTyped.ContextualCongruenceProofs
 import Experiments.CaseTyped.ContextualCongruenceCalibration
@@ -241,9 +245,18 @@ import Experiments.CaseTyped.ContextualSufficiencyFullProofs
 import Experiments.CaseTyped.ContextualSufficiencyFullCalibration
 import Experiments.CaseTyped.ContextualSufficiencyFullTable
 import Experiments.CaseTyped.ContextualSufficiencyFullTableCalibration
+import Experiments.CaseTyped.ContextualSufficiencyMixed
+import Experiments.CaseTyped.ContextualSufficiencyMixedProofs
+import Experiments.CaseTyped.ContextualSufficiencyMixedCalibration
 import Experiments.CaseTyped.ContextualCuts
 import Experiments.CaseTyped.ContextualCutsProofs
 import Experiments.CaseTyped.ContextualCutsCalibration
+import Experiments.CaseTyped.ContextualSharing
+import Experiments.CaseTyped.ContextualSharingProofs
+import Experiments.CaseTyped.ContextualSharingCalibration
+import Experiments.CaseTyped.ContextualCutContexts
+import Experiments.CaseTyped.ContextualCutContextsProofs
+import Experiments.CaseTyped.ContextualCutContextsCalibration
 import Experiments.ColouredResidualRealisation
 import Experiments.ContextualSharingCounterexample
 import Experiments.DynamicPortExposure
