@@ -36,6 +36,8 @@ derived from interaction relative to supplied private sites, and P3's obstructio
 base's lack of internal sites; if one fails, the private-site discipline does not give recursion
 as recorded, at that target.
 
+**What it proves.** Nothing: every target is a statement, for review before its proof.
+
 **Supplied and derived.** Supplied (`CaseTyped.Recursion.Locations`, `Class`, `Universe`,
 `ParityDoubling`; the shared `CaseTyped.InputEquality`): the internal sites, `B_rec` and the two
 waivers (S4.int); convention (b) and `≃_in` (S4.convB, with S2.in); the cut-union, the base's
@@ -69,9 +71,10 @@ l. 4), for every typing `κ` of the atoms.
    cut-union stays in the run class, with the composite outputs.
 9. *Congruence* (`cutUnionCongr`): the cuts keep `≃_in` of run-class members, and a case-defined
    arrow before a member may be replaced by a `≃_c` one.
-10. *The overlap with the base, at no internal site* (calibrations): `recConservative` (E-rec's pole
-    is `P_sh`), `recMemberIffMember` (the members under (b) are the base's) and `recRelEqArrowRel`
-    (the observed relation is `ArrowRel`), on R_c-shaped candidates.
+10. *The overlap with the base, at no internal site* (calibrations): `recConservative` (on `B_rec`
+    members and interface tests, E-rec's pole is `P_sh`) and, on R_c-shaped candidates,
+    `recMemberIffMember` (the members under (b) are the base's) and `recRelEqArrowRel` (the
+    observed relation is `ArrowRel`).
 11. *The calibrations*: P3's obstructions stand for the base and fail for E-rec
     (`parityObstructionBaseNotRec`, `doublingObstructionBaseNotRec`, with E-rec's analogues
     `parityNoMemberRec` and `doublingNoMemberRec`); PAR fails a generic test
@@ -271,9 +274,10 @@ ll. 126–137, (L1)–(L3); FS's D10, "the closed-point census, ET's S5 test sha
 i, the rest at {o})"): for a member of the run class at `{i : A, o : B; K}` with the outputs `e`, a
 closed value `c` of `A` and an interface test `T` at `{o : B}` such that the pair
 `(M, [−i(c)] ⊎ T)` satisfies the universe's H3_c with the two waivers, §4.1's census holds for the
-output `e c` (`ClosedPointCensusAt`): every correct saturated diagram is the run's path from the
-point or a lone star with no partner, the paths are one class, present exactly when `e c` meets
-`T`, and the class count is that plus the number of stars with no partner. Not proved here. -/
+output `e c` (`ClosedPointCensusAt`): every correct saturated diagram passes through the point, as
+the run's path does, or is a lone star with no partner; those through the point are one class,
+present exactly when `e c` meets `T`; and the class count is that plus the number of stars with no
+partner. Not proved here. -/
 def closedPointCensus : Prop :=
   ∀ (κ : Nat → Option (CaseSort natSignature.Base)) (a b : Nat) (A B : CaseSort natSignature.Base)
     (K : InternalSites natSignature) (M : RawConstellation signature)
@@ -416,9 +420,10 @@ def cutUnionPost : Prop :=
 /-- **The statement: the cuts keep `≃_in` on the run class** (target; ledger G4.runs, given S0.*,
 S1.wire, S2.in, S3.N, S4.int, S4.convB and S4.comp; FS's spec §6.3 and §9.5, item 9): each composite
 at its own relocations, as `cutUnionPre` and `cutUnionPost` take them,
-1. *after a case-defined arrow*: `M ≃_in M'` gives `g ·_K M ≃_in g ·_K M'`;
-2. *before a case-defined arrow*: `M ≃_in M'` gives `M ·_K h ≃_in M' ·_K h`;
-3. *a `≃_c` case-defined arrow before*: `h ≃_c h'` gives `M ·_K h ≃_in M ·_K h'` (D1-b, FS's §6.3).
+1. *a case-defined arrow `g` after the members*: `M ≃_in M'` gives `g ·_K M ≃_in g ·_K M'`;
+2. *a case-defined arrow `h` before the members*: `M ≃_in M'` gives `M ·_K h ≃_in M' ·_K h`;
+3. *`≃_c` case-defined arrows before a member*: `h ≃_c h'` gives `M ·_K h ≃_in M ·_K h'` (D1-b,
+   FS's §6.3).
 Not proved here. -/
 def cutUnionCongr : Prop :=
   (∀ (κ : Nat → Option (CaseSort natSignature.Base)) (a b c : Nat)
@@ -474,9 +479,8 @@ def recMemberIffMember : Prop :=
 
 /-- **The calibration: on R_c-shaped candidates, the observed relation at no internal site is
 `ArrowRel`** (calibration; ledger G4.CIR, given S0.*, S2.in, S3.N, S4.int and S4.convB; FS's spec
-§7.1 (d),
-by the base's D-1 probes, `psh_graphProbe_iff`; §9.5, item 10, FS's `recRel_eq_arrowRel`). Not
-proved here. -/
+§7.1 (d), by the base's D-1 probes, `psh_graphProbe_iff`; §9.5, item 10, FS's
+`recRel_eq_arrowRel`). Not proved here. -/
 def recRelEqArrowRel : Prop :=
   ∀ (κ : Nat → Option (CaseSort natSignature.Base)) (a b : Nat) (A B : CaseSort natSignature.Base),
     κ a = some A → κ b = some B → ∀ M, RcShaped κ (arrowPlacement a b) M →
@@ -486,11 +490,10 @@ def recRelEqArrowRel : Prop :=
 /-! ## 11. The calibrations: the obstructions, a generic test and the separating test -/
 
 /-- **E-rec's analogue of `parityNoMember`, false** (calibration; ledger G4.runs, given S0.*, S2.in,
-S3.N, S4.int and S4.convB; FS's spec §7.2,
-"E-rec's analogue of parityNoMember, which is false (witness parityMember at K = [(k, N × 2)])"):
-no member under convention (b) at `{i : N, o : 2; K}`, with internal sites apart, has parity's
-graph as its observed relation. Stated with `RecRel`, the probe relation: `ArrowRel` is empty on
-PAR. -/
+S3.N, S4.int and S4.convB; FS's spec §7.2, "E-rec's analogue of parityNoMember, which is false
+(witness parityMember at K = [(k, N × 2)])"): no member under convention (b) at
+`{i : N, o : 2; K}`, with internal sites apart, has parity's graph as its observed relation. Stated
+with `RecRel`, the probe relation: `ArrowRel` is empty on PAR. -/
 def parityNoMemberRec : Prop :=
   ∀ (κ : Nat → Option (CaseSort natSignature.Base)) (n t : Nat) (K : InternalSites natSignature),
     κ n = some sortNat → κ t = some sortTwo → InternalApart K →
@@ -507,17 +510,17 @@ def doublingNoMemberRec : Prop :=
         ¬ ∀ x y, RecRel κ n m K h x y ↔ Naturals.Fixtures.doublingGraph x y
 
 /-- **The calibration: parity's obstruction stands for the base and fails for E-rec** (calibration;
-ledger G4.runs, given S0.*, S2.in, S3.N, S4.int and S4.convB; FS's spec §7.2, "P3's
-obstruction stands for the base, and fails for E-rec"; §9.5, item 11): `parityNoMember` (proved, in
-`CaseTyped.Naturals.Parity`), and not `parityNoMemberRec`. The two statements differ by the private
-internal site: on the overlap `RecRel` is `ArrowRel` (`recRelEqArrowRel`). Not proved here. -/
+ledger G4.runs, given S0.*, S2.in, S3.N, S4.int and S4.convB; FS's spec §7.2, "P3's obstruction
+stands for the base, and fails for E-rec"; §9.5, item 11): `parityNoMember` (proved, in
+`CaseTyped.Naturals.Parity`), and not `parityNoMemberRec`. The two statements differ by the
+private internal site: on the overlap `RecRel` is `ArrowRel` (`recRelEqArrowRel`). Not proved
+here. -/
 def parityObstructionBaseNotRec : Prop := parityNoMember ∧ ¬ parityNoMemberRec
 
 /-- **The calibration: the doubling obstruction stands for the base and fails for E-rec**
 (calibration; ledger G4.runs, given S0.*, S2.in, S3.N, S4.int and S4.convB; FS's spec §7.3; §9.5,
-item 11): the base's doubling obstruction (`DoublingObstruction.doublingNoMember`, #576,
-proved in `CaseTyped.Naturals.DoublingObstructionProofs`), and not `doublingNoMemberRec`. Not proved
-here. -/
+item 11): the base's doubling obstruction (`DoublingObstruction.doublingNoMember`, #576, proved in
+`CaseTyped.Naturals.DoublingObstructionProofs`), and not `doublingNoMemberRec`. Not proved here. -/
 def doublingObstructionBaseNotRec : Prop :=
   DoublingObstruction.doublingNoMember ∧ ¬ doublingNoMemberRec
 

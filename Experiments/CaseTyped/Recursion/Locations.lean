@@ -77,10 +77,10 @@ l. 10; RJ record l. 11; the plan, l. 136; FS's spec §9.4, D8). Support: S4.comp
 spec D8, D9). Support, proved: `lookup_eq_none_of_not_isInternal`, `arrowLocation_sortAt_of_ne`,
 `recLocation_extends_arrow` and `recLocation_extends_internal` (S4.int). Generated here: nothing.
 
-**Imports.** `CaseTyped.ArrowPlacement`, for `arrowLocation_sites`; through it `CaseTyped.Targets`
-(`rootSite`, `CompositeRelocations`), `CaseTyped.Behaviours` (`arrowLocation`) and
-`CaseTyped.Constellations` (`Location`, `Location.union`). No calibration module, and no proofs
-module of the base.
+**Imports.** `CaseTyped.ArrowPlacement`, the base's lemmas on the arrows' placement, for
+`arrowLocation_sites`; through it `CaseTyped.Targets` (`rootSite`, `CompositeRelocations`),
+`CaseTyped.Behaviours` (`arrowLocation`) and `CaseTyped.Constellations` (`Location`,
+`Location.union`). No calibration module, and no module that proves a target.
 -/
 
 namespace TranscendentalSyntax.MLL.CaseTyped.Recursion

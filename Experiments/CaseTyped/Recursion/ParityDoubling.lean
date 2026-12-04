@@ -27,6 +27,8 @@ the constellations RE's builder returns, with no `fold` definition (FS's spec §
 Each star's variables are its own (`.var 0` and `.var 1`), and each star is the base's
 `twoRayStar`, `[+head, −tail]`.
 
+**What it proves.** Nothing: what the members compute is the targets'.
+
 **Source contract.**
 - RE's report (`evidence/judgment-P1/RE/final-report.md` at 934b2761), ll. 183–187: "the
   constellation Fold = [+i(y), −k(pair(y, c₀))] + [+k(pair(0, x)), −o(x)] + Σ_j [+k(pair(s y_j,
