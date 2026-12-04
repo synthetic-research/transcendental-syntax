@@ -41,7 +41,7 @@ theirs. The facts used, none changed: from #564
 `sortInhabited_gen` (`CaseTyped.Sorts`, l. 961); `ground_of_isValue` (`CaseTyped.Grounding`,
 l. 561); `LocalisedStellar.unifiable_X` (`LocalisedStellar.Core`, l. 514);
 `Term.ground_iff_forall_not_hasVar` and `Term.HasVar.rename` (`TranscendentalSyntax.TermVariables`,
-ll. 110 and 71); `IndexBijection.eq_of_fin` (`TranscendentalSyntax.CyclicCovers`, l. 80).
+ll. 110 and 72); `IndexBijection.eq_of_fin` (`TranscendentalSyntax.CyclicCovers`, l. 80).
 
 **What is not claimed.** That the sharing compresses anything, or that its congruence has a
 converse; nothing beyond the fixtures named. The separators of #571 and #572 are as they prove them,
