@@ -10,7 +10,9 @@ reconstruction in the main library. This module holds ET's supplied item (S5), t
 row l. 779, "InputEquality (shared) | Behaviours | ≃_in"): the empty type P2 (the row E-0, l. 134)
 and the recursion extension P4 (the row E-rec, l. 136, "Convention (b) with ≃_in") both read it.
 Statement first: a definition, and the first target of P2's order (l. 659, "the shared ≃_in:
-≃_c ⇒ ≃_in by probe inclusion"), **with no proof**.
+≃_c ⇒ ≃_in by probe inclusion"), **with no proof**. The statement was committed before its
+proof; the target is now proved, in `CaseTyped.InputEquality.ProbeInclusion`
+(`equivCImpliesEquivIn_holds`).
 
 **What it defines.**
 - *The input observer* `[−i(c)] ⊎ T` (`inputObserver`): a closed point at the input, beside a test
@@ -28,7 +30,8 @@ Statement first: a definition, and the first target of P2's order (l. 659, "the 
 
 **What it states.** `equivCImpliesEquivIn` (P2's item 1, "≃_c ⇒ ≃_in by probe inclusion"): at a
 location where the input and the output are distinct case-typed sites, every input observer is an
-interface test of the location, so `≃_c` implies `≃_in`. Not proved here.
+interface test of the location, so `≃_c` implies `≃_in`. Proved in
+`CaseTyped.InputEquality.ProbeInclusion` (`equivCImpliesEquivIn_holds`).
 
 **Source contract.** ET's record (issuecomment-7237443079), §1, l. 27: "(S5) ≃_in, for the members
 layer. It is equality of verdicts against [−p(c)] ⊎ T, for every closed c ∈ V_A and every typed
@@ -40,10 +43,10 @@ the same verdict against [−p(c)] ⊎ T for every closed c ∈ V_A and every ty
 (issuecomment-7238094827), §3, ll. 59–62, for the congruence gap at uninhabited domains, which no
 statement here touches. ET §2 lists `≃_in` as supplied (ll. 350–374: "≃_in, for the members layer").
 
-**What is not claimed.** That `≃_in` is generated: it is supplied (S5). That it is a congruence, under
-any execution (ET's R5 (d), with VET's repair at uninhabited domains), that it agrees with `≃_c` on
-R_c-shaped candidates (R5 (a)), that it is strictly coarser off them (R5 (c)), or that it is
-equality of incarnations (R5 (b)): none is stated here. No closure of P2, P4 or C3.
+**What is not claimed.** That `≃_in` is generated: it is supplied (S5). That it is a congruence,
+under any execution (ET's R5 (d), with VET's repair at uninhabited domains), that it agrees with
+`≃_c` on R_c-shaped candidates (R5 (a)), that it is strictly coarser off them (R5 (c)), or that it
+is equality of incarnations (R5 (b)): none is stated here. No closure of P2, P4 or C3.
 
 **Choices made here, where the sources leave them open.**
 - *General locations.* `EquivIn` takes the location, the input with its sort and the output with
@@ -67,7 +70,8 @@ statement `equivCImpliesEquivIn`.
 **Ledger** (plan §4). Scope: shared-input. Supplied here: S2.in, `EquivInBy`, `EquivIn` and
 `ArrowEquivIn` (ET record §1, l. 27; ET report l. 96, l. 161; `EquivInBy`'s parameters at FS's
 request, #58 record 7411227784). Support: `inputObserver` (S2.in). Target (generated, lean
-target until its proof): `equivCImpliesEquivIn` (G1.eqc, given S0.* and S2.in: no G2 item names a
+proved, in `CaseTyped.InputEquality.ProbeInclusion`): `equivCImpliesEquivIn` (G1.eqc, given S0.*
+and S2.in: no G2 item names a
 comparison of equalities, and G1.eqc is the generated item of the equality on arrows). Generated
 here: nothing else.
 
@@ -121,12 +125,13 @@ def ArrowEquivIn (κ : Nat → Option (CaseSort S.Base)) (a b : Nat) (A B : Case
 
 end Definitions
 
-/-- **The statement: `≃_c` implies `≃_in`, by probe inclusion** (target; ledger G1.eqc, given S0.*
+/-- **The statement: `≃_c` implies `≃_in`, by probe inclusion** (target, proved in
+`CaseTyped.InputEquality.ProbeInclusion`: `equivCImpliesEquivIn_holds`; ledger G1.eqc, given S0.*
 and S2.in; the plan's P2 order, l. 659, "the shared ≃_in: ≃_c ⇒ ≃_in by probe inclusion"; ET report
 §1.3, R5 (a), l. 164, "≃_c ⊆ ≃_in is immediate"), over every sort signature: at a location `L` whose
 input `i` and output `o` are distinct case-typed sites, of sorts `A` and `B`, every input observer
 `[−i(c)] ⊎ T` is an interface test at `L`, so two constellations that are `≃_c` at `L` are `≃_in`.
-The sites must differ: at `i = o` the point would face the test's `+` rays. Not proved here. -/
+The sites must differ: at `i = o` the point would face the test's `+` rays. -/
 def equivCImpliesEquivIn : Prop :=
   ∀ (S : SortSignature) (L : Location S) (i o : StableSite) (A B : CaseSort S.Base),
     L.CaseTypedAt i A → L.CaseTypedAt o B → i ≠ o →

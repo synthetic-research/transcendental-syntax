@@ -8,11 +8,12 @@ import Experiments.CaseTyped.FibreComprehension
 The case-typed regime R_c⁺ (#58, C3) is an experimental alternative in the blueprint's sense
 (role X): semantics that the sources do not define, not ES2022 as printed; (c) stays the established
 reconstruction in the main library. This module states, for review before any proof, the targets of
-P2, the empty-type extension E-0 (R_c⁰), in the order of the R_c⁺ Lean plan (issuecomment-7284732686,
-§3, ll. 658–665), conservativity first (l. 650: "Each starts with its conservativity theorem on the
-overlap with the base"). Every target is a `def … : Prop`: **nothing is proved here**, and nothing
-here is a hypothesis of any definition. Its sources are agent ET's record (issuecomment-7237443079)
-and report, verified with repairs by VET (issuecomment-7238094827, and VET's report).
+P2, the empty-type extension E-0 (R_c⁰), in the order of the R_c⁺ Lean plan
+(issuecomment-7284732686, §3, ll. 658–665), conservativity first (l. 650: "Each starts with its
+conservativity theorem on the overlap with the base"). Every target is a `def … : Prop`: **nothing
+is proved here**, and nothing here is a hypothesis of any definition. Its sources are agent ET's
+record (issuecomment-7237443079) and report, verified with repairs by VET (issuecomment-7238094827,
+and VET's report).
 
 **Supplied and proved.** Every item of R_c⁰ is supplied (ET's record, l. 15: "The extension R_c⁰:
 every item is supplied"): the sort `0` with Z2, RA, Ex⁰, the empty wiring and `≃_in`
@@ -28,7 +29,8 @@ generate from them, given the regime (ET's report, §2, ll. 350–361); none is 
    With it, *the empty-sort convention* (the plan, l. 277; below): `contextComparison`, the
    comparison under inhabited contexts, and `normalisedInstances`, what the convention gives.
 1. *The shared `≃_in`*: `≃_c ⇒ ≃_in`, by probe inclusion, is `equivCImpliesEquivIn`, in the shared
-   module `CaseTyped.InputEquality` (l. 659), not here.
+   module `CaseTyped.InputEquality` (l. 659), not here; it is proved, in
+   `CaseTyped.InputEquality.ProbeInclusion` (`equivCImpliesEquivIn_holds`).
 2. *E6, with `T_0 = ∅`* (l. 660): `zeroTypeEmpty` (ET's Lemma 0: `T_τ = ∅` iff `V_τ = ∅`, and
    `Bas_τ^⊥⊥ = ∅` at an uninhabited `τ`); `noTestOutOfEmpty` (at an uninhabited domain the sequent
    has no test, every located constellation is a member, and the only RA arrow is `∅`);
@@ -88,10 +90,11 @@ with it.
     (`compositionLemmaA_at`, `compositionCongr_at`, `compositionUnits_at`, `compositionAssoc_at`,
     `caseArrow_idArrow_at`, in `CaseTyped.Composition`), of the quotient owner's identity statement
     (`arrowQuotientIdentityAt`, false at `0`, whose identity star is untyped under Z2), of
-    `arrowQuotientNoInitial` (false in M⁰: `0` is initial), of `CoproductContexts.constArrowsApart_at`
-    and of #562's `FibreComprehension.noConeDisjoint`, `admittedFibres` and `d1Test`. None applies
-    at `emptyBaseSignature`. New statements: M⁰'s own statements (`CaseTyped.Empty.Category`, held
-    by `zeroCategory`), `zeroStrictInitial` and `emptyFibrePullbacks`.
+    `arrowQuotientNoInitial` (false in M⁰: `0` is initial), of
+    `CoproductContexts.constArrowsApart_at` and of #562's `FibreComprehension.noConeDisjoint`,
+    `admittedFibres` and `d1Test`. None applies at `emptyBaseSignature`. New statements: M⁰'s own
+    statements (`CaseTyped.Empty.Category`, held by `zeroCategory`), `zeroStrictInitial` and
+    `emptyFibrePullbacks`.
   - The base's targets at the generated types, all of whose sorts are inhabited: `copoints` (IC2,
     whose proof reads the closed points of every type), `typeMembers` (IC3, `∅` and `ε` against a
     closed point), `memberIffExhaustive` (IC6), `arrowMembersRcShaped` (D1-a: "the tests above need
@@ -109,8 +112,9 @@ with it.
     `SortOracle.classical` exists at every signature, by choice, and a choice-free oracle for
     `emptyBaseSignature` exists, in a calibration module (`SortOracle.emptyBase`,
     `CaseTyped.EmptySortCalibration`), which no module may import. Kept, through those.
-  - `SortOracle.closedSorted_sortedGrounding` (`CaseTyped.Grounding`), whose hypothesis is that every
-    sort of the context is inhabited: kept, at normalised contexts, where Z2 gives the hypothesis.
+  - `SortOracle.closedSorted_sortedGrounding` (`CaseTyped.Grounding`), whose hypothesis is that
+    every sort of the context is inhabited: kept, at normalised contexts, where Z2 gives the
+    hypothesis.
   - F1's `pairDiagram_correct_iff_groundCorrect` (`CaseTyped.Grounding`): needs only Z2 and a sort
     oracle (`EmptySortCalibration.fixtureEmptyBaseOracle` checks it at `emptyBaseSignature`). Kept.
   - `exists_commonInstance` (`CaseTyped.ContextualSufficiencyFullProofs`), at `genSignature`,
@@ -125,9 +129,9 @@ with it.
     no R_c-shaped arrow out of or into an uninhabited sort (H3b's calibration
     `EmptyTypeCalibration.noCaseArrowEmptySource`), since coverage asks a star
     (`exists_occurs_of_rcShaped`) and Z2 a typed guard. Kept; R_c⁰ adds RA (S2) beside them.
-  - `caseType`, `coPoints`, `basisPoints`, `arrowSequent` and `placedTestsC`: kept; at an uninhabited
-    type `Bas_τ = ⟦τ⟧ = ∅` and every test is a co-point, new statements (`zeroTypeEmpty`,
-    `noTestOutOfEmpty`, `strictness`).
+  - `caseType`, `coPoints`, `basisPoints`, `arrowSequent` and `placedTestsC`: kept; at an
+    uninhabited type `Bas_τ = ⟦τ⟧ = ∅` and every test is a co-point, new statements
+    (`zeroTypeEmpty`, `noTestOutOfEmpty`, `strictness`).
 - *Joint unification.* `IsJointRefinement`, `ProdTwice` (`CaseTyped.Execution`) and #562's
   `FibreComprehension.JointRel` and `pieces`, TS's joint split `σ × q`: no statement here uses them.
   The D1 re-test is stated by the universal property in M⁰, not by TS's pullback rule, whose nullary
@@ -143,8 +147,8 @@ with it.
 Three base statements already settle parts of these targets, in calibration modules that no module
 may import: H3b's `EmptyTypeCalibration.caseTypeUninhabitedEmpty`,
 `arrowSequentEmptyInputEqUniverse` and `noCaseArrowEmptySource` (for every signature and every
-uninhabited sort). Their lemmas are candidates to move to a foundation owner, so that the proofs here
-can cite them.
+uninhabited sort). Their lemmas are candidates to move to a foundation owner, so that the proofs
+here can cite them.
 
 **The D1 re-test, and what an identity type would need beyond it** (a further review the user
 shared on 2026-12-04: "an empty type removes the immediate obstruction but does not establish
@@ -184,9 +188,10 @@ with apex `0` along `ι₂`. It claims no identity type. **[to do], not targets:
   (`closureLocation`), as the composite's relocations place them (`CompositeRelocations`).
 - *"On the nose"* is the constellation itself for `∅` (`E = emptyConstellation signature`), and
   R00's `PlainSiteEquivalent` (`~ps`) for `[] ⊎ []`, as the base reads `~ps`.
-- *The D1 re-test's points* are the constant arrows `[+i(x), −o(v)]` (`CoproductContexts.constArrow`),
-  at `v = pair(a, b)` and `pair(b, a)`, `a = inl ⋆` and `b = inr ⋆`; `ι₁` and `ι₂` are the base's
-  injections (`injArrow`), as #562's `d1Test` reads them; `2` is `1 + 1`.
+- *The D1 re-test's points* are the constant arrows `[+i(x), −o(v)]`
+  (`CoproductContexts.constArrow`), at `v = pair(a, b)` and `pair(b, a)`, `a = inl ⋆` and
+  `b = inr ⋆`; `ι₁` and `ι₂` are the base's injections (`injArrow`), as #562's `d1Test` reads them;
+  `2` is `1 + 1`.
 - *Fibre `0`* is a pullback whose apex is the type `0` itself.
 
 **What is not claimed.**
@@ -304,8 +309,8 @@ def conservativity : Prop :=
 /-- **The statement: the comparison under inhabited contexts** (target; ledger G2.T0, given S0.* and
 S2.zero; the plan, l. 277, "a normalised context convention with a proved comparison under inhabited
 contexts"; the review of #480, §3, through `CaseTyped.EmptySortCalibration`): over every sort
-signature, for a sort context `Γ` all of whose sorts are inhabited and a term `t` whose variables are
-variables of the star `s`, the instance set of `t` under `Γ` is its instance set under `Γ`
+signature, for a sort context `Γ` all of whose sorts are inhabited and a term `t` whose variables
+are variables of the star `s`, the instance set of `t` under `Γ` is its instance set under `Γ`
 normalised to `s` (`restrictCtx Γ s`). So, under inhabited contexts, the convention changes no
 instance set. Not proved here. -/
 def contextComparison : Prop :=
@@ -346,9 +351,9 @@ def zeroTypeEmpty : Prop :=
   ∀ (τ : ZeroSort) (ℓ : StableSite), inhabited τ = false →
     ∀ Φ : RawConstellation signature, ¬ basisPoints emptyBaseSignature τ ℓ Φ ∧ ¬ caseType τ ℓ Φ
 
-/-- **The statement: at an uninhabited domain the sequent has no test, and the only RA arrow is `∅`**
-(target; ledger G2.notest, given S0.*, S2.zero and S2.RA; ET record l. 31: "At an uninhabited domain
-the sequent has no test. Bas_0^⊥⊥ = ∅, so ⊢ 0^⊥, B has no test, and every located universe
+/-- **The statement: at an uninhabited domain the sequent has no test, and the only RA arrow is
+`∅`** (target; ledger G2.notest, given S0.*, S2.zero and S2.RA; ET record l. 31: "At an uninhabited
+domain the sequent has no test. Bas_0^⊥⊥ = ∅, so ⊢ 0^⊥, B has no test, and every located universe
 constellation is a member, ∅ among them. The only RA arrow is ∅"; ET report §1.2, R1 (a) and (c),
 ll. 113, 118; VET report §1.3 (b), ll. 193–202):
 1. at an uninhabited `A`, `⊢ A^⊥, B` has no test; its members are the members' universe at its
@@ -368,9 +373,9 @@ def noTestOutOfEmpty : Prop :=
 G2.notest, given S0.*, S2.zero and S2.RA; ET record l. 32: "An RA arrow is a member iff it is
 exhaustive holds in all cases"; ET report §1.2, R1 (c), ll. 116–119; VET report §1.3 (b),
 ll. 196–201): for all types `A` and `B` of R_c⁰ and every RA constellation `f` at `⊢ A^⊥, B`, `f` is
-a member exactly when it is exhaustive at its input. At an uninhabited `A` both hold; at an inhabited
-`A`, `∅` is neither. It is IC6 (`memberIffExhaustive`) for RA arrows, at every type of R_c⁰. Not
-proved here. -/
+a member exactly when it is exhaustive at its input. At an uninhabited `A` both hold; at an
+inhabited `A`, `∅` is neither. It is IC6 (`memberIffExhaustive`) for RA arrows, at every type of
+R_c⁰. Not proved here. -/
 def relaxedMemberIffExhaustive : Prop :=
   ∀ (A B : ZeroSort) (f : RawConstellation signature),
     RelaxedAdmissible (arrowQuotientTyping A B) (arrowPlacement 0 1) f →
@@ -495,10 +500,10 @@ def zeroStrictInitial : Prop :=
 S0.*, S1.wire and S2.zero; ET record ll. 58–65: "Keep P_sh on cut unions. Take f = ∅ : 0 → B with B
 inhabited, g = id_B, and the empty test T = ∅. The cut union K ⊎ id_B is one tree component with one
 shadow, so it passes. GC's closure principle (B2) then forces (id_B ∘ ∅) ⊥ ∅. Under the identity law
-id_B ∘ ∅ ≃_c ∅, that says ∅ ⊥ ∅, which fails: there is no class. So these three cannot all hold: E8's
-identity law at ∅, even only up to ≃_c; a located arrow out of 0; (B2) with the pole unchanged"; ET
-report §1.4, R7 (a), ll. 225–230; VET report §1.1 (a), ll. 45–63, "Execution-independent"): for every
-inhabited `B` and every relocations of a composite,
+id_B ∘ ∅ ≃_c ∅, that says ∅ ⊥ ∅, which fails: there is no class. So these three cannot all hold:
+E8's identity law at ∅, even only up to ≃_c; a located arrow out of 0; (B2) with the pole
+unchanged"; ET report §1.4, R7 (a), ll. 225–230; VET report §1.1 (a), ll. 45–63,
+"Execution-independent"): for every inhabited `B` and every relocations of a composite,
 1. `∅`, as the member, passes `K ⊎ id_B` (with the empty test) under `P_sh` at the cut's location;
 2. `∅` fails the empty test at `⊢ 0^⊥, B`;
 3. so no constellation `E`, standing for `id_B ∘ ∅` under any execution, is both `≃_c` to `∅` (the
@@ -541,12 +546,12 @@ def trilemmaPassingArrows : Prop :=
       ∀ T, TestUniverse (zeroLocation zero B) T → ¬ PSh (zeroLocation zero B) e T
 
 /-- **The statement: `[] ⊎ []` meets all three requirements, and fails every observation** (target;
-ledger G2.trilemma, given S0.*, S1.wire, S2.zero, S2.RA and S2.Ex0; VET record ll. 37–40: "ET's open problem
-1 is refuted as stated. Take e = [] ⊎ [], two blank stars. It is a member out of 0 … E8 holds on the
-nose, under Ex⁰: h ∘ e = e … (B2) holds under the unchanged pole. Both sides contain the two blank
-stars, so both always fail"; l. 56, corner D: "It is neither RA nor material"; VET report §1.1 (c),
-ll. 94–113; ET record l. 70, "ET's hypothesis, for every located arrow, is refuted"): for every
-inhabited `B`,
+ledger G2.trilemma, given S0.*, S1.wire, S2.zero, S2.RA and S2.Ex0; VET record ll. 37–40: "ET's open
+problem 1 is refuted as stated. Take e = [] ⊎ [], two blank stars. It is a member out of 0 … E8
+holds on the nose, under Ex⁰: h ∘ e = e … (B2) holds under the unchanged pole. Both sides contain
+the two blank stars, so both always fail"; l. 56, corner D: "It is neither RA nor material"; VET
+report §1.1 (c), ll. 94–113; ET record l. 70, "ET's hypothesis, for every located arrow, is
+refuted"): for every inhabited `B`,
 1. `[] ⊎ []` (`blanks 2`) is a member of `⊢ 0^⊥, B`, and not RA;
 2. it fails every interface test at `⊢ 0^⊥, B`;
 3. for every R_c-shaped `h : B → C`, at every relocations of a composite, every execution of the cut

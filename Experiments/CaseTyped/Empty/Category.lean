@@ -59,8 +59,8 @@ not defined here.
   sort `A` and the atom `1` of sort `B`, as for the base's quotient owner.
 - *The identity is chosen by the syntax* of its type (`inhabited`), not by a statement: the two
   cases are ET's, `[+i(x), −o(x)]` and `∅`.
-- *M⁰ composes by H3c's selected execution*, the base's own definition of discharge at the cut sites,
-  rather than by a second definition with the same content: at M⁰'s cuts all cut sites are
+- *M⁰ composes by H3c's selected execution*, the base's own definition of discharge at the cut
+  sites, rather than by a second definition with the same content: at M⁰'s cuts all cut sites are
   case-typed.
 - *The cut is at the atom `1`*, `B`'s in the typing of `f : A → B`, as `arrowQuotientExecutionsAt`
   cuts.
@@ -168,8 +168,8 @@ def zeroCongrAt : Prop :=
 
 /-- **The identity is a unit up to `≃_c` under Ex⁰** (support, a statement's shape; ledger
 G2.absorb; ET report l. 209, "the unit laws hold on the nose", of which this is the `≃_c` form):
-every composite of `zeroId A` then a representative `f`, and of `f` then `zeroId B`, is `≃_c` to `f`.
-About supplied executions: no `HMGU`. -/
+every composite of `zeroId A` then a representative `f`, and of `f` then `zeroId B`, is `≃_c` to
+`f`. About supplied executions: no `HMGU`. -/
 def zeroUnitsAt : Prop :=
   ∀ (A B : ZeroSort) (f : ZeroRep A B),
     (∀ E, SelectedCompositeExecution 1 (zeroId A) f.1 E →
