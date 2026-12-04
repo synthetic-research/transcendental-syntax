@@ -5,14 +5,15 @@ import Experiments.CaseTyped.TableCategoryProofs
 /-!
 # R_c⁺: the counting observations and the permutations of a type, the proofs
 
-The case-typed regime R_c⁺ (#58, C3) is an experimental alternative in the blueprint's sense
-(role X): semantics that the sources do not define, not ES2022 as printed; (c) stays the established
-reconstruction in the main library. This module proves the generated statements of
-`CaseTyped.ContextualPermutations`. Every declaration is in the namespace `ContextualPermutations`,
-and no statement or definition of any module is changed here. **Status: the five generated
-statements are proved as stated, and none was found false: of item 1, `fullySplitCharacterised`,
-`fullySplitFragment` and `splitTwoFullySplit`; of item 2, `swapTwoContextual`; of item 3,
-`permutationVisible`, in general, at every generated type with three or more closed values.**
+The case-typed regime R_c⁺ (#58, question II, gate B1.5) is an experimental alternative in the
+blueprint's sense (role X): semantics that the sources do not define, not ES2022 as printed; (c)
+stays the established reconstruction in the main library. This module proves the generated
+statements of `CaseTyped.ContextualPermutations`. Every declaration is in the namespace
+`ContextualPermutations`, and no statement or definition of any module is changed here. **Status:
+the five generated statements are proved as stated, and none was found false: of item 1,
+`fullySplitCharacterised`, `fullySplitFragment` and `splitTwoFullySplit`; of item 2,
+`swapTwoContextual`; of item 3, `permutationVisible`, in general, at every generated type with three
+or more closed values.**
 
 **What it proves.**
 - *1. Fully split arrows* (`fullySplitCharacterised_holds`, `fullySplitFragment_holds`,

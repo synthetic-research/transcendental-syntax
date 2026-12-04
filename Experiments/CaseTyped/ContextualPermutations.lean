@@ -4,20 +4,21 @@ import Experiments.CaseTyped.TableCategory
 /-!
 # R_c⁺: the counting observations and the permutations of a type, statement first
 
-The case-typed regime R_c⁺ (#58, C3) is an experimental alternative in the blueprint's sense (role
-X): semantics that the sources do not define, not ES2022 as printed; (c) stays the established
-reconstruction in the main library. #575 (`CaseTyped.ContextualCutContexts`) defines the contextual
-observational equivalence of #564's case-defined arrows between generated types, over finite chains
-of actual cuts, in five counting observations, and proves the guarded partition sound for it. It
-states no completeness, and names #571's split identity and swap of `2` as the first candidate
-against it. This module states the next step of #58's B1.5 question, which observations determine
-substitutability: do the counting observations see a type's automorphisms? It is a specific
-characterisation of contextual distinguishability for permutations, not full abstraction for the
-calculus. It is a statement-first specification: every target and every fixture is a `def … : Prop`,
-stated before any proof. The proofs are in `CaseTyped.ContextualPermutationsProofs`, the fixtures'
-in `CaseTyped.ContextualPermutationsCalibration`, which nothing imports. Every declaration here is
-in the namespace `ContextualPermutations`. **Status: the six statements are proved as stated, and
-none was found false: the five generated ones, `fullySplitCharacterised`, `fullySplitFragment`,
+The case-typed regime R_c⁺ (#58, question II, gate B1.5) is an experimental alternative in the
+blueprint's sense (role X): semantics that the sources do not define, not ES2022 as printed; (c)
+stays the established reconstruction in the main library. #575 (`CaseTyped.ContextualCutContexts`)
+defines the contextual observational equivalence of #564's case-defined arrows between generated
+types, over finite chains of actual cuts, in five counting observations, and proves the guarded
+partition sound for it. It states no completeness, and names #571's split identity and swap of `2`
+as the first candidate against it. This module states the next step of #58's B1.5 question, which
+observations determine substitutability: do the counting observations see a type's automorphisms? It
+is a specific characterisation of contextual distinguishability for permutations, not full
+abstraction for the calculus. It is a statement-first specification: every target and every fixture
+is a `def … : Prop`, stated before any proof. The proofs are in
+`CaseTyped.ContextualPermutationsProofs`, the fixtures' in
+`CaseTyped.ContextualPermutationsCalibration`, which nothing imports. Every declaration here is in
+the namespace `ContextualPermutations`. **Status: the six statements are proved as stated, and none
+was found false: the five generated ones, `fullySplitCharacterised`, `fullySplitFragment`,
 `splitTwoFullySplit`, `swapTwoContextual` and `permutationVisible`, the last in general, in
 `CaseTyped.ContextualPermutationsProofs`; and the calibration statement, `entrySwapSeparator`, in
 `CaseTyped.ContextualPermutationsCalibration`. The module's code has not changed since the commit
@@ -25,11 +26,19 @@ that stated it.**
 
 **The hypothesis**, by hand: the counting observations, class multiplicity, `⊥1` counting classes,
 `⊥R` in both readings and `⊥fin`, cannot tell the swap of `2` from the identity in any cut context,
-and they see every nontrivial permutation of a type with three or more closed values. If it holds,
-counting cannot support witnessed equivalence uniformly: the swap's invisibility is an accident at
-`2`, and identifications must come from finer observations or from structure. If counting were
-blind beyond `2`, that blindness would be a uniform symmetry, worth studying as a source of
-identifications.
+while class multiplicity sees every nontrivial permutation of a type with three or more closed
+values. **What is shown,** after the review of #578: all five observations are blind to the fully
+split permutations of `2` in #575's one-hole cut chains; class multiplicity separates each
+nontrivial fully split permutation of three or more closed values from the fully split identity,
+under `HMGU` for the non-equivalence; the other observations' kernels at three or more values are
+not characterised here, and `⊥fin` relates every two arrows of the fragment (#575's
+`contextualFin`). In cut contexts these observations identify the two automorphisms of `2`; entry
+support separates them, and so does a context with pairing (agent HS's study, by hand). This refutes
+the faithfulness of these observations on the supplied automorphisms in these contexts; it is no
+general impossibility for identifications derived from interaction. If it holds, counting cannot
+support witnessed equivalence uniformly: the swap's invisibility is an accident at `2`, and
+identifications must come from finer observations or from structure. If counting were blind beyond
+`2`, that blindness would be a uniform symmetry, worth studying as a source of identifications.
 
 **What it states.**
 - *1. Fully split arrows* (`FullySplit`, `FullySplitPermutation`, `FullySplitIdentity`): a fully

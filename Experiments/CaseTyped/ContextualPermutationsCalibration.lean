@@ -3,12 +3,13 @@ import Experiments.CaseTyped.ContextualPermutationsProofs
 /-!
 # R_c⁺: the counting observations and the permutations of a type, calibration
 
-The case-typed regime R_c⁺ (#58, C3) is an experimental alternative in the blueprint's sense
-(role X): semantics that the sources do not define, not ES2022 as printed; (c) stays the established
-reconstruction in the main library. This module proves the calibration statement of
-`CaseTyped.ContextualPermutations`, item 4 of the brief. Nothing imports it, no statement of any
-module is changed here, and every declaration is in the namespace `ContextualPermutations`. **The
-statement is proved as stated, and was not found false: `entrySwapSeparator`.**
+The case-typed regime R_c⁺ (#58, question II, gate B1.5) is an experimental alternative in the
+blueprint's sense (role X): semantics that the sources do not define, not ES2022 as printed; (c)
+stays the established reconstruction in the main library. This module proves the calibration
+statement of `CaseTyped.ContextualPermutations`, item 4 of the brief. Nothing imports it, no
+statement of any module is changed here, and every declaration is in the namespace
+`ContextualPermutations`. **The statement is proved as stated, and was not found false:
+`entrySwapSeparator`.**
 
 **What it proves.** *The entries see the swap of `2`* (`entrySwapSeparator_holds`): the constant
 `[(⋆, inl ⋆)]` is fully split `1 → 2`, so its context is a cut context from `2 → 2` to `1 → 2`, and
