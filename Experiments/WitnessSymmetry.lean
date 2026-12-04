@@ -13,10 +13,10 @@ execution itself produces self-identifications. This module states the experimen
 target is a `def … : Prop`, stated before any proof. The proofs are in
 `Experiments.WitnessSymmetryProofs`. Every declaration is in the namespace `WitnessSymmetry`.
 **Status: all seventeen targets are proved as stated, in `Experiments.WitnessSymmetryProofs`,
-and none was found false; each docstring names its proof. The outcome is positive: the
-automorphisms are not trivial under the library's isomorphisms, and their action downstream is
-not trivial.** The module's code has not changed since the commit that stated it; only these
-docstrings have.
+and none was found false; each docstring names its proof. The outcome is positive:
+nontrivial symmetry of execution witnesses, under the library's isomorphisms, with nontrivial
+transport on later witness classes.** The module's code has not changed since the commit that
+stated it; only these docstrings have.
 
 **The groupoid `Wit(Ψ)`** (HS's W5). Its objects are the correct saturated ray-injective
 diagrams over a constellation `Ψ` (`WitnessDiagram`), and its morphisms are the library's own
@@ -115,6 +115,14 @@ Nothing here is about univalence or HoTT.
   between the groupoids of different constellations.
 - *That the four classes of `entryTest` are all its classes*: by hand they are, since each
   connected diagram has one copy of the entry and each test star one link; no census is stated.
+- *That the action changes any observation of the entry beside the test*: under `hMGU`, a class
+  and its transport along a presentation equivalence, `extendEntry (entryShift 1)` among them,
+  have the same execution entry (`rayInjectiveExecution_transport`, with the classes in
+  correspondence by `RayInjectiveCorrectSaturatedDiagram.transportBijection`, both in
+  `TranscendentalSyntax.PresentationExecution`). So the two mixed classes the shift exchanges have
+  the same entry: the action is nontrivial on class identities, not on the entry, entry support,
+  the class count, or any observation invariant under that correspondence. A class moved by
+  transport separates nothing unless observing its identity is independently justified.
 - *That witness symmetries ever separate executions that agree on classes* (HS's open
   counter-consideration), K1, or the control W1 (`Aut(2)` in `CaseTyped.ArrowQuotient`), which is
   not stated here.
@@ -709,8 +717,11 @@ def entrySwapExchanges : Prop :=
 the self-map that the shift of the
 cover with two levels induces on its entry (`plusShiftOnEntry`), extended by the identity on the
 test, moves a correct saturated class of the entry beside the test. With `plusCoverWitness`, the
-automorphisms of that cover are the identity and the shift, so their action on these classes is
-faithful. -/
+automorphisms of that cover are the identity and the shift, and the two act differently on these
+classes: this two-element action is faithful. No general homomorphism from diagram automorphisms
+to permutations of later classes is defined here. The two classes exchanged have the same
+execution entry (`rayInjectiveExecution_transport`), so no observation invariant under the output
+family sees the action. -/
 def shiftActsNontrivially : Prop :=
   ∃ d : RayInjectiveCorrectSaturatedDiagram (quotientOfRaw entryTest) Se,
     d.transport (extendEntry (entryShift 1)) ≠ d
