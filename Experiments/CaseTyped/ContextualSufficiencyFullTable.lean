@@ -10,8 +10,11 @@ reconstruction in the main library. This module proves the general statements of
 the variable-point census and separators and the full table as stated". No statement of
 `CaseTyped.ContextualSufficiencyFull`, or of any other module, is changed here. Each proof is
 `ContextualSufficiencyFull.X_holds` for its statement `X`, and every other declaration is in the
-namespace `ContextualSufficiencyFullTable`. **Status: two statements of item 2 are proved, as
-stated, and none was found false: `varPointTestAdmissible` and `varPointCensus`.**
+namespace `ContextualSufficiencyFullTable`. **Status: six statements are proved, as stated, and
+none was found false: of item 2, `varPointTestAdmissible` and `varPointCensus`; of item 3, over
+`SplitOrVarPointTestClass`, `splitOrVarPointMultiplicity`, `splitOrVarPointFin`,
+`splitOrVarPointRoots` and `splitOrVarPointEntries`. The three separators of items 2 and 3 are
+proved in `CaseTyped.ContextualSufficiencyFullTableCalibration`.**
 
 **What it proves.**
 - *The typed points are tests of the sequent* (`varPointTestAdmissible_holds`): `[−i(p)]`,
@@ -25,19 +28,45 @@ stated, and none was found false: `varPointTestAdmissible` and `varPointCensus`.
   is #570's `exists_legClassAt`, whose entry is the output `[−o(tσ)]` for a principal unifier `σ` of
   the guard and `p`. Every class has a vertex at a star of the arrow, the point's and the consumer's
   rays being linked to stars only, and the labels tell the classes apart.
+- *Class multiplicity and `⊥1` counting classes: the guarded partition*
+  (`varPoint_starsBijection`, `splitOrVarPointMultiplicity_holds`): at a typed point the classes
+  are in bijection with the stars, which one guard partition puts in bijection; at a split test,
+  #570's `splitMultiplicityStated_holds`.
+- *`⊥fin`: every interface* (`splitOrVarPointFin_holds`): the classes are the images of the stars
+  or of `SplitIndex`, which lie in one list.
+- *`⊥R` in both readings: the guarded partition* (`matchesAt_iff_meets`, `varPointRoots_iff`,
+  `splitRoots_iff`, `splitOrVarPointRoots_holds`): every ray is coloured, so the roots are `[]`. At
+  a split test `⊥R` holds exactly when the index has only the matched class, which a bijection of
+  the indices keeps; at a typed point, on sets of entries exactly against `ε` when every star
+  matches, a star matching exactly when its block meets the point's instances, and counting classes
+  exactly against `ε` at one star.
+- *Entry support and `⊥1` on sets of entries: the sharing* (`presentationEquivalent_of_sharing`,
+  `splitOrVarPointEntries_holds`): one sharing gives equivalent presentations, and the entries of
+  equivalent presentations' unions with a test are equal, by the library's invariance. The sharing
+  is the constellation up to the library's identity: it meets the contract at every test, and
+  compresses nothing.
 
 **Source contract.** The statements are `CaseTyped.ContextualSufficiencyFull`'s, from the review of
 #557 (review 6177802951), item 5, and the review of #570 (review 6184892318), item 1; their source
 contract is theirs. The facts used: from #561 (`CaseTyped.BoundaryTestCensusProofs`):
-`exists_edgeAt` and `coPoints_empty` (ll. 541 and 1341); from #564
+`exists_edgeAt`, `roots_eq_empty` and `coPoints_empty` (ll. 541, 1260 and 1341); from #564
 (`CaseTyped.ContextualSufficiencyProofs`): `caseStars_eq_some`, `occurs_caseStars`,
 `rayRef_caseStars`, `rayKind_union`, `rayRef_union_even`, `rayRef_union_point`,
-`rayRef_union_consumer`, `occurs_union`, `linkedRefs_union_iff`, `caseConditions_of_inFragment`,
-`exists_isolatedClass`, `exists_boundLegClass` and `exists_forkClassAt` (ll. 168, 175, 182, 249,
-265, 272, 281, 292, 341, 432, 751, 993 and 1335); from #570
-(`CaseTyped.ContextualSufficiencyFullProofs`): `exists_legClassAt` (l. 659). From the main
-library: `rayInjectiveSaturated_iff_not_linkable` (`TranscendentalSyntax.RayInjectiveSaturation`,
-l. 954) and `Term.subst_of_ground` (`TranscendentalSyntax.TermVariables`, l. 127). From R_c⁺:
+`rayRef_union_consumer`, `occurs_union`, `hasColour_union`, `supportBelow_union`,
+`linkedRefs_union_iff`, `caseConditions_of_inFragment`, `exists_isolatedClass`,
+`exists_boundLegClass` and `exists_forkClassAt` (ll. 168, 175, 182, 249, 265, 272, 281, 292, 318,
+325, 341, 432, 751, 993 and 1335); from #566 (`CaseTyped.ContextualSufficiencyKernels`):
+`unifiable_rename` and `starEntry_eq_iff` (ll. 184 and 197); from #570
+(`CaseTyped.ContextualSufficiencyFullProofs`): `exists_commonInstance`, `occurs_splitUnion`,
+`hasColour_splitUnion`, `exists_legClassAt`, `splitCensus_holds`, `exists_blockBijection`,
+`splitIndex_nonempty` and `splitMultiplicityStated_holds` (ll. 173, 321, 344, 659, 1632, 1734, 1787
+and 1852). From the main library: `IndexBijection.eq_of_fin` (`TranscendentalSyntax.CyclicCovers`,
+l. 80), `rayInjectiveSaturated_iff_not_linkable` (`TranscendentalSyntax.RayInjectiveSaturation`,
+l. 954), `OrthogonalRootsClasses.orthogonalRoots` (`TranscendentalSyntax.Orthogonality`, l. 285),
+`PresentationEquiv.refl` (`TranscendentalSyntax.ConstellationIdentity`, l. 380),
+`PresentationEquiv.disjointUnion` (`TranscendentalSyntax.ConstellationUnion`, l. 149),
+`rayInjectiveExecutionEntries_presentationEquiv` (`TranscendentalSyntax.ExecutionEntries`, l. 256)
+and `Term.subst_of_ground` (`TranscendentalSyntax.TermVariables`, l. 127). From R_c⁺:
 `typeMembers_holds` (`CaseTyped.InternalCompleteness`, l. 627), `universeOne_point`,
 `arrowSequentTests_holds` and `discardStar_coPoints` (`CaseTyped.Roles`, ll. 288, 707 and 610),
 `exists_closedSorted_gen` (`CaseTyped.NegativeGuardProofs`, l. 254), `ground_of_isValue` and
@@ -46,29 +75,47 @@ l. 954) and `Term.subst_of_ground` (`TranscendentalSyntax.TermVariables`, l. 127
 (`LocalisedStellar.ErasureCongruence`, l. 621).
 
 **What is not claimed.** Anything beyond the statements proved: the fragment of list presentations,
-the typed points with `∅` or `ε`, and selections of both boundary sites' colours. No closure of
-B1.5 or of C3; nothing about HoTT, dependent or identity types; nothing at N.
+the split tests in G2′'s normal form and the typed points with `∅` or `ε`, a selected subfamily of
+B18's tests, and selections of both boundary sites' colours. No kernel where none is stated:
+"minimum" is among the seven stated maps only. That the sharing is a solution: it is the
+constellation up to the library's identity, and its proof here reads no census. No raw observation
+is carried through `~E`: the entries' invariance is the library's under equivalent presentations,
+renamings and reindexings, not `~E`. No closure of B1.5 or of C3; nothing about HoTT, dependent or
+identity types; nothing at N.
 
 **Choices made here.**
 - *The classes are found by saturation and embeddings*, #561's and #564's method: a class with a
   vertex at a star is that star's, by the uniqueness of #564's and #570's classes around one star.
+- *`⊥R` is read off the census as one fact per test kind* (`varPointRoots_iff`, `splitRoots_iff`),
+  and the guarded partition transported through the stars' bijection and the indices'.
+- *Entry support is proved through equivalent presentations*, the library's
+  `rayInjectiveExecutionEntries_presentationEquiv`, not the census: so the lemma on two principal
+  unifiers that the hand argument needs is not needed, the library's transport of presentations
+  carrying it.
 - *The private helpers copy #564's census links and #564's and #570's ray and class helpers*,
   private there: `plainTerm_X`, `underlying_siteRay`, `onRaw_sealed`, `labels_of_onStars`,
   `plain_of`, `census_link_guard`, `census_not_link_guard`, `census_link_output`,
-  `census_link_test`, `census_isolated` and `census_rays`.
+  `census_link_test`, `census_isolated`, `census_rays` and `indexBijection` (#564's
+  `starsBijection`, #570's `indexBijection`).
 
-**Choice.** As the axiom probe reports, `Classical.choice` is in all three public declarations:
+**Choice.** As the axiom probe reports, `Classical.choice` is in all twelve public declarations:
 `varPointTestAdmissible_holds`, through `typeMembers_holds`, whose (⇐) half reads the co-points'
-shadows; `exists_matchesAt`, through `caseConditions_of_inFragment`; and `varPointCensus_holds`,
-through the class carrier.
+shadows; `exists_matchesAt` and `matchesAt_iff_meets`, through `caseConditions_of_inFragment`;
+`presentationEquivalent_of_sharing`, which chooses the bijection and the variant maps; and
+`varPointCensus_holds`, `varPoint_starsBijection`, `varPointRoots_iff`, `splitRoots_iff` and the
+four proofs of item 3, through the class carrier and the bijections.
 
 **Ledger** (plan §4). Scope: base. Supplied here: nothing. Generated here, proved:
-`varPointTestAdmissible_holds` (G0.roles, given S0.*); `varPointCensus_holds` (G1.eqc, given S0.*
-and L.hMGU). Support, proved: the match at a typed point, `exists_matchesAt` (S0.exec). The private
-helpers have no rows.
+`varPointTestAdmissible_holds` (G0.roles, given S0.*); `splitOrVarPointMultiplicity_holds` and
+`splitOrVarPointFin_holds` (G1.eqc, given S0.*); `varPointCensus_holds`,
+`splitOrVarPointRoots_holds` and `splitOrVarPointEntries_holds` (G1.eqc, given S0.* and L.hMGU).
+Support, proved: the match at a typed point, the stars' bijection with the classes there,
+matching as meeting, and `⊥R` at a typed point and at a split test (S0.exec); the sharing's
+equivalence of presentations (S0.interface). The private helpers have no rows.
 
 **Imports.** `CaseTyped.ContextualSufficiencyFullProofs`, for #570's lemmas, and through it the
-statements, #564's and #566's lemmas and the regime's roles and members. No calibration module.
+statements, #557's, #561's, #564's and #566's lemmas and the regime's roles and members. No
+calibration module.
 -/
 
 namespace TranscendentalSyntax.MLL.CaseTyped

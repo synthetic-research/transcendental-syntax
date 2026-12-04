@@ -11,7 +11,8 @@ item 5. Nothing imports it, no statement of any module is changed here, and ever
 the namespace `ContextualSufficiencyFull`. **Two separators are proved, as stated, and none was
 found false: `splitCountSeparator` and `splitKernelCoarser`. The calibration statements of items 2
 and 3, `varPointEntriesSeparator`, `varPointOneSeparator` and `splitOrVarPointSeparators`
-(`fullSeparators` when stated), stay targets.**
+(`fullSeparators` when stated), are proved in the step after this one, in
+`CaseTyped.ContextualSufficiencyFullTableCalibration`.**
 
 **What it proves.**
 - *The fixtures* are arrows of the fragment (`inFragment_of_caseConditions`): the split identity,

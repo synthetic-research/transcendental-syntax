@@ -19,11 +19,13 @@ disjoint splits. So the class here has two more kinds of test:
   `∅` or `ε` (`VarPointTestClass`).
 
 It is a statement-first specification: every target and every fixture is a `def … : Prop`, stated
-before any proof. The proofs are in `CaseTyped.ContextualSufficiencyFullProofs`, the fixtures' and
-separators' in `CaseTyped.ContextualSufficiencyFullCalibration`, which nothing imports. Every
-declaration here is in the namespace `ContextualSufficiencyFull`. **Status: the eight statements of
-item 1 are proved as stated, and none was found false: `splitTestAdmissible`, `splitPoleConstant`,
-`splitCensus`, `outputMeetsSemantic`, `splitMultiplicityAt` and `splitMultiplicityStated`, in
+before any proof. The proofs are in `CaseTyped.ContextualSufficiencyFullProofs` (item 1) and
+`CaseTyped.ContextualSufficiencyFullTable` (items 2 and 3), the fixtures' and separators' in
+`CaseTyped.ContextualSufficiencyFullCalibration` and
+`CaseTyped.ContextualSufficiencyFullTableCalibration`, which nothing imports. Every declaration here
+is in the namespace `ContextualSufficiencyFull`. **Status: the eight statements of item 1 are proved
+as stated, and none was found false: `splitTestAdmissible`, `splitPoleConstant`, `splitCensus`,
+`outputMeetsSemantic`, `splitMultiplicityAt` and `splitMultiplicityStated`, in
 `CaseTyped.ContextualSufficiencyFullProofs`, and the separators `splitCountSeparator` and
 `splitKernelCoarser`, in `CaseTyped.ContextualSufficiencyFullCalibration`; each docstring names its
 proof. That step left the nine statements of items 2 and 3 as targets, its proofs having passed its
@@ -34,13 +36,12 @@ the separators `varPointEntriesSeparator` and `varPointOneSeparator`, in
 `splitOrVarPointFin`, `splitOrVarPointRoots` and `splitOrVarPointEntries`, in
 `CaseTyped.ContextualSufficiencyFullTable`, and the separators' statement
 `splitOrVarPointSeparators`, in `CaseTyped.ContextualSufficiencyFullTableCalibration`. Every
-statement here is proved. The module's code has not changed since the commit that stated it,
-apart from one renaming that the review of #570 asked for: the union of the two classes,
-`FullTestClass` when stated, is `SplitOrVarPointTestClass`, a name for what it is, a selected
-subfamily of B18's tests; and the five statements of item 3, `fullMultiplicity`, `fullFin`,
-`fullRoots`, `fullEntries` and `fullSeparators` when stated, are `splitOrVarPointMultiplicity`,
-`splitOrVarPointFin`, `splitOrVarPointRoots`, `splitOrVarPointEntries` and
-`splitOrVarPointSeparators`.**
+statement here is proved. The module's code has not changed since the commit that stated it, apart
+from one renaming that the review of #570 asked for: the union of the two classes, `FullTestClass`
+when stated, is `SplitOrVarPointTestClass`, a name for what it is, a selected subfamily of B18's
+tests; and the five statements of item 3, `fullMultiplicity`, `fullFin`, `fullRoots`, `fullEntries`
+and `fullSeparators` when stated, are `splitOrVarPointMultiplicity`, `splitOrVarPointFin`,
+`splitOrVarPointRoots`, `splitOrVarPointEntries` and `splitOrVarPointSeparators`.**
 
 **B1.5's contract**, as #564 states it (`FragmentContract`): an interface `I` on presentations meets
 it for an observation over a test class when any two arrows of the fragment with one interface
@@ -76,7 +77,8 @@ agreements are #564's (`InFragment`, `functionOf`, `starCount`, `oneStar`, `guar
   It is not the kernel: the split identity and the swap of `2` agree at every test of the class,
   with two functions (`splitKernelCoarser`).
 
-*Items 2 and 3 are stated, lean targets, with these hand arguments* [hand].
+*Items 2 and 3 are proved [Lean], as stated, in `CaseTyped.ContextualSufficiencyFullTable` and its
+calibration; the hand arguments below are their docstrings'.*
 
 **2. Points with variables** (`varPointTestAdmissible`, `varPointCensus`): `[−i(p)] ⊎ (Q ⊎ ∅)` with
 `p ∈ T_A` and `Q` the co-point `∅` or `ε` is a sequent test, `[−i(p)]` being a member of `⟦A⟧`
@@ -202,10 +204,10 @@ module's definitions are: `IsSplit`, `splitTest`, `SplitTestClass`, `ClosedTestC
 `MatchedPair`, `LegIndex`, `LoneIndex`, `SplitIndex`, `PrincipalUnifier`, `consumerEntry`,
 `splitCensusAt` and `varPointCensusAt` (S0.exec); the fixtures `discreteTwo`, `splitIdTwo`,
 `splitConstTwo`, `splitSwapTwo`, `constTwo`, `idTwo`, `idOne`, `constOne`, `constGuardsTwo` and
-`sharedGuardsTwo` (calibration data). Generated, each stated here, proved for item 1 (its proof
-`X_holds` in `CaseTyped.ContextualSufficiencyFullProofs` or the calibration) and lean targets for
-items 2 and 3: `splitTestAdmissible`, `splitPoleConstant` and `varPointTestAdmissible` (G0.roles,
-given S0.*); `outputMeetsSemantic`, `splitMultiplicityAt`,
+`sharedGuardsTwo` (calibration data). Generated, each stated here and proved, its proof `X_holds` in
+`CaseTyped.ContextualSufficiencyFullProofs` (item 1), `CaseTyped.ContextualSufficiencyFullTable`
+(items 2 and 3) or a calibration: `splitTestAdmissible`, `splitPoleConstant` and
+`varPointTestAdmissible` (G0.roles, given S0.*); `outputMeetsSemantic`, `splitMultiplicityAt`,
 `splitMultiplicityStated`, `splitOrVarPointMultiplicity` and `splitOrVarPointFin` (G1.eqc, given
 S0.*); `splitCensus`, `varPointCensus`, `splitOrVarPointRoots` and `splitOrVarPointEntries` (G1.eqc,
 given S0.* and L.hMGU). Calibration: `splitCountSeparator`, `splitKernelCoarser` and

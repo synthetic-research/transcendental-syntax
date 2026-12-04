@@ -9,38 +9,54 @@ reconstruction in the main library. This module proves the separators of items 2
 `CaseTyped.ContextualSufficiencyFull`, after the review of #570 (review 6184892318), item 1: "Prove
 the variable-point census and separators and the full table as stated". Nothing imports it, no
 statement of any module is changed here, each proof is `ContextualSufficiencyFull.X_holds` for its
-statement `X`, and every other declaration is private. **Status: the two separators of item 2 are
-proved, as stated, and none was found false: `varPointEntriesSeparator` and
-`varPointOneSeparator`.**
+statement `X`, and every other declaration is private. **Status: the three separators of items 2
+and 3 are proved, as stated, and none was found false: `varPointEntriesSeparator`,
+`varPointOneSeparator` and `splitOrVarPointSeparators`.**
 
 **What it proves.**
 - *At one star, the entries at the typed points need more than the function*
   (`varPointEntriesSeparator_holds`): at `1 → 1`, `[(x, x)]` and `[(x, ⋆)]` are arrows of the
   fragment with one function, every arrow to `1` having the constant function, and one guard; at
   the generic point `[−i(y)] ⊎ (∅ ⊎ ∅)`, `y : 1`, read off `varPointCensus_holds`, the first's entry
-  is `[−o(yσ)]` for a principal unifier `σ` of `x` and `y`, which sends `x` to a variable, and the
-  second's `[−o(⋆)]`, which a closed output has as its only variant.
+  is `[−o(xσ)]` for a principal unifier `σ` of its guard `x` and `y`, which sends `x` to a
+  variable, and the second's `[−o(⋆)]`, which a closed output has as its only variant.
 - *At the typed points, `⊥1` on sets of entries needs more than the guarded incidence*
   (`varPointOneSeparator_holds`): at `2 → 2`, `[(inl y, inl ⋆), (inr z, inl ⋆)]` and
   `[(inl y, inl y), (inr z, inl ⋆)]`, `y, z : 1`, are arrows of the fragment with the constant
-  function `inl ⋆` and one guard set; at the generic point `[−i(x)] ⊎ (∅ ⊎ ∅)`, `x : 2`, both stars
-  of each match, the first's entries are `{[−o(inl ⋆)]}` and the second's `[−o(inl σ(y))]`, `σ(y)` a
+  function `inl ⋆` and one guard set; at the generic point `[−i(x)] ⊎ (∅ ⊎ ∅)`, `x : 2`, every star
+  matches, the first's entries are `{[−o(inl ⋆)]}` and the second's `[−o(inl σ(y))]`, `σ(y)` a
   variable, and `[−o(inl ⋆)]`, two.
+- *Over the split tests or the typed points, `oneStar`, the star count and the guard set fail for
+  `⊥1` and `⊥R`, and the guarded partition is not the kernel of class multiplicity*
+  (`splitOrVarPointSeparators_holds`): at `[−i(inl ⋆)] ⊎ ([+o(inl ⋆)] + [+o(inr ⋆)] ⊎ ∅)`, read off
+  #570's `splitCensus_holds`, the one-star identity `[(x, x)]` of `2` has only its matched class,
+  its output `x` meeting both consumers, and the one-star constant `[(x, inl ⋆)]` the lone consumer
+  `inr ⋆` too: one class with entry `[]`, against two with entries `[]` and `[+o(inr ⋆)]`, so `⊥1`
+  and `⊥R` (`splitRoots_iff`) hold for the first and fail for the second, in both readings. The
+  split identity and the swap have two functions and agree in class multiplicity at every test of
+  the class: two stars each at a typed point (`varPoint_starsBijection`), and at a split test
+  closed outputs that cover `2` and one matching pattern, so their indices are in bijection.
 
 **Source contract.** The statements are `CaseTyped.ContextualSufficiencyFull`'s; its source contract
 is theirs. The facts used, besides the proofs module's: from #557
 (`CaseTyped.ConstantSplitCensusProofs`): `genValues_two` and `not_singleEntry_of_two` (ll. 238 and
 1125); from #564 (`CaseTyped.ContextualSufficiencyProofs`): `inFragment_of_caseConditions` (l. 520);
 from #566 (`CaseTyped.ContextualSufficiencyKernels`): `eq_of_outputEntry_eq`, `exists_matched`,
-`functionOf_of_matched` and `matched_of_functionOf` (ll. 253, 273, 512 and 528); from R_c⁺:
-`mem_genValues_iff` and `eq_unitTerm_of_isValue_one` (`CaseTyped.PointBiorthogonals`, ll. 179 and
-658), `inT_X` (`CaseTyped.CopyLawExecutions`, l. 583), `inlTerm_ne_inrTerm`
-(`CaseTyped.Exactness`, l. 1237), `valueFunction_arrowRel` (`CaseTyped.ArrowCategory`, l. 546),
-`ctorTerm_inj`, `GenCtor.six_le_symbol` and `lt_arity_of_six_le` (`CaseTyped.Sorts`, ll. 240, 220
-and 212); from R00: `unifiable_X` and `Unifiable.symm` (`LocalisedStellar.Core`, ll. 514 and 510).
+`functionOf_of_matched` and `matched_of_functionOf` (ll. 253, 273, 512 and 528); from #570
+(`CaseTyped.ContextualSufficiencyFullProofs`): `not_unifiable_of_disjointFamily`,
+`exists_outputMeets`, `splitCensus_holds` and `splitMultiplicityAt_holds` (ll. 1227, 1268, 1632 and
+1690); from the main library: `OrthogonalOneClasses.orthogonalOne`
+(`TranscendentalSyntax.Orthogonality`, l. 280); from R_c⁺: `Fixtures.wellSorted_inl_inr` and
+`Fixtures.disjoint_inl_inr` (`CaseTyped.CoPoints`, ll. 994 and 1002), `mem_genValues_iff` and
+`eq_unitTerm_of_isValue_one` (`CaseTyped.PointBiorthogonals`, ll. 179 and 658), `inT_X`
+(`CaseTyped.CopyLawExecutions`, l. 583), `inlTerm_ne_inrTerm` (`CaseTyped.Exactness`, l. 1237),
+`valueFunction_arrowRel` (`CaseTyped.ArrowCategory`, l. 546), `ctorTerm_inj`,
+`GenCtor.six_le_symbol` and `lt_arity_of_six_le` (`CaseTyped.Sorts`, ll. 240, 220 and 212); from
+R00: `unifiable_X` and `Unifiable.symm` (`LocalisedStellar.Core`, ll. 514 and 510).
 
 **What is not claimed.** Nothing beyond the arrows and the tests named. That a kernel is any stated
-map.
+map: the kernel of class multiplicity over the class is strictly coarser than the guarded
+partition, and no smaller interface is stated.
 
 **Choices made here.**
 - *The fixtures are the specification's*, at `1 → 1` and `2 → 2`; their conditions are checked by
@@ -49,21 +65,27 @@ map.
 - *A principal unifier with a variable sends every variable to a variable*
   (`var_of_principalUnifier_var`): the identity and the substitution of the term for the variable
   unify them, and factor through it.
-- *The private helpers copy #566's calibration's* (`ground_unit`, `not_unifiable_inl_inr_terms`,
-  `isValue_two_cases`, `exists_subst_eq_unit`, `unifiable_inl_unit`, `unifiable_inr_unit`,
-  `guardSet_pair`, `functionOf_eq_one`, `caseConditions_inlInr`), private there; calibration
+- *An arrow each of whose cases sends its block's values to `v` is the constant `v`*
+  (`functionOf_eq_const`), #566's calibration's `functionOf_const` for outputs that need not be
+  closed.
+- *The private helpers copy the calibrations' of #566* (`ground_unit`,
+  `not_unifiable_inl_inr_terms`, `isValue_two_cases`, `exists_subst_eq_unit`, `unifiable_inl_unit`,
+  `unifiable_inr_unit`, `guardSet_pair`, `functionOf_eq_one`, `caseConditions_inlInr`) *and of
+  #570* (`ground_inr`, `isValue_inl`, `isValue_inr`, `getElem?_pair`, `caseConditions_closedPair`,
+  `isSplit_discreteTwo`, `outputMeets_unique`, `splitIndex_closedOnto`), private there; calibration
   modules cannot be imported.
 
-**Choice.** Both separators use `Classical.choice`, through the class carrier, the census and #564's
-`inFragment_of_caseConditions`. The helpers are private, so not probed.
+**Choice.** The three separators use `Classical.choice`, through the class carrier, the census and
+#564's `inFragment_of_caseConditions`. The helpers are private, so not probed.
 
-**Ledger** (plan §4). Scope: base. Calibration: `varPointEntriesSeparator` and
-`varPointOneSeparator` turn to proved, with their proofs `varPointEntriesSeparator_holds` and
-`varPointOneSeparator_holds` (G1.eqc, given S0.* and L.hMGU). The private helpers have no rows.
+**Ledger** (plan §4). Scope: base. Calibration: `varPointEntriesSeparator`, `varPointOneSeparator`
+and `splitOrVarPointSeparators` turn to proved, with their proofs `varPointEntriesSeparator_holds`,
+`varPointOneSeparator_holds` and `splitOrVarPointSeparators_holds` (G1.eqc, given S0.* and L.hMGU).
+The private helpers have no rows.
 
-**Imports.** `CaseTyped.ContextualSufficiencyFullTable`, for the census at the typed points, and
-through it the statements and #557's, #561's, #564's, #566's and #570's lemmas. Nothing imports
-this module.
+**Imports.** `CaseTyped.ContextualSufficiencyFullTable`, for the census at the typed points and
+`⊥R`, and through it the statements and #557's, #561's, #564's, #566's and #570's lemmas. Nothing
+imports this module.
 -/
 
 namespace TranscendentalSyntax.MLL.CaseTyped
