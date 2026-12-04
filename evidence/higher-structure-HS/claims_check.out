@@ -1,0 +1,46 @@
+splits per type: {'1': 1, '2': 2, '3': 3, '2x2': 9}
+arrows modelled: 505
+claim 1 (closed outputs): 6630 (arrow, point, split) cases, 0 counterexamples
+claim 2 at 2: 14952 chain contexts with one or two holes; 0 separate splitId2 from swap2
+claim 2 at 3: sigma=('p', 'r', 'q'): separated; p = 2->3 blocks[a | b] fun[a->p, b->q]; q = 3->2 blocks[p | q | r] fun[p->a, q->a, r->b]; test ('split', 'a', (frozenset({'a'}), frozenset({'b'}))): 3 vs 2
+claim 2 at 3: sigma=('q', 'p', 'r'): separated; p = 2->3 blocks[a | b] fun[a->p, b->r]; q = 3->2 blocks[p | q,r] fun[p->a, q->b, r->b]; test ('split', 'a', (frozenset({'a'}), frozenset({'b'}))): 2 vs 3
+   also with no post-factor (one-star identity): p = 2->3 blocks[a | b] fun[a->p, b->r]; test ('split', 'a', (frozenset({'p'}), frozenset({'q', 'r'}))): 2 vs 3
+claim 2 at 3: sigma=('q', 'r', 'p'): separated; p = 2->3 blocks[a | b] fun[a->p, b->q]; q = 3->2 blocks[p | q,r] fun[p->a, q->b, r->b]; test ('split', 'a', (frozenset({'a'}), frozenset({'b'}))): 2 vs 3
+   also with no post-factor (one-star identity): p = 2->3 blocks[a | b] fun[a->p, b->q]; test ('split', 'a', (frozenset({'p'}), frozenset({'q', 'r'}))): 2 vs 3
+claim 2 at 3: sigma=('r', 'p', 'q'): separated; p = 2->3 blocks[a | b] fun[a->p, b->q]; q = 3->2 blocks[p | q | r] fun[p->a, q->a, r->b]; test ('split', 'a', (frozenset({'a'}), frozenset({'b'}))): 3 vs 2
+   also with no post-factor (one-star identity): p = 2->3 blocks[a | b] fun[a->p, b->r]; test ('split', 'a', (frozenset({'p'}), frozenset({'q', 'r'}))): 2 vs 3
+claim 2 at 3: sigma=('r', 'q', 'p'): separated; p = 2->3 blocks[a | b] fun[a->p, b->q]; q = 3->2 blocks[p | q,r] fun[p->a, q->b, r->b]; test ('split', 'a', (frozenset({'a'}), frozenset({'b'}))): 2 vs 3
+   also with no post-factor (one-star identity): p = 2->3 blocks[a | b] fun[a->p, b->q]; test ('split', 'a', (frozenset({'p'}), frozenset({'q', 'r'}))): 2 vs 3
+global points identified in every chain context: {'2': True, '3': True}
+pairing context <hole, id> then q : 2x2 -> 2: 28 q separate splitId2 from swap2
+   e.g. q = 2x2->2 blocks[('a', 'a'),('a', 'b') | ('b', 'a') | ('b', 'b')] fun[('a', 'a')->a, ('a', 'b')->a, ('b', 'a')->a, ('b', 'b')->b]; test ('split', 'a', (frozenset({'a'}), frozenset({'b'}))): 2 vs 3
+H3 (same partition, closed outputs, A,B in {2,3}): 471 pairs agree with the predicate, 0 disagree
+item 1: X=3 sigma=('p', 'r', 'q'): 16 separating contexts h.(-).p with p:2->X, h:X->2
+item 1: X=3 sigma=('q', 'p', 'r'): 24 separating contexts h.(-).p with p:2->X, h:X->2
+item 1: X=3 sigma=('q', 'r', 'p'): 32 separating contexts h.(-).p with p:2->X, h:X->2
+item 1: X=3 sigma=('r', 'p', 'q'): 32 separating contexts h.(-).p with p:2->X, h:X->2
+item 1: X=3 sigma=('r', 'q', 'p'): 24 separating contexts h.(-).p with p:2->X, h:X->2
+item 1: X=2x2 sigma=(('a', 'a'), ('a', 'b'), ('b', 'b'), ('b', 'a')): 208 separating contexts h.(-).p with p:2->X, h:X->2
+item 1: X=2x2 sigma=(('a', 'a'), ('b', 'a'), ('a', 'b'), ('b', 'b')): 256 separating contexts h.(-).p with p:2->X, h:X->2
+item 1: X=2x2 sigma=(('a', 'a'), ('b', 'a'), ('b', 'b'), ('a', 'b')): 336 separating contexts h.(-).p with p:2->X, h:X->2
+item 1: X=2x2 sigma=(('a', 'a'), ('b', 'b'), ('a', 'b'), ('b', 'a')): 336 separating contexts h.(-).p with p:2->X, h:X->2
+item 1: X=2x2 sigma=(('a', 'a'), ('b', 'b'), ('b', 'a'), ('a', 'b')): 208 separating contexts h.(-).p with p:2->X, h:X->2
+item 1: X=2x2 sigma=(('a', 'b'), ('a', 'a'), ('b', 'a'), ('b', 'b')): 208 separating contexts h.(-).p with p:2->X, h:X->2
+item 1: X=2x2 sigma=(('a', 'b'), ('a', 'a'), ('b', 'b'), ('b', 'a')): 224 separating contexts h.(-).p with p:2->X, h:X->2
+item 1: X=2x2 sigma=(('a', 'b'), ('b', 'a'), ('a', 'a'), ('b', 'b')): 336 separating contexts h.(-).p with p:2->X, h:X->2
+item 1: X=2x2 sigma=(('a', 'b'), ('b', 'a'), ('b', 'b'), ('a', 'a')): 320 separating contexts h.(-).p with p:2->X, h:X->2
+item 1: X=2x2 sigma=(('a', 'b'), ('b', 'b'), ('a', 'a'), ('b', 'a')): 352 separating contexts h.(-).p with p:2->X, h:X->2
+item 1: X=2x2 sigma=(('a', 'b'), ('b', 'b'), ('b', 'a'), ('a', 'a')): 320 separating contexts h.(-).p with p:2->X, h:X->2
+item 1: X=2x2 sigma=(('b', 'a'), ('a', 'a'), ('a', 'b'), ('b', 'b')): 336 separating contexts h.(-).p with p:2->X, h:X->2
+item 1: X=2x2 sigma=(('b', 'a'), ('a', 'a'), ('b', 'b'), ('a', 'b')): 352 separating contexts h.(-).p with p:2->X, h:X->2
+item 1: X=2x2 sigma=(('b', 'a'), ('a', 'b'), ('a', 'a'), ('b', 'b')): 208 separating contexts h.(-).p with p:2->X, h:X->2
+item 1: X=2x2 sigma=(('b', 'a'), ('a', 'b'), ('b', 'b'), ('a', 'a')): 320 separating contexts h.(-).p with p:2->X, h:X->2
+item 1: X=2x2 sigma=(('b', 'a'), ('b', 'b'), ('a', 'a'), ('a', 'b')): 224 separating contexts h.(-).p with p:2->X, h:X->2
+item 1: X=2x2 sigma=(('b', 'a'), ('b', 'b'), ('a', 'b'), ('a', 'a')): 320 separating contexts h.(-).p with p:2->X, h:X->2
+item 1: X=2x2 sigma=(('b', 'b'), ('a', 'a'), ('a', 'b'), ('b', 'a')): 320 separating contexts h.(-).p with p:2->X, h:X->2
+item 1: X=2x2 sigma=(('b', 'b'), ('a', 'a'), ('b', 'a'), ('a', 'b')): 320 separating contexts h.(-).p with p:2->X, h:X->2
+item 1: X=2x2 sigma=(('b', 'b'), ('a', 'b'), ('a', 'a'), ('b', 'a')): 320 separating contexts h.(-).p with p:2->X, h:X->2
+item 1: X=2x2 sigma=(('b', 'b'), ('a', 'b'), ('b', 'a'), ('a', 'a')): 224 separating contexts h.(-).p with p:2->X, h:X->2
+item 1: X=2x2 sigma=(('b', 'b'), ('b', 'a'), ('a', 'a'), ('a', 'b')): 320 separating contexts h.(-).p with p:2->X, h:X->2
+item 1: X=2x2 sigma=(('b', 'b'), ('b', 'a'), ('a', 'b'), ('a', 'a')): 224 separating contexts h.(-).p with p:2->X, h:X->2
+item 1 examples (counts at the point inl * against the first split of 2, and equal profiles?): {'coordinator h': (2, 2, True), 'indicator h': (2, 2, False), 'reviewer 3-value': (3, 2)} discrete split used for the reviewer example: (frozenset({'a'}), frozenset({'b'}))

@@ -1,0 +1,12 @@
+   PAR              tests  62; slice pole vs RE pole: 0 difference(s); vs VR executor: 0
+   DBL              tests 146; slice pole vs RE pole: 0 difference(s); vs VR executor: 0
+   not o PAR        tests  62; slice pole vs RE pole: 0 difference(s); vs VR executor: 0
+   toN o PAR        tests 146; slice pole vs RE pole: 0 difference(s); vs VR executor: 0
+   pred o DBL       tests 146; slice pole vs RE pole: 0 difference(s); vs VR executor: 0
+   iszero o DBL     tests  62; slice pole vs RE pole: 0 difference(s); vs VR executor: 0
+   PAR o swap01     tests  62; slice pole vs RE pole: 0 difference(s); vs VR executor: 0
+   DBL o swap01     tests 146; slice pole vs RE pole: 0 difference(s); vs VR executor: 0
+   PAR o pred       tests  62; slice pole vs RE pole: 0 difference(s); vs VR executor: 0
+   DBL o pred       tests 146; slice pole vs RE pole: 0 difference(s); vs VR executor: 0
+   total 1040; differences with RE: 0; with VR: 0
+time 10.7s

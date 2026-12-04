@@ -1,0 +1,19 @@
+== doubling presentations on RE's engine
+  D1 shape B_rec det True disj True sct True f(0..9) [0, 2, 4, 6, 8, 10, 12, 14, 16, 18]
+  D3 shape B_rec det True disj True sct True f(0..9) [0, 2, 4, 6, 8, 10, 12, 14, 16, 18]
+  T = [-i(v)] + [+o(0)] + [+o(2)]; universe_rec: (True, 'ok') (True, 'ok')
+  VB=8 D1  (i): ('fail', {'diagrams': 2, 'classes': 2, 'ovf': True})   (ii): ('pass?', {'diagrams': 2, 'classes': 1, 'ovf': True})
+  VB=8 D3  (i): ('pass?', {'diagrams': 2, 'classes': 1, 'ovf': True})   (ii): ('pass?', {'diagrams': 2, 'classes': 1, 'ovf': True})
+  VB=10 D1  (i): ('fail', {'diagrams': 2, 'classes': 2, 'ovf': True})   (ii): ('pass?', {'diagrams': 2, 'classes': 1, 'ovf': True})
+  VB=10 D3  (i): ('pass?', {'diagrams': 2, 'classes': 1, 'ovf': True})   (ii): ('pass?', {'diagrams': 2, 'classes': 1, 'ovf': True})
+== partial execution of g o f, g = RE's Phi' (N -> 2), f = const 0 (N -> N)
+  g shape B_rec sct True
+  partial_exec(f, g) = [+i(x0), -o(a)] + [+g.k(0), -o(b)]
+    shape_check: ['S6 no caller of internal site g.k']
+  cut_union(f, g) shape_check: B_rec
+  c=0 [-i(c)]+[+o(w)]    cut-union (i) pass (ii) pass | partial-exec (i) ('fail', {'universe': 'member not in B_rec'}) (ii) ('fail', {'universe': 'member not in B_rec'})
+  c=0 [-i(c)]            cut-union (i) pass (ii) pass | partial-exec (i) ('fail', {'universe': 'member not in B_rec'}) (ii) ('fail', {'universe': 'member not in B_rec'})
+  c=1 [-i(c)]+[+o(w)]    cut-union (i) pass (ii) pass | partial-exec (i) ('fail', {'universe': 'member not in B_rec'}) (ii) ('fail', {'universe': 'member not in B_rec'})
+  c=1 [-i(c)]            cut-union (i) pass (ii) pass | partial-exec (i) ('fail', {'universe': 'member not in B_rec'}) (ii) ('fail', {'universe': 'member not in B_rec'})
+  c=2 [-i(c)]+[+o(w)]    cut-union (i) pass (ii) pass | partial-exec (i) ('fail', {'universe': 'member not in B_rec'}) (ii) ('fail', {'universe': 'member not in B_rec'})
+  c=2 [-i(c)]            cut-union (i) pass (ii) pass | partial-exec (i) ('fail', {'universe': 'member not in B_rec'}) (ii) ('fail', {'universe': 'member not in B_rec'})

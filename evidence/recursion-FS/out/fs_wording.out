@@ -1,0 +1,9 @@
+not o is-even (H): [+i(0), -c(a)] + [+i(1), -c(b)] + [+i(y+2), -f.k(y)] + [+f.k(0), -c(a)] + [+f.k(1), -c(b)] + [+f.k(y+2), -f.k(y)] + [+c(zcut), -d(zcut)] + [+d(a), -o(b)] + [+d(b), -o(a)]
+   RE U_c^rec: (True, 'ok') | plan wording read literally: (False, 'two skeleton partners at c (lone ray)') | FS two-waiver: (False, 'uneven split at interface site i')
+   E1 against [-i(2)] + eps: 1 diagram(s), 1 class(es), ovf False
+not o PAR: [+i(y), -f.k(pair(y,a))] + [+f.k(pair(0,x)), -c(x)] + [+f.k(pair(y0+1,a)), -f.k(pair(y0,b))] + [+f.k(pair(y1+1,b)), -f.k(pair(y1,a))] + [+c(zcut), -d(zcut)] + [+d(a), -o(b)] + [+d(b), -o(a)]
+   RE U_c^rec: (True, 'ok') | plan wording read literally: (True, 'ok') | FS two-waiver: (True, 'ok')
+   E1 against [-i(2)] + eps: 1 diagram(s), 1 class(es), ovf False
+is-even (H) alone: [+i(0), -o(a)] + [+i(1), -o(b)] + [+i(y+2), -k(y)] + [+k(0), -o(a)] + [+k(1), -o(b)] + [+k(y+2), -k(y)]
+   RE U_c^rec: (True, 'ok') | plan wording read literally: (True, 'ok') | FS two-waiver: (False, 'uneven split at interface site i')
+   E1 against [-i(2)] + eps: 1 diagram(s), 1 class(es), ovf False

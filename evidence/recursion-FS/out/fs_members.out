@@ -1,0 +1,112 @@
+== executor files (sha256 prefixes)
+   a58e0794b0dc  exec/RE/rec_engine.py
+   a64bf87e5330  exec/RE/rec_pole.py
+   314f19f820ce  exec/RE/zoo.py
+   33fad4e0bf15  exec/RJ/rjlib.py
+   ff27882aa92a  exec/RJ/iklib.py
+   1ff310dea0aa  exec/RJ/ex/vh.py
+   717d3cd6e3c8  exec/RJ/ex/tfsorts.py
+   f4bcf9136291  exec/RJ/ex/vtb.py
+   a59dac5fa973  exec/VR/vr_exec.py
+   1ff310dea0aa  exec/ref/vh.py
+   717d3cd6e3c8  exec/ref/tfsorts.py
+
+== PAR = fold(2, a, not)
+   sites: i : N, k : (Nx2), o : 2
+   star 1: [+i(y), -k(pair(y,a))]
+   star 2: [+k(pair(0,x)), -o(x)]
+   star 3: [+k(pair(y0+1,a)), -k(pair(y0,b))]
+   star 4: [+k(pair(y1+1,b)), -k(pair(y1,a))]
+   (S1),(S2),(S6),(S7) violations (RE shape_check): none
+   (S3) determinate: True;  (S4) disjoint guards per site: True
+   exhaustive per site: {'i': True, 'k': True}
+   SCT: True (closure size 9)
+     call arc star 1 -> star 2: {no arc}
+     call arc star 1 -> star 3: {y->y0 strict}
+     call arc star 3 -> star 2: {no arc}
+     call arc star 3 -> star 4: {y0->y1 strict}
+     call arc star 4 -> star 2: {no arc}
+     call arc star 4 -> star 3: {y1->y0 strict}
+   R_c+ H3_c at the extended location vs [-i(2)] + eps (vh): (False, 'B10 fails (uneven or ill-shaped split)')
+   RJ noeven census (even-split clause removed): two skeleton partners at ('k', 1)
+   closed sequent tests (c <= 6, all co-points): 21; outside U_c^rec (RE): 0; outside the two-waiver universe (FS): 0
+
+== DBL = fold(N, 0, ss)
+   sites: i : N, k : (NxN), o : N
+   star 1: [+i(y), -k(pair(y,0))]
+   star 2: [+k(pair(0,x)), -o(x)]
+   star 3: [+k(pair(y0+1,x)), -k(pair(y0,x+2))]
+   (S1),(S2),(S6),(S7) violations (RE shape_check): none
+   (S3) determinate: True;  (S4) disjoint guards per site: True
+   exhaustive per site: {'i': True, 'k': True}
+   SCT: True (closure size 4)
+     call arc star 1 -> star 2: {no arc}
+     call arc star 1 -> star 3: {y->y0 strict}
+     call arc star 3 -> star 2: {no arc}
+     call arc star 3 -> star 3: {y0->y0 strict}
+   R_c+ H3_c at the extended location vs [-i(2)] + eps (vh): (False, 'B10 fails (uneven or ill-shaped split)')
+   RJ noeven census (even-split clause removed): two skeleton partners at ('k', 1)
+   closed sequent tests (c <= 6, all co-points): 28; outside U_c^rec (RE): 0; outside the two-waiver universe (FS): 0
+
+== is-even (H)
+   sites: i : N, k : N, o : 2
+   star 1: [+i(0), -o(a)]
+   star 2: [+i(1), -o(b)]
+   star 3: [+i(y+2), -k(y)]
+   star 4: [+k(0), -o(a)]
+   star 5: [+k(1), -o(b)]
+   star 6: [+k(y+2), -k(y)]
+   (S1),(S2),(S6),(S7) violations (RE shape_check): none
+   (S3) determinate: True;  (S4) disjoint guards per site: True
+   exhaustive per site: {'i': True, 'k': True}
+   SCT: True (closure size 6)
+     call arc star 3 -> star 4: {no arc}
+     call arc star 3 -> star 5: {no arc}
+     call arc star 3 -> star 6: {y->y strict}
+     call arc star 6 -> star 4: {no arc}
+     call arc star 6 -> star 5: {no arc}
+     call arc star 6 -> star 6: {y->y strict}
+   R_c+ H3_c at the extended location vs [-i(2)] + eps (vh): (False, 'B10 fails (uneven or ill-shaped split)')
+   RJ noeven census (even-split clause removed): two skeleton partners at ('k', 1), ('R', 7, 0)
+   closed sequent tests (c <= 6, all co-points): 21; outside U_c^rec (RE): 0; outside the two-waiver universe (FS): 21
+     two-waiver reason at [-i(2)] + eps: uneven split at interface site i
+
+== is-even_E (RJ, entry star)
+   sites: i : N, k : N, o : 2
+   star 1: [+i(x), -k(x)]
+   star 2: [+k(0), -o(a)]
+   star 3: [+k(1), -o(b)]
+   star 4: [+k(y+2), -k(y)]
+   (S1),(S2),(S6),(S7) violations (RE shape_check): none
+   (S3) determinate: True;  (S4) disjoint guards per site: True
+   exhaustive per site: {'i': True, 'k': True}
+   SCT: True (closure size 6)
+     call arc star 1 -> star 2: {no arc}
+     call arc star 1 -> star 3: {no arc}
+     call arc star 1 -> star 4: {x->y strict}
+     call arc star 4 -> star 2: {no arc}
+     call arc star 4 -> star 3: {no arc}
+     call arc star 4 -> star 4: {y->y strict}
+   R_c+ H3_c at the extended location vs [-i(2)] + eps (vh): (False, 'B10 fails (uneven or ill-shaped split)')
+   RJ noeven census (even-split clause removed): two skeleton partners at ('k', 1)
+   closed sequent tests (c <= 6, all co-points): 21; outside U_c^rec (RE): 0; outside the two-waiver universe (FS): 0
+
+== D3 (VR, doubling)
+   sites: i : N, k : (NxN), o : N
+   star 1: [+i(0), -o(0)]
+   star 2: [+i(1), -o(2)]
+   star 3: [+i(y+2), -k(pair(y,4))]
+   star 4: [+k(pair(0,x)), -o(x)]
+   star 5: [+k(pair(y+1,x)), -k(pair(y,x+2))]
+   (S1),(S2),(S6),(S7) violations (RE shape_check): none
+   (S3) determinate: True;  (S4) disjoint guards per site: True
+   exhaustive per site: {'i': True, 'k': True}
+   SCT: True (closure size 4)
+     call arc star 3 -> star 4: {no arc}
+     call arc star 3 -> star 5: {y->y strict}
+     call arc star 5 -> star 4: {no arc}
+     call arc star 5 -> star 5: {y->y strict}
+   R_c+ H3_c at the extended location vs [-i(2)] + eps (vh): (False, 'B10 fails (uneven or ill-shaped split)')
+   RJ noeven census (even-split clause removed): two skeleton partners at ('k', 1), ('R', 6, 0)
+   closed sequent tests (c <= 6, all co-points): 28; outside U_c^rec (RE): 0; outside the two-waiver universe (FS): 28
+     two-waiver reason at [-i(2)] + eps: uneven split at interface site i

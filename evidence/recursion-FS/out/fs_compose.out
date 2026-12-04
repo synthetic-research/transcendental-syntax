@@ -1,0 +1,306 @@
+Part 1: into N before (M o h, h case-defined N -> N)
+----------------------------------------------------------------------------------------------------
+PAR o succ   (6 stars, internal sites ['c', 'd', 'g.k'])
+   [+i(x), -c(x+1)] + [+c(zcut), -d(zcut)] + [+d(y), -g.k(pair(y,a))] + [+g.k(pair(0,x)), -o(x)] + [+g.k(pair(y0+1,a)), -g.k(pair(y0,b))] + [+g.k(pair(y1+1,b)), -g.k(pair(y1,a))]
+   shape B_rec, det True, disj True, exh True, SCT True
+   n=0  Ex=[-o(b)]  probes {b}  factors chained: b  agree
+   n=1  Ex=[-o(a)]  probes {a}  factors chained: a  agree
+   n=2  Ex=[-o(b)]  probes {b}  factors chained: b  agree
+   n=3  Ex=[-o(a)]  probes {a}  factors chained: a  agree
+   n=4  Ex=[-o(b)]  probes {b}  factors chained: b  agree
+   n=5  Ex=[-o(a)]  probes {a}  factors chained: a  agree
+   n=6  Ex=[-o(b)]  probes {b}  factors chained: b  agree
+   closed sequent tests: 21; not exactly one diagram/class/exact: 0; outside U_c^rec: 0; outside the two-waiver universe: 0
+   partial execution of PAR o succ: 4 stars, shape B_rec, pruning removes 0 star(s); verdicts against the cut-union on the closed sequent tests (n <= 6): 0 disagreement(s)
+     [+i(x0), -g.k(pair(x0+1,a))] + [+g.k(pair(0,x0)), -o(x0)] + [+g.k(pair(x0+1,a)), -g.k(pair(x0,b))] + [+g.k(pair(x0+1,b)), -g.k(pair(x0,a))]
+----------------------------------------------------------------------------------------------------
+PAR o pred   (7 stars, internal sites ['c', 'd', 'g.k'])
+   [+i(0), -c(0)] + [+i(x+1), -c(x)] + [+c(zcut), -d(zcut)] + [+d(y), -g.k(pair(y,a))] + [+g.k(pair(0,x)), -o(x)] + [+g.k(pair(y0+1,a)), -g.k(pair(y0,b))] + [+g.k(pair(y1+1,b)), -g.k(pair(y1,a))]
+   shape B_rec, det True, disj True, exh True, SCT True
+   n=0  Ex=[-o(a)]  probes {a}  factors chained: a  agree
+   n=1  Ex=[-o(a)]  probes {a}  factors chained: a  agree
+   n=2  Ex=[-o(b)]  probes {b}  factors chained: b  agree
+   n=3  Ex=[-o(a)]  probes {a}  factors chained: a  agree
+   n=4  Ex=[-o(b)]  probes {b}  factors chained: b  agree
+   n=5  Ex=[-o(a)]  probes {a}  factors chained: a  agree
+   n=6  Ex=[-o(b)]  probes {b}  factors chained: b  agree
+   closed sequent tests: 21; not exactly one diagram/class/exact: 0; outside U_c^rec: 0; outside the two-waiver universe: 0
+   partial execution of PAR o pred: 5 stars, shape B_rec, pruning removes 0 star(s); verdicts against the cut-union on the closed sequent tests (n <= 6): 0 disagreement(s)
+     [+i(0), -g.k(pair(0,a))] + [+i(x0+1), -g.k(pair(x0,a))] + [+g.k(pair(0,x0)), -o(x0)] + [+g.k(pair(x0+1,a)), -g.k(pair(x0,b))] + [+g.k(pair(x0+1,b)), -g.k(pair(x0,a))]
+----------------------------------------------------------------------------------------------------
+PAR o plus2   (6 stars, internal sites ['c', 'd', 'g.k'])
+   [+i(x), -c(x+2)] + [+c(zcut), -d(zcut)] + [+d(y), -g.k(pair(y,a))] + [+g.k(pair(0,x)), -o(x)] + [+g.k(pair(y0+1,a)), -g.k(pair(y0,b))] + [+g.k(pair(y1+1,b)), -g.k(pair(y1,a))]
+   shape B_rec, det True, disj True, exh True, SCT True
+   n=0  Ex=[-o(a)]  probes {a}  factors chained: a  agree
+   n=1  Ex=[-o(b)]  probes {b}  factors chained: b  agree
+   n=2  Ex=[-o(a)]  probes {a}  factors chained: a  agree
+   n=3  Ex=[-o(b)]  probes {b}  factors chained: b  agree
+   n=4  Ex=[-o(a)]  probes {a}  factors chained: a  agree
+   n=5  Ex=[-o(b)]  probes {b}  factors chained: b  agree
+   n=6  Ex=[-o(a)]  probes {a}  factors chained: a  agree
+   closed sequent tests: 21; not exactly one diagram/class/exact: 0; outside U_c^rec: 0; outside the two-waiver universe: 0
+   partial execution of PAR o plus2: 4 stars, shape B_rec, pruning removes 0 star(s); verdicts against the cut-union on the closed sequent tests (n <= 6): 0 disagreement(s)
+     [+i(x0), -g.k(pair(x0+2,a))] + [+g.k(pair(0,x0)), -o(x0)] + [+g.k(pair(x0+1,a)), -g.k(pair(x0,b))] + [+g.k(pair(x0+1,b)), -g.k(pair(x0,a))]
+----------------------------------------------------------------------------------------------------
+PAR o const0   (6 stars, internal sites ['c', 'd', 'g.k'])
+   [+i(x), -c(0)] + [+c(zcut), -d(zcut)] + [+d(y), -g.k(pair(y,a))] + [+g.k(pair(0,x)), -o(x)] + [+g.k(pair(y0+1,a)), -g.k(pair(y0,b))] + [+g.k(pair(y1+1,b)), -g.k(pair(y1,a))]
+   shape B_rec, det True, disj True, exh True, SCT True
+   n=0  Ex=[-o(a)]  probes {a}  factors chained: a  agree
+   n=1  Ex=[-o(a)]  probes {a}  factors chained: a  agree
+   n=2  Ex=[-o(a)]  probes {a}  factors chained: a  agree
+   n=3  Ex=[-o(a)]  probes {a}  factors chained: a  agree
+   n=4  Ex=[-o(a)]  probes {a}  factors chained: a  agree
+   n=5  Ex=[-o(a)]  probes {a}  factors chained: a  agree
+   n=6  Ex=[-o(a)]  probes {a}  factors chained: a  agree
+   closed sequent tests: 21; not exactly one diagram/class/exact: 0; outside U_c^rec: 0; outside the two-waiver universe: 0
+   partial execution of PAR o const0: 4 stars, shape B_rec, pruning removes 0 star(s); verdicts against the cut-union on the closed sequent tests (n <= 6): 0 disagreement(s)
+     [+i(x0), -g.k(pair(0,a))] + [+g.k(pair(0,x0)), -o(x0)] + [+g.k(pair(x0+1,a)), -g.k(pair(x0,b))] + [+g.k(pair(x0+1,b)), -g.k(pair(x0,a))]
+----------------------------------------------------------------------------------------------------
+PAR o swap01   (8 stars, internal sites ['c', 'd', 'g.k'])
+   [+i(0), -c(1)] + [+i(1), -c(0)] + [+i(x+2), -c(x+3)] + [+c(zcut), -d(zcut)] + [+d(y), -g.k(pair(y,a))] + [+g.k(pair(0,x)), -o(x)] + [+g.k(pair(y0+1,a)), -g.k(pair(y0,b))] + [+g.k(pair(y1+1,b)), -g.k(pair(y1,a))]
+   shape B_rec, det True, disj True, exh True, SCT True
+   n=0  Ex=[-o(b)]  probes {b}  factors chained: b  agree
+   n=1  Ex=[-o(a)]  probes {a}  factors chained: a  agree
+   n=2  Ex=[-o(b)]  probes {b}  factors chained: b  agree
+   n=3  Ex=[-o(a)]  probes {a}  factors chained: a  agree
+   n=4  Ex=[-o(b)]  probes {b}  factors chained: b  agree
+   n=5  Ex=[-o(a)]  probes {a}  factors chained: a  agree
+   n=6  Ex=[-o(b)]  probes {b}  factors chained: b  agree
+   closed sequent tests: 21; not exactly one diagram/class/exact: 0; outside U_c^rec: 0; outside the two-waiver universe: 0
+   partial execution of PAR o swap01: 6 stars, shape B_rec, pruning removes 0 star(s); verdicts against the cut-union on the closed sequent tests (n <= 6): 0 disagreement(s)
+     [+i(0), -g.k(pair(1,a))] + [+i(1), -g.k(pair(0,a))] + [+i(x0+2), -g.k(pair(x0+3,a))] + [+g.k(pair(0,x0)), -o(x0)] + [+g.k(pair(x0+1,a)), -g.k(pair(x0,b))] + [+g.k(pair(x0+1,b)), -g.k(pair(x0,a))]
+----------------------------------------------------------------------------------------------------
+DBL o succ   (5 stars, internal sites ['c', 'd', 'g.k'])
+   [+i(x), -c(x+1)] + [+c(zcut), -d(zcut)] + [+d(y), -g.k(pair(y,0))] + [+g.k(pair(0,x)), -o(x)] + [+g.k(pair(y0+1,x)), -g.k(pair(y0,x+2))]
+   shape B_rec, det True, disj True, exh True, SCT True
+   n=0  Ex=[-o(2)]  probes {2}  factors chained: 2  agree
+   n=1  Ex=[-o(4)]  probes {4}  factors chained: 4  agree
+   n=2  Ex=[-o(6)]  probes {6}  factors chained: 6  agree
+   n=3  Ex=[-o(8)]  probes {8}  factors chained: 8  agree
+   n=4  Ex=[-o(10)]  probes {10}  factors chained: 10  agree
+   n=5  Ex=[-o(12)]  probes {12}  factors chained: 12  agree
+   n=6  Ex=[-o(14)]  probes {14}  factors chained: 14  agree
+   closed sequent tests: 28; not exactly one diagram/class/exact: 0; outside U_c^rec: 0; outside the two-waiver universe: 0
+   partial execution of DBL o succ: 3 stars, shape B_rec, pruning removes 0 star(s); verdicts against the cut-union on the closed sequent tests (n <= 6): 0 disagreement(s)
+     [+i(x0), -g.k(pair(x0+1,0))] + [+g.k(pair(0,x0)), -o(x0)] + [+g.k(pair(x0+1,x1)), -g.k(pair(x0,x1+2))]
+----------------------------------------------------------------------------------------------------
+DBL o pred   (6 stars, internal sites ['c', 'd', 'g.k'])
+   [+i(0), -c(0)] + [+i(x+1), -c(x)] + [+c(zcut), -d(zcut)] + [+d(y), -g.k(pair(y,0))] + [+g.k(pair(0,x)), -o(x)] + [+g.k(pair(y0+1,x)), -g.k(pair(y0,x+2))]
+   shape B_rec, det True, disj True, exh True, SCT True
+   n=0  Ex=[-o(0)]  probes {0}  factors chained: 0  agree
+   n=1  Ex=[-o(0)]  probes {0}  factors chained: 0  agree
+   n=2  Ex=[-o(2)]  probes {2}  factors chained: 2  agree
+   n=3  Ex=[-o(4)]  probes {4}  factors chained: 4  agree
+   n=4  Ex=[-o(6)]  probes {6}  factors chained: 6  agree
+   n=5  Ex=[-o(8)]  probes {8}  factors chained: 8  agree
+   n=6  Ex=[-o(10)]  probes {10}  factors chained: 10  agree
+   closed sequent tests: 28; not exactly one diagram/class/exact: 0; outside U_c^rec: 0; outside the two-waiver universe: 0
+   partial execution of DBL o pred: 4 stars, shape B_rec, pruning removes 0 star(s); verdicts against the cut-union on the closed sequent tests (n <= 6): 0 disagreement(s)
+     [+i(0), -g.k(pair(0,0))] + [+i(x0+1), -g.k(pair(x0,0))] + [+g.k(pair(0,x0)), -o(x0)] + [+g.k(pair(x0+1,x1)), -g.k(pair(x0,x1+2))]
+----------------------------------------------------------------------------------------------------
+DBL o plus2   (5 stars, internal sites ['c', 'd', 'g.k'])
+   [+i(x), -c(x+2)] + [+c(zcut), -d(zcut)] + [+d(y), -g.k(pair(y,0))] + [+g.k(pair(0,x)), -o(x)] + [+g.k(pair(y0+1,x)), -g.k(pair(y0,x+2))]
+   shape B_rec, det True, disj True, exh True, SCT True
+   n=0  Ex=[-o(4)]  probes {4}  factors chained: 4  agree
+   n=1  Ex=[-o(6)]  probes {6}  factors chained: 6  agree
+   n=2  Ex=[-o(8)]  probes {8}  factors chained: 8  agree
+   n=3  Ex=[-o(10)]  probes {10}  factors chained: 10  agree
+   n=4  Ex=[-o(12)]  probes {12}  factors chained: 12  agree
+   n=5  Ex=[-o(14)]  probes {14}  factors chained: 14  agree
+   n=6  Ex=[-o(16)]  probes {16}  factors chained: 16  agree
+   closed sequent tests: 28; not exactly one diagram/class/exact: 0; outside U_c^rec: 0; outside the two-waiver universe: 0
+   partial execution of DBL o plus2: 3 stars, shape B_rec, pruning removes 0 star(s); verdicts against the cut-union on the closed sequent tests (n <= 6): 0 disagreement(s)
+     [+i(x0), -g.k(pair(x0+2,0))] + [+g.k(pair(0,x0)), -o(x0)] + [+g.k(pair(x0+1,x1)), -g.k(pair(x0,x1+2))]
+----------------------------------------------------------------------------------------------------
+DBL o const0   (5 stars, internal sites ['c', 'd', 'g.k'])
+   [+i(x), -c(0)] + [+c(zcut), -d(zcut)] + [+d(y), -g.k(pair(y,0))] + [+g.k(pair(0,x)), -o(x)] + [+g.k(pair(y0+1,x)), -g.k(pair(y0,x+2))]
+   shape B_rec, det True, disj True, exh True, SCT True
+   n=0  Ex=[-o(0)]  probes {0}  factors chained: 0  agree
+   n=1  Ex=[-o(0)]  probes {0}  factors chained: 0  agree
+   n=2  Ex=[-o(0)]  probes {0}  factors chained: 0  agree
+   n=3  Ex=[-o(0)]  probes {0}  factors chained: 0  agree
+   n=4  Ex=[-o(0)]  probes {0}  factors chained: 0  agree
+   n=5  Ex=[-o(0)]  probes {0}  factors chained: 0  agree
+   n=6  Ex=[-o(0)]  probes {0}  factors chained: 0  agree
+   closed sequent tests: 28; not exactly one diagram/class/exact: 0; outside U_c^rec: 0; outside the two-waiver universe: 0
+   partial execution of DBL o const0: 3 stars, shape B_rec, pruning removes 0 star(s); verdicts against the cut-union on the closed sequent tests (n <= 6): 0 disagreement(s)
+     [+i(x0), -g.k(pair(0,0))] + [+g.k(pair(0,x0)), -o(x0)] + [+g.k(pair(x0+1,x1)), -g.k(pair(x0,x1+2))]
+----------------------------------------------------------------------------------------------------
+DBL o swap01   (7 stars, internal sites ['c', 'd', 'g.k'])
+   [+i(0), -c(1)] + [+i(1), -c(0)] + [+i(x+2), -c(x+3)] + [+c(zcut), -d(zcut)] + [+d(y), -g.k(pair(y,0))] + [+g.k(pair(0,x)), -o(x)] + [+g.k(pair(y0+1,x)), -g.k(pair(y0,x+2))]
+   shape B_rec, det True, disj True, exh True, SCT True
+   n=0  Ex=[-o(2)]  probes {2}  factors chained: 2  agree
+   n=1  Ex=[-o(0)]  probes {0}  factors chained: 0  agree
+   n=2  Ex=[-o(6)]  probes {6}  factors chained: 6  agree
+   n=3  Ex=[-o(8)]  probes {8}  factors chained: 8  agree
+   n=4  Ex=[-o(10)]  probes {10}  factors chained: 10  agree
+   n=5  Ex=[-o(12)]  probes {12}  factors chained: 12  agree
+   n=6  Ex=[-o(14)]  probes {14}  factors chained: 14  agree
+   closed sequent tests: 28; not exactly one diagram/class/exact: 0; outside U_c^rec: 0; outside the two-waiver universe: 0
+   partial execution of DBL o swap01: 5 stars, shape B_rec, pruning removes 0 star(s); verdicts against the cut-union on the closed sequent tests (n <= 6): 0 disagreement(s)
+     [+i(0), -g.k(pair(1,0))] + [+i(1), -g.k(pair(0,0))] + [+i(x0+2), -g.k(pair(x0+3,0))] + [+g.k(pair(0,x0)), -o(x0)] + [+g.k(pair(x0+1,x1)), -g.k(pair(x0,x1+2))]
+
+Part 2: out of N or 2 after (g o M, g case-defined)
+----------------------------------------------------------------------------------------------------
+not o PAR   (7 stars, internal sites ['c', 'd', 'f.k'])
+   [+i(y), -f.k(pair(y,a))] + [+f.k(pair(0,x)), -c(x)] + [+f.k(pair(y0+1,a)), -f.k(pair(y0,b))] + [+f.k(pair(y1+1,b)), -f.k(pair(y1,a))] + [+c(zcut), -d(zcut)] + [+d(a), -o(b)] + [+d(b), -o(a)]
+   shape B_rec, det True, disj True, exh True, SCT True
+   n=0  Ex=[-o(b)]  probes {b}  factors chained: b  agree
+   n=1  Ex=[-o(a)]  probes {a}  factors chained: a  agree
+   n=2  Ex=[-o(b)]  probes {b}  factors chained: b  agree
+   n=3  Ex=[-o(a)]  probes {a}  factors chained: a  agree
+   n=4  Ex=[-o(b)]  probes {b}  factors chained: b  agree
+   n=5  Ex=[-o(a)]  probes {a}  factors chained: a  agree
+   n=6  Ex=[-o(b)]  probes {b}  factors chained: b  agree
+   closed sequent tests: 21; not exactly one diagram/class/exact: 0; outside U_c^rec: 0; outside the two-waiver universe: 0
+   partial execution of not o PAR: 5 stars, shape B_rec, pruning removes 0 star(s); verdicts against the cut-union on the closed sequent tests (n <= 6): 0 disagreement(s)
+     [+i(x0), -f.k(pair(x0,a))] + [+f.k(pair(0,a)), -o(b)] + [+f.k(pair(0,b)), -o(a)] + [+f.k(pair(x0+1,a)), -f.k(pair(x0,b))] + [+f.k(pair(x0+1,b)), -f.k(pair(x0,a))]
+----------------------------------------------------------------------------------------------------
+constA o PAR   (6 stars, internal sites ['c', 'd', 'f.k'])
+   [+i(y), -f.k(pair(y,a))] + [+f.k(pair(0,x)), -c(x)] + [+f.k(pair(y0+1,a)), -f.k(pair(y0,b))] + [+f.k(pair(y1+1,b)), -f.k(pair(y1,a))] + [+c(zcut), -d(zcut)] + [+d(w), -o(a)]
+   shape B_rec, det True, disj True, exh True, SCT True
+   n=0  Ex=[-o(a)]  probes {a}  factors chained: a  agree
+   n=1  Ex=[-o(a)]  probes {a}  factors chained: a  agree
+   n=2  Ex=[-o(a)]  probes {a}  factors chained: a  agree
+   n=3  Ex=[-o(a)]  probes {a}  factors chained: a  agree
+   n=4  Ex=[-o(a)]  probes {a}  factors chained: a  agree
+   n=5  Ex=[-o(a)]  probes {a}  factors chained: a  agree
+   n=6  Ex=[-o(a)]  probes {a}  factors chained: a  agree
+   closed sequent tests: 21; not exactly one diagram/class/exact: 0; outside U_c^rec: 0; outside the two-waiver universe: 0
+   partial execution of constA o PAR: 4 stars, shape B_rec, pruning removes 0 star(s); verdicts against the cut-union on the closed sequent tests (n <= 6): 0 disagreement(s)
+     [+i(x0), -f.k(pair(x0,a))] + [+f.k(pair(0,x0)), -o(a)] + [+f.k(pair(x0+1,a)), -f.k(pair(x0,b))] + [+f.k(pair(x0+1,b)), -f.k(pair(x0,a))]
+----------------------------------------------------------------------------------------------------
+toN o PAR   (7 stars, internal sites ['c', 'd', 'f.k'])
+   [+i(y), -f.k(pair(y,a))] + [+f.k(pair(0,x)), -c(x)] + [+f.k(pair(y0+1,a)), -f.k(pair(y0,b))] + [+f.k(pair(y1+1,b)), -f.k(pair(y1,a))] + [+c(zcut), -d(zcut)] + [+d(a), -o(0)] + [+d(b), -o(1)]
+   shape B_rec, det True, disj True, exh True, SCT True
+   n=0  Ex=[-o(0)]  probes {0}  factors chained: 0  agree
+   n=1  Ex=[-o(1)]  probes {1}  factors chained: 1  agree
+   n=2  Ex=[-o(0)]  probes {0}  factors chained: 0  agree
+   n=3  Ex=[-o(1)]  probes {1}  factors chained: 1  agree
+   n=4  Ex=[-o(0)]  probes {0}  factors chained: 0  agree
+   n=5  Ex=[-o(1)]  probes {1}  factors chained: 1  agree
+   n=6  Ex=[-o(0)]  probes {0}  factors chained: 0  agree
+   closed sequent tests: 28; not exactly one diagram/class/exact: 0; outside U_c^rec: 0; outside the two-waiver universe: 0
+   partial execution of toN o PAR: 5 stars, shape B_rec, pruning removes 0 star(s); verdicts against the cut-union on the closed sequent tests (n <= 6): 0 disagreement(s)
+     [+i(x0), -f.k(pair(x0,a))] + [+f.k(pair(0,a)), -o(0)] + [+f.k(pair(0,b)), -o(1)] + [+f.k(pair(x0+1,a)), -f.k(pair(x0,b))] + [+f.k(pair(x0+1,b)), -f.k(pair(x0,a))]
+----------------------------------------------------------------------------------------------------
+pred o DBL   (6 stars, internal sites ['c', 'd', 'f.k'])
+   [+i(y), -f.k(pair(y,0))] + [+f.k(pair(0,x)), -c(x)] + [+f.k(pair(y0+1,x)), -f.k(pair(y0,x+2))] + [+c(zcut), -d(zcut)] + [+d(0), -o(0)] + [+d(x+1), -o(x)]
+   shape B_rec, det True, disj True, exh True, SCT True
+   n=0  Ex=[-o(0)]  probes {0}  factors chained: 0  agree
+   n=1  Ex=[-o(1)]  probes {1}  factors chained: 1  agree
+   n=2  Ex=[-o(3)]  probes {3}  factors chained: 3  agree
+   n=3  Ex=[-o(5)]  probes {5}  factors chained: 5  agree
+   n=4  Ex=[-o(7)]  probes {7}  factors chained: 7  agree
+   n=5  Ex=[-o(9)]  probes {9}  factors chained: 9  agree
+   n=6  Ex=[-o(11)]  probes {11}  factors chained: 11  agree
+   closed sequent tests: 28; not exactly one diagram/class/exact: 0; outside U_c^rec: 0; outside the two-waiver universe: 0
+   partial execution of pred o DBL: 4 stars, shape B_rec, pruning removes 0 star(s); verdicts against the cut-union on the closed sequent tests (n <= 6): 0 disagreement(s)
+     [+i(x0), -f.k(pair(x0,0))] + [+f.k(pair(0,0)), -o(0)] + [+f.k(pair(0,x0+1)), -o(x0)] + [+f.k(pair(x0+1,x1)), -f.k(pair(x0,x1+2))]
+----------------------------------------------------------------------------------------------------
+succ o DBL   (5 stars, internal sites ['c', 'd', 'f.k'])
+   [+i(y), -f.k(pair(y,0))] + [+f.k(pair(0,x)), -c(x)] + [+f.k(pair(y0+1,x)), -f.k(pair(y0,x+2))] + [+c(zcut), -d(zcut)] + [+d(x), -o(x+1)]
+   shape B_rec, det True, disj True, exh True, SCT True
+   n=0  Ex=[-o(1)]  probes {1}  factors chained: 1  agree
+   n=1  Ex=[-o(3)]  probes {3}  factors chained: 3  agree
+   n=2  Ex=[-o(5)]  probes {5}  factors chained: 5  agree
+   n=3  Ex=[-o(7)]  probes {7}  factors chained: 7  agree
+   n=4  Ex=[-o(9)]  probes {9}  factors chained: 9  agree
+   n=5  Ex=[-o(11)]  probes {11}  factors chained: 11  agree
+   n=6  Ex=[-o(13)]  probes {13}  factors chained: 13  agree
+   closed sequent tests: 28; not exactly one diagram/class/exact: 0; outside U_c^rec: 0; outside the two-waiver universe: 0
+   partial execution of succ o DBL: 3 stars, shape B_rec, pruning removes 0 star(s); verdicts against the cut-union on the closed sequent tests (n <= 6): 0 disagreement(s)
+     [+i(x0), -f.k(pair(x0,0))] + [+f.k(pair(0,x0)), -o(x0+1)] + [+f.k(pair(x0+1,x1)), -f.k(pair(x0,x1+2))]
+----------------------------------------------------------------------------------------------------
+iszero o DBL   (6 stars, internal sites ['c', 'd', 'f.k'])
+   [+i(y), -f.k(pair(y,0))] + [+f.k(pair(0,x)), -c(x)] + [+f.k(pair(y0+1,x)), -f.k(pair(y0,x+2))] + [+c(zcut), -d(zcut)] + [+d(0), -o(a)] + [+d(x+1), -o(b)]
+   shape B_rec, det True, disj True, exh True, SCT True
+   n=0  Ex=[-o(a)]  probes {a}  factors chained: a  agree
+   n=1  Ex=[-o(b)]  probes {b}  factors chained: b  agree
+   n=2  Ex=[-o(b)]  probes {b}  factors chained: b  agree
+   n=3  Ex=[-o(b)]  probes {b}  factors chained: b  agree
+   n=4  Ex=[-o(b)]  probes {b}  factors chained: b  agree
+   n=5  Ex=[-o(b)]  probes {b}  factors chained: b  agree
+   n=6  Ex=[-o(b)]  probes {b}  factors chained: b  agree
+   closed sequent tests: 21; not exactly one diagram/class/exact: 0; outside U_c^rec: 0; outside the two-waiver universe: 0
+   partial execution of iszero o DBL: 4 stars, shape B_rec, pruning removes 0 star(s); verdicts against the cut-union on the closed sequent tests (n <= 6): 0 disagreement(s)
+     [+i(x0), -f.k(pair(x0,0))] + [+f.k(pair(0,0)), -o(a)] + [+f.k(pair(0,x0+1)), -o(b)] + [+f.k(pair(x0+1,x1)), -f.k(pair(x0,x1+2))]
+----------------------------------------------------------------------------------------------------
+constA_N o DBL   (5 stars, internal sites ['c', 'd', 'f.k'])
+   [+i(y), -f.k(pair(y,0))] + [+f.k(pair(0,x)), -c(x)] + [+f.k(pair(y0+1,x)), -f.k(pair(y0,x+2))] + [+c(zcut), -d(zcut)] + [+d(x), -o(a)]
+   shape B_rec, det True, disj True, exh True, SCT True
+   n=0  Ex=[-o(a)]  probes {a}  factors chained: a  agree
+   n=1  Ex=[-o(a)]  probes {a}  factors chained: a  agree
+   n=2  Ex=[-o(a)]  probes {a}  factors chained: a  agree
+   n=3  Ex=[-o(a)]  probes {a}  factors chained: a  agree
+   n=4  Ex=[-o(a)]  probes {a}  factors chained: a  agree
+   n=5  Ex=[-o(a)]  probes {a}  factors chained: a  agree
+   n=6  Ex=[-o(a)]  probes {a}  factors chained: a  agree
+   closed sequent tests: 21; not exactly one diagram/class/exact: 0; outside U_c^rec: 0; outside the two-waiver universe: 0
+   partial execution of constA_N o DBL: 3 stars, shape B_rec, pruning removes 0 star(s); verdicts against the cut-union on the closed sequent tests (n <= 6): 0 disagreement(s)
+     [+i(x0), -f.k(pair(x0,0))] + [+f.k(pair(0,x0)), -o(a)] + [+f.k(pair(x0+1,x1)), -f.k(pair(x0,x1+2))]
+
+Part 3: both sides (g o M o h)
+----------------------------------------------------------------------------------------------------
+not o PAR o succ   (9 stars, internal sites ['c', 'd', 'f.c', 'f.d', 'f.g.k'])
+   [+i(x), -f.c(x+1)] + [+f.c(zcut), -f.d(zcut)] + [+f.d(y), -f.g.k(pair(y,a))] + [+f.g.k(pair(0,x)), -c(x)] + [+f.g.k(pair(y0+1,a)), -f.g.k(pair(y0,b))] + [+f.g.k(pair(y1+1,b)), -f.g.k(pair(y1,a))] + [+c(zcut), -d(zcut)] + [+d(a), -o(b)] + [+d(b), -o(a)]
+   shape B_rec, det True, disj True, exh True, SCT True
+   n=0  Ex=[-o(a)]  probes {a}  factors chained: a  agree
+   n=1  Ex=[-o(b)]  probes {b}  factors chained: b  agree
+   n=2  Ex=[-o(a)]  probes {a}  factors chained: a  agree
+   n=3  Ex=[-o(b)]  probes {b}  factors chained: b  agree
+   n=4  Ex=[-o(a)]  probes {a}  factors chained: a  agree
+   n=5  Ex=[-o(b)]  probes {b}  factors chained: b  agree
+   n=6  Ex=[-o(a)]  probes {a}  factors chained: a  agree
+   closed sequent tests: 21; not exactly one diagram/class/exact: 0; outside U_c^rec: 0; outside the two-waiver universe: 0
+----------------------------------------------------------------------------------------------------
+toN o PAR o pred   (10 stars, internal sites ['c', 'd', 'f.c', 'f.d', 'f.g.k'])
+   [+i(0), -f.c(0)] + [+i(x+1), -f.c(x)] + [+f.c(zcut), -f.d(zcut)] + [+f.d(y), -f.g.k(pair(y,a))] + [+f.g.k(pair(0,x)), -c(x)] + [+f.g.k(pair(y0+1,a)), -f.g.k(pair(y0,b))] + [+f.g.k(pair(y1+1,b)), -f.g.k(pair(y1,a))] + [+c(zcut), -d(zcut)] + [+d(a), -o(0)] + [+d(b), -o(1)]
+   shape B_rec, det True, disj True, exh True, SCT True
+   n=0  Ex=[-o(0)]  probes {0}  factors chained: 0  agree
+   n=1  Ex=[-o(0)]  probes {0}  factors chained: 0  agree
+   n=2  Ex=[-o(1)]  probes {1}  factors chained: 1  agree
+   n=3  Ex=[-o(0)]  probes {0}  factors chained: 0  agree
+   n=4  Ex=[-o(1)]  probes {1}  factors chained: 1  agree
+   n=5  Ex=[-o(0)]  probes {0}  factors chained: 0  agree
+   n=6  Ex=[-o(1)]  probes {1}  factors chained: 1  agree
+   closed sequent tests: 28; not exactly one diagram/class/exact: 0; outside U_c^rec: 0; outside the two-waiver universe: 0
+----------------------------------------------------------------------------------------------------
+pred o DBL o swap01   (10 stars, internal sites ['c', 'd', 'f.c', 'f.d', 'f.g.k'])
+   [+i(0), -f.c(1)] + [+i(1), -f.c(0)] + [+i(x+2), -f.c(x+3)] + [+f.c(zcut), -f.d(zcut)] + [+f.d(y), -f.g.k(pair(y,0))] + [+f.g.k(pair(0,x)), -c(x)] + [+f.g.k(pair(y0+1,x)), -f.g.k(pair(y0,x+2))] + [+c(zcut), -d(zcut)] + [+d(0), -o(0)] + [+d(x+1), -o(x)]
+   shape B_rec, det True, disj True, exh True, SCT True
+   n=0  Ex=[-o(1)]  probes {1}  factors chained: 1  agree
+   n=1  Ex=[-o(0)]  probes {0}  factors chained: 0  agree
+   n=2  Ex=[-o(5)]  probes {5}  factors chained: 5  agree
+   n=3  Ex=[-o(7)]  probes {7}  factors chained: 7  agree
+   n=4  Ex=[-o(9)]  probes {9}  factors chained: 9  agree
+   n=5  Ex=[-o(11)]  probes {11}  factors chained: 11  agree
+   n=6  Ex=[-o(13)]  probes {13}  factors chained: 13  agree
+   closed sequent tests: 28; not exactly one diagram/class/exact: 0; outside U_c^rec: 0; outside the two-waiver universe: 0
+----------------------------------------------------------------------------------------------------
+iszero o DBL o pred   (9 stars, internal sites ['c', 'd', 'f.c', 'f.d', 'f.g.k'])
+   [+i(0), -f.c(0)] + [+i(x+1), -f.c(x)] + [+f.c(zcut), -f.d(zcut)] + [+f.d(y), -f.g.k(pair(y,0))] + [+f.g.k(pair(0,x)), -c(x)] + [+f.g.k(pair(y0+1,x)), -f.g.k(pair(y0,x+2))] + [+c(zcut), -d(zcut)] + [+d(0), -o(a)] + [+d(x+1), -o(b)]
+   shape B_rec, det True, disj True, exh True, SCT True
+   n=0  Ex=[-o(a)]  probes {a}  factors chained: a  agree
+   n=1  Ex=[-o(a)]  probes {a}  factors chained: a  agree
+   n=2  Ex=[-o(b)]  probes {b}  factors chained: b  agree
+   n=3  Ex=[-o(b)]  probes {b}  factors chained: b  agree
+   n=4  Ex=[-o(b)]  probes {b}  factors chained: b  agree
+   n=5  Ex=[-o(b)]  probes {b}  factors chained: b  agree
+   n=6  Ex=[-o(b)]  probes {b}  factors chained: b  agree
+   closed sequent tests: 21; not exactly one diagram/class/exact: 0; outside U_c^rec: 0; outside the two-waiver universe: 0
+
+Part 4 (beyond the brief): two members composed, PAR o DBL (parity of 2n)
+----------------------------------------------------------------------------------------------------
+PAR o DBL   (8 stars, internal sites ['c', 'd', 'f.k', 'g.k'])
+   [+i(y), -f.k(pair(y,0))] + [+f.k(pair(0,x)), -c(x)] + [+f.k(pair(y0+1,x)), -f.k(pair(y0,x+2))] + [+c(zcut), -d(zcut)] + [+d(y), -g.k(pair(y,a))] + [+g.k(pair(0,x)), -o(x)] + [+g.k(pair(y0+1,a)), -g.k(pair(y0,b))] + [+g.k(pair(y1+1,b)), -g.k(pair(y1,a))]
+   shape B_rec, det True, disj True, exh True, SCT True
+   n=0  Ex=[-o(a)]  probes {a}  factors chained: a  agree
+   n=1  Ex=[-o(a)]  probes {a}  factors chained: a  agree
+   n=2  Ex=[-o(a)]  probes {a}  factors chained: a  agree
+   n=3  Ex=[-o(a)]  probes {a}  factors chained: a  agree
+   n=4  Ex=[-o(a)]  probes {a}  factors chained: a  agree
+   n=5  Ex=[-o(a)]  probes {a}  factors chained: a  agree
+   n=6  Ex=[-o(a)]  probes {a}  factors chained: a  agree
+   closed sequent tests: 21; not exactly one diagram/class/exact: 0; outside U_c^rec: 0; outside the two-waiver universe: 0
+time 7.0s

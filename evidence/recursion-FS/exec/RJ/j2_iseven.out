@@ -1,0 +1,55 @@
+(1) which H3_c clauses fail, against [-p(2)] + eps (first failing clause reported)
+    is-even (H)              partner=h3c     E1: H3c | E2: uneven split
+    is-even (H)              partner=noeven  E1: two skeleton partners at ('k', 1), ('R', 7, 0) | E2: two skeleton partners at ('k', 1), ('R', 7, 0)
+    is-even_E (entry star)   partner=h3c     E1: H3c | E2: uneven split
+    is-even_E (entry star)   partner=noeven  E1: two skeleton partners at ('k', 1) | E2: two skeleton partners at ('k', 1)
+    rec-const-a              partner=h3c     E1: H3c | E2: uneven split
+    rec-const-a              partner=noeven  E1: two skeleton partners at ('k', 1), ('R', 5, 0) | E2: two skeleton partners at ('k', 1), ('R', 5, 0)
+(2) closed sequent tests [-p(c)] + C, C in {empty, eps, split}; partner conditions off;
+    anchored at the point; count = classes up to shadows (E1 / E2), overflow flags
+    is-even (H)  c=0  empty:1/1  eps:1/1  split:1/1
+    is-even (H)  c=1  empty:1/1  eps:1/1  split:1/1
+    is-even (H)  c=2  empty:1/1  eps:1/1  split:1/1
+    is-even (H)  c=3  empty:1/1  eps:1/1  split:1/1
+    is-even (H)  c=4  empty:1/1  eps:1/1  split:1/1
+    is-even (H)  c=5  empty:1/1  eps:1/1  split:1/1
+    is-even (H)  c=6  empty:1/1  eps:1/1  split:1/1
+    is-even (H)  c=7  empty:1/1  eps:1/1  split:1/1
+    is-even (H)  c=8  empty:1/1  eps:1/1  split:1/1
+    is-even_E    c=0  empty:1/1  eps:1/1  split:1/1
+    is-even_E    c=1  empty:1/1  eps:1/1  split:1/1
+    is-even_E    c=2  empty:1/1  eps:1/1  split:1/1
+    is-even_E    c=3  empty:1/1  eps:1/1  split:1/1
+    is-even_E    c=4  empty:1/1  eps:1/1  split:1/1
+    is-even_E    c=5  empty:1/1  eps:1/1  split:1/1
+    is-even_E    c=6  empty:1/1  eps:1/1  split:1/1
+    is-even_E    c=7  empty:1/1  eps:1/1  split:1/1
+    is-even_E    c=8  empty:1/1  eps:1/1  split:1/1
+    rec-const-a  c=0  empty:1/1  eps:1/1  split:1/1
+    rec-const-a  c=1  empty:1/1  eps:1/1  split:1/1
+    rec-const-a  c=2  empty:1/1  eps:1/1  split:1/1
+    rec-const-a  c=3  empty:1/1  eps:1/1  split:1/1
+    rec-const-a  c=4  empty:1/1  eps:1/1  split:1/1
+    rec-const-a  c=5  empty:1/1  eps:1/1  split:1/1
+    rec-const-a  c=6  empty:1/1  eps:1/1  split:1/1
+    rec-const-a  c=7  empty:1/1  eps:1/1  split:1/1
+    rec-const-a  c=8  empty:1/1  eps:1/1  split:1/1
+    tests not giving exactly one class without overflow on both executors: 0
+(3) the generic sequent test [-p(v)] + eps (anchored, partner conditions off)
+    is-even (H)            VB6: 4/4 ovf; VB8: 6/6 ovf; VB10: 8/8 ovf; VB12: 10/10 ovf
+    is-even_E              VB6: 3/3 ovf; VB8: 5/5 ovf; VB10: 7/7 ovf; VB12: 9/9 ovf
+    rec-const-a            VB6: 4/4 ovf; VB8: 6/6 ovf; VB10: 8/8 ovf; VB12: 10/10 ovf
+    const-a (admissible)   VB6: 1/1; VB8: 1/1; VB10: 1/1; VB12: 1/1
+    (const-a and rec-const-a compute the same function; the generic test separates them)
+(4) convention (c): VIF's co-point shape at o, C(a,b) at {o : 2, q : 2, q2 : 2}
+    point a   against C(a,b): E1 pass (classes 1, ovf False)
+    point b   against C(a,b): E1 pass (classes 1, ovf False)
+    generic w against C(a,b): E1 fail (classes 3, ovf True)
+    is-even vs [-p(0)] + C(a,b): E1 ovf (1 cls, ovf True); E2 ovf (1 cls, ovf True)
+    is-even vs [-p(1)] + C(a,b): E1 ovf (1 cls, ovf True); E2 ovf (1 cls, ovf True)
+    is-even vs [-p(2)] + C(a,b): E1 ovf (1 cls, ovf True); E2 ovf (1 cls, ovf True)
+    is-even vs [-p(3)] + C(a,b): E1 ovf (1 cls, ovf True); E2 ovf (1 cls, ovf True)
+    is-even vs [-p(4)] + C(a,b): E1 ovf (1 cls, ovf True); E2 ovf (1 cls, ovf True)
+    is-even vs [-p(5)] + C(a,b): E1 ovf (1 cls, ovf True); E2 ovf (1 cls, ovf True)
+    is-even vs [-p(6)] + C(a,b): E1 ovf (1 cls, ovf True); E2 ovf (1 cls, ovf True)
+time 0.8s

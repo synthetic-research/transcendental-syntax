@@ -1,0 +1,144 @@
+====================================================================================================
+PAR: [+i(y), -k(pair(y,a))] + [+k(pair(0,x)), -o(x)] + [+k(pair(y0+1,a)), -k(pair(y0,b))] + [+k(pair(y1+1,b)), -k(pair(y1,a))]
+   sites ['i', 'k', 'o']
+ n = 0
+   [-i(0)] + 0        E1: 1 diagram(s), 1 class(es), ovf False | [-i(0)]-p1-p2 | act=[-o(a)]
+                          E2: 1 diagram(s), 1 class(es), ovf False, U_c^rec True [-o(a)] | E3: pass?
+   [-i(0)] + eps      E1: 1 diagram(s), 1 class(es), ovf False | [-i(0)]-p1-p2-[+o(w)] | w=a
+                          E2: 1 diagram(s), 1 class(es), ovf False, U_c^rec True  | E3: pass?
+   [-i(0)] + a|b      E1: 1 diagram(s), 1 class(es), ovf False | [-i(0)]-p1-p2-[+o(a)] | alt=+o(a)
+                          E2: 1 diagram(s), 1 class(es), ovf False, U_c^rec True  | E3: pass?
+   probes [-i(0)] + [+o(d)] passing: {a}   reference value: a
+ n = 1
+   [-i(1)] + 0        E1: 1 diagram(s), 1 class(es), ovf False | [-i(1)]-p1-p3-p2 | act=[-o(b)]
+                          E2: 1 diagram(s), 1 class(es), ovf False, U_c^rec True [-o(b)] | E3: pass?
+   [-i(1)] + eps      E1: 1 diagram(s), 1 class(es), ovf False | [-i(1)]-p1-p3-p2-[+o(w)] | w=b
+                          E2: 1 diagram(s), 1 class(es), ovf False, U_c^rec True  | E3: pass?
+   [-i(1)] + a|b      E1: 1 diagram(s), 1 class(es), ovf False | [-i(1)]-p1-p3-p2-[+o(b)] | alt=+o(b)
+                          E2: 1 diagram(s), 1 class(es), ovf False, U_c^rec True  | E3: pass?
+   probes [-i(1)] + [+o(d)] passing: {b}   reference value: b
+ n = 2
+   [-i(2)] + 0        E1: 1 diagram(s), 1 class(es), ovf False | [-i(2)]-p1-p3-p4-p2 | act=[-o(a)]
+                          E2: 1 diagram(s), 1 class(es), ovf False, U_c^rec True [-o(a)] | E3: pass?
+   [-i(2)] + eps      E1: 1 diagram(s), 1 class(es), ovf False | [-i(2)]-p1-p3-p4-p2-[+o(w)] | w=a
+                          E2: 1 diagram(s), 1 class(es), ovf False, U_c^rec True  | E3: pass?
+   [-i(2)] + a|b      E1: 1 diagram(s), 1 class(es), ovf False | [-i(2)]-p1-p3-p4-p2-[+o(a)] | alt=+o(a)
+                          E2: 1 diagram(s), 1 class(es), ovf False, U_c^rec True  | E3: pass?
+   probes [-i(2)] + [+o(d)] passing: {a}   reference value: a
+ n = 3
+   [-i(3)] + 0        E1: 1 diagram(s), 1 class(es), ovf False | [-i(3)]-p1-p3-p4-p3-p2 | act=[-o(b)]
+                          E2: 1 diagram(s), 1 class(es), ovf False, U_c^rec True [-o(b)] | E3: pass?
+   [-i(3)] + eps      E1: 1 diagram(s), 1 class(es), ovf False | [-i(3)]-p1-p3-p4-p3-p2-[+o(w)] | w=b
+                          E2: 1 diagram(s), 1 class(es), ovf False, U_c^rec True  | E3: pass?
+   [-i(3)] + a|b      E1: 1 diagram(s), 1 class(es), ovf False | [-i(3)]-p1-p3-p4-p3-p2-[+o(b)] | alt=+o(b)
+                          E2: 1 diagram(s), 1 class(es), ovf False, U_c^rec True  | E3: pass?
+   probes [-i(3)] + [+o(d)] passing: {b}   reference value: b
+ n = 4
+   [-i(4)] + 0        E1: 1 diagram(s), 1 class(es), ovf False | [-i(4)]-p1-p3-p4-p3-p4-p2 | act=[-o(a)]
+                          E2: 1 diagram(s), 1 class(es), ovf False, U_c^rec True [-o(a)] | E3: pass?
+   [-i(4)] + eps      E1: 1 diagram(s), 1 class(es), ovf False | [-i(4)]-p1-p3-p4-p3-p4-p2-[+o(w)] | w=a
+                          E2: 1 diagram(s), 1 class(es), ovf False, U_c^rec True  | E3: pass?
+   [-i(4)] + a|b      E1: 1 diagram(s), 1 class(es), ovf False | [-i(4)]-p1-p3-p4-p3-p4-p2-[+o(a)] | alt=+o(a)
+                          E2: 1 diagram(s), 1 class(es), ovf False, U_c^rec True  | E3: pass?
+   probes [-i(4)] + [+o(d)] passing: {a}   reference value: a
+ n = 5
+   [-i(5)] + 0        E1: 1 diagram(s), 1 class(es), ovf False | [-i(5)]-p1-p3-p4-p3-p4-p3-p2 | act=[-o(b)]
+                          E2: 1 diagram(s), 1 class(es), ovf False, U_c^rec True [-o(b)] | E3: pass?
+   [-i(5)] + eps      E1: 1 diagram(s), 1 class(es), ovf False | [-i(5)]-p1-p3-p4-p3-p4-p3-p2-[+o(w)] | w=b
+                          E2: 1 diagram(s), 1 class(es), ovf False, U_c^rec True  | E3: pass?
+   [-i(5)] + a|b      E1: 1 diagram(s), 1 class(es), ovf False | [-i(5)]-p1-p3-p4-p3-p4-p3-p2-[+o(b)] | alt=+o(b)
+                          E2: 1 diagram(s), 1 class(es), ovf False, U_c^rec True  | E3: pass?
+   probes [-i(5)] + [+o(d)] passing: {b}   reference value: b
+ n = 6
+   [-i(6)] + 0        E1: 1 diagram(s), 1 class(es), ovf False | [-i(6)]-p1-p3-p4-p3-p4-p3-p4-p2 | act=[-o(a)]
+                          E2: 1 diagram(s), 1 class(es), ovf False, U_c^rec True [-o(a)] | E3: pass?
+   [-i(6)] + eps      E1: 1 diagram(s), 1 class(es), ovf False | [-i(6)]-p1-p3-p4-p3-p4-p3-p4-p2-[+o(w)] | w=a
+                          E2: 1 diagram(s), 1 class(es), ovf False, U_c^rec True  | E3: pass?
+   [-i(6)] + a|b      E1: 1 diagram(s), 1 class(es), ovf False | [-i(6)]-p1-p3-p4-p3-p4-p3-p4-p2-[+o(a)] | alt=+o(a)
+                          E2: 1 diagram(s), 1 class(es), ovf False, U_c^rec True  | E3: pass?
+   probes [-i(6)] + [+o(d)] passing: {a}   reference value: a
+   n <= 12, every co-point: 39 tests, 0 without exactly one diagram and one class, exact
+====================================================================================================
+DBL: [+i(y), -k(pair(y,0))] + [+k(pair(0,x)), -o(x)] + [+k(pair(y0+1,x)), -k(pair(y0,x+2))]
+   sites ['i', 'k', 'o']
+ n = 0
+   [-i(0)] + 0        E1: 1 diagram(s), 1 class(es), ovf False | [-i(0)]-d1-d2 | act=[-o(0)]
+                          E2: 1 diagram(s), 1 class(es), ovf False, U_c^rec True [-o(0)] | E3: pass?
+   [-i(0)] + eps      E1: 1 diagram(s), 1 class(es), ovf False | [-i(0)]-d1-d2-[+o(w)] | w=0
+                          E2: 1 diagram(s), 1 class(es), ovf False, U_c^rec True  | E3: pass?
+   [-i(0)] + 0|sw     E1: 1 diagram(s), 1 class(es), ovf False | [-i(0)]-d1-d2-[+o(0)] | alt=+o(0)
+                          E2: 1 diagram(s), 1 class(es), ovf False, U_c^rec True  | E3: pass?
+   [-i(0)] + 0|1|ssw  E1: 1 diagram(s), 1 class(es), ovf False | [-i(0)]-d1-d2-[+o(0)] | alt=+o(0)
+                          E2: 1 diagram(s), 1 class(es), ovf False, U_c^rec True  | E3: pass?
+   probes [-i(0)] + [+o(d)] passing: {0}   reference value: 0
+ n = 1
+   [-i(1)] + 0        E1: 1 diagram(s), 1 class(es), ovf False | [-i(1)]-d1-d3-d2 | act=[-o(2)]
+                          E2: 1 diagram(s), 1 class(es), ovf False, U_c^rec True [-o(2)] | E3: pass?
+   [-i(1)] + eps      E1: 1 diagram(s), 1 class(es), ovf False | [-i(1)]-d1-d3-d2-[+o(w)] | w=2
+                          E2: 1 diagram(s), 1 class(es), ovf False, U_c^rec True  | E3: pass?
+   [-i(1)] + 0|sw     E1: 1 diagram(s), 1 class(es), ovf False | [-i(1)]-d1-d3-d2-[+o(w+1)] | alt=+o(w+1)
+                          E2: 1 diagram(s), 1 class(es), ovf False, U_c^rec True  | E3: pass?
+   [-i(1)] + 0|1|ssw  E1: 1 diagram(s), 1 class(es), ovf False | [-i(1)]-d1-d3-d2-[+o(w+2)] | alt=+o(w+2)
+                          E2: 1 diagram(s), 1 class(es), ovf False, U_c^rec True  | E3: pass?
+   probes [-i(1)] + [+o(d)] passing: {2}   reference value: 2
+ n = 2
+   [-i(2)] + 0        E1: 1 diagram(s), 1 class(es), ovf False | [-i(2)]-d1-d3-d3-d2 | act=[-o(4)]
+                          E2: 1 diagram(s), 1 class(es), ovf False, U_c^rec True [-o(4)] | E3: pass?
+   [-i(2)] + eps      E1: 1 diagram(s), 1 class(es), ovf False | [-i(2)]-d1-d3-d3-d2-[+o(w)] | w=4
+                          E2: 1 diagram(s), 1 class(es), ovf False, U_c^rec True  | E3: pass?
+   [-i(2)] + 0|sw     E1: 1 diagram(s), 1 class(es), ovf False | [-i(2)]-d1-d3-d3-d2-[+o(w+1)] | alt=+o(w+1)
+                          E2: 1 diagram(s), 1 class(es), ovf False, U_c^rec True  | E3: pass?
+   [-i(2)] + 0|1|ssw  E1: 1 diagram(s), 1 class(es), ovf False | [-i(2)]-d1-d3-d3-d2-[+o(w+2)] | alt=+o(w+2)
+                          E2: 1 diagram(s), 1 class(es), ovf False, U_c^rec True  | E3: pass?
+   probes [-i(2)] + [+o(d)] passing: {4}   reference value: 4
+ n = 3
+   [-i(3)] + 0        E1: 1 diagram(s), 1 class(es), ovf False | [-i(3)]-d1-d3-d3-d3-d2 | act=[-o(6)]
+                          E2: 1 diagram(s), 1 class(es), ovf False, U_c^rec True [-o(6)] | E3: pass?
+   [-i(3)] + eps      E1: 1 diagram(s), 1 class(es), ovf False | [-i(3)]-d1-d3-d3-d3-d2-[+o(w)] | w=6
+                          E2: 1 diagram(s), 1 class(es), ovf False, U_c^rec True  | E3: pass?
+   [-i(3)] + 0|sw     E1: 1 diagram(s), 1 class(es), ovf False | [-i(3)]-d1-d3-d3-d3-d2-[+o(w+1)] | alt=+o(w+1)
+                          E2: 1 diagram(s), 1 class(es), ovf False, U_c^rec True  | E3: pass?
+   [-i(3)] + 0|1|ssw  E1: 1 diagram(s), 1 class(es), ovf False | [-i(3)]-d1-d3-d3-d3-d2-[+o(w+2)] | alt=+o(w+2)
+                          E2: 1 diagram(s), 1 class(es), ovf False, U_c^rec True  | E3: pass?
+   probes [-i(3)] + [+o(d)] passing: {6}   reference value: 6
+ n = 4
+   [-i(4)] + 0        E1: 1 diagram(s), 1 class(es), ovf False | [-i(4)]-d1-d3-d3-d3-d3-d2 | act=[-o(8)]
+                          E2: 1 diagram(s), 1 class(es), ovf False, U_c^rec True [-o(8)] | E3: pass?
+   [-i(4)] + eps      E1: 1 diagram(s), 1 class(es), ovf False | [-i(4)]-d1-d3-d3-d3-d3-d2-[+o(w)] | w=8
+                          E2: 1 diagram(s), 1 class(es), ovf False, U_c^rec True  | E3: pass?
+   [-i(4)] + 0|sw     E1: 1 diagram(s), 1 class(es), ovf False | [-i(4)]-d1-d3-d3-d3-d3-d2-[+o(w+1)] | alt=+o(w+1)
+                          E2: 1 diagram(s), 1 class(es), ovf False, U_c^rec True  | E3: pass?
+   [-i(4)] + 0|1|ssw  E1: 1 diagram(s), 1 class(es), ovf False | [-i(4)]-d1-d3-d3-d3-d3-d2-[+o(w+2)] | alt=+o(w+2)
+                          E2: 1 diagram(s), 1 class(es), ovf False, U_c^rec True  | E3: pass?
+   probes [-i(4)] + [+o(d)] passing: {8}   reference value: 8
+ n = 5
+   [-i(5)] + 0        E1: 1 diagram(s), 1 class(es), ovf False | [-i(5)]-d1-d3-d3-d3-d3-d3-d2 | act=[-o(10)]
+                          E2: 1 diagram(s), 1 class(es), ovf False, U_c^rec True [-o(10)] | E3: pass?
+   [-i(5)] + eps      E1: 1 diagram(s), 1 class(es), ovf False | [-i(5)]-d1-d3-d3-d3-d3-d3-d2-[+o(w)] | w=10
+                          E2: 1 diagram(s), 1 class(es), ovf False, U_c^rec True  | E3: pass?
+   [-i(5)] + 0|sw     E1: 1 diagram(s), 1 class(es), ovf False | [-i(5)]-d1-d3-d3-d3-d3-d3-d2-[+o(w+1)] | alt=+o(w+1)
+                          E2: 1 diagram(s), 1 class(es), ovf False, U_c^rec True  | E3: pass?
+   [-i(5)] + 0|1|ssw  E1: 1 diagram(s), 1 class(es), ovf False | [-i(5)]-d1-d3-d3-d3-d3-d3-d2-[+o(w+2)] | alt=+o(w+2)
+                          E2: 1 diagram(s), 1 class(es), ovf False, U_c^rec True  | E3: pass?
+   probes [-i(5)] + [+o(d)] passing: {10}   reference value: 10
+ n = 6
+   [-i(6)] + 0        E1: 1 diagram(s), 1 class(es), ovf False | [-i(6)]-d1-d3-d3-d3-d3-d3-d3-d2 | act=[-o(12)]
+                          E2: 1 diagram(s), 1 class(es), ovf False, U_c^rec True [-o(12)] | E3: pass?
+   [-i(6)] + eps      E1: 1 diagram(s), 1 class(es), ovf False | [-i(6)]-d1-d3-d3-d3-d3-d3-d3-d2-[+o(w)] | w=12
+                          E2: 1 diagram(s), 1 class(es), ovf False, U_c^rec True  | E3: pass?
+   [-i(6)] + 0|sw     E1: 1 diagram(s), 1 class(es), ovf False | [-i(6)]-d1-d3-d3-d3-d3-d3-d3-d2-[+o(w+1)] | alt=+o(w+1)
+                          E2: 1 diagram(s), 1 class(es), ovf False, U_c^rec True  | E3: pass?
+   [-i(6)] + 0|1|ssw  E1: 1 diagram(s), 1 class(es), ovf False | [-i(6)]-d1-d3-d3-d3-d3-d3-d3-d2-[+o(w+2)] | alt=+o(w+2)
+                          E2: 1 diagram(s), 1 class(es), ovf False, U_c^rec True  | E3: pass?
+   probes [-i(6)] + [+o(d)] passing: {12}   reference value: 12
+   n <= 12, every co-point: 52 tests, 0 without exactly one diagram and one class, exact
+====================================================================================================
+The unanchored vh loop (vh.diagrams from every star): correct saturated diagrams found, those
+with the point, and overflow (generic chains), at VB = n + 4, against [-i(n)] + eps
+   PAR  n=0: 1/1 ovf  n=1: 1/1 ovf  n=2: 1/1 ovf  n=3: 1/1 ovf  n=4: 1/1 ovf
+   DBL  n=0: 1/1 ovf  n=1: 1/1 ovf  n=2: 1/1 ovf  n=3: 1/1 ovf  n=4: 1/1 ovf
+====================================================================================================
+DBL2, a second presentation of doubling in the slice universe: [+i(y), -m(y)] + [+m(0), -k(pair(0,0))] + [+m(1), -k(pair(0,2))] + [+m(y+2), -k(pair(y,4))] + [+k(pair(0,x)), -o(x)] + [+k(pair(y+1,x)), -k(pair(y,x+2))]
+   shape B_rec, det True, disj True, exh {'i': True, 'k': True, 'm': True}, SCT True
+   Ex(DBL2 + [-i(n)]) actualised, n <= 6: 0:0(1 cls)  1:2(1 cls)  2:4(1 cls)  3:6(1 cls)  4:8(1 cls)  5:10(1 cls)  6:12(1 cls)
+time 0.6s

@@ -1,0 +1,27 @@
+(1) point-free tests (no input point): classes at VB 6 / 8 / 10, E1 | E2
+    const-a      vs [+o(a)]  E1 1 1 1 | E2 1 1 1
+    const-a      vs [+o(w)]  E1 1 1 1 | E2 1 1 1
+    rec-const-a  vs [+o(a)]  E1 5+ 7+ 9+ | E2 5+ 7+ 9+
+    rec-const-a  vs [+o(w)]  E1 5+ 7+ 9+ | E2 5+ 7+ 9+
+    is-even (H)  vs [+o(a)]  E1 5+ 7+ 9+ | E2 5+ 7+ 9+
+    is-even (H)  vs [+o(w)]  E1 5+ 7+ 9+ | E2 5+ 7+ 9+
+    ("+" = overflow; a growing count with overflow means unboundedly many classes)
+(2) closed probes [-p(c)] + [+o(d)], anchored at the point (E1 / E2 verdicts)
+    c=0  (const-a/rec-const-a) a:p/p  b:f/f
+    c=1  (const-a/rec-const-a) a:p/p  b:f/f
+    c=2  (const-a/rec-const-a) a:p/p  b:f/f
+    c=3  (const-a/rec-const-a) a:p/p  b:f/f
+    c=4  (const-a/rec-const-a) a:p/p  b:f/f
+    c=5  (const-a/rec-const-a) a:p/p  b:f/f
+    c=6  (const-a/rec-const-a) a:p/p  b:f/f
+    c=7  (const-a/rec-const-a) a:p/p  b:f/f
+    probes where the two constellations or the two executors disagree: 0
+(3) the pad-uneven split at {i : 2, o : 2}, baseline H3_c (E1 / E2 classes)
+    pad-uneven v/empty:pp v/eps:pp v/split:pp a/empty:pp a/eps:pp a/split:pp b/empty:pp b/eps:pp b/split:pp
+    eta_2      v/empty:pp v/eps:pp v/split:pp a/empty:pp a/eps:pp a/split:pp b/empty:pp b/eps:pp b/split:pp
+    (p = pass, f = fail; first letter E1, second E2)
+time 0.4s
+(4) an output-free alternative: f0 = [+i(a), -o(a)] + [+i(b)] at {i : 2, o : 2}
+    partner=h3c     v/empty:ff v/eps:ff v/split:ff v/probe-a:ff v/probe-b:ff a/empty:ff a/eps:ff a/split:ff a/probe-a:ff a/probe-b:ff b/empty:ff b/eps:ff b/split:ff b/probe-a:ff b/probe-b:ff
+    partner=noeven  v/empty:pp v/eps:ff v/split:ff v/probe-a:ff v/probe-b:pp a/empty:pp a/eps:pp a/split:pp a/probe-a:pp a/probe-b:ff b/empty:pp b/eps:pp b/split:pp b/probe-a:pp b/probe-b:pp
+time 0.4s

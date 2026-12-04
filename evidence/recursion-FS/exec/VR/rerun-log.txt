@@ -1,0 +1,6 @@
+rerun by the coordinator, 2026-11-28T13:45Z: VR's run_all.sh from copies in scratchpad/target-P1/checks-VR
+vr_checks.out byte-identical
+vr_checks2.out byte-identical
+vr_checks3.out byte-identical
+xre_checks.out byte-identical
+exRE/: byte-identical to ../RE/ (rec_engine.py, rec_pole.py, zoo.py)

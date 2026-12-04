@@ -1,0 +1,32 @@
+== 1. presentations of one function, under ~in (c <= 6, battery at {o})
+   DBL vs DBL2 (both in the slice universe)     pole FS: 182 tests, 0 disagreement(s); passes 35/35; universe failures 0/0
+   DBL vs DBL2 (both in the slice universe)     pole RE: 182 tests, 0 disagreement(s); passes 35/35; universe failures 0/0
+   DBL vs D3 (VR; D3 needs relaxations at i)    pole FS: 182 tests, 182 disagreement(s); passes 35/0; universe failures 0/182
+   DBL vs D3 (VR; D3 needs relaxations at i)    pole RE: 182 tests, 0 disagreement(s); passes 35/35; universe failures 0/0
+   PAR vs is-even_E (RJ)                        pole FS: 56 tests, 0 disagreement(s); passes 28/28; universe failures 0/0
+   PAR vs is-even_E (RJ)                        pole RE: 56 tests, 0 disagreement(s); passes 28/28; universe failures 0/0
+   PAR vs is-even x4 (RE)                       pole FS: 56 tests, 0 disagreement(s); passes 28/28; universe failures 0/0
+   PAR vs is-even x4 (RE)                       pole RE: 56 tests, 0 disagreement(s); passes 28/28; universe failures 0/0
+   PAR vs is-even (H)                           pole FS: 56 tests, 56 disagreement(s); passes 28/0; universe failures 0/56
+   PAR vs is-even (H)                           pole RE: 56 tests, 0 disagreement(s); passes 28/28; universe failures 0/0
+
+== 2. the cuts preserve ~in: composites with case-defined arrows (c <= 6)
+   pred o DBL vs pred o DBL2                    pole FS: 182 tests, 0 disagreement(s); passes 35/35; universe failures 0/0
+   iszero o DBL vs iszero o DBL2                pole FS: 56 tests, 0 disagreement(s); passes 28/28; universe failures 0/0
+   DBL o succ vs DBL2 o succ                    pole FS: 182 tests, 0 disagreement(s); passes 35/35; universe failures 0/0
+   DBL o swap01 vs DBL2 o swap01                pole FS: 182 tests, 0 disagreement(s); passes 35/35; universe failures 0/0
+   DBL o pred vs DBL o pred2 (pred2 ~c pred)    pole FS: 182 tests, 0 disagreement(s); passes 35/35; universe failures 0/0
+   not o PAR vs not o is-even_E                 pole FS: 56 tests, 0 disagreement(s); passes 28/28; universe failures 0/0
+
+== 3. generic interface tests: ~c separates presentations that ~in identifies (E1, trace shadows)
+   DBL   vs [-i(v)] + ([+o(0)] + [+o(2)]), VB=8: universe True; 2 diagram(s), 2 class(es), ovf True
+   DBL   vs [-i(v)] + ([+o(0)] + [+o(2)]), VB=10: universe True; 2 diagram(s), 2 class(es), ovf True
+   DBL   vs [-i(v)] + ([+o(0)] + [+o(2)]), VB=12: universe True; 2 diagram(s), 2 class(es), ovf True
+   DBL2  vs [-i(v)] + ([+o(0)] + [+o(2)]), VB=8: universe True; 2 diagram(s), 1 class(es), ovf True
+   DBL2  vs [-i(v)] + ([+o(0)] + [+o(2)]), VB=10: universe True; 2 diagram(s), 1 class(es), ovf True
+   DBL2  vs [-i(v)] + ([+o(0)] + [+o(2)]), VB=12: universe True; 2 diagram(s), 1 class(es), ovf True
+   PAR       vs [-i(v)] + ([+o(a)] + [+o(b)]), VB=8: 5 diagram(s), 5 class(es), ovf True
+   PAR       vs [-i(v)] + ([+o(a)] + [+o(b)]), VB=12: 9 diagram(s), 9 class(es), ovf True
+   is-even_E vs [-i(v)] + ([+o(a)] + [+o(b)]), VB=8: 10 diagram(s), 5 class(es), ovf True
+   is-even_E vs [-i(v)] + ([+o(a)] + [+o(b)]), VB=12: 18 diagram(s), 9 class(es), ovf True
+time 4.5s

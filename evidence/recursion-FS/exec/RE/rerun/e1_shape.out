@@ -1,0 +1,46 @@
+== (1) is-even, literally H's (input p renamed i):
+    [+i(0), -o(a)] + [+i(1), -o(b)] + [+i(y+2), -k(y)] + [+k(0), -o(a)] + [+k(1), -o(b)] + [+k(y+2), -k(y)]
+   R_c+ universe (VIK analyse, member side only, no test): (False, 'uneven split')
+   with the p-split made even (recursive call removed): (False, 'uneven split')
+   the k-split alone (self-loop at k): (False, 'uneven split')
+   is-even against the consumer [+o(w)] (VIK analyse): (False, 'uneven split')
+   skeleton ports and their partners (typed duality: same site, opposite sign):
+     M-split@i              +i  partners: 
+     M-split@i              -k  partners: M-split@k+k
+     M-split@i              -o  partners: T-star6+o
+     M-split@k              -k  partners: M-split@k+k
+     M-split@k              +k  partners: M-split@i-k, M-split@k-k   <- more than one partner: H3_c fails
+     M-split@k              -o  partners: T-star6+o
+     T-star6                +o  partners: M-split@i-o, M-split@k-o   <- more than one partner: H3_c fails
+
+== (2) the zoo: shape, properties, SCT, and runs against the reference function
+is-even (H)                  stars= 6  B_rec=yes  determinate=True  disjoint=True  exhaustive=True  SCT=True
+                             runs n=0..40: 0 mismatches with the reference function, longest run 21 steps
+is-even unrolled x4          stars= 6  B_rec=yes  determinate=True  disjoint=True  exhaustive=True  SCT=True
+                             runs n=0..40: 0 mismatches with the reference function, longest run 12 steps
+fold(2, a, not)              stars= 4  B_rec=yes  determinate=True  disjoint=True  exhaustive=True  SCT=True
+                             runs n=0..40: 0 mismatches with the reference function, longest run 42 steps
+ev. periodic mu=3 lam=4      stars= 9  B_rec=yes  determinate=True  disjoint=True  exhaustive=True  SCT=True
+                             runs n=0..40: 0 mismatches with the reference function, longest run 11 steps
+fold(3, c0, 3-cycle)         stars= 5  B_rec=yes  determinate=True  disjoint=True  exhaustive=True  SCT=True
+                             runs n=0..40: 0 mismatches with the reference function, longest run 42 steps
+fold(3, c0, 0->1->2->1)      stars= 5  B_rec=yes  determinate=True  disjoint=True  exhaustive=True  SCT=True
+                             runs n=0..40: 0 mismatches with the reference function, longest run 42 steps
+doubling fold(N, 0, ss)      stars= 3  B_rec=yes  determinate=True  disjoint=True  exhaustive=True  SCT=True
+                             runs n=0..40: 0 mismatches with the reference function, longest run 42 steps
+fold(N x 2, (0,a), half)     stars= 4  B_rec=yes  determinate=True  disjoint=True  exhaustive=True  SCT=True
+                             runs n=0..40: 0 mismatches with the reference function, longest run 42 steps
+fold(N x N, (0,0), tri)      stars= 4  B_rec=yes  determinate=True  disjoint=True  exhaustive=True  SCT=True
+cantor dec fold(N x N)       stars= 4  B_rec=yes  determinate=True  disjoint=True  exhaustive=True  SCT=True
+fold(N, 0, s) = id_rec       stars= 3  B_rec=yes  determinate=True  disjoint=True  exhaustive=True  SCT=True
+                             runs n=0..40: 0 mismatches with the reference function, longest run 42 steps
+
+== (3) negative controls for SCT (must fail):
+[+k(y),-k(y)] loop           stars= 2  B_rec=yes  determinate=True  disjoint=True  exhaustive=True  SCT=False
+[+k(s y),-k(ss y)] grows     stars= 3  B_rec=yes  determinate=True  disjoint=True  exhaustive=True  SCT=False
+positive control (no single decreasing variable, but SCT holds; it terminates):
+swap loop pair(s m,n)->(n,m) stars= 3  B_rec=yes  determinate=True  disjoint=True  exhaustive=True  SCT=True
+   swap loop halts on all m, n < 6: checked
+cantor enc by stepping back  stars= 4  B_rec=yes  determinate=True  disjoint=True  exhaustive=True  SCT=False
+   (enc_back terminates on every input but has no SCT certificate: SCT is sufficient only)
+   enc_back computes (m+n)(m+n+1)/2 + n on m, n < 4: checked

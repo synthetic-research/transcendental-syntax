@@ -1,0 +1,31 @@
+== (1) conservativity on K = {}: case-defined arrows, three poles
+   const0    N   -> N    tests 54; slice pole differs from R_c+ on 0; RE pole on 0
+   constA    2   -> 2    tests 21; slice pole differs from R_c+ on 0; RE pole on 0
+   constA_N  N   -> 2    tests 38; slice pole differs from R_c+ on 0; RE pole on 0
+   iszero    N   -> 2    tests 38; slice pole differs from R_c+ on 0; RE pole on 0
+   not       2   -> 2    tests 21; slice pole differs from R_c+ on 0; RE pole on 0
+   plus2     N   -> N    tests 54; slice pole differs from R_c+ on 0; RE pole on 0
+   pred      N   -> N    tests 54; slice pole differs from R_c+ on 0; RE pole on 0
+   succ      N   -> N    tests 54; slice pole differs from R_c+ on 0; RE pole on 0
+   swap01    N   -> N    tests 54; slice pole differs from R_c+ on 0; RE pole on 0
+   toN       2   -> N    tests 30; slice pole differs from R_c+ on 0; RE pole on 0
+   total 418 pairs; slice pole differs on 0, RE pole on 0 (fail and fail(U) identified for RE); undecided (overflow) on 0
+
+== (2) the members against R_c+'s own sequent tests at generic and partial points (E1, anchored)
+   PAR vs [-i(v)] + 0    VB6: 4 cls ovf; VB9: 7 cls ovf; VB12: 10 cls ovf
+   PAR vs [-i(v)] + eps  VB6: 3 cls ovf; VB9: 6 cls ovf; VB12: 9 cls ovf
+   PAR vs [-i(s v)] + 0    VB6: 3 cls ovf; VB9: 6 cls ovf; VB12: 9 cls ovf
+   PAR vs [-i(s v)] + eps  VB6: 2 cls ovf; VB9: 5 cls ovf; VB12: 8 cls ovf
+   PAR: R_c+ H3_c at the extended location: (False, 'B10 fails (uneven or ill-shaped split)')
+   DBL vs [-i(v)] + 0    VB6: 4 cls ovf; VB9: 7 cls ovf; VB12: 10 cls ovf
+   DBL vs [-i(v)] + eps  VB6: 3 cls ovf; VB9: 6 cls ovf; VB12: 9 cls ovf
+   DBL vs [-i(s v)] + 0    VB6: 3 cls ovf; VB9: 6 cls ovf; VB12: 9 cls ovf
+   DBL vs [-i(s v)] + eps  VB6: 2 cls ovf; VB9: 5 cls ovf; VB12: 8 cls ovf
+   DBL: R_c+ H3_c at the extended location: (False, 'B10 fails (uneven or ill-shaped split)')
+
+== (3) probe relations (E-rec pole, slice reading), n <= 12
+   PAR: 0->a 1->b 2->a 3->b 4->a 5->b 6->a 7->b 8->a 9->b 10->a 11->b 12->a
+   PAR: inputs whose passing probes are not exactly {reference}: 0
+   DBL: 0->0 1->2 2->4 3->6 4->8 5->10 6->12 7->14 8->16 9->18 10->20 11->22 12->24
+   DBL: inputs whose passing probes are not exactly {reference}: 0
+time 1.3s

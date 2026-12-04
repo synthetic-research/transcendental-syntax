@@ -1,0 +1,30 @@
+== parity presentations at {i:N, o:2}: 103 tests
+  (ii) P_sh as is    separating tests by kind: none   inexact verdicts: 61
+  (i) P_sh as is     separating tests by kind: none   inexact verdicts: 1
+  (ii) + (a) [cf.]   separating tests by kind: none   inexact verdicts: 16
+  (i) + (a) [cf.]    separating tests by kind: none   inexact verdicts: 1
+  (6s)
+== identity presentations at {i:N, o:N}: 102 tests
+  (ii) P_sh as is    separating tests by kind: none   inexact verdicts: 23
+  (i) P_sh as is     separating tests by kind: {'seq-generic': 12, 'free': 4}   inexact verdicts: 7
+      e.g. seq [-i(v)]+none                   [('id (PM)', 'pass'), ('eta_N (PM)', 'pass'), ('id_rec = fold(N,0,s)', 'fail')]
+      e.g. free none                          [('id (PM)', 'pass'), ('eta_N (PM)', 'pass'), ('id_rec = fold(N,0,s)', 'fail')]
+  (ii) + (a) [cf.]   separating tests by kind: none   inexact verdicts: 6
+  (i) + (a) [cf.]    separating tests by kind: {'free': 4}   inexact verdicts: 2
+      e.g. free none                          [('id (PM)', 'pass'), ('eta_N (PM)', 'pass'), ('id_rec = fold(N,0,s)', 'fail')]
+  (8s)
+
+== Gr-oracle check of the (ii) verdicts (inexact pass?/fail? read as pass/fail):
+  parity    existential  309 verdicts, 0 disagreements with the Gr-oracle (0 of them exact)
+  parity    (a)          309 verdicts, 0 disagreements with the Gr-oracle (0 of them exact)
+  identity  existential  204 verdicts, 0 disagreements with the Gr-oracle (0 of them exact)
+  identity  (a)          204 verdicts, 0 disagreements with the Gr-oracle (0 of them exact)
+  (11s)
+
+== P1 survives reading (ii): a member with a solvable internal cycle (no SCT) fails every test,
+   because a closed member segment keeps its trace shadow and its covers stay distinct:
+   member: [+i(y), -k(y)] + [+k(0), -o(a)] + [+k(y+1), -k(y+1)]  SCT: False
+   [-i(0)]+eps    (ii): fail  {'diagrams': 9, 'classes': 9, 'ovf': True}
+   eps            (ii): fail  {'diagrams': 9, 'classes': 9, 'ovf': True}
+   empty test     (ii): fail  {'diagrams': 9, 'classes': 9, 'ovf': True}
+   [-i(0)]+none   (ii): fail  {'diagrams': 9, 'classes': 9, 'ovf': True}

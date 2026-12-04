@@ -1,0 +1,10 @@
+  N -> N done (1s)
+  N -> 2 done (3s)
+  2 -> N done (3s)
+  (N+1) -> N done (6s)
+  (NxN) -> 2 done (7s)
+  2 -> 2 done (7s)
+
+arrow-test pairs: 1728; universe disagreements (VIK analyse vs U_c^rec): 0
+decided on both sides: 1727; disagreements with VIK: reading (i) 0, reading (ii) 0; inexact (skipped): 1
+pairs where readings (i) and (ii) differ on K = empty: 0
