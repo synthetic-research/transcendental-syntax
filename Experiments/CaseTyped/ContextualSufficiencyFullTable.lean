@@ -534,6 +534,161 @@ private theorem splitIndex_cover (l : Cases) (c : Term signature) (G : GuardFami
       ⟨⟨s, hs⟩, ?_, rfl⟩))
     exact List.mem_filterMap.mpr ⟨s, List.mem_range.mpr hs.1, dite_eq_left hs⟩
 
+/-- A star of positive size is not `[]` (a private helper). -/
+private theorem ne_empty_of_size_pos {s : UnorderedAlphaStar signature} (h : 0 < s.size) :
+    s ≠ UnorderedAlphaStar.empty := fun he => by
+  rw [he] at h
+  exact absurd h (Nat.lt_irrefl 0)
+
+/-- **A star matches a typed point exactly when its block meets the point's instances** (support;
+ledger S0.exec): two terms of `T_A` that unify share a closed sorted instance
+(`exists_commonInstance`), a value of the guard's block; conversely the guard's matcher of a value
+and the point's instantiation to it unify them. Choice: through `caseConditions_of_inFragment`. -/
+theorem matchesAt_iff_meets (hf : InFragment A B l) {Δ : SortCtx genSignature}
+    {p : Term signature} (hp : InT genSignature Δ A p) {k : Nat}
+    {q : Term signature × Term signature} (hq : l[k]? = some q) :
+    MatchesAt l p k ↔ ∃ v, blockOf A q.1 v ∧ InstanceSet genSignature Δ p v := by
+  constructor
+  · rintro ⟨q', hq', hu⟩
+    rw [hq] at hq'
+    obtain rfl := Option.some.inj hq'
+    obtain ⟨Γ, hg, -⟩ := (caseConditions_of_inFragment hf).typed q (List.mem_of_getElem? hq)
+    obtain ⟨v, hv, ⟨θ, -, hθ⟩, hpv⟩ := exists_commonInstance hg hp hu
+    exact ⟨v, ⟨hv, θ, Term.var, by rw [Term.subst_var]; exact hθ⟩, hpv⟩
+  · rintro ⟨v, ⟨hv, α, β, hαβ⟩, θ, -, hθ⟩
+    refine ⟨q, hq, α, θ, ?_⟩
+    rw [hαβ, Term.subst_of_ground (ground_of_isValue hv), hθ]
+
+/-- Every star matches a typed point exactly when every block meets its instances (a private
+helper). -/
+private theorem allMatch_iff_meets (hf : InFragment A B l) {Δ : SortCtx genSignature}
+    {p : Term signature} (hp : InT genSignature Δ A p) :
+    (∀ k, k < l.length → MatchesAt l p k) ↔
+      ∀ β, guardPartition A l β → ∃ v, β v ∧ InstanceSet genSignature Δ p v := by
+  constructor
+  · rintro h β ⟨q, hq, rfl⟩
+    obtain ⟨k, hk⟩ := List.mem_iff_getElem?.mp hq
+    exact (matchesAt_iff_meets hf hp hk).mp (h k (List.getElem?_eq_some_iff.mp hk).1)
+  · intro h k hk
+    exact (matchesAt_iff_meets hf hp (List.getElem?_eq_getElem hk)).mpr
+      (h _ ⟨_, List.getElem_mem hk, rfl⟩)
+
+/-- **`⊥R` at a typed point** (support; ledger S0.exec): every ray is coloured, so the roots are
+`[]` (`roots_eq_empty`). A class's entry is `[]` exactly when its star matches and the co-point is
+`ε` (`varPointCensus_holds`), the other entries having rays. So `⊥R` on sets of entries holds
+exactly against `ε` when every star matches, and counting classes exactly against `ε` at one star,
+some star matching. Choice: through the class carrier. -/
+theorem varPointRoots_iff (hf : InFragment A B l) {Δ : SortCtx genSignature} {p : Term signature}
+    (hp : InT genSignature Δ A p) (hA : MatchesBoth Asel) (e : Bool) (hMGU : HMGU) :
+    (OrthogonalRoots hMGU Asel (caseStars l) (inputTest p e) ↔
+      e = true ∧ ∀ k, k < l.length → MatchesAt l p k) ∧
+    (OrthogonalRootsClasses hMGU Asel (caseStars l) (inputTest p e) ↔
+      e = true ∧ l.length = 1) := by
+  obtain ⟨⟨k₀, hk₀⟩, hcen⟩ := varPointCensus_holds A B l hf Δ p hp e
+  obtain ⟨-, cls, hsurj, hinj, hspec⟩ := hcen Asel hA
+  have hroots : ∀ N, ((caseStars l).disjointUnion (inputTest p e)).roots N =
+      UnorderedAlphaStar.empty := roots_eq_empty fun _ _ _ h => hasColour_union h
+  have hk₀n : k₀ < l.length := by
+    obtain ⟨q, hq, -⟩ := hk₀
+    exact (List.getElem?_eq_some_iff.mp hq).1
+  -- a class's entry is `[]` exactly when its star matches and the co-point is `ε`
+  have hclass : ∀ k : Fin l.length,
+      rayInjectiveExecution hMGU (cls k) = UnorderedAlphaStar.empty ↔
+        e = true ∧ MatchesAt l p k := by
+    intro k
+    have hs := hspec k _ (List.getElem?_eq_getElem k.isLt)
+    by_cases hm : MatchesAt l p k
+    · cases e with
+      | true => exact ⟨fun _ => ⟨rfl, hm⟩, fun _ => ((hs.1 hm).2 hMGU).1 rfl⟩
+      | false =>
+          obtain ⟨σ, -, -, hE⟩ := ((hs.1 hm).2 hMGU).2 rfl
+          exact ⟨fun h => absurd (hE.symm.trans h) (ne_empty_of_size_pos Nat.zero_lt_one),
+            fun h => absurd h.1 (by decide)⟩
+    · rw [(hs.2 hm).2 hMGU]
+      refine ⟨fun h => ?_, fun h => absurd h.2 hm⟩
+      cases e
+      · exact absurd h (ne_empty_of_size_pos (show 0 < 2 by decide))
+      · exact absurd h (ne_empty_of_size_pos Nat.zero_lt_one)
+  have hR : OrthogonalRoots hMGU Asel (caseStars l) (inputTest p e) ↔
+      e = true ∧ ∀ k, k < l.length → MatchesAt l p k := by
+    constructor
+    · rintro ⟨N, -, hN⟩
+      have hall : ∀ k : Fin l.length, e = true ∧ MatchesAt l p k := fun k =>
+        (hclass k).mp (((hN _).mp ⟨cls k, rfl⟩).trans (hroots N))
+      exact ⟨(hall ⟨k₀, hk₀n⟩).1, fun k hk => (hall ⟨k, hk⟩).2⟩
+    · rintro ⟨he, hall⟩
+      refine ⟨_, supportBelow_union, fun s => ?_⟩
+      rw [hroots]
+      constructor
+      · rintro ⟨d, rfl⟩
+        obtain ⟨k, rfl⟩ := hsurj d
+        exact (hclass k).mpr ⟨he, hall k k.isLt⟩
+      · rintro rfl
+        exact ⟨cls ⟨k₀, hk₀n⟩, (hclass _).mpr ⟨he, hk₀⟩⟩
+  refine ⟨hR, ⟨fun h => ⟨(hR.mp (OrthogonalRootsClasses.orthogonalRoots hMGU Asel h)).1, ?_⟩,
+    fun ⟨he, h1⟩ => ?_⟩⟩
+  · obtain ⟨-, -, d, hd, -⟩ := h
+    have hpos : 0 < l.length := List.length_pos_iff.mpr (caseConditions_of_inFragment hf).nonempty
+    rcases Nat.lt_or_ge 1 l.length with h2 | h2
+    · exact absurd (congrArg Fin.val (hinj ⟨0, hpos⟩ ⟨1, h2⟩ ((hd _).trans (hd _).symm)))
+        Nat.zero_ne_one
+    · omega
+  · have hk₀0 : k₀ = 0 := by omega
+    subst hk₀0
+    refine ⟨_, supportBelow_union, cls ⟨0, by omega⟩, fun d => ?_, ?_⟩
+    · obtain ⟨k, rfl⟩ := hsurj d
+      exact congrArg cls (Fin.ext (by have := k.isLt; omega))
+    · rw [hroots]
+      exact (hclass _).mpr ⟨he, hk₀⟩
+
+/-- **`⊥R` at a split test** (support; ledger S0.exec): every ray is coloured, so the roots are `[]`
+(`roots_eq_empty`). By `splitCensus_holds`, the matched fork's entry is `[]` and a leg's and a lone
+consumer's have one ray each. So `⊥R` holds, in both readings, exactly when the index has only the
+matched class. Choice: through the class carrier. -/
+theorem splitRoots_iff (hf : InFragment A B l) {c : Term signature}
+    (hc : IsValue genSignature A c) {G : GuardFamily genSignature} (hG : IsSplit B G)
+    (hA : MatchesBoth Asel) (hMGU : HMGU) :
+    (OrthogonalRoots hMGU Asel (caseStars l) (splitTest c G) ↔
+      ∀ i : SplitIndex l c G, i = none) ∧
+    (OrthogonalRootsClasses hMGU Asel (caseStars l) (splitTest c G) ↔
+      ∀ i : SplitIndex l c G, i = none) := by
+  obtain ⟨⟨k₀, s₀, hpair, -⟩, hcen⟩ := splitCensus_holds A B l hf c G hc hG
+  obtain ⟨-, cls, hsurj, -, hfork, hleg, hlone⟩ := hcen Asel hA
+  have hroots : ∀ N, ((caseStars l).disjointUnion (splitTest c G)).roots N =
+      UnorderedAlphaStar.empty := roots_eq_empty fun _ _ _ h => hasColour_splitUnion h
+  have hsb : ((caseStars l).disjointUnion (splitTest c G)).SupportBelow
+      (2 * l.length + 8 * G.length + 4) := fun k hk => by
+    rcases occurs_splitUnion hk with ⟨h1, h2⟩ | rfl | ⟨s, hs, rfl⟩ <;> omega
+  have hF : rayInjectiveExecution hMGU (cls none) = UnorderedAlphaStar.empty :=
+    (hfork k₀ s₀ hpair).2 hMGU
+  -- a class's entry is `[]` exactly at the matched fork
+  have hclass : ∀ i, rayInjectiveExecution hMGU (cls i) = UnorderedAlphaStar.empty ↔ i = none := by
+    rintro (_ | (q | s))
+    · exact ⟨fun _ => rfl, fun _ => hF⟩
+    · obtain ⟨_p, _h, _σ, _ρ, _, _, _, hE⟩ := (hleg q).2 hMGU
+      exact ⟨fun he => absurd (hE.symm.trans he) (ne_empty_of_size_pos Nat.zero_lt_one),
+        fun h => nomatch h⟩
+    · obtain ⟨_h, _, hE⟩ := (hlone s).2 hMGU
+      exact ⟨fun he => absurd (hE.symm.trans he) (ne_empty_of_size_pos Nat.zero_lt_one),
+        fun h => nomatch h⟩
+  have hR : OrthogonalRoots hMGU Asel (caseStars l) (splitTest c G) ↔
+      ∀ i : SplitIndex l c G, i = none := by
+    constructor
+    · rintro ⟨N, -, hN⟩ i
+      exact (hclass i).mp (((hN _).mp ⟨cls i, rfl⟩).trans (hroots N))
+    · intro hall
+      refine ⟨_, hsb, fun s => ?_⟩
+      rw [hroots]
+      constructor
+      · rintro ⟨d, rfl⟩
+        obtain ⟨i, rfl⟩ := hsurj d
+        exact (hclass i).mpr (hall i)
+      · rintro rfl
+        exact ⟨cls none, hF⟩
+  refine ⟨hR, fun h => hR.mp (OrthogonalRootsClasses.orthogonalRoots hMGU Asel h), fun hall => ?_⟩
+  refine ⟨_, hsb, cls none, fun d => ?_, by rw [hroots]; exact hF⟩
+  obtain ⟨i, rfl⟩ := hsurj d
+  exact congrArg cls (hall i)
 end Table
 
 end ContextualSufficiencyFullTable
@@ -577,6 +732,47 @@ theorem splitOrVarPointFin_holds : splitOrVarPointFin := by
   · obtain ⟨-, cls, hs, -, -⟩ := (varPointCensus_holds A B l hf Δ p hp e).2 Asel hA
     exact ⟨List.ofFn cls, fun d => let ⟨k, hk⟩ := hs d; List.mem_ofFn.mpr ⟨k, hk.symm⟩⟩
 
+/-- **`⊥R` in both readings over the split tests or the typed points: the guarded partition,
+proved** (generated; ledger G1.eqc, given S0.* and L.hMGU; the statement `splitOrVarPointRoots`):
+one guarded partition gives a bijection of the stars keeping their blocks
+(`exists_blockBijection`). At a split test, `⊥R` in both readings is the index's having only the
+matched class (`splitRoots_iff`), which a bijection of the indices keeps (`splitIndex_nonempty`).
+At a typed point, it is the co-point's being `ε` with every star matching, on sets of entries, or
+with one star, counting classes (`varPointRoots_iff`); a star matches exactly when its block meets
+the point's instances (`matchesAt_iff_meets`), which the guard partition decides, and the stars'
+bijection keeps their number. Choice: through the class carrier and the bijections. -/
+theorem splitOrVarPointRoots_holds : splitOrVarPointRoots := by
+  intro A B Asel hA hMGU
+  have hnone : ∀ {α β : Type} (f : IndexBijection (Option α) (Option β)),
+      (∀ i : Option α, i = none) → ∀ j : Option β, j = none := by
+    intro α β f h j
+    calc j = f.forward (f.backward j) := (f.rightInv j).symm
+      _ = f.forward (f.backward none) := by rw [h (f.backward j), h (f.backward none)]
+      _ = none := f.rightInv none
+  have key : ∀ l l', InFragment A B l → InFragment A B l' →
+      guardedPartition A B l = guardedPartition A B l' → ∀ X, SplitOrVarPointTestClass A B X →
+        AgreeRoots hMGU Asel (caseStars l) (caseStars l') X ∧
+          AgreeRootsClasses hMGU Asel (caseStars l) (caseStars l') X := by
+    intro l l' hf hf' hI X hX
+    have hfun : functionOf A B l = functionOf A B l' := congrArg Prod.fst hI
+    have hP : guardPartition A l = guardPartition A l' := congrArg Prod.snd hI
+    obtain ⟨π, hπ⟩ := exists_blockBijection hf hf' hP
+    rcases hX with ⟨c, G, hc, hG, rfl⟩ | ⟨Δ, p, e, hp, rfl⟩
+    · obtain ⟨f⟩ := splitIndex_nonempty hf hf' hfun π hπ hc hG
+      have hiff : (∀ i : SplitIndex l c G, i = none) ↔ (∀ i : SplitIndex l' c G, i = none) :=
+        ⟨hnone f, hnone f.symm⟩
+      have R := splitRoots_iff hf hc hG hA hMGU
+      have R' := splitRoots_iff hf' hc hG hA hMGU
+      exact ⟨R.1.trans (hiff.trans R'.1.symm), R.2.trans (hiff.trans R'.2.symm)⟩
+    · have R := varPointRoots_iff hf hp hA e hMGU
+      have R' := varPointRoots_iff hf' hp hA e hMGU
+      have hall : (∀ k, k < l.length → MatchesAt l p k) ↔
+          (∀ k, k < l'.length → MatchesAt l' p k) := by
+        rw [allMatch_iff_meets hf hp, allMatch_iff_meets hf' hp, hP]
+      have hlen : l.length = l'.length := IndexBijection.eq_of_fin π
+      exact ⟨R.1.trans (by rw [hall]; exact R'.1.symm), R.2.trans (by rw [hlen]; exact R'.2.symm)⟩
+  exact ⟨fun l l' hf hf' hI X hX => (key l l' hf hf' hI X hX).1,
+    fun l l' hf hf' hI X hX => (key l l' hf hf' hI X hX).2⟩
 end ContextualSufficiencyFull
 
 end TranscendentalSyntax.MLL.CaseTyped

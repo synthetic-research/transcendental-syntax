@@ -30,15 +30,15 @@ proof. That step left the nine statements of items 2 and 3 as targets, its proof
 brief's 1,500 lines. The next step proves the four statements of item 2, and none was found false:
 `varPointTestAdmissible` and `varPointCensus`, in `CaseTyped.ContextualSufficiencyFullTable`, and
 the separators `varPointEntriesSeparator` and `varPointOneSeparator`, in
-`CaseTyped.ContextualSufficiencyFullTableCalibration`. Of item 3, `splitOrVarPointMultiplicity` and
-`splitOrVarPointFin` are proved, in `CaseTyped.ContextualSufficiencyFullTable`; the other three stay
-targets, each with its hand argument in its docstring. The module's code has not changed since the
-commit that stated it, apart from one renaming that the review of #570 asked for: the union of the
-two classes, `FullTestClass` when stated, is `SplitOrVarPointTestClass`, a name for what it is, a
-selected subfamily of B18's tests; and the five statements of item 3, `fullMultiplicity`, `fullFin`,
-`fullRoots`, `fullEntries` and `fullSeparators` when stated, are `splitOrVarPointMultiplicity`,
-`splitOrVarPointFin`, `splitOrVarPointRoots`, `splitOrVarPointEntries` and
-`splitOrVarPointSeparators`.**
+`CaseTyped.ContextualSufficiencyFullTableCalibration`. Of item 3, `splitOrVarPointMultiplicity`,
+`splitOrVarPointFin` and `splitOrVarPointRoots` are proved, in
+`CaseTyped.ContextualSufficiencyFullTable`; the other two stay targets, each with its hand argument
+in its docstring. The module's code has not changed since the commit that stated it, apart from one
+renaming that the review of #570 asked for: the union of the two classes, `FullTestClass` when
+stated, is `SplitOrVarPointTestClass`, a name for what it is, a selected subfamily of B18's tests;
+and the five statements of item 3, `fullMultiplicity`, `fullFin`, `fullRoots`, `fullEntries` and
+`fullSeparators` when stated, are `splitOrVarPointMultiplicity`, `splitOrVarPointFin`,
+`splitOrVarPointRoots`, `splitOrVarPointEntries` and `splitOrVarPointSeparators`.**
 
 **B1.5's contract**, as #564 states it (`FragmentContract`): an interface `I` on presentations meets
 it for an observation over a test class when any two arrows of the fragment with one interface
@@ -649,12 +649,13 @@ def splitOrVarPointFin : Prop :=
     ∀ l, InFragment A B l → ∀ X, SplitOrVarPointTestClass A B X →
       OrthogonalFinClasses Asel (caseStars l) X
 
-/-- **`⊥R` in both readings over `SplitOrVarPointTestClass`: the guarded partition** (generated;
-ledger G1.eqc, given S0.* and L.hMGU): the guarded partition meets the contract for `⊥R`, on sets of
-entries and counting classes, over `SplitOrVarPointTestClass`. *By hand:* every ray is coloured, so
-the roots are `[]`; against a typed point with `∅` the matched output is an entry other than `[]`,
-so `⊥R` fails for every arrow; with `ε` the entries are `[]` and the unmatched guard rays, so `⊥R`
-on entries holds exactly when every guard unifies with `p`, which is the blocks' meeting `⟦p⟧`, and
+/-- **`⊥R` in both readings over `SplitOrVarPointTestClass`: the guarded partition** (generated,
+proved in `CaseTyped.ContextualSufficiencyFullTable`: `splitOrVarPointRoots_holds`; ledger G1.eqc,
+given S0.* and L.hMGU): the guarded partition meets the contract for `⊥R`, on sets of entries and
+counting classes, over `SplitOrVarPointTestClass`. *By hand:* every ray is coloured, so the roots
+are `[]`; against a typed point with `∅` the matched output is an entry other than `[]`, so `⊥R`
+fails for every arrow; with `ε` the entries are `[]` and the unmatched guard rays, so `⊥R` on
+entries holds exactly when every guard unifies with `p`, which is the blocks' meeting `⟦p⟧`, and
 counting classes exactly at one star; at a split test it holds, in both readings, exactly when there
 is no leg and no lone consumer, which the guarded partition decides (`outputMeetsSemantic`). -/
 def splitOrVarPointRoots : Prop :=
