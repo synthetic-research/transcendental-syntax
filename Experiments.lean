@@ -264,6 +264,7 @@ import Experiments.CaseTyped.Empty.Conservativity
 import Experiments.CaseTyped.Empty.ConventionProofs
 import Experiments.CaseTyped.Empty.ContextCalibration
 import Experiments.CaseTyped.Empty.HomSetProofs
+import Experiments.CaseTyped.Empty.TrilemmaProofs
 import Experiments.CaseTyped.ContextualPermutations
 import Experiments.CaseTyped.ContextualPermutationsProofs
 import Experiments.CaseTyped.ContextualPermutationsCalibration

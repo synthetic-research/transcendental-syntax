@@ -24,8 +24,9 @@ committed before any proof; some are now proved, elsewhere: conservativity, in
 `CaseTyped.InputEquality.ProbeInclusion`; and the empty-sort convention's two, in
 `CaseTyped.Empty.ConventionProofs` (`contextComparison_holds`, `normalisedInstances_holds`); and
 E6's first two, the hom-sets and strictness, in `CaseTyped.Empty.HomSetProofs`
-(`zeroTypeEmpty_holds`, `noTestOutOfEmpty_holds`, `homSets_holds`, `strictness_holds`). The
-others are not proved.
+(`zeroTypeEmpty_holds`, `noTestOutOfEmpty_holds`, `homSets_holds`, `strictness_holds`); and the
+trilemma at `∅`, in `CaseTyped.Empty.TrilemmaProofs` (`trilemmaAtEmpty_holds`). The others are not
+proved.
 
 **The targets, in the plan's P2 order.**
 0. *Conservativity on the overlap with the base* (`conservativity`; ET's record ll. 85–93; ET's
@@ -58,7 +59,8 @@ others are not proved.
    `zeroStrictInitial`.
 5. *The trilemma and VET's proposition* (l. 663): `trilemmaAtEmpty` (ET's obstruction R7 at `∅`),
    `trilemmaPassingArrows` (VET's proposition, for every located arrow out of `0` that passes some
-   test) and `blankPairMeetsAll` (`[] ⊎ []` refutes ET's broader hypothesis).
+   test) and `blankPairMeetsAll` (`[] ⊎ []` refutes ET's broader hypothesis). `trilemmaAtEmpty`
+   is proved, in `CaseTyped.Empty.TrilemmaProofs`.
 6. *The D1 re-test, from E10* (l. 664's first half), `emptyFibrePullbacks`, **depending on the
    composition chosen**: in M⁰ under Ex⁰, the diagonal of `2` has its pullbacks, with fibre `0` off
    the diagonal, over `(a, b)` and `(b, a)`; and #562's `d1Test` family `ι₁ : 1 → 2` is admitted.
@@ -233,8 +235,9 @@ relocate (`SiteRelocation.relocate`), and the other statements mention a relocat
 `conservativity` (G2.FinSet: "M_c^gen ≃ FinSet_{≠∅} is unchanged", ET's record l. 88; proved);
 `contextComparison`, `normalisedInstances` and `zeroTypeEmpty` (G2.T0; proved);
 `noTestOutOfEmpty` and `homSets` (G2.notest; proved) and `relaxedMemberIffExhaustive`
-(G2.notest); `strictness` (G2.strict; proved) and `zeroStrictInitial` (G2.strict); `concealedIsSelected`, `absorption` and `zeroCategory` (G2.absorb); `trilemmaAtEmpty`,
-`trilemmaPassingArrows` and `blankPairMeetsAll` (G2.trilemma); `emptyFibrePullbacks` (G2.FinSet,
+(G2.notest); `strictness` (G2.strict; proved) and `zeroStrictInitial` (G2.strict);
+`concealedIsSelected`, `absorption` and `zeroCategory` (G2.absorb); `trilemmaAtEmpty`
+(G2.trilemma; proved), `trilemmaPassingArrows` and `blankPairMeetsAll` (G2.trilemma); `emptyFibrePullbacks` (G2.FinSet,
 E10). Each row's `given` is the supplied items its statement reads. Support (lean target):
 `zeroLocation` (G2.notest), `closureLocation`, `closureTest` and `ClosurePrinciple` (G2.trilemma).
 Supplied here: nothing.
@@ -514,8 +517,9 @@ def zeroStrictInitial : Prop :=
 
 /-! ## 5. The trilemma, and VET's proposition -/
 
-/-- **The statement: the trilemma at `∅`, ET's obstruction R7** (target; ledger G2.trilemma, given
-S0.*, S1.wire and S2.zero; ET record ll. 58–65: "Keep P_sh on cut unions. Take f = ∅ : 0 → B with B
+/-- **The statement: the trilemma at `∅`, ET's obstruction R7** (target, proved in
+`CaseTyped.Empty.TrilemmaProofs`: `trilemmaAtEmpty_holds`; ledger G2.trilemma, given S0.*, S1.wire
+and S2.zero; ET record ll. 58–65: "Keep P_sh on cut unions. Take f = ∅ : 0 → B with B
 inhabited, g = id_B, and the empty test T = ∅. The cut union K ⊎ id_B is one tree component with one
 shadow, so it passes. GC's closure principle (B2) then forces (id_B ∘ ∅) ⊥ ∅. Under the identity law
 id_B ∘ ∅ ≃_c ∅, that says ∅ ⊥ ∅, which fails: there is no class. So these three cannot all hold:
@@ -526,8 +530,7 @@ unchanged"; ET report §1.4, R7 (a), ll. 225–230; VET report §1.1 (a), ll. 45
 2. `∅` fails the empty test at `⊢ 0^⊥, B`;
 3. so no constellation `E`, standing for `id_B ∘ ∅` under any execution, is both `≃_c` to `∅` (the
    identity law at the located arrow `∅`) and the composite of GC's closure principle at
-   `(∅, id_B)` with the pole unchanged.
-Not proved here. -/
+   `(∅, id_B)` with the pole unchanged. -/
 def trilemmaAtEmpty : Prop :=
   ∀ B : ZeroSort, inhabited B = true → ∀ ρ₀ ρ₁ : SiteRelocation, CompositeRelocations ρ₀ ρ₁ →
     PSh (closureLocation zero B B) (ρ₀.relocate (emptyConstellation signature))

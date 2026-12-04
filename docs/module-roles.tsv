@@ -682,6 +682,7 @@ Experiments.CaseTyped.Empty.Conservativity	X
 Experiments.CaseTyped.Empty.ConventionProofs	X
 Experiments.CaseTyped.Empty.ContextCalibration	X
 Experiments.CaseTyped.Empty.HomSetProofs	X
+Experiments.CaseTyped.Empty.TrilemmaProofs	X
 Experiments.CaseTyped.ContextualPermutations	X
 Experiments.CaseTyped.ContextualPermutationsProofs	X
 Experiments.CaseTyped.ContextualPermutationsCalibration	X
