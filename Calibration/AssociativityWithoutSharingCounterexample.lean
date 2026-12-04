@@ -269,4 +269,561 @@ def notD3Bridge : Prop :=
   ∀ hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists σ (Fin n),
     ∃ (Loc : Type) (Λ' : Locations σ Loc), ¬ D3Bridge hMGU Λ' S
 
+/-! ## Rays, locations and stars over the signature -/
+
+/-- **Every term over `σ` is objective**: no symbol has an argument. -/
+theorem objectiveRay (t : Term σ) : ObjectiveRay t := by
+  cases t with
+  | var x => exact .inl (.var x)
+  | app h args =>
+      cases h with
+      | plain f => exact .inl (.app f args fun i => Fin.elim0 i)
+      | colour p f hf => exact .inr ⟨p, f, hf, args, rfl, fun i => Fin.elim0 i⟩
+
+/-- **So every constellation over `σ` is objective.** -/
+theorem objective (Ψ : RawConstellation σ) : Ψ.Objective := fun r => objectiveRay r.value
+
+/-- **A ray `±k` is at the location `k` only.** -/
+theorem eq_of_at {ℓ k : Fin 4} {p : Bool} (h : Λ.At ℓ (ray k p)) : ℓ = k := by
+  obtain ⟨π, hπ⟩ := h
+  injection hπ with hh
+  injection hh with hh
+  exact Fin.ext hh.symm
+
+/-- **A constellation holds only the colours of its tags.** -/
+theorem holdsAt_tag {Ψ : RawConstellation σ} {Ls : List (List Tag)} (h : StarsIn Ψ Ls)
+    {ℓ : Fin 4} (hℓ : HoldsAt Λ S ℓ Ψ) : ∃ x ∈ Ls.flatten, x.1 = ℓ := by
+  obtain ⟨_, r, -, hat⟩ := hℓ
+  obtain ⟨x, hx, hr⟩ := h.ray_mem r
+  rw [hr] at hat
+  exact ⟨x, hx, (eq_of_at hat).symm⟩
+
+/-- **No location is held by all three** when no colour of `Φ₁` is a colour of `Φ₃`. -/
+theorem noLocationOfThree_of_tags {Φ₁ Φ₂ Φ₃ : RawConstellation σ} {A B : List (List Tag)}
+    (h₁ : StarsIn Φ₁ A) (h₃ : StarsIn Φ₃ B) (hAB : ∀ x ∈ A.flatten, ∀ y ∈ B.flatten, x.1 ≠ y.1) :
+    NoLocationOfThree Λ S Φ₁ Φ₂ Φ₃ := fun _ ⟨hl₁, _, hl₃⟩ => by
+  obtain ⟨x, hx, rfl⟩ := holdsAt_tag h₁ hl₁
+  obtain ⟨y, hy, hxy⟩ := holdsAt_tag h₃ hl₃
+  exact hAB x hx y hy hxy.symm
+
+/-- The empty constellation has no star. -/
+theorem starsIn_empty : StarsIn (emptyConstellation σ) [] := fun _ _ h => by cases h
+
+/-- The stars of a constellation of a list of stars. -/
+theorem starsIn_ofList_map (Ls : List (List Tag)) :
+    StarsIn (RawConstellation.ofList (Ls.map starOf)) Ls := fun _ _ h => by
+  obtain ⟨L, hL, rfl⟩ := List.mem_map.mp (List.mem_of_getElem? h)
+  exact ⟨L, hL, rfl⟩
+
+/-! ## Executions -/
+
+section Executions
+
+variable (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists σ (Fin n))
+
+/-- **Every ray of `Ψ` has a partner** in `Ψ`. -/
+def AllPartnered (Ψ : RawConstellation σ) : Prop :=
+  ∀ {i : Nat} (r : IndexedRay Ψ i), ∃ (j : Nat) (s : IndexedRay Ψ j), Dual S r.value s.value
+
+/-- **Every ray has a partner** when every ray is `+c` or `−c` and both occur. -/
+theorem allPartnered_of_tags {Ψ : RawConstellation σ} {Ls : List (List Tag)} (h : StarsIn Ψ Ls)
+    (hc : ∀ x ∈ Ls.flatten, x.1 = c) {a b : Nat} (ha : Ψ a = some (starC true))
+    (hb : Ψ b = some (starC false)) : AllPartnered Ψ := by
+  intro i r
+  obtain ⟨⟨k, q⟩, hx, hr⟩ := h.ray_mem r
+  obtain rfl : k = c := hc _ hx
+  rw [hr]
+  cases q
+  · exact ⟨a, rayAt ha ⟨0, by decide⟩, dual_ray_iff.mpr ⟨rfl, rfl⟩⟩
+  · exact ⟨b, rayAt hb ⟨0, by decide⟩, dual_ray_iff.mpr ⟨rfl, rfl⟩⟩
+
+/-- **When every ray has a partner, every class is closed, with the entry `[]`**: a free ray could
+be linked, against saturation. -/
+theorem entry_empty_of_allPartnered {Ψ : RawConstellation σ} (hp : AllPartnered Ψ)
+    (d : RayInjectiveCorrectSaturatedDiagram (quotientOfRaw Ψ) S) :
+    rayInjectiveExecution hMGU d = UnorderedAlphaStar.empty := by
+  have hi := d.onRaw_rayInjective
+  have hsat := (rayInjectiveSaturated_iff_not_linkable _ hi).mp d.onRaw_saturated
+  have hclosed : DiagramClosed (presentedDiagramOver d.onRaw) := by
+    rintro ⟨q, havail, hinc⟩
+    obtain ⟨r, hr⟩ := (presentedDiagramOver d.onRaw).rawRayAtAvailablePort q havail
+    obtain ⟨_, s, hd⟩ := hp r
+    have hq : (⟨q.vertex, r.index.val⟩ : RayPort d.onRaw.presentation.graph) = q := by
+      rw [hr]
+      rfl
+    exact hinc (hq ▸ incident_of_dual d.onRaw hsat r s hd)
+  have hd : d = RayInjectiveCorrectSaturatedDiagram.ofClosed (presentedDiagramOver d.onRaw) hi
+      hclosed d.onRaw_correct :=
+    Subtype.ext (Subtype.ext d.onRaw_class.symm)
+  rw [hd]
+  exact rayInjectiveExecution_ofClosed hMGU _ hi hclosed _
+
+/-- **So the stars of its execution are empty.** -/
+theorem starsIn_execution_nil {Ψ : RawConstellation σ} (hp : AllPartnered Ψ) :
+    StarsIn (rayInjectiveExecutionRaw hMGU Ψ S) [[]] := by
+  intro i s hs
+  have ho : (rayInjectiveExecutionRaw hMGU Ψ S i).isSome := by rw [hs]; rfl
+  have h := rayInjectiveExecutionRaw_starAt hMGU (A := S) ⟨i, ho⟩
+  rw [entry_empty_of_allPartnered hMGU hp,
+    show (rayInjectiveExecutionRaw hMGU Ψ S).starAt ⟨i, ho⟩ = s from Option.get_of_eq_some ho hs] at h
+  obtain ⟨π, -, -⟩ := Quotient.exact h
+  obtain ⟨n, f⟩ := s
+  obtain rfl : n = 0 := π.eq_of_fin
+  exact ⟨[], List.mem_singleton_self _, congrArg (Sigma.mk 0) (funext fun k => Fin.elim0 k)⟩
+
+/-- **A constellation with no class has an execution with no star.** -/
+theorem starsIn_execution_none {Ψ : RawConstellation σ}
+    (h : RayInjectiveCorrectSaturatedDiagram (quotientOfRaw Ψ) S → False) :
+    StarsIn (rayInjectiveExecutionRaw hMGU Ψ S) [] := fun i _ hs =>
+  (h ((rayInjectiveExecutionRaw_occurrences hMGU).forward ⟨i, by rw [hs]; rfl⟩)).elim
+
+/-- **With no link, the entries are the stars**, up to α and reindexing. -/
+theorem entries_unlinked {X : RawConstellation σ} (hX : DependencyEdge X S → False)
+    (s : UnorderedAlphaStar σ) :
+    rayInjectiveExecutionEntries hMGU X S s ↔ ∃ o : X.Occurrence, Quotient.mk _ (X.starAt o) = s :=
+  ⟨fun ⟨d, hd⟩ => ⟨(unlinkedCensus hX).forward d,
+      (rayInjectiveExecution_unlinked hMGU hX d).symm.trans hd⟩,
+    fun ⟨o, ho⟩ => ⟨RayInjectiveCorrectSaturatedDiagram.single hX o,
+      (rayInjectiveExecution_single hMGU hX o).trans ho⟩⟩
+
+/-- **A star of `X` has a tag list of `Ls`.** -/
+theorem starAt_of_starsIn {X : RawConstellation σ} {Ls : List (List Tag)} (h : StarsIn X Ls)
+    (o : X.Occurrence) : ∃ L ∈ Ls, X.starAt o = starOf L :=
+  h o.val _ (Option.some_get o.property).symm
+
+/-- **Equivalent executions have the same entries.** -/
+theorem entries_eq_of_presentationEquivalent {X Y : RawConstellation σ}
+    (h : (rayInjectiveExecutionRaw hMGU X S).PresentationEquivalent
+      (rayInjectiveExecutionRaw hMGU Y S)) :
+    rayInjectiveExecutionEntries hMGU X S = rayInjectiveExecutionEntries hMGU Y S := by
+  obtain ⟨e⟩ := h
+  funext s
+  apply propext
+  rw [rayInjectiveExecutionEntries_iff, rayInjectiveExecutionEntries_iff]
+  exact ⟨fun ⟨o, ho⟩ => ⟨e.occurrence.forward o, (Quotient.sound (e.star o).variant).symm.trans ho⟩,
+    fun ⟨o, ho⟩ => ⟨e.symm.occurrence.forward o,
+      (Quotient.sound (e.symm.star o).variant).symm.trans ho⟩⟩
+
+/-- **An execution has finitely many classes when its input has**: it has no link, so its classes
+are its stars, one for each class of the input. -/
+theorem finiteClasses_execution {Ψ : RawConstellation σ} (h : Ψ.FiniteClasses S) :
+    (rayInjectiveExecutionRaw hMGU Ψ S).FiniteClasses S := by
+  obtain ⟨L, hL⟩ := h
+  have hR := rayInjectiveExecutionRaw_no_dependencyEdge hMGU Ψ S
+  refine ⟨L.map fun d =>
+    (unlinkedCensus hR).backward ((rayInjectiveExecutionRaw_occurrences hMGU).backward d),
+    fun c => List.mem_map.mpr ⟨_, hL ((rayInjectiveExecutionRaw_occurrences hMGU).forward
+      ((unlinkedCensus hR).forward c)), ?_⟩⟩
+  rw [(rayInjectiveExecutionRaw_occurrences hMGU).leftInv, (unlinkedCensus hR).leftInv]
+
+/-- **A constellation of one star with no link has finitely many classes**: one. -/
+theorem finiteClasses_single {s : RawStar σ}
+    (h : DependencyEdge (RawConstellation.ofList [s]) S → False) :
+    (RawConstellation.ofList [s]).FiniteClasses S :=
+  ⟨[RayInjectiveCorrectSaturatedDiagram.single h ⟨0, rfl⟩], fun d =>
+    List.mem_singleton.mpr (ofList_class_eq h d)⟩
+
+end Executions
+
+/-! ## Pairs: the classes of constellations of `[+c]`s and `[−c]`s -/
+
+section Pair
+
+private theorem fin2 (w : Fin 2) : w = 0 ∨ w = 1 := by
+  have hw := w.isLt
+  by_cases hz : w.val = 0
+  · exact Or.inl (Fin.ext hz)
+  · exact Or.inr (Fin.ext (by show w.val = 1; omega))
+
+variable {Ψ : RawConstellation σ} {a b : Nat} (ha : Ψ a = some (starC true))
+  (hb : Ψ b = some (starC false))
+
+/-- The link from the `+c` at `a` to the `−c` at `b`. -/
+def pairEdge : DependencyEdge Ψ S where
+  source := a
+  target := b
+  left := rayAt ha ⟨0, by decide⟩
+  right := rayAt hb ⟨0, by decide⟩
+  dual := dual_ray_iff.mpr ⟨rfl, rfl⟩
+
+/-- **The pair**: the `[+c]` at `a` linked to the `[−c]` at `b`. -/
+def pairPresented : PresentedDiagram Ψ S where
+  presentation :=
+    { graph := ⟨2, 1, fun _ => 0, fun _ => 1⟩
+      map :=
+        { vertex := fun v => if v.val = 0 then a else b
+          vertexDefined := fun v => by
+            rcases fin2 v with rfl | rfl
+            · show (Ψ a).isSome
+              rw [ha]
+              rfl
+            · show (Ψ b).isSome
+              rw [hb]
+              rfl
+          edge := fun _ => pairEdge ha hb
+          preservesSource := fun _ => rfl
+          preservesTarget := fun _ => rfl } }
+  connected := ⟨Nat.zero_lt_two, fun u v => by
+    rcases fin2 u with rfl | rfl <;> rcases fin2 v with rfl | rfl
+    · exact .refl _
+    · exact .step (0 : Fin 1) (Or.inl ⟨rfl, rfl⟩) (.refl _)
+    · exact .step (0 : Fin 1) (Or.inr ⟨rfl, rfl⟩) (.refl _)
+    · exact .refl _⟩
+  rayLinksSimple := by
+    refine ⟨fun e h => ?_, fun e f hne => ?_⟩
+    · have hv := congrArg (fun p => p.vertex.val) h
+      change (0 : Nat) = 1 at hv
+      exact absurd hv (by decide)
+    · have he := e.isLt
+      have hf := f.isLt
+      change e.val < 1 at he
+      change f.val < 1 at hf
+      exact absurd (Fin.ext (by omega)) hne
+
+theorem pair_rayInjective : DiagramRayInjective (presentedDiagramOver (pairPresented ha hb)) :=
+  fun _ e f _ _ => Fin.ext (by
+    have he := e.isLt
+    have hf := f.isLt
+    change e.val < 1 at he
+    change f.val < 1 at hf
+    omega)
+
+/-- **The pair is closed**: each of its two stars has one ray, and the link uses both. -/
+theorem pair_closed : DiagramClosed (presentedDiagramOver (pairPresented ha hb)) := by
+  rintro ⟨⟨v, k⟩, hav, hinc⟩
+  obtain ⟨r, hr⟩ := (presentedDiagramOver (pairPresented ha hb)).rawRayAtAvailablePort ⟨v, k⟩ hav
+  change r.index.val = k at hr
+  rcases fin2 v with rfl | rfl
+  · obtain ⟨hlt, -⟩ := value_of_found ha r
+    have hk : k = 0 := by change r.index.val < 1 at hlt; omega
+    subst hk
+    exact hinc ⟨⟨0, Nat.zero_lt_one⟩, Or.inl rfl⟩
+  · obtain ⟨hlt, -⟩ := value_of_found hb r
+    have hk : k = 0 := by change r.index.val < 1 at hlt; omega
+    subst hk
+    exact hinc ⟨⟨0, Nat.zero_lt_one⟩, Or.inr rfl⟩
+
+/-- **The pair is correct**: every constellation over `σ` is located, so its links rename. -/
+theorem pair_correct : (presentedDiagramOver (pairPresented ha hb)).correct2022 :=
+  RawConstellation.RenamingLinked.diagramsCorrect
+    (Locations.LocatedAt.renamingLinked (locatedAt S Ψ)) _
+
+/-- **The class of the pair**, closed. -/
+def pairClass : RayInjectiveCorrectSaturatedDiagram (quotientOfRaw Ψ) S :=
+  RayInjectiveCorrectSaturatedDiagram.ofClosed _ (pair_rayInjective ha hb) (pair_closed ha hb)
+    (pair_correct ha hb)
+
+/-- **Its entry is `[]`.** -/
+theorem pairClass_entry (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists σ (Fin n)) :
+    rayInjectiveExecution hMGU (pairClass ha hb) = UnorderedAlphaStar.empty :=
+  rayInjectiveExecution_ofClosed hMGU _ _ _ _
+
+/-- **A diagram with two vertices `u` and `w`, labelled `a` and `b`, and one edge, between the
+rays of `u` and `w` at position `0`, is the pair**, up to isomorphism. -/
+theorem pair_eq_of_shape (δ : PresentedDiagram Ψ S) {u w : Fin δ.presentation.graph.vertexCount}
+    (hne : u ≠ w) (hcover : ∀ x, x = u ∨ x = w) {e₀ : Fin δ.presentation.graph.edgeCount}
+    (hall : ∀ f, f = e₀) (hu : δ.presentation.map.vertex u = a)
+    (hw : δ.presentation.map.vertex w = b)
+    (hlink : SameUndirectedLink (⟨u, 0⟩ : RayPort δ.presentation.graph) ⟨w, 0⟩
+      (δ.presentation.leftPort e₀) (δ.presentation.rightPort e₀)) :
+    sourceDiagramOf (presentedDiagramOver (pairPresented ha hb)) =
+      sourceDiagramOf (presentedDiagramOver δ) :=
+  sourceDiagram_eq_of_iso
+    { vertex := IndexBijection.ofTwo u w hne hcover
+      edge :=
+        { forward := fun _ => e₀
+          backward := fun _ => ⟨0, Nat.zero_lt_one⟩
+          leftInv := fun x => Fin.ext (by
+            have hx := x.isLt
+            change x.val < 1 at hx
+            show 0 = x.val
+            omega)
+          rightInv := fun y => (hall y).symm }
+      starLabel := fun v => by
+        rcases fin2 v with rfl | rfl
+        · exact hu.symm
+        · exact hw.symm
+      rayLink := fun _ => hlink }
+
+end Pair
+
+/-! ## The census -/
+
+/-- `[+c]` and `[−c]` are different stars. -/
+theorem starC_inj {p q : Bool} (h : starC p = starC q) : p = q := by
+  obtain ⟨-, hf⟩ := Sigma.mk.inj h
+  exact (ray_injective (congrFun (eq_of_heq hf) ⟨0, Nat.zero_lt_one⟩)).2
+
+/-- **Every class of a constellation of `[+c]`s and `[−c]`s, with at least one of each, is a
+pair.** Each ray has a partner, so a saturated diagram has an edge; each star has one ray, so by
+ray-injectivity each vertex is at one edge, and a connected diagram is one edge between two
+vertices. -/
+theorem eq_pairClass {Ψ : RawConstellation σ} {Ls : List (List Tag)} (h : StarsIn Ψ Ls)
+    (hLs : ∀ L ∈ Ls, L = [(c, true)] ∨ L = [(c, false)]) {a₀ b₀ : Nat}
+    (ha₀ : Ψ a₀ = some (starC true)) (hb₀ : Ψ b₀ = some (starC false))
+    (d : RayInjectiveCorrectSaturatedDiagram (quotientOfRaw Ψ) S) :
+    ∃ (a b : Nat) (ha : Ψ a = some (starC true)) (hb : Ψ b = some (starC false)),
+      d = pairClass ha hb := by
+  have hi := d.onRaw_rayInjective
+  have hsat := (rayInjectiveSaturated_iff_not_linkable _ hi).mp d.onRaw_saturated
+  have hray : ∀ {i : Nat} (r : IndexedRay Ψ i),
+      r.index.val = 0 ∧ ∃ q, Ψ i = some (starC q) ∧ r.value = ray c q := by
+    intro i r
+    obtain ⟨L, hL, hf, x, hx, hr⟩ := h.ray_cases r
+    obtain ⟨hlt, -⟩ := value_of_found hf r
+    rcases hLs L hL with rfl | rfl
+    · rw [List.mem_singleton.mp hx] at hr
+      exact ⟨by change r.index.val < 1 at hlt; omega, true, hf, hr⟩
+    · rw [List.mem_singleton.mp hx] at hr
+      exact ⟨by change r.index.val < 1 at hlt; omega, false, hf, hr⟩
+  let δ := d.onRaw
+  obtain ⟨L₀, hL₀, hv₀⟩ := h.vertex_label δ ⟨0, δ.connected.1⟩
+  obtain ⟨e₀, -⟩ : PortIncident (presentedDiagramOver δ) ⟨⟨0, δ.connected.1⟩, 0⟩ := by
+    rcases hLs L₀ hL₀ with rfl | rfl
+    · exact incident_of_dual δ hsat (rayAt hv₀ ⟨0, by decide⟩) (rayAt hb₀ ⟨0, by decide⟩)
+        (dual_ray_iff.mpr ⟨rfl, rfl⟩)
+    · exact incident_of_dual δ hsat (rayAt hv₀ ⟨0, by decide⟩) (rayAt ha₀ ⟨0, by decide⟩)
+        (dual_ray_iff.mpr ⟨rfl, rfl⟩)
+  have hleft : ∀ f, δ.presentation.leftPort f = ⟨δ.presentation.graph.source f, 0⟩ :=
+    fun f => by
+      unfold DiagramPresentation.leftPort
+      rw [(hray _).1]
+  have hright : ∀ f, δ.presentation.rightPort f = ⟨δ.presentation.graph.target f, 0⟩ :=
+    fun f => by
+      unfold DiagramPresentation.rightPort
+      rw [(hray _).1]
+  obtain ⟨-, q, hqs, hlv⟩ := hray (δ.presentation.map.edge e₀).left
+  obtain ⟨-, q', hqt, hrv⟩ := hray (δ.presentation.map.edge e₀).right
+  have hd := (δ.presentation.map.edge e₀).dual
+  rw [hlv, hrv] at hd
+  obtain ⟨-, hqq⟩ := dual_ray_iff.mp hd
+  rw [δ.presentation.map.preservesSource e₀] at hqs
+  rw [δ.presentation.map.preservesTarget e₀] at hqt
+  let s := δ.presentation.graph.source e₀
+  let t := δ.presentation.graph.target e₀
+  have hst : s ≠ t := fun hst => by
+    have h' : δ.presentation.map.vertex s = δ.presentation.map.vertex t := by rw [hst]
+    rw [h', hqt] at hqs
+    have := starC_inj (Option.some.inj hqs)
+    subst hqq
+    cases q' <;> exact absurd this (by decide)
+  have key : ∀ f (v : Fin δ.presentation.graph.vertexCount), (v = s ∨ v = t) →
+      (δ.presentation.graph.source f = v ∨ δ.presentation.graph.target f = v) → f = e₀ := by
+    intro f v hv hf
+    have hf' : PortUsedBy (presentedDiagramOver δ) ⟨v, 0⟩ f := by
+      rcases hf with rfl | rfl
+      · exact Or.inl (hleft f)
+      · exact Or.inr (hright f)
+    have he : PortUsedBy (presentedDiagramOver δ) ⟨v, 0⟩ e₀ := by
+      rcases hv with rfl | rfl
+      · exact Or.inl (hleft e₀)
+      · exact Or.inr (hright e₀)
+    exact hi _ f e₀ hf' he
+  have hcover : ∀ v, v = s ∨ v = t :=
+    δ.connected.forall_of_closed (fun v => v = s ∨ v = t) s (Or.inl rfl) fun f =>
+      ⟨fun hf => by rw [key f _ hf (Or.inl rfl)]; exact Or.inr rfl,
+        fun hf => by rw [key f _ hf (Or.inr rfl)]; exact Or.inl rfl⟩
+  have hall : ∀ f, f = e₀ := fun f => key f _ (hcover _) (Or.inl rfl)
+  cases q
+  · obtain rfl : q' = true := by
+      cases q'
+      · exact absurd hqq (by decide)
+      · rfl
+    refine ⟨_, _, hqt, hqs, Subtype.ext (Subtype.ext ?_)⟩
+    exact (d.onRaw_class.symm.trans (pair_eq_of_shape hqt hqs δ (Ne.symm hst)
+      (fun x => (hcover x).symm) hall rfl rfl (Or.inr ⟨(hright e₀).symm, (hleft e₀).symm⟩)).symm)
+  · obtain rfl : q' = false := by
+      cases q'
+      · rfl
+      · exact absurd hqq (by decide)
+    refine ⟨_, _, hqs, hqt, Subtype.ext (Subtype.ext ?_)⟩
+    exact (d.onRaw_class.symm.trans (pair_eq_of_shape hqs hqt δ hst hcover hall rfl rfl
+      (Or.inl ⟨(hleft e₀).symm, (hright e₀).symm⟩)).symm)
+
+/-- **Equal pairs have the same stars.** -/
+theorem pairClass_eq {Ψ : RawConstellation σ} {a b a' b' : Nat} {ha : Ψ a = some (starC true)}
+    {hb : Ψ b = some (starC false)} {ha' : Ψ a' = some (starC true)}
+    {hb' : Ψ b' = some (starC false)} (h : pairClass ha hb = pairClass ha' hb') :
+    (a' = a ∨ a' = b) ∧ (b' = a ∨ b' = b) := by
+  obtain ⟨iso⟩ := Quotient.exact (congrArg (fun d => d.val.val) h).symm
+  have h0 := iso.starLabel ⟨0, Nat.zero_lt_two⟩
+  have h1 := iso.starLabel ⟨1, Nat.one_lt_two⟩
+  change a' = _ at h0
+  change b' = _ at h1
+  constructor
+  · rcases fin2 (iso.vertex.forward ⟨0, Nat.zero_lt_two⟩) with hv | hv <;> rw [hv] at h0
+    · exact Or.inl h0
+    · exact Or.inr h0
+  · rcases fin2 (iso.vertex.forward ⟨1, Nat.one_lt_two⟩) with hv | hv <;> rw [hv] at h1
+    · exact Or.inl h1
+    · exact Or.inr h1
+
+/-- **With one `[+c]` and one `[−c]`, there is one class**, their pair. -/
+theorem classes_subsingleton {Ψ : RawConstellation σ} {Ls : List (List Tag)} (h : StarsIn Ψ Ls)
+    (hLs : ∀ L ∈ Ls, L = [(c, true)] ∨ L = [(c, false)]) {a₀ b₀ : Nat}
+    (ha₀ : Ψ a₀ = some (starC true)) (hb₀ : Ψ b₀ = some (starC false))
+    (hua : ∀ a, Ψ a = some (starC true) → a = a₀) (hub : ∀ b, Ψ b = some (starC false) → b = b₀)
+    (d d' : RayInjectiveCorrectSaturatedDiagram (quotientOfRaw Ψ) S) : d = d' := by
+  obtain ⟨a, b, ha, hb, rfl⟩ := eq_pairClass h hLs ha₀ hb₀ d
+  obtain ⟨a', b', ha', hb', rfl⟩ := eq_pairClass h hLs ha₀ hb₀ d'
+  obtain rfl : a = a' := (hua a ha).trans (hua a' ha').symm
+  obtain rfl : b = b' := (hub b hb).trans (hub b' hb').symm
+  rfl
+
+/-- **Finitely many classes**, when the support is bounded: each is the pair at two stars. -/
+theorem finiteClasses_of_pairs {Ψ : RawConstellation σ} {Ls : List (List Tag)} (h : StarsIn Ψ Ls)
+    (hLs : ∀ L ∈ Ls, L = [(c, true)] ∨ L = [(c, false)]) {a₀ b₀ : Nat}
+    (ha₀ : Ψ a₀ = some (starC true)) (hb₀ : Ψ b₀ = some (starC false)) {N : Nat}
+    (hN : Ψ.SupportBelow N) : Ψ.FiniteClasses S := by
+  classical
+  refine ⟨(List.range N).flatMap fun a => (List.range N).filterMap fun b =>
+    if hab : Ψ a = some (starC true) ∧ Ψ b = some (starC false) then
+      some (pairClass hab.1 hab.2) else none, fun d => ?_⟩
+  obtain ⟨a, b, ha, hb, rfl⟩ := eq_pairClass h hLs ha₀ hb₀ d
+  exact List.mem_flatMap.mpr ⟨a, List.mem_range.mpr (hN a (by rw [ha]; rfl)),
+    List.mem_filterMap.mpr ⟨b, List.mem_range.mpr (hN b (by rw [hb]; rfl)),
+      by rw [dite_eq_left ⟨ha, hb⟩]⟩⟩
+
+/-! ## Bounded support -/
+
+private theorem supportBelow_ofList (L : List (RawStar σ)) :
+    (RawConstellation.ofList L).SupportBelow L.length := fun i hi =>
+  Nat.lt_of_not_le fun hle => by
+    change (L[i]?).isSome = true at hi
+    rw [List.getElem?_eq_none hle] at hi
+    cases hi
+
+private theorem supportBelow_empty : (emptyConstellation σ).SupportBelow 0 := fun _ h => by
+  cases h
+
+private theorem supportBelow_disjointUnion {X Y : RawConstellation σ} {N M : Nat}
+    (hX : X.SupportBelow N) (hY : Y.SupportBelow M) :
+    (X.disjointUnion Y).SupportBelow (2 * N + 2 * M + 1) := by
+  intro k hk
+  rcases Nat.mod_two_eq_zero_or_one k with h | h
+  · have := hX (k / 2) (by rw [← RawConstellation.disjointUnion_of_even X Y h]; exact hk)
+    omega
+  · have := hY (k / 2) (by rw [← RawConstellation.disjointUnion_of_odd X Y h]; exact hk)
+    omega
+
+/-- The stars of `[x, y]`. -/
+private theorem ofList_two {x y s : RawStar σ} {a : Nat}
+    (h : RawConstellation.ofList [x, y] a = some s) : (a = 0 ∧ x = s) ∨ (a = 1 ∧ y = s) := by
+  obtain ⟨ha, hs⟩ := List.getElem?_eq_some_iff.mp h
+  match a, ha, hs with
+  | 0, _, hs => exact .inl ⟨rfl, hs⟩
+  | 1, _, hs => exact .inr ⟨rfl, hs⟩
+  | n + 2, ha, _ => exact absurd ha (by change ¬ n + 2 < 2; omega)
+
+/-- Three different elements do not fit in a sum of two types with at most one element each. -/
+private theorem not_three {α β : Type} (hα : ∀ x y : α, x = y) (hβ : ∀ x y : β, x = y)
+    {x y z : α ⊕ β} (hxy : x ≠ y) (hxz : x ≠ z) (hyz : y ≠ z) : False := by
+  rcases x with x | x <;> rcases y with y | y <;> rcases z with z | z
+  · exact hxy (congrArg _ (hα x y))
+  · exact hxy (congrArg _ (hα x y))
+  · exact hxz (congrArg _ (hα x z))
+  · exact hyz (congrArg _ (hβ y z))
+  · exact hyz (congrArg _ (hα y z))
+  · exact hxz (congrArg _ (hβ x z))
+  · exact hxy (congrArg _ (hβ x y))
+  · exact hxy (congrArg _ (hβ x y))
+
+/-! ## The competition -/
+
+namespace Competition
+
+theorem Φ1_starsIn : StarsIn Φ1 [[(c, false)]] := starsIn_ofList _
+
+theorem Φ2_starsIn : StarsIn Φ2 [[(c, true)], [(c, false)]] :=
+  starsIn_ofList_map [[(c, true)], [(c, false)]]
+
+/-- **`Φ₃` has no link to `Φ₂`.** -/
+theorem noLinkAcross_23 : Φ2.NoLinkAcross Φ3 S := Φ2_starsIn.noLinkAcross Gc_starsIn (by decide)
+
+theorem Φ2_partnered : AllPartnered Φ2 :=
+  allPartnered_of_tags Φ2_starsIn (by decide) (a := 0) (b := 1) rfl rfl
+
+theorem Φ12_starsIn :
+    StarsIn (Φ1.disjointUnion Φ2) ([[(c, false)]] ++ [[(c, true)], [(c, false)]]) :=
+  Φ1_starsIn.disjointUnion Φ2_starsIn
+
+theorem Φ12_partnered : AllPartnered (Φ1.disjointUnion Φ2) :=
+  allPartnered_of_tags Φ12_starsIn (by decide) (a := 1) (b := 0) rfl rfl
+
+theorem Φ2_finiteClasses : Φ2.FiniteClasses S :=
+  finiteClasses_of_pairs Φ2_starsIn (by decide) (a₀ := 0) (b₀ := 1) rfl rfl (supportBelow_ofList _)
+
+variable (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists σ (Fin n))
+
+/-- **The left side's union presents `Φ₁ ⊎ (Ex(Φ₂) ⊎ Φ₃)`**: `Φ₃` has no link to `Φ₂` and none
+inside (`rayInjectiveExecutionRaw_disjointUnion_unlinked`). -/
+noncomputable def leftEquiv :
+    (Φ1.disjointUnion (rayInjectiveExecutionRaw hMGU (Φ2.disjointUnion Φ3) S)).PresentationEquiv
+      (Φ1.disjointUnion ((rayInjectiveExecutionRaw hMGU Φ2 S).disjointUnion Φ3)) :=
+  (RawConstellation.PresentationEquiv.refl _).disjointUnion
+    (rayInjectiveExecutionRaw_disjointUnion_unlinked hMGU noLinkAcross_23 Gc_unlinked)
+
+theorem left_starsIn :
+    StarsIn (Φ1.disjointUnion ((rayInjectiveExecutionRaw hMGU Φ2 S).disjointUnion Φ3))
+      ([[(c, false)]] ++ ([[]] ++ [listG])) :=
+  Φ1_starsIn.disjointUnion ((starsIn_execution_nil hMGU Φ2_partnered).disjointUnion Gc_starsIn)
+
+theorem right_starsIn :
+    StarsIn ((rayInjectiveExecutionRaw hMGU (Φ1.disjointUnion Φ2) S).disjointUnion Φ3)
+      ([[]] ++ [listG]) :=
+  (starsIn_execution_nil hMGU Φ12_partnered).disjointUnion Gc_starsIn
+
+/-- **`[−c]` is an entry of the left side**: its union has no link, once `Ex(Φ₂)` has used up the
+`[+c]`, so its classes are its stars. -/
+theorem left_entry :
+    rayInjectiveExecutionEntries hMGU
+      (Φ1.disjointUnion (rayInjectiveExecutionRaw hMGU (Φ2.disjointUnion Φ3) S)) S
+      (Quotient.mk _ (starC false)) := by
+  rw [rayInjectiveExecutionEntries_presentationEquiv hMGU (leftEquiv hMGU),
+    entries_unlinked hMGU ((left_starsIn hMGU).no_edge (by decide))]
+  exact ⟨(RawConstellation.disjointUnionOccurrences _ _).backward (.inl ⟨0, rfl⟩),
+    congrArg (Quotient.mk _) (RawConstellation.disjointUnion_starAt_inl _ _ _)⟩
+
+/-- **It is not an entry of the right side**, whose stars have no ray or two. -/
+theorem not_right_entry :
+    ¬ rayInjectiveExecutionEntries hMGU
+      ((rayInjectiveExecutionRaw hMGU (Φ1.disjointUnion Φ2) S).disjointUnion Φ3) S
+      (Quotient.mk _ (starC false)) := by
+  rw [entries_unlinked hMGU ((right_starsIn hMGU).no_edge (by decide))]
+  rintro ⟨o, ho⟩
+  obtain ⟨L, hL, hs⟩ := starAt_of_starsIn (right_starsIn hMGU) o
+  have hsize := congrArg UnorderedAlphaStar.size ho
+  rw [hs] at hsize
+  exact (by decide : ∀ L ∈ [[]] ++ [listG], L.length ≠ 1) L hL hsize
+
+theorem left_finiteClasses :
+    (Φ1.disjointUnion (rayInjectiveExecutionRaw hMGU (Φ2.disjointUnion Φ3) S)).FiniteClasses S :=
+  RawConstellation.FiniteClasses.of_presentationEquiv (leftEquiv hMGU).symm
+    (normalisingClasses_disjointUnion
+      (Φ1_starsIn.noLinkAcross ((starsIn_execution_nil hMGU Φ2_partnered).disjointUnion
+        Gc_starsIn) (by decide))
+      (finiteClasses_single (Φ1_starsIn.no_edge (by decide)))
+      (normalisingClasses_disjointUnion
+        ((starsIn_execution_nil hMGU Φ2_partnered).noLinkAcross Gc_starsIn (by decide))
+        (finiteClasses_execution hMGU Φ2_finiteClasses) (finiteClasses_single Gc_unlinked)))
+
+theorem right_finiteClasses :
+    ((rayInjectiveExecutionRaw hMGU (Φ1.disjointUnion Φ2) S).disjointUnion Φ3).FiniteClasses S :=
+  normalisingClasses_disjointUnion
+    ((starsIn_execution_nil hMGU Φ12_partnered).noLinkAcross Gc_starsIn (by decide))
+    (finiteClasses_execution hMGU (finiteClasses_of_pairs Φ12_starsIn (by decide) (a₀ := 1)
+      (b₀ := 0) rfl rfl (supportBelow_disjointUnion (supportBelow_ofList _)
+        (supportBelow_ofList _))))
+    (finiteClasses_single Gc_unlinked)
+
+end Competition
+
+/-- **Target 1 holds.** -/
+theorem competitionNotAssoc_holds : competitionNotAssoc := fun hMGU =>
+  ⟨fun h => Competition.not_right_entry hMGU ((congrFun h _).mp (Competition.left_entry hMGU)),
+    objective _, locatedAt S _,
+    noLocationOfThree_of_tags Competition.Φ1_starsIn Gc_starsIn (by decide),
+    Competition.left_finiteClasses hMGU, Competition.right_finiteClasses hMGU,
+    ⟨Competition.Φ1_starsIn.noLinkAcross Gc_starsIn (by decide), Competition.noLinkAcross_23⟩⟩
+
 end TranscendentalSyntax.SourceStellar.AssociativityWithoutSharingCounterexample
