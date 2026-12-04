@@ -3,20 +3,21 @@ import Experiments.CaseTyped.ContextualSufficiencyFull
 /-!
 # R_c⁺: B1.5's interfaces under actual cut, statement first
 
-The case-typed regime R_c⁺ (#58, C3) is an experimental alternative in the blueprint's sense
-(role X): semantics that the sources do not define, not ES2022 as printed; (c) stays the established
-reconstruction in the main library. #564, #566 and #570 state and prove positive B1.5 for the
-case-defined arrows between generated types against direct tests, an arrow joined with a test
-(`⊎`): over those tests every observation's kernel is proved, and the stated interfaces are
-compared. A kernel of direct tests need not be a congruence under composition. This module states
-that step, as the reviews of #564 (7404353405, items 1–3), #566 (7404349667) and #570 (6184892318,
-item 2) ask: "a kernel of direct tests is not necessarily a congruence under actual cut. Do not
-introduce a category or quotient by these kernels until preservation is proved." It is a
-statement-first specification: every target and every fixture is a `def … : Prop`, stated before
-any proof. The proofs are in `CaseTyped.ContextualCutsProofs`, the fixtures' and the
-counterexamples' in `CaseTyped.ContextualCutsCalibration`, which nothing imports. Every declaration
-here is in the namespace `ContextualCuts`. **Status: all nine statements are proved as stated, and
-none was found false: `multiplicityContract`, `blockBridge`, `principalBlock`, `compositeStars`,
+The case-typed regime R_c⁺ (#58, C3) is an experimental alternative in the blueprint's sense (role
+X): semantics that the sources do not define, not ES2022 as printed; (c) stays the established
+reconstruction in the main library. #564, #566, #570 and #571 state and prove positive B1.5 for the
+case-defined arrows between generated types against direct tests, an arrow joined with a test (`⊎`):
+#564 and #566 prove the exact kernels of the observations over their direct class, and #570 and #571
+the stated interfaces' sufficiency over the larger classes, with separators, not all the exact
+kernels there. A kernel of direct tests need not be a congruence under composition. This module
+states that step, as the reviews of #564 (7404353405, items 1–3), #566 (7404349667) and #570
+(6184892318, item 2) ask: "a kernel of direct tests is not necessarily a congruence under actual
+cut. Do not introduce a category or quotient by these kernels until preservation is proved." It is a
+statement-first specification: every target and every fixture is a `def … : Prop`, stated before any
+proof. The proofs are in `CaseTyped.ContextualCutsProofs`, the fixtures' and the counterexamples' in
+`CaseTyped.ContextualCutsCalibration`, which nothing imports. Every declaration here is in the
+namespace `ContextualCuts`. **Status: all nine statements are proved as stated, and none was found
+false: `multiplicityContract`, `blockBridge`, `principalBlock`, `compositeStars`,
 `guardedPartitionLaw` and `guardedPartitionCongruence` in `CaseTyped.ContextualCutsProofs`, and
 `splitComposites`, `splitCutSeparator` and `entryCutSeparator` in
 `CaseTyped.ContextualCutsCalibration`; each docstring names its proof.** The module's code has not

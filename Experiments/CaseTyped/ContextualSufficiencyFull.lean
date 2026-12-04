@@ -111,8 +111,11 @@ The table claims "minimum" only among the seven stated maps, each with its separ
 only where one is stated.
 
 **4. Compositionality**, not stated here. A composite is an execution of the wired cut
-(`CompositeExecution`), whose classes D-3's Lemma A describes; `CaseTyped.ContextualCuts` states
-and proves the first two points below over every composite. #564's hand analysis, read again here:
+(`CompositeExecution`), whose classes D-3's Lemma A describes; `CaseTyped.ContextualCuts` states and
+proves the first two points below over every composite, and that the entry kernels are no
+congruence. By hand: the third point, and the sharing's compositionality (#564's header). Open: a
+converse or full abstraction, and the preservation of this module's observations under cut contexts.
+#564's hand analysis, read again here:
 - *the function with the guard partition is compositional*: the composite's blocks are the nonempty
   `⟦gₖ⟧ ∩ f⁻¹⟦g'ⱼ⟧`, a value `c = θgₖ` with `f c = θtₖ = ψg'ⱼ` giving a unifier of `tₖ` and `g'ⱼ`,
   which factors through their mgu `σ`, so `c` is an instance of `σgₖ`; conversely every instance of
