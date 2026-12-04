@@ -1,5 +1,4 @@
 import Experiments.CaseTyped.CutDischarge
-import Experiments.CaseTyped.ArrowQuotient
 
 /-!
 # R_c⁰: the sort `0`, relaxed admissibility, concealing at case-typed cut sites, the empty wiring
@@ -104,8 +103,7 @@ S2.wire0, `emptyWiringUnion` (ET record l. 26; ET report l. 95). Generated here:
 **Imports.** `CaseTyped.CutDischarge`, for `LinkDiagram.CutDischarged`, and through it
 `CaseTyped.Composition` and `CaseTyped.Execution` (`cutUnion`, `cutSites`, `DualD`,
 `LinkDiagram.outputStar`), `CaseTyped.Constellations` (`RcAdmissible`, `formulaLocation`) and
-`CaseTyped.Sorts` (`emptyBaseSignature`); `CaseTyped.ArrowQuotient`, which the later modules of the
-scope read through this one (`arrowQuotientTyping`). No calibration module.
+`CaseTyped.Sorts` (`emptyBaseSignature`). No calibration module.
 -/
 
 namespace TranscendentalSyntax.MLL.CaseTyped.Empty

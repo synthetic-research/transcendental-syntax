@@ -1,4 +1,5 @@
 import Experiments.CaseTyped.Empty.Regime
+import Experiments.CaseTyped.ArrowQuotient
 
 /-!
 # R_c⁰: the category M⁰ of RA members up to `≃_c`, composed under Ex⁰, as data from statements
@@ -82,10 +83,10 @@ besides, for the existence of composites that they read). Supplied here: nothing
 nothing.
 
 **Imports.** `CaseTyped.Empty.Regime`, and through it `CaseTyped.CutDischarge`
-(`SelectedCompositeExecution`), `CaseTyped.ArrowQuotient` (`arrowQuotientTyping`,
-`arrowQuotientRel`, `LocalisedStellar.CategoryData`), `CaseTyped.Behaviours` (`EquivC`,
-`arrowSequent`, `arrowLocation`, `arrowPlacement`) and `CaseTyped.Targets` (`Fixtures.idArrow`). No
-calibration module.
+(`SelectedCompositeExecution`); `CaseTyped.ArrowQuotient` (`arrowQuotientTyping`,
+`arrowQuotientRel`, `LocalisedStellar.CategoryData`), and through it `CaseTyped.Behaviours`
+(`EquivC`, `arrowSequent`, `arrowLocation`, `arrowPlacement`) and `CaseTyped.Targets`
+(`Fixtures.idArrow`). No calibration module.
 -/
 
 namespace TranscendentalSyntax.MLL.CaseTyped.Empty
