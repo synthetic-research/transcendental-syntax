@@ -1,11 +1,21 @@
 # Transcendental Syntax
 
-Formalisation research on stellar resolution, interaction, saturation, and mathematical meaning.
+This repository studies one foundational question: can syntactic interaction support compositional observations from which logical judgments and mathematical meaning can be justified, rather than merely implementing a preselected term-rewriting calculus ([#58](https://github.com/synthetic-research/transcendental-syntax/issues/58))?
 
-This repository is an exploratory Lean 4 formalisation of Eng–Seiller's stellar resolution, with no dependency beyond Lean itself. Neither the complete transcendental-syntax programme nor Eng–Seiller's full stellar-resolution semantics has been formalised.
+**Start with the [index of findings](docs/findings.md),** a dated research view, as of 2026-12-04 and main `04bbb5fb`. For each question it separates what is established, what is obstructed and what is open:
+- interaction;
+- meaning;
+- judgment;
+- dependence and higher identity;
+- comparative foundations.
+
+Each finding comes with its scope, what it leaves open, and its evidence: a Lean theorem at that snapshot, a Lean theorem in an open PR, a hand proof or script check reported on #58, or a published source. Hypotheses and conjectures are listed as such, not as results. Most of the results so far are constraints: published theorems that fail as printed, obstructions, and characterisations under stated hypotheses. The index is updated at each landing or #58 record that changes a finding.
+
+**What is studied.** The most developed object of study is Eng–Seiller's stellar resolution. Lean 4 formalises it with no dependency beyond Lean itself, under the hypotheses each result states. Neither the complete transcendental-syntax programme nor Eng–Seiller's full stellar-resolution semantics has been formalised. That stellar resolution has been formalised correctly is a calibration step, not evidence of a foundation.
 
 ## Start here
 
+- **What has been found:** the [index of findings](docs/findings.md), a dated research view by foundational question: what is established, obstructed or open, with each finding's scope and the kind of its evidence.
 - **What is proved:** the [module and API ownership blueprint](docs/module-ownership-blueprint.md) is the theorem-to-source ledger. Its §2 maps each source result to its declarations, hypotheses and kind of evidence, its "Not yet formalised" table lists what remains, and its §3 compares the readings of which ray links a diagram may have. The next section outlines it.
 - **The documents:** the [index of `docs/`](docs/README.md) separates the current references from the dated research notes.
 - **The code:** `TranscendentalSyntax.lean`, `Calibration.lean` and `Experiments.lean` are the roots of the three libraries described below, and `TranscendentalSyntax/BinaryUnifierCorrespondence.lean` states the bridge's public results. [`docs/module-roles.tsv`](docs/module-roles.tsv) records each module's role.
