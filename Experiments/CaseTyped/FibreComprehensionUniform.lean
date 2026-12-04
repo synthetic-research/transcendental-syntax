@@ -1,19 +1,21 @@
 import Experiments.CaseTyped.FibreComprehension
 
 /-!
-# R_c⁺: TS's family with its pullbacks along every arrow of `M_c^gen`, uniformly, stated
+# R_c⁺: TS's family with its pullbacks along every arrow of `M_c^gen`, and stable comprehension
 
 The case-typed regime R_c⁺ (#58, C3) is an experimental alternative in the blueprint's sense
 (role X): semantics that the sources do not define, not ES2022 as printed; (c) stays the established
 reconstruction in the main library. This module states, for review before any proof, what #562's
 porter left (its "Not in this PR"): TS's Theorem 3 uniformly in `σ`, the pullback of TS's family
 `p = [const_a, const_b] : (1 + 1) + 1 → 1 + 1` along every arrow `σ : Δ → 1 + 1` of `M_c^gen`,
-with one rule for the apex, the legs and the decoder. #562 (`CaseTyped.FibreComprehension`) gave
-the four arrows, the criterion `pullbackByDecoder_of_values` and the pieces; here the apex and the
-decoder are uniform, and #562's four pullbacks are instances. Statement first: this module holds
-the definitions and every target as a `def … : Prop`, **with no proof but those a definition
-needs**. The statements were committed before any proof; the six targets are now proved, each in
-full, in `CaseTyped.FibreComprehensionUniformProofs`.
+with one rule for the apex, the legs and the decoder; and TS's Theorem 4, stable comprehension, as
+far as its statements need. #562 (`CaseTyped.FibreComprehension`) gave the four arrows, the
+criterion `pullbackByDecoder_of_values` and the pieces; here the apex and the decoder are uniform,
+and #562's four pullbacks are instances. Statement first: this module holds the definitions and
+every target as a `def … : Prop`, **with no proof but those a definition needs**. Theorem 3's six
+statements were committed before any proof, and are now proved, each in full, in
+`CaseTyped.FibreComprehensionUniformProofs`; Theorem 4's two were committed after them, before
+their proofs.
 
 **Where.** `M_c^gen`: the owner's category (`CaseTyped.ArrowQuotient`) at `genSignature`, whose
 sorts are the generated types `1`, `+` and `×` and whose arrows are the `≃_c`-classes of the
@@ -39,6 +41,9 @@ closed values, listed by `genValues`, and that is what the uniform rule reads.
   are read off the pieces: the `k`-th summand's `y` goes to `ι_{σ δ}(y)` in `E` and to `δ` in `Δ`;
   the decoder sends `pair(δ, ι_{σ δ}(y))` back to the `k`-th summand's `y`, and every other closed
   value to the closed value `genValue P_σ`.
+- *The comparison map of an admitted family along `τ`* (`reindexMap`), in any category given as
+  data: for `σ ∘ τ = σ'`, the mediator `P_{σ'} → P_σ` of the cone `(fst σ', τ ∘ snd σ')` through
+  the chosen pullback along `σ`, a natural model's `q(τ, σ)`.
 
 **What it states.** Each is a target, proved as `X_holds`.
 - `presentations`: every class `σ : Δ → 1 + 1` has a presentation; for every `c` the full ground
@@ -64,6 +69,16 @@ closed values, listed by `genValues`, and that is what the uniform rule reads.
   uniform legs have #562's legs' relations, so by D1-b they are #562's classes. Along `p` itself
   the uniform apex is `(1 + 1) + ((1 + 1) + 1)`, not #562's `(1 + 1) × (1 + 1) + 1 × 1`: an
   isomorphism of the apexes commutes with the legs.
+- `stableComprehension` (TS's Theorem 4, "Representability is natural in Δ. Stability holds by
+  pasting"), in any category given as data, for every admitted family: the comparison maps make
+  both squares commute; stability by pasting, `(q, snd σ')` is a pullback of the display map
+  `snd σ` along `τ`, so reindexing along `σ ∘ τ` is reindexing along `σ` and then along `τ`; and
+  naturality, `q` along the identity is the identity and `q` along `τ ∘ τ'` is the composite.
+- `naturalModel` (TS's Theorem 4, the rest): in the owner's category at `genSignature`, with the
+  types over `Δ` the classes `Δ → 1 + 1` and the terms the classes `Δ → E`, `1` is terminal; the
+  closed types are `a` and `b`, with apexes `1 + 1` and `1`; reindexing is strict on
+  `≃_c`-classes, for types and terms; `p` is admitted with the uniform apexes; and reindexing is
+  on the nose on presentations: `c ∘ t` presents `σ ∘ τ`, whose chosen apex is its uniform one.
 
 **Which category and which equality.** The owner's category at `genSignature`, at every proof of
 its hypotheses, or `caseArrowCategory hMGU`; `LocalisedStellar.CategoryData`'s `Cone`,
@@ -90,7 +105,13 @@ class-level existence is not substituted for `hex` or `hpc`.
   variable sorts. The legs are read off the pieces as case-defined arrows"; "The mediator is the
   executed r°∘⟨τ, u⟩"; "The key lemma … σ̄(d) = q̄(x) iff pair(d, x) is an instance of a piece";
   "Along a full split, P is literally Σ over Δ's constants of A(σ(d)), built by +"; "Along id_B, P
-  is E itself, with legs p and η_E".
+  is E itself, with legs p and η_E"; and Theorem 4: "A natural model on M_c^gen, with 1 terminal.
+  The closed types are a and b, with 1.A[a] = 1+1 and 1.A[b] = 1. Representability is natural in
+  Δ. Stability holds by pasting. Reindexing is strict on ≃_c-classes, and on the nose on canonical
+  presentations".
+- VTs's record (7230621504), §1, Theorem 4: "Representability natural in Δ, stability, and strict
+  reindexing, with every naturality square checked. On canonical presentations this is a split
+  comprehension structure"; §2, item 6, on TS's check of strict reindexing.
 - VTs's record (7230621504), §1, Theorem 3, and §2, item 7: "P_σ is one deterministic rule on
   presentations. Only the pieces come from execution. The order, the region types, the nesting,
   the legs and r° come from a written-down rule"; "The canonical order is load-bearing"; "P_σ
@@ -111,9 +132,11 @@ class-level existence is not substituted for `hex` or `hpc`.
 
 **What is not claimed.**
 - *No category with families, natural model or dependent type theory* in general: the pullbacks
-  of one family, `p`, along every arrow into its base, in one category, `M_c^gen`. Not all
-  pullbacks: the category has no pullback of `ι₁` along `ι₂` (#562's `d1Test`). Not stable
-  comprehension (TS's Theorem 4) here.
+  of one family, `p`, along every arrow into its base, in one category, `M_c^gen`, and the
+  comparison maps of one admitted family's chosen pullbacks. The natural model is TS's, for the
+  types `Δ → 1 + 1` and the terms `Δ → E` of `M_c^gen`, as far as Theorem 4 states it: no
+  presheaf, functor or universe is added, and no type former. Not all pullbacks: the category has
+  no pullback of `ι₁` along `ι₂` (#562's `d1Test`).
 - *The empty-fibre obstruction stays.* `p`'s fibres are inhabited (#562's `displayFibres`), and
   nothing here covers a family with an empty fibre, which #562's `admittedFibres` excludes:
   constant families already give a possible restricted regime, and `p` is a nonconstant one.
@@ -143,20 +166,30 @@ class-level existence is not substituted for `hex` or `hpc`.
 - *Agreement with #562*: literal where the apexes are equal sorts, stated as equalities of the
   legs' relations (so of classes, by D1-b, once the sorts are identified); by an isomorphism over
   the legs at the kernel pair, whose apexes differ.
+- *Theorem 4's comparison maps* are indexed by a triangle `σ ∘ τ = σ'`, not by `σ` and `τ` alone,
+  so that the identity and composition laws are equations of arrows with no transport along
+  `σ ∘ 1 = σ`. They are any chosen mediators: in the owner's category every mediator is TS's
+  `r°∘⟨τ, u⟩` (#562's `PullbackByDecoder`), mediators being unique.
+- *Natural model*: TS's types over `Δ` are the classes `Δ → 1 + 1` and its terms the classes
+  `Δ → E`, with reindexing by composition, as in Awodey's natural models; "representability natural
+  in Δ" is read as the comparison maps' naturality, "on the nose on canonical presentations" as the
+  chosen apex of `σ ∘ τ` being the uniform apex of the composed presentation `c ∘ t`.
 
 **Choice.** By the axiom probe, no `Classical.choice` in `sumSorts`, `injAt`, `fibreSort`,
 `basePoint`, `fibreInj`, `pieceSorts`, `uniformApex`, `PieceInstance`, `fstRel`, `sndRel`,
 `decoderRel`, `Presents` and the target `presentations`; the other five targets mention the
 owner's composition, #555's pairing, `Admitted` over the owner's category or `CompositeExecution`,
-which choose by `Classical.choose`.
+which choose by `Classical.choose`. `reindexMap` chooses its mediator by `Classical.choose`, and
+`stableComprehension` and `naturalModel` mention it or the owner's composition.
 
 **Ledger** (plan §4). Scope: base. Support, definitions of a specification (lean target):
 `sumSorts`, `injAt`, `fibreSort`, `basePoint`, `fibreInj`, `pieceSorts`, `uniformApex`,
-`PieceInstance`, `fstRel`, `sndRel`, `decoderRel` and `Presents` (G1.comp). Targets (generated,
-lean target until their proofs): `presentations` (G1.cmor, given S0.* and S1.syntax);
-`uniformPullback` and `instancesAgree` (G1.comp, given S0.*, S1.syntax and S1.wire); `uniformPieces`
-and `uniformAdmittedHMGU` (G1.comp, given S0.*, S1.syntax, S1.wire and L.hMGU); `uniformAdmitted`
-(G1.comp, given S0.*, S1.syntax and S1.wire).
+`PieceInstance`, `fstRel`, `sndRel`, `decoderRel`, `Presents` and `reindexMap` (G1.comp). Targets
+(generated, lean target until their proofs): `presentations` (G1.cmor, given S0.* and S1.syntax);
+`uniformPullback`, `instancesAgree` and `naturalModel` (G1.comp, given S0.*, S1.syntax and
+S1.wire); `uniformPieces` and `uniformAdmittedHMGU` (G1.comp, given S0.*, S1.syntax, S1.wire and
+L.hMGU); `uniformAdmitted` (G1.comp, given S0.*, S1.syntax and S1.wire); `stableComprehension`
+(G1.comp).
 
 **Imports.** `CaseTyped.FibreComprehension`, #562's specification, for `Admitted`, TS's sorts, the
 display map, `ApexValues`, `PullbackByDecoder`, the kernel pair's legs, the recogniser and
@@ -459,6 +492,100 @@ def instancesAgree : Prop :=
           (arrowQuotientCategoryOf hι hex hA hc hl).IsIso φ ∧
           ArrowQuotientHom.comp hex hA hc φ f₁ = kernelRight hj hk hkc hπ hex hA hc ∧
           ArrowQuotientHom.comp hex hA hc φ f₂ = kernelLeft hj hk hkc hπ hex hA hc)
+
+/-! ## TS's Theorem 4: stable comprehension -/
+
+/-- **The comparison map of an admitted family along `τ`, in a category given as data** (support;
+ledger G1.comp; TS record 7229504670, §1, Theorem 4, "Representability is natural in Δ"): for the
+chosen pullbacks along `σ : Δ → Γ` and along `σ' : Δ' → Γ`, with `σ ∘ τ = σ'`, the mediator of the
+cone `(fst σ', τ ∘ snd σ')` through the chosen pullback along `σ`, chosen by `Classical.choose`:
+the map `P_{σ'} → P_σ` over `τ`, a natural model's `q(τ, σ)`. The cone commutes by `σ'`'s square
+and associativity, the one proof that the definition needs. -/
+noncomputable def reindexMap {𝒞 : LocalisedStellar.CategoryData} {E Γ : 𝒞.Obj} {p : 𝒞.Hom E Γ}
+    (h : Admitted 𝒞 p) {Δ Δ' : 𝒞.Obj} (σ : 𝒞.Hom Δ Γ) (τ : 𝒞.Hom Δ' Δ) {σ' : 𝒞.Hom Δ' Γ}
+    (hτ : 𝒞.comp σ τ = σ') : 𝒞.Hom (h.apex σ') (h.apex σ) :=
+  Classical.choose (h.isPullback σ (h.apex σ') trivial
+    ⟨(h.cone σ').fst, 𝒞.comp τ (h.cone σ').snd, by
+      subst hτ
+      rw [(h.cone (𝒞.comp σ τ)).comm, 𝒞.assoc]⟩)
+
+/-- **The statement: an admitted family's comprehension is stable, and its comparison maps are
+natural** (target; ledger G1.comp; TS record 7229504670, §1, Theorem 4, "Representability is
+natural in Δ. Stability holds by pasting"; VTs record 7230621504, §1, "Representability natural in
+Δ, stability, and strict reindexing, with every naturality square checked"), in any category given
+as data, for every admitted family `p` and its comparison maps `q` along `τ`, `σ ∘ τ = σ'`:
+1. *the squares*: `fst σ ∘ q = fst σ'` and `snd σ ∘ q = τ ∘ snd σ'`;
+2. *stability, by pasting*: `(q, snd σ')` is a pullback of the display map `snd σ` along `τ`,
+   relative to every object: reindexing along `σ ∘ τ` is reindexing along `σ`, then along `τ`;
+3. *naturality*: `q` along the identity is the identity, and `q` along `τ ∘ τ'` is `q` along `τ`
+   after `q` along `τ'`, with `σ ∘ τ = σ'` and `σ' ∘ τ' = σ''`.
+Equalities of arrows, which in the owner's category are equalities of `≃_c`-classes. A statement
+about one family's chosen pullbacks, not a category with families. -/
+def stableComprehension : Prop :=
+  ∀ (𝒞 : LocalisedStellar.CategoryData) {E Γ : 𝒞.Obj} (p : 𝒞.Hom E Γ) (h : Admitted 𝒞 p),
+    (∀ {Δ Δ' : 𝒞.Obj} (σ : 𝒞.Hom Δ Γ) (τ : 𝒞.Hom Δ' Δ) (σ' : 𝒞.Hom Δ' Γ)
+      (hτ : 𝒞.comp σ τ = σ'),
+      (𝒞.comp (h.cone σ).fst (reindexMap h σ τ hτ) = (h.cone σ').fst ∧
+        𝒞.comp (h.cone σ).snd (reindexMap h σ τ hτ) = 𝒞.comp τ (h.cone σ').snd) ∧
+      ∃ cn : 𝒞.Cone (h.cone σ).snd τ (h.apex σ'),
+        cn.fst = reindexMap h σ τ hτ ∧ cn.snd = (h.cone σ').snd ∧
+          𝒞.IsPullback (fun _ => True) cn) ∧
+    (∀ {Δ : 𝒞.Obj} (σ : 𝒞.Hom Δ Γ),
+      reindexMap h σ (𝒞.id Δ) (𝒞.comp_id σ) = 𝒞.id (h.apex σ)) ∧
+    ∀ {Δ Δ' Δ'' : 𝒞.Obj} (σ : 𝒞.Hom Δ Γ) (τ : 𝒞.Hom Δ' Δ) (τ' : 𝒞.Hom Δ'' Δ')
+      (σ' : 𝒞.Hom Δ' Γ) (σ'' : 𝒞.Hom Δ'' Γ) (hτ : 𝒞.comp σ τ = σ') (hτ' : 𝒞.comp σ' τ' = σ'')
+      (h₃ : 𝒞.comp σ (𝒞.comp τ τ') = σ''),
+      reindexMap h σ (𝒞.comp τ τ') h₃ = 𝒞.comp (reindexMap h σ τ hτ) (reindexMap h σ' τ' hτ')
+
+/-- **The statement: TS's natural model on `M_c^gen`, as far as Theorem 4 states it** (target;
+ledger G1.comp, given S0.*, S1.syntax and S1.wire; TS record 7229504670, §1, Theorem 4, "A natural
+model on M_c^gen, with 1 terminal. The closed types are a and b, with 1.A[a] = 1+1 and 1.A[b] = 1
+… Reindexing is strict on ≃_c-classes, and on the nose on canonical presentations"), in the owner's
+category at `genSignature`, at every proof of its hypotheses, the types over `Δ` being the classes
+`Δ → 1 + 1` and the terms the classes `Δ → E`:
+1. *`1` is terminal*: any two classes into `1` are equal;
+2. *the closed types are `a` and `b`*: every class `1 → 1 + 1` is the constant class at `a` or at
+   `b`, which differ, and their uniform apexes are `1 + 1` and `1`;
+3. *reindexing is strict on `≃_c`-classes*: `σ[1] = σ` and `σ[τ][τ'] = σ[τ ∘ τ']` for types, and a
+   term `u` of `σ` reindexes to a term `u ∘ τ` of `σ ∘ τ`;
+4. *representability*: an admitted family structure on `p` whose apexes are the uniform ones
+   (`uniformAdmitted`), and *on the nose on presentations*: if `c` presents `σ` and `t` gives the
+   values of `τ`, then `c ∘ t` presents `σ ∘ τ`, and the chosen apex along `σ ∘ τ` is the uniform
+   apex of `c ∘ t`.
+With `stableComprehension`, its comparison maps are stable and natural. Equalities of classes, of
+sorts and of relations. No `HMGU`. -/
+def naturalModel : Prop :=
+  ∀ (hs : arrowQuotientSeparationAt genSignature) (hι : arrowQuotientIdentityAt genSignature)
+    (hex : arrowQuotientExecutionsAt genSignature) (hA : arrowQuotientLemmaAAt genSignature)
+    (hc : arrowQuotientCongrAt genSignature) (hl : arrowQuotientClassLawsAt hι hex hA hc)
+    (_ : PairingClassesAt genSignature) (_ : PairingClosureAt genSignature)
+    (hp : DisplayAt genSignature)
+    (ha : ConstAt genSignature .one (twoSort genSignature) (inlTerm unitTerm))
+    (hb : ConstAt genSignature .one (twoSort genSignature) (inrTerm unitTerm)),
+    (∀ (D : CaseSort genSignature.Base) (f g : ArrowQuotientHom D .one), f = g) ∧
+    (∀ σ : ArrowQuotientHom .one (twoSort genSignature), σ = const ha ∨ σ = const hb) ∧
+    const ha ≠ const hb ∧
+    (∀ c, Presents hs (const ha) c → uniformApex .one c = twoSort genSignature) ∧
+    (∀ c, Presents hs (const hb) c → uniformApex .one c = .one) ∧
+    (∀ (Δ Δ' Δ'' : CaseSort genSignature.Base) (σ : ArrowQuotientHom Δ (twoSort genSignature))
+      (τ : ArrowQuotientHom Δ' Δ) (τ' : ArrowQuotientHom Δ'' Δ'),
+      ArrowQuotientHom.comp hex hA hc (ArrowQuotientHom.id hι Δ) σ = σ ∧
+      ArrowQuotientHom.comp hex hA hc τ' (ArrowQuotientHom.comp hex hA hc τ σ) =
+        ArrowQuotientHom.comp hex hA hc (ArrowQuotientHom.comp hex hA hc τ' τ) σ) ∧
+    (∀ (Δ Δ' : CaseSort genSignature.Base) (σ : ArrowQuotientHom Δ (twoSort genSignature))
+      (τ : ArrowQuotientHom Δ' Δ) (u : ArrowQuotientHom Δ (totalSort genSignature)),
+      ArrowQuotientHom.comp hex hA hc u (display hp) = σ →
+        ArrowQuotientHom.comp hex hA hc (ArrowQuotientHom.comp hex hA hc τ u) (display hp) =
+          ArrowQuotientHom.comp hex hA hc τ σ) ∧
+    ∃ h : Admitted (arrowQuotientCategoryOf hι hex hA hc hl) (display hp),
+      (∀ (Δ : CaseSort genSignature.Base) (σ : ArrowQuotientHom Δ (twoSort genSignature))
+        (c : Term signature → Bool), Presents hs σ c → h.apex σ = uniformApex Δ c) ∧
+      ∀ (Δ Δ' : CaseSort genSignature.Base) (σ : ArrowQuotientHom Δ (twoSort genSignature))
+        (τ : ArrowQuotientHom Δ' Δ) (c : Term signature → Bool)
+        (t : Term signature → Term signature), Presents hs σ c →
+        (∀ δ', IsValue genSignature Δ' δ' → ArrowQuotientHom.rel hs τ δ' (t δ')) →
+          Presents hs (ArrowQuotientHom.comp hex hA hc τ σ) (fun δ' => c (t δ')) ∧
+            h.apex (ArrowQuotientHom.comp hex hA hc τ σ) = uniformApex Δ' fun δ' => c (t δ')
 
 end FibreComprehensionUniform
 

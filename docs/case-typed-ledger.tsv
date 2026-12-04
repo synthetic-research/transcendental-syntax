@@ -5833,9 +5833,12 @@ CaseTyped.FibreComprehensionUniform.fibreSort	Experiments.CaseTyped.FibreCompreh
 CaseTyped.FibreComprehensionUniform.fstRel	Experiments.CaseTyped.FibreComprehensionUniform	base	support	G1.comp	-	7229504670,7230621504,6178183346	target
 CaseTyped.FibreComprehensionUniform.injAt	Experiments.CaseTyped.FibreComprehensionUniform	base	support	G1.comp	-	7229504670,7230621504,6178183346	target
 CaseTyped.FibreComprehensionUniform.instancesAgree	Experiments.CaseTyped.FibreComprehensionUniform	base	generated	G1.comp	S0.*,S1.syntax,S1.wire	7229504670,7230621504,6178183346	proved
+CaseTyped.FibreComprehensionUniform.naturalModel	Experiments.CaseTyped.FibreComprehensionUniform	base	generated	G1.comp	S0.*,S1.syntax,S1.wire	7229504670,7230621504,6178183346	target
 CaseTyped.FibreComprehensionUniform.pieceSorts	Experiments.CaseTyped.FibreComprehensionUniform	base	support	G1.comp	-	7229504670,7230621504,6178183346	target
 CaseTyped.FibreComprehensionUniform.presentations	Experiments.CaseTyped.FibreComprehensionUniform	base	generated	G1.cmor	S0.*,S1.syntax	7229504670,7230621504,6178183346	proved
+CaseTyped.FibreComprehensionUniform.reindexMap	Experiments.CaseTyped.FibreComprehensionUniform	base	support	G1.comp	-	7229504670,7230621504,6178183346	target
 CaseTyped.FibreComprehensionUniform.sndRel	Experiments.CaseTyped.FibreComprehensionUniform	base	support	G1.comp	-	7229504670,7230621504,6178183346	target
+CaseTyped.FibreComprehensionUniform.stableComprehension	Experiments.CaseTyped.FibreComprehensionUniform	base	generated	G1.comp	-	7229504670,7230621504,6178183346	target
 CaseTyped.FibreComprehensionUniform.sumSorts	Experiments.CaseTyped.FibreComprehensionUniform	base	support	G1.comp	-	7229504670,7230621504,6178183346	target
 CaseTyped.FibreComprehensionUniform.uniformAdmitted	Experiments.CaseTyped.FibreComprehensionUniform	base	generated	G1.comp	S0.*,S1.syntax,S1.wire	7229504670,7230621504,6178183346	proved
 CaseTyped.FibreComprehensionUniform.uniformAdmittedHMGU	Experiments.CaseTyped.FibreComprehensionUniform	base	generated	G1.comp	S0.*,S1.syntax,S1.wire,L.hMGU	7229504670,7230621504,6178183346	proved
