@@ -38,13 +38,54 @@ that does not see presentations gives equivalent presentations the same value
   are exactly the hypotheses of `Locations.LinearPair.executionAssoc_presentationEquivalent`
   (`LinearTrefoil`), which gives the two bracketings as equivalent presentations; of
   `LinearTrefoil`'s results, the identity needs that one only.
-- **Minus the number of classes** is such a measure
-  (`measureRespectsPresentation_neg_finiteClassCountOrZero`).
-  `RawConstellation.finiteClassCountOrZero` is the `n` for which `Fin n` numbers the correct
-  saturated classes, and `0` when there is none; with finitely many classes, it is their number
-  (`RawConstellation.FiniteClasses.hasClassCount`). Equivalent presentations have corresponding
-  classes, so the same number. For this measure the identity unfolds to the two bracketings having
-  equally many classes.
+- **Minus the finite class count or zero** is such a measure
+  (`measureRespectsPresentation_neg_finiteClassCountOrZero`). `Φ.HasClassCount A n` says that
+  `Fin n` numbers the correct saturated classes of `Φ` for `A`.
+  `RawConstellation.finiteClassCountOrZero` is that `n` when there is one, the number of classes
+  when they are finitely many (`RawConstellation.FiniteClasses.hasClassCount`), and `0` otherwise.
+  Equivalent presentations have corresponding classes
+  (`RawConstellation.HasClassCount.of_presentationEquiv`), so the same value. For this measure the
+  identity unfolds to the two bracketings having the same finite class count or zero.
+
+**A totalised measurement, not a cardinality.** `finiteClassCountOrZero` is the number of classes
+when they are finitely many, and `0` both when there is none and when there are infinitely many.
+An equality of its values is an equality of this totalised measurement, not of cardinalities, and
+it cannot recover the finiteness observation (`RawConstellation.FiniteClasses`), which tells a
+constellation with no class from one with infinitely many. `HasClassCount` keeps that distinction;
+the `0` is a choice that IN's arbitrary `p` permits.
+
+**The hand formula**, by hand from the results cited, not a Lean theorem. When the classes are
+counted for the execution's own selection `S`, IN's measurement for this measure is
+`M(X, Y) = |X| + |Y| − |X ⊎ Y|`, where `|–|` is the finite class count, on inputs `X`, `Y` and
+unions `X ⊎ Y` with finitely many classes. Its step is `|ex(X ⊎ Y)| = |X ⊎ Y|`, which rests on
+each star of an execution being a class of its own. That uses the absence of selected dependency
+edges in the output, not only the indexing of the execution's stars by the classes of its input
+(`rayInjectiveExecutionRaw_occurrences`):
+- the execution for `S` has no link for `S` (`rayInjectiveExecutionRaw_no_dependencyEdge`, in
+  `ExecutedColours`);
+- so every diagram over it is one star (`DiagramOver.vertexCount_eq_one_of_unlinked`), its classes
+  are its occurrences (`unlinkedCensus`), and the entry of each is the star at its occurrence
+  (`rayInjectiveExecution_unlinked`), all three in `ExecutionIdempotence`.
+
+On inputs or unions with infinitely many classes, the same formula holds of the totalised
+measurement, not of cardinalities.
+
+**Status** (the review of #583, §3).
+- **A transfer lemma**, a calibration under D3, not foundational progress: IN's proof of Prop 12,
+  carried to the triples on which `LinearTrefoil` (#341) already gives associativity up to
+  presentation. Supplied: the measurement, the integer-valued measure, the execution, the linear,
+  colour and finite-class restrictions, and `hMGU`. Derived: the identity for each such triple,
+  from that associativity and the measure's invariance.
+- **IN's Prop 12 is a consequence** of an associative execution and a chosen measurement, not a
+  test that discovers associativity. The two sides of (3.2) differ by `p((Φ₁Φ₂)Φ₃) − p(Φ₁(Φ₂Φ₃))`,
+  so a constant `p` satisfies it on every triple, associative or not. By hand: on one triple, if
+  the identity holds for every integer measure that respects presentations, the two bracketings
+  are equivalent presentations (take the 0/1 indicator of one bracketing's presentation class).
+- **Three different claims.** ES2022's Thm 5.21 concerns orthogonality defined by execution. IN's
+  Prop 12 is a numerical cocycle identity: IN's Remark 13 reads (3.2) as the cocycle equation of
+  `M = δ(−p)` (ll. 495–519). IN's Thm 21 (l. 737) and Prop 36 (l. 1109) concern types, and the
+  associative product of middle types. Neither Thm 21 nor Prop 36 is transferred, and no closed
+  associative carrier is constructed.
 
 **What this does not claim.**
 - **Not IN's Definition 11.** The library's execution is not associative on all constellations
@@ -52,8 +93,10 @@ that does not see presentations gives equivalent presentations the same value
   triple, not on a set of constellations closed under execution. IN's later results, which use
   its associative product throughout (as in Proposition 36) and the extended reals `[−∞, +∞]` of
   its §2.1, are not transferred.
-- **One particular measure.** Of the measures that respect presentations, only minus the number of
-  classes is treated.
+- **Not B1.4's positive theorem beyond #341.** The triples are those of `LinearTrefoil`, and
+  neither B1.4 nor D3 is closed.
+- **One particular measure.** Of the measures that respect presentations, only minus the finite
+  class count or zero is treated.
 - Not the triples outside colour-separated linear pairs, nor those with infinitely many classes,
   where `LinearTrefoil` does not give the two bracketings as equivalent presentations.
 
@@ -89,7 +132,9 @@ def MeasureRespectsPresentation (p : RawConstellation σ → Int) : Prop :=
 /-- **IN Prop 12 for one triple, by IN's proof**: if `p` respects presentations and the two
 bracketings `ex(ex(Φ₁ ⊎ Φ₂) ⊎ Φ₃)` and `ex(Φ₁ ⊎ ex(Φ₂ ⊎ Φ₃))` are equivalent presentations, the
 trefoil identity holds. Both sides of (3.2) are `p` of a bracketing minus
-`p(Φ₁) + p(Φ₂) + p(Φ₃)`. -/
+`p(Φ₁) + p(Φ₂) + p(Φ₃)`, so they differ by `p((Φ₁Φ₂)Φ₃) − p(Φ₁(Φ₂Φ₃))`. The identity is thus a
+consequence of associativity, here up to presentation, and of the choice of `p`, not a test that
+discovers associativity: a constant `p` satisfies it on every triple. -/
 theorem trefoilIdentity_of_presentationEquivalent {ex : RawConstellation σ → RawConstellation σ}
     {p : RawConstellation σ → Int} (hp : MeasureRespectsPresentation p)
     {Φ₁ Φ₂ Φ₃ : RawConstellation σ}
@@ -108,7 +153,9 @@ variable {Loc : Type} {Λ : Locations σ Loc} {S : Bool → Nat → Prop} {L : L
 /-- **IN Prop 12 for colour-separated linear triples**: under the hypotheses of
 `Locations.LinearPair.executionAssoc_presentationEquivalent`, a triple whose union is a
 colour-separated linear pair with finitely many classes, the library's execution satisfies the
-trefoil identity for every measure that respects presentations. -/
+trefoil identity for every measure that respects presentations. A transfer lemma, a calibration
+under D3: IN's proof carried to the triples on which #341 gives associativity up to presentation.
+It is not IN's Def 11, and it takes B1.4's positive theorem no further than #341. -/
 theorem LinearPair.trefoilIdentity (h : Λ.LinearPair S L (Φf.disjointUnion Φa) Φb)
     (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists σ (Fin n))
     (hc : ((Φf.disjointUnion Φa).disjointUnion Φb).FiniteClasses S)
@@ -118,22 +165,25 @@ theorem LinearPair.trefoilIdentity (h : Λ.LinearPair S L (Φf.disjointUnion Φa
 
 end Locations
 
-/-! ## Minus the number of classes -/
+/-! ## Minus the finite class count or zero -/
 
 section Count
 
 variable {Φ Φ' : RawConstellation σ} {A : Bool → Nat → Prop}
 
 /-- **`Φ` has `n` classes** for `A`: its correct saturated classes are in bijection with
-`Fin n`. -/
+`Fin n`. A cardinality, for finitely many classes: with infinitely many, no `n` qualifies. -/
 def RawConstellation.HasClassCount (Φ : RawConstellation σ) (A : Bool → Nat → Prop) (n : Nat) :
     Prop :=
   Nonempty (IndexBijection (RayInjectiveCorrectSaturatedDiagram (quotientOfRaw Φ) A) (Fin n))
 
 open Classical in
-/-- **The number of classes** of `Φ` for `A`: the `n` with `Φ.HasClassCount A n`, and `0` when
-there is none. With finitely many classes it is their number
-(`RawConstellation.FiniteClasses.hasClassCount`). -/
+/-- **The finite class count, or `0`**, of `Φ` for `A`: the `n` with `Φ.HasClassCount A n` when
+there is one, the number of classes when they are finitely many
+(`RawConstellation.FiniteClasses.hasClassCount`), and `0` otherwise. A totalised measurement, not
+a cardinality: it is `0` both when there is no class and when there are infinitely many. An
+equality of its values is an equality of this measurement, not of cardinalities, and it cannot
+recover the finiteness observation (`RawConstellation.FiniteClasses`). -/
 noncomputable def RawConstellation.finiteClassCountOrZero (Φ : RawConstellation σ)
     (A : Bool → Nat → Prop) : Nat :=
   if h : ∃ n, Φ.HasClassCount A n then Classical.choose h else 0
@@ -145,6 +195,7 @@ theorem RawConstellation.HasClassCount.unique {m n : Nat} (hm : Φ.HasClassCount
   let ⟨g⟩ := hn
   (f.symm.trans g).eq_of_fin
 
+/-- **With `n` classes, the measurement is `n`.** -/
 theorem RawConstellation.finiteClassCountOrZero_eq {n : Nat} (h : Φ.HasClassCount A n) :
     Φ.finiteClassCountOrZero A = n := by
   have hex : ∃ n, Φ.HasClassCount A n := ⟨n, h⟩
@@ -159,6 +210,9 @@ theorem RawConstellation.HasClassCount.of_presentationEquiv {n : Nat} (e : Φ.Pr
   let ⟨f⟩ := h
   ⟨(RayInjectiveCorrectSaturatedDiagram.transportBijection e).symm.trans f⟩
 
+/-- **Equivalent presentations have the same finite class count or zero**: the same number of
+classes when one of them has finitely many (`RawConstellation.HasClassCount.of_presentationEquiv`),
+and `0` for both otherwise. -/
 theorem RawConstellation.finiteClassCountOrZero_presentationEquivalent
     (h : Φ.PresentationEquivalent Φ') :
     Φ.finiteClassCountOrZero A = Φ'.finiteClassCountOrZero A := by
@@ -207,10 +261,17 @@ theorem RawConstellation.FiniteClasses.hasClassCount (h : Φ.FiniteClasses A) :
   rw [RawConstellation.finiteClassCountOrZero_eq hn]
   exact hn
 
-/-- **Minus the number of classes does not see presentations**, so IN Prop 12 holds for it
-wherever `Locations.LinearPair.trefoilIdentity` applies. By hand, with `|·|` the number of
-classes, IN's measurement is then `M(X, Y) = |X| + |Y| − |X ⊎ Y|` for the library's execution,
-whose classes are its stars, one for each class of its input. -/
+/-- **Minus the finite class count or zero does not see presentations**, so IN Prop 12 holds for
+it wherever `Locations.LinearPair.trefoilIdentity` applies, as an equality of this totalised
+measurement of the two bracketings, not of their cardinalities.
+
+By hand, not in Lean: when `A` is the execution's own selection, IN's measurement is then
+`M(X, Y) = |X| + |Y| − |X ⊎ Y|`, where `|–|` is the finite class count, on inputs and unions with
+finitely many classes. It rests on each star of an execution being a class of its own, which uses
+the absence of selected dependency edges in the output
+(`rayInjectiveExecutionRaw_no_dependencyEdge`, in `ExecutedColours`), through
+`DiagramOver.vertexCount_eq_one_of_unlinked` and `rayInjectiveExecution_unlinked`
+(`ExecutionIdempotence`). -/
 theorem measureRespectsPresentation_neg_finiteClassCountOrZero (A : Bool → Nat → Prop) :
     MeasureRespectsPresentation
       (fun X : RawConstellation σ => -(X.finiteClassCountOrZero A : Int)) :=
