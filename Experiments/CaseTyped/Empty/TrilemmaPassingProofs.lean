@@ -731,4 +731,258 @@ theorem noStar_of_noMinus (hρ : CompositeRelocations ρ₀ ρ₁)
 
 end CaseTwo
 
+/-! ## Case 3: one `−` ray at the output, against the two constants -/
+
+/-- **The cut union of GC's closure principle at `(f, [+(0)(x), −(1)(v)])` and the test `T`**
+(support; ledger S1.wire): `f`, relocated by `ρ₀`, beside `K ⊎ g ⊎ T` (`closureTest`). -/
+noncomputable abbrev closureUnion (ρ₀ ρ₁ : SiteRelocation) (f : RawConstellation signature) (v : Term signature)
+    (T : RawConstellation signature) : RawConstellation signature :=
+  pairUnion (ρ₀.relocate f) (closureTest ρ₁ (twoRayStar (rootSite 0) X (rootSite 1) v) T)
+
+section Universe
+
+variable {S : SortSignature} {ρ₀ ρ₁ : SiteRelocation} {B C : ZeroSort}
+  {e T : RawConstellation signature}
+
+/-- **A constellation is typed when its rays are, under one context** (support; ledger
+S0.universe). No choice. -/
+theorem typed_of_rays {L : Location S} {Φ : RawConstellation signature} (Γ : SortCtx S)
+    (h : ∀ k p x, Φ.rayRef k p = some x → RayTyped S L Γ x) : Typed S L Φ :=
+  fun k s hk => ⟨Γ, fun i => h k i.val (s.2 i) (IndexedRay.rayRef_eq ⟨s.1, s.2, hk, i⟩)⟩
+
+/-- **A star whose rays are all plain has no partner and is no alternative** (support; ledger
+S0.H3c): partners and splits need site rays. No choice. -/
+theorem plain_star_isolated {L : Location S} {M T : RawConstellation signature} {m : Nat}
+    (h : ∀ p y, (pairUnion M T).rayRef m p = some y → PlainTerm y) :
+    (∀ p, ¬ HasPartner L (pairUnion M T) m p) ∧ ¬ ∃ d, AltIn L M T m d := by
+  refine ⟨fun p ⟨j, q, x, y, hx, _, b, ℓ, t, u, hxe, _⟩ => ?_, fun ⟨d, hd⟩ => ?_⟩
+  · exact LocalisedStellar.siteRay_not_plain (hxe ▸ h p x hx)
+  · rcases hd with ⟨h0, -, ⟨p, t, hp⟩, -⟩ | ⟨h1, -, ⟨p, t, hp⟩, -⟩
+    · have hu : (pairUnion M T).rayRef m p = some (LocalisedStellar.siteRay true d t) := by
+        rw [rayRef_pairUnion, ite_eq_left h0]
+        exact hp
+      exact LocalisedStellar.siteRay_not_plain (h p _ hu)
+    · have hu : (pairUnion M T).rayRef m p = some (LocalisedStellar.siteRay true d t) := by
+        rw [rayRef_pairUnion, ite_eq_right (by omega)]
+        exact hp
+      exact LocalisedStellar.siteRay_not_plain (h p _ hu)
+
+/-- **A member out of `0`, relocated as the first factor, is typed at the cut's location**
+(support; ledger S0.universe): its output's rays move to the cut site `(2, [])`, of the same sort
+`B`; its pads stay. No choice beyond the relocation's. -/
+theorem typed_relocate_zero (hρ : CompositeRelocations ρ₀ ρ₁)
+    (he : Typed emptyBaseSignature (zeroLocation zero B) e) :
+    Typed emptyBaseSignature (closureLocation zero B C) (ρ₀.relocate e) := by
+  intro k s hk
+  obtain ⟨s₀, hs₀, rfl⟩ := Option.map_eq_some_iff.mp hk
+  obtain ⟨Γ, hΓ⟩ := he k s₀ hs₀
+  refine ⟨Γ, fun i => ?_⟩
+  show RayTyped emptyBaseSignature _ Γ (ρ₀.ray (s₀.2 i))
+  rcases hΓ i with ⟨b, ℓ, t, hr, hs, hsort⟩ | hpad
+  · rw [hr, LocalisedStellar.relocate_siteRay]
+    rcases arrowLocation_sites.mp hs with rfl | rfl
+    · have e0 : (zeroLocation zero B).sortAt (rootSite 0) = some zero := arrowLocation_sortAt_input
+      rw [e0] at hsort
+      rw [hρ.1]
+      exact .inl ⟨b, _, t, rfl, closureLocation_sites zero B C (by omega),
+        (closureLocation_sortAt zero B C).1 ▸ hsort⟩
+    · have e1 : (zeroLocation zero B).sortAt (rootSite 1) = some B := arrowLocation_sortAt_output
+      rw [e1] at hsort
+      rw [hρ.2.1]
+      exact .inl ⟨b, _, t, rfl, closureLocation_sites zero B C (by omega),
+        (closureLocation_sortAt zero B C).2.2.1 ▸ hsort⟩
+  · rw [ρ₀.ray_plain hpad.1]
+    exact .inr hpad
+
+/-- **The closure test at a one-star `g` is typed at the cut's location** (support; ledger
+S0.universe): `K` and `g`'s input carry `x` at `B` (Z2: `B` inhabited), `g`'s output `v ∈ T_C`,
+and the test keeps its typing at the composite's location. No choice beyond the relocation's. -/
+theorem typed_closureTest (hρ : CompositeRelocations ρ₀ ρ₁)
+    (hB : SortInhabited emptyBaseSignature B) {v : Term signature}
+    (hv : InT emptyBaseSignature (fun y => if y = 0 then some B else none) C v)
+    (hT : Typed emptyBaseSignature (zeroLocation zero C) T) :
+    Typed emptyBaseSignature (closureLocation zero B C)
+      (closureTest ρ₁ (twoRayStar (rootSite 0) X (rootSite 1) v) T) := by
+  have hX : ∀ (b : Bool) (n : Nat), (n = 2 ∨ n = 3) →
+      RayTyped emptyBaseSignature (closureLocation zero B C)
+        (fun y => if y = 0 then some B else none) (LocalisedStellar.siteRay b (rootSite n) X) :=
+    fun b n hn => by
+      have hs : (closureLocation zero B C).sortAt (rootSite n) = some B := by
+        rcases hn with rfl | rfl
+        · exact (closureLocation_sortAt zero B C).2.2.1
+        · exact (closureLocation_sortAt zero B C).2.2.2
+      exact .inl ⟨b, rootSite n, X, rfl, closureLocation_sites zero B C (by omega),
+        .inl ⟨B, hs, inT_X hB⟩⟩
+  unfold closureTest
+  refine typed_pairUnion (typed_pairUnion (typed_of_rays (fun y => if y = 0 then some B else none)
+    fun k p x h => ?_) (typed_of_rays (fun y => if y = 0 then some B else none)
+    fun k p x h => ?_)) (hT.mono fun ℓ hℓ => ?_)
+  · obtain ⟨-, (⟨-, rfl⟩ | ⟨-, rfl⟩)⟩ := wire_negAtom_rayRef 1 (2, []) (3, []) h
+    · exact hX true 2 (.inl rfl)
+    · exact hX false 3 (.inr rfl)
+  · obtain ⟨y, hy, rfl⟩ := rayRef_of_relocate' ρ₁ h
+    obtain ⟨-, (⟨-, rfl⟩ | ⟨-, rfl⟩)⟩ := twoRayStar_rayRef hy
+    · rw [LocalisedStellar.relocate_siteRay, hρ.2.2.1]
+      exact hX true 3 (.inr rfl)
+    · rw [LocalisedStellar.relocate_siteRay, hρ.2.2.2]
+      exact .inl ⟨false, rootSite 1, v, rfl, closureLocation_sites zero B C (by omega),
+        .inl ⟨C, (closureLocation_sortAt zero B C).2.1, hv⟩⟩
+  · rcases arrowLocation_sites.mp hℓ with rfl | rfl
+    · exact ⟨closureLocation_sites zero B C (by omega),
+        (closureLocation_sortAt zero B C).1.trans
+          (arrowLocation_sortAt_input (κ := arrowQuotientTyping zero C) (a := 0) (b := 1)).symm⟩
+    · exact ⟨closureLocation_sites zero B C (by omega),
+        (closureLocation_sortAt zero B C).2.1.trans
+          (arrowLocation_sortAt_output (κ := arrowQuotientTyping zero C) (a := 0) (b := 1)).symm⟩
+
+/-- **The closure test has finite support** (support; ledger S0.universe). No choice beyond the
+relocation's. -/
+theorem supportBelow_closureTest {v : Term signature} {N : Nat} (hT : T.SupportBelow N) :
+    (closureTest ρ₁ (twoRayStar (rootSite 0) X (rootSite 1) v) T).SupportBelow
+      (2 * (2 * (1 + 1) + N)) :=
+  ProofStructure.supportBelow_disjointUnion (ProofStructure.supportBelow_disjointUnion
+    (fun i hi => by have := wire_negAtom_isSome 1 (2, []) (3, []) hi; omega)
+    (fun i hi => by
+      rw [relocate_isSome] at hi
+      have := twoRayStar_isSome hi
+      omega)) hT
+
+end Universe
+
+section CaseThree
+
+variable {ρ₀ ρ₁ : SiteRelocation} {B C : ZeroSort} {e T : RawConstellation signature}
+  {k₁ p₁ : Nat} {t₁ : Term signature}
+
+/-- **The site rays of the chain union** (support; ledger S1.wire; VET report §1.1 (c), case 3):
+when `e`'s one ray at the output is `−(1)(t₁)` at `(k₁, p₁)` and the test's one ray is
+`+(1)(inl ⋆)` at `(0, 0)`, the union's site rays are the chain's six: `e`'s relocated ray, `K`'s
+two, `g`'s two and the test's. No choice beyond the relocation's. -/
+theorem siteRay_chain (hρ : CompositeRelocations ρ₀ ρ₁)
+    (he : Typed emptyBaseSignature (zeroLocation zero B) e)
+    (hT : Typed emptyBaseSignature (zeroLocation zero C) T)
+    (h₁ : e.rayRef k₁ p₁ = some (LocalisedStellar.siteRay false (rootSite 1) t₁))
+    (honly : ∀ k p b t, e.rayRef k p = some (LocalisedStellar.siteRay b (rootSite 1) t) →
+      k = k₁ ∧ p = p₁)
+    (hTr : ∀ j p y, T.rayRef j p = some y →
+      j = 0 ∧ p = 0 ∧ y = LocalisedStellar.siteRay true (rootSite 1) (inlTerm unitTerm))
+    {v : Term signature} {m p : Nat} {b : Bool} {ℓ : StableSite} {t : Term signature}
+    (h : (closureUnion ρ₀ ρ₁ e v T).rayRef m p = some (LocalisedStellar.siteRay b ℓ t)) :
+    (m = 2 * k₁ ∧ p = p₁ ∧ b = false ∧ ℓ = rootSite 2) ∨
+      (m = 1 ∧ p = 0 ∧ b = true ∧ ℓ = rootSite 2) ∨
+      (m = 1 ∧ p = 1 ∧ b = false ∧ ℓ = rootSite 3) ∨
+      (m = 5 ∧ p = 0 ∧ b = true ∧ ℓ = rootSite 3) ∨
+      (m = 5 ∧ p = 1 ∧ b = false ∧ ℓ = rootSite 1) ∨
+      (m = 3 ∧ p = 0 ∧ b = true ∧ ℓ = rootSite 1) := by
+  rcases siteRay_closureUnion hρ he hT h with ⟨hℓ, ⟨hm, he'⟩ | ⟨hm, hp, hb, -⟩⟩ |
+      ⟨hℓ, ⟨hm, hp, hb, -⟩ | ⟨hm, hp, hb, -⟩⟩ | ⟨hℓ, ⟨hm, hp, hb, -⟩ | ⟨hm, hT'⟩⟩
+  · obtain ⟨hk, hp⟩ := honly _ _ _ _ he'
+    rw [hk, hp, h₁] at he'
+    obtain ⟨hb, -⟩ := LocalisedStellar.siteRay_inj (Option.some.inj he')
+    exact .inl ⟨by omega, hp, hb.symm, hℓ⟩
+  · exact .inr (.inl ⟨hm, hp, hb, hℓ⟩)
+  · exact .inr (.inr (.inl ⟨hm, hp, hb, hℓ⟩))
+  · exact .inr (.inr (.inr (.inl ⟨hm, hp, hb, hℓ⟩)))
+  · exact .inr (.inr (.inr (.inr (.inl ⟨hm, hp, hb, hℓ⟩))))
+  · obtain ⟨hj, hp, hy⟩ := hTr _ _ _ hT'
+    obtain ⟨hb, -⟩ := LocalisedStellar.siteRay_inj hy
+    exact .inr (.inr (.inr (.inr (.inr ⟨by omega, hp, hb, hℓ⟩))))
+
+variable (hρ : CompositeRelocations ρ₀ ρ₁) (he : Typed emptyBaseSignature (zeroLocation zero B) e)
+  (hT : Typed emptyBaseSignature (zeroLocation zero C) T)
+  (h₁ : e.rayRef k₁ p₁ = some (LocalisedStellar.siteRay false (rootSite 1) t₁))
+  (honly : ∀ k p b t, e.rayRef k p = some (LocalisedStellar.siteRay b (rootSite 1) t) →
+    k = k₁ ∧ p = p₁)
+  (hTr : ∀ j p y, T.rayRef j p = some y →
+    j = 0 ∧ p = 0 ∧ y = LocalisedStellar.siteRay true (rootSite 1) (inlTerm unitTerm))
+include hρ he hT h₁ honly hTr
+
+/-- **The partners in the chain union: the chain's three links** (support; ledger S0.H3c; VET
+report §1.1 (c), case 3: "σ–K–const_c is a forced tree"): `e`'s ray against `K`'s `+(2)(x)`, `K`'s
+`−(3)(x)` against `g`'s input, and `g`'s output against the test's ray, whatever `v`. Each ray has
+at most one partner. No choice beyond the relocation's. -/
+theorem partnerC_chain {v : Term signature} {L : Location emptyBaseSignature} {m p j q : Nat}
+    (h : PartnerC L (closureUnion ρ₀ ρ₁ e v T) m p j q) :
+    (m = 2 * k₁ ∧ p = p₁ ∧ j = 1 ∧ q = 0) ∨ (m = 1 ∧ p = 0 ∧ j = 2 * k₁ ∧ q = p₁) ∨
+      (m = 1 ∧ p = 1 ∧ j = 5 ∧ q = 0) ∨ (m = 5 ∧ p = 0 ∧ j = 1 ∧ q = 1) ∨
+      (m = 5 ∧ p = 1 ∧ j = 3 ∧ q = 0) ∨ (m = 3 ∧ p = 0 ∧ j = 5 ∧ q = 1) := by
+  obtain ⟨x, y, hx, hy, b, ℓ, t, u, rfl, rfl, -⟩ := h
+  have hne : ∀ {n n' : Nat}, n ≠ n' → ℓ = rootSite n → ℓ = rootSite n' → False :=
+    fun hn h h' => rootSite_ne' hn (h.symm.trans h')
+  rcases siteRay_chain hρ he hT h₁ honly hTr hx with
+      ⟨h1, h2, h3, h4⟩ | ⟨h1, h2, h3, h4⟩ | ⟨h1, h2, h3, h4⟩ | ⟨h1, h2, h3, h4⟩ |
+      ⟨h1, h2, h3, h4⟩ | ⟨h1, h2, h3, h4⟩ <;>
+    rcases siteRay_chain hρ he hT h₁ honly hTr hy with
+      ⟨g1, g2, g3, g4⟩ | ⟨g1, g2, g3, g4⟩ | ⟨g1, g2, g3, g4⟩ | ⟨g1, g2, g3, g4⟩ |
+      ⟨g1, g2, g3, g4⟩ | ⟨g1, g2, g3, g4⟩ <;>
+    first
+      | omega
+      | exact (hne (by decide) h4 g4).elim
+      | (subst h3; exact absurd g3 (by decide))
+
+/-- **No star of the chain union is an alternative** (support; ledger S0.H3c): `e` has no `+` ray,
+and the test's `+` rays, `K`'s, `g`'s and the test's own, sit one at each of three sites. No choice
+beyond the relocation's. -/
+theorem not_altIn_chain {v : Term signature} (m : Nat) (d : StableSite) :
+    ¬ AltIn (closureLocation zero B C) (ρ₀.relocate e)
+      (closureTest ρ₁ (twoRayStar (rootSite 0) X (rootSite 1) v) T) m d := by
+  have lift : ∀ {n r u}, (closureTest ρ₁ (twoRayStar (rootSite 0) X (rootSite 1) v) T).rayRef n r =
+      some (LocalisedStellar.siteRay true d u) →
+      (closureUnion ρ₀ ρ₁ e v T).rayRef (2 * n + 1) r = some (LocalisedStellar.siteRay true d u) :=
+    fun {n r u} h => by
+      rw [rayRef_pairUnion, ite_eq_right (by omega), show (2 * n + 1) / 2 = n by omega]
+      exact h
+  rintro (⟨h0, -, ⟨p, t, hp⟩, -⟩ | ⟨h1, -, ⟨p, t, hp⟩, k', hk', ⟨p', t', hp'⟩⟩)
+  · have hu : (closureUnion ρ₀ ρ₁ e v T).rayRef m p = some (LocalisedStellar.siteRay true d t) := by
+      rw [rayRef_pairUnion, ite_eq_left h0]
+      exact hp
+    rcases siteRay_chain hρ he hT h₁ honly hTr hu with ⟨-, -, a3, -⟩ | ⟨a1, -⟩ | ⟨a1, -⟩ |
+        ⟨a1, -⟩ | ⟨a1, -⟩ | ⟨a1, -⟩
+    · cases a3
+    all_goals omega
+  · have hA := siteRay_chain hρ he hT h₁ honly hTr (lift hp)
+    have hB := siteRay_chain hρ he hT h₁ honly hTr (lift hp')
+    have hne : ∀ {n n' : Nat}, n ≠ n' → d = rootSite n → d = rootSite n' → False :=
+      fun hn h h' => rootSite_ne' hn (h.symm.trans h')
+    rcases hA with ⟨a1, -, a3, a4⟩ | ⟨a1, -, a3, a4⟩ | ⟨a1, -, a3, a4⟩ | ⟨a1, -, a3, a4⟩ |
+        ⟨a1, -, a3, a4⟩ | ⟨a1, -, a3, a4⟩ <;>
+      rcases hB with ⟨b1, -, b3, b4⟩ | ⟨b1, -, b3, b4⟩ | ⟨b1, -, b3, b4⟩ | ⟨b1, -, b3, b4⟩ |
+        ⟨b1, -, b3, b4⟩ | ⟨b1, -, b3, b4⟩ <;>
+      first
+        | omega
+        | exact hne (by decide) a4 b4
+        | exact absurd a3 (by decide)
+        | exact absurd b3 (by decide)
+
+/-- **H3_c on the chain union** (support; ledger S0.H3c): no star is an alternative, so each ray
+is its own key, and each ray has at most one partner (`partnerC_chain`). No choice beyond the
+relocation's. -/
+theorem h3c_chain {v : Term signature} :
+    H3c (closureLocation zero B C) (ρ₀.relocate e)
+      (closureTest ρ₁ (twoRayStar (rootSite 0) X (rootSite 1) v) T) := by
+  have hnalt := not_altIn_chain hρ he hT h₁ honly hTr (v := v)
+  have hkey : ∀ {k p K}, SkelOf (closureLocation zero B C) (ρ₀.relocate e)
+      (closureTest ρ₁ (twoRayStar (rootSite 0) X (rootSite 1) v) T) k p K → K = .ray k p := by
+    rintro k p K (⟨d, hd, -⟩ | ⟨-, rfl⟩)
+    · exact (hnalt k d hd).elim
+    · rfl
+  refine ⟨splitsWellShaped_of_noAlt fun k d h => hnalt (2 * k) d (.inl ⟨by omega, by
+      rw [show 2 * k / 2 = k by omega]; exact h⟩),
+    splitsWellShaped_of_noAlt fun k d h => hnalt (2 * k + 1) d (.inr ⟨by omega, by
+      rw [show (2 * k + 1) / 2 = k by omega]; exact h⟩),
+    fun k p k' p' j q j' q' K K₁ K₂ hK hK' hP hP' hK₁ hK₂ => ?_,
+    fun k p j q q' hP hP' => ?_⟩
+  · rw [hkey hK] at hK'
+    injection hkey hK' with hk hp
+    rw [hkey hK₁, hkey hK₂]
+    have a := partnerC_chain hρ he hT h₁ honly hTr hP
+    have b := partnerC_chain hρ he hT h₁ honly hTr hP'
+    have hj : j = j' ∧ q = q' := by omega
+    rw [hj.1, hj.2]
+  · have a := partnerC_chain hρ he hT h₁ honly hTr hP
+    have b := partnerC_chain hρ he hT h₁ honly hTr hP'
+    omega
+
+end CaseThree
+
 end TranscendentalSyntax.MLL.CaseTyped.Empty
