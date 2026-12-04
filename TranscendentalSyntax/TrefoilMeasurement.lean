@@ -3,8 +3,8 @@ import TranscendentalSyntax.LinearTrefoil
 /-!
 # IN's trefoil identity for colour-separated linear triples
 
-Part of #58's programme for D3 (B1.4). Linear realisability in Isbell nuclei (IN,
-arXiv:2606.03369) starts from a measurement of an associative execution
+Part of #58's programme for D3 (B1.4). The linear realisability of *A Calculus of Types in Isbell
+Nuclei* (IN, arXiv:2606.03369) starts from a measurement of an associative execution
 (isbell-nuclei-2606.03369.txt, ll. 477–488):
 > **Definition 11.** A real linear realisability situation is a triple (C, Ex, p), where C is a
 > set, Ex : C × C → C is an associative execution product, and p : C → R is a function. We write
