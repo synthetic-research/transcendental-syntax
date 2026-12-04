@@ -495,6 +495,9 @@ Experiments.CaseTyped.FibreComprehensionProofs	X
 Experiments.CaseTyped.FibreComprehensionCalibration	X
 Experiments.CaseTyped.DirectWitnesses	X
 Experiments.CaseTyped.DirectWitnessesProofs	X
+Experiments.CaseTyped.FibreComprehensionUniform	X
+Experiments.CaseTyped.FibreComprehensionUniformProofs	X
+Experiments.CaseTyped.FibreComprehensionUniformCalibration	X
 Experiments.CaseTyped.EmptyTypeCalibration	X
 Experiments.CaseTyped.ProvenanceCalibration	X
 Experiments.CaseTyped.AnchoredProbes	X
@@ -647,6 +650,8 @@ Experiments.CaseTyped.ContextualSufficiencyKernels	X
 Experiments.CaseTyped.ContextualSufficiencyKernelsCalibration	X
 Experiments.CaseTyped.CentralComparisonGate	X
 Experiments.CaseTyped.CentralComparisonGateCalibration	X
+Experiments.CaseTyped.CentralComparisonTwist	X
+Experiments.CaseTyped.CentralComparisonMixedCalibration	X
 Experiments.CaseTyped.ContextualSufficiencyFull	X
 Experiments.CaseTyped.ContextualSufficiencyFullProofs	X
 Experiments.CaseTyped.ContextualSufficiencyFullCalibration	X
