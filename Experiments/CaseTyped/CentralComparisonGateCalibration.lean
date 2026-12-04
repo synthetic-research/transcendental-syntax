@@ -54,7 +54,8 @@ admitted `z`-values at each class are `[0, 0]`, `[1, 2]` and `[2, 1]`, the homom
 `2`.
 
 **What is not claimed.** H8-12e's mixed cocycle, `CentralComparison.fixtureMixed`, is not proved
-here and stays a target. Nothing beyond the fixtures proved here. No mapping bicategory is
+here: `CaseTyped.CentralComparisonMixedCalibration` proves it. Nothing beyond the fixtures proved
+here. No mapping bicategory is
 compared; nothing is claimed for an arbitrary `W`, about stellar execution, or about dependent or
 higher types, identity types or univalence; and no item of C3, B1.5 or H8 is closed.
 

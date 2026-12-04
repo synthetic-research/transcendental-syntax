@@ -76,7 +76,7 @@ which nothing imports. No existing module or statement changes.
 
 **The fixtures,** each a `Prop`; `CaseTyped.CentralComparisonCalibration` proves the first,
 `CaseTyped.CentralComparisonGateCalibration` proves `fixtureSplittingThree` and `fixtureSlices`, and
-`fixtureMixed` stays a target.
+`CaseTyped.CentralComparisonMixedCalibration` proves `fixtureMixed`.
 - `CentralComparison.fixtureSplittingTwo` and `CentralComparison.fixtureSplittingThree`: H8-13d's
   splitting obstruction, the numbers of factorisation-normal pseudofunctors over each fibre class.
 - `CentralComparison.fixtureMixed`: H8-12e's mixed cocycle.
@@ -86,9 +86,9 @@ which nothing imports. No existing module or statement changes.
 **The numbers, and their standing.** [hand] is H8-13's or H8-12's Python, as the records report it;
 a number is [Lean] once its fixture's `_holds` theorem is proved.
 - H8-13d, l. 53: `[2, 2]` at `ε = 0` and `[2, 0]` at `ε = 1` for `C2` [Lean]; `[3, 3, 3]` and
-  `[3, 0, 0]` for `C3` [hand].
+  `[3, 0, 0]` for `C3` [Lean].
 - H8-12e, l. 31: 512 normal-unit cochains, 16 cocycles, and 8 factorisation-normal forms, each with
-  two cocycles over it. [hand]
+  two cocycles over it. [Lean]
 
 **Source contract.**
 - The review of #556 (review 6177271465), items 5 and 6, the brief's quotation; and its item 4:
@@ -138,8 +138,9 @@ each is proved: seven are, by `CaseTyped.CentralComparisonProofs`, and the two o
 `CaseTyped.CentralComparisonGate`.
 Calibration: the fixtures' tables and codes and `FibreClass` (L.encoding; lean target, as fixture
 data), and the fixtures with `SplittingCounts` and `SliceAt` (G1.rel, given S0.* and L.encoding;
-lean target until `CaseTyped.CentralComparisonCalibration` proves them: it proves
-`fixtureSplittingTwo`).
+lean target until proved: `CaseTyped.CentralComparisonCalibration` proves `fixtureSplittingTwo`,
+`CaseTyped.CentralComparisonGateCalibration` `fixtureSplittingThree` and `fixtureSlices`, and
+`CaseTyped.CentralComparisonMixedCalibration` `fixtureMixed`).
 
 **Imports.** `CaseTyped.CentralTwoCategories`, the independent data. `CaseTyped.CentralBundles`
 (#556), for `Checked`, `Code`, `Carrier` and the restriction, and through it #540's to #549's
@@ -772,7 +773,8 @@ is checked, satisfies the strict laws, and has the three coordinates `c(1, 1)`, 
 - *the two normalisations apart*: some normal-unit `β` is not factorisation-normal, `N β ≠ β`,
   and decoding after encoding `N β` gives `N β`.
 
-Counts of pseudofunctor data, *objects*, and *equalities of pseudofunctor data*. [hand] -/
+Counts of pseudofunctor data, *objects*, and *equalities of pseudofunctor data*. [Lean]:
+`CentralComparison.fixtureMixed_holds`, in `CaseTyped.CentralComparisonMixedCalibration`. -/
 def fixtureMixed : Prop :=
   (check mixed).isSome = true ∧ StrictLaws mixed ∧
   mixed.coordinates = [.c 1 1, .b 1 1, .t 1 1 0] ∧

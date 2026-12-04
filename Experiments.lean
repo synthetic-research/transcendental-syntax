@@ -232,6 +232,8 @@ import Experiments.CaseTyped.ContextualSufficiencyKernels
 import Experiments.CaseTyped.ContextualSufficiencyKernelsCalibration
 import Experiments.CaseTyped.CentralComparisonGate
 import Experiments.CaseTyped.CentralComparisonGateCalibration
+import Experiments.CaseTyped.CentralComparisonTwist
+import Experiments.CaseTyped.CentralComparisonMixedCalibration
 import Experiments.ColouredResidualRealisation
 import Experiments.ContextualSharingCounterexample
 import Experiments.DynamicPortExposure
