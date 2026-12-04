@@ -6705,8 +6705,8 @@ CaseTyped.ContextualCuts.guardedPartitionCongruence	Experiments.CaseTyped.Contex
 CaseTyped.ContextualCuts.guardedPartitionLaw	Experiments.CaseTyped.ContextualCuts	base	generated	G1.comp	S0.*,S1.wire	7404353405,7404349667,6184892318	proved
 CaseTyped.ContextualCuts.multiplicityContract	Experiments.CaseTyped.ContextualCuts	base	generated	G1.eqc	S0.*	7404353405,7404349667,6184892318	proved
 CaseTyped.ContextualCuts.principalBlock	Experiments.CaseTyped.ContextualCuts	base	generated	G1.comp	S0.*	7404353405,7404349667,6184892318	proved
-CaseTyped.ContextualCuts.splitComposites	Experiments.CaseTyped.ContextualCuts	base	calibration	G1.comp	S0.*,S1.wire,L.hMGU	7404353405,7404349667,6184892318	target
-CaseTyped.ContextualCuts.splitCutSeparator	Experiments.CaseTyped.ContextualCuts	base	calibration	G1.comp	S0.*,S1.wire,L.hMGU	7404353405,7404349667,6184892318	target
+CaseTyped.ContextualCuts.splitComposites	Experiments.CaseTyped.ContextualCuts	base	calibration	G1.comp	S0.*,S1.wire,L.hMGU	7404353405,7404349667,6184892318	proved
+CaseTyped.ContextualCuts.splitCutSeparator	Experiments.CaseTyped.ContextualCuts	base	calibration	G1.comp	S0.*,S1.wire,L.hMGU	7404353405,7404349667,6184892318	proved
 CaseTyped.ContextualCuts.unitForkTwoOne	Experiments.CaseTyped.ContextualCuts	base	calibration	G1.comp	-	7404353405,7404349667,6184892318	target
 CaseTyped.ContextualCuts.unitOne	Experiments.CaseTyped.ContextualCuts	base	calibration	G1.comp	-	7404353405,7404349667,6184892318	target
 CaseTyped.ContextualCuts.blockBridge_holds	Experiments.CaseTyped.ContextualCutsProofs	base	generated	G1.comp	S0.*	7404353405,7404349667,6184892318	proved
@@ -6735,6 +6735,8 @@ CaseTyped.ContextualCuts.siteRay_of_compositeUnion	Experiments.CaseTyped.Context
 CaseTyped.ContextualCuts.solvablePair_caseStars_iff	Experiments.CaseTyped.ContextualCutsProofs	base	support	S0.exec	-	-	proved
 CaseTyped.ContextualCuts.starAt_caseStars	Experiments.CaseTyped.ContextualCutsProofs	base	support	S0.sequent	-	-	proved
 CaseTyped.ContextualCuts.testClass_nonempty	Experiments.CaseTyped.ContextualCutsProofs	base	support	S0.sequent	-	-	proved
+CaseTyped.ContextualCuts.splitComposites_holds	Experiments.CaseTyped.ContextualCutsCalibration	base	calibration	G1.comp	S0.*,S1.wire,L.hMGU	7404353405,7404349667,6184892318	proved
+CaseTyped.ContextualCuts.splitCutSeparator_holds	Experiments.CaseTyped.ContextualCutsCalibration	base	calibration	G1.comp	S0.*,S1.wire,L.hMGU	7404353405,7404349667,6184892318	proved
 CaseTyped.CaseDefinedContexts.FixedCaseDefined	Experiments.CaseTyped.CaseDefinedContexts	base	support	S0.interface	-	6173378116,6175160045	target
 CaseTyped.CaseDefinedContexts.RestrictedContextEquiv	Experiments.CaseTyped.CaseDefinedContexts	base	support	S0.interface	-	6173378116,6175160045	target
 CaseTyped.CaseDefinedContexts.copairContextResultsTyped	Experiments.CaseTyped.CaseDefinedContexts	base	generated	G1.comp	S0.*,S1.syntax,S1.wire	6173378116,6175160045	proved
