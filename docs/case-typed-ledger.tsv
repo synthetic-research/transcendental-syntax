@@ -7071,7 +7071,7 @@ CaseTyped.ContextualCutContexts.prePostAgreement_holds	Experiments.CaseTyped.Con
 CaseTyped.ContextualPermutations.FullySplit	Experiments.CaseTyped.ContextualPermutations	base	support	S0.sequent	-	-	target
 CaseTyped.ContextualPermutations.FullySplitIdentity	Experiments.CaseTyped.ContextualPermutations	base	support	S0.sequent	-	-	target
 CaseTyped.ContextualPermutations.FullySplitPermutation	Experiments.CaseTyped.ContextualPermutations	base	support	S0.sequent	-	-	target
-CaseTyped.ContextualPermutations.entrySwapSeparator	Experiments.CaseTyped.ContextualPermutations	base	calibration	G1.comp	S0.*,S1.wire,L.hMGU	-	target
+CaseTyped.ContextualPermutations.entrySwapSeparator	Experiments.CaseTyped.ContextualPermutations	base	calibration	G1.comp	S0.*,S1.wire,L.hMGU	-	proved
 CaseTyped.ContextualPermutations.fullySplitCharacterised	Experiments.CaseTyped.ContextualPermutations	base	generated	G1.cmor	S0.*	-	proved
 CaseTyped.ContextualPermutations.fullySplitFragment	Experiments.CaseTyped.ContextualPermutations	base	generated	G1.cmor	S0.*	-	proved
 CaseTyped.ContextualPermutations.indicatorContext	Experiments.CaseTyped.ContextualPermutations	base	support	S0.sequent	-	-	target
@@ -7129,6 +7129,7 @@ CaseTyped.ContextualPermutations.swapTwoContextual_holds	Experiments.CaseTyped.C
 CaseTyped.ContextualPermutations.twistedPair_hole	Experiments.CaseTyped.ContextualPermutationsProofs	base	support	S0.interface	-	-	proved
 CaseTyped.ContextualPermutations.twistedPair_pre	Experiments.CaseTyped.ContextualPermutationsProofs	base	support	S0.interface	-	-	proved
 CaseTyped.ContextualPermutations.twistedPair_preGuarded	Experiments.CaseTyped.ContextualPermutationsProofs	base	support	S0.interface	-	-	proved
+CaseTyped.ContextualPermutations.entrySwapSeparator_holds	Experiments.CaseTyped.ContextualPermutationsCalibration	base	calibration	G1.comp	S0.*,S1.wire,L.hMGU	-	proved
 CaseTyped.ContextualSufficiencyFull.splitOrVarPointEntries_holds	Experiments.CaseTyped.ContextualSufficiencyFullTable	base	generated	G1.eqc	S0.*,L.hMGU	6177802951	proved
 CaseTyped.ContextualSufficiencyFull.splitOrVarPointFin_holds	Experiments.CaseTyped.ContextualSufficiencyFullTable	base	generated	G1.eqc	S0.*	6177802951	proved
 CaseTyped.ContextualSufficiencyFull.splitOrVarPointMultiplicity_holds	Experiments.CaseTyped.ContextualSufficiencyFullTable	base	generated	G1.eqc	S0.*	6177802951	proved

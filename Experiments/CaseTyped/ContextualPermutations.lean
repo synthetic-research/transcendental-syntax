@@ -16,7 +16,12 @@ characterisation of contextual distinguishability for permutations, not full abs
 calculus. It is a statement-first specification: every target and every fixture is a `def … : Prop`,
 stated before any proof. The proofs are in `CaseTyped.ContextualPermutationsProofs`, the fixtures'
 in `CaseTyped.ContextualPermutationsCalibration`, which nothing imports. Every declaration here is
-in the namespace `ContextualPermutations`.
+in the namespace `ContextualPermutations`. **Status: the six statements are proved as stated, and
+none was found false: the five generated ones, `fullySplitCharacterised`, `fullySplitFragment`,
+`splitTwoFullySplit`, `swapTwoContextual` and `permutationVisible`, the last in general, in
+`CaseTyped.ContextualPermutationsProofs`; and the calibration statement, `entrySwapSeparator`, in
+`CaseTyped.ContextualPermutationsCalibration`. The module's code has not changed since the commit
+that stated it.**
 
 **The hypothesis**, by hand: the counting observations, class multiplicity, `⊥1` counting classes,
 `⊥R` in both readings and `⊥fin`, cannot tell the swap of `2` from the identity in any cut context,
