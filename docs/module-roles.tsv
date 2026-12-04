@@ -141,6 +141,7 @@ TranscendentalSyntax.RelativeConnectives	P	root
 TranscendentalSyntax.LocatedBehaviours	P	root
 TranscendentalSyntax.LinearLocated	P	root
 TranscendentalSyntax.LinearTrefoil	P	root
+TranscendentalSyntax.TrefoilMeasurement	P	root
 TranscendentalSyntax.ProofStructureTestExistence	P	root
 TranscendentalSyntax.SequentTestClasses	P	root
 TranscendentalSyntax.SwitchingGraphWalks	P	root
@@ -268,6 +269,7 @@ Calibration.AdjunctionCounterexample	C
 Calibration.AdjunctionExample	C
 Calibration.AlphaCounterexamples	C
 Calibration.AssociativityCounterexample	C
+Calibration.AssociativityWithoutSharingCounterexample	C
 Calibration.BehaviourNormalisationCounterexample	C
 Calibration.BehavioursClassesExamples	C
 Calibration.BehavioursExamples	C
@@ -291,6 +293,7 @@ Calibration.HyperexecutionSelectionGate	C
 Calibration.InfiniteAcyclic	C
 Calibration.LinearLocatedExamples	C
 Calibration.LinearTrefoilExamples	C
+Calibration.TrefoilMeasurementExamples	C
 Calibration.LocatedBehavioursExamples	C
 Calibration.MatchableVsExecutable	C
 Calibration.MatchingExamples	C
@@ -591,6 +594,8 @@ Experiments.CaseTyped.Naturals.ClassCategoryProofs	X
 Experiments.CaseTyped.Naturals.ClassCategoryCalibration	X
 Experiments.CaseTyped.Naturals.DirectWitnesses	X
 Experiments.CaseTyped.Naturals.DirectWitnessesProofs	X
+Experiments.CaseTyped.Naturals.FiniteTests	X
+Experiments.CaseTyped.Naturals.FiniteTestsProofs	X
 Experiments.CaseTyped.ContextualCongruenceLaws	X
 Experiments.CaseTyped.ContextualCongruenceLawsCalibration	X
 Experiments.CaseTyped.ConstraintCompilerChecked	X
@@ -898,3 +903,5 @@ Experiments.PolarityOrientationExample	X
 Experiments.PortwiseShape	X
 Experiments.SelectiveColourErasure	X
 Experiments.SpaceToSpaceCandidate	X
+Experiments.WitnessSymmetry	X
+Experiments.WitnessSymmetryProofs	X

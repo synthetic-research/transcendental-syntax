@@ -173,6 +173,8 @@ import Experiments.CaseTyped.Naturals.ClassCategoryProofs
 import Experiments.CaseTyped.Naturals.ClassCategoryCalibration
 import Experiments.CaseTyped.Naturals.DirectWitnesses
 import Experiments.CaseTyped.Naturals.DirectWitnessesProofs
+import Experiments.CaseTyped.Naturals.FiniteTests
+import Experiments.CaseTyped.Naturals.FiniteTestsProofs
 import Experiments.CaseTyped.ContextualCongruenceLaws
 import Experiments.CaseTyped.ContextualCongruenceLawsCalibration
 import Experiments.CaseTyped.ConstraintCompilerChecked
@@ -480,3 +482,5 @@ import Experiments.PolarityOrientationExample
 import Experiments.PortwiseShape
 import Experiments.SelectiveColourErasure
 import Experiments.SpaceToSpaceCandidate
+import Experiments.WitnessSymmetry
+import Experiments.WitnessSymmetryProofs

@@ -2,6 +2,7 @@ import Calibration.AdjunctionCounterexample
 import Calibration.AdjunctionExample
 import Calibration.AlphaCounterexamples
 import Calibration.AssociativityCounterexample
+import Calibration.AssociativityWithoutSharingCounterexample
 import Calibration.BehaviourNormalisationCounterexample
 import Calibration.BehavioursClassesExamples
 import Calibration.BehavioursExamples
@@ -25,6 +26,7 @@ import Calibration.HyperexecutionSelectionGate
 import Calibration.InfiniteAcyclic
 import Calibration.LinearLocatedExamples
 import Calibration.LinearTrefoilExamples
+import Calibration.TrefoilMeasurementExamples
 import Calibration.LocatedBehavioursExamples
 import Calibration.MatchableVsExecutable
 import Calibration.MatchingExamples
