@@ -2,7 +2,7 @@ import Experiments.CaseTyped.ContextualSufficiencyFull
 import Experiments.CaseTyped.ContextualSufficiencyKernels
 
 /-!
-# R_c⁺: positive B1.5 over the sequent's full test class, proofs
+# R_c⁺: positive B1.5 over the split tests and the typed points, proofs
 
 The case-typed regime R_c⁺ (#58, C3) is an experimental alternative in the blueprint's sense
 (role X): semantics that the sources do not define, not ES2022 as printed; (c) stays the established
@@ -14,8 +14,9 @@ statements are proved, as stated, and none was found false: the split tests' adm
 pole's constancy at them, the census at them, its reading by the function and the guard partition,
 and class multiplicity at a split test and over the closed points with every co-point. The
 separators of item 1 are proved in `CaseTyped.ContextualSufficiencyFullCalibration`. The statements
-of items 2 and 3 stay targets: the proofs passed the brief's 1,500 lines, so the step stopped
-after item 1.**
+of items 2 and 3 stayed targets here, the proofs having passed the brief's 1,500 lines, so the step
+stopped after item 1; the step after this one proves them, in
+`CaseTyped.ContextualSufficiencyFullTable` and its calibration.**
 
 **What it proves.**
 - *The tests and the pole* (`splitTestAdmissible_holds`, `splitPoleConstant_holds`): the consumers
@@ -93,10 +94,11 @@ From R_c⁺: `unifiable_of_instanceSet`, `familyConsumers_apply`, `rayRef_family
 
 **What is not claimed.** Anything beyond the statements proved: the fragment of list presentations,
 the split tests in G2′'s normal form, and selections of both boundary sites' colours. Not proved
-here, and so not claimed beyond their hand arguments: the statements of items 2 and 3 (the typed
-points with variables, and the table over the full class). That the guarded partition is the kernel
-of class multiplicity: it is not (`splitKernelCoarser`, calibration). No closure of B1.5 or of C3;
-nothing about HoTT, dependent or identity types; nothing at N.
+here, and so not claimed beyond their hand arguments here: the statements of items 2 and 3 (the
+typed points with variables, and the table over `SplitOrVarPointTestClass`), proved in
+`CaseTyped.ContextualSufficiencyFullTable`. That the guarded partition is
+the kernel of class multiplicity: it is not (`splitKernelCoarser`, calibration). No closure of B1.5
+or of C3; nothing about HoTT, dependent or identity types; nothing at N.
 
 **Choices made here.**
 - *The classes are found by saturation and embeddings*, #561's method; with a split an output has
