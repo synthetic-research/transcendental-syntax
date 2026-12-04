@@ -530,14 +530,22 @@ def equivInRecIffOutputs : Prop :=
     RunClass κ a b K M e → RunClass κ a b K' M' e' →
       (EquivInRec κ a b K K' M M' ↔ ∀ c, IsValue natSignature A c → e c = e' c)
 
-/-! ## 8. Composition with case-defined arrows, on either side -/
+/-! ## 8. Composition with case-defined arrows, on either side
+
+Composition here is with case-defined arrows on either side only (the review of #585, item 3): no
+target composes two arbitrary members of E-rec, and no closure of E-rec under composition, no
+category M^rec, no general fold and no natural numbers object follows from these. The composites'
+internal sites are the location contract's: the factors' relocated sites `InternalApart`
+(`RecCompositeRelocations`), so the composite's are declared once and off the interface, as
+`B_rec` asks. -/
 
 /-- **The statement: a case-defined arrow before a run-class member** (target; ledger G4.runs, given
 S0.*, S1.wire, S3.N, S4.int and S4.comp; FS's spec §5.3 and §9.5, item 8; RE report l. 206): for a
 case-defined `h : A → C` computing `h̄` on the closed values and a run-class member `M : C → B` with
 the outputs `e`, at relocations of a composite that keep `M`'s internal sites apart and off the
 roots `0` to `3`, the cut-union `M ·_K h`, from `(2, [])` to `(3, [])`, is in the run class at its
-internal sites (`compositeSites`), with the outputs `e ∘ h̄`. Not proved here. -/
+internal sites (`compositeSites`), with the outputs `e ∘ h̄`. A case-defined arrow before a member
+only: not a composite of two members of E-rec. Not proved here. -/
 def cutUnionPre : Prop :=
   ∀ (κ : Nat → Option (CaseSort natSignature.Base)) (a n b : Nat)
     (A C B : CaseSort natSignature.Base) (K : InternalSites natSignature)
@@ -554,7 +562,8 @@ S0.*, S1.wire, S3.N, S4.int and S4.comp; FS's spec §5.3 and §9.5, item 8; RE r
 run-class member `M : A → B` with the outputs `e` and a case-defined `g : B → C` computing `ḡ` on
 the closed values, at relocations of a composite that keep `M`'s internal sites apart and off the
 roots `0` to `3`, the cut-union `g ·_K M` is in the run class at its internal sites, with the
-outputs `ḡ ∘ e`. Not proved here. -/
+outputs `ḡ ∘ e`. A case-defined arrow after a member only: not a composite of two members of
+E-rec. Not proved here. -/
 def cutUnionPost : Prop :=
   ∀ (κ : Nat → Option (CaseSort natSignature.Base)) (a b c : Nat)
     (A B C : CaseSort natSignature.Base) (K : InternalSites natSignature)
@@ -576,7 +585,8 @@ at its own relocations, as `cutUnionPre` and `cutUnionPost` take them,
 2. *a case-defined arrow `h` before the members*: `M ≃_in M'` gives `M ·_K h ≃_in M' ·_K h`;
 3. *`≃_c` case-defined arrows before a member*: `h ≃_c h'` gives `M ·_K h ≃_in M ·_K h'` (D1-b,
    FS's §6.3).
-Not proved here. -/
+Congruence for composition with case-defined arrows only, as item 8's targets are: not for a cut
+between two members of E-rec, and no quotient or category follows. Not proved here. -/
 def cutUnionCongr : Prop :=
   (∀ (κ : Nat → Option (CaseSort natSignature.Base)) (a b c : Nat)
       (A B C : CaseSort natSignature.Base) (K K' : InternalSites natSignature)

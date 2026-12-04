@@ -1,15 +1,16 @@
-import Experiments.CaseTyped.Recursion.Class
+import Experiments.CaseTyped.Recursion.Universe
 import Experiments.CaseTyped.Recursion.ParityDoubling
 
 /-!
-# E-rec's contracts: termination from a fixed closed input
+# E-rec's contracts: termination from a fixed closed input, and the location contract
 
 The case-typed regime R_c⁺ (#58, question I, P4: recursion by interaction) is an experimental
 alternative in the blueprint's sense (role X): semantics that the sources do not define, not ES2022
 as printed; (c) stays the established reconstruction in the main library. This module states, for
-review before any proof, a contract that the review of #585 asks for before the proof tranche
-(porter P4R, wave 6): the scope of termination (its item 1). Every target is a `def … : Prop`:
-**nothing is proved here**, and nothing here is a hypothesis of any definition.
+review before any proof, the two contracts that the review of #585 asks for before the proof
+tranche (porter P4R, wave 6): the scope of termination (its item 1) and the location contract (its
+item 3). Every target is a `def … : Prop`: **nothing is proved here**, and nothing here is a
+hypothesis of any definition.
 
 **What it states.**
 - *Termination, reachable from a fixed closed input* (the review's item 1). #576's bar, "absence of
@@ -23,6 +24,14 @@ review before any proof, a contract that the review of #585 asks for before the 
   - `runClassTerminates`: on the run class, from every closed value at the input, no infinite run
     and a bound on every step sequence. It is what the class's finite run gives with (S3) and (S4),
     stated, not assumed.
+- *The location contract* (the review's item 3), before composition. Every member's internal sites
+  are off the interface and declared once (`OffInterface`, `DeclaredOnce`, both asked by `B_rec`);
+  the stronger freshness `InternalApart` is asked only of initial allocations and relocations
+  (`CaseTyped.Recursion.Locations`). On it:
+  - `recPoleAtRecLocation`: at a member's own location, `recPole`, an existential over the lists
+    that present the location, is the member's pole `PShRec` at its sites: it observes no more.
+  - `recPoleRelocate`: `recPole` is invariant under a relocation of the internal sites that fixes
+    the input and the output, so the observed pole does not depend on where the private sites are.
 
 **What it proves.** Nothing: every target is a statement, for review before its proof.
 
@@ -40,7 +49,14 @@ review before any proof, a contract that the review of #585 asks for before the 
   member cycle, by the occurs check on the counter), §4.3 (the run lemmas, by induction on the
   counter; "The run halts after n + 2 member vertices for every n"), §4.4 (no SCT) and §9.7, D6.
 - RE's report (`evidence/judgment-P1/RE/final-report.md` at 934b2761), ll. 126–137: the run lemma
-  (L1) and (L4), every run halting at `o` or stuck, which SCT's soundness gave there.
+  (L1) and (L4), every run halting at `o` or stuck, which SCT's soundness gave there; l. 5, "K is a
+  finite set of internal case-typed sites", a set, which the list of `CaseTyped.Recursion.Locations`
+  presents with each site once.
+- The review of #585, item 3: "Make the location contract explicit before proving composition …
+  add a relocation/recPole invariance target. The existential presentation in recPole must not
+  broaden the observed pole."
+- FS's spec §1.8, item 5 (`≃_in` compares members whose internal sites differ, as DBL's and DBL2's),
+  and §9.7, D8 (the internal sites and the relocations).
 
 **What is not claimed.**
 - *Global normalisation.* Termination is claimed of what a fixed closed input reaches, and of
@@ -59,6 +75,9 @@ review before any proof, a contract that the review of #585 asks for before the 
   formalised.
 - That a bounded step sequence is a diagram, or that the runs are the pole's diagrams: those are the
   census targets of `CaseTyped.Recursion.Targets` (`closedPointCensus`, `runClassPath`).
+- *Of the location contract*: that `≃_in` is invariant under relocation, or anything about two
+  arbitrary members' composite. The composition targets (`cutUnionPre`, `cutUnionPost`,
+  `cutUnionCongr`) compose a member with case-defined arrows, on either side only.
 
 **Reading choices.**
 - *A step sequence's length counts member stars*: the entry and the exit are steps, as the stars
@@ -67,17 +86,25 @@ review before any proof, a contract that the review of #585 asks for before the 
   review asks for either, and the infinite run is the divergence it names.
 - *The run class's bound is existential*: its length is its run's, which `RunFrom`, a proposition,
   does not carry.
+- *Relocation fixes the interface and moves the member only*: the tests are interface tests, which
+  a relocation fixing `(0, [])` and `(1, [])` leaves in place; the relocated sites are
+  `InternalSites.relocate`'s, sorts kept.
+- *Both hypotheses of the location targets are the member's contract*: off the interface and
+  declared once, as `B_rec` asks.
 
-**Choice.** By the axiom probe, the three targets use no `Classical.choice` (`propext` and
-`Quot.sound` only).
+**Choice.** By the axiom probe, the termination targets and `recPoleAtRecLocation` use no
+`Classical.choice` (`propext` and `Quot.sound` only); `recPoleRelocate` uses it, through
+`SiteRelocation.relocate`, which renames colours by choice.
 
 **Ledger** (plan §4). Scope: recursion. Targets (generated, lean target until their proofs):
-`parityMemberTerminates`, `doublingMemberTerminates` and `runClassTerminates` (G4.runs). Supplied
-here: nothing.
+`parityMemberTerminates`, `doublingMemberTerminates` and `runClassTerminates` (G4.runs);
+`recPoleAtRecLocation` and `recPoleRelocate` (G4.CIR). Supplied here: nothing.
 
-**Imports.** `CaseTyped.Recursion.Class`, for the run class and forward interaction;
-`CaseTyped.Recursion.ParityDoubling`, for the members, and through it N's numerals
-(`CaseTyped.Naturals.Targets`). No calibration module, and no proofs module of the base.
+**Imports.** `CaseTyped.Recursion.Universe`, for E-rec's pole at a location (`recPole`, `PShRec`),
+and through it the run class, forward interaction and the location contract
+(`CaseTyped.Recursion.Class`, `CaseTyped.Recursion.Locations`); `CaseTyped.Recursion.ParityDoubling`,
+for the members, and through it N's numerals (`CaseTyped.Naturals.Targets`). No calibration module,
+and no proofs module of the base.
 -/
 
 namespace TranscendentalSyntax.MLL.CaseTyped.Recursion
@@ -122,5 +149,35 @@ def runClassTerminates : Prop :=
     (e : Term signature → Term signature), κ a = some A → RunClass κ a b K M e →
       ∀ c, IsValue natSignature A c →
         ¬ InfiniteRun M (rootSite 0, c) ∧ ∃ N, ∀ m st, RunSteps M m (rootSite 0, c) st → m ≤ N
+
+/-! ## Item 3: the location contract -/
+
+/-- **The statement: at a member's own location, E-rec's pole is its pole at its internal sites**
+(target; ledger G4.CIR, given S0.*, S3.N, S4.int and S4.convB; the review of #585, item 3: "The
+existential presentation in `recPole` must not broaden the observed pole"): for internal sites `K`
+off the interface and declared once, `recPole` at `recLocation κ a b K`, `PShRec` at some list that
+presents this location, is `PShRec` at `K`. So `EquivInRec`, which reads `recPole` at each member's
+location, reads each member's own pole. Both hypotheses are needed: a list with a site at the
+interface, or with a repeated site, presents the location of another list, and is not `B_rec`'s.
+Not proved here. -/
+def recPoleAtRecLocation : Prop :=
+  ∀ (κ : Nat → Option (CaseSort natSignature.Base)) (a b : Nat) (K : InternalSites natSignature)
+    (M T : RawConstellation signature), OffInterface K → DeclaredOnce K →
+      (recPole κ a b (recLocation κ a b K) M T ↔ PShRec κ a b K M T)
+
+/-- **The statement: E-rec's pole is invariant under relocation** (target; ledger G4.CIR, given
+S0.*, S3.N, S4.int and S4.convB; the review of #585, item 3: "add a relocation/recPole invariance
+target"): for internal sites `K` off the interface and declared once, and a relocation `ρ` that
+fixes the input and the output, the member relocated by `ρ`, at the relocated sites, gets the
+verdict that the member gets at `K`, against every test, which `ρ` does not move. So the pole does
+not depend on where the private sites are: the premise of comparing members at different internal
+sites (`EquivInRec`) and of relocating a composite's factors. Not proved here. -/
+def recPoleRelocate : Prop :=
+  ∀ (κ : Nat → Option (CaseSort natSignature.Base)) (a b : Nat) (K : InternalSites natSignature)
+    (ρ : SiteRelocation) (M T : RawConstellation signature),
+    ρ.map (rootSite 0) = rootSite 0 → ρ.map (rootSite 1) = rootSite 1 → OffInterface K →
+      DeclaredOnce K →
+        (recPole κ a b (recLocation κ a b (InternalSites.relocate ρ K)) (ρ.relocate M) T ↔
+          recPole κ a b (recLocation κ a b K) M T)
 
 end TranscendentalSyntax.MLL.CaseTyped.Recursion

@@ -7252,6 +7252,7 @@ CaseTyped.ContextualPermutations.twistedPair_hole	Experiments.CaseTyped.Contextu
 CaseTyped.ContextualPermutations.twistedPair_pre	Experiments.CaseTyped.ContextualPermutationsProofs	base	support	S0.interface	-	-	proved
 CaseTyped.ContextualPermutations.twistedPair_preGuarded	Experiments.CaseTyped.ContextualPermutationsProofs	base	support	S0.interface	-	-	proved
 CaseTyped.ContextualPermutations.entrySwapSeparator_holds	Experiments.CaseTyped.ContextualPermutationsCalibration	base	calibration	G1.comp	S0.*,S1.wire,L.hMGU	-	proved
+CaseTyped.Recursion.DeclaredOnce	Experiments.CaseTyped.Recursion.Locations	recursion	supplied	S4.int	-	7239589034,7240128805,7239353499,7411227784	target
 CaseTyped.Recursion.InternalApart	Experiments.CaseTyped.Recursion.Locations	recursion	supplied	S4.int	-	7239589034,7240128805,7239353499,7411227784	target
 CaseTyped.Recursion.InternalSites	Experiments.CaseTyped.Recursion.Locations	recursion	supplied	S4.int	-	7239589034,7240128805,7239353499,7411227784	target
 CaseTyped.Recursion.InternalSites.relocate	Experiments.CaseTyped.Recursion.Locations	recursion	support	S4.comp	-	7239589034,7411227784	target
@@ -7262,11 +7263,13 @@ CaseTyped.Recursion.arrowLocation_sortAt_of_ne	Experiments.CaseTyped.Recursion.L
 CaseTyped.Recursion.compositeSites	Experiments.CaseTyped.Recursion.Locations	recursion	support	S4.comp	-	7239589034,7411227784	target
 CaseTyped.Recursion.internalLocation	Experiments.CaseTyped.Recursion.Locations	recursion	supplied	S4.int	-	7239589034,7240128805,7239353499,7411227784	target
 CaseTyped.Recursion.lookup_eq_none_of_not_isInternal	Experiments.CaseTyped.Recursion.Locations	recursion	support	S4.int	-	-	proved
+CaseTyped.Recursion.mem_iff_lookup_of_declaredOnce	Experiments.CaseTyped.Recursion.Locations	recursion	support	S4.int	-	-	proved
 CaseTyped.Recursion.recLocation	Experiments.CaseTyped.Recursion.Locations	recursion	supplied	S4.int	-	7239589034,7240128805,7239353499,7411227784	target
 CaseTyped.Recursion.recLocation_extends_arrow	Experiments.CaseTyped.Recursion.Locations	recursion	support	S4.int	-	-	proved
 CaseTyped.Recursion.recLocation_extends_internal	Experiments.CaseTyped.Recursion.Locations	recursion	support	S4.int	-	-	proved
 CaseTyped.Recursion.BRec	Experiments.CaseTyped.Recursion.Class	recursion	supplied	S4.int	-	7239589034,7240128805,7239353499,7411227784	target
 CaseTyped.Recursion.BRec.callers	Experiments.CaseTyped.Recursion.Class	recursion	supplied	S4.int	-	7239589034,7240128805,7239353499,7411227784	target
+CaseTyped.Recursion.BRec.declaredOnce	Experiments.CaseTyped.Recursion.Class	recursion	supplied	S4.int	-	7239589034,7240128805,7239353499,7411227784	target
 CaseTyped.Recursion.BRec.disjoint	Experiments.CaseTyped.Recursion.Class	recursion	supplied	S4.int	-	7239589034,7240128805,7239353499,7411227784	target
 CaseTyped.Recursion.BRec.headTail	Experiments.CaseTyped.Recursion.Class	recursion	supplied	S4.int	-	7239589034,7240128805,7239353499,7411227784	target
 CaseTyped.Recursion.BRec.heads	Experiments.CaseTyped.Recursion.Class	recursion	supplied	S4.int	-	7239589034,7240128805,7239353499,7411227784	target
@@ -7323,6 +7326,8 @@ CaseTyped.Recursion.parityInternalSites	Experiments.CaseTyped.Recursion.ParityDo
 CaseTyped.Recursion.parityMember	Experiments.CaseTyped.Recursion.ParityDoubling	recursion	supplied	S4.folds	-	7239589034,7411227784	target
 CaseTyped.Recursion.doublingMemberTerminates	Experiments.CaseTyped.Recursion.Contracts	recursion	generated	G4.runs	S0.*,S3.N,S4.folds	7239589034,7411227784	target
 CaseTyped.Recursion.parityMemberTerminates	Experiments.CaseTyped.Recursion.Contracts	recursion	generated	G4.runs	S0.*,S3.N,S4.folds	7239589034,7411227784	target
+CaseTyped.Recursion.recPoleAtRecLocation	Experiments.CaseTyped.Recursion.Contracts	recursion	generated	G4.CIR	S0.*,S3.N,S4.int,S4.convB	7239589034,7411227784	target
+CaseTyped.Recursion.recPoleRelocate	Experiments.CaseTyped.Recursion.Contracts	recursion	generated	G4.CIR	S0.*,S3.N,S4.int,S4.convB	7239589034,7411227784	target
 CaseTyped.Recursion.runClassTerminates	Experiments.CaseTyped.Recursion.Contracts	recursion	generated	G4.runs	S0.*,S3.N,S4.int	7239589034,7411227784	target
 CaseTyped.Recursion.CensusDomain	Experiments.CaseTyped.Recursion.Targets	recursion	support	G4.CIR	-	7411227784	target
 CaseTyped.Recursion.ClosedPointCensusAt	Experiments.CaseTyped.Recursion.Targets	recursion	support	G4.CIR	-	7411227784	target

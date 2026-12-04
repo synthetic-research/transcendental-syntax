@@ -16,9 +16,9 @@ of a member cycle and the run class on which FS's closed-point census is stated.
   at an internal site; one `−` site ray, its tail, at an internal site or at the output `(1, [])`;
   and every other ray a pad, a plain term (the base's `IsArrowStar` between the two sites).
 - *`B_rec`* (`BRec`): RE's class at the location `{i : A, o : B; K}`: the internal sites off the
-  interface (`OffInterface`), finite support, typed at `recLocation`, (S2) up to pads, (S4) the
-  heads' guards at one site pairwise non-unifiable, (S6) a tail and (S7) a head at every internal
-  site.
+  interface (`OffInterface`) and declared once (`DeclaredOnce`, the location contract of the review
+  of #585, item 3), finite support, typed at `recLocation`, (S2) up to pads, (S4) the heads' guards
+  at one site pairwise non-unifiable, (S6) a tail and (S7) a head at every internal site.
 - *RE's properties, not universe clauses*: (S3) determinacy, every variable of a star's tail in its
   head's payload (`RecDeterminate`); exhaustiveness at the input and at every internal site
   (`ExhaustiveAtSites`, the base's `ExhaustiveAt` at each).
@@ -81,7 +81,12 @@ diagram, or that the run class's members are members: those are the targets `clo
 - *(S6) and (S7)* ask a `−` and a `+` site ray at every internal site (`HasSiteRay`).
 - *(S3)* is read on every `+` and `−` site ray of a star, which (S2) makes its head and its tail.
 - *Exhaustiveness* is the base's `ExhaustiveAt` at the input, of the input's sort, and at each
-  internal site, of its sort in `K`.
+  internal site, of its sort in `K`: since a member's sites are declared once, an entry of `K` is
+  the site's sort in `recLocation` (`mem_iff_lookup_of_declaredOnce`), so it reads the effective
+  location.
+- *Duplicate declarations are illegal for a member* (the review of #585, item 3): `B_rec` asks
+  `DeclaredOnce`, which rejects two entries of one site whatever their sorts, rather than reading
+  every predicate through the first entry.
 - *A run* matches a head's guard against the payload by a substitution, with no sort asked: the
   census reads it at closed payloads, where (S3) makes the next payload closed. Its last star has
   its tail at the output; every earlier tail is elsewhere.
@@ -128,13 +133,18 @@ def HeadTail (K : InternalSites S) (s : RawStar signature) : Prop :=
     (IsInternal K t ∨ t = rootSite 1) ∧ IsArrowStar h t s π u
 
 /-- **`B_rec` at `{i : A, o : B; K}`** (S4.int; supplied; ledger S4.int; RE report ll. 58–66, E1.1,
-with (S2) up to pads, VR report l. 307; FS's spec §9.4): the internal sites private, finite
-support, typed at `recLocation`, and RE's clauses (S2), (S4), (S6) and (S7). (S1), typing, is in
-RE's code only (`shape_check`; FS's spec §1.2). No choice. -/
+with (S2) up to pads, VR report l. 307; FS's spec §9.4): the internal sites private and declared
+once, finite support, typed at `recLocation`, and RE's clauses (S2), (S4), (S6) and (S7). (S1),
+typing, is in RE's code only (`shape_check`; FS's spec §1.2). The location contract (the review of
+#585, item 3): every member's sites are `OffInterface` and `DeclaredOnce`, so that each has the one
+sort that `recLocation` reads; the stronger `InternalApart` is asked of initial allocations and
+relocations only. No choice. -/
 structure BRec (κ : Nat → Option (CaseSort S.Base)) (a b : Nat) (K : InternalSites S)
     (M : RawConstellation signature) : Prop where
   /-- The internal sites are off the interface (RE report l. 5: "internal case-typed sites"). -/
   offInterface : OffInterface K
+  /-- Each internal site is declared once, with one sort (the review of #585, item 3). -/
+  declaredOnce : DeclaredOnce K
   /-- Finite support. -/
   support : ∃ N, M.SupportBelow N
   /-- Typed at `{i : A, o : B; K}`. -/

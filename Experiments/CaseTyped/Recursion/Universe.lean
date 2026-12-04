@@ -92,8 +92,11 @@ M^rec, no closure principle, in closed-point or block form, and no reading (ii).
 - *E-rec's pole at a location* (`recPole`) is `PShRec` at some list of internal sites presenting
   the location, so that `EquivInBy`, whose pole is indexed by locations, can compare members at
   `recLocation κ a b K` and `recLocation κ a b K'`. `PShRec` reads its list through its sites and
-  `recLocation` only; that, for internal sites off the interface, `recPole` at `recLocation κ a b
-  K` is `PShRec` at `K` is a support fact for the proofs, not stated here.
+  `recLocation` only. That the existential does not broaden the observed pole, `recPole` at
+  `recLocation κ a b K` being `PShRec` at `K` for internal sites off the interface and declared
+  once, and that `recPole` is invariant under a relocation of the internal sites that fixes the
+  interface, are targets (`recPoleAtRecLocation`, `recPoleRelocate`, in
+  `CaseTyped.Recursion.Contracts`; the review of #585, item 3), not facts assumed here.
 - *Sorts are read from the typing `κ`*, as the base's sequents read them and as FS's signatures
   have it (`closedArrowTests κ a b`, `RecRel κ a b K M x y`): the closed values of the sort that `κ`
   gives `a` or `b` (`IsValueAt`). `EquivInRec` passes `EquivInBy` the sorts `A` and `B` with
@@ -215,7 +218,9 @@ def RecRel (κ : Nat → Option (CaseSort S.Base)) (a b : Nat) (K : InternalSite
 /-- **E-rec's pole at a location** (support; ledger S4.convB; FS's spec §1.8, item 5: "the universe
 is part of the pole, so ≃_in for E-rec members is relative to E-rec's universe"): `PShRec` at some
 list of internal sites whose `recLocation` is the location, the form that `EquivInBy`'s pole,
-indexed by locations, takes. No choice. -/
+indexed by locations, takes. That the existential does not broaden the pole at a member's own
+location, and that a relocation of the internal sites does not change it, are the targets
+`recPoleAtRecLocation` and `recPoleRelocate` (the review of #585, item 3). No choice. -/
 def recPole (κ : Nat → Option (CaseSort S.Base)) (a b : Nat) (L : Location S)
     (M T : RawConstellation signature) : Prop :=
   ∃ K : InternalSites S, L = recLocation κ a b K ∧ PShRec κ a b K M T

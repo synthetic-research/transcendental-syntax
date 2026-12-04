@@ -18,12 +18,15 @@ base, the naturals and the shared input equality, and no module of those imports
   RE's location `{i : A, o : B; K}`; `IsInternal K ℓ`, "`ℓ` is a site of `K`".
 - *Their location* (`internalLocation`), and *E-rec's location* `recLocation κ a b K`, the arrows'
   location `{i : A, o : B}` (`arrowLocation`) extended by the internal sites, case-typed.
-- *Two apartness conditions.* `OffInterface K`: no site of `K` is the input `(0, [])` or the output
-  `(1, [])`, so the sites are private, as RE's location presupposes; `B_rec` asks it of every
-  member (`BRec`, `CaseTyped.Recursion.Class`). `InternalApart K`, FS's condition (spec §9.4 and
-  D8): the sites are distinct and off the roots `0` to `3`, the arrows' and the cut's; asked of the
-  relocated internal sites of a composite's factors (`RecCompositeRelocations`), not of a member,
-  since a composite's own internal sites include the cut sites `(2, [])` and `(3, [])`.
+- *The location contract* (the review of #585, item 3). `OffInterface K`: no site of `K` is the
+  input `(0, [])` or the output `(1, [])`, so the sites are private, as RE's location presupposes.
+  `DeclaredOnce K`: the sites of `K` are distinct, so each has one sort; duplicate declarations,
+  conflicting or not, are illegal. `B_rec` asks both of every member (`BRec`,
+  `CaseTyped.Recursion.Class`). The stronger freshness `InternalApart K`, FS's condition (spec §9.4
+  and D8): declared once and off the roots `0` to `3`, the arrows' and the cut's; asked only of
+  initial allocations and relocations, the relocated internal sites of a composite's factors
+  (`RecCompositeRelocations`) and the members' sites in the calibrations' statements, not of every
+  member, since a composite's own internal sites include the cut sites `(2, [])` and `(3, [])`.
 - *A composite's internal sites* (FS's D8 and D9): the factors' internal sites, relocated
   (`InternalSites.relocate`), and the two cut sites, of the cut type (`compositeSites`); the
   relocations of a composite that keep the factors' internal sites apart and off the roots `0` to
@@ -34,9 +37,19 @@ arrows' location's sites and sorts (`recLocation_extends_arrow`) and the interna
 (`recLocation_extends_internal`), when the internal sites are off the interface. These are the
 hypothesis of `Typed.mono` (`CaseTyped.InternalCompleteness`), so typing at either smaller location
 carries over to `recLocation`; with `lookup_eq_none_of_not_isInternal` and
-`arrowLocation_sortAt_of_ne`, on which they rest.
+`arrowLocation_sortAt_of_ne`, on which they rest. And, for the location contract, that a list that
+declares each site once has as entries exactly the sorts its location reads
+(`mem_iff_lookup_of_declaredOnce`). The contract's targets, that E-rec's pole read at
+`recLocation κ a b K` is its pole at `K` and is invariant under relocation, are
+`CaseTyped.Recursion.Contracts`'.
 
 **Source contract.**
+- The review of #585, item 3: "`BRec` requires OffInterface but not unique site declarations;
+  `InternalSites` is a list, `internalLocation.sortAt` uses first-match lookup, and
+  `ExhaustiveAtSites` quantifies over every pair in the list. `InternalApart` is deliberately
+  stronger and disallows cut roots, so it cannot be imposed wholesale on composites. Split out a
+  consistent/unique-sort-per-site predicate …, retaining OffInterface for all members and the
+  stronger freshness only for initial allocations/relocations."
 - RE's report (`evidence/judgment-P1/RE/final-report.md` at 934b2761), l. 5: "Location: L = (i : A,
   o : B; K), where K is a finite set of internal case-typed sites"; l. 6: "Tests: typed and located
   at {i, o} (the interface convention)"; l. 206: the cut-union "lies in B_rec with internal sites
@@ -56,13 +69,20 @@ about members, verdicts or runs: these are locations.
 **Choices made here, where the sources leave them open.**
 - *A list, not a set*, as FS's sketch (`abbrev InternalSites S := List (StableSite × CaseSort
   S.Base)`). A site's sort in the location is its first entry's (`List.lookup`); the predicates of
-  the regime read `IsInternal K`, the sites themselves.
+  the regime read `IsInternal K`, the sites themselves. A member's list declares each site once
+  (`DeclaredOnce`), so its first entry is its only one, and a predicate that reads the entries
+  (`ExhaustiveAtSites`) reads the location (`mem_iff_lookup_of_declaredOnce`).
+- *Duplicates are illegal, not read through the first entry* (the review of #585, item 3, "Decide
+  whether duplicate declarations with conflicting sorts are legal"): `DeclaredOnce` asks distinct
+  sites, which rejects a repeated site even with one sort; a sort per site would admit it, to no
+  use, since `recLocation` and `IsInternal` do not see the repetition.
 - *Private means off the interface* (`OffInterface`). FS's `InternalApart` asks the sites to be off
-  the roots `0` to `3` and distinct; a composite's internal sites contain the cut sites `(2, [])`
-  and `(3, [])` (FS's D9), so a composite is never `InternalApart`. So `B_rec` asks only what RE's
-  location presupposes, the sites off `i` and `o`, and `InternalApart` is asked where FS's D8 needs
-  it: of the factors' relocated sites, which the composite's cut must not meet, and of the members'
-  sites in the calibrations' statements.
+  the roots `0` to `3` and declared once; a composite's internal sites contain the cut sites
+  `(2, [])` and `(3, [])` (FS's D9), so a composite is never `InternalApart`. So `B_rec` asks what
+  RE's location presupposes, the sites off `i` and `o`, with one declaration each, and
+  `InternalApart` is asked where FS's D8 needs it: of the factors' relocated sites, which the
+  composite's cut must not meet, and of the members' sites in the calibrations' statements. A
+  composite's sites are then declared once and off the interface.
 - *Relocated internal sites keep their sorts* (`InternalSites.relocate`): a relocation moves sites,
   not sorts, as `SiteRelocation.relocate` moves a ray's site and keeps its payload.
 
@@ -71,11 +91,12 @@ about members, verdicts or runs: these are locations.
 which renames colours by choice.
 
 **Ledger** (plan §4). Scope: recursion. Supplied here: S4.int, `InternalSites`, `IsInternal`,
-`internalLocation`, `recLocation`, `OffInterface` and `InternalApart` (RE report l. 5; VR record
-l. 10; RJ record l. 11; the plan, l. 136; FS's spec §9.4, D8). Support: S4.comp,
-`InternalSites.relocate`, `compositeSites` and `RecCompositeRelocations` (RE report l. 206; FS's
-spec D8, D9). Support, proved: `lookup_eq_none_of_not_isInternal`, `arrowLocation_sortAt_of_ne`,
-`recLocation_extends_arrow` and `recLocation_extends_internal` (S4.int). Generated here: nothing.
+`internalLocation`, `recLocation`, `OffInterface`, `DeclaredOnce` and `InternalApart` (RE report
+l. 5; VR record l. 10; RJ record l. 11; the plan, l. 136; FS's spec §9.4, D8; the review of #585,
+item 3). Support: S4.comp, `InternalSites.relocate`, `compositeSites` and `RecCompositeRelocations`
+(RE report l. 206; FS's spec D8, D9). Support, proved: `lookup_eq_none_of_not_isInternal`,
+`mem_iff_lookup_of_declaredOnce`, `arrowLocation_sortAt_of_ne`, `recLocation_extends_arrow` and
+`recLocation_extends_internal` (S4.int). Generated here: nothing.
 
 **Imports.** `CaseTyped.ArrowPlacement`, the base's lemmas on the arrows' placement, for
 `arrowLocation_sites`; through it `CaseTyped.Targets` (`rootSite`, `CompositeRelocations`),
@@ -121,14 +142,24 @@ report l. 5, "internal case-typed sites", and l. 6, tests "located at {i, o}"; R
 def OffInterface (K : InternalSites S) : Prop :=
   ∀ ℓ, IsInternal K ℓ → ℓ ≠ rootSite 0 ∧ ℓ ≠ rootSite 1
 
-/-- **The internal sites are distinct and off the roots `0` to `3`** (S4.int; supplied; ledger
+/-- **Each internal site is declared once** (S4.int; supplied; ledger S4.int; the review of #585,
+item 3: "Split out a consistent/unique-sort-per-site predicate … Decide whether duplicate
+declarations with conflicting sorts are legal"): the sites of `K` are distinct, so each has one
+sort, the one `internalLocation` reads. Duplicate declarations, of conflicting sorts or not, are not
+legal for a member: `B_rec` asks this of every member, beside `OffInterface`, and a composite's
+sites satisfy it under `RecCompositeRelocations`. No choice. -/
+def DeclaredOnce (K : InternalSites S) : Prop := (K.map Prod.fst).Nodup
+
+/-- **The internal sites are declared once and off the roots `0` to `3`** (S4.int; supplied; ledger
 S4.int; FS's spec §9.4, "The internal sites are distinct and off the roots 0–3 (the arrows' and the
-cut's)", and D8): asked of the relocated internal sites of a composite's factors
+cut's)", and D8): the stronger freshness, asked only of initial allocations and relocations (the
+review of #585, item 3): of the relocated internal sites of a composite's factors
 (`RecCompositeRelocations`), which the cut at `(2, [])` and `(3, [])` must not meet, and of the
 members' sites in the calibrations' statements. A composite's own internal sites include the cut
-sites, so they are not apart in this sense. No choice. -/
+sites, so they are not apart in this sense; every member's sites are `DeclaredOnce` and
+`OffInterface`, which this implies. No choice. -/
 def InternalApart (K : InternalSites S) : Prop :=
-  (K.map Prod.fst).Nodup ∧ ∀ ℓ, IsInternal K ℓ → ∀ n, n < 4 → ℓ ≠ rootSite n
+  DeclaredOnce K ∧ ∀ ℓ, IsInternal K ℓ → ∀ n, n < 4 → ℓ ≠ rootSite n
 
 /-! ## The internal sites of a composite -/
 
@@ -167,6 +198,32 @@ theorem lookup_eq_none_of_not_isInternal :
     have hK : ¬ IsInternal K ℓ := fun ⟨τ', hτ'⟩ => h ⟨τ', List.mem_cons_of_mem _ hτ'⟩
     simp only [List.lookup, beq_eq_false_iff_ne.mpr hne]
     exact lookup_eq_none_of_not_isInternal hK
+
+/-- **Declared once, a site's entry is its sort in the location** (support; ledger S4.int; the
+review of #585, item 3: "formally establish that all predicates factor through the effective
+location"): when `K` declares each site once, `(ℓ, τ)` is an entry of `K` exactly when
+`internalLocation K` gives `ℓ` the sort `τ`, its first entry's. So `ExhaustiveAtSites`, which
+quantifies over the entries, reads the effective location. No choice. -/
+theorem mem_iff_lookup_of_declaredOnce :
+    ∀ {K : InternalSites S}, DeclaredOnce K → ∀ {ℓ : StableSite} {τ : CaseSort S.Base},
+      (ℓ, τ) ∈ K ↔ List.lookup ℓ K = some τ
+  | [], _, _, _ => by simp [List.lookup]
+  | (ℓ', τ') :: K, h, ℓ, τ => by
+    have h' : (ℓ' :: K.map Prod.fst).Nodup := h
+    have hK : DeclaredOnce K := (List.nodup_cons.mp h').2
+    by_cases hℓ : ℓ = ℓ'
+    · subst hℓ
+      simp only [List.lookup, beq_self_eq_true, Option.some.injEq, List.mem_cons, Prod.mk.injEq,
+        true_and]
+      constructor
+      · rintro (rfl | hm)
+        · rfl
+        · exact absurd (List.mem_map.mpr ⟨_, hm, rfl⟩) (List.nodup_cons.mp h').1
+      · rintro rfl
+        exact Or.inl rfl
+    · simp only [List.lookup, beq_eq_false_iff_ne.mpr hℓ, List.mem_cons, Prod.mk.injEq, hℓ,
+        false_and, false_or]
+      exact mem_iff_lookup_of_declaredOnce hK
 
 /-- **The arrows' location gives no sort off its two roots** (support; ledger S4.int). No choice. -/
 theorem arrowLocation_sortAt_of_ne {κ : Nat → Option (CaseSort S.Base)} {a b : Nat}
