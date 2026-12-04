@@ -21,12 +21,11 @@ every item is supplied"): the sort `0` with Z2, RA, Ex⁰, the empty wiring and 
 generate from them, given the regime (ET's report, §2, ll. 350–361). The statements were
 committed before any proof; some are now proved, elsewhere: conservativity, in
 `CaseTyped.Empty.Conservativity` (`conservativity_holds`); P2's item 1, in
-`CaseTyped.InputEquality.ProbeInclusion`; and the empty-sort convention's two, in
-`CaseTyped.Empty.ConventionProofs` (`contextComparison_holds`, `normalisedInstances_holds`); and
-E6's first two, the hom-sets and strictness, in `CaseTyped.Empty.HomSetProofs`
-(`zeroTypeEmpty_holds`, `noTestOutOfEmpty_holds`, `homSets_holds`, `strictness_holds`); and the
-trilemma at `∅`, in `CaseTyped.Empty.TrilemmaProofs` (`trilemmaAtEmpty_holds`). The others are not
-proved.
+`CaseTyped.InputEquality.ProbeInclusion`; the empty-sort convention's two, in
+`CaseTyped.Empty.ConventionProofs` (`contextComparison_holds`, `normalisedInstances_holds`); E6 and
+strictness, in `CaseTyped.Empty.HomSetProofs` (`zeroTypeEmpty_holds`, `noTestOutOfEmpty_holds`,
+`relaxedMemberIffExhaustive_holds`, `homSets_holds`, `strictness_holds`); and the trilemma at `∅`,
+in `CaseTyped.Empty.TrilemmaProofs` (`trilemmaAtEmpty_holds`). The others are not proved.
 
 **The targets, in the plan's P2 order.**
 0. *Conservativity on the overlap with the base* (`conservativity`; ET's record ll. 85–93; ET's
@@ -48,8 +47,7 @@ proved.
    `Bas_τ^⊥⊥ = ∅` at an uninhabited `τ`); `noTestOutOfEmpty` (at an uninhabited domain the sequent
    has no test, every located constellation is a member, and the only RA arrow is `∅`);
    `relaxedMemberIffExhaustive` (an RA arrow is a member iff it is exhaustive, in all cases); and
-   `homSets` (M⁰'s hom-sets). `zeroTypeEmpty`, `noTestOutOfEmpty` and `homSets` are proved, in
-   `CaseTyped.Empty.HomSetProofs`.
+   `homSets` (M⁰'s hom-sets). All four are proved, in `CaseTyped.Empty.HomSetProofs`.
 3. *E9, strictness* (l. 661): `strictness`, no member of `⊢ A^⊥, B` at an inhabited `A` and an
    uninhabited `B`, so arrows into `0` come only from uninhabited types. Proved, in
    `CaseTyped.Empty.HomSetProofs`.
@@ -234,11 +232,11 @@ relocate (`SiteRelocation.relocate`), and the other statements mention a relocat
 **Ledger** (plan §4). Scope: empty. Targets (generated, lean target until their proofs):
 `conservativity` (G2.FinSet: "M_c^gen ≃ FinSet_{≠∅} is unchanged", ET's record l. 88; proved);
 `contextComparison`, `normalisedInstances` and `zeroTypeEmpty` (G2.T0; proved);
-`noTestOutOfEmpty` and `homSets` (G2.notest; proved) and `relaxedMemberIffExhaustive`
-(G2.notest); `strictness` (G2.strict; proved) and `zeroStrictInitial` (G2.strict);
+`noTestOutOfEmpty`, `relaxedMemberIffExhaustive` and `homSets` (G2.notest; proved);
+`strictness` (G2.strict; proved) and `zeroStrictInitial` (G2.strict);
 `concealedIsSelected`, `absorption` and `zeroCategory` (G2.absorb); `trilemmaAtEmpty`
-(G2.trilemma; proved), `trilemmaPassingArrows` and `blankPairMeetsAll` (G2.trilemma); `emptyFibrePullbacks` (G2.FinSet,
-E10). Each row's `given` is the supplied items its statement reads. Support (lean target):
+(G2.trilemma; proved), `trilemmaPassingArrows` and `blankPairMeetsAll` (G2.trilemma);
+`emptyFibrePullbacks` (G2.FinSet, E10). Each row's `given` is the supplied items its statement reads. Support (lean target):
 `zeroLocation` (G2.notest), `closureLocation`, `closureTest` and `ClosurePrinciple` (G2.trilemma).
 Supplied here: nothing.
 
@@ -391,13 +389,14 @@ def noTestOutOfEmpty : Prop :=
     ∀ f : RawConstellation signature,
       RelaxedAdmissible (arrowQuotientTyping A B) (arrowPlacement 0 1) f ↔ ∀ k, f k = none
 
-/-- **The statement: an RA arrow is a member iff it is exhaustive, in all cases** (target; ledger
-G2.notest, given S0.*, S2.zero and S2.RA; ET record l. 32: "An RA arrow is a member iff it is
+/-- **The statement: an RA arrow is a member iff it is exhaustive, in all cases** (target, proved
+in `CaseTyped.Empty.HomSetProofs`: `relaxedMemberIffExhaustive_holds`; ledger G2.notest, given S0.*,
+S2.zero and S2.RA; ET record l. 32: "An RA arrow is a member iff it is
 exhaustive holds in all cases"; ET report §1.2, R1 (c), ll. 116–119; VET report §1.3 (b),
 ll. 196–201): for all types `A` and `B` of R_c⁰ and every RA constellation `f` at `⊢ A^⊥, B`, `f` is
 a member exactly when it is exhaustive at its input. At an uninhabited `A` both hold; at an
 inhabited `A`, `∅` is neither. It is IC6 (`memberIffExhaustive`) for RA arrows, at every type of
-R_c⁰. Not proved here. -/
+R_c⁰. -/
 def relaxedMemberIffExhaustive : Prop :=
   ∀ (A B : ZeroSort) (f : RawConstellation signature),
     RelaxedAdmissible (arrowQuotientTyping A B) (arrowPlacement 0 1) f →
