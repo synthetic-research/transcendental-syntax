@@ -31,14 +31,15 @@ brief's 1,500 lines. The next step proves the four statements of item 2, and non
 `varPointTestAdmissible` and `varPointCensus`, in `CaseTyped.ContextualSufficiencyFullTable`, and
 the separators `varPointEntriesSeparator` and `varPointOneSeparator`, in
 `CaseTyped.ContextualSufficiencyFullTableCalibration`. Of item 3, `splitOrVarPointMultiplicity`,
-`splitOrVarPointFin` and `splitOrVarPointRoots` are proved, in
-`CaseTyped.ContextualSufficiencyFullTable`; the other two stay targets, each with its hand argument
-in its docstring. The module's code has not changed since the commit that stated it, apart from one
-renaming that the review of #570 asked for: the union of the two classes, `FullTestClass` when
-stated, is `SplitOrVarPointTestClass`, a name for what it is, a selected subfamily of B18's tests;
-and the five statements of item 3, `fullMultiplicity`, `fullFin`, `fullRoots`, `fullEntries` and
-`fullSeparators` when stated, are `splitOrVarPointMultiplicity`, `splitOrVarPointFin`,
-`splitOrVarPointRoots`, `splitOrVarPointEntries` and `splitOrVarPointSeparators`.**
+`splitOrVarPointFin`, `splitOrVarPointRoots` and `splitOrVarPointEntries` are proved, in
+`CaseTyped.ContextualSufficiencyFullTable`; `splitOrVarPointSeparators` stays a target, with its
+hand argument in its docstring. The module's code has not changed since the commit that stated it,
+apart from one renaming that the review of #570 asked for: the union of the two classes,
+`FullTestClass` when stated, is `SplitOrVarPointTestClass`, a name for what it is, a selected
+subfamily of B18's tests; and the five statements of item 3, `fullMultiplicity`, `fullFin`,
+`fullRoots`, `fullEntries` and `fullSeparators` when stated, are `splitOrVarPointMultiplicity`,
+`splitOrVarPointFin`, `splitOrVarPointRoots`, `splitOrVarPointEntries` and
+`splitOrVarPointSeparators`.**
 
 **B1.5's contract**, as #564 states it (`FragmentContract`): an interface `I` on presentations meets
 it for an observation over a test class when any two arrows of the fragment with one interface
@@ -667,12 +668,12 @@ def splitOrVarPointRoots : Prop :=
           (AgreeRootsClasses hMGU Asel)
 
 /-- **Entry support and `⊥1` on sets of entries over `SplitOrVarPointTestClass`: the sharing**
-(generated; ledger G1.eqc, given S0.* and L.hMGU): the sharing, the stars up to renaming, meets the
-contract for entry support and for `⊥1` on sets of entries over `SplitOrVarPointTestClass`. *By
-hand:* two arrows with one sharing have stars that one bijection and one renaming per star identify;
-matching, meeting a consumer, principal unifiers and the entries `[−o(tσ)]`, `[+i(gσ)]`, the stars
-and the guard rays are carried by a renaming of a star, and the lone consumers are those that no
-output meets. -/
+(generated, proved in `CaseTyped.ContextualSufficiencyFullTable`: `splitOrVarPointEntries_holds`;
+ledger G1.eqc, given S0.* and L.hMGU): the sharing, the stars up to renaming, meets the contract for
+entry support and for `⊥1` on sets of entries over `SplitOrVarPointTestClass`. *By hand:* two arrows
+with one sharing have stars that one bijection and one renaming per star identify; matching, meeting
+a consumer, principal unifiers and the entries `[−o(tσ)]`, `[+i(gσ)]`, the stars and the guard rays
+are carried by a renaming of a star, and the lone consumers are those that no output meets. -/
 def splitOrVarPointEntries : Prop :=
   ∀ (A B : CaseSort genSignature.Base) (Asel : Bool → Nat → Prop), MatchesBoth Asel →
     ∀ hMGU : HMGU,

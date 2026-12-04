@@ -6650,7 +6650,7 @@ CaseTyped.ContextualSufficiencyFull.splitIdTwo	Experiments.CaseTyped.ContextualS
 CaseTyped.ContextualSufficiencyFull.splitKernelCoarser	Experiments.CaseTyped.ContextualSufficiencyFull	base	calibration	G1.eqc	S0.*	6177802951	proved
 CaseTyped.ContextualSufficiencyFull.splitMultiplicityAt	Experiments.CaseTyped.ContextualSufficiencyFull	base	generated	G1.eqc	S0.*	6177802951	proved
 CaseTyped.ContextualSufficiencyFull.splitMultiplicityStated	Experiments.CaseTyped.ContextualSufficiencyFull	base	generated	G1.eqc	S0.*	6177802951	proved
-CaseTyped.ContextualSufficiencyFull.splitOrVarPointEntries	Experiments.CaseTyped.ContextualSufficiencyFull	base	generated	G1.eqc	S0.*,L.hMGU	6177802951	target
+CaseTyped.ContextualSufficiencyFull.splitOrVarPointEntries	Experiments.CaseTyped.ContextualSufficiencyFull	base	generated	G1.eqc	S0.*,L.hMGU	6177802951	proved
 CaseTyped.ContextualSufficiencyFull.splitOrVarPointFin	Experiments.CaseTyped.ContextualSufficiencyFull	base	generated	G1.eqc	S0.*	6177802951	proved
 CaseTyped.ContextualSufficiencyFull.splitOrVarPointMultiplicity	Experiments.CaseTyped.ContextualSufficiencyFull	base	generated	G1.eqc	S0.*	6177802951	proved
 CaseTyped.ContextualSufficiencyFull.splitOrVarPointRoots	Experiments.CaseTyped.ContextualSufficiencyFull	base	generated	G1.eqc	S0.*,L.hMGU	6177802951	proved
@@ -6693,6 +6693,7 @@ CaseTyped.ContextualSufficiencyFull.testUniverse_familyConsumers	Experiments.Cas
 CaseTyped.ContextualSufficiencyFull.unifiable_of_commonInstance	Experiments.CaseTyped.ContextualSufficiencyFullProofs	base	support	S0.pres	-	-	proved
 CaseTyped.ContextualSufficiencyFull.splitCountSeparator_holds	Experiments.CaseTyped.ContextualSufficiencyFullCalibration	base	calibration	G1.eqc	S0.*	6177802951	proved
 CaseTyped.ContextualSufficiencyFull.splitKernelCoarser_holds	Experiments.CaseTyped.ContextualSufficiencyFullCalibration	base	calibration	G1.eqc	S0.*	6177802951	proved
+CaseTyped.ContextualSufficiencyFull.splitOrVarPointEntries_holds	Experiments.CaseTyped.ContextualSufficiencyFullTable	base	generated	G1.eqc	S0.*,L.hMGU	6177802951	proved
 CaseTyped.ContextualSufficiencyFull.splitOrVarPointFin_holds	Experiments.CaseTyped.ContextualSufficiencyFullTable	base	generated	G1.eqc	S0.*	6177802951	proved
 CaseTyped.ContextualSufficiencyFull.splitOrVarPointMultiplicity_holds	Experiments.CaseTyped.ContextualSufficiencyFullTable	base	generated	G1.eqc	S0.*	6177802951	proved
 CaseTyped.ContextualSufficiencyFull.splitOrVarPointRoots_holds	Experiments.CaseTyped.ContextualSufficiencyFullTable	base	generated	G1.eqc	S0.*,L.hMGU	6177802951	proved
@@ -6700,6 +6701,7 @@ CaseTyped.ContextualSufficiencyFull.varPointCensus_holds	Experiments.CaseTyped.C
 CaseTyped.ContextualSufficiencyFull.varPointTestAdmissible_holds	Experiments.CaseTyped.ContextualSufficiencyFullTable	base	generated	G0.roles	S0.*	6177802951	proved
 CaseTyped.ContextualSufficiencyFullTable.exists_matchesAt	Experiments.CaseTyped.ContextualSufficiencyFullTable	base	support	S0.exec	-	-	proved
 CaseTyped.ContextualSufficiencyFullTable.matchesAt_iff_meets	Experiments.CaseTyped.ContextualSufficiencyFullTable	base	support	S0.exec	-	-	proved
+CaseTyped.ContextualSufficiencyFullTable.presentationEquivalent_of_sharing	Experiments.CaseTyped.ContextualSufficiencyFullTable	base	support	S0.interface	-	-	proved
 CaseTyped.ContextualSufficiencyFullTable.splitRoots_iff	Experiments.CaseTyped.ContextualSufficiencyFullTable	base	support	S0.exec	-	-	proved
 CaseTyped.ContextualSufficiencyFullTable.varPointRoots_iff	Experiments.CaseTyped.ContextualSufficiencyFullTable	base	support	S0.exec	-	-	proved
 CaseTyped.ContextualSufficiencyFullTable.varPoint_starsBijection	Experiments.CaseTyped.ContextualSufficiencyFullTable	base	support	S0.exec	-	-	proved

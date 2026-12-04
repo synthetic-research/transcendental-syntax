@@ -689,6 +689,64 @@ theorem splitRoots_iff (hf : InFragment A B l) {c : Term signature}
   refine ⟨_, hsb, cls none, fun d => ?_, by rw [hroots]; exact hF⟩
   obtain ⟨i, rfl⟩ := hsurj d
   exact congrArg cls (hall i)
+
+/-- **One sharing gives an equivalence of presentations** (support; ledger S0.interface): two arrows
+of the fragment with the same stars up to renaming have a bijection of their stars, each star a
+variant of its image, two stars of one arrow never being variants, their guards being
+non-unifiable (`starEntry_eq_iff`, `unifiable_rename`). So their constellations are equivalent
+presentations, the library's identity of constellations: the sharing is the constellation up to
+that identity, not a compression of it. Choice: the bijection and the variant maps are chosen. -/
+theorem presentationEquivalent_of_sharing (hf : InFragment A B l) (hf' : InFragment A B l')
+    (h : sharing l = sharing l') : (caseStars l).PresentationEquivalent (caseStars l') := by
+  have across : ∀ {l l' : Cases}, sharing l = sharing l' → ∀ j : Fin l.length,
+      ∃ j' : Fin l'.length, starEntry l[(j : Nat)] = starEntry l'[(j' : Nat)] := by
+    intro l l' h j
+    have hmem : sharing l' (starEntry l[(j : Nat)]) := by
+      rw [← h]
+      exact ⟨l[(j : Nat)], List.getElem_mem j.isLt, rfl⟩
+    obtain ⟨p', hp', he⟩ := hmem
+    obtain ⟨j', hj'lt, rfl⟩ := List.mem_iff_getElem.mp hp'
+    exact ⟨⟨j', hj'lt⟩, he⟩
+  have inj : ∀ {l : Cases}, InFragment A B l → ∀ j₁ j₂ : Fin l.length,
+      starEntry l[(j₁ : Nat)] = starEntry l[(j₂ : Nat)] → j₁ = j₂ := by
+    intro l hf j₁ j₂ he
+    obtain ⟨ρ, h1, -⟩ := starEntry_eq_iff.mp he
+    refine Classical.byContradiction fun hne => ?_
+    have hu := unifiable_rename ρ.forward (l[(j₁ : Nat)]).1
+    rw [h1] at hu
+    exact (caseConditions_of_inFragment hf).disjoint j₁ j₂ _ _ (List.getElem?_eq_getElem j₁.isLt)
+      (List.getElem?_eq_getElem j₂.isLt) (fun h => hne (Fin.ext h)) hu
+  let fwd := fun j => Classical.choose (across h j)
+  let bwd := fun j' => Classical.choose (across h.symm j')
+  have hfwd : ∀ j : Fin l.length, starEntry l[(j : Nat)] = starEntry l'[(fwd j : Nat)] :=
+    fun j => Classical.choose_spec (across h j)
+  have hbwd : ∀ j' : Fin l'.length, starEntry l'[(j' : Nat)] = starEntry l[(bwd j' : Nat)] :=
+    fun j' => Classical.choose_spec (across h.symm j')
+  let π : IndexBijection (Fin l.length) (Fin l'.length) :=
+    ⟨fwd, bwd, fun j => inj hf _ _ ((hbwd (fwd j)).symm.trans (hfwd j).symm),
+      fun j' => inj hf' _ _ ((hfwd (bwd j')).symm.trans (hbwd j').symm)⟩
+  let occ : IndexBijection (caseStars l).Occurrence (caseStars l').Occurrence :=
+    { forward := fun i => ⟨(π.forward ⟨i.val, occurs_caseStars.mp i.property⟩ : Nat),
+        occurs_caseStars.mpr (π.forward _).isLt⟩
+      backward := fun i => ⟨(π.backward ⟨i.val, occurs_caseStars.mp i.property⟩ : Nat),
+        occurs_caseStars.mpr (π.backward _).isLt⟩
+      leftInv := fun i => Subtype.ext (by simp [π.leftInv])
+      rightInv := fun i => Subtype.ext (by simp [π.rightInv]) }
+  have hstar : ∀ i, Nonempty (((caseStars l).starAt i).VariantMap
+      ((caseStars l').starAt (occ.forward i))) := by
+    intro i
+    have hk : i.val < l.length := occurs_caseStars.mp i.property
+    have hk' : (occ.forward i).val < l'.length := occurs_caseStars.mp (occ.forward i).property
+    have e1 : (caseStars l).starAt i = groundStar (l[i.val]).1 (l[i.val]).2 :=
+      Option.get_of_eq_some _ (caseStars_eq_some.mpr ⟨_, List.getElem?_eq_getElem hk, rfl⟩)
+    have e2 : (caseStars l').starAt (occ.forward i) =
+        groundStar (l'[(occ.forward i).val]).1 (l'[(occ.forward i).val]).2 :=
+      Option.get_of_eq_some _ (caseStars_eq_some.mpr ⟨_, List.getElem?_eq_getElem hk', rfl⟩)
+    rw [e1, e2]
+    obtain ⟨r, ρ, m⟩ := Quotient.exact (hfwd ⟨i.val, hk⟩)
+    exact ⟨⟨r, ρ, m⟩⟩
+  exact ⟨⟨occ, fun i => Classical.choice (hstar i)⟩⟩
+
 end Table
 
 end ContextualSufficiencyFullTable
@@ -773,6 +831,30 @@ theorem splitOrVarPointRoots_holds : splitOrVarPointRoots := by
       exact ⟨R.1.trans (by rw [hall]; exact R'.1.symm), R.2.trans (by rw [hlen]; exact R'.2.symm)⟩
   exact ⟨fun l l' hf hf' hI X hX => (key l l' hf hf' hI X hX).1,
     fun l l' hf hf' hI X hX => (key l l' hf hf' hI X hX).2⟩
+
+/-- **Entry support and `⊥1` on sets of entries over the split tests or the typed points: the
+sharing, proved** (generated; ledger G1.eqc, given S0.* and L.hMGU; the statement
+`splitOrVarPointEntries`): two arrows with one sharing have equivalent presentations
+(`presentationEquivalent_of_sharing`), so do their unions with any test
+(`PresentationEquiv.disjointUnion`), and the entries of equivalent presentations are equal
+(`rayInjectiveExecutionEntries_presentationEquiv`), and so is `⊥1` on sets of entries. The proof
+reads no census: the sharing is the constellation up to the library's identity, so it meets the
+contract at every test, the class's included, and compresses nothing. Choice: through the
+equivalence and the entries. -/
+theorem splitOrVarPointEntries_holds : splitOrVarPointEntries := by
+  intro A B Asel hA hMGU
+  have key : ∀ l l', InFragment A B l → InFragment A B l' → sharing l = sharing l' →
+      ∀ X : RawConstellation signature,
+        rayInjectiveExecutionEntries hMGU ((caseStars l).disjointUnion X) Asel =
+          rayInjectiveExecutionEntries hMGU ((caseStars l').disjointUnion X) Asel := by
+    intro l l' hf hf' hs X
+    obtain ⟨e⟩ := presentationEquivalent_of_sharing hf hf' hs
+    exact rayInjectiveExecutionEntries_presentationEquiv hMGU
+      (e.disjointUnion (RawConstellation.PresentationEquiv.refl X))
+  refine ⟨fun l l' hf hf' hs X _ s => by rw [key l l' hf hf' hs X], fun l l' hf hf' hs X _ => ?_⟩
+  unfold AgreeOne OrthogonalOne
+  rw [key l l' hf hf' hs X]
+
 end ContextualSufficiencyFull
 
 end TranscendentalSyntax.MLL.CaseTyped
