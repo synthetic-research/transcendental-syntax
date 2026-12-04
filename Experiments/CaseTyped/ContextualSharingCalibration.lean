@@ -1,4 +1,5 @@
-import Experiments.CaseTyped.ContextualSharingProofs
+import Experiments.CaseTyped.ContextualSharing
+import Experiments.CaseTyped.ContextualCutsProofs
 
 /-!
 # R_c⁺: the sharing under actual cut, calibration
@@ -30,7 +31,7 @@ imports it, no statement of any module is changed here, and every declaration is
   The separators themselves are #571's statements, proved in its calibration, and unchanged.
 
 **Source contract.** The statements are `CaseTyped.ContextualSharing`'s; its source contract is
-theirs. The facts used, besides the proofs module's: from #564
+theirs. The facts used, none changed: from #564
 (`CaseTyped.ContextualSufficiencyProofs`): `caseConditions_of_inFragment` and
 `inFragment_of_caseConditions` (ll. 432 and 520); from #566
 (`CaseTyped.ContextualSufficiencyKernels`): `starEntry_eq_iff` (l. 197); from #572
@@ -65,8 +66,10 @@ through `caseConditions_of_inFragment` and `valueFunction_arrowRel`;
 `duplicatesOffFragment_holds` and `varPointSeparatorsSharing_holds` (G1.eqc, given S0.*);
 `entryCutSharing_holds` (G1.comp, given S0.*). The private helpers have no rows.
 
-**Imports.** `CaseTyped.ContextualSharingProofs`, and through it the statements, #564's, #566's,
-#571's and #572's lemmas and the regime's terms. Nothing imports this module.
+**Imports.** `CaseTyped.ContextualSharing`, the statements; `CaseTyped.ContextualCutsProofs`, for
+`positionsOccurrences`, and through it #564's and #566's lemmas and the regime's terms. The
+calibration uses no lemma of `CaseTyped.ContextualSharingProofs`, so it does not import it
+(`CheckImports`). Nothing imports this module.
 -/
 
 namespace TranscendentalSyntax.MLL.CaseTyped
