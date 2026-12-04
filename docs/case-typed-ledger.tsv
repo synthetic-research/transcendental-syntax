@@ -5894,6 +5894,8 @@ CaseTyped.FibreComprehensionUniform.valueFunction_decoderRel	Experiments.CaseTyp
 CaseTyped.FibreComprehensionUniform.valueFunction_fstRel	Experiments.CaseTyped.FibreComprehensionUniformProofs	base	support	G1.cmor	-	7229504670,7230621504,6178183346	proved
 CaseTyped.FibreComprehensionUniform.valueFunction_jointRel	Experiments.CaseTyped.FibreComprehensionUniformProofs	base	support	G1.cmor	-	7229504670,7230621504,6178183346	proved
 CaseTyped.FibreComprehensionUniform.valueFunction_sndRel	Experiments.CaseTyped.FibreComprehensionUniformProofs	base	support	G1.cmor	-	7229504670,7230621504,6178183346	proved
+CaseTyped.FibreComprehensionUniform.fixtureConstSplit	Experiments.CaseTyped.FibreComprehensionUniformCalibration	base	calibration	G1.comp	S0.*,S1.syntax	7229504670,7230621504,6178183346	proved
+CaseTyped.FibreComprehensionUniform.fixtureKernelApex	Experiments.CaseTyped.FibreComprehensionUniformCalibration	base	calibration	G1.comp	S0.*,S1.syntax	7229504670,7230621504,6178183346	proved
 CaseTyped.CombProduct	Experiments.CaseTyped.NegativeGuards	base	support	S0.sorts	-	7342327667,7341973333	target
 CaseTyped.CombProduct.HasReservedLeaf	Experiments.CaseTyped.NegativeGuards	base	support	S0.pres	-	7342327667,7341973333	target
 CaseTyped.CombProduct.comb	Experiments.CaseTyped.NegativeGuards	base	support	S0.sorts	-	7342327667,7341973333	target
