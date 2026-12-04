@@ -55,15 +55,15 @@ For each question: what is established, what is obstructed, and what is unknown.
 - **Established:**
   - the finite generated types form `FinSet_{≠∅}`, with products, coproducts and distributivity (IV.10, IV.14) [Lean]. This is a representation, not an emergence;
   - one nonconstant family with uniform, stable comprehension (IV.12) [Lean];
-  - an execution diagram with a nontrivial automorphism, a candidate operational origin of identification (IV.1) [Lean for the class; hand for the automorphism].
+  - nontrivial symmetry of execution witnesses, with nontrivial transport on later witness classes: the cover of the loop with `k + 1` levels has automorphism group exactly `ℤ/(k + 1)`, and its shift moves a later class (IV.1) [Lean for the class; Lean, open PR #581, for the groups]. The two classes moved have the same execution entry, so no observation invariant under the output family sees the action;
+  - every output ray of an execution is an instance of an input ray (IV.7) [reported hand proof].
 - **Obstructed:**
   - no family with an empty fibre in the base, so not the identity family of a discrete type with distinguishable elements (IV.5) [Lean; PR #576];
   - adding the empty type meets a trilemma (IV.6) [hand];
   - in R00, only constant families have comprehension (IV.3) [Lean];
-  - R_c⁺ is set-level by construction, and substituting a dimension does not commute with execution (IV.8) [hand];
-  - execution builds no new terms, a candidate obstruction to Kan filling by interaction, pending definitions (IV.7) [hand].
+  - R_c⁺ is set-level by construction, and for the specified cube action substituting a dimension does not commute with execution (IV.8) [reported hand proof].
 - **Unknown:**
-  - whether diagram automorphisms yield identity structure (IV.1);
+  - whether interaction supplies coherent higher identities or Kan operations. The Kan obstruction drawn from the ray-instance invariant is conjectural (IV.7), and no independently justified observation is known to see the diagrams' symmetries (IV.1);
   - K1, for this regime and this notion of witness (IV.15);
   - whether P2's empty type, which removes one obstruction, supports identity families (IV.17).
 
@@ -101,7 +101,7 @@ For each question: what is established, what is obstructed, and what is unknown.
 2. **II.5 with II.11: ES2022's own observations see more than the function an arrow computes.** On R_c⁺'s case-defined arrows, function-only interfaces fail. The guarded partition is a congruence for actual cut (#572). In the open PR #575 it is sound for a contextual equivalence over finite chains of cuts. That is the basis proposed for Exit B1, for that fragment only; it is not yet recorded.
 3. **I.7, I.8, I.1 and II.7: case analysis cannot iterate, and there is no `2^N`.** One hidden self-interacting site gives parity and doubling by actual runs, by script and by hand, not yet in Lean. But the regime's equality then becomes intensional.
 4. **IV.5 and IV.6, with IV.3: dependent structure stops at inhabited, set-level families.** The identity family of a discrete type with distinguishable elements needs an empty fibre the base lacks. Adding an empty type removes that obstruction, but does not establish identity families.
-5. **IV.1, IV.7 and IV.15: the one candidate operational origin of identification is an automorphism of an execution diagram.** Whether it yields identity structure is open. That execution builds no new terms is a candidate obstruction to Kan filling by interaction, pending definitions. K1 asks whether, in this regime, interaction creates witnesses beyond its presentations.
+5. **IV.1, IV.7 and IV.15: nontrivial symmetries occur in execution diagrams; whether interaction supplies coherent higher identities or Kan operations remains open.** The covers of the loop `[+b(X), −b(X)]` have automorphism groups `ℤ/(k + 1)`, and the shift moves a later witness class (open PR #581), but the two classes it moves have the same execution entry. That every output ray is an instance of an input ray is a scoped finding; the Kan obstruction drawn from it is conjectural. K1 constrains this regime and this notion of witness only.
 
 ## 0. The question
 
@@ -560,12 +560,20 @@ Cross-listed from I: I.1 (recursion through a private site), I.7 (case analysis 
 
 ### Derivation
 
-**IV.1 · An execution diagram with a nontrivial automorphism: a candidate operational origin of identification.**
-- **The statement.** The star `[+b(X), −b(X)]` has a correct saturated class through two copies of itself, and an automorphism exchanges the copies. Its automorphism group can supply a one-object groupoid with a loop of order 2; with `k + 1` copies, `ℤ/(k + 1)` (record 7411236719, by hand). This is not yet a derivation of an identity type or of a higher-dimensional semantics. A free ray propagates the symmetry. The library's diagram classes quotient these symmetries away.
-- *Owner* Calibration for the class; records for the symmetry. *Contribution* Derivation of the automorphism, relative to ES2022's diagrams (only one star is supplied); Hypothesis that it can serve as an identification, and that these are the only ones.
-- *Significance* central: the one candidate found for identifications that execution itself produces. Were it false, with the automorphisms trivial under the library's isomorphisms, execution would produce no self-identification of this kind.
-- *Evidence* Lean-verified for the class: `Calibration.CyclicCoversExamples` (`loopCover_one`: "With two levels, the cover is #207's cycle through two copies", l. 153). Hand-proved for the automorphism and for "only" [record 7411236719].
-- *Open* W5, the first experiment, with `Aut(2)` as control; K1 (IV.15).
+**IV.1 · Nontrivial symmetry of execution witnesses, with nontrivial transport on later witness classes.**
+- **The statement.** The star `Φloop = [+b(X), −b(X)]` has a correct saturated class through two copies of itself, and an automorphism exchanges the copies ([record 7411236719](https://github.com/synthetic-research/transcendental-syntax/issues/58#issuecomment-7411236719)). PR #581, open, proves in Lean, for every `k`:
+  - the diagram isomorphisms are data, not a truncation: they form a groupoid whose components are exactly the execution's classes (`isoEqIff`, `witnessComponents`), so "the classes are the quotient that forgets the automorphisms" (#581's body);
+  - `Φloop` is rigid (`loopStarRigid`): every self-equivalence of its presentation fixes its occurrence, both rays and `X`;
+  - its cover with `k + 1` levels has automorphism group exactly `ℤ/(k + 1)` (`loopCoverAutCyclic`); with two levels, the identity and one involution (`loopCoverAutTwo`);
+  - the shift moves a class downstream: for `Φ⁺ = [+b(X), −b(X), +e(X)]`, it induces the swap of the entry `[+e(X), +e(X)]`'s two rays (`plusShiftOnEntry`), and against the test `[−e(a)] + [−e(a), f]` that swap exchanges the two mixed classes among four exhibited correct saturated classes, with no census stated (`entrySwapExchanges`, `shiftActsNontrivially`).
+
+  The review of #581 calls this "nontrivial symmetry of execution witnesses, with nontrivial transport on later witness classes".
+- **Its limit.** The two classes moved have the same execution entry, by the library's `rayInjectiveExecution_transport`, under `hMGU`: "Corresponding classes have equal entries in the execution" (`TranscendentalSyntax/PresentationExecution.lean` l. 98). So no observation invariant under the output family sees the action: the permutation is nontrivial on class identities, not on the entry, entry support or class cardinality. A nontrivial automorphism of a representative is an automorphism in its presentation groupoid, not by itself a path in the execution's output carrier, which quotients those automorphisms away. This is not a derivation of an identity type or of a higher-dimensional semantics.
+- *Owner* Calibration for the class; open PR #581 (`Experiments.WitnessSymmetry`, role X) for the groups and the transport. *Contribution* Derivation of the groups, relative to the library's diagram isomorphisms, supplied as morphisms (`Φloop` has no symmetry; `ℤ/(k + 1)` comes from its covers); Hypothesis that such symmetries can serve as identifications.
+- *Significance* central: the first candidate for identifications that execution's own witnesses carry. Had the automorphisms been trivial, only this candidate would have been excluded; that would not have shown that all higher structure must be supplied.
+- *Evidence* Lean theorem at snapshot for the class: `Calibration.CyclicCoversExamples` (`loopCover_one`: "With two levels, the cover is #207's cycle through two copies", l. 153). Lean theorem in open PR (reported checks) for the rest: [#581](https://github.com/synthetic-research/transcendental-syntax/pull/581), `Experiments.WitnessSymmetryProofs`; its body reports its gate and green CI on 84470307, against main `04bbb5fb`. HS's claim that these are "The only self-identifications execution produces" is labelled [hand] in the record, but no classification of natural witnesses establishes it, so it is conjectural here (K1, IV.15).
+- *Supplied* the morphisms, the objects (representatives), and the reading of the induced action on free ports in level order (#581). *Derived* the groups and the class exchange, relative to those.
+- *Open* an independently justified observation that sees the action; 2-cells; the control W1, `Aut(2)` in the class category, which #581 skipped; K1 (IV.15).
 
 **IV.2 · In R00, a reusable (cartesian) layer emerges.**
 - **The statement.** A formula carries one counit law and cocommutativity up to `~E`, or a commutative `⅋`-comonoid, "exactly when `A` is a `⅋` of negative literals" (`Experiments/LocalisedStellar/ReusableUniqueness.lean` ll. 518–522). The structure is then unique. In the category of these comonoids, `A ⅋ B` is a product (Fox), each half of the universal property needing one law.
@@ -618,15 +626,19 @@ Cross-listed from I: I.1 (recursion through a private site), I.7 (case analysis 
 - *Evidence* hand-proved and computationally tested [records 7237443079, 7238094827; scripts `evidence/judgment-P1/ET/e5_closure.py` and `evidence/judgment-P1/VET/` at 934b2761]. Lean-verified, for the base: `…EmptyTypeCalibration` (`noCaseArrowEmptySource_holds`, `emptyBlankArrowMembersDistinct_holds`) (#500).
 - *Supplied* R_c⁰'s items (S1)–(S5). *Open* P2's resolution.
 
-**IV.7 · Execution builds no new terms: a candidate obstruction to Kan filling by interaction.**
-- **The statement.** "Execution never builds new terms: every output ray is an instance of an input ray" (record 7411236719). HS infers that the interior of a Kan filler is either the cap made constant, which works only for discrete types, or an instance of a supplied formal composite. That inference is not a theorem. Interaction can still produce new arrangements, substitutions and incidences of existing terms, and stellar boundaries and fillers have no precise definition yet.
-- *Owner* records only. *Contribution* Obstruction, candidate (the regime), pending precise definitions of boundaries and fillers.
-- *Significance* central, as a candidate: if it holds once boundaries and fillers are defined, Kan filling cannot be derived from this execution; if it fails, fillers may come from interaction.
-- *Evidence* hand-proved [record 7411236719; `evidence/higher-structure-HS/design-study.md` at 63c0243b, as recorded].
-- *Open* HS's reduction layer (IV.16).
+**IV.7 · Every output ray is an instance of an input ray; the Kan obstruction drawn from it is conjectural.**
+- **The statement.** "Execution never builds new terms: every output ray is an instance of an input ray" ([record 7411236719](https://github.com/synthetic-research/transcendental-syntax/issues/58#issuecomment-7411236719)), "a basic property of resolution" by the coordinator's check there. This invariant is a scoped finding. From it HS infers that the interior of a Kan filler is either the cap made constant, which works only for discrete types, or an instance of a supplied formal composite, and concludes that the calculus is insufficient for higher structure, a conclusion the record labels [hypothesis].
+- **Why the Kan conclusion is conjectural** (the review of #579):
+  - an instance of an input template can still be a new composite term, since a variable is already a template for arbitrary terms;
+  - a uniform filler is an operation on compatible boundary data, not necessarily a new primitive constructor. Cohen–Coquand–Huber–Mörtberg (§4.4) derive filling from composition and connections, so the test is whether an operation satisfying the boundary and substitution or naturality laws exists, not whether an output term is an instance;
+  - a no-go theorem would have to fix the cube action, the admissible inputs, the candidate fillers, the observation or equality, and the obstruction. Stellar boundaries and fillers have no precise definition yet, and IV.8's counterexample concerns the specified cube action only.
+- *Owner* records only. *Contribution* Characterisation, scoped (the invariant); Hypothesis (the Kan obstruction, and that diagram symmetries are the only self-identifications, IV.1).
+- *Significance* central, as a conjecture. Were it to hold for some fixed specification of the above, no filler operation of that specification would come from this execution; were it to fail there, such fillers could come from interaction. The invariant alone constrains only fillers that must be new primitive terms.
+- *Evidence* reported hand proof for the invariant [record 7411236719; `evidence/higher-structure-HS/design-study.md` at 63c0243b, as recorded]; conjectural for the Kan conclusion.
+- *Open* the specification above; HS's reduction layer (IV.16).
 
-**IV.8 · R_c⁺ is set-level by construction, and substituting a dimension does not commute with execution.**
-- **The statement.** Disjoint guards exclude repeated stars and the overlapping faces that Kan systems need, and `≃_c` makes any interval sort isomorphic to `2`. In `[+a(y), +c(y)] + [−a(1)] + [−c(x)]`, setting `x := 1` turns a failing diagram into a correct one with output `[]` (record 7411236719).
+**IV.8 · R_c⁺ is set-level by construction, and for the specified cube action substituting a dimension does not commute with execution.**
+- **The statement.** Disjoint guards exclude repeated stars and the overlapping faces that Kan systems need, and `≃_c` makes any interval sort isomorphic to `2`. In `[+a(y), +c(y)] + [−a(1)] + [−c(x)]`, setting `x := 1` turns a failing diagram into a correct one with output `[]` (record 7411236719). This is evidence against the specified cube action, substitution of a dimension name, not against every possible action (the review of #579).
 - *Owner* records only. *Contribution* Obstruction (the regime). *Significance* supporting.
 - *Evidence* hand-proved; the counterexample was checked by hand [record 7411236719].
 - *Open* injective cube maps, where substitution does commute (by hand).
@@ -677,9 +689,9 @@ Cross-listed from I: I.1 (recursion through a private site), I.7 (case analysis 
 ### Hypothesis
 
 **IV.15 · K1: does interaction create identifications beyond its diagrams' symmetries?**
-- **The statement.** "Is every natural witness of program equivalence induced by a presentation equivalence?" (record 7411236719) If so, in this regime and for this notion of witness, interaction certifies identifications but creates none beyond those symmetries.
-- *Contribution* Hypothesis. *Evidence* conjectural. *Significance* central for this regime: either answer constrains this regime and this notion of witness. It does not settle whether higher identity can emerge from interaction in general.
-- *Open* an operational experiment (W5). "No Lean until an operational experiment is identified." (#58 body, l. 70)
+- **The statement.** "Is every natural witness of program equivalence induced by a presentation equivalence?" ([record 7411236719](https://github.com/synthetic-research/transcendental-syntax/issues/58#issuecomment-7411236719)) If so, in this regime and for this notion of witness, interaction certifies identifications but creates none beyond those symmetries. K1 concerns witnesses between constellations (HS's W2), not the automorphisms of one diagram, which IV.1 studies (#581's body).
+- *Contribution* Hypothesis. *Evidence* conjectural. *Significance* central for this regime: either answer constrains this regime and this notion of witness. Neither answer settles higher identity in general: a positive answer would not show that all higher structure must be supplied, and a negative one would not construct identity types.
+- *Open* K1 itself: "Agent K1S is studying it" (#581's body). W5's first experiment is #581 (IV.1). #58's checkpoint of 2026-12-04 says: "No Lean until an operational experiment is identified."
 
 **IV.16 · HS's smallest addition for higher structure.**
 - **The statement.** A reduction layer above constellations, with:
