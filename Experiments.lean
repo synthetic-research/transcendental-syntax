@@ -75,6 +75,8 @@ import Experiments.CaseTyped.ArrowQuotientDistributiveProofs
 import Experiments.CaseTyped.FibreComprehension
 import Experiments.CaseTyped.FibreComprehensionProofs
 import Experiments.CaseTyped.FibreComprehensionCalibration
+import Experiments.CaseTyped.DirectWitnesses
+import Experiments.CaseTyped.DirectWitnessesProofs
 import Experiments.CaseTyped.FibreComprehensionUniform
 import Experiments.CaseTyped.FibreComprehensionUniformProofs
 import Experiments.CaseTyped.FibreComprehensionUniformCalibration
@@ -165,6 +167,8 @@ import Experiments.CaseTyped.Naturals.ArrowQuotientDistributiveCalibration
 import Experiments.CaseTyped.Naturals.ClassCategory
 import Experiments.CaseTyped.Naturals.ClassCategoryProofs
 import Experiments.CaseTyped.Naturals.ClassCategoryCalibration
+import Experiments.CaseTyped.Naturals.DirectWitnesses
+import Experiments.CaseTyped.Naturals.DirectWitnessesProofs
 import Experiments.CaseTyped.ContextualCongruenceLaws
 import Experiments.CaseTyped.ContextualCongruenceLawsCalibration
 import Experiments.CaseTyped.ConstraintCompilerChecked
