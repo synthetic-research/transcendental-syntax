@@ -38,22 +38,42 @@ signature (`StuckStarCounterexample`): four colours with no argument, every colo
 a location for each colour, at which every constellation over the signature is located. In each,
 the third constellation is **inert** (`ThirdInert`): no ray of it can be linked to a ray of the
 other two. The left side is `Ex(Φ1 ⊎ Ex(Φ2 ⊎ Φ3))`, the right side `Ex(Ex(Φ1 ⊎ Φ2) ⊎ Φ3)`.
-- **Competition** (`competitionNotAssoc`): `Φ1 = [−c]`, `Φ2 = [+c] + [−c]`, `Φ3 = [+b, +b′]`.
-  The left side has the entries `[−c]`, `[]` and `[+b, +b′]`, the right side only `[]` and
-  `[+b, +b′]`: executing `Φ1 ⊎ Φ2` first lets either `[−c]` use the one `[+c]`, and executing
-  `Φ2 ⊎ Φ3` first uses it up within `Φ2`.
-- **Competition, counting classes** (`competitionClassesNotAssoc`): `Φ1 = [−c] + [+c]`,
-  `Φ2 = [+c] + [−c]`, `Φ3 = ∅`. Both sides have the one entry `[]`, but the left side has two
-  classes and the right side four, so they are not equivalent presentations.
-- **A stuck star** (`stuckNotAssoc`): `Φ1 = [−e]`, `Φ2 = [−c, +c, +c, +e]` (#291's `K`) and
+- **Competition** (`competitionNotAssoc_holds`): `Φ1 = [−c]`, `Φ2 = [+c] + [−c]`,
+  `Φ3 = [+b, +b′]`. `[−c]` is an entry of the left side and not of the right
+  (`Competition.left_entry`, `Competition.not_right_entry`). Executing `Φ2 ⊎ Φ3` first uses up the
+  one `[+c]` within `Φ2`, so `Ex(Φ2)` has only empty stars (`starsIn_execution_nil`), and the left
+  union presents `Φ1 ⊎ (Ex(Φ2) ⊎ Φ3)` (`Competition.leftEquiv`), with no link: its classes are its
+  stars `[−c]`, `[]` and `[+b, +b′]`. On the right, `Ex(Φ1 ⊎ Φ2)` has only empty stars, and the
+  right union's stars have no ray or two.
+- **Competition, counting classes** (`competitionClassesNotAssoc_holds`): `Φ1 = [−c] + [+c]`,
+  `Φ2 = [+c] + [−c]`, `Φ3 = ∅`. Both sides have the one entry `[]`
+  (`CompetitionClasses.left_entries`, `CompetitionClasses.right_entries`), and they are not
+  equivalent presentations (`CompetitionClasses.not_presentations`): the right side has an
+  occurrence for each class of `[−c] + [+c] + [+c] + [−c]`, among them three different pairs,
+  while the left side's occurrences inject into the classes of `[−c] + [+c]` and of
+  `[+c] + [−c]`, which have one class each (by hand, two classes against four).
+- **A stuck star** (`stuckNotAssoc_holds`): `Φ1 = [−e]`, `Φ2 = [−c, +c, +c, +e]` (#291's `K`) and
   `Φ3 = [+b, +b′]` (#291's `G`). `K` lies in no saturated diagram where only `K` has `c`-rays
-  (`StuckStarCounterexample.class_no_K`). So `Ex(K ⊎ G)` presents `G`, and the left side has the
-  entries `[−e]` and `[+b, +b′]`; but `[−e] ⊎ K` has no class, as `−e` must be linked to `K`, and
-  the right side has only `[+b, +b′]`.
+  (`StuckStarCounterexample.class_no_K`). So `Ex(K ⊎ G)` presents `G` (`Stuck.execution_23`), and
+  `[−e]` is an entry of the left side (`Stuck.left_entry`); but `[−e] ⊎ K` has no class, as `−e`
+  must be linked to `K` (`Stuck.Φ12_no_class`), and the right side's only stars are copies of `G`
+  (`Stuck.not_right_entry`). Entries that differ rule out equivalent presentations
+  (`entries_eq_of_presentationEquivalent`).
 
 Each triple meets every premise of `D3Bridge`, with `L` every location: the union is objective
-and located, no location is held by all three, and both sides have finitely many classes. So
-`D3Bridge` fails, for every `hMGU` (`notD3Bridge`, through the stuck star).
+(`objective`) and located (`StuckStarCounterexample.locatedAt`), no location is held by all three
+(`noLocationOfThree_of_tags`), both sides have finitely many classes, and the third constellation
+is inert. So `D3Bridge` fails, for every `hMGU` (`notD3Bridge_holds`, through the stuck star).
+
+**The census.** The finiteness premises ask for every class of constellations in which a ray has
+two partners, as `[−c] + [+c] + [−c]`, which #292's results on at most one partner do not reach.
+Every class of a constellation of `[+c]`s and `[−c]`s, with at least one of each, is the pair of
+a `[+c]` and a `[−c]` (`eq_pairClass`): each ray has a partner, so a saturated diagram has an
+edge; each star has one ray, so by ray-injectivity each vertex is at one edge, and a connected
+diagram is one edge (`pair_eq_of_shape`). So such a constellation with bounded support has
+finitely many classes (`finiteClasses_of_pairs`), one when it has one `[+c]` and one `[−c]`
+(`classes_subsingleton`), and pairs at different stars are different classes (`pairClass_eq`).
+Executions inherit finitely many classes (`finiteClasses_execution`).
 
 **Thesis §69.43 fails as printed, by hand, under every reading of §64.7** that #58's record
 7413578980 lists, since in each triple `Φ3` is inert:
@@ -68,11 +88,11 @@ and located, no location is held by all three, and both sides have finitely many
 
 So `⋒C(Φ1, Φ2, Φ3) = ∅` under each reading, and §69.43's conclusion fails on these triples, on
 the library's execution. §64.7 is not formalised; that `⋒C` is empty is a reading, by hand, not a
-theorem. The proof fails at its first step for the competition and the stuck star, where
-`Ex(Φ1 ⊎ Φ2 ⊎ Φ3)` has the entries of the right side, and at its second for the counting of
-classes, where it has the right side's four classes. Thesis §69.44's proof, "This is a direct
-consequence of the associativity (cf. Theorem 69.43)" (l. 15398), fails with it; §69.44's
-statement is not checked here.
+theorem. By hand, not formalised here, `Ex(Φ1 ⊎ Φ2 ⊎ Φ3)` is the right side in all three
+triples, so the proof's first step, `ExC(Φ1 ⊎ ExC(Φ2 ⊎ Φ3)) = ExC(Φ1 ⊎ Φ2 ⊎ Φ3)`, is the one
+that fails: executing `Φ2 ⊎ Φ3` first uses up a ray (competition) or drops a stuck star. Thesis
+§69.44's proof, "This is a direct consequence of the associativity (cf. Theorem 69.43)"
+(l. 15398), fails with it; §69.44's statement is not checked here.
 
 **Choices.**
 - The selection is every colour, and the locations are the colours (`StuckStarCounterexample.Λ`),
@@ -82,6 +102,14 @@ statement is not checked here.
 - The definitions are those of #58's record 7413578980, §5: `HoldsAt` and `NoLocationOfThree`
   (§2's `Locations.Holds` and `Locations.NoLocationOfThree`, with the system of locations as an
   argument), `ExecutionAssocEntries`, `ExecutionAssocPresentations` and `D3Bridge`.
+- The triples are over #291's signature, so that one system of locations serves all three; the
+  competition does not use #194's one-colour constellations (`SharedRayCounterexample`), whose
+  signature has no colour for `[+b, +b′]`.
+
+**`Classical.choice`.** The execution chooses representatives (`rayInjectiveExecutionRaw`), so
+every statement about it uses choice. Here also `finiteClasses_of_pairs` decides `Ψ a = some _`
+classically to list the pairs, and saturation arguments go by contradiction
+(`StuckStarCounterexample.incident_of_dual`).
 
 What this does not show: the repaired, per-bracketing conditions of the record's §4.3, which are
 not stated here; anything about §69.44's statement, C3 or MLL.
