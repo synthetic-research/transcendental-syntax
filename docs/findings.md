@@ -1,10 +1,80 @@
 # Findings: what the repository has established, by foundational question
 
-**Status.** Draft index for review, stage 1 of the restructuring proposal (scientific reclassification). No code was changed. Snapshot: main `e4b29ddb`; #58's checkpoint of 2026-12-04; #58 records up to 7411236719.
+**Status.** Draft index for review, stage 1 of the restructuring proposal (scientific reclassification). No code was changed. Snapshot: main `e4b29ddb`; #58's checkpoint of 2026-12-04; #58 records up to 7412380775; results only in the open PRs #573 to #578 are marked as such. Corrected after the review you shared on 2026-12-04.
 
 **What this is.** The entry point for results. Each finding is stated in its exact scope, with its evidence and what it rests on. Two ledgers sit behind it:
 - `docs/module-ownership-blueprint.md` stays the declaration and provenance ledger: source claim → declarations → status;
 - `docs/case-typed-ledger.tsv` stays the supplied/generated ledger of the case-typed regime.
+
+**One dependency to keep in mind.** CaseTyped is downstream of LocalisedStellar: 229 of its 243 modules depend on LocalisedStellar transitively (#58 record 7412380775). Results in the two models are related developments, not independent evidence.
+
+## The five questions: established, obstructed, unknown
+For each question: what is established, what is obstructed, and what is unknown. The findings below are the evidence.
+- **Labels:** [Lean] on main, [PR] in an open PR, [script], [hand], [published].
+
+### I. Interaction: is the mechanism sufficient, and what makes it compositional?
+- **Established:**
+  - the contraction theorem and execution, in the objective, ray-injective fragment (I.11, I.16) [Lean];
+  - repairs under stated premises: partial pre-execution and confluence (I.12), associativity and the adjunction for linear pairs (I.13), behaviours relative to a universe (I.14) [Lean];
+  - recursion from execution through one private internal site, relative to P4's primitives (I.1) [script, hand].
+- **Obstructed:**
+  - as printed, ES2022's execution is not compositional: when constellations compete for a ray, Lemma 3.17 and Thm 3.18 fail, as do Lemmas 5.2 and 5.12, Thms 5.20–5.21, Cor 5.22 and Lemmas 6.5–6.6 (I.2–I.5) [Lean];
+  - case analysis cannot iterate. Parity and doubling are computed by no case-defined arrow or member, and exponentials exist only at finite or one-valued types (I.7, I.8, I.10) [Lean, hand].
+- **Unknown:**
+  - B1.4's positive theorem, associativity when no location is shared by three constellations, which bridges to the 2026 papers (V.6);
+  - recursion in Lean, and whether other mechanisms derive it (I.1, I.18).
+
+### II. Meaning: which observations determine substitutability?
+- **Established:**
+  - the direct tests' observations, exactly (II.10) [Lean];
+  - the guarded partition is sound for the counting observations under actual cut, and in finite chains of cuts (II.11) [Lean; the chains in PR #575];
+  - entries are preserved under cut by the sharing, which is the constellation up to identity [PR #574];
+  - in R00, interaction generates an extensional identity (II.1) [Lean].
+- **Obstructed:**
+  - interfaces that read one ray at a time, or only the function, cannot determine the observations (II.3, II.5) [Lean];
+  - the direct-test kernels are no congruence (II.11) [Lean];
+  - the counting observations are blind to the swap of `2` in cut contexts, so the guarded partition is not their contextual kernel. Class multiplicity sees every nontrivial permutation of three or more values (II.8) [PR #578];
+  - with recursion, the test equality becomes intensional (II.7) [script, hand].
+- **Unknown:**
+  - the coarsest interface for each observation, for counting and for entries (II.15);
+  - the contextual relation's own stability under further contexts;
+  - richer contexts, such as pairing (II.8, by hand).
+
+### III. Judgment: when does finite evidence justify all tests?
+- **Established:**
+  - MLL's stellar correctness criterion (III.4) [Lean];
+  - in R_c⁺, membership is a finite syntactic shape, and finite types have a finite set of tests that certifies it (III.1, III.10) [Lean].
+- **Obstructed:**
+  - in R00, admissibility is not a behaviour (III.7) [Lean];
+  - with recursion, membership is Π₂-complete, so certificates are supplied, sound and incomplete (III.10) [hand].
+- **Unknown:**
+  - whether a finite set of tests certifies membership at N, conjecture FG (III.10);
+  - C3's printed theorems (III.9).
+
+### IV. Dependence and higher identity: what structures can emerge?
+- **Established:**
+  - the finite generated types form `FinSet_{≠∅}`, with products, coproducts and distributivity (IV.10, IV.14) [Lean]. This is a representation, not an emergence;
+  - one nonconstant family with uniform, stable comprehension (IV.12) [Lean];
+  - an execution diagram with a nontrivial automorphism, a candidate operational origin of identification (IV.1) [Lean for the class; hand for the automorphism].
+- **Obstructed:**
+  - no family with an empty fibre in the base, so not the identity family of a discrete type with distinguishable elements (IV.5) [Lean; PR #576];
+  - adding the empty type meets a trilemma (IV.6) [hand];
+  - in R00, only constant families have comprehension (IV.3) [Lean];
+  - R_c⁺ is set-level by construction, and substituting a dimension does not commute with execution (IV.8) [hand];
+  - execution builds no new terms, a candidate obstruction to Kan filling by interaction, pending definitions (IV.7) [hand].
+- **Unknown:**
+  - whether diagram automorphisms yield identity structure (IV.1);
+  - K1, for this regime and this notion of witness (IV.15);
+  - whether P2's empty type, which removes one obstruction, supports identity families (IV.17).
+
+### V. Comparative foundations: which computational foundations are adequate?
+- **Established:**
+  - the exponential obstruction is Lawvere's, so it does not depend on the substrate (V.1) [hand];
+  - every framework compared supplies compositionality by a two-party rule, and none derives it (V.6) [published];
+  - the empty-type trilemma looks specific to stellar resolution (V.6) [published].
+- **Unknown:**
+  - whether stellar resolution satisfies the two-party bridge (V.6);
+  - what the other frameworks need for recursion and for witnessed equivalence (V.5).
 
 **How each finding is described.**
 - **Owner:** where the proof lives today: stellar resolution (the main library), CaseTyped, LocalisedStellar, generic mathematics, Calibration, the bridge, or records only.
@@ -30,8 +100,8 @@
 1. **I.4 with I.3: as printed, ES2022's execution is not compositional.** Two constellations can compete for one ray. Associativity, the adjunction and typing's invariance under execution then fail. Linearity (at most one partner per ray) is a sufficient repair (I.13).
 2. **II.5 with II.11: ES2022's own observations see more than the function an arrow computes.** On R_c⁺'s case-defined arrows, function-only interfaces fail. The guarded partition is a congruence for actual cut (#572). In the open PR #575 it is sound for a contextual equivalence over finite chains of cuts. That is the basis proposed for Exit B1, for that fragment only; it is not yet recorded.
 3. **I.7, I.8, I.1 and II.7: case analysis cannot iterate, and there is no `2^N`.** One hidden self-interacting site gives parity and doubling by actual runs, by script and by hand, not yet in Lean. But the regime's equality then becomes intensional.
-4. **IV.5 and IV.6, with IV.3: dependent structure stops at inhabited, set-level families.** Identity families and the empty type need supplied ingredients.
-5. **IV.1, IV.7 and IV.15: execution's own identifications are the symmetries of its diagrams.** It builds no new terms, so Kan fillers must be supplied (by hand). Whether interaction creates anything more is the open question K1.
+4. **IV.5 and IV.6, with IV.3: dependent structure stops at inhabited, set-level families.** The identity family of a discrete type with distinguishable elements needs an empty fibre the base lacks. Adding an empty type removes that obstruction, but does not establish identity families.
+5. **IV.1, IV.7 and IV.15: the one candidate operational origin of identification is an automorphism of an execution diagram.** Whether it yields identity structure is open. That execution builds no new terms is a candidate obstruction to Kan filling by interaction, pending definitions. K1 asks whether, in this regime, interaction creates witnesses beyond its presentations.
 
 ## 0. The question
 
@@ -47,7 +117,7 @@
 - **The statement.** In P4's extension, `fold(2, a, not)` and `fold(N, 0, ss)` compute parity and `n ↦ 2n` by actual execution: finite constellations of two-ray stars, each with one private site `k`. At each closed input there is exactly one correct saturated diagram, the run through `n` steps. Both compose with case-defined arrows by the cut-union. "Result: yes, in P4's extension, with one supplied ingredient, a private internal site." (record 7411227784)
 - *Owner* records only. A Lean slice under `CaseTyped/Recursion/` is estimated at 5,400–9,250 lines and has not started.
 - *Contribution* Derivation, relative to E-rec's primitives (the private site contains no recursion); Representation of two folds.
-- *Significance* central: it is the only evidence that iteration can come from execution itself, by reusing copies of finitely many stars. Were it false, recursion would have to be supplied as an operator.
+- *Significance* central: it is the only evidence that iteration can come from execution itself, by reusing copies of finitely many stars. Were it false, this mechanism would not supply recursion; other interaction mechanisms might still derive it.
 - *Evidence* computationally tested for `n ≤ 12`: three executors agree on 1,040 pairs, and 22 composites pass 532 closed sequent tests. Hand-proved for every `n`: the run at `n + 1` is the run at `n` with one more step, and a cycle would need `y = s s y`. [record 7411227784; script `evidence/recursion-FS/` at 63c0243b, as the record states]
 - *Assumes* P4's B_rec, a closed-point form of CIR and the cut-union; not SCT, the general fold or the pruned partial execution.
 - *Supplied* the site and each member's stars. *Derived*: "Iteration, termination and the output are derived from execution."
@@ -295,10 +365,10 @@
 - **The statement.**
   - At every split test, the identity and the swap of `2` agree in class multiplicity (#570).
   - The swap "is invisible in all 14,952 chain contexts with one or two holes [script]".
-  - Every nontrivial permutation of 3 or 4 values is separated, and counting identifies all the global points of `2` in chain contexts.
+  - In class multiplicity, every nontrivial permutation of 3 or 4 values is separated; counting identifies all the global points of `2` in chain contexts.
   - But "(2) is false for contexts with pairing" (record 7411236719).
 - *Owner* CaseTyped for the split tests; records. *Contribution* Obstruction (linear contexts); Characterisation, bounded.
-- *Significance* exploratory: it bears on whether observations see type automorphisms. Porter PV is checking the hand argument.
+- *Significance* exploratory: it bears on whether observations see type automorphisms. Proved in Lean in PR #578: the five observations are blind to the fully split permutations of `2` in cut chains; class multiplicity separates every nontrivial fully split permutation of three or more values; the other observations' kernels there are not characterised.
 - *Evidence* Lean-verified for split tests: `…ContextualSufficiencyFullProofs` (`splitMultiplicityStated_holds`). Computationally tested for chain contexts [record 7411236719; script `evidence/higher-structure-HS/claims_check.py` at 63c0243b, as recorded]. Hand-proved for the pairing context.
 
 **II.9 · Branch multiplicity and provenance escape `≃_c` (the H-track).**
@@ -323,7 +393,7 @@
   The mixed class is PR #573: reviewed, not on main `e4b29ddb`.
 - *Assumes* #564's fragment and `SplitOrVarPointTestClass`. *Open* interfaces strictly between a constellation and its function.
 
-**II.11 · Under actual cut, the guarded partition is a sound compositional invariant: Exit B1 for this fragment.**
+**II.11 · Under actual cut, the guarded partition is a sound compositional invariant: the basis proposed for Exit B1, for this fragment.**
 - **The statement.**
   - "An interface meets B1.5's contract for class multiplicity exactly when it refines the star count" (`Experiments/CaseTyped/ContextualCuts.lean` ll. 197–208).
   - The guarded partition is a congruence for the wired cut, with "Not claimed: the converse, nor any quotient by it." (ll. 322–329)
@@ -468,10 +538,21 @@
 ### Hypothesis and open
 
 **III.9 · Open at III.**
-- Certificates, their completeness and their limits (agent FC).
+- Certificates, their completeness and their limits (agent FC): now III.10.
 - C3's printed Thms 6.7, 6.11 and 6.12.
 - C4's limit claim.
 - *Contribution* Hypothesis.
+
+**III.10 · Finite certification: finite tests at finite types, a shape check at N, and no complete certificate with recursion (agent FC).**
+- **The statement.**
+  - At the finite generated types, a finite set of `2|V_A|` sequent tests certifies membership.
+  - At N, membership is III.1's decidable shape check.
+  - With P4's recursion, membership is Π₂-complete (by hand), so every decidable sound certificate is incomplete. Size-change termination is one, supplied (record 7411803118).
+  - Conjecture FG: some finite family of sequent tests certifies membership exactly when the input type is finite.
+- *Owner* CaseTyped for the finite tests; records. *Contribution* Characterisation (finite types); Obstruction, by hand (recursion); Hypothesis (FG).
+- *Significance* central: it locates where finite evidence can justify usage here. Were FG false, a finite test family would certify membership at N.
+- *Evidence* Lean-verified: `Experiments/CaseTyped/Members.lean` (`arrowSequent_iff_pointTests`) and `Experiments/CaseTyped/Naturals/Members.lean` (`arrowSequent_iff_rcShaped_exhaustiveAt_nat`). Hand-proved: Π₂-completeness, still to check against B_rec's final clauses [record 7411803118; `evidence/certification-FC/` at 37800462].
+- *Open* FG at N (porter FGP).
 
 ## IV. Dependence and higher identity (What mathematical structures can emerge?)
 
@@ -479,10 +560,10 @@ Cross-listed from I: I.1 (recursion through a private site), I.7 (case analysis 
 
 ### Derivation
 
-**IV.1 · Execution's own self-identifications are the symmetries of its diagrams.**
-- **The statement.** The star `[+b(X), −b(X)]` has a correct saturated class through two copies of itself, and an automorphism exchanges the copies. This gives "one point with `refl` and `p`, where `p · p = refl`: `B(ℤ/2)`, produced by execution" (record 7411236719). With `k + 1` copies it gives `ℤ/(k + 1)`. A free ray propagates the symmetry. The library's diagram classes quotient these symmetries away.
-- *Owner* Calibration for the class; records for the symmetry. *Contribution* Derivation, relative to ES2022's diagrams (only one star is supplied); Hypothesis that these are the only ones.
-- *Significance* central: the one place where identifications arise from execution itself. Were it false, every identity structure would be supplied.
+**IV.1 · An execution diagram with a nontrivial automorphism: a candidate operational origin of identification.**
+- **The statement.** The star `[+b(X), −b(X)]` has a correct saturated class through two copies of itself, and an automorphism exchanges the copies. Its automorphism group can supply a one-object groupoid with a loop of order 2; with `k + 1` copies, `ℤ/(k + 1)` (record 7411236719, by hand). This is not yet a derivation of an identity type or of a higher-dimensional semantics. A free ray propagates the symmetry. The library's diagram classes quotient these symmetries away.
+- *Owner* Calibration for the class; records for the symmetry. *Contribution* Derivation of the automorphism, relative to ES2022's diagrams (only one star is supplied); Hypothesis that it can serve as an identification, and that these are the only ones.
+- *Significance* central: the one candidate found for identifications that execution itself produces. Were it false, with the automorphisms trivial under the library's isomorphisms, execution would produce no self-identification of this kind.
 - *Evidence* Lean-verified for the class: `Calibration.CyclicCoversExamples` (`loopCover_one`: "With two levels, the cover is #207's cycle through two copies", l. 153). Hand-proved for the automorphism and for "only" [record 7411236719].
 - *Open* W5, the first experiment, with `Aut(2)` as control; K1 (IV.15).
 
@@ -516,12 +597,13 @@ Cross-listed from I: I.1 (recursion through a private site), I.7 (case analysis 
   - `…UniformDuplicator`: `no_uniform_duplicator`.
 - *Open* weak products, and `A × B` with `A ≠ B`.
 
-**IV.5 · The base admits no family with an empty fibre, so no identity family.**
+**IV.5 · The base admits no family with an empty fibre, so not the identity family of a discrete type with distinguishable elements.**
 - **The statement.** At the quotient owner, over any sort signature with a closed value of each sort:
   - "classes with disjoint images have no cone, so no pullback" (`Experiments/CaseTyped/FibreComprehension.lean` ll. 427–440), so every admitted family has inhabited fibres;
   - `ι₁ : 1 → 2` "is not admitted" (PR #562 body);
   - "the injections `ι₁, ι₂ : 1 → 2` have no equaliser, no cone and no pullback, in this inhabited owner" (`Experiments/CaseTyped/ArrowQuotientDistributive.lean` ll. 376–395);
   - the identity family of a type with two distinct closed values is not admitted (PR #576).
+  - Removing this obstruction, as P2's empty type would, does not establish identity families; it removes one necessary obstruction.
 - *Owner* CaseTyped. *Contribution* Obstruction (the regime).
 - *Significance* central: identity types need an empty fibre, which the base cannot provide. Were it false, identity families would exist in the base.
 - *Evidence* Lean-verified (#559, #562): `…FibreComprehensionProofs` (`noConeDisjoint_holds`, `admittedFibres_holds`); `…ArrowQuotientDistributiveProofs` (`noEqualiser_holds`). The identity family is PR #576 (`CaseTyped.IdentityFamilyObstruction`): reviewed, not on main `e4b29ddb`.
@@ -536,10 +618,10 @@ Cross-listed from I: I.1 (recursion through a private site), I.7 (case analysis 
 - *Evidence* hand-proved and computationally tested [records 7237443079, 7238094827; scripts `evidence/judgment-P1/ET/e5_closure.py` and `evidence/judgment-P1/VET/` at 934b2761]. Lean-verified, for the base: `…EmptyTypeCalibration` (`noCaseArrowEmptySource_holds`, `emptyBlankArrowMembersDistinct_holds`) (#500).
 - *Supplied* R_c⁰'s items (S1)–(S5). *Open* P2's resolution.
 
-**IV.7 · Execution builds no new terms, so Kan fillers must be supplied.**
-- **The statement.** "Execution never builds new terms: every output ray is an instance of an input ray" (record 7411236719). So the interior of a Kan filler is either the cap made constant, which works only for discrete types, or an instance of a supplied formal composite.
-- *Owner* records only. *Contribution* Obstruction (the regime). Kan filling is not derived: any filler requires supplied structure that already contains it, so it would be a representation.
-- *Significance* central: execution produces no higher structure above its diagrams' symmetries. Were it false, fillers could come from interaction.
+**IV.7 · Execution builds no new terms: a candidate obstruction to Kan filling by interaction.**
+- **The statement.** "Execution never builds new terms: every output ray is an instance of an input ray" (record 7411236719). HS infers that the interior of a Kan filler is either the cap made constant, which works only for discrete types, or an instance of a supplied formal composite. That inference is not a theorem. Interaction can still produce new arrangements, substitutions and incidences of existing terms, and stellar boundaries and fillers have no precise definition yet.
+- *Owner* records only. *Contribution* Obstruction, candidate (the regime), pending precise definitions of boundaries and fillers.
+- *Significance* central, as a candidate: if it holds once boundaries and fillers are defined, Kan filling cannot be derived from this execution; if it fails, fillers may come from interaction.
 - *Evidence* hand-proved [record 7411236719; `evidence/higher-structure-HS/design-study.md` at 63c0243b, as recorded].
 - *Open* HS's reduction layer (IV.16).
 
@@ -595,8 +677,8 @@ Cross-listed from I: I.1 (recursion through a private site), I.7 (case analysis 
 ### Hypothesis
 
 **IV.15 · K1: does interaction create identifications beyond its diagrams' symmetries?**
-- **The statement.** "Is every natural witness of program equivalence induced by a presentation equivalence?" (record 7411236719) If so, interaction certifies identifications but creates none beyond those symmetries, and all higher structure must be supplied.
-- *Contribution* Hypothesis. *Evidence* conjectural. *Significance* central: the decisive open question for IV. Either answer settles whether higher identity can come from interaction.
+- **The statement.** "Is every natural witness of program equivalence induced by a presentation equivalence?" (record 7411236719) If so, in this regime and for this notion of witness, interaction certifies identifications but creates none beyond those symmetries.
+- *Contribution* Hypothesis. *Evidence* conjectural. *Significance* central for this regime: either answer constrains this regime and this notion of witness. It does not settle whether higher identity can emerge from interaction in general.
 - *Open* an operational experiment (W5). "No Lean until an operational experiment is identified." (#58 body, l. 70)
 
 **IV.16 · HS's smallest addition for higher structure.**
@@ -638,9 +720,22 @@ Cross-listed from I: I.1 (recursion through a private site), I.7 (case analysis 
 - *Owner* stellar resolution, for the partition theorems. *Contribution* Hypothesis, Calibration. *Significance* exploratory.
 - *Evidence* computationally tested up to six leaves, and hand.
 
-**V.5 · Open: the comparative matrix (agent D3S).**
+**V.5 · The comparative matrix (agent D3S): see V.6.**
 - **The statement.** For each constraint above: what geometry of interaction, linear realisability, ludics, realizability, Isbell closure and computational higher type theory need to obtain the structure, supplied against derived (#58 body, ll. 73–79). The 2026 papers "are **comparison/bridge candidates**, not evidence that stellar execution satisfies their premises" (#58 body, l. 229). FS's hidden loop is analogous to the trace of the geometry of interaction [analogy] (record 7411227784).
 - *Contribution* Hypothesis. *Evidence* conjectural; source audit `docs/2026-linear-realisability-isbell-nuclei-primary-audit.md`. *Significance* exploratory.
+
+**V.6 · Every framework compared supplies compositionality by a two-party rule (agent D3S).**
+- **The statement.** Each framework compared supplies a two-party rule; none derives it:
+  - interaction graphs assume "three graphs with V0 ∩ V1 ∩ V2 = ∅" (Seiller, "Interaction graphs: multiplicatives", Prop. 12);
+  - in ludics, a locus occurs in at most two bases;
+  - realizability's application is binary;
+  - thin spans are two-sided.
+
+  The 2026 Isbell-nuclei paper assumes "an associative execution product" (Def. 11) and derives the trefoil from it (Prop. 12). The empty-type trilemma looks specific to stellar resolution: ludics' daimon and realizability's nonempty pole avoid it.
+- *Owner* records only. *Contribution* Characterisation (comparative); Hypothesis (the bridge).
+- *Significance* central: it locates B1.4's open positive theorem as the missing premise of a bridge to the 2026 papers. Were the bridge false for stellar resolution, the two-party rule would not suffice here.
+- *Evidence* published, with the two key quotations checked against the papers' text [record 7411757875; `evidence/comparative-D3S/` at b26baeb6].
+- *Open* the bridge: associativity when no location is shared by three constellations (agent B14S).
 
 ## Formerly presented as primary, but Representation, Calibration or Infrastructure
 
