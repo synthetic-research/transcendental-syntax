@@ -30,8 +30,9 @@ proof. That step left the nine statements of items 2 and 3 as targets, its proof
 brief's 1,500 lines. The next step proves the four statements of item 2, and none was found false:
 `varPointTestAdmissible` and `varPointCensus`, in `CaseTyped.ContextualSufficiencyFullTable`, and
 the separators `varPointEntriesSeparator` and `varPointOneSeparator`, in
-`CaseTyped.ContextualSufficiencyFullTableCalibration`. The five of item 3 stay targets, each with
-its hand argument in its docstring. The module's code has not changed since the commit that stated
+`CaseTyped.ContextualSufficiencyFullTableCalibration`. Of item 3, `splitOrVarPointMultiplicity` is
+proved, in `CaseTyped.ContextualSufficiencyFullTable`; the other four stay targets, each with its
+hand argument in its docstring. The module's code has not changed since the commit that stated
 it, apart from one renaming that the review of #570 asked for: the union of the two classes,
 `FullTestClass` when stated, is `SplitOrVarPointTestClass`, a name for what it is, a selected
 subfamily of B18's tests; and the five statements of item 3, `fullMultiplicity`, `fullFin`,
@@ -625,10 +626,11 @@ def varPointOneSeparator : Prop :=
 /-! ## 3. The table over the split tests and the typed points -/
 
 /-- **Class multiplicity and `⊥1` counting classes over `SplitOrVarPointTestClass`: the guarded
-partition** (generated; ledger G1.eqc, given S0.*): the guarded partition meets the contract for
-class multiplicity and for `⊥1` counting classes over `SplitOrVarPointTestClass`. *By hand:* at a
-typed point there is one class per star (`varPointCensus`), and the blocks are the stars; at a split
-test, `splitMultiplicityStated`. One class is a matter of the count. -/
+partition** (generated, proved in `CaseTyped.ContextualSufficiencyFullTable`:
+`splitOrVarPointMultiplicity_holds`; ledger G1.eqc, given S0.*): the guarded partition meets the
+contract for class multiplicity and for `⊥1` counting classes over `SplitOrVarPointTestClass`. *By
+hand:* at a typed point there is one class per star (`varPointCensus`), and the blocks are the
+stars; at a split test, `splitMultiplicityStated`. One class is a matter of the count. -/
 def splitOrVarPointMultiplicity : Prop :=
   ∀ (A B : CaseSort genSignature.Base) (Asel : Bool → Nat → Prop), MatchesBoth Asel →
     FragmentContract A B (guardedPartition A B) (SplitOrVarPointTestClass A B)

@@ -473,4 +473,72 @@ theorem varPointCensus_holds : varPointCensus := by
 
 end ContextualSufficiencyFull
 
+/-! ## The table over the split tests or the typed points -/
+
+namespace ContextualSufficiencyFullTable
+
+open ConstantSplitCensus BoundaryTestCensus ContextualSufficiency ContextualSufficiencyKernels
+  ContextualSufficiencyFull
+
+section Table
+
+variable {A B : CaseSort genSignature.Base} {l l' : Cases} {Asel : Bool → Nat → Prop}
+
+/-- A bijection from an index onto the classes (a private helper; #564's `starsBijection` and
+#570's `indexBijection`, private there). -/
+private noncomputable def indexBijection {α β : Type} (cls : α → β) (hs : ∀ d, ∃ i, d = cls i)
+    (hi : ∀ i i', cls i = cls i' → i = i') : IndexBijection α β where
+  forward := cls
+  backward d := Classical.choose (hs d)
+  leftInv i := hi _ _ (Classical.choose_spec (hs (cls i))).symm
+  rightInv d := (Classical.choose_spec (hs d)).symm
+
+/-- **At a typed point, the classes are in bijection with the stars** (support; ledger S0.exec):
+`varPointCensus_holds`. Choice: through the class carrier and the bijection. -/
+theorem varPoint_starsBijection (hf : InFragment A B l) {Δ : SortCtx genSignature}
+    {p : Term signature} (hp : InT genSignature Δ A p) (hA : MatchesBoth Asel) (e : Bool) :
+    Nonempty (IndexBijection (Fin l.length) (Classes Asel (caseStars l) (inputTest p e))) := by
+  obtain ⟨-, cls, hs, hi, -⟩ := (varPointCensus_holds A B l hf Δ p hp e).2 Asel hA
+  exact ⟨indexBijection cls hs hi⟩
+
+/-- Classes in bijection agree in `⊥1` counting classes (a private helper). -/
+private theorem agreeOneClasses_of_agreeMultiplicity {Φ Ψ X : RawConstellation signature}
+    (h : AgreeMultiplicity Asel Φ Ψ X) : AgreeOneClasses Asel Φ Ψ X := by
+  obtain ⟨f⟩ := h
+  have key : ∀ {α β : Type} (f : IndexBijection α β), (∃ a : α, ∀ a', a' = a) →
+      ∃ b : β, ∀ b', b' = b :=
+    fun f ⟨a, ha⟩ => ⟨f.forward a, fun b' => by rw [← f.rightInv b', ha (f.backward b')]⟩
+  exact ⟨key f, key f.symm⟩
+
+end Table
+
+end ContextualSufficiencyFullTable
+
+namespace ContextualSufficiencyFull
+
+open ConstantSplitCensus BoundaryTestCensus ContextualSufficiency ContextualSufficiencyFullTable
+
+/-- **Class multiplicity and `⊥1` counting classes over the split tests or the typed points: the
+guarded partition, proved** (generated; ledger G1.eqc, given S0.*; the statement
+`splitOrVarPointMultiplicity`): at a split test, #570's `splitMultiplicityStated_holds`, the split
+tests being closed points with a co-point; at a typed point the classes are in bijection with the
+stars (`varPoint_starsBijection`), and one guard partition gives a bijection of the stars
+(`exists_blockBijection`). Classes in bijection agree in `⊥1` counting classes. Choice: through the
+class carrier and the bijections. -/
+theorem splitOrVarPointMultiplicity_holds : splitOrVarPointMultiplicity := by
+  intro A B Asel hA
+  have hmult : FragmentContract A B (guardedPartition A B) (SplitOrVarPointTestClass A B)
+      (AgreeMultiplicity Asel) := by
+    intro l l' hf hf' hI X hX
+    rcases hX with hS | ⟨Δ, p, e, hp, rfl⟩
+    · exact (splitMultiplicityStated_holds A B Asel hA).1 l l' hf hf' hI X (.inr hS)
+    · obtain ⟨π, -⟩ := exists_blockBijection hf hf' (congrArg Prod.snd hI)
+      obtain ⟨f⟩ := varPoint_starsBijection hf hp hA e
+      obtain ⟨f'⟩ := varPoint_starsBijection hf' hp hA e
+      exact ⟨(f.symm.trans π).trans f'⟩
+  exact ⟨hmult, fun l l' hf hf' hI X hX =>
+    agreeOneClasses_of_agreeMultiplicity (hmult l l' hf hf' hI X hX)⟩
+
+end ContextualSufficiencyFull
+
 end TranscendentalSyntax.MLL.CaseTyped
