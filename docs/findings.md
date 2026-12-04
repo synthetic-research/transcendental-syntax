@@ -27,18 +27,19 @@ For each question: what is established, what is obstructed, and what is unknown.
 ### II. Meaning: which observations determine substitutability?
 - **Established:**
   - the direct tests' observations, exactly (II.10) [Lean];
-  - the guarded partition is sound for the counting observations under actual cut, and in finite chains of cuts (II.11) [Lean; the chains in PR #575];
+  - the guarded partition is a congruence for the wired cut, a law about the interface (II.11) [Lean];
+  - observational soundness, a separate theorem: over finite well-typed sequential chains of actual cuts, at tests of `SplitOrVarPointTestClass`, arrows of one guarded partition agree in class multiplicity, `⊥1` counting classes, `⊥R` in both readings and `⊥fin` counting classes. Soundness needs no `HMGU`; the existence of fillings and transitivity do. Exit B1 is met for this fragment, interface and observation family (II.11) [Lean];
   - entries are preserved under cut by the sharing, which is the constellation up to identity [PR #574];
   - in R00, interaction generates an extensional identity (II.1) [Lean].
 - **Obstructed:**
   - interfaces that read one ray at a time, or only the function, cannot determine the observations (II.3, II.5) [Lean];
-  - the direct-test kernels are no congruence (II.11) [Lean];
-  - the counting observations are blind to the swap of `2` in cut contexts, so the guarded partition is not their contextual kernel. Class multiplicity sees every nontrivial permutation of three or more values (II.8) [PR #578];
+  - the direct-test kernels are no congruence, and entry support is not preserved under cut contexts (II.11) [Lean];
+  - all five observations are blind to the swap of `2` in those cut chains, so #575's soundness has no converse. Class multiplicity alone separates every other fully split permutation of three or more values, and finiteness is constant; entry support separates the swap (II.8) [Lean]. Pairing separates it, by hand only;
   - with recursion, the test equality becomes intensional (II.7) [script, hand].
 - **Unknown:**
   - the coarsest interface for each observation, for counting and for entries (II.15);
   - the contextual relation's own stability under further contexts;
-  - richer contexts, such as pairing (II.8, by hand).
+  - one fixed observation under richer contexts, such as pairing (II.8, by hand).
 
 ### III. Judgment: when does finite evidence justify all tests?
 - **Established:**
@@ -98,7 +99,7 @@ For each question: what is established, what is obstructed, and what is unknown.
 ## Start here: the five findings that matter most
 
 1. **I.4 with I.3: as printed, ES2022's execution is not compositional.** Two constellations can compete for one ray. Associativity, the adjunction and typing's invariance under execution then fail. Linearity (at most one partner per ray) is a sufficient repair (I.13).
-2. **II.5 with II.11: ES2022's own observations see more than the function an arrow computes.** On R_c⁺'s case-defined arrows, function-only interfaces fail. The guarded partition is a congruence for actual cut (#572). In the open PR #575 it is sound for a contextual equivalence over finite chains of cuts. That is the basis proposed for Exit B1, for that fragment only; it is not yet recorded.
+2. **II.5, II.11 and II.8: ES2022's own observations see more than the function an arrow computes; the guarded partition is sound for five of them over finite chains of cuts, but not complete.** On R_c⁺'s case-defined arrows, function-only interfaces fail. The guarded partition is a congruence for the wired cut (#572), a law about the interface. Observational soundness is a separate theorem (#575): over finite well-typed sequential cut contexts, at tests of `SplitOrVarPointTestClass`, arrows of one guarded partition agree in class multiplicity, `⊥1` counting classes, `⊥R` in both readings, and `⊥fin` counting classes. Entry support is not preserved, and `⊥1` on sets of entries is not included. Exit B1 is recorded as met for this fragment, interface and observation family only, not for ES2022's observations or contexts in general. The converse fails: all five are blind to the swap of `2` in those contexts (#578).
 3. **I.7, I.8, I.1 and II.7: case analysis cannot iterate, and there is no `2^N`.** One hidden self-interacting site gives parity and doubling by actual runs, by script and by hand, not yet in Lean. But the regime's equality then becomes intensional.
 4. **IV.5 and IV.6, with IV.3: dependent structure stops at inhabited, set-level families.** The identity family of a discrete type with distinguishable elements needs an empty fibre the base lacks. Adding an empty type removes that obstruction, but does not establish identity families.
 5. **IV.1, IV.7 and IV.15: nontrivial symmetries occur in execution diagrams; whether interaction supplies coherent higher identities or Kan operations remains open.** The covers of the loop `[+b(X), −b(X)]` have automorphism groups `ℤ/(k + 1)`, and the shift moves a later witness class (open PR #581), but the two classes it moves have the same execution entry. That every output ray is an instance of an input ray is a scoped finding; the Kan obstruction drawn from it is conjectural. K1 constrains this regime and this notion of witness only.
@@ -361,15 +362,17 @@ For each question: what is established, what is obstructed, and what is unknown.
 - *Evidence* computationally tested and hand-proved [record 7411227784; script `evidence/recursion-FS/` at 63c0243b, as recorded].
 - *Supplied* `≃_in` (S2.in). *Open* `≃_in`'s pole with internal sites. Cross-listed under I.
 
-**II.8 · Counting observations do not see the swap of `2` in linear contexts.**
-- **The statement.**
-  - At every split test, the identity and the swap of `2` agree in class multiplicity (#570).
-  - The swap "is invisible in all 14,952 chain contexts with one or two holes [script]".
-  - In class multiplicity, every nontrivial permutation of 3 or 4 values is separated; counting identifies all the global points of `2` in chain contexts.
-  - But "(2) is false for contexts with pairing" (record 7411236719).
-- *Owner* CaseTyped for the split tests; records. *Contribution* Obstruction (linear contexts); Characterisation, bounded.
-- *Significance* exploratory: it bears on whether observations see type automorphisms. Proved in Lean in PR #578: the five observations are blind to the fully split permutations of `2` in cut chains; class multiplicity separates every nontrivial fully split permutation of three or more values; the other observations' kernels there are not characterised.
-- *Evidence* Lean-verified for split tests: `…ContextualSufficiencyFullProofs` (`splitMultiplicityStated_holds`). Computationally tested for chain contexts [record 7411236719; script `evidence/higher-structure-HS/claims_check.py` at 63c0243b, as recorded]. Hand-proved for the pairing context.
+**II.8 · In #575's cut chains, the five observations are blind to the swap of `2`, and class multiplicity alone sees every other fully split permutation of three or more values.**
+- **The statement.** #578, in the scope of its review:
+  - **At `2`** (`swapTwoContextual`): every two fully split permutations of `2` are contextually equivalent in all five observations of #575, at every cut context, every two fillings, every test of `SplitOrVarPointTestClass` and every selection of both boundary sites' colours. "The split identity and the swap have different guarded partitions, so the guarded partition is not the contextual equivalence's kernel, and #575's soundness has no converse here" ([record 7413476070](https://github.com/synthetic-research/transcendental-syntax/issues/58#issuecomment-7413476070)). This is a counterexample to the converse of #575's soundness (II.11).
+  - **From three closed values** (`permutationVisible`): class multiplicity alone separates every fully split permutation `σ` other than the identity from the identity. With `i : 2 → X` before the hole and the indicator of `b = σ(a)` after it, every filling by `σ` has 2 classes against the split test and every filling by the identity 3; with `HMGU`, the two are not contextually equivalent. The other observations' kernels at three or more values are not characterised, and finiteness relates every two arrows of the fragment (#575's `contextualFin`).
+  - **Entry support** separates the swap of `2` in a one-step context, under `HMGU`: the lone consumer differs (`entrySwapSeparator`).
+  - **Pairing** separates the swap, by hand only. After `⟨hole, id⟩` and a `q : 2 × 2 → 2`, "the identity's composite is the identity of `2`, 2 classes, and the swap's is a constant, 3 classes" ([record 7411236719](https://github.com/synthetic-research/transcendental-syntax/issues/58#issuecomment-7411236719)). So the blindness belongs to linear contexts.
+  - By script, counting also identifies all the global points of `2` in chain contexts (same record).
+- *Owner* CaseTyped; records for pairing. *Contribution* Obstruction (the observations' faithfulness, in linear cut contexts); Characterisation (class multiplicity, from three values).
+- *Significance* central: #575's soundness has no converse for these five observations, and the result "refutes faithfulness of these observations on the supplied automorphisms in these linear contexts" (record 7413476070). Were it false, one of the five would separate the swap of `2` from the identity in some cut chain. It is a negative constraint on using these observations to represent equivalence witnesses, not an impossibility result for identifications derived from interaction: a coarse contextual equality of arrows is not a witnessed identification.
+- *Evidence* Lean theorem at snapshot (#578): `Experiments.CaseTyped.ContextualPermutationsProofs` (`swapTwoContextual_holds`, `permutationVisible_holds`); `Experiments.CaseTyped.ContextualPermutationsCalibration` (`entrySwapSeparator_holds`). Before it, at the split tests alone: `Experiments.CaseTyped.ContextualSufficiencyFullProofs` (`splitMultiplicityStated_holds`, #570). Reported script check: the swap "is invisible in all 14,952 chain contexts with one or two holes", every nontrivial permutation of 3 or 4 values is separated, and the global points of `2` [record 7411236719; `evidence/higher-structure-HS/claims_check.py` at 63c0243b, as recorded]. Reported hand proof, checked by the coordinator: the pairing context.
+- *Open* one fixed observation under a genuinely enlarged class of contexts, such as pairing, in Lean; which smaller interface keeps the automorphisms' distinctions.
 
 **II.9 · Branch multiplicity and provenance escape `≃_c` (the H-track).**
 - **The statement.** Ill-split constellations are `≃_c`, since each fails every test, yet they differ in branch multiplicity (HD4a). Whether a composite is admissible depends on its bracketing (HD3d). What a composite records depends on the presentation of a `≃_c` second factor (HD3e). So `≃_c` is no congruence on non-functional members.
@@ -393,18 +396,27 @@ For each question: what is established, what is obstructed, and what is unknown.
   The mixed class is PR #573: reviewed, not on main `e4b29ddb`.
 - *Assumes* #564's fragment and `SplitOrVarPointTestClass`. *Open* interfaces strictly between a constellation and its function.
 
-**II.11 · Under actual cut, the guarded partition is a sound compositional invariant: the basis proposed for Exit B1, for this fragment.**
-- **The statement.**
+**II.11 · Over finite chains of actual cuts, the guarded partition is sound for five observations: Exit B1, for this fragment, interface and observation family.**
+- **The wired-cut partition law (#572), a law about the interface.**
   - "An interface meets B1.5's contract for class multiplicity exactly when it refines the star count" (`Experiments/CaseTyped/ContextualCuts.lean` ll. 197–208).
   - The guarded partition is a congruence for the wired cut, with "Not claimed: the converse, nor any quotient by it." (ll. 322–329)
   - The direct-test kernels are no congruence.
-  - Define the contextual equivalence from contexts, tests and observations alone. Then "arrows with one guarded partition are related, for each preserved observation, over every finite chain of actual cuts on both sides" (PR #575 body), though "entry support is not preserved".
   - The sharing is preserved by cut: "invariance of the representation under cut, not a compression" (PR #574 body).
-- *Owner* CaseTyped. *Contribution* Characterisation (soundness, one direction); Obstruction (the direct kernels).
-- *Significance* central: B1's exit for this fragment and interface. Were it false, no finite summary of the fragment would be compositional.
-- *Evidence* Lean-verified (#572): `…ContextualCutsProofs` (`multiplicityContract_holds`, `guardedPartitionCongruence_holds`); `…ContextualCutsCalibration` (`splitCutSeparator_holds`, `entryCutSeparator_holds`). Contextual soundness and the sharing are PRs #575 and #574: reviewed, not on main `e4b29ddb`.
-- *Assumes* `HMGU` for fillings and transitivity; "the relation holds vacuously where no filling exists" (#58 body, l. 48).
-- *Open* the converse, completeness; B1.4.
+- **Observational soundness (#575), a separate theorem.** The contextual equivalence is defined from contexts, tests and observations alone, and mentions no interface:
+  - *contexts:* finite well-typed sequential chains of actual cuts on both sides, each factor an arrow of #564's fragment, at every cut atom, execution, relocation, presentation and order of the cuts;
+  - *tests:* `SplitOrVarPointTestClass` at the far types, with both boundary sites' colours selected (`MatchesBoth`);
+  - *observations:* class multiplicity, `⊥1` counting classes, `⊥R` in both readings (each at every `hMGU`), and `⊥fin` counting classes, which relates every two arrows of the fragment (`contextualFin`).
+
+  `contextualSoundness`: arrows of one guarded partition are related in each of the five. "No `HMGU`: soundness asserts no existence" (`Experiments/CaseTyped/ContextualCutContexts.lean` ll. 417–418). The existence of fillings (`fillingExists`) and transitivity (`contextualSymmTrans`) use `HMGU`, and the relation holds vacuously at a context with no filling.
+- **Not preserved, or not included.** Entry support is refuted: a one-step context separates two arrows of one guarded partition (`entryContextSeparator`). `⊥1` on sets of entries is not among the five; #575's body reports a separator by hand. The observations are read at the fillings, not transported to raw composites, and they are not the regime's pole `P_sh`.
+- *Owner* CaseTyped. *Contribution* Characterisation (soundness, one direction); Obstruction (the direct kernels; entry support).
+- *Significance* central: Exit B1 is recorded as met "for the role-X R_c⁺ case-defined arrow fragment between generated types, guarded-partition interface, finite well-typed sequential actual pre-/post-cut contexts, SplitOrVarPointTestClass at the far types, and MatchesBoth selections", for these five observations, and "This is a positive contextual sufficiency result, not unrestricted stellar compositionality or full abstraction" ([record 7413018045](https://github.com/synthetic-research/transcendental-syntax/issues/58#issuecomment-7413018045)). Were it false, this candidate interface would require refinement or replacement.
+- *Evidence* Lean theorem at snapshot:
+  - #572: `Experiments.CaseTyped.ContextualCutsProofs` (`multiplicityContract_holds`, `guardedPartitionCongruence_holds`); `Experiments.CaseTyped.ContextualCutsCalibration` (`splitCutSeparator_holds`, `entryCutSeparator_holds`);
+  - #574: `Experiments.CaseTyped.ContextualSharingProofs` (`sharingCongruence_holds`, `compositesEquivalent_holds`);
+  - #575: `Experiments.CaseTyped.ContextualCutContextsProofs` (`contextGuardedLaw_holds`, `contextCongruence_holds`, `contextualSoundness_holds`, `fillingExists_holds`, `contextualFin_holds`, `contextualSymmTrans_holds`); `Experiments.CaseTyped.ContextualCutContextsCalibration` (`entryContextSeparator_holds`).
+- *Assumes* `HMGU` for fillings and transitivity only; "the relation holds vacuously where no filling exists" (#58's checkpoint of 2026-12-04). Reflexivity is invariance across the fillings of one initial presentation, not descent to a quotient.
+- *Open* the converse, which fails for all five observations (II.8); the relation's own stability under further contexts, since `contextCongruence` concerns guarded-partition equality; B1.4.
 
 **II.12 · Context equivalence is the capped hitting function.**
 - **The statement.** On per-star arrows between generated types, "two arrows are interchangeable in every context exactly when they have the same capped hitting function" (PR #526 body). The iff needs `HMGU` and an atom of sort `1`. With contexts that also pair, `SameJointHitting` "refines `SameHitting`, strictly" (PR #537 body), and it is the greatest such relation. With contexts whose fixed arrows are case-defined, the case-defined arrows get exactly `≃_c`.
@@ -440,9 +452,10 @@ For each question: what is established, what is obstructed, and what is unknown.
 ### Hypothesis and open
 
 **II.15 · Open at II.**
-- Whether counting observations see type automorphisms (porter PV).
+- One fixed observation under a genuinely enlarged class of contexts, such as pairing, or the smaller interface that keeps the automorphisms' distinctions (II.8).
 - Interfaces strictly between a constellation and its function.
-- A converse to II.11, a complete observational semantics.
+- A complete observational semantics: II.11's converse fails for its five observations (II.8), and their contextual kernels are not characterised.
+- The contextual relation's own stability under further contexts (II.11).
 - B1.5 for ES2022's calculus beyond R_c⁺'s fragment.
 - *Contribution* Hypothesis.
 
