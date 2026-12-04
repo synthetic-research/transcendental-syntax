@@ -826,4 +826,111 @@ theorem competitionNotAssoc_holds : competitionNotAssoc := fun hMGU =>
     Competition.left_finiteClasses hMGU, Competition.right_finiteClasses hMGU,
     ⟨Competition.Φ1_starsIn.noLinkAcross Gc_starsIn (by decide), Competition.noLinkAcross_23⟩⟩
 
+/-! ## The stuck star -/
+
+namespace Stuck
+
+theorem Φ1_starsIn : StarsIn Φ1 [[(e, false)]] := starsIn_ofList _
+
+/-- **`[−e] ⊎ K` has no class.** A vertex labelled `K` is excluded, as only `K` has `c`-rays
+(`StuckStarCounterexample.class_no_K`); and the `−e` of a vertex labelled `[−e]` can be linked, to
+`K`'s `+e`, so it is linked, and the other end of its edge is a copy of `K`. -/
+theorem Φ12_no_class
+    (D : RayInjectiveCorrectSaturatedDiagram (quotientOfRaw (Φ1.disjointUnion Φ2)) S) : False := by
+  have hst : StarsIn (Φ1.disjointUnion Φ2) ([[(e, false)]] ++ [listK]) :=
+    Φ1_starsIn.disjointUnion Kc_starsIn
+  have hK : OnlyKHasC (Φ1.disjointUnion Φ2) := hst.onlyKHasC (by decide)
+  have hsat := (rayInjectiveSaturated_iff_not_linkable _ D.onRaw_rayInjective).mp
+    D.onRaw_saturated
+  obtain ⟨L, hL, hf⟩ := hst.vertex_label D.onRaw ⟨0, D.onRaw.connected.1⟩
+  rcases (by decide : ∀ L ∈ [[(e, false)]] ++ [listK], L = [(e, false)] ∨ L = listK) L hL
+    with rfl | rfl
+  · obtain ⟨f, hf'⟩ := incident_of_dual D.onRaw hsat (rayAt hf ⟨0, by decide⟩)
+      (rayAt (i := 1) (L := listK) rfl ⟨3, by decide⟩) (dual_ray_iff.mpr ⟨rfl, rfl⟩)
+    obtain ⟨u, s, -, hd⟩ := other_end D.onRaw (rayAt hf ⟨0, by decide⟩) hf'
+    obtain ⟨L', hL', hu, hx⟩ := hst.label_of_ray s (x := (e, true)) (eq_of_dual hd)
+    rw [(by decide : ∀ L ∈ [[(e, false)]] ++ [listK], (e, true) ∈ L → L = listK) L' hL' hx] at hu
+    exact class_no_K hK D hu
+  · exact class_no_K hK D hf
+
+theorem left_starsIn : StarsIn (Φ1.disjointUnion Gc) ([[(e, false)]] ++ [listG]) :=
+  Φ1_starsIn.disjointUnion Gc_starsIn
+
+variable (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists σ (Fin n))
+
+/-- **`Ex(K ⊎ G)` presents `G`** (`StuckStarCounterexample.execution_presentationEquivalent`, for
+`G ⊎ K`). -/
+theorem execution_23 :
+    (rayInjectiveExecutionRaw hMGU (Φ2.disjointUnion Φ3) S).PresentationEquivalent Gc := by
+  obtain ⟨e₁⟩ := rayInjectiveExecutionRaw_presentationEquiv hMGU (A := S)
+    (RawConstellation.disjointUnion_comm Kc Gc)
+  obtain ⟨e₂⟩ := execution_presentationEquivalent hMGU
+  exact ⟨e₁.trans e₂⟩
+
+theorem right_starsIn :
+    StarsIn ((rayInjectiveExecutionRaw hMGU (Φ1.disjointUnion Φ2) S).disjointUnion Φ3)
+      ([] ++ [listG]) :=
+  (starsIn_execution_none hMGU Φ12_no_class).disjointUnion Gc_starsIn
+
+/-- **`[−e]` is an entry of the left side**, whose union presents `[−e] ⊎ G`, with no link. -/
+theorem left_entry :
+    rayInjectiveExecutionEntries hMGU
+      (Φ1.disjointUnion (rayInjectiveExecutionRaw hMGU (Φ2.disjointUnion Φ3) S)) S
+      (Quotient.mk _ starMe) := by
+  obtain ⟨e₀⟩ := execution_23 hMGU
+  rw [rayInjectiveExecutionEntries_presentationEquiv hMGU
+      ((RawConstellation.PresentationEquiv.refl Φ1).disjointUnion e₀),
+    entries_unlinked hMGU (left_starsIn.no_edge (by decide))]
+  exact ⟨(RawConstellation.disjointUnionOccurrences _ _).backward (.inl ⟨0, rfl⟩),
+    congrArg (Quotient.mk _) (RawConstellation.disjointUnion_starAt_inl _ _ _)⟩
+
+/-- **It is not an entry of the right side**, whose only stars are copies of `G`. -/
+theorem not_right_entry :
+    ¬ rayInjectiveExecutionEntries hMGU
+      ((rayInjectiveExecutionRaw hMGU (Φ1.disjointUnion Φ2) S).disjointUnion Φ3) S
+      (Quotient.mk _ starMe) := by
+  rw [entries_unlinked hMGU ((right_starsIn hMGU).no_edge (by decide))]
+  rintro ⟨o, ho⟩
+  obtain ⟨L, hL, hs⟩ := starAt_of_starsIn (right_starsIn hMGU) o
+  have hsize := congrArg UnorderedAlphaStar.size ho
+  rw [hs] at hsize
+  exact (by decide : ∀ L ∈ [] ++ [listG], L.length ≠ 1) L hL hsize
+
+theorem not_entries : ¬ ExecutionAssocEntries hMGU S Φ1 Φ2 Φ3 := fun h =>
+  not_right_entry hMGU ((congrFun h _).mp (left_entry hMGU))
+
+theorem left_finiteClasses :
+    (Φ1.disjointUnion (rayInjectiveExecutionRaw hMGU (Φ2.disjointUnion Φ3) S)).FiniteClasses S := by
+  obtain ⟨e₀⟩ := execution_23 hMGU
+  exact RawConstellation.FiniteClasses.of_presentationEquiv
+    ((RawConstellation.PresentationEquiv.refl Φ1).disjointUnion e₀).symm
+    (normalisingClasses_disjointUnion (Φ1_starsIn.noLinkAcross Gc_starsIn (by decide))
+      (finiteClasses_single (Φ1_starsIn.no_edge (by decide))) (finiteClasses_single Gc_unlinked))
+
+theorem right_finiteClasses :
+    ((rayInjectiveExecutionRaw hMGU (Φ1.disjointUnion Φ2) S).disjointUnion Φ3).FiniteClasses S :=
+  normalisingClasses_disjointUnion
+    ((starsIn_execution_none hMGU Φ12_no_class).noLinkAcross Gc_starsIn (by decide))
+    (finiteClasses_execution hMGU ⟨[], fun d => (Φ12_no_class d).elim⟩)
+    (finiteClasses_single Gc_unlinked)
+
+end Stuck
+
+/-- **Target 3 holds.** -/
+theorem stuckNotAssoc_holds : stuckNotAssoc := fun hMGU =>
+  ⟨Stuck.not_entries hMGU,
+    fun h => Stuck.not_entries hMGU (entries_eq_of_presentationEquivalent hMGU h),
+    objective _, locatedAt S _,
+    noLocationOfThree_of_tags Stuck.Φ1_starsIn Gc_starsIn (by decide),
+    Stuck.left_finiteClasses hMGU, Stuck.right_finiteClasses hMGU,
+    ⟨Stuck.Φ1_starsIn.noLinkAcross Gc_starsIn (by decide),
+      Kc_starsIn.noLinkAcross Gc_starsIn (by decide)⟩⟩
+
+/-- **Target 4 holds**: the stuck star meets every premise of `D3Bridge` for `Λ`, and its two sides
+have different entries, so they are not equivalent presentations. -/
+theorem notD3Bridge_holds : notD3Bridge := fun hMGU =>
+  ⟨Fin 4, Λ, fun h => by
+    obtain ⟨hne, -, hobj, hloc, hthree, hfl, hfr, -⟩ := stuckNotAssoc_holds hMGU
+    exact hne (entries_eq_of_presentationEquivalent hMGU (h _ _ _ _ hobj hloc hthree hfl hfr))⟩
+
 end TranscendentalSyntax.SourceStellar.AssociativityWithoutSharingCounterexample
