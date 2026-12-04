@@ -4,9 +4,9 @@ import Experiments.CaseTyped.FibreComprehensionProofs
 /-!
 # R_c⁺: the identity family of a type with two distinct closed values is not admitted, proved
 
-The case-typed regime R_c⁺ (#58, C3) is an experimental alternative in the blueprint's sense
-(role X): semantics that the sources do not define, not ES2022 as printed; (c) stays the established
-reconstruction in the main library. This module proves the targets of
+The case-typed regime R_c⁺ (#58, question IV, gate D1) is an experimental alternative in the
+blueprint's sense (role X): semantics that the sources do not define, not ES2022 as printed; (c)
+stays the established reconstruction in the main library. This module proves the targets of
 `CaseTyped.IdentityFamilyObstruction` at the quotient owner, over any sort signature `S` with a
 closed value of each sort: #562's empty-fibre obstruction applied to the diagonal.
 

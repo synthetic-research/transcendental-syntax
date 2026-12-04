@@ -4,17 +4,17 @@ import Experiments.CaseTyped.ArrowQuotient
 /-!
 # R_c⁺ with N: doubling is computed by no case-defined arrow and no member, stated
 
-The case-typed regime R_c⁺ (#58, C3) is an experimental alternative in the blueprint's sense
-(role X): semantics that the sources do not define, not ES2022 as printed; (c) stays the established
-reconstruction in the main library. This module states, for review before any proof, the doubling
-obstruction at `N`, at P3's recursion boundary: the review of #560 asks for it (7404343201, item 6:
-"For recursion, test closure under iteration of successor as an independent NNO obstruction/target;
-the mere presence of N is not a recursion theorem"), and so does a review that the user shared on
-2026-12-04, not posted on GitHub ("Prove the doubling obstruction"). Doubling, `n ↦ 2n = sⁿ(n)`,
-iterates the successor `n` times from `n`; it is the fold of the algebra `[z, s ∘ s]` (IK report
-ll. 414 and 418). Statement first: this module holds every target as a `def … : Prop`, **with no
-proof**. The statements were committed before any proof; the three targets are now proved, each in
-full, in `CaseTyped.Naturals.DoublingObstructionProofs`.
+The case-typed regime R_c⁺ (#58, question I, P3's recursion boundary) is an experimental alternative
+in the blueprint's sense (role X): semantics that the sources do not define, not ES2022 as printed;
+(c) stays the established reconstruction in the main library. This module states, for review before
+any proof, the doubling obstruction at `N`, at P3's recursion boundary: the review of #560 asks for
+it (7404343201, item 6: "For recursion, test closure under iteration of successor as an independent
+NNO obstruction/target; the mere presence of N is not a recursion theorem"), and so does a review
+that the user shared on 2026-12-04, not posted on GitHub ("Prove the doubling obstruction").
+Doubling, `n ↦ 2n = sⁿ(n)`, iterates the successor `n` times from `n`; it is the fold of the algebra
+`[z, s ∘ s]` (IK report ll. 414 and 418). Statement first: this module holds every target as a `def
+… : Prop`, **with no proof**. The statements were committed before any proof; the three targets are
+now proved, each in full, in `CaseTyped.Naturals.DoublingObstructionProofs`.
 
 **What it states.** Each is a target, proved as `X_holds`, at N's signature `natSignature`, every
 sort of which has a closed value (`basesInhabited_nat`), for the object `N`.

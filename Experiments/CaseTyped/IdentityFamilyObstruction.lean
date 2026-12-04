@@ -3,18 +3,18 @@ import Experiments.CaseTyped.FibreComprehension
 /-!
 # R_c⁺: the identity family of a type with two distinct closed values is not admitted, stated
 
-The case-typed regime R_c⁺ (#58, C3) is an experimental alternative in the blueprint's sense
-(role X): semantics that the sources do not define, not ES2022 as printed; (c) stays the established
-reconstruction in the main library. This module states, for review before any proof, #562's
-empty-fibre obstruction applied to an identity family, as the review of #568 names it (7404350076,
-item 5: "distinct-point identity requires an empty fibre") and as a review that the user shared on
-2026-12-04, not posted on GitHub, asks it ("Establish the discrete identity-family obstruction").
-The owner is `CaseTyped.ArrowQuotient`'s: the `≃_c`-classes of the case-defined arrows at the fixed
-typing over a sort signature `S`, composition by execution, with #555's binary products. It is one
-typed category built from interaction, not the unique or a logically prior calculus. Statement
-first: this module holds the definitions and every target as a `def … : Prop`, **with no proof but
-those a definition needs**. The statements were committed before any proof; the three targets are
-now proved, each in full, in `CaseTyped.IdentityFamilyObstructionProofs`.
+The case-typed regime R_c⁺ (#58, question IV, gate D1) is an experimental alternative in the
+blueprint's sense (role X): semantics that the sources do not define, not ES2022 as printed; (c)
+stays the established reconstruction in the main library. This module states, for review before any
+proof, #562's empty-fibre obstruction applied to an identity family, as the review of #568 names it
+(7404350076, item 5: "distinct-point identity requires an empty fibre") and as a review that the
+user shared on 2026-12-04, not posted on GitHub, asks it ("Establish the discrete identity-family
+obstruction"). The owner is `CaseTyped.ArrowQuotient`'s: the `≃_c`-classes of the case-defined
+arrows at the fixed typing over a sort signature `S`, composition by execution, with #555's binary
+products. It is one typed category built from interaction, not the unique or a logically prior
+calculus. Statement first: this module holds the definitions and every target as a `def … : Prop`,
+**with no proof but those a definition needs**. The statements were committed before any proof; the
+three targets are now proved, each in full, in `CaseTyped.IdentityFamilyObstructionProofs`.
 
 An identity family over a type with two distinct closed values needs an empty fibre, and the
 owner's category has no empty object; P2, the empty sort, is the planned repair, and the identity

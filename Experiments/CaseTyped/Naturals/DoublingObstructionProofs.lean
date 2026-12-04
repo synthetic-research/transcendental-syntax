@@ -5,9 +5,9 @@ import Experiments.CaseTyped.ArrowQuotientProofs
 /-!
 # R_c⁺ with N: doubling is computed by no case-defined arrow and no member, proved
 
-The case-typed regime R_c⁺ (#58, C3) is an experimental alternative in the blueprint's sense
-(role X): semantics that the sources do not define, not ES2022 as printed; (c) stays the established
-reconstruction in the main library. This module proves the targets of
+The case-typed regime R_c⁺ (#58, question I, P3's recursion boundary) is an experimental alternative
+in the blueprint's sense (role X): semantics that the sources do not define, not ES2022 as printed;
+(c) stays the established reconstruction in the main library. This module proves the targets of
 `CaseTyped.Naturals.DoublingObstruction` at N's signature, by A2 and by parity's route.
 
 **What it proves.**
