@@ -7016,6 +7016,15 @@ CaseTyped.ContextualCuts.testClass_nonempty	Experiments.CaseTyped.ContextualCuts
 CaseTyped.ContextualCuts.entryCutSeparator_holds	Experiments.CaseTyped.ContextualCutsCalibration	base	calibration	G1.comp	S0.*,S1.wire,L.hMGU	7404353405,7404349667,6184892318	proved
 CaseTyped.ContextualCuts.splitComposites_holds	Experiments.CaseTyped.ContextualCutsCalibration	base	calibration	G1.comp	S0.*,S1.wire,L.hMGU	7404353405,7404349667,6184892318	proved
 CaseTyped.ContextualCuts.splitCutSeparator_holds	Experiments.CaseTyped.ContextualCutsCalibration	base	calibration	G1.comp	S0.*,S1.wire,L.hMGU	7404353405,7404349667,6184892318	proved
+CaseTyped.ContextualSharing.compositeEntries	Experiments.CaseTyped.ContextualSharing	base	generated	G1.comp	S0.*,S1.wire,L.hMGU	6187045648,7409005871	target
+CaseTyped.ContextualSharing.compositesEquivalent	Experiments.CaseTyped.ContextualSharing	base	generated	G1.comp	S0.*,S1.wire	6187045648,7409005871	target
+CaseTyped.ContextualSharing.distinctVariants	Experiments.CaseTyped.ContextualSharing	base	generated	G0.exhaustive	S0.*	6187045648,7409005871	target
+CaseTyped.ContextualSharing.duplicatesOffFragment	Experiments.CaseTyped.ContextualSharing	base	calibration	G1.eqc	S0.*	6187045648,7409005871	target
+CaseTyped.ContextualSharing.entryCutSharing	Experiments.CaseTyped.ContextualSharing	base	calibration	G1.comp	S0.*	6187045648,7409005871	target
+CaseTyped.ContextualSharing.presentsSharing	Experiments.CaseTyped.ContextualSharing	base	generated	G1.comp	S0.*	6187045648,7409005871	target
+CaseTyped.ContextualSharing.sharingBridge	Experiments.CaseTyped.ContextualSharing	base	generated	G1.eqc	S0.*	6187045648,7409005871	target
+CaseTyped.ContextualSharing.sharingCongruence	Experiments.CaseTyped.ContextualSharing	base	generated	G1.comp	S0.*,S1.wire	6187045648,7409005871	target
+CaseTyped.ContextualSharing.varPointSeparatorsSharing	Experiments.CaseTyped.ContextualSharing	base	calibration	G1.eqc	S0.*	6187045648,7409005871	target
 CaseTyped.ContextualSufficiencyFull.splitOrVarPointEntries_holds	Experiments.CaseTyped.ContextualSufficiencyFullTable	base	generated	G1.eqc	S0.*,L.hMGU	6177802951	proved
 CaseTyped.ContextualSufficiencyFull.splitOrVarPointFin_holds	Experiments.CaseTyped.ContextualSufficiencyFullTable	base	generated	G1.eqc	S0.*	6177802951	proved
 CaseTyped.ContextualSufficiencyFull.splitOrVarPointMultiplicity_holds	Experiments.CaseTyped.ContextualSufficiencyFullTable	base	generated	G1.eqc	S0.*	6177802951	proved
