@@ -855,7 +855,8 @@ theorem entryTest_saturated (x y : Bool) :
   apply rayInjectiveSaturated_of_not_linkable
   rintro ⟨v, j⟩ hfree ⟨out, d, hd, hk⟩
   apply hfree
-  obtain ⟨r, hr, hsel⟩ : ∃ r : IndexedRay entryTest ((entryTestDiagram x y).presentation.map.vertex v),
+  obtain ⟨r, hr, hsel⟩ :
+      ∃ r : IndexedRay entryTest ((entryTestDiagram x y).presentation.map.vertex v),
       r.index.val = j ∧ HasSelectedColour Se r.value := by
     cases out
     · exact ⟨d.right.castOcc hd, hk, d.dual.2.1⟩
@@ -943,7 +944,8 @@ theorem entryTestDistinct_holds : entryTestDistinct := by
 /-- At the entry's occurrence, `extendEntry f` reindexes the rays by `f`. -/
 private theorem extendEntry_rays_zero (f : (entryStar 2).VariantMap (entryStar 2))
     (o : entryTest.Occurrence) (h : o.val = 0) (k : Fin (entryTest.starAt o).1) (j : Fin 2)
-    (hj : k.val = j.val) : (((extendEntry f).star o).rays.forward k).val = (f.rays.forward j).val := by
+    (hj : k.val = j.val) :
+    (((extendEntry f).star o).rays.forward k).val = (f.rays.forward j).val := by
   have hs : (extendEntry f).star o =
       (RawStar.VariantMap.ofEq (entryTest_starAt_zero h)).trans
         (f.trans (RawStar.VariantMap.ofEq (entryTest_starAt_zero h).symm)) := dite_eq_left h

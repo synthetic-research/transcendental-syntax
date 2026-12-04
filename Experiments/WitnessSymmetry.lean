@@ -70,8 +70,9 @@ Nothing here is about univalence or HoTT.
   (`shiftActsNontrivially`).
 
 **Source contract.**
-- HS's design study (`evidence/higher-structure-HS/design-study.md` on `research/c3-judgment-evidence`
-  at 63c0243b; #58 record 7411236719): §2 "(W5, the further review's item 2) Symmetries of
+- HS's design study (`evidence/higher-structure-HS/design-study.md` on
+  `research/c3-judgment-evidence` at 63c0243b; #58 record 7411236719): §2 "(W5, the further
+  review's item 2) Symmetries of
   execution witnesses": "`Wit(X)` is the groupoid whose objects are the correct saturated diagrams
   of `X` and whose morphisms are diagram isomorphisms keeping star labels and ray incidences.
   `π₀` is the classes that execution indexes; `π₁(δ) = Aut(δ)`"; "The level shift is an
@@ -235,8 +236,8 @@ def witnessGroupoidLaws : Prop :=
       f.symm.trans f = DiagramOverIsomorphism.refl ε
 
 /-- **The automorphisms of a diagram form a group**
-(item 1; proved in `Experiments.WitnessSymmetryProofs`: `autGroupLaws_holds`): `Aut.comp` is associative,
-`Aut.one` is a unit and `Aut.inv` an inverse, on both sides. -/
+(item 1; proved in `Experiments.WitnessSymmetryProofs`: `autGroupLaws_holds`): `Aut.comp` is
+associative, `Aut.one` is a unit and `Aut.inv` an inverse, on both sides. -/
 def autGroupLaws : Prop :=
   ∀ {σ : Signature} {Ψ : Constellation σ} {A : Bool → Nat → Prop} (δ : DiagramOver Ψ A)
     (a b c : Aut δ),
@@ -281,7 +282,8 @@ theorem mapRayPort_shiftIndex_coverLift {Φ : RawConstellation σ} (δ : Diagram
     (e₀ : Fin δ.graph.edgeCount) {n : Nat} (i : Fin n) (q : RayPort δ.graph) :
     mapRayPort shiftIndex (δ.coverLift e₀ n i q) = δ.coverLift e₀ n (nextLevel i) q := by
   show (⟨pairIndex (nextLevel (pairLevel (pairIndex i q.vertex))) (pairBase (pairIndex i q.vertex)),
-    q.position⟩ : RayPort (δ.cyclicCover e₀ n).graph) = ⟨pairIndex (nextLevel i) q.vertex, q.position⟩
+    q.position⟩ : RayPort (δ.cyclicCover e₀ n).graph) =
+      ⟨pairIndex (nextLevel i) q.vertex, q.position⟩
   rw [pairLevel_pairIndex, pairBase_pairIndex]
 
 /-- The **deck shift** of the cyclic cover with `k + 1` levels: every copy of a vertex and of an
@@ -293,7 +295,8 @@ def deckShift (δ : DiagramOver Ψ A) (e₀ : Fin δ.graph.edgeCount) (hcyc : δ
   edge := shiftIndex
   starLabel v := by
     show δ.diagram.presentation.map.vertex (pairBase v) =
-      δ.diagram.presentation.map.vertex (pairBase (pairIndex (nextLevel (pairLevel v)) (pairBase v)))
+      δ.diagram.presentation.map.vertex
+        (pairBase (pairIndex (nextLevel (pairLevel v)) (pairBase v)))
     rw [pairBase_pairIndex]
   rayLink a := by
     obtain ⟨i, e, rfl⟩ : ∃ i e, a = pairIndex i e :=
@@ -327,10 +330,12 @@ def sig : Signature where
 def X : Term sig := .var 0
 
 /-- `±b(t)`. -/
-def colB (p : Bool) (t : Term sig) : Term sig := .app (.colour p 3 (Or.inr (Or.inl rfl))) (fun _ => t)
+def colB (p : Bool) (t : Term sig) : Term sig :=
+  .app (.colour p 3 (Or.inr (Or.inl rfl))) (fun _ => t)
 
 /-- `±e(t)`. -/
-def colE (p : Bool) (t : Term sig) : Term sig := .app (.colour p 4 (Or.inr (Or.inr rfl))) (fun _ => t)
+def colE (p : Bool) (t : Term sig) : Term sig :=
+  .app (.colour p 4 (Or.inr (Or.inr rfl))) (fun _ => t)
 
 /-- The constant `a`. -/
 def constA : Term sig := .app (.plain 0) Fin.elim0
@@ -539,9 +544,9 @@ def plusCoverEntry : Prop :=
       rayInjectiveExecution hMGU d = Quotient.mk _ (entryStar (k + 1))
 
 /-- **The shift induces `entryShift` on the entry**
-(proved in `Experiments.WitnessSymmetryProofs`: `plusShiftOnEntry_holds`): it moves the free port of each
-level to the next level's, which is how `entryShift` reindexes the entry's rays; for `k ≥ 1` that
-reindexing is not the identity, and with two levels it exchanges the two rays of
+(proved in `Experiments.WitnessSymmetryProofs`: `plusShiftOnEntry_holds`): it moves the free port of
+each level to the next level's, which is how `entryShift` reindexes the entry's rays; for `k ≥ 1`
+that reindexing is not the identity, and with two levels it exchanges the two rays of
 `[+e(X), +e(X)]`. -/
 def plusShiftOnEntry : Prop :=
   (∀ (k : Nat) (i : Fin (k + 1)),
