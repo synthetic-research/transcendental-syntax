@@ -245,6 +245,9 @@ import Experiments.CaseTyped.ContextualSufficiencyMixedCalibration
 import Experiments.CaseTyped.ContextualCuts
 import Experiments.CaseTyped.ContextualCutsProofs
 import Experiments.CaseTyped.ContextualCutsCalibration
+import Experiments.CaseTyped.ContextualSharing
+import Experiments.CaseTyped.ContextualSharingProofs
+import Experiments.CaseTyped.ContextualSharingCalibration
 import Experiments.ColouredResidualRealisation
 import Experiments.ContextualSharingCounterexample
 import Experiments.DynamicPortExposure
