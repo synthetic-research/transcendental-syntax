@@ -264,6 +264,9 @@ import Experiments.CaseTyped.Empty.Conservativity
 import Experiments.CaseTyped.ContextualPermutations
 import Experiments.CaseTyped.ContextualPermutationsProofs
 import Experiments.CaseTyped.ContextualPermutationsCalibration
+import Experiments.CaseTyped.Recursion.Locations
+import Experiments.CaseTyped.Recursion.Class
+import Experiments.CaseTyped.Recursion.Universe
 import Experiments.ColouredResidualRealisation
 import Experiments.ContextualSharingCounterexample
 import Experiments.DynamicPortExposure

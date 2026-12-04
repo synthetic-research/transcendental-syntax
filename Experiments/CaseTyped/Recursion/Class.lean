@@ -33,7 +33,7 @@ of a member cycle and the run class on which FS's closed-point census is stated.
   alternatives of one split, so a consumer at the output faces one skeleton key.
 - *The run class* (`RunClass`): FS's §4.1 hypotheses: `B_rec`, (S3), B10 with the first waiver, one
   output key, no solvable member cycle, and a run from every closed input to its output `e c`, a
-  closed value of the output's sort.
+  closed value of the output's sort, the sorts read from the typing (`IsValueAt`).
 
 **What it proves.** Nothing: the statements about these are `CaseTyped.Recursion.Targets`'.
 
@@ -79,16 +79,17 @@ That a run is a diagram, or that the run class's members are members: those are 
   head is linked to its own tail is a cycle of length one, which B13 allows (FS's spec §4.2).
 - *One output key* is FS's "the member's −o tails lie in one split's alternatives or in one star",
   with the base's alternatives (`IsAlternative`) and R00's `HoldsSite` at the sign `−`.
-- *The run class takes the sorts `A` and `B`* of the input and the output explicitly, as the base's
-  targets take them beside `κ a = some A` and `κ b = some B`.
+- *Sorts are read from the typing `κ`*, as the base's sequents read them (`arrowSequent κ a b`):
+  "a closed value of the input's sort" is a closed value of the sort that `κ` gives the atom `a`
+  (`IsValueAt`), and FS's signatures (`RunClass κ a b K M e`) are kept.
 
 **Choice.** No `Classical.choice` (the axiom probe): every definition here is choice-free.
 
 **Ledger** (plan §4). Scope: recursion. Supplied here: S4.int, `HeadTail`, `BRec` and
 `RecSplitsWellShaped` (RE report ll. 58–66, 93–98; VR report l. 307; FS's spec §§1.2, 2.4). Support:
 `RecDeterminate` and `ExhaustiveAtSites` (S4.int; RE report ll. 68–71); `RunFrom` and
-`SolvableCycle` (G4.runs; FS's spec §§4.2–4.3, D14); `OneOutputKey` and `RunClass` (G4.CIR; FS's
-spec §§4.1, 6.2). Generated here: nothing.
+`SolvableCycle` (G4.runs; FS's spec §§4.2–4.3, D14); `IsValueAt`, `OneOutputKey` and `RunClass`
+(G4.CIR; FS's spec §§4.1, 6.2). Generated here: nothing.
 
 **Imports.** `CaseTyped.Recursion.Locations`, for the internal sites and `recLocation`; through it
 `CaseTyped.Execution` (`IsArrowStar`), `CaseTyped.Constellations` (`GuardAt`, `IsAlternative`,
@@ -146,12 +147,12 @@ def RecDeterminate (M : RawConstellation signature) : Prop :=
 
 /-- **Exhaustive at the input and at every internal site** (support; ledger S4.int; RE report
 ll. 68–71, "exhaustiveness of every split"; FS's spec §9.4, `ExhaustiveAtSite`, and §9.5, item 1,
-"exhaustive at every site"): every closed value of the input's sort `A` is an instance of a head's
-guard at the input, and every closed value of an internal site's sort, of one at that site (the
-base's `ExhaustiveAt`, at `{i : A, o : B; K}`). No choice. -/
-def ExhaustiveAtSites (κ : Nat → Option (CaseSort S.Base)) (a b : Nat) (A : CaseSort S.Base)
-    (K : InternalSites S) (M : RawConstellation signature) : Prop :=
-  ExhaustiveAt S (recLocation κ a b K) (rootSite 0) A M ∧
+"exhaustive at every site"): every closed value of the input's sort, the sort `κ a`, is an instance
+of a head's guard at the input, and every closed value of an internal site's sort, of one at that
+site (the base's `ExhaustiveAt`, at `{i : A, o : B; K}`). No choice. -/
+def ExhaustiveAtSites (κ : Nat → Option (CaseSort S.Base)) (a b : Nat) (K : InternalSites S)
+    (M : RawConstellation signature) : Prop :=
+  (∀ A, κ a = some A → ExhaustiveAt S (recLocation κ a b K) (rootSite 0) A M) ∧
     ∀ ℓ τ, (ℓ, τ) ∈ K → ExhaustiveAt S (recLocation κ a b K) ℓ τ M
 
 /-! ## B10 with the first waiver: the even-profile clause off the internal sites -/
@@ -225,15 +226,20 @@ def OneOutputKey (L : Location S) (M : RawConstellation signature) : Prop :=
 
 /-! ## The run class -/
 
+/-- **`x` is a closed value of the sort that `κ` gives the atom `a`** (support; ledger G4.CIR): of
+the input's sort at `a`, of the output's at `b`, as the base's sequents read the sorts through `κ`.
+No choice. -/
+def IsValueAt (κ : Nat → Option (CaseSort S.Base)) (a : Nat) (x : Term signature) : Prop :=
+  ∃ A, κ a = some A ∧ IsValue S A x
+
 /-- **The run class** (support; ledger G4.CIR; FS's spec §4.1 and §9.4, "§4.1's hypotheses, and the
 outputs"), at `{i : A, o : B; K}`, with the outputs `e`: `M` is in `B_rec`, determinate (S3), its
 splits are B10's with the first waiver, its output rays are one key, it has no solvable member
 cycle, and from every closed value `c` of `A` at the input there is a run to `e c`, a closed value
-of `B`. `e` is a parameter: the census, not this definition, is to read it off the pole. No
-choice. -/
-structure RunClass (κ : Nat → Option (CaseSort S.Base)) (a b : Nat) (A B : CaseSort S.Base)
-    (K : InternalSites S) (M : RawConstellation signature) (e : Term signature → Term signature) :
-    Prop where
+of `B`, `A` and `B` the sorts that `κ` gives `a` and `b`. `e` is a parameter: the census, not this
+definition, is to read it off the pole. No choice. -/
+structure RunClass (κ : Nat → Option (CaseSort S.Base)) (a b : Nat) (K : InternalSites S)
+    (M : RawConstellation signature) (e : Term signature → Term signature) : Prop where
   /-- `B_rec`. -/
   brec : BRec κ a b K M
   /-- (S3). -/
@@ -245,6 +251,6 @@ structure RunClass (κ : Nat → Option (CaseSort S.Base)) (a b : Nat) (A B : Ca
   /-- No solvable member cycle. -/
   noCycle : ¬ SolvableCycle M
   /-- A run from every closed input to its output, a closed value of `B`. -/
-  runs : ∀ c, IsValue S A c → RunFrom M (rootSite 0) c (e c) ∧ IsValue S B (e c)
+  runs : ∀ c, IsValueAt κ a c → RunFrom M (rootSite 0) c (e c) ∧ IsValueAt κ b (e c)
 
 end TranscendentalSyntax.MLL.CaseTyped.Recursion
