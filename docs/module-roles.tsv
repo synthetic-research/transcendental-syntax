@@ -629,6 +629,8 @@ Experiments.CaseTyped.CentralComparisonProofs	X
 Experiments.CaseTyped.CentralComparisonCalibration	X
 Experiments.CaseTyped.CentralComparisonGate	X
 Experiments.CaseTyped.CentralComparisonGateCalibration	X
+Experiments.CaseTyped.CentralComparisonTwist	X
+Experiments.CaseTyped.CentralComparisonMixedCalibration	X
 Experiments.ColouredResidualRealisation	X
 Experiments.ContextualSharingCounterexample	X
 Experiments.DynamicPortExposure	X
