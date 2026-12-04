@@ -473,7 +473,8 @@ def recMemberIffMember : Prop :=
       (RecArrowMember κ a b [] M ↔ arrowSequent κ a b M)
 
 /-- **The calibration: on R_c-shaped candidates, the observed relation at no internal site is
-`ArrowRel`** (calibration; ledger G4.CIR, given S0.*, S3.N, S4.int and S4.convB; FS's spec §7.1 (d),
+`ArrowRel`** (calibration; ledger G4.CIR, given S0.*, S2.in, S3.N, S4.int and S4.convB; FS's spec
+§7.1 (d),
 by the base's D-1 probes, `psh_graphProbe_iff`; §9.5, item 10, FS's `recRel_eq_arrowRel`). Not
 proved here. -/
 def recRelEqArrowRel : Prop :=
@@ -484,7 +485,8 @@ def recRelEqArrowRel : Prop :=
 
 /-! ## 11. The calibrations: the obstructions, a generic test and the separating test -/
 
-/-- **E-rec's analogue of `parityNoMember`, false** (calibration; ledger G4.runs; FS's spec §7.2,
+/-- **E-rec's analogue of `parityNoMember`, false** (calibration; ledger G4.runs, given S0.*, S2.in,
+S3.N, S4.int and S4.convB; FS's spec §7.2,
 "E-rec's analogue of parityNoMember, which is false (witness parityMember at K = [(k, N × 2)])"):
 no member under convention (b) at `{i : N, o : 2; K}`, with internal sites apart, has parity's
 graph as its observed relation. Stated with `RecRel`, the probe relation: `ArrowRel` is empty on
@@ -494,9 +496,10 @@ def parityNoMemberRec : Prop :=
     κ n = some sortNat → κ t = some sortTwo → InternalApart K →
       ∀ h, RecArrowMember κ n t K h → ¬ ∀ x y, RecRel κ n t K h x y ↔ parityGraph x y
 
-/-- **E-rec's analogue of the doubling obstruction, false** (calibration; ledger G4.runs; FS's spec
-§7.3, "E-rec: ¬ doublingNoMemberRec, witnessed by DBL"): no member under convention (b) at
-`{i : N, o : N; K}`, with internal sites apart, has doubling's graph as its observed relation. -/
+/-- **E-rec's analogue of the doubling obstruction, false** (calibration; ledger G4.runs, given
+S0.*, S2.in, S3.N, S4.int and S4.convB; FS's spec §7.3, "E-rec: ¬ doublingNoMemberRec, witnessed by
+DBL"): no member under convention (b) at `{i : N, o : N; K}`, with internal sites apart, has
+doubling's graph as its observed relation. -/
 def doublingNoMemberRec : Prop :=
   ∀ (κ : Nat → Option (CaseSort natSignature.Base)) (n m : Nat) (K : InternalSites natSignature),
     κ n = some sortNat → κ m = some sortNat → InternalApart K →
@@ -504,15 +507,15 @@ def doublingNoMemberRec : Prop :=
         ¬ ∀ x y, RecRel κ n m K h x y ↔ Naturals.Fixtures.doublingGraph x y
 
 /-- **The calibration: parity's obstruction stands for the base and fails for E-rec** (calibration;
-ledger G4.runs, given S0.*, S2.in, S3.N, S4.int, S4.convB and S4.folds; FS's spec §7.2, "P3's
+ledger G4.runs, given S0.*, S2.in, S3.N, S4.int and S4.convB; FS's spec §7.2, "P3's
 obstruction stands for the base, and fails for E-rec"; §9.5, item 11): `parityNoMember` (proved, in
 `CaseTyped.Naturals.Parity`), and not `parityNoMemberRec`. The two statements differ by the private
 internal site: on the overlap `RecRel` is `ArrowRel` (`recRelEqArrowRel`). Not proved here. -/
 def parityObstructionBaseNotRec : Prop := parityNoMember ∧ ¬ parityNoMemberRec
 
 /-- **The calibration: the doubling obstruction stands for the base and fails for E-rec**
-(calibration; ledger G4.runs, given S0.*, S2.in, S3.N, S4.int, S4.convB and S4.folds; FS's spec
-§7.3; §9.5, item 11): the base's doubling obstruction (`DoublingObstruction.doublingNoMember`, #576,
+(calibration; ledger G4.runs, given S0.*, S2.in, S3.N, S4.int and S4.convB; FS's spec §7.3; §9.5,
+item 11): the base's doubling obstruction (`DoublingObstruction.doublingNoMember`, #576,
 proved in `CaseTyped.Naturals.DoublingObstructionProofs`), and not `doublingNoMemberRec`. Not proved
 here. -/
 def doublingObstructionBaseNotRec : Prop :=
@@ -567,12 +570,12 @@ def fixtureDoublingEquivIn : Prop :=
 
 end Fixtures
 
-/-- **The calibration: PAR fails the generic test** (calibration; ledger G4.CIR, given S0.*, S3.N,
-S4.int and S4.folds; FS's spec §7.2, "it fails the base's sequent tests at the generic and partial
-points", J1 at PAR, and §9.5, item 11, "with two diagrams of different vertex counts"): at every
-typing with `N` at the input and `2` at the output, PAR does not pass the generic test under
-E-rec's pole: the paths from the generic point through `n` steps, for two values of `n`, are correct
-and saturated with different numbers of vertices. Not proved here. -/
+/-- **The calibration: PAR fails the generic test** (calibration; ledger G4.CIR, given S0.*, S2.in,
+S3.N, S4.int and S4.folds; FS's spec §7.2, "it fails the base's sequent tests at the generic and
+partial points", J1 at PAR, and §9.5, item 11, "with two diagrams of different vertex counts"): at
+every typing with `N` at the input and `2` at the output, PAR does not pass the generic test under
+E-rec's pole: the paths from the generic point through `n` steps, for two values of `n`, are
+correct and saturated with different numbers of vertices. Not proved here. -/
 def parityMemberFailsGeneric : Prop :=
   ∀ (κ : Nat → Option (CaseSort natSignature.Base)) (n t : Nat), κ n = some sortNat →
     κ t = some sortTwo →
@@ -580,10 +583,11 @@ def parityMemberFailsGeneric : Prop :=
         (parityMember (rootSite 0) (rootSite 1) loopSite) Fixtures.genericTest
 
 /-- **The calibration: DBL fails the separating test** (calibration; ledger G4.CIR, given S0.*,
-S3.N, S4.int and S4.folds; FS's spec §6.4, "DBL fails it, with 2 classes … Its diagrams for inputs 0
-and 1 have 4 and 5 vertices", and D15, "the failing half"): at every typing with `N` at both atoms,
-DBL does not pass FS's separating test under E-rec's pole. DBL2 passes it [hand; script], so `≃_c`
-separates the two doublings that `fixtureDoublingEquivIn` makes `≃_in`. Not proved here. -/
+S2.in, S3.N, S4.int and S4.folds; FS's spec §6.4, "DBL fails it, with 2 classes … Its diagrams for
+inputs 0 and 1 have 4 and 5 vertices", and D15, "the failing half"): at every typing with `N` at
+both atoms, DBL does not pass FS's separating test under E-rec's pole. DBL2 passes it [hand;
+script], so `≃_c` separates the two doublings that `fixtureDoublingEquivIn` makes `≃_in`. Not
+proved here. -/
 def doublingMemberFailsSep : Prop :=
   ∀ (κ : Nat → Option (CaseSort natSignature.Base)) (n m : Nat), κ n = some sortNat →
     κ m = some sortNat →

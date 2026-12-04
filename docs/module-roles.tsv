@@ -682,6 +682,11 @@ Experiments.CaseTyped.Empty.Conservativity	X
 Experiments.CaseTyped.ContextualPermutations	X
 Experiments.CaseTyped.ContextualPermutationsProofs	X
 Experiments.CaseTyped.ContextualPermutationsCalibration	X
+Experiments.CaseTyped.Recursion.Locations	X
+Experiments.CaseTyped.Recursion.Class	X
+Experiments.CaseTyped.Recursion.Universe	X
+Experiments.CaseTyped.Recursion.ParityDoubling	X
+Experiments.CaseTyped.Recursion.Targets	X
 Experiments.ColouredResidualRealisation	X
 Experiments.ContextualSharingCounterexample	X
 Experiments.DynamicPortExposure	X
