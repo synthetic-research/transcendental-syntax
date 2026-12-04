@@ -146,26 +146,30 @@ forgets is stated, so that none is vacuous.
   the preimages of `g`'s"*: right for the function with the guard partition, wrong for the guards up
   to renaming [hand, below].
 
-**Compositionality, by hand** [hand]. A composite `g ∘ f` is an execution of the wired cut
+**Compositionality** ([Lean] where `CaseTyped.ContextualCuts` proves it, over every composite;
+[hand] otherwise). A composite `g ∘ f` is an execution of the wired cut
 (`CompositeExecution`); by D-3's Lemma A its classes are the pairs of a star `[+i(gₖ), −o(tₖ)]` of
 `f` and a star `[+i(g'ⱼ), −o(t'ⱼ)]` of `g` with `tₖ` and `g'ⱼ` unifiable, each with the output star
 `[+i(σgₖ), −o(σt'ⱼ)]` for an mgu `σ` (`CaseTyped.Composition`).
 - *The function*: compositional, `CaseHom.toFun_comp` [Lean, in `CaseTyped.ArrowCategory`].
-- *The guarded partition*: compositional. The composite's function is `g ∘ f`, and its blocks are
-  the nonempty `⟦gₖ⟧ ∩ f⁻¹⟦g'ⱼ⟧`: a value `c = θgₖ` with `f c = θtₖ = ψg'ⱼ` gives a unifier of `tₖ`
-  and `g'ⱼ`, which factors through `σ`, so `c` is an instance of `σgₖ`; conversely every instance of
+- *The guarded partition*: compositional [Lean: `ContextualCuts.guardedPartitionLaw`,
+  `guardedPartitionCongruence`]. The composite's function is `g ∘ f`, and its blocks are the
+  nonempty `⟦gₖ⟧ ∩ f⁻¹⟦g'ⱼ⟧`: a value `c = θgₖ` with `f c = θtₖ = ψg'ⱼ` gives a unifier of `tₖ` and
+  `g'ⱼ`, which factors through `σ`, so `c` is an instance of `σgₖ`; conversely every instance of
   `σgₖ` is one of `gₖ` that `f` sends into `⟦g'ⱼ⟧`.
-- *The star count and `oneStar`*: not compositional. `f = [+i(x), −o(inl ⋆)]` and the identity
-  `f' = [+i(x), −o(x)]` on `2` have one star each, and `g`, the identity of `2` split into its two
-  ground cases, has two; `g ∘ f` has one star and `g ∘ f'` two.
-- *The guards up to renaming, and the guarded incidence*: not compositional. `f = {[+i(inl x),
-  −o(x)], [+i(inr y), −o(⋆)]}` and `f' = {[+i(inl x), −o(⋆)], [+i(inr y), −o(⋆)]}`, `x, y : 1`, are
-  arrows `2 → 1` with one function and one guard set; with `g = [+i(⋆), −o(w)] : 1 → C`, `w` a
-  closed value of `C` (say `⋆`, at `C = 1`; a variable `w` would break determinacy), `g ∘ f` has
-  the guards `{inl ⋆, inr y}` and `g ∘ f'` the guards `{inl x, inr y}`.
-- *The sharing*: compositional: the composite's stars up to renaming are the `[+i(σgₖ), −o(σt'ⱼ)]`,
-  determined up to renaming by the factors' stars up to renaming, an mgu being unique up to
-  renaming.
+- *The star count and `oneStar`*: not compositional [Lean: `ContextualCuts.splitCutSeparator`].
+  `f = [+i(x), −o(inl ⋆)]` and the identity `f' = [+i(x), −o(x)]` on `2` have one star each, and
+  `g`, the identity of `2` split into its two ground cases, has two; `g ∘ f` has one star and
+  `g ∘ f'` two.
+- *The guards up to renaming, and the guarded incidence*: not compositional [hand].
+  `f = {[+i(inl x), −o(x)], [+i(inr y), −o(⋆)]}` and
+  `f' = {[+i(inl x), −o(⋆)], [+i(inr y), −o(⋆)]}`, `x, y : 1`, are arrows `2 → 1` with one function
+  and one guard set; with `g = [+i(⋆), −o(w)] : 1 → C`, `w` a closed value of `C` (say `⋆`, at
+  `C = 1`; a variable `w` would break determinacy), `g ∘ f` has the guards `{inl ⋆, inr y}` and
+  `g ∘ f'` the guards `{inl x, inr y}`.
+- *The sharing*: compositional [hand]: the composite's stars up to renaming are the
+  `[+i(σgₖ), −o(σt'ⱼ)]`, determined up to renaming by the factors' stars up to renaming, an mgu
+  being unique up to renaming.
 
 So among the stated maps, the compositional ones that suffice for the counts are the guarded
 partition and the sharing; for entries at `ε` only the sharing, of those stated, is both sufficient
@@ -250,7 +254,8 @@ construction is an analogy of motivation only, and not used.
   the class, and among the stated maps it is relative to them and to the four separators.
 - *That the sharing is a solution*: it is the constellation up to renaming and reindexing, stated
   as what entries at input evaluation force, not as a compression.
-- *Compositionality in Lean*: by hand only, apart from the function's.
+- *Compositionality in Lean* here: none apart from the function's. `CaseTyped.ContextualCuts` proves
+  the guarded partition's law and the star count's counterexample; the rest is by hand.
 - No closure of B1.5 or of C3; nothing about HoTT, dependent types or identity types; nothing at N.
   No universal property at the finer observation.
 - A change to any definition or statement: Gate 0, the targets, `OrthogonalOne`, `EquivC`,
