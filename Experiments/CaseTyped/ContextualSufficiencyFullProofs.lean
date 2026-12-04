@@ -707,6 +707,813 @@ theorem exists_legClassAt {i j qL qF : Nat} (hij : i ≠ j) (hq : qL ≠ qF)
 
 end Leg
 
+/-! ## Classes around one star: the fork, given its two links
+
+#564's fork asks each of the centre's rays to have one partner, which fails at a split test, where
+the matched star's output may meet several consumers. Here the fork is given by its two links, and
+the uniqueness is stated for the classes with both links; that a class with another consumer is
+not correct is read off its own solution (`forget_solves_link`). The private helpers copy #564's,
+private there. -/
+
+section Fork
+
+variable {R : RawConstellation signature} {A : Bool → Nat → Prop}
+
+/-- The graph with three vertices and two edges, from the first vertex to each of the others. -/
+private abbrev forkGraph : FiniteMultigraph := ⟨3, 2, fun _ => 0, Fin.succ⟩
+
+private theorem forkGraph_connected : forkGraph.Connected := by
+  refine ⟨by decide, fun u w => ?_⟩
+  have h : ∀ x : Fin 3, FiniteMultigraph.Walk forkGraph 0 x := fun x => match x with
+    | ⟨0, _⟩ => .refl _
+    | ⟨1, _⟩ => .step (0 : Fin 2) (Or.inl ⟨rfl, rfl⟩) (.refl _)
+    | ⟨2, _⟩ => .step (1 : Fin 2) (Or.inl ⟨rfl, rfl⟩) (.refl _)
+  exact (h u).symm.trans (h w)
+
+/-- The fork's labels: the centre `a` and the leaves `b` and `c`. -/
+private def forkLabel (a b c : Nat) : Fin 3 → Nat
+  | ⟨0, _⟩ => a
+  | ⟨1, _⟩ => b
+  | ⟨2, _⟩ => c
+
+private theorem forkLabel_injective {a b c : Nat} (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c)
+    {i j : Fin 3} (h : forkLabel a b c i = forkLabel a b c j) : i = j := by
+  match i, j, h with
+  | ⟨0, _⟩, ⟨0, _⟩, _ => rfl
+  | ⟨1, _⟩, ⟨1, _⟩, _ => rfl
+  | ⟨2, _⟩, ⟨2, _⟩, _ => rfl
+  | ⟨0, _⟩, ⟨1, _⟩, h => exact absurd h hab
+  | ⟨0, _⟩, ⟨2, _⟩, h => exact absurd h hac
+  | ⟨1, _⟩, ⟨0, _⟩, h => exact absurd h.symm hab
+  | ⟨1, _⟩, ⟨2, _⟩, h => exact absurd h hbc
+  | ⟨2, _⟩, ⟨0, _⟩, h => exact absurd h.symm hac
+  | ⟨2, _⟩, ⟨1, _⟩, h => exact absurd h.symm hbc
+
+/-- The fork's edges: the first link, then the second. -/
+private def forkEdge (e₀ e₁ : DependencyEdge R A) : Fin 2 → DependencyEdge R A
+  | ⟨0, _⟩ => e₀
+  | ⟨1, _⟩ => e₁
+
+private theorem forkEdge_left (e₀ e₁ : DependencyEdge R A) (h₀l : e₀.left.index.val = 0)
+    (h₁l : e₁.left.index.val = 1) (e : Fin 2) : (forkEdge e₀ e₁ e).left.index.val = e.val := by
+  match e with
+  | ⟨0, _⟩ => exact h₀l
+  | ⟨1, _⟩ => exact h₁l
+
+/-- The fork, presented on `R` (a private helper): the centre `a`, linked by `e₀` from its ray `0`
+to the star `b`, and by `e₁` from its ray `1` to the star `c`. -/
+private def forkPresented {a b c : Nat} (e₀ e₁ : DependencyEdge R A) (h₀s : e₀.source = a)
+    (h₀t : e₀.target = b) (h₁s : e₁.source = a) (h₁t : e₁.target = c) : PresentedDiagram R A where
+  presentation :=
+    { graph := forkGraph
+      map :=
+        { vertex := forkLabel a b c
+          vertexDefined := fun k => match k with
+            | ⟨0, _⟩ => by
+                show (R a).isSome = true
+                rw [← h₀s, e₀.left.found]
+                rfl
+            | ⟨1, _⟩ => by
+                show (R b).isSome = true
+                rw [← h₀t, e₀.right.found]
+                rfl
+            | ⟨2, _⟩ => by
+                show (R c).isSome = true
+                rw [← h₁t, e₁.right.found]
+                rfl
+          edge := forkEdge e₀ e₁
+          preservesSource := fun e => match e with
+            | ⟨0, _⟩ => h₀s
+            | ⟨1, _⟩ => h₁s
+          preservesTarget := fun e => match e with
+            | ⟨0, _⟩ => h₀t
+            | ⟨1, _⟩ => h₁t } }
+  connected := forkGraph_connected
+  rayLinksSimple :=
+    ⟨fun e h => Fin.succ_ne_zero e (congrArg RayPort.vertex h).symm, fun e f hef h => by
+      rcases h with ⟨-, h⟩ | ⟨h, -⟩
+      · exact hef (Fin.succ_inj.mp (congrArg RayPort.vertex h))
+      · exact Fin.succ_ne_zero f (congrArg RayPort.vertex h).symm⟩
+
+section ForkFacts
+
+variable {a b c : Nat} {e₀ e₁ : DependencyEdge R A} {h₀s : e₀.source = a} {h₀t : e₀.target = b}
+  {h₁s : e₁.source = a} {h₁t : e₁.target = c}
+
+/-- The fork is ray-injective (a private helper). -/
+private theorem fork_rayInjective (h₀l : e₀.left.index.val = 0) (h₁l : e₁.left.index.val = 1) :
+    DiagramRayInjective (presentedDiagramOver (forkPresented e₀ e₁ h₀s h₀t h₁s h₁t)) := by
+  intro p e f he hf
+  have key := forkEdge_left e₀ e₁ h₀l h₁l
+  rcases he with he | he <;> rcases hf with hf | hf
+  · exact Fin.ext ((key e).symm.trans
+      ((congrArg RayPort.position (he.trans hf.symm)).trans (key f)))
+  · exact absurd (congrArg RayPort.vertex (he.trans hf.symm)) (Fin.succ_ne_zero f).symm
+  · exact absurd (congrArg RayPort.vertex (he.trans hf.symm)) (Fin.succ_ne_zero e)
+  · exact Fin.succ_inj.mp (congrArg RayPort.vertex (he.trans hf.symm))
+
+/-- The fork uses every port of its three stars (a private helper). -/
+private theorem fork_closed (h₀l : e₀.left.index.val = 0) (h₀r : e₀.right.index.val = 0)
+    (h₁l : e₁.left.index.val = 1) (h₁r : e₁.right.index.val = 0)
+    (hrays : ∀ k p x, R.rayRef k p = some x →
+      (k = a → p = 0 ∨ p = 1) ∧ (k = b → p = 0) ∧ (k = c → p = 0)) :
+    DiagramClosed (presentedDiagramOver (forkPresented e₀ e₁ h₀s h₀t h₁s h₁t)) := by
+  have key : ∀ (k : Fin 3) (pp : Nat) (x : Term signature),
+      R.rayRef (forkLabel a b c k) pp = some x →
+        PortIncident (presentedDiagramOver (forkPresented e₀ e₁ h₀s h₀t h₁s h₁t)) ⟨k, pp⟩ := by
+    intro k pp x hrr
+    match k, hrr with
+    | ⟨0, _⟩, hrr =>
+        rcases (hrays _ _ _ hrr).1 rfl with rfl | rfl
+        · exact ⟨(0 : Fin 2), .inl (congrArg (RayPort.mk _) h₀l)⟩
+        · exact ⟨(1 : Fin 2), .inl (congrArg (RayPort.mk _) h₁l)⟩
+    | ⟨1, _⟩, hrr =>
+        obtain rfl := (hrays _ _ _ hrr).2.1 rfl
+        exact ⟨(0 : Fin 2), .inr (congrArg (RayPort.mk _) h₀r)⟩
+    | ⟨2, _⟩, hrr =>
+        obtain rfl := (hrays _ _ _ hrr).2.2 rfl
+        exact ⟨(1 : Fin 2), .inr (congrArg (RayPort.mk _) h₁r)⟩
+  rintro ⟨⟨pv, pp⟩, hav, hni⟩
+  obtain ⟨r, hr⟩ :=
+    (presentedDiagramOver (forkPresented e₀ e₁ h₀s h₀t h₁s h₁t)).rawRayAtAvailablePort ⟨pv, pp⟩ hav
+  have hrr : R.rayRef (forkLabel a b c pv) pp = some r.value := by
+    have h := r.rayRef_eq
+    rw [show r.index.val = pp from hr] at h
+    exact h
+  exact hni (key pv pp _ hrr)
+
+end ForkFacts
+
+/-- The fork's vertices in another diagram (a private helper). -/
+private def forkVertices {n : Nat} (u w₁ w₃ : Fin n) : Fin 3 → Fin n
+  | ⟨0, _⟩ => u
+  | ⟨1, _⟩ => w₁
+  | ⟨2, _⟩ => w₃
+
+/-- The fork's edges in another diagram (a private helper). -/
+private def forkEdges {m : Nat} (a₀ a₁ : Fin m) : Fin 2 → Fin m
+  | ⟨0, _⟩ => a₀
+  | ⟨1, _⟩ => a₁
+
+/-- The fork's embedding into a diagram with the same three stars and two links (a private
+helper). -/
+private def forkEmbedding {a b c : Nat} (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c)
+    {e₀ e₁ : DependencyEdge R A} {h₀s : e₀.source = a} {h₀t : e₀.target = b}
+    {h₁s : e₁.source = a} {h₁t : e₁.target = c}
+    (h₀l : e₀.left.index.val = 0) (h₀r : e₀.right.index.val = 0)
+    (h₁l : e₁.left.index.val = 1) (h₁r : e₁.right.index.val = 0) {ε : PresentedDiagram R A}
+    (u w₁ w₃ : Fin ε.presentation.graph.vertexCount)
+    (a₀ a₁ : Fin ε.presentation.graph.edgeCount)
+    (hu : ε.presentation.map.vertex u = a) (hw₁ : ε.presentation.map.vertex w₁ = b)
+    (hw₃ : ε.presentation.map.vertex w₃ = c)
+    (ha₀ : SameUndirectedLink (⟨u, 0⟩ : RayPort ε.presentation.graph) ⟨w₁, 0⟩
+      (ε.presentation.leftPort a₀) (ε.presentation.rightPort a₀))
+    (ha₁ : SameUndirectedLink (⟨u, 1⟩ : RayPort ε.presentation.graph) ⟨w₃, 0⟩
+      (ε.presentation.leftPort a₁) (ε.presentation.rightPort a₁)) :
+    DiagramEmbedding (presentedDiagramOver (forkPresented e₀ e₁ h₀s h₀t h₁s h₁t))
+      (presentedDiagramOver ε) :=
+  have hl : ∀ k : Fin 3, ε.presentation.map.vertex (forkVertices u w₁ w₃ k) = forkLabel a b c k :=
+    fun k => match k with
+      | ⟨0, _⟩ => hu
+      | ⟨1, _⟩ => hw₁
+      | ⟨2, _⟩ => hw₃
+  have hne : a₀ ≠ a₁ := fun h => by
+    rw [h] at ha₀
+    have h01 : (⟨u, 0⟩ : RayPort ε.presentation.graph) ≠ ⟨u, 1⟩ :=
+      fun e => Nat.zero_ne_one (congrArg RayPort.position e)
+    have hu3 : (⟨u, 0⟩ : RayPort ε.presentation.graph) ≠ ⟨w₃, 0⟩ := fun e =>
+      hac (hu.symm.trans ((congrArg ε.presentation.map.vertex (congrArg RayPort.vertex e)).trans
+        hw₃))
+    rcases ha₀ with ⟨h0, -⟩ | ⟨h0, -⟩ <;> rcases ha₁ with ⟨h1, h3⟩ | ⟨h1, h3⟩
+    · exact h01 (h0.trans h1.symm)
+    · exact hu3 (h0.trans h3.symm)
+    · exact hu3 (h0.trans h3.symm)
+    · exact h01 (h0.trans h1.symm)
+  { vertex :=
+      { forward := forkVertices u w₁ w₃
+        injective := fun i j h => forkLabel_injective hab hac hbc
+          ((hl i).symm.trans ((congrArg ε.presentation.map.vertex h).trans (hl j))) }
+    edge :=
+      { forward := forkEdges a₀ a₁
+        injective := fun i j h => match i, j, h with
+          | ⟨0, _⟩, ⟨0, _⟩, _ => rfl
+          | ⟨1, _⟩, ⟨1, _⟩, _ => rfl
+          | ⟨0, _⟩, ⟨1, _⟩, h => absurd h hne
+          | ⟨1, _⟩, ⟨0, _⟩, h => absurd h.symm hne }
+    starLabel := fun k => (hl k).symm
+    rayLink := fun e => match e with
+      | ⟨0, _⟩ => by
+          show SameUndirectedLink (⟨u, e₀.left.index.val⟩ : RayPort ε.presentation.graph)
+            ⟨w₁, e₀.right.index.val⟩ _ _
+          rw [h₀l, h₀r]
+          exact ha₀
+      | ⟨1, _⟩ => by
+          show SameUndirectedLink (⟨u, e₁.left.index.val⟩ : RayPort ε.presentation.graph)
+            ⟨w₃, e₁.right.index.val⟩ _ _
+          rw [h₁l, h₁r]
+          exact ha₁ }
+
+/-- **The fork given by its two links, closed, and every class with both links** (support; ledger
+S0.exec): when the reference `(a, 0)` is linked to `(b, 0)` and `(a, 1)` to `(c, 0)`, the star `a`
+has rays at `0` and `1` only, `b` and `c` at `0` only, and one substitution per star solves the two
+links, the fork is a correct saturated class, closed, on `[a, b, c]` with two edges, and its entry
+is `[]`; every class with a vertex at `a` linked at `0` to a vertex at `b` and at `1` to a vertex at
+`c` is it. #564's `exists_forkClassAt`, without asking the centre's rays for one partner each.
+Choice: through the class carrier and the embedding argument. -/
+theorem exists_forkClassAtLinks {a b c : Nat} (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c)
+    (hl0 : R.LinkedRefs A (a, 0) (b, 0)) (hl1 : R.LinkedRefs A (a, 1) (c, 0))
+    (hrays : ∀ k p x, R.rayRef k p = some x →
+      (k = a → p = 0 ∨ p = 1) ∧ (k = b → p = 0) ∧ (k = c → p = 0))
+    {x₀ x₁ y w : Term signature} (hx₀ : R.rayRef a 0 = some x₀) (hx₁ : R.rayRef a 1 = some x₁)
+    (hy : R.rayRef b 0 = some y) (hw : R.rayRef c 0 = some w)
+    (hsol : ∃ θa θb θc : Nat → Term signature,
+      Term.subst θa (Term.underlying x₀) = Term.subst θb (Term.underlying y) ∧
+        Term.subst θa (Term.underlying x₁) = Term.subst θc (Term.underlying w)) :
+    ∃ cl : RayInjectiveCorrectSaturatedDiagram (quotientOfRaw R) A, OnStars cl [a, b, c] 2 ∧
+      (∀ hMGU : HMGU, rayInjectiveExecution hMGU cl = UnorderedAlphaStar.empty) ∧
+      ∀ (d : RayInjectiveCorrectSaturatedDiagram (quotientOfRaw R) A)
+        (u w₁ w₃ : Fin d.onRaw.presentation.graph.vertexCount)
+        (a₀ a₁ : Fin d.onRaw.presentation.graph.edgeCount),
+        d.onRaw.presentation.map.vertex u = a → d.onRaw.presentation.map.vertex w₁ = b →
+        d.onRaw.presentation.map.vertex w₃ = c →
+        SameUndirectedLink (⟨u, 0⟩ : RayPort d.onRaw.presentation.graph) ⟨w₁, 0⟩
+          (d.onRaw.presentation.leftPort a₀) (d.onRaw.presentation.rightPort a₀) →
+        SameUndirectedLink (⟨u, 1⟩ : RayPort d.onRaw.presentation.graph) ⟨w₃, 0⟩
+          (d.onRaw.presentation.leftPort a₁) (d.onRaw.presentation.rightPort a₁) → d = cl := by
+  obtain ⟨e₀, h₀s, h₀t, h₀l, h₀r⟩ := exists_edge_of_linkedRefs hl0
+  obtain ⟨e₁, h₁s, h₁t, h₁l, h₁r⟩ := exists_edge_of_linkedRefs hl1
+  have hi := fork_rayInjective (h₀s := h₀s) (h₀t := h₀t) (h₁s := h₁s) (h₁t := h₁t) h₀l h₁l
+  have hcl := fork_closed (h₀s := h₀s) (h₀t := h₀t) (h₁s := h₁s) (h₁t := h₁t) h₀l h₀r h₁l h₁r
+    hrays
+  obtain ⟨θa, θb, θc, h₀, h₁⟩ := hsol
+  have he₀l : e₀.left.value = x₀ := LocalisedStellar.value_of_rayRef e₀.left (a := (a, 0))
+    (Prod.ext h₀s h₀l) hx₀
+  have he₀r : e₀.right.value = y := LocalisedStellar.value_of_rayRef e₀.right (a := (b, 0))
+    (Prod.ext h₀t h₀r) hy
+  have he₁l : e₁.left.value = x₁ := LocalisedStellar.value_of_rayRef e₁.left (a := (a, 1))
+    (Prod.ext h₁s h₁l) hx₁
+  have he₁r : e₁.right.value = w := LocalisedStellar.value_of_rayRef e₁.right (a := (c, 0))
+    (Prod.ext h₁t h₁r) hw
+  have hc : (presentedDiagramOver (forkPresented e₀ e₁ h₀s h₀t h₁s h₁t)).correct2022 :=
+    correct_of_vertexSubst (fun v => if v.val = 0 then θa else if v.val = 1 then θb else θc)
+      fun e => match e with
+        | ⟨0, _⟩ => by
+            show Term.subst θa (Term.underlying e₀.left.value) =
+              Term.subst θb (Term.underlying e₀.right.value)
+            rw [he₀l, he₀r]
+            exact h₀
+        | ⟨1, _⟩ => by
+            show Term.subst θa (Term.underlying e₁.left.value) =
+              Term.subst θc (Term.underlying e₁.right.value)
+            rw [he₁l, he₁r]
+            exact h₁
+  refine ⟨RayInjectiveCorrectSaturatedDiagram.ofClosed _ hi hcl hc,
+    ⟨_, rfl, rfl, rfl, fun k => ?_⟩, fun hMGU => rayInjectiveExecution_ofClosed hMGU _ hi hcl hc,
+    fun d u w₁ w₃ a₀ a₁ hu hw₁ hw₃ ha₀ ha₁ => ?_⟩
+  · match k with
+    | ⟨0, _⟩ => rfl
+    | ⟨1, _⟩ => rfl
+    | ⟨2, _⟩ => rfl
+  · have h := sourceDiagram_eq_of_embedding
+      (forkEmbedding hab hac hbc h₀l h₀r h₁l h₁r u w₁ w₃ a₀ a₁ hu hw₁ hw₃ ha₀ ha₁)
+      d.onRaw_rayInjective fun p hni hl => hcl ⟨p, hl.portAvailable, hni⟩
+    exact (Subtype.ext (Subtype.ext (h.trans d.onRaw_class))).symm
+
+end Fork
+
+/-! ## A correct diagram's solution, read on one link -/
+
+section Solutions
+
+variable {R : RawConstellation signature} {A : Bool → Nat → Prop}
+
+/-- **A solution of a diagram's problem, read on one link** (support; ledger S0.exec): for an edge
+`a` that joins the ports `(u, p)` and `(w, q)`, whose rays are `x` and `y`, the solution's
+substitutions at `u` and at `w`, their scopes forgotten (`ScopedTerm.forget`), make `x` and `y`,
+colours erased, one term. No choice. -/
+theorem forget_solves_link {δ : PresentedDiagram R A}
+    {θ : Fin δ.presentation.graph.vertexCount → Nat →
+      ScopedTerm signature (Fin δ.presentation.graph.vertexCount)}
+    (hθ : ∀ e, ScopedEquation.Satisfied θ ((presentedDiagramOver δ).underlyingEquation e))
+    {u w : Fin δ.presentation.graph.vertexCount} {p q : Nat}
+    (a : Fin δ.presentation.graph.edgeCount)
+    (ha : SameUndirectedLink (⟨u, p⟩ : RayPort δ.presentation.graph) ⟨w, q⟩
+      (δ.presentation.leftPort a) (δ.presentation.rightPort a))
+    {x y : Term signature} (hx : R.rayRef (δ.presentation.map.vertex u) p = some x)
+    (hy : R.rayRef (δ.presentation.map.vertex w) q = some y) :
+    Term.subst (fun z => ScopedTerm.forget (θ u z)) (Term.underlying x) =
+      Term.subst (fun z => ScopedTerm.forget (θ w z)) (Term.underlying y) := by
+  have h : ScopedTerm.forget (ScopedTerm.subst θ (ScopedTerm.fromTerm
+      (δ.presentation.graph.source a)
+      (Term.underlying (δ.presentation.map.edge a).left.value))) =
+      ScopedTerm.forget (ScopedTerm.subst θ (ScopedTerm.fromTerm (δ.presentation.graph.target a)
+        (Term.underlying (δ.presentation.map.edge a).right.value))) :=
+    congrArg ScopedTerm.forget (hθ a)
+  rw [ScopedTerm.forget_subst_fromTerm, ScopedTerm.forget_subst_fromTerm] at h
+  have hsrc := δ.presentation.map.preservesSource a
+  have htgt := δ.presentation.map.preservesTarget a
+  rcases ha with ⟨h1, h2⟩ | ⟨h1, h2⟩
+  · have hsu : δ.presentation.graph.source a = u := (congrArg RayPort.vertex h1).symm
+    have hpl : (δ.presentation.map.edge a).left.index.val = p :=
+      (congrArg RayPort.position h1).symm
+    have htw : δ.presentation.graph.target a = w := (congrArg RayPort.vertex h2).symm
+    have hqr : (δ.presentation.map.edge a).right.index.val = q :=
+      (congrArg RayPort.position h2).symm
+    have hlv : (δ.presentation.map.edge a).left.value = x :=
+      LocalisedStellar.value_of_rayRef _ (a := (δ.presentation.map.vertex u, p))
+        (Prod.ext (hsrc.trans (congrArg _ hsu)) hpl) hx
+    have hrv : (δ.presentation.map.edge a).right.value = y :=
+      LocalisedStellar.value_of_rayRef _ (a := (δ.presentation.map.vertex w, q))
+        (Prod.ext (htgt.trans (congrArg _ htw)) hqr) hy
+    rw [hsu, htw, hlv, hrv] at h
+    exact h
+  · have hsw : δ.presentation.graph.source a = w := (congrArg RayPort.vertex h2).symm
+    have hql : (δ.presentation.map.edge a).left.index.val = q :=
+      (congrArg RayPort.position h2).symm
+    have htu : δ.presentation.graph.target a = u := (congrArg RayPort.vertex h1).symm
+    have hpr : (δ.presentation.map.edge a).right.index.val = p :=
+      (congrArg RayPort.position h1).symm
+    have hlv : (δ.presentation.map.edge a).left.value = y :=
+      LocalisedStellar.value_of_rayRef _ (a := (δ.presentation.map.vertex w, q))
+        (Prod.ext (hsrc.trans (congrArg _ hsw)) hql) hy
+    have hrv : (δ.presentation.map.edge a).right.value = x :=
+      LocalisedStellar.value_of_rayRef _ (a := (δ.presentation.map.vertex u, p))
+        (Prod.ext (htgt.trans (congrArg _ htu)) hpr) hx
+    rw [hsw, htu, hlv, hrv] at h
+    exact h.symm
+
+/-- The labels of any representative of a class are the stars that `OnStars` names (a private
+helper; #564's is private). -/
+private theorem labels_of_onStars {d : RayInjectiveCorrectSaturatedDiagram (quotientOfRaw R) A}
+    {L : List Nat} {m : Nat} (h : OnStars d L m) {δ : DiagramOver (quotientOfRaw R) A}
+    (hδ : sourceDiagramOf δ = d.val.val) :
+    (∀ a ∈ L, ∃ v, δ.diagram.presentation.map.vertex v = a) ∧
+      ∀ v, δ.diagram.presentation.map.vertex v ∈ L := by
+  obtain ⟨δ₁, hδ₁, hv₁, -, hl₁⟩ := h
+  obtain ⟨iso⟩ := Quotient.exact (hδ₁.trans hδ.symm)
+  refine ⟨fun a ha => ?_, fun v => ?_⟩
+  · obtain ⟨k, hk, rfl⟩ := List.getElem_of_mem ha
+    let v₁ : Fin δ₁.graph.vertexCount := ⟨k, by omega⟩
+    refine ⟨iso.vertex.forward v₁, (iso.starLabel v₁).symm.trans ?_⟩
+    have h1 := hl₁ v₁
+    rw [List.getElem?_eq_getElem hk] at h1
+    exact (Option.some.inj h1).symm
+  · have h1 := hl₁ (iso.vertex.backward v)
+    rw [iso.starLabel, iso.vertex.rightInv] at h1
+    exact List.mem_of_getElem? h1
+
+/-- **Two classes whose `OnStars` name label lists: equal classes have each list's labels in the
+other's** (a private helper). -/
+private theorem labels_sub_of_eq {d d' : RayInjectiveCorrectSaturatedDiagram (quotientOfRaw R) A}
+    {L L' : List Nat} {m m' : Nat} (h : OnStars d L m) (h' : OnStars d' L' m') (he : d = d') :
+    ∀ a ∈ L, a ∈ L' := by
+  intro a ha
+  subst he
+  obtain ⟨v, hv⟩ := (labels_of_onStars h d.onRaw_class).1 a ha
+  have hin := (labels_of_onStars h' d.onRaw_class).2 v
+  rwa [hv] at hin
+
+end Solutions
+
+/-! ## The census at a split test
+
+For an arrow of the fragment and a split test, the classes are the matched star's fork with the
+point and the consumer that holds `f c`, the legs of the unmatched stars to the consumers their
+outputs meet, and the lone consumers. Every class has a vertex at a star of the arrow, or is a lone
+consumer: the point's ray and a met consumer's ray are linked to a star; the labels of the
+representatives tell the classes apart. -/
+
+section SplitCensus
+
+variable {A B : CaseSort genSignature.Base} {l : Cases} {c : Term signature}
+  {G : GuardFamily genSignature} {Asel : Bool → Nat → Prop}
+
+/-- The cases of a fragment's presentation are plain (a private helper; #564's is private). -/
+private theorem plain_of (h : CaseConditions A B l) : ∀ p ∈ l, PlainTerm p.1 ∧ PlainTerm p.2 :=
+  fun p hp => by
+    obtain ⟨Γ, hg, ht⟩ := h.typed p hp
+    exact ⟨InTWith.plainTerm hg, InTWith.plainTerm ht⟩
+
+/-- The guards of a well-sorted family are plain (a private helper). -/
+private theorem plainG_of (hws : WellSortedFamily genSignature B G) : ∀ g ∈ G, PlainTerm g.2 :=
+  fun g hg => InTWith.plainTerm (hws g hg)
+
+/-- **Two guards of a disjoint family at two positions do not unify** (support; ledger S0.H3c): the
+family's pairwise condition, read at indices. No choice. -/
+theorem not_unifiable_of_disjointFamily (hd : DisjointFamily genSignature G) {s s' : Nat}
+    {g g' : SortCtx genSignature × Term signature} (hs : G[s]? = some g) (hs' : G[s']? = some g')
+    (hne : s ≠ s') : ¬ LocalisedStellar.Unifiable g.2 g'.2 := by
+  obtain ⟨hsl, rfl⟩ := List.getElem?_eq_some_iff.mp hs
+  obtain ⟨hsl', rfl⟩ := List.getElem?_eq_some_iff.mp hs'
+  rcases Nat.lt_or_gt_of_ne hne with h | h
+  · exact List.pairwise_iff_getElem.mp hd s s' hsl hsl' h
+  · exact fun hu => List.pairwise_iff_getElem.mp hd s' s hsl' hsl h hu.symm
+
+/-- **Exactly one star matches `c`, and exactly one consumer of a split holds its output** (support;
+ledger S0.exec): the match (`existsUnique_matchesAt`), and the output `f c`, a closed value of `B`
+(`functionOf_of_matched`, `valueFunction_arrowRel`), is an instance of one guard of the split, two
+guards sharing it unifying. Choice: through `caseConditions_of_inFragment`. -/
+theorem existsUnique_matchedPair (hf : InFragment A B l) (hc : IsValue genSignature A c)
+    (hG : IsSplit B G) :
+    ∃ k s, MatchedPair l c G k s ∧ ∀ k' s', MatchedPair l c G k' s' → k' = k ∧ s' = s := by
+  have h := caseConditions_of_inFragment hf
+  obtain ⟨k, ⟨p, hk, hu⟩, hku⟩ := existsUnique_matchesAt h hc
+  obtain ⟨σ, hσ⟩ := (unifiable_iff_subst (ground_of_isValue hc)).mp hu
+  have hp : p ∈ l := List.mem_of_getElem? hk
+  have hv : IsValue genSignature B (Term.subst σ p.2) :=
+    ((valueFunction_arrowRel hf).1 c _ (functionOf_of_matched hf hc hp hσ)).2
+  obtain ⟨g, hg, hgv⟩ := hG.2.2.2 _ hv
+  obtain ⟨s, hs⟩ := List.mem_iff_getElem?.mp hg
+  refine ⟨k, s, ⟨p, g, σ, hk, hs, hσ, unifiable_of_instanceSet hgv⟩,
+    fun k' s' ⟨p', g', σ', hk', hs', hσ', hu'⟩ => ?_⟩
+  have hkk : k' = k :=
+    hku k' ⟨p', hk', (unifiable_iff_subst (ground_of_isValue hc)).mpr ⟨σ', hσ'⟩⟩
+  subst hkk
+  have hpp : p' = p := Option.some.inj (hk'.symm.trans hk)
+  subst hpp
+  refine ⟨rfl, Classical.byContradiction fun hne => ?_⟩
+  have he : Term.subst σ' p'.2 = Term.subst σ p'.2 := subst_output_eq hf hp (hσ'.trans hσ.symm)
+  obtain ⟨α, β, e1⟩ := hu'
+  obtain ⟨θ, -, e2⟩ := hgv
+  rw [he, Term.subst_of_ground (ground_of_isValue hv)] at e1
+  exact not_unifiable_of_disjointFamily hG.2.2.1 hs' hs hne ⟨β, θ, e1.symm.trans e2.symm⟩
+
+/-- **Every output meets some consumer of an exhaustive split** (support; ledger S0.exec): the
+output, a term of `T_B`, has a closed sorted instance, which some guard covers. No choice beyond
+the lemmas'. -/
+theorem exists_outputMeets (hf : InFragment A B l) (hG : IsSplit B G) {k : Nat}
+    {p : Term signature × Term signature} (hk : l[k]? = some p) : ∃ s, OutputMeets l G k s := by
+  obtain ⟨Γ, -, ht⟩ := (caseConditions_of_inFragment hf).typed p (List.mem_of_getElem? hk)
+  obtain ⟨θ, hθ⟩ := exists_closedSorted_gen Γ
+  obtain ⟨g, hg, hgv⟩ := hG.2.2.2 _ (isValue_subst_of_closedSorted hθ ht)
+  obtain ⟨s, hs⟩ := List.mem_iff_getElem?.mp hg
+  exact ⟨s, p, g, hk, hs, unifiable_of_commonInstance ⟨θ, hθ, rfl⟩ hgv⟩
+
+/-- The star of the union at the consumer `s` (a private helper). -/
+private theorem splitUnion_consumer_star {s : Nat} {g : SortCtx genSignature × Term signature}
+    (hs : G[s]? = some g) :
+    ((caseStars l).disjointUnion (splitTest c G)) (8 * s + 3) =
+      some (unaryStar (LocalisedStellar.siteRay true (rootSite 1) g.2)) := by
+  rw [show 8 * s + 3 = 2 * (4 * s + 1) + 1 by omega, RawConstellation.disjointUnion_odd]
+  unfold splitTest
+  rw [show 4 * s + 1 = 2 * (2 * s) + 1 by omega, RawConstellation.disjointUnion_odd,
+    RawConstellation.disjointUnion_even, familyConsumers_apply, hs]
+  rfl
+
+/-- The positions of the union's rays (a private helper). -/
+private theorem split_rays {k p : Nat} {x : Term signature}
+    (h : ((caseStars l).disjointUnion (splitTest c G)).rayRef k p = some x) :
+    (k % 2 = 0 → p = 0 ∨ p = 1) ∧ (k = 1 → p = 0) ∧ (∀ s, k = 8 * s + 3 → p = 0) := by
+  rcases rayKind_splitUnion h with ⟨j, q, -, rfl, rfl, -⟩ | ⟨j, q, -, rfl, rfl, -⟩ |
+    ⟨rfl, rfl, -⟩ | ⟨s, g, -, rfl, rfl, -⟩
+  · exact ⟨fun _ => .inl rfl, fun h => by omega, fun _ h => by omega⟩
+  · exact ⟨fun _ => .inr rfl, fun h => by omega, fun _ h => by omega⟩
+  · exact ⟨fun h => by omega, fun _ => rfl, fun _ h => by omega⟩
+  · exact ⟨fun h => by omega, fun h => by omega, fun _ _ => rfl⟩
+
+section Links
+
+variable (hL : ∀ a b, ((caseStars l).disjointUnion (splitTest c G)).LinkedRefs Asel a b ↔
+  SplitLink l c G a b ∨ SplitLink l c G b a)
+include hL
+
+/-- A guard's partner is the point (a private helper). -/
+private theorem splitLinks_guard {k : Nat} {b : Nat × Nat}
+    (h : ((caseStars l).disjointUnion (splitTest c G)).LinkedRefs Asel (2 * k, 0) b) :
+    MatchesAt l c k ∧ b = (1, 0) := by
+  rw [hL] at h
+  rcases h with ((⟨k', hm, h1, rfl⟩ | ⟨k', s, -, h1, -⟩) | (⟨k', -, -, h2⟩ | ⟨k', s, -, -, h2⟩))
+  · simp only [Prod.mk.injEq] at h1
+    have hkk : k' = k := by omega
+    exact ⟨hkk ▸ hm, rfl⟩
+  · simp only [Prod.mk.injEq] at h1
+    omega
+  · simp only [Prod.mk.injEq] at h2
+    omega
+  · simp only [Prod.mk.injEq] at h2
+    omega
+
+/-- An output's partners are the consumers it meets (a private helper). -/
+private theorem splitLinks_output {k : Nat} {b : Nat × Nat}
+    (h : ((caseStars l).disjointUnion (splitTest c G)).LinkedRefs Asel (2 * k, 1) b) :
+    ∃ s, OutputMeets l G k s ∧ b = (8 * s + 3, 0) := by
+  rw [hL] at h
+  rcases h with ((⟨k', -, h1, -⟩ | ⟨k', s, hm, h1, rfl⟩) | (⟨k', -, -, h2⟩ | ⟨k', s, -, -, h2⟩))
+  · simp only [Prod.mk.injEq] at h1
+    omega
+  · simp only [Prod.mk.injEq] at h1
+    have hkk : k' = k := by omega
+    exact ⟨s, hkk ▸ hm, rfl⟩
+  · simp only [Prod.mk.injEq] at h2
+    omega
+  · simp only [Prod.mk.injEq] at h2
+    omega
+
+/-- The point's partners are the matched guards (a private helper). -/
+private theorem splitLinks_point {b : Nat × Nat}
+    (h : ((caseStars l).disjointUnion (splitTest c G)).LinkedRefs Asel (1, 0) b) :
+    ∃ k, MatchesAt l c k ∧ b = (2 * k, 0) := by
+  rw [hL] at h
+  rcases h with ((⟨k', -, h1, -⟩ | ⟨k', s, -, h1, -⟩) | (⟨k', hm, rfl, -⟩ | ⟨k', s, -, -, h2⟩))
+  · simp only [Prod.mk.injEq] at h1
+    omega
+  · simp only [Prod.mk.injEq] at h1
+    omega
+  · exact ⟨k', hm, rfl⟩
+  · simp only [Prod.mk.injEq] at h2
+    omega
+
+/-- A consumer's partners are the outputs that meet it (a private helper). -/
+private theorem splitLinks_consumer {s : Nat} {b : Nat × Nat}
+    (h : ((caseStars l).disjointUnion (splitTest c G)).LinkedRefs Asel (8 * s + 3, 0) b) :
+    ∃ k, OutputMeets l G k s ∧ b = (2 * k, 1) := by
+  rw [hL] at h
+  rcases h with ((⟨k', -, h1, -⟩ | ⟨k', s', -, h1, -⟩) | (⟨k', -, -, h2⟩ | ⟨k', s', hm, rfl, h2⟩))
+  · simp only [Prod.mk.injEq] at h1
+    omega
+  · simp only [Prod.mk.injEq] at h1
+    omega
+  · simp only [Prod.mk.injEq] at h2
+    omega
+  · simp only [Prod.mk.injEq] at h2
+    have hss : s' = s := by omega
+    exact ⟨k', hss ▸ hm, rfl⟩
+
+end Links
+
+/-- The labels of the class of each index (a private helper). -/
+private def splitLabels (k₀ s₀ : Nat) : SplitIndex l c G → List Nat
+  | none => [2 * k₀, 1, 8 * s₀ + 3]
+  | some (Sum.inl q) => [2 * q.1.1, 8 * q.1.2 + 3]
+  | some (Sum.inr s) => [8 * s.1 + 3]
+
+/-- **The classes at a split test** (a private helper): one class for each index, distinct, and no
+other, with the shapes and entries of `splitCensusAt`. -/
+private theorem split_classes (hf : InFragment A B l) (hc : IsValue genSignature A c)
+    (hG : IsSplit B G) (hA : MatchesBoth Asel) :
+    ∃ cls : SplitIndex l c G → Classes Asel (caseStars l) (splitTest c G),
+      (∀ d, ∃ i, d = cls i) ∧ (∀ i i', cls i = cls i' → i = i') ∧
+      (∀ k s, MatchedPair l c G k s →
+        OnStars (cls none) [2 * k, 1, 8 * s + 3] 2 ∧
+          ∀ hMGU : HMGU, rayInjectiveExecution hMGU (cls none) = UnorderedAlphaStar.empty) ∧
+      (∀ q : LegIndex l c G,
+        OnStars (cls (some (Sum.inl q))) [2 * q.1.1, 8 * q.1.2 + 3] 1 ∧
+          ∀ hMGU : HMGU, ∃ p h σ ρ, l[q.1.1]? = some p ∧ G[q.1.2]? = some h ∧
+            PrincipalUnifier p.2 h.2 σ ρ ∧
+            rayInjectiveExecution hMGU (cls (some (Sum.inl q))) =
+              guardEntry (Term.subst σ p.1)) ∧
+      ∀ s : LoneIndex l G,
+        OnStars (cls (some (Sum.inr s))) [8 * s.1 + 3] 0 ∧
+          ∀ hMGU : HMGU, ∃ h, G[s.1]? = some h ∧
+            rayInjectiveExecution hMGU (cls (some (Sum.inr s))) = consumerEntry h.2 := by
+  have h := caseConditions_of_inFragment hf
+  have pc : PlainTerm c := InTWith.plainTerm hc
+  have gc : Term.Ground c := ground_of_isValue hc
+  have plain1 : ∀ {k : Nat} {p : Term signature × Term signature}, l[k]? = some p →
+      PlainTerm p.1 := fun hk => (plain_of h _ (List.mem_of_getElem? hk)).1
+  have plain2 : ∀ {k : Nat} {p : Term signature × Term signature}, l[k]? = some p →
+      PlainTerm p.2 := fun hk => (plain_of h _ (List.mem_of_getElem? hk)).2
+  have plainG : ∀ {s : Nat} {g : SortCtx genSignature × Term signature}, G[s]? = some g →
+      PlainTerm g.2 := fun hg => plainG_of hG.2.1 _ (List.mem_of_getElem? hg)
+  have hL := linkedRefs_splitUnion_iff (l := l) (c := c) (G := G) hA (plain_of h) pc
+    (plainG_of hG.2.1)
+  have hsym : ∀ {a b}, ((caseStars l).disjointUnion (splitTest c G)).LinkedRefs Asel a b →
+      ((caseStars l).disjointUnion (splitTest c G)).LinkedRefs Asel b a :=
+    fun ⟨x, y, hx, hy, hd⟩ => ⟨y, x, hy, hx, hd.symm⟩
+  have hguard : ∀ {k : Nat} {p : Term signature × Term signature}, l[k]? = some p →
+      ((caseStars l).disjointUnion (splitTest c G)).rayRef (2 * k) 0 =
+        some (LocalisedStellar.siteRay true (rootSite 0) p.1) :=
+    fun hk => (rayRef_splitUnion_even _ _).trans (rayRef_caseStars.mpr ⟨_, hk, .inl ⟨rfl, rfl⟩⟩)
+  have houtput : ∀ {k : Nat} {p : Term signature × Term signature}, l[k]? = some p →
+      ((caseStars l).disjointUnion (splitTest c G)).rayRef (2 * k) 1 =
+        some (LocalisedStellar.siteRay false (rootSite 1) p.2) :=
+    fun hk => (rayRef_splitUnion_even _ _).trans (rayRef_caseStars.mpr ⟨_, hk, .inr ⟨rfl, rfl⟩⟩)
+  have hsat := fun d : Classes Asel (caseStars l) (splitTest c G) => onRaw_sealed d
+  -- the matched pair and its fork
+  obtain ⟨k₀, s₀, ⟨p₀, g₀, σ₀, hk₀, hs₀, hσ₀, hu₀⟩, hmu⟩ := existsUnique_matchedPair hf hc hG
+  have hp₀ : p₀ ∈ l := List.mem_of_getElem? hk₀
+  have hv₀ : IsValue genSignature B (Term.subst σ₀ p₀.2) :=
+    ((valueFunction_arrowRel hf).1 c _ (functionOf_of_matched hf hc hp₀ hσ₀)).2
+  obtain ⟨β₀, hβ₀⟩ : ∃ β, Term.subst σ₀ p₀.2 = Term.subst β g₀.2 := by
+    obtain ⟨α, β, e⟩ := hu₀
+    exact ⟨β, (Term.subst_of_ground (ground_of_isValue hv₀) α).symm.trans e⟩
+  have hm₀ : MatchesAt l c k₀ := ⟨p₀, hk₀, (unifiable_iff_subst gc).mpr ⟨σ₀, hσ₀⟩⟩
+  have hmeet₀ : OutputMeets l G k₀ s₀ := ⟨p₀, g₀, hk₀, hs₀, ⟨σ₀, β₀, hβ₀⟩⟩
+  obtain ⟨clF, hOnF, hEF, huniqF⟩ := exists_forkClassAtLinks
+    (R := (caseStars l).disjointUnion (splitTest c G)) (A := Asel)
+    (a := 2 * k₀) (b := 1) (c := 8 * s₀ + 3) (by omega) (by omega) (by omega)
+    ((hL _ _).mpr (.inl (.inl ⟨k₀, hm₀, rfl, rfl⟩)))
+    ((hL _ _).mpr (.inl (.inr ⟨k₀, s₀, hmeet₀, rfl, rfl⟩)))
+    (fun k p x hx => ⟨fun hk => (split_rays hx).1 (by omega), (split_rays hx).2.1,
+      (split_rays hx).2.2 s₀⟩)
+    (hguard hk₀) (houtput hk₀) rayRef_splitUnion_point (rayRef_splitUnion_consumer hs₀)
+    ⟨σ₀, Term.var, β₀, by
+      rw [underlying_siteRay _ _ (plain1 hk₀), underlying_siteRay _ _ pc, Term.subst_var]
+      show Term.app _ (fun _ => Term.subst σ₀ p₀.1) = _
+      rw [hσ₀], by
+      rw [underlying_siteRay _ _ (plain2 hk₀), underlying_siteRay _ _ (plainG hs₀)]
+      show Term.app _ (fun _ => Term.subst σ₀ p₀.2) = Term.app _ (fun _ => Term.subst β₀ g₀.2)
+      rw [hβ₀]⟩
+  -- the legs
+  have hleg : ∀ q : LegIndex l c G, ∃ cl : Classes Asel (caseStars l) (splitTest c G),
+      OnStars cl [2 * q.1.1, 8 * q.1.2 + 3] 1 ∧
+      (∀ hMGU : HMGU, ∃ p h σ ρ, l[q.1.1]? = some p ∧ G[q.1.2]? = some h ∧
+        PrincipalUnifier p.2 h.2 σ ρ ∧
+          rayInjectiveExecution hMGU cl = guardEntry (Term.subst σ p.1)) ∧
+      ∀ (d : Classes Asel (caseStars l) (splitTest c G))
+        (u w : Fin d.onRaw.presentation.graph.vertexCount)
+        (a : Fin d.onRaw.presentation.graph.edgeCount),
+        d.onRaw.presentation.map.vertex u = 2 * q.1.1 →
+        d.onRaw.presentation.map.vertex w = 8 * q.1.2 + 3 →
+        SameUndirectedLink (⟨u, 1⟩ : RayPort d.onRaw.presentation.graph) ⟨w, 0⟩
+          (d.onRaw.presentation.leftPort a) (d.onRaw.presentation.rightPort a) → d = cl := by
+    rintro ⟨⟨j, s⟩, hnm, ⟨p, g, hj, hs, hu⟩⟩
+    obtain ⟨cl, hOn, hE, huniq⟩ := exists_legClassAt
+      (R := (caseStars l).disjointUnion (splitTest c G)) (A := Asel)
+      (i := 2 * j) (j := 8 * s + 3) (qL := 1) (qF := 0) (by omega) (by decide)
+      ((hL _ _).mpr (.inl (.inr ⟨j, s, ⟨p, g, hj, hs, hu⟩, rfl, rfl⟩)))
+      (fun b hb => hnm (splitLinks_guard hL hb).1)
+      (fun k pp x hx => ⟨fun hk => ((split_rays hx).1 (by omega)).symm,
+        fun hk => (split_rays hx).2.2 s hk⟩)
+      (bL := false) (plain2 hj) (plainG hs) (houtput hj) (rayRef_splitUnion_consumer hs)
+      (hguard hj) hu
+    exact ⟨cl, hOn, fun hMGU => let ⟨σ, ρ, hP, hE'⟩ := hE hMGU; ⟨p, g, σ, ρ, hj, hs, hP, hE'⟩,
+      huniq⟩
+  -- the lone consumers
+  have hlone : ∀ s : LoneIndex l G, ∃ cl : Classes Asel (caseStars l) (splitTest c G),
+      OnStars cl [8 * s.1 + 3] 0 ∧
+      (∀ hMGU : HMGU, ∃ h, G[s.1]? = some h ∧ rayInjectiveExecution hMGU cl = consumerEntry h.2) ∧
+      ∀ d : Classes Asel (caseStars l) (splitTest c G),
+        (∃ u, d.onRaw.presentation.map.vertex u = 8 * s.1 + 3) → d = cl := by
+    rintro ⟨s, hslt, hno⟩
+    obtain ⟨g, hg⟩ : ∃ g, G[s]? = some g := ⟨G[s], List.getElem?_eq_getElem hslt⟩
+    have hocc : (((caseStars l).disjointUnion (splitTest c G)) (8 * s + 3)).isSome := by
+      rw [splitUnion_consumer_star hg]
+      rfl
+    have key : ∀ x y, SplitLink l c G x y → x.1 ≠ 8 * s + 3 ∧ y.1 ≠ 8 * s + 3 := by
+      rintro x y (⟨k, -, rfl, rfl⟩ | ⟨k, s', hm, rfl, rfl⟩)
+      · exact ⟨fun h1 => by simp only at h1; omega, fun h1 => by simp only at h1; omega⟩
+      · refine ⟨fun h1 => by simp only at h1; omega, fun h1 => hno k ?_⟩
+        have hss : s' = s := by simp only at h1; omega
+        exact hss ▸ hm
+    obtain ⟨cl, hOn, hE, huniq⟩ := exists_isolatedClass (A := Asel) ⟨8 * s + 3, hocc⟩
+      fun a b hab => by
+        rcases (hL a b).mp hab with h1 | h1
+        · exact key a b h1
+        · exact (key b a h1).symm
+    refine ⟨cl, hOn, fun hMGU => ⟨g, hg, ?_⟩, huniq⟩
+    rw [hE hMGU]
+    have hstar : ((caseStars l).disjointUnion (splitTest c G)).starAt ⟨8 * s + 3, hocc⟩ =
+        unaryStar (LocalisedStellar.siteRay true (rootSite 1) g.2) :=
+      Option.get_of_eq_some _ (splitUnion_consumer_star hg)
+    rw [hstar]
+    rfl
+  let cls : SplitIndex l c G → Classes Asel (caseStars l) (splitTest c G) := fun i =>
+    match i with
+    | none => clF
+    | some (Sum.inl q) => Classical.choose (hleg q)
+    | some (Sum.inr s) => Classical.choose (hlone s)
+  -- every class with a vertex at a star of the arrow is one of these
+  have hstar : ∀ (d : Classes Asel (caseStars l) (splitTest c G))
+      (u : Fin d.onRaw.presentation.graph.vertexCount) (k : Nat), k < l.length →
+      d.onRaw.presentation.map.vertex u = 2 * k → ∃ i, d = cls i := by
+    intro d u k hkn hu
+    obtain ⟨p, hk⟩ : ∃ p, l[k]? = some p := ⟨l[k], List.getElem?_eq_getElem hkn⟩
+    by_cases hm : MatchesAt l c k
+    · obtain ⟨k', -, hku⟩ := existsUnique_matchesAt h hc
+      have hkk : k = k₀ := (hku k hm).trans (hku k₀ hm₀).symm
+      rw [hkk] at hu
+      obtain ⟨a₀, w₁, q₁, hl₁, ha₁⟩ := exists_edgeAt (hsat d) u (p := 0) (b := (1, 0))
+        (by rw [hu]; exact (hL _ _).mpr (.inl (.inl ⟨k₀, hm₀, rfl, rfl⟩)))
+      rw [hu] at hl₁
+      obtain ⟨-, hb₁⟩ := splitLinks_guard hL hl₁
+      obtain ⟨hw₁, hq₁⟩ := Prod.mk.inj hb₁
+      subst hq₁
+      obtain ⟨a₁, w₃, q₃, hl₃, ha₃⟩ := exists_edgeAt (hsat d) u (p := 1)
+        (b := (8 * s₀ + 3, 0))
+        (by rw [hu]; exact (hL _ _).mpr (.inl (.inr ⟨k₀, s₀, hmeet₀, rfl, rfl⟩)))
+      rw [hu] at hl₃
+      obtain ⟨s, ⟨p', g', hk', hs', -⟩, hb₃⟩ := splitLinks_output hL hl₃
+      obtain ⟨hw₃, hq₃⟩ := Prod.mk.inj hb₃
+      subst hq₃
+      have hpp : p' = p₀ := Option.some.inj (hk'.symm.trans hk₀)
+      subst hpp
+      obtain ⟨θ, hθ⟩ := d.onRaw_correct
+      have e1 := forget_solves_link hθ a₀ ha₁ (by rw [hu]; exact hguard hk₀)
+        (by rw [hw₁]; exact rayRef_splitUnion_point)
+      have e2 := forget_solves_link hθ a₁ ha₃ (by rw [hu]; exact houtput hk₀)
+        (by rw [hw₃]; exact rayRef_splitUnion_consumer hs')
+      rw [underlying_siteRay _ _ (plain1 hk₀), underlying_siteRay _ _ pc] at e1
+      rw [underlying_siteRay _ _ (plain2 hk₀), underlying_siteRay _ _ (plainG hs')] at e2
+      injection e1 with _ e1'
+      injection e2 with _ e2'
+      have hg' := congrFun e1' ⟨0, LocalisedStellar.arity_site (rootSite 0)⟩
+      have ht' := congrFun e2' ⟨0, LocalisedStellar.arity_site (rootSite 1)⟩
+      rw [Term.subst_of_ground gc] at hg'
+      have hss : s = s₀ := (hmu k₀ s ⟨p', g', _, hk₀, hs', hg',
+        ⟨Term.var, _, by rw [Term.subst_var]; exact ht'⟩⟩).2
+      subst hss
+      exact ⟨none, huniqF d u w₁ w₃ a₀ a₁ hu hw₁ hw₃ ha₁ ha₃⟩
+    · obtain ⟨s, hms⟩ := exists_outputMeets hf hG hk
+      obtain ⟨a, w, q, hl, ha⟩ := exists_edgeAt (hsat d) u (p := 1) (b := (8 * s + 3, 0))
+        (by rw [hu]; exact (hL _ _).mpr (.inl (.inr ⟨k, s, hms, rfl, rfl⟩)))
+      rw [hu] at hl
+      obtain ⟨s', hms', hb⟩ := splitLinks_output hL hl
+      obtain ⟨hw, hq⟩ := Prod.mk.inj hb
+      subst hq
+      exact ⟨some (Sum.inl ⟨(k, s'), hm, hms'⟩),
+        (Classical.choose_spec (hleg ⟨(k, s'), hm, hms'⟩)).2.2 d u w a hu hw ha⟩
+  have hsurj : ∀ d, ∃ i, d = cls i := by
+    intro d
+    let v₀ : Fin d.onRaw.presentation.graph.vertexCount := ⟨0, d.onRaw.connected.1⟩
+    rcases occurs_splitUnion (d.onRaw.presentation.map.vertexDefined v₀) with ⟨h1, h2⟩ | h1 |
+      ⟨s, hslt, h1⟩
+    · exact hstar d v₀ _ h2 (by omega)
+    · obtain ⟨-, w, q, hlw, -⟩ := exists_edgeAt (hsat d) v₀ (p := 0) (b := (2 * k₀, 0))
+        (by rw [h1]; exact hsym ((hL _ _).mpr (.inl (.inl ⟨k₀, hm₀, rfl, rfl⟩))))
+      rw [h1] at hlw
+      obtain ⟨k, ⟨p, hk, -⟩, hb⟩ := splitLinks_point hL hlw
+      obtain ⟨hw, -⟩ := Prod.mk.inj hb
+      exact hstar d w k (List.getElem?_eq_some_iff.mp hk).1 hw
+    · by_cases hex : ∃ k, OutputMeets l G k s
+      · obtain ⟨k, hmk⟩ := hex
+        obtain ⟨-, w, q, hlw, -⟩ := exists_edgeAt (hsat d) v₀ (p := 0) (b := (2 * k, 1))
+          (by rw [h1]; exact hsym ((hL _ _).mpr (.inl (.inr ⟨k, s, hmk, rfl, rfl⟩))))
+        rw [h1] at hlw
+        obtain ⟨k', ⟨p, g, hk', -, -⟩, hb⟩ := splitLinks_consumer hL hlw
+        obtain ⟨hw, -⟩ := Prod.mk.inj hb
+        exact hstar d w k' (List.getElem?_eq_some_iff.mp hk').1 hw
+      · have hno : ∀ k, ¬ OutputMeets l G k s := fun k hk => hex ⟨k, hk⟩
+        exact ⟨some (Sum.inr ⟨s, hslt, hno⟩),
+          (Classical.choose_spec (hlone ⟨s, hslt, hno⟩)).2.2 d ⟨v₀, h1⟩⟩
+  -- the classes are told apart by their labels
+  have hOn : ∀ i, ∃ m, OnStars (cls i) (splitLabels k₀ s₀ i) m := by
+    rintro (_ | (q | s))
+    · exact ⟨2, hOnF⟩
+    · exact ⟨1, (Classical.choose_spec (hleg q)).1⟩
+    · exact ⟨0, (Classical.choose_spec (hlone s)).1⟩
+  have hinj : ∀ i i', cls i = cls i' → i = i' := by
+    intro i i' he
+    obtain ⟨m, hm⟩ := hOn i
+    obtain ⟨m', hm'⟩ := hOn i'
+    have h1 := labels_sub_of_eq hm hm' he
+    have h2 := labels_sub_of_eq hm' hm he.symm
+    rcases i with _ | (⟨⟨j, s⟩, hq⟩ | ⟨s, hs⟩) <;> rcases i' with _ | (⟨⟨j', s'⟩, hq'⟩ | ⟨s', hs'⟩)
+    · rfl
+    · have := h1 1 (by simp [splitLabels])
+      simp [splitLabels] at this
+      omega
+    · have := h1 (2 * k₀) (by simp [splitLabels])
+      simp [splitLabels] at this
+      omega
+    · have := h2 1 (by simp [splitLabels])
+      simp [splitLabels] at this
+      omega
+    · have hj := h1 (2 * j) (by simp [splitLabels])
+      have hs := h1 (8 * s + 3) (by simp [splitLabels])
+      simp [splitLabels] at hj hs
+      have ej : j = j' := by omega
+      have es : s = s' := by omega
+      subst ej
+      subst es
+      rfl
+    · have := h1 (2 * j) (by simp [splitLabels])
+      simp [splitLabels] at this
+      omega
+    · have := h2 (2 * k₀) (by simp [splitLabels])
+      simp [splitLabels] at this
+      omega
+    · have := h2 (2 * j') (by simp [splitLabels])
+      simp [splitLabels] at this
+      omega
+    · have := h1 (8 * s + 3) (by simp [splitLabels])
+      simp [splitLabels] at this
+      have es : s = s' := by omega
+      subst es
+      rfl
+  refine ⟨cls, hsurj, hinj, fun k s hks => ?_, fun q => ?_, fun s => ?_⟩
+  · obtain ⟨rfl, rfl⟩ := hmu k s hks
+    exact ⟨hOnF, hEF⟩
+  · exact ⟨(Classical.choose_spec (hleg q)).1, (Classical.choose_spec (hleg q)).2.1⟩
+  · exact ⟨(Classical.choose_spec (hlone s)).1, (Classical.choose_spec (hlone s)).2.1⟩
+
+/-- **The census at the split tests, proved** (generated; ledger G1.eqc, given S0.* and L.hMGU; the
+statement `splitCensus`): the matched pair (`existsUnique_matchedPair`), the links
+(`linkedRefs_splitUnion_iff`), and the classes: the matched star's fork with the point and its
+consumer (`exists_forkClassAtLinks`), each leg (`exists_legClassAt`) and each lone consumer
+(`exists_isolatedClass`); a class with the matched star and another consumer is not correct, its
+own solution sending `f c` into that consumer's guard (`forget_solves_link`); every class has a
+vertex at a star of the arrow or is a lone consumer (`exists_edgeAt`), and the labels tell the
+classes apart. #564's hand count is right. Choice: through the class carrier. -/
+theorem splitCensus_holds : splitCensus := by
+  intro A B l hf c G hc hG
+  refine ⟨existsUnique_matchedPair hf hc hG, fun Asel hA => ?_⟩
+  have h := caseConditions_of_inFragment hf
+  exact ⟨linkedRefs_splitUnion_iff hA (plain_of h) (InTWith.plainTerm hc) (plainG_of hG.2.1),
+    split_classes hf hc hG hA⟩
+
+end SplitCensus
+
 end ContextualSufficiencyFull
 
 end TranscendentalSyntax.MLL.CaseTyped
