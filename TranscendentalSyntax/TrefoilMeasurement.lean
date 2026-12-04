@@ -38,14 +38,20 @@ that does not see presentations gives equivalent presentations the same value
   are exactly the hypotheses of `Locations.LinearPair.executionAssoc_presentationEquivalent`
   (`LinearTrefoil`), which gives the two bracketings as equivalent presentations; of
   `LinearTrefoil`'s results, the identity needs that one only.
+- **Minus the number of classes** is such a measure (`measureRespectsPresentation_neg_classCount`).
+  `RawConstellation.classCount` is the `n` for which `Fin n` numbers the correct saturated classes,
+  and `0` when there is none; with finitely many classes, it is their number
+  (`RawConstellation.FiniteClasses.hasClassCount`). Equivalent presentations have corresponding
+  classes, so the same number. For this measure the identity unfolds to the two bracketings having
+  equally many classes.
 
 **What this does not claim.**
 - **Not IN's Definition 11.** The library's execution is not associative on all constellations
   (`AssociativityCounterexample` in `Calibration`, #282), and the triples here form no set closed
   under execution: the identity is proved triple by triple. IN's later results, which assume a
   total associative product and values in the extended reals, are not transferred.
-- **No particular measure.** Which measures respect presentations, `p = −(number of classes)`
-  among them, is not treated here.
+- **One particular measure.** Of the measures that respect presentations, only minus the number of
+  classes is treated.
 - Not the triples outside colour-separated linear pairs, nor those with infinitely many classes,
   where `LinearTrefoil` does not give the two bracketings as equivalent presentations.
 
@@ -109,5 +115,103 @@ theorem LinearPair.trefoilIdentity (h : Λ.LinearPair S L (Φf.disjointUnion Φa
   trefoilIdentity_of_presentationEquivalent hp (h.executionAssoc_presentationEquivalent hMGU hc)
 
 end Locations
+
+/-! ## Minus the number of classes -/
+
+section Count
+
+variable {Φ Φ' : RawConstellation σ} {A : Bool → Nat → Prop}
+
+/-- **`Φ` has `n` classes** for `A`: its correct saturated classes are in bijection with
+`Fin n`. -/
+def RawConstellation.HasClassCount (Φ : RawConstellation σ) (A : Bool → Nat → Prop) (n : Nat) :
+    Prop :=
+  Nonempty (IndexBijection (RayInjectiveCorrectSaturatedDiagram (quotientOfRaw Φ) A) (Fin n))
+
+open Classical in
+/-- **The number of classes** of `Φ` for `A`: the `n` with `Φ.HasClassCount A n`, and `0` when
+there is none. With finitely many classes it is their number
+(`RawConstellation.FiniteClasses.hasClassCount`). -/
+noncomputable def RawConstellation.classCount (Φ : RawConstellation σ)
+    (A : Bool → Nat → Prop) : Nat :=
+  if h : ∃ n, Φ.HasClassCount A n then Classical.choose h else 0
+
+/-- The number is unique: `Fin m` and `Fin n` in bijection have `m = n`. -/
+theorem RawConstellation.HasClassCount.unique {m n : Nat} (hm : Φ.HasClassCount A m)
+    (hn : Φ.HasClassCount A n) : m = n :=
+  let ⟨f⟩ := hm
+  let ⟨g⟩ := hn
+  (f.symm.trans g).eq_of_fin
+
+theorem RawConstellation.classCount_eq {n : Nat} (h : Φ.HasClassCount A n) :
+    Φ.classCount A = n := by
+  have hex : ∃ n, Φ.HasClassCount A n := ⟨n, h⟩
+  unfold RawConstellation.classCount
+  rw [dite_eq_left hex]
+  exact (Classical.choose_spec hex).unique h
+
+/-- **Equivalent presentations have the same number of classes**: their classes correspond
+(`RayInjectiveCorrectSaturatedDiagram.transportBijection`). -/
+theorem RawConstellation.HasClassCount.of_presentationEquiv {n : Nat} (e : Φ.PresentationEquiv Φ')
+    (h : Φ.HasClassCount A n) : Φ'.HasClassCount A n :=
+  let ⟨f⟩ := h
+  ⟨(RayInjectiveCorrectSaturatedDiagram.transportBijection e).symm.trans f⟩
+
+theorem RawConstellation.classCount_presentationEquivalent (h : Φ.PresentationEquivalent Φ') :
+    Φ.classCount A = Φ'.classCount A := by
+  obtain ⟨e⟩ := h
+  by_cases hex : ∃ n, Φ.HasClassCount A n
+  · obtain ⟨n, hn⟩ := hex
+    rw [RawConstellation.classCount_eq hn,
+      RawConstellation.classCount_eq (hn.of_presentationEquiv e)]
+  · have hex' : ¬ ∃ n, Φ'.HasClassCount A n := fun ⟨n, hn⟩ =>
+      hex ⟨n, hn.of_presentationEquiv e.symm⟩
+    unfold RawConstellation.classCount
+    rw [dite_eq_right hex, dite_eq_right hex']
+
+/-- A list's members without repetitions. -/
+private def dedup {α : Type} [DecidableEq α] : List α → List α
+  | [] => []
+  | a :: l => if a ∈ l then dedup l else a :: dedup l
+
+private theorem mem_dedup {α : Type} [DecidableEq α] {a : α} :
+    ∀ {l : List α}, a ∈ dedup l ↔ a ∈ l
+  | [] => Iff.rfl
+  | b :: l => by
+      by_cases hb : b ∈ l
+      · rw [dedup, ite_eq_left hb, mem_dedup, List.mem_cons]
+        exact ⟨Or.inr, fun h => h.elim (fun h' => h' ▸ hb) id⟩
+      · rw [dedup, ite_eq_right hb, List.mem_cons, List.mem_cons, mem_dedup]
+
+private theorem nodup_dedup {α : Type} [DecidableEq α] : ∀ l : List α, (dedup l).Nodup
+  | [] => List.nodup_nil
+  | b :: l => by
+      by_cases hb : b ∈ l
+      · rw [dedup, ite_eq_left hb]
+        exact nodup_dedup l
+      · rw [dedup, ite_eq_right hb]
+        exact List.nodup_cons.mpr ⟨fun h => hb (mem_dedup.mp h), nodup_dedup l⟩
+
+/-- **With finitely many classes, `classCount` is their number**: the classes listed once each
+are in bijection with `Fin (Φ.classCount A)` (`IndexBijection.ofComplete`). -/
+theorem RawConstellation.FiniteClasses.hasClassCount (h : Φ.FiniteClasses A) :
+    Φ.HasClassCount A (Φ.classCount A) := by
+  classical
+  obtain ⟨L, hL⟩ := h
+  have hn : Φ.HasClassCount A (dedup L).length :=
+    ⟨(IndexBijection.ofComplete (dedup L) (nodup_dedup L) fun d => mem_dedup.mpr (hL d)).symm⟩
+  rw [RawConstellation.classCount_eq hn]
+  exact hn
+
+/-- **Minus the number of classes does not see presentations**, so IN Prop 12 holds for it
+wherever `Locations.LinearPair.trefoilIdentity` applies. By hand, with `|·|` the number of
+classes, IN's measurement is then `M(X, Y) = |X| + |Y| − |X ⊎ Y|` for the library's execution,
+whose classes are its stars, one for each class of its input. -/
+theorem measureRespectsPresentation_neg_classCount (A : Bool → Nat → Prop) :
+    MeasureRespectsPresentation (fun X : RawConstellation σ => -(X.classCount A : Int)) :=
+  fun h => congrArg (fun n : Nat => -(n : Int))
+    (RawConstellation.classCount_presentationEquivalent h)
+
+end Count
 
 end TranscendentalSyntax.SourceStellar
