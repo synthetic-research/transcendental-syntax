@@ -15,7 +15,12 @@ introduce a category or quotient by these kernels until preservation is proved."
 statement-first specification: every target and every fixture is a `def … : Prop`, stated before
 any proof. The proofs are in `CaseTyped.ContextualCutsProofs`, the fixtures' and the
 counterexamples' in `CaseTyped.ContextualCutsCalibration`, which nothing imports. Every declaration
-here is in the namespace `ContextualCuts`.
+here is in the namespace `ContextualCuts`. **Status: all nine statements are proved as stated, and
+none was found false: `multiplicityContract`, `blockBridge`, `principalBlock`, `compositeStars`,
+`guardedPartitionLaw` and `guardedPartitionCongruence` in `CaseTyped.ContextualCutsProofs`, and
+`splitComposites`, `splitCutSeparator` and `entryCutSeparator` in
+`CaseTyped.ContextualCutsCalibration`; each docstring names its proof.** The module's code has not
+changed since the commit that stated it.
 
 **The composition is an actual execution.** A composite of `f : A → B` and `g : B → C` is an
 execution of the wired cut of `f` against `g` at the arrows' placement (`CompositeExecution`), every
@@ -189,7 +194,8 @@ open ConstantSplitCensus BoundaryTestCensus ContextualSufficiency ContextualSuff
 /-! ## 1. The contract and the kernel, for multiplicity -/
 
 /-- **An interface meets B1.5's contract for class multiplicity exactly when it refines the star
-count** (generated; ledger G1.eqc, given S0.*; the review of #564, next item 1: "Prove the direct
+count** (generated, proved in `CaseTyped.ContextualCutsProofs`: `multiplicityContract_holds`;
+ledger G1.eqc, given S0.*; the review of #564, next item 1: "Prove the direct
 FragmentContract iff refinement corollary for multiplicity, with nonempty test class"): #564's test
 class is nonempty at every generated type `A`; and for every selection of both boundary sites'
 colours and every interface `I` on presentations, `I` meets the contract for class multiplicity
@@ -243,7 +249,8 @@ def composeGuarded
 /-! ## 3. The guarded partition's composition law -/
 
 /-- **The bridge: a block meets a preimage exactly when the output and the guard unify**
-(generated; ledger G1.comp, given S0.*; the review of #564, next item 3, "the nonempty-intersection
+(generated, proved in `CaseTyped.ContextualCutsProofs`: `blockBridge_holds`; ledger G1.comp,
+given S0.*; the review of #564, next item 3, "the nonempty-intersection
 iff unifiable bridge"): for arrows `l : A → B` and `m : B → C` of the fragment, a case `(gₖ, tₖ)` of
 `l` and a case `(g'ⱼ, t'ⱼ)` of `m`, `tₖ` and `g'ⱼ` unify exactly when `⟦gₖ⟧ ∩ f⁻¹⟦g'ⱼ⟧` is nonempty,
 `f` the function of `l`. *By hand:* #570's `outputMeetsSemantic`, for the family of the one guard
@@ -253,7 +260,8 @@ def blockBridge : Prop :=
     ∀ p ∈ l, ∀ q ∈ m, (LocalisedStellar.Unifiable p.2 q.1 ↔
       ∃ x, blockOf A p.1 x ∧ ∃ y, functionOf A B l x y ∧ blockOf B q.1 y)
 
-/-- **The block of a principal case** (generated; ledger G1.comp, given S0.*; the review of #564,
+/-- **The block of a principal case** (generated, proved in `CaseTyped.ContextualCutsProofs`:
+`principalBlock_holds`; ledger G1.comp, given S0.*; the review of #564,
 next item 3, "MGU/typed grounding"; #564's hand analysis: "a value `c = θgₖ` with `f c = θtₖ = ψg'ⱼ`
 gives a unifier of `tₖ` and `g'ⱼ`, which factors through `σ`, so `c` is an instance of `σgₖ`;
 conversely every instance of `σgₖ` is one of `gₖ` that `f` sends into `⟦g'ⱼ⟧`"): for arrows
@@ -265,8 +273,9 @@ def principalBlock : Prop :=
       blockOf A (Term.subst σ p.1) =
         fun x => blockOf A p.1 x ∧ ∃ y, functionOf A B l x y ∧ blockOf B q.1 y
 
-/-- **The stars of every composite, read through its presentations** (generated; ledger G1.comp,
-given S0.*, S1.wire and L.hMGU; D-3's Lemma A; the review of #570, next item 2, "using actual
+/-- **The stars of every composite, read through its presentations** (generated, proved in
+`CaseTyped.ContextualCutsProofs`: `compositeStars_holds`; ledger G1.comp, given S0.*, S1.wire and
+L.hMGU; D-3's Lemma A; the review of #570, next item 2, "using actual
 wired-cut execution … with the exact domain/HMGU hypotheses"): for arrows `l : A → B` and
 `m : B → C` of the fragment,
 - *existence, apart*: with principal unifiers, a composite exists, at the atom `1`;
@@ -291,8 +300,9 @@ def compositeStars : Prop :=
             ∃ π : IndexBijection (Fin n.length) {kj : Nat × Nat // UnifiablePair l m kj},
               ∀ i : Fin n.length, PrincipalCase l m (π.forward i).1 n[(i : Nat)]
 
-/-- **The guarded partition's composition law** (generated; ledger G1.comp, given S0.* and S1.wire;
-the review of #564, next item 3, and of #570, next item 2: "proving the nonempty
+/-- **The guarded partition's composition law** (generated, proved in
+`CaseTyped.ContextualCutsProofs`: `guardedPartitionLaw_holds`; ledger G1.comp, given S0.* and
+S1.wire; the review of #564, next item 3, and of #570, next item 2: "proving the nonempty
 preimage-intersection blocks, output function and closure"): for arrows `l : A → B` and
 `m : B → C` of the fragment, every presentation `n` of every composite of `l` and `m`, at every cut
 atom, execution and relocation, has the guarded partition that `composeGuarded` reads off the
@@ -308,8 +318,9 @@ def guardedPartitionLaw : Prop :=
       ∀ n, Presents E n →
         guardedPartition A C n = composeGuarded (guardedPartition A B l) (guardedPartition B C m)
 
-/-- **The guarded partition is a congruence for composition** (generated; ledger G1.comp, given
-S0.* and S1.wire; the review of #564, next item 3: "independence of representatives at that finer
+/-- **The guarded partition is a congruence for composition** (generated, proved in
+`CaseTyped.ContextualCutsProofs`: `guardedPartitionCongruence_holds`; ledger G1.comp, given S0.* and
+S1.wire; the review of #564, next item 3: "independence of representatives at that finer
 equality"): for arrows `l, l' : A → B` and `m, m' : B → C` of the fragment with
 `guardedPartition l = guardedPartition l'` and `guardedPartition m = guardedPartition m'`, every
 presentation of every composite of `l` and `m` and every presentation of every composite of `l'` and
@@ -342,15 +353,17 @@ abbrev unitForkTwoOne : Cases := [(inlTerm unitTerm, unitTerm), (inrTerm unitTer
 
 /-! ## 3. A composite with a split second factor, calibration -/
 
-/-- **Composition with a subsequent split** (calibration; ledger G1.comp, given S0.*, S1.wire and
-L.hMGU; the review of #570, next item 2: "Test sequential composition with a subsequent split"): at
-`2 → 2`, the one-star constant `[(x, inl ⋆)]`, the one-star identity `[(x, x)]` and the split
-identity `[(inl ⋆, inl ⋆), (inr ⋆, inr ⋆)]` are arrows of the fragment; with principal unifiers each
-of the first two has a composite with the split identity; and at every cut atom, every presentation
-of every composite of the constant with the split identity has one star and the constant's guarded
-partition, and every presentation of every composite of the identity with it has two stars and the
-split identity's guarded partition. *By hand:* the constant's output `inl ⋆` meets the split's
-first guard only; the identity's output `x` meets both; the law gives the guarded partitions. -/
+/-- **Composition with a subsequent split** (calibration, proved in
+`CaseTyped.ContextualCutsCalibration`: `splitComposites_holds`; ledger G1.comp, given S0.*, S1.wire
+and L.hMGU; the review of #570, next item 2: "Test sequential composition with a subsequent
+split"): at `2 → 2`, the one-star constant `[(x, inl ⋆)]`, the one-star identity `[(x, x)]` and
+the split identity `[(inl ⋆, inl ⋆), (inr ⋆, inr ⋆)]` are arrows of the fragment; with principal
+unifiers each of the first two has a composite with the split identity; and at every cut atom,
+every presentation of every composite of the constant with the split identity has one star and the
+constant's guarded partition, and every presentation of every composite of the identity with it
+has two stars and the split identity's guarded partition. *By hand:* the constant's output `inl ⋆`
+meets the split's first guard only; the identity's output `x` meets both; the law gives the
+guarded partitions. -/
 def splitComposites : Prop :=
   InFragment Fixtures.two Fixtures.two constTwo ∧ InFragment Fixtures.two Fixtures.two idTwo ∧
     InFragment Fixtures.two Fixtures.two splitIdTwo ∧
@@ -368,8 +381,9 @@ def splitComposites : Prop :=
 
 /-! ## 2. The cut counterexample, calibration -/
 
-/-- **The star count and `oneStar` are no congruence for composition** (calibration; ledger G1.comp,
-given S0.*, S1.wire and L.hMGU; the review of #564, next item 2: "constant and identity on 2 have
+/-- **The star count and `oneStar` are no congruence for composition** (calibration, proved in
+`CaseTyped.ContextualCutsCalibration`: `splitCutSeparator_holds`; ledger G1.comp, given S0.*,
+S1.wire and L.hMGU; the review of #564, next item 2: "constant and identity on 2 have
 equal starCount and oneStar, but postcomposition by the split identity yields different counts. Use
 actual CompositeExecution and admissible outputs; quantify over representatives where needed"):
 at `2 → 2`, the constant `[(x, inl ⋆)]` and the identity `[(x, x)]` are arrows of the fragment
@@ -408,8 +422,9 @@ def splitCutSeparator : Prop :=
 
 /-! ## 4. The entry kernels under cut, calibration -/
 
-/-- **The entry kernels are no congruence for composition** (calibration; ledger G1.comp, given
-S0.*, S1.wire and L.hMGU; the review of #566: "test whether *the exact entry kernels*, rather than
+/-- **The entry kernels are no congruence for composition** (calibration, proved in
+`CaseTyped.ContextualCutsCalibration`: `entryCutSeparator_holds`; ledger G1.comp, given S0.*,
+S1.wire and L.hMGU; the review of #566: "test whether *the exact entry kernels*, rather than
 merely guardSet/sharing, fail congruence: candidate at 1→1, f=[+i(x),−o(x)] and f'=[+i(⋆),−o(⋆)]
 are one-star, same function, hence SameEntries and SameEpsilonEntries. Precompose with
 h:2→1 = {[+i(inl x),−o(x)],[+i(inr y),−o(y)]}, x,y:1 … prove through actual cuts and check the

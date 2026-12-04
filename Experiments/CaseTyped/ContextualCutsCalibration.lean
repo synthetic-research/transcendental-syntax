@@ -5,9 +5,84 @@ import Experiments.CaseTyped.ContextualCutsProofs
 
 The case-typed regime R_c⁺ (#58, C3) is an experimental alternative in the blueprint's sense
 (role X): semantics that the sources do not define, not ES2022 as printed; (c) stays the established
-reconstruction in the main library. This module proves the calibration statements of
-`CaseTyped.ContextualCuts`. Nothing imports it, no statement of any module is changed here, and
-every declaration is in the namespace `ContextualCuts`.
+reconstruction in the main library. This module proves the three calibration statements of
+`CaseTyped.ContextualCuts`, after the reviews of #564 (7404353405, item 2), #566 (7404349667) and
+#570 (6184892318, item 2). Nothing imports it, no statement of any module is changed here, and
+every declaration is in the namespace `ContextualCuts`. **The three are proved as stated, and none
+was found false: `splitComposites`, `splitCutSeparator` and `entryCutSeparator`.**
+
+**What it proves.**
+- *The fixtures* are arrows of the fragment (`inFragment_of_caseConditions`): #570's one-star
+  constant `inl ⋆`, one-star identity and split identity of `2`, its identity of `1`, and
+  `[(⋆, ⋆)]` at `1 → 1` and `h = [(inl x, x), (inr y, y)]` at `2 → 1`; and their unifiable pairs.
+- *3. A composite with a split second factor* (`splitComposites_holds`): read through
+  `compositeStars_holds`, every presentation of every composite of the constant with the split
+  identity has one star, `[+i(m), −o(inl ⋆)]` for a variable `m`, the constant's up to renaming,
+  the principal unifier of `inl ⋆` with itself sending `x` to a variable; and every presentation of
+  every composite of the identity with it has the split identity's two stars, each principal
+  unifier sending `x` to the guard. One star set gives one guarded partition, as the law
+  predicts.
+- *2. The cut counterexample* (`splitCutSeparator_holds`): the constant and the identity agree at
+  every test of #564's class in class multiplicity and `⊥1` counting classes (#564's
+  `multiplicityKernel`, #566's `orthogonalOneKernel`); their composites with the split identity
+  present one star and two, and an equivalence of presentations carries the classes one to one
+  (`transportBijection`), #564's census counting one class per star; so one class against two at
+  every test of the class.
+- *4. The entry kernels under cut* (`entryCutSeparator_holds`): `[(x, x)]` and `[(⋆, ⋆)]` at
+  `1 → 1` have one function, so one entry kernel and one entry support over the class (#566's
+  `entriesKernel`); after `h`, every presentation of a composite with the first has `h`'s stars up
+  to renaming, the principal unifier of `x` and `x` sending both to one variable, and with the
+  second `[(inl ⋆, ⋆), (inr ⋆, ⋆)]`, the principal unifier sending `x` to `⋆`; through the
+  presentations, the entries at `[−i(inl ⋆)] ⊎ (ε ⊎ ∅)` are #564's census's
+  (`rayInjectiveExecutionEntries_presentationEquiv`, `entryCensus_holds`), and the unmatched guard
+  `[+i(inr y)]` of the first is no entry of the second.
+
+**Source contract.** The statements are `CaseTyped.ContextualCuts`'; its source contract is theirs.
+The facts used, besides the proofs module's: from #564 (`CaseTyped.ContextualSufficiencyProofs`):
+`inFragment_of_caseConditions`, `classCensus_holds`, `entryCensus_holds` and
+`multiplicityKernel_holds` (ll. 520, 1714, 1727 and 1778); from #566
+(`CaseTyped.ContextualSufficiencyKernels`): `starEntry_eq_iff`, `guardEntry_eq_iff`,
+`orthogonalOneKernel_holds`, `expectedEntry_of_starEntry_eq`, `entriesKernel_holds`,
+`functionOf_eq_of_sharing` and `guardSet_eq_of_sharing` (ll. 197, 236, 458, 557, 801, 910 and 927);
+from #570 (`CaseTyped.ContextualSufficiencyFullProofs`): `guardPartition_eq_of_guardSet` (l. 1703);
+`exists_composite_arrowTyping` (`CaseTyped.ArrowCategory`, l. 453);
+`RayInjectiveCorrectSaturatedDiagram.transportBijection`
+(`TranscendentalSyntax.PresentationExecution`, l. 57);
+`rayInjectiveExecutionEntries_presentationEquiv` (`TranscendentalSyntax.ExecutionEntries`,
+l. 256); `IndexBijection.eq_of_fin`
+(`TranscendentalSyntax.CyclicCovers`, l. 80).
+
+**What is not claimed.** That the star count, `oneStar` or the entry kernels fail as direct-test
+kernels: they are as #564 and #566 prove; the separators show only that none is a congruence for
+composition. Nothing beyond the fixtures and the tests named; no category or quotient.
+
+**Choices made here.**
+- *The fixtures* are #570's where it has them (`constTwo`, `idTwo`, `splitIdTwo`, `idOne`), and the
+  specification's three new ones.
+- *The separators quantify over every composite, cut atom and presentation*, and read the
+  presentations' stars off `compositeStars_holds`; the observations are transported along the
+  presentations, never computed on a chosen execution.
+- *The guarded partitions of `splitComposites` are compared through the stars up to renaming*
+  (`functionOf_eq_of_sharing`, `guardSet_eq_of_sharing`, `guardPartition_eq_of_guardSet`), which
+  the law then predicts.
+- *The private helpers copy, since calibration modules cannot be imported*: from #564's proofs,
+  `finCastBijection` and, as `indexBijectionOf`, `starsBijection`; from #566's calibration,
+  `ground_unit`, `isValue_two_cases`, `not_unifiable_inl_inr_terms`, `functionOf_eq_one` and
+  `caseConditions_inlInr`, the last with its guards' matching as hypotheses; from #570's
+  calibration, `unifiable_self`, `getElem?_pair` and the fixtures' membership of the fragment
+  (`caseConditions_single` generalises its `caseConditions_constTwo` and #566's
+  `caseConditions_const`).
+
+**Choice.** The three theorems use `Classical.choice`, through `CompositeExecution`, the class
+carrier and the presentations.
+
+**Ledger** (plan §4). Scope: base. Supplied here: nothing. Calibration, proved:
+`splitComposites_holds`, `splitCutSeparator_holds` and `entryCutSeparator_holds` (G1.comp, given
+S0.*, S1.wire and L.hMGU). The private helpers have no rows.
+
+**Imports.** `CaseTyped.ContextualCutsProofs`, for `compositeStars_holds` and the presentations,
+and through it the statements and #557's, #561's, #564's, #566's and #570's lemmas. Nothing imports
+this module.
 -/
 
 namespace TranscendentalSyntax.MLL.CaseTyped

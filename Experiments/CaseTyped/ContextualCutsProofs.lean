@@ -6,9 +6,115 @@ import Experiments.CaseTyped.ContextualSufficiencyFullProofs
 
 The case-typed regime R_c⁺ (#58, C3) is an experimental alternative in the blueprint's sense
 (role X): semantics that the sources do not define, not ES2022 as printed; (c) stays the established
-reconstruction in the main library. This module proves the generated statements of
-`CaseTyped.ContextualCuts`. Every declaration is in the namespace `ContextualCuts`, and no statement
-or definition of any module is changed here.
+reconstruction in the main library. This module proves the six generated statements of
+`CaseTyped.ContextualCuts`, after the reviews of #564 (7404353405), #566 (7404349667) and #570
+(6184892318). Every declaration is in the namespace `ContextualCuts`, and no statement or definition
+of any module is changed here. **The six are proved as stated, and none was found false.**
+
+**What it proves.**
+- *1. The multiplicity contract* (`multiplicityContract_holds`): #564's test class is nonempty at
+  every generated type (`testClass_nonempty`), and #564's `multiplicityKernel` decides the contract
+  at one test, so an interface meets it exactly when it refines the star count.
+- *Terms*: a substitution's image is a variable only at a variable; a principal unifier factors
+  every unifier on every term, and a renamed one is principal.
+- *3. The bridge and the block of a principal case* (`blockBridge_holds`, `principalBlock_holds`):
+  #570's `outputMeetsSemantic` for the family of one guard, whose closed sorted instances are its
+  block (`instanceSet_iff_blockOf`); and `⟦σgₖ⟧ = ⟦gₖ⟧ ∩ f⁻¹⟦g'ⱼ⟧`, a unifier of the two matched
+  cases factoring through the principal one.
+- *The stars of every composite* (`composite_occurrences`): for every execution of the wired cut of
+  two arrows of the fragment, D-3's occurrences correspond one to one to the unifiable pairs
+  (`composite_execution_pairs_perStar`, `solvablePair_caseStars_iff`), and each occurrence's star is
+  a variant of `[+i(σgₖ), −o(τt'ⱼ)]` (`classStar_principalCase`): the principal solution of its
+  diagram at the two factors' stars is a principal unifier of the pair, every unifier being a
+  solution of the diagram's equations with the wire taking the common value; nothing is frozen, and
+  the output star's rays are `f`'s input and `g`'s output under it, every ray of the cut union
+  being a site ray (`siteRay_of_compositeUnion`), so a variant of DT's star
+  (`groundStar_variant_of_rays`).
+- *Presentations* (`exists_presents`, `presents_principalCases`, `inFragment_of_presents`): a
+  composite, of finite support, presents the list of its stars, each a variant of a principal case
+  (`presentationEquivalent_ofList`, `presentationEquivalent_ofList_of_variants`); every presentation
+  renames each star, so has the principal cases, one per unifiable pair, and is in the fragment:
+  typed through the composite's typing (Lemma A, `rayTyped_of_variant`), determinate through the
+  factors' determinacy and the unifier, its guards disjoint and exhaustive by the blocks.
+- *3. The stars, the law and the congruence* (`compositeStars_holds`, `guardedPartitionLaw_holds`,
+  `guardedPartitionCongruence_holds`): existence under `HMGU` (`exists_composite_arrowTyping`); the
+  function of a presentation is `g ∘ f`, read through the principal cases, and its blocks are the
+  nonempty `⟦gₖ⟧ ∩ f⁻¹⟦g'ⱼ⟧`; so the composite's guarded partition is `composeGuarded` of the
+  factors', at every execution and every presentation.
+
+**Source contract.** The statements are `CaseTyped.ContextualCuts`'; its source contract is theirs.
+The facts used, none changed:
+- D-3 (`CaseTyped.Composition`): `compositeUnion_rayRef_cases_perStar`, `composite_line_perStar`,
+  `composite_solves_iff_perStar`, `composite_outputRay_eq_perStar`,
+  `composite_outputRay_cases_perStar`, `composite_starShape_perStar` and
+  `composite_execution_pairs_perStar` (ll. 451, 865, 909, 1767, 1812, 1834 and 3902);
+  `LinkDiagram.solves_solutionAt` and `LinkDiagram.exists_eq_subst_solutionAt`
+  (`CaseTyped.ChainExecutions`, ll. 1248 and 1259); `composite_arrowTyping`,
+  `exists_composite_arrowTyping` and `compositeExecution_cutAtom` (`CaseTyped.ArrowCategory`,
+  ll. 462, 453 and 418).
+- #564 (`CaseTyped.ContextualSufficiencyProofs`): `caseStars_eq_some`, `occurs_caseStars`,
+  `rayRef_caseStars`, `caseConditions_of_inFragment`, `inFragment_of_caseConditions` and
+  `multiplicityKernel_holds` (ll. 168, 175, 182, 432, 520 and 1778); #566
+  (`CaseTyped.ContextualSufficiencyKernels`): `starEntry_eq_iff`, `functionOf_of_matched` and
+  `matched_of_functionOf` (ll. 197, 512 and 528); #570
+  (`CaseTyped.ContextualSufficiencyFullProofs`): `exists_commonInstance` and
+  `outputMeetsSemantic_holds` (ll. 173 and 1656).
+- Presentations: `presentationEquivalent_ofList` (`CaseTyped.ConsumerTests`, l. 1018),
+  `RayTyped.rename` (`CaseTyped.ErasureInvariance`, l. 298); terms:
+  `SourceDualDescent.rename_subst` and `SourceDualDescent.subst_subst`
+  (`TranscendentalSyntax.RayDuality`, ll. 249 and 261), `FreeTermLifts.hasVar_subst`
+  (`TranscendentalSyntax.FreeTermLifts`, l. 325).
+
+**What is not claimed.** Nothing beyond the statements: no category or quotient by any kernel, no
+minimality or full abstraction of the guarded partition (its preservation only), nothing for
+composites of arrows outside the fragment, with pads, or against tests outside #564's class. The
+raw observations stay apart from `P_sh`, and `≃_c` stays the equality for functional substitution.
+No closure of B1.5 or of C3; nothing at N; nothing about HoTT, dependent types or identity types.
+
+**Choices made here.**
+- *The composite's cut is read at the atom `1` of the typing `[A, B, C]`*, as
+  `CaseTyped.ArrowQuotientProofs` reads Lemma A (`compositeExecution_cutAtom`, `typing3`).
+- *A principal case is read off the occurrence's diagram*, not chosen among mgus: the principal
+  solution at the two factors' stars is the unifier, and its principality is that of the diagram's
+  solution (`LinkDiagram.exists_eq_subst_solutionAt`).
+- *No pads*: the factors' rays are site rays, so the output star has the two rays of DT's star, and
+  a presentation's case is read off it without erasing anything.
+- *The bridge is #570's `outputMeetsSemantic`* for the family `[(Γ, g'ⱼ)]` of the one guard, as the
+  brief asks, `Γ` the context typing `m`'s case.
+- *The fragment of a presentation* is shown by #564's conditions (`inFragment_of_caseConditions`),
+  the guards' disjointness and exhaustiveness read semantically through the blocks.
+- *Helpers*: `unifiable_iff_subst` is a private copy of #564's, #566's and #570's private lemma, and
+  `pairsBijection` and `variantMapOf` private constructions; `typing3` is a private abbreviation.
+
+**Choice.** `Classical.choice` is used by 15 of the 26 public declarations: the six `_holds`
+theorems, through the class carrier (`multiplicityContract_holds`), `caseConditions_of_inFragment`
+or `CompositeExecution`; and `perStarArrow_caseStars`, `siteRay_of_compositeUnion`,
+`classStar_principalCase`, `composite_occurrences`, `presentationEquivalent_ofList_of_variants`,
+`presents_principalCases`, `exists_unifiablePair`, `inFragment_of_presents` and `exists_presents`,
+through `caseConditions_of_inFragment`, `SiteRelocation.relocate`, `freezeRay` or a choice of
+occurrences, variants or cases. Choice-free: `testClass_nonempty`, `eq_var_of_subst_eq_var`,
+`principalUnifier_factor`, `principalUnifier_rename`, `instanceSet_iff_blockOf`,
+`not_plain_of_rayRef_caseStars`, `solvablePair_caseStars_iff`, `groundStar_variant_of_rays`,
+`starAt_caseStars`, `positionsOccurrences` and `rayTyped_of_variant`.
+
+**Ledger** (plan §4). Scope: base. Supplied here: nothing. Generated, proved:
+`multiplicityContract_holds` (G1.eqc, given S0.*); `blockBridge_holds` and `principalBlock_holds`
+(G1.comp, given S0.*); `compositeStars_holds` (G1.comp, given S0.*, S1.wire and L.hMGU);
+`guardedPartitionLaw_holds` and `guardedPartitionCongruence_holds` (G1.comp, given S0.* and
+S1.wire). Support, proved: `testClass_nonempty`, `not_plain_of_rayRef_caseStars`,
+`perStarArrow_caseStars`, `groundStar_variant_of_rays`, `starAt_caseStars`, `positionsOccurrences`
+and `inFragment_of_presents` (S0.sequent); `eq_var_of_subst_eq_var` and `instanceSet_iff_blockOf`
+(S0.pres); `principalUnifier_factor`, `principalUnifier_rename`, `solvablePair_caseStars_iff`,
+`siteRay_of_compositeUnion`, `classStar_principalCase`, `composite_occurrences`,
+`presents_principalCases` and `exists_unifiablePair` (S0.exec);
+`presentationEquivalent_ofList_of_variants` and `exists_presents` (S0.interface);
+`rayTyped_of_variant` (S0.universe). Private helpers have no rows.
+
+**Imports.** `CaseTyped.ContextualCuts`, the statements;
+`CaseTyped.ContextualSufficiencyFullProofs`, for #570's `outputMeetsSemantic_holds` and
+`exists_commonInstance`, and through it #564's and #566's proofs, D-3's composition
+(`CaseTyped.Composition`, `CaseTyped.ArrowCategory`) and the presentations' transport. No
+calibration module.
 -/
 
 namespace TranscendentalSyntax.MLL.CaseTyped
@@ -263,7 +369,8 @@ theorem groundStar_variant_of_rays {s : RawStar signature} {G T : Term signature
 
 /-- **Every ray of a composite's cut union of two presentations is a site ray** (support; ledger
 S0.exec): `f`'s and `g`'s rays, relocated, and the wire's, the factors having no pad
-(`compositeUnion_rayRef_cases_perStar`). No choice beyond the lemma's. -/
+(`compositeUnion_rayRef_cases_perStar`). Choice: through `SiteRelocation.relocate`, in the cut
+union. -/
 theorem siteRay_of_compositeUnion {κ : Nat → Option (CaseSort genSignature.Base)} {a b c : Nat}
     {ρ₀ ρ₁ : SiteRelocation} (hρ : CompositeRelocations ρ₀ ρ₁)
     (hf : PerStarArrow κ a b (caseStars l)) (hg : PerStarArrow κ b c (caseStars m)) {k p : Nat}
