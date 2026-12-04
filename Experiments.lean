@@ -218,6 +218,9 @@ import Experiments.CaseTyped.CentralTwoCategories
 import Experiments.CaseTyped.CentralComparison
 import Experiments.CaseTyped.CentralComparisonProofs
 import Experiments.CaseTyped.CentralComparisonCalibration
+import Experiments.CaseTyped.ContextualSufficiency
+import Experiments.CaseTyped.ContextualSufficiencyProofs
+import Experiments.CaseTyped.ContextualSufficiencyCalibration
 import Experiments.CaseTyped.CentralComparisonGate
 import Experiments.CaseTyped.CentralComparisonGateCalibration
 import Experiments.ColouredResidualRealisation

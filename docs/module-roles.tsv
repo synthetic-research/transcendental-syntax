@@ -636,6 +636,9 @@ Experiments.CaseTyped.CentralTwoCategories	X
 Experiments.CaseTyped.CentralComparison	X
 Experiments.CaseTyped.CentralComparisonProofs	X
 Experiments.CaseTyped.CentralComparisonCalibration	X
+Experiments.CaseTyped.ContextualSufficiency	X
+Experiments.CaseTyped.ContextualSufficiencyProofs	X
+Experiments.CaseTyped.ContextualSufficiencyCalibration	X
 Experiments.CaseTyped.CentralComparisonGate	X
 Experiments.CaseTyped.CentralComparisonGateCalibration	X
 Experiments.ColouredResidualRealisation	X
