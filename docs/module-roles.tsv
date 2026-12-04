@@ -141,6 +141,7 @@ TranscendentalSyntax.RelativeConnectives	P	root
 TranscendentalSyntax.LocatedBehaviours	P	root
 TranscendentalSyntax.LinearLocated	P	root
 TranscendentalSyntax.LinearTrefoil	P	root
+TranscendentalSyntax.TrefoilMeasurement	P	root
 TranscendentalSyntax.ProofStructureTestExistence	P	root
 TranscendentalSyntax.SequentTestClasses	P	root
 TranscendentalSyntax.SwitchingGraphWalks	P	root
@@ -292,6 +293,7 @@ Calibration.HyperexecutionSelectionGate	C
 Calibration.InfiniteAcyclic	C
 Calibration.LinearLocatedExamples	C
 Calibration.LinearTrefoilExamples	C
+Calibration.TrefoilMeasurementExamples	C
 Calibration.LocatedBehavioursExamples	C
 Calibration.MatchableVsExecutable	C
 Calibration.MatchingExamples	C
