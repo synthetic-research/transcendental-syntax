@@ -47,9 +47,10 @@ that does not see presentations gives equivalent presentations the same value
 
 **What this does not claim.**
 - **Not IN's Definition 11.** The library's execution is not associative on all constellations
-  (`AssociativityCounterexample` in `Calibration`, #282), and the triples here form no set closed
-  under execution: the identity is proved triple by triple. IN's later results, which assume a
-  total associative product and values in the extended reals, are not transferred.
+  (`AssociativityCounterexample` in `Calibration`, #282), and the identity is proved triple by
+  triple, not on a set of constellations closed under execution. IN's later results, which use
+  its associative product throughout (as in Proposition 36) and the extended reals `[−∞, +∞]` of
+  its §2.1, are not transferred.
 - **One particular measure.** Of the measures that respect presentations, only minus the number of
   classes is treated.
 - Not the triples outside colour-separated linear pairs, nor those with infinitely many classes,
