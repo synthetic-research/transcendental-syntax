@@ -10,8 +10,9 @@ reconstruction in the main library. This module proves the general statements of
 `CaseTyped.ContextualSufficiencyMixed`, after the retrospective review of #571 (review 7409005871),
 next work item 1. No statement of `CaseTyped.ContextualSufficiencyMixed`, or of any other module,
 is changed here, and every declaration is in the namespace `ContextualSufficiencyMixed`. **Status:
-item 1 is proved, as stated: the mixed tests' admissibility, the class's containing the split tests
-and the typed points against `ε`, and the pole's constancy.**
+items 1 and 2 are proved, as stated: the mixed tests' admissibility, the class's containing the
+split tests and the typed points against `ε`, and the pole's constancy; the joint forks' semantic
+index, and the joint forks at a closed point.**
 
 **What it proves.**
 - *The test class* (`mixedTestAdmissible_holds`, `isSplit_var`, `mixedContains_holds`,
@@ -20,6 +21,11 @@ and the typed points against `ε`, and the pole's constancy.**
   `coPoints_of_shape`), so a mixed test is a test of `⊢ A^⊥, B` (`arrowSequentTests_holds`); every
   arrow of the fragment passes it under `P_sh`. A closed value is a term of `T_A` under the empty
   context, and `[(x : B)]` is an exhaustive disjoint split whose consumer is `ε`.
+- *Joint forks* (`matchesAt_outputMeets_of_jointFork`, `jointForkSemantic_holds`,
+  `jointForkClosed_holds`, `exists_jointFork`): a joint fork gives both links; it exists exactly
+  when `⟦p⟧ ∩ ⟦gₖ⟧ ∩ f⁻¹⟦hₛ⟧` is nonempty, by the sorted groundings of its three halves; at a closed
+  point the joint forks are #570's matched pair; and every matched star has a joint fork with a
+  consumer of an exhaustive split.
 
 **Source contract.** The statements are `CaseTyped.ContextualSufficiencyMixed`'s, from the review
 of #571 (review 7409005871), next work item 1; its source contract is theirs. The facts used: from
@@ -43,8 +49,9 @@ HoTT, dependent or identity types; nothing at N.
 
 **Ledger** (plan §4). Scope: base. Supplied here: nothing. Generated here, proved:
 `mixedTestAdmissible_holds`, `mixedContains_holds` and `mixedPoleConstant_holds` (G0.roles, given
-S0.*). Support, proved: the split with one variable guard (S0.sequent). The private helpers have no
-rows.
+S0.*); `jointForkSemantic_holds` and `jointForkClosed_holds` (G1.eqc, given S0.*). Support,
+proved: the split with one variable guard (S0.sequent); a joint fork's two links and the joint fork
+of a matched star (S0.exec). The private helpers have no rows.
 
 **Imports.** `CaseTyped.ContextualSufficiencyMixed`, for the statements;
 `CaseTyped.ContextualSufficiencyFullTable`, for #571's lemmas, and through it #570's, #566's,
@@ -112,6 +119,112 @@ theorem mixedPoleConstant_holds : mixedPoleConstant :=
   fun A B _ hf T hT => hf.2.2 T (mixedTestAdmissible_holds A B T hT)
 
 end Tests
+
+/-! ## 2. Joint forks and their semantic index -/
+
+section Joint
+
+variable {A B : CaseSort genSignature.Base} {l : Cases} {p : Term signature}
+  {G : GuardFamily genSignature}
+
+/-- A closed term is unified with a pattern by matching it (a private helper; #564's, #566's and
+#570's are private). -/
+private theorem unifiable_iff_subst {g c : Term signature} (hc : Term.Ground c) :
+    LocalisedStellar.Unifiable g c ↔ ∃ σ, Term.subst σ g = c := by
+  constructor
+  · rintro ⟨α, β, e⟩
+    rw [LocalisedStellar.subst_eq_self_of_ground hc] at e
+    exact ⟨α, e⟩
+  · rintro ⟨σ, e⟩
+    exact ⟨σ, Term.var, by rw [Term.subst_var]; exact e⟩
+
+/-- **A joint fork gives both links** (support; ledger S0.exec): the star matches the point and its
+output meets the consumer, each by its half of the joint solution. The converse fails: the two
+matches need not have one solution (`jointlyIncompatible`, calibration). No choice. -/
+theorem matchesAt_outputMeets_of_jointFork {k s : Nat} (h : JointFork l p G k s) :
+    MatchesAt l p k ∧ OutputMeets l G k s := by
+  obtain ⟨q, g, hq, hg, σ, ρ, τ, e1, e2⟩ := h
+  exact ⟨⟨q, hq, σ, ρ, e1⟩, ⟨q, g, hq, hg, σ, τ, e2⟩⟩
+
+/-- **A joint fork exists exactly when `⟦p⟧ ∩ ⟦gₖ⟧ ∩ f⁻¹⟦hₛ⟧` is nonempty, proved** (generated;
+ledger G1.eqc, given S0.*; the statement `jointForkSemantic`): the sorted groundings of the three
+halves of a joint solution (`SortOracle.subst_sortedGrounding_of_inT`), closed sorted
+(`SortOracle.closedSorted_sortedGrounding`), send `gₖ` and `p` to one closed value `v` of `A` and
+`tₖ` and `hₛ` to one closed value, which is `f v` (`functionOf_of_matched`); conversely the
+guard's matcher `σ` of `v`, whose output `tₖσ` is `f v` (`valueFunction_arrowRel`, `f` being a
+function), and the instantiations of `p` to `v` and of `hₛ` to `f v` are a joint solution. #570's
+`exists_commonInstance` for two terms, here for three, the star's two terms sharing its half.
+Choice: through `caseConditions_of_inFragment`. -/
+theorem jointForkSemantic_holds : jointForkSemantic := by
+  intro A B l hf Δ p hp G hws k s
+  have h := caseConditions_of_inFragment hf
+  constructor
+  · rintro ⟨q, g, hq, hg, σ, ρ, τ, e1, e2⟩
+    refine ⟨q, g, hq, hg, ?_⟩
+    obtain ⟨Γ, hgq, htq⟩ := h.typed q (List.mem_of_getElem? hq)
+    have hgw := hws g (List.mem_of_getElem? hg)
+    have hθa := SortOracle.gen.closedSorted_sortedGrounding
+      (fun _ s _ => sortInhabited_gen s) (Γ := Γ) σ
+    have hθb := SortOracle.gen.closedSorted_sortedGrounding
+      (fun _ s _ => sortInhabited_gen s) (Γ := Δ) ρ
+    have hθc := SortOracle.gen.closedSorted_sortedGrounding
+      (fun _ s _ => sortInhabited_gen s) (Γ := g.1) τ
+    have ea : Term.subst (SortOracle.gen.sortedGrounding Γ σ) q.1 =
+        Term.subst (SortOracle.gen.sortedGrounding Δ ρ) p := by
+      rw [SortOracle.gen.subst_sortedGrounding_of_inT hgq,
+        SortOracle.gen.subst_sortedGrounding_of_inT hp, e1]
+    have eb : Term.subst (SortOracle.gen.sortedGrounding Γ σ) q.2 =
+        Term.subst (SortOracle.gen.sortedGrounding g.1 τ) g.2 := by
+      rw [SortOracle.gen.subst_sortedGrounding_of_inT htq,
+        SortOracle.gen.subst_sortedGrounding_of_inT hgw, e2]
+    have hv := isValue_subst_of_closedSorted hθa hgq
+    exact ⟨_, _, ⟨_, hθb, ea.symm⟩,
+      ⟨hv, SortOracle.gen.sortedGrounding Γ σ, Term.var, by rw [Term.subst_var]⟩,
+      functionOf_of_matched hf hv (List.mem_of_getElem? hq) rfl, ⟨_, hθc, eb.symm⟩⟩
+  · rintro ⟨q, g, hq, hg, v, w, ⟨θb, -, hθb⟩, ⟨hv, hvu⟩, hfw, ⟨θc, -, hθc⟩⟩
+    refine ⟨q, g, hq, hg, ?_⟩
+    obtain ⟨σ, hσ⟩ := (unifiable_iff_subst (ground_of_isValue hv)).mp hvu
+    have hww : w = Term.subst σ q.2 := (valueFunction_arrowRel hf).2.2 v w _ hfw
+      (functionOf_of_matched hf hv (List.mem_of_getElem? hq) hσ)
+    exact ⟨σ, θb, θc, hσ.trans hθb.symm, hww.symm.trans hθc.symm⟩
+
+/-- **At a closed point the joint forks are #570's matched pair, proved** (generated; ledger G1.eqc,
+given S0.*; the statement `jointForkClosed`): the point's half of a joint solution fixes the closed
+`c`, so the star's half sends `gₖ` to `c`, and its output unifies with `hₛ` by the identity and the
+consumer's half; conversely a unifier `(α, β)` of `tₖσ` and `hₛ`, composed with the matcher `σ`, is
+the star's half of a joint solution, `c` being fixed by every substitution. No choice. -/
+theorem jointForkClosed_holds : jointForkClosed := by
+  intro l c G hc k s
+  constructor
+  · rintro ⟨q, g, hq, hg, σ, ρ, τ, e1, e2⟩
+    exact ⟨q, g, σ, hq, hg, e1.trans (Term.subst_of_ground hc ρ), Term.var, τ,
+      by rw [Term.subst_var]; exact e2⟩
+  · rintro ⟨q, g, σ, hq, hg, hσ, α, β, e⟩
+    refine ⟨q, g, hq, hg, fun x => Term.subst α (σ x), Term.var, β, ?_, ?_⟩
+    · rw [← SourceDualDescent.subst_subst, hσ, Term.subst_of_ground hc α, Term.subst_var]
+    · rw [← SourceDualDescent.subst_subst]
+      exact e
+
+/-- **Every matched star has a joint fork with a consumer of an exhaustive split** (support; ledger
+S0.exec): the star's block meets the point's instances (#571's `matchesAt_iff_meets`) at a closed
+value `v`; its image `f v`, the output instantiated by the guard's matcher of `v`, is a closed value
+of `B` (`valueFunction_arrowRel`), which some guard of the split covers. So the matcher, the
+point's instantiation to `v` and the guard's to `f v` are a joint solution. Choice: through
+`caseConditions_of_inFragment`. -/
+theorem exists_jointFork (hf : InFragment A B l) {Δ : SortCtx genSignature}
+    (hp : InT genSignature Δ A p) (hG : IsSplit B G) {k : Nat} (hm : MatchesAt l p k) :
+    ∃ s, JointFork l p G k s := by
+  obtain ⟨q, hq, hu⟩ := hm
+  obtain ⟨v, ⟨hv, hvu⟩, θb, -, hθb⟩ := (matchesAt_iff_meets hf hp hq).mp ⟨q, hq, hu⟩
+  obtain ⟨σ, hσ⟩ := (unifiable_iff_subst (ground_of_isValue hv)).mp hvu
+  have hw : IsValue genSignature B (Term.subst σ q.2) :=
+    ((valueFunction_arrowRel hf).1 v _
+      (functionOf_of_matched hf hv (List.mem_of_getElem? hq) hσ)).2
+  obtain ⟨g, hg, θc, -, hθc⟩ := hG.2.2.2 _ hw
+  obtain ⟨s, hs⟩ := List.mem_iff_getElem?.mp hg
+  exact ⟨s, q, g, hq, hs, σ, θb, θc, hσ.trans hθb.symm, hθc.symm⟩
+
+end Joint
 
 end ContextualSufficiencyMixed
 
