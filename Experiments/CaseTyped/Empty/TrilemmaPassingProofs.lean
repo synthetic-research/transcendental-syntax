@@ -80,8 +80,10 @@ the review of #577's step 4 (`concealedIsSelected`, `absorption`, `zeroCategory`
 `not_pSh_of_two_singles`, `not_not_exists_skelOf`, `closureLocation_isCaseTyped`,
 `single_correctSaturated_of_noPartner`, `typed_of_rays` and `plain_star_isolated`. The others use it
 through `SiteRelocation.relocate`, whose colour renaming uses it, as every statement with a
-relocated constellation does; no proof here decides a proposition by excluded middle: its case
-splits are on equalities of numbers, or prove `False`.
+relocated constellation does; four proofs use it besides, through `omega` on goals that are
+conjunctions or disjunctions (`partnerC_chain`, `h3c_chain`, `exists_chainDiagram` and
+`trilemmaPassingArrows_holds`). The case splits are on equalities of numbers (`Nat.decEq`), or
+prove `False`.
 
 **Ledger** (plan §4). Scope: empty. Generated, proved: `trilemmaPassingArrows_holds` (G2.trilemma,
 given S0.*, S1.syntax, S1.wire and S2.zero), so the target `trilemmaPassingArrows` is proved.
