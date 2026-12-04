@@ -226,8 +226,8 @@ def noFiniteGabaritNat : Prop :=
 proved in `CaseTyped.Naturals.FiniteTestsProofs`: `Naturals.FiniteTests.finiteGabaritGen_holds`;
 ledger G1.rel, given S0.*; FC §5, l. 226, "(⇐) is `arrowSequent_iff_pointTests` at the generated
 types"; FC §2, R2, l. 105): between generated types `A` and `B`, at every assignment, some list of
-`2 * (genValues A).length` sequent tests of `⊢ A^⊥, B` is passed under `P_sh` exactly by the members.
-`genValues A` lists `V_A` once each, so the length is `2|V_A|`. -/
+`2 * (genValues A).length` sequent tests of `⊢ A^⊥, B` is passed under `P_sh` exactly by the
+members. `genValues A` lists `V_A` once each, so the length is `2|V_A|`. -/
 def finiteGabaritGen : Prop :=
   ∀ (κ : Nat → Option (CaseSort genSignature.Base)) (a b : Nat) (A B : CaseSort genSignature.Base),
     κ a = some A → κ b = some B →

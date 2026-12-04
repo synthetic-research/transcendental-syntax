@@ -45,8 +45,8 @@ is in the namespace `Naturals.FiniteTests`.
 - *Item 4* (`noFiniteGabaritNat_holds`): the points of finitely many sequent tests have closed
   instances below one bound `B` (`exists_bound_of_placedTestsC`), and `f_B` passes them all.
 - *Item 5, the contrast* (`finiteGabaritGen_holds`): at the generated types, the point/empty and
-  point/discard tests at the values `genValues A` are `2 * (genValues A).length` sequent tests passed
-  exactly by the members (`arrowSequent_iff_pointTests`).
+  point/discard tests at the values `genValues A` are `2 * (genValues A).length` sequent tests
+  passed exactly by the members (`arrowSequent_iff_pointTests`).
 
 **Source contract.** FC's study (#58 record 7411803118), §5, ll. 221–246, read from the copy in the
 porter's notes, as `CaseTyped.Naturals.FiniteTests` cites it; and the Lean lemmas it names there:
@@ -103,8 +103,9 @@ and IC3 at N (`copointsNat_holds`, `typeMembersNat_holds`), and through it
 `CaseTyped.InternalCompleteness`' verdicts of an arrow against a point with consumers, F2's
 transfer (`psh_iff_of_erasedEquivalent`) and `CaseTyped.Roles`' sequent tests; `CaseTyped.Members`,
 for the point tests (`pSh_pointEmpty_of_arrowSequent_at`, `placedTestsC_of_pointEmptyTests`,
-`placedTestsC_of_pointDiscardTests`, `arrowSequent_iff_pointTests`); `CaseTyped.Naturals.SplitLemma`,
-for unification at N (`unifiable_numeral_numeral_iff`, `unifiable_numeral_succIter_var_iff`), the
+`placedTestsC_of_pointDiscardTests`, `arrowSequent_iff_pointTests`);
+`CaseTyped.Naturals.SplitLemma`, for unification at N (`unifiable_numeral_numeral_iff`,
+`unifiable_numeral_succIter_var_iff`), the
 numerals under substitution (`subst_numeral`, `succIter_numeral`) and `tailCtx` with `inT_tail`. No
 proof module of D1-a at N (`CaseTyped.Naturals.Members`) is needed, and no calibration module.
 -/
@@ -401,7 +402,8 @@ theorem holeArrowPasses_holds : holeArrowPasses := by
   obtain ⟨k, c, hc, β, hβ⟩ := exists_holeGuard_of_ne fun h : n = m => hvm (congrArg numeral h)
   have h₀ : (holeArrow m).rayRef k 0 = some (LocalisedStellar.siteRay true (rootSite 0) c) :=
     rayRef_groundSplit.mpr ⟨c, hc, .inl ⟨rfl, rfl⟩⟩
-  have h₁ : (holeArrow m).rayRef k 1 = some (LocalisedStellar.siteRay false (rootSite 1) unitTerm) :=
+  have h₁ :
+      (holeArrow m).rayRef k 1 = some (LocalisedStellar.siteRay false (rootSite 1) unitTerm) :=
     rayRef_groundSplit.mpr ⟨c, hc, .inr ⟨rfl, rfl⟩⟩
   refine exists_correctSaturated_arrowPair rootSite_zero_ne_one hcti hcto arrowShape_groundSplit
     ht.plainTerm (fun g hg => (hGws g hg).plainTerm) h₀ h₁ (plainTerm_of_rayRef_holeArrow h₀)
@@ -557,8 +559,9 @@ end Uncovered
 
 /-- **`holeArrowFailsAt`, proved** (generated; ledger G3.PM, given S0.* and S3.N; FC §5, l. 233,
 step 3: "Only [−i(s^m 0)] ⊎ Q is failed"): read in IC6's normal form `[−i(sᵐz)] ⊎ G`
-(`exists_pointConsumers`), the pair has no correct saturated diagram, whatever `G`, since no guard of
-`f_m` unifies with `sᵐ(z)` (`not_correctSaturated_arrowPair_of_uncovered`), so no shadow class. -/
+(`exists_pointConsumers`), the pair has no correct saturated diagram, whatever `G`, since no guard
+of `f_m` unifies with `sᵐ(z)` (`not_correctSaturated_arrowPair_of_uncovered`), so no shadow
+class. -/
 theorem holeArrowFailsAt_holds : holeArrowFailsAt := by
   intro κ a b ha hb m T ⟨Γ, hT⟩ hP
   obtain ⟨hcti, hcto⟩ := arrowLocation_isCaseTyped ha hb
@@ -566,7 +569,8 @@ theorem holeArrowFailsAt_holds : holeArrowFailsAt := by
   obtain ⟨rep, hrep, -, -⟩ := (hiff.mp hP).2
   exact not_correctSaturated_arrowPair_of_uncovered rootSite_zero_ne_one hcti hcto
     arrowShape_groundSplit (isValue_iff_inT_none.mp (isValue_numeral m)).plainTerm
-    (fun _ _ _ h => plainTerm_of_rayRef_holeArrow h) (fun _ _ _ h => plainTerm_of_rayRef_holeArrow h)
+    (fun _ _ _ h => plainTerm_of_rayRef_holeArrow h)
+    (fun _ _ _ h => plainTerm_of_rayRef_holeArrow h)
     (fun g hg => (hGws g hg).plainTerm) (occurs_holeArrow m)
     (fun _ _ _ h => not_unifiable_numeral_holeGuard (holeGuard_of_rayRef h)) _
     (hrep ⟨0, Nat.one_pos⟩)
