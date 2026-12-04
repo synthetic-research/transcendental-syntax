@@ -27,12 +27,14 @@ item 1 are proved as stated, and none was found false: `splitTestAdmissible`, `s
 `CaseTyped.ContextualSufficiencyFullProofs`, and the separators `splitCountSeparator` and
 `splitKernelCoarser`, in `CaseTyped.ContextualSufficiencyFullCalibration`; each docstring names its
 proof. That step left the nine statements of items 2 and 3 as targets, its proofs having passed its
-brief's 1,500 lines. The next step proves `varPointTestAdmissible` and `varPointCensus`, in
-`CaseTyped.ContextualSufficiencyFullTable`, and none was found false; the other seven stay targets,
-each with its hand argument in its docstring. The module's code has not changed since the commit
-that stated it, apart from one renaming that the review of #570 asked for: the union of the two
-classes, `FullTestClass` when stated, is `SplitOrVarPointTestClass`, a name for what it is, a
-selected subfamily of B18's tests; and the five statements of item 3, `fullMultiplicity`, `fullFin`,
+brief's 1,500 lines. The next step proves the four statements of item 2, and none was found false:
+`varPointTestAdmissible` and `varPointCensus`, in `CaseTyped.ContextualSufficiencyFullTable`, and
+the separators `varPointEntriesSeparator` and `varPointOneSeparator`, in
+`CaseTyped.ContextualSufficiencyFullTableCalibration`. The five of item 3 stay targets, each with
+its hand argument in its docstring. The module's code has not changed since the commit that stated
+it, apart from one renaming that the review of #570 asked for: the union of the two classes,
+`FullTestClass` when stated, is `SplitOrVarPointTestClass`, a name for what it is, a selected
+subfamily of B18's tests; and the five statements of item 3, `fullMultiplicity`, `fullFin`,
 `fullRoots`, `fullEntries` and `fullSeparators` when stated, are `splitOrVarPointMultiplicity`,
 `splitOrVarPointFin`, `splitOrVarPointRoots`, `splitOrVarPointEntries` and
 `splitOrVarPointSeparators`.**
@@ -569,7 +571,8 @@ abbrev idOne : Cases := [(X, X)]
 /-- **The constant `⋆` on `1`, `[(x, ⋆)]`, `x : 1`** (support; ledger calibration). -/
 abbrev constOne : Cases := [(X, unitTerm)]
 
-/-- **At one star, the entries at the typed points need more than the function** (calibration;
+/-- **At one star, the entries at the typed points need more than the function** (calibration,
+proved in `CaseTyped.ContextualSufficiencyFullTableCalibration`: `varPointEntriesSeparator_holds`;
 ledger G1.eqc, given S0.* and L.hMGU): at `1 → 1`, `[(x, x)]` and `[(x, ⋆)]`, `x : 1`, are arrows of
 the fragment with one star each, one function, one guard set, so one guarded incidence and one
 guarded partition; against the generic point `[−i(y)] ⊎ (∅ ⊎ ∅)`, `y : 1`, their entries are
@@ -598,14 +601,15 @@ abbrev sharedGuardsTwo : Cases :=
   [(inlTerm X, inlTerm X), (inrTerm X, inlTerm unitTerm)]
 
 /-- **At the typed points, `⊥1` on sets of entries needs more than the guarded incidence**
-(calibration; ledger G1.eqc, given S0.* and L.hMGU): at `2 → 2`, the two presentations above are
-arrows of the fragment with one function, the constant `inl ⋆`, and one guard set, so one guarded
-incidence, and two stars each; against the generic point `[−i(x)] ⊎ (∅ ⊎ ∅)`, `x : 2`, both stars of
-each match, and the entries are `{[−o(inl ⋆)]}` for the first and `{[−o(inl y)], [−o(inl ⋆)]}` for
-the second: `⊥1` on sets of entries holds for the first and not for the second. So for every
-selection of both boundary sites' colours and every `hMGU`, the guarded incidence does not meet the
-contract for `⊥1` on sets of entries over the typed points; at a closed point `oneStar` decides it
-(#566's `orthogonalOneKernel`). -/
+(calibration, proved in `CaseTyped.ContextualSufficiencyFullTableCalibration`:
+`varPointOneSeparator_holds`; ledger G1.eqc, given S0.* and L.hMGU): at `2 → 2`, the two
+presentations above are arrows of the fragment with one function, the constant `inl ⋆`, and one
+guard set, so one guarded incidence, and two stars each; against the generic point
+`[−i(x)] ⊎ (∅ ⊎ ∅)`, `x : 2`, both stars of each match, and the entries are `{[−o(inl ⋆)]}` for the
+first and `{[−o(inl y)], [−o(inl ⋆)]}` for the second: `⊥1` on sets of entries holds for the first
+and not for the second. So for every selection of both boundary sites' colours and every `hMGU`, the
+guarded incidence does not meet the contract for `⊥1` on sets of entries over the typed points; at a
+closed point `oneStar` decides it (#566's `orthogonalOneKernel`). -/
 def varPointOneSeparator : Prop :=
   InFragment Fixtures.two Fixtures.two constGuardsTwo ∧
     InFragment Fixtures.two Fixtures.two sharedGuardsTwo ∧

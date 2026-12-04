@@ -1,0 +1,435 @@
+import Experiments.CaseTyped.ContextualSufficiencyFullTable
+
+/-!
+# R_c⁺: positive B1.5 at the typed points and over the split tests or the typed points, calibration
+
+The case-typed regime R_c⁺ (#58, C3) is an experimental alternative in the blueprint's sense
+(role X): semantics that the sources do not define, not ES2022 as printed; (c) stays the established
+reconstruction in the main library. This module proves the separators of items 2 and 3 of
+`CaseTyped.ContextualSufficiencyFull`, after the review of #570 (review 6184892318), item 1: "Prove
+the variable-point census and separators and the full table as stated". Nothing imports it, no
+statement of any module is changed here, each proof is `ContextualSufficiencyFull.X_holds` for its
+statement `X`, and every other declaration is private. **Status: the two separators of item 2 are
+proved, as stated, and none was found false: `varPointEntriesSeparator` and
+`varPointOneSeparator`.**
+
+**What it proves.**
+- *At one star, the entries at the typed points need more than the function*
+  (`varPointEntriesSeparator_holds`): at `1 → 1`, `[(x, x)]` and `[(x, ⋆)]` are arrows of the
+  fragment with one function, every arrow to `1` having the constant function, and one guard; at
+  the generic point `[−i(y)] ⊎ (∅ ⊎ ∅)`, `y : 1`, read off `varPointCensus_holds`, the first's entry
+  is `[−o(yσ)]` for a principal unifier `σ` of `x` and `y`, which sends `x` to a variable, and the
+  second's `[−o(⋆)]`, which a closed output has as its only variant.
+- *At the typed points, `⊥1` on sets of entries needs more than the guarded incidence*
+  (`varPointOneSeparator_holds`): at `2 → 2`, `[(inl y, inl ⋆), (inr z, inl ⋆)]` and
+  `[(inl y, inl y), (inr z, inl ⋆)]`, `y, z : 1`, are arrows of the fragment with the constant
+  function `inl ⋆` and one guard set; at the generic point `[−i(x)] ⊎ (∅ ⊎ ∅)`, `x : 2`, both stars
+  of each match, the first's entries are `{[−o(inl ⋆)]}` and the second's `[−o(inl σ(y))]`, `σ(y)` a
+  variable, and `[−o(inl ⋆)]`, two.
+
+**Source contract.** The statements are `CaseTyped.ContextualSufficiencyFull`'s; its source contract
+is theirs. The facts used, besides the proofs module's: from #557
+(`CaseTyped.ConstantSplitCensusProofs`): `genValues_two` and `not_singleEntry_of_two` (ll. 238 and
+1125); from #564 (`CaseTyped.ContextualSufficiencyProofs`): `inFragment_of_caseConditions` (l. 520);
+from #566 (`CaseTyped.ContextualSufficiencyKernels`): `eq_of_outputEntry_eq`, `exists_matched`,
+`functionOf_of_matched` and `matched_of_functionOf` (ll. 253, 273, 512 and 528); from R_c⁺:
+`mem_genValues_iff` and `eq_unitTerm_of_isValue_one` (`CaseTyped.PointBiorthogonals`, ll. 179 and
+658), `inT_X` (`CaseTyped.CopyLawExecutions`, l. 583), `inlTerm_ne_inrTerm`
+(`CaseTyped.Exactness`, l. 1237), `valueFunction_arrowRel` (`CaseTyped.ArrowCategory`, l. 546),
+`ctorTerm_inj`, `GenCtor.six_le_symbol` and `lt_arity_of_six_le` (`CaseTyped.Sorts`, ll. 240, 220
+and 212); from R00: `unifiable_X` and `Unifiable.symm` (`LocalisedStellar.Core`, ll. 514 and 510).
+
+**What is not claimed.** Nothing beyond the arrows and the tests named. That a kernel is any stated
+map.
+
+**Choices made here.**
+- *The fixtures are the specification's*, at `1 → 1` and `2 → 2`; their conditions are checked by
+  one lemma for the one-star presentations `[(x, t)]` and #566's calibration's lemma for
+  `[(inl u₁, t₁), (inr u₂, t₂)]`.
+- *A principal unifier with a variable sends every variable to a variable*
+  (`var_of_principalUnifier_var`): the identity and the substitution of the term for the variable
+  unify them, and factor through it.
+- *The private helpers copy #566's calibration's* (`ground_unit`, `not_unifiable_inl_inr_terms`,
+  `isValue_two_cases`, `exists_subst_eq_unit`, `unifiable_inl_unit`, `unifiable_inr_unit`,
+  `guardSet_pair`, `functionOf_eq_one`, `caseConditions_inlInr`), private there; calibration
+  modules cannot be imported.
+
+**Choice.** Both separators use `Classical.choice`, through the class carrier, the census and #564's
+`inFragment_of_caseConditions`. The helpers are private, so not probed.
+
+**Ledger** (plan §4). Scope: base. Calibration: `varPointEntriesSeparator` and
+`varPointOneSeparator` turn to proved, with their proofs `varPointEntriesSeparator_holds` and
+`varPointOneSeparator_holds` (G1.eqc, given S0.* and L.hMGU). The private helpers have no rows.
+
+**Imports.** `CaseTyped.ContextualSufficiencyFullTable`, for the census at the typed points, and
+through it the statements and #557's, #561's, #564's, #566's and #570's lemmas. Nothing imports
+this module.
+-/
+
+namespace TranscendentalSyntax.MLL.CaseTyped
+
+open SourceStellar
+
+namespace ContextualSufficiencyFullTable
+
+open ConstantSplitCensus BoundaryTestCensus ContextualSufficiency ContextualSufficiencyKernels
+  ContextualSufficiencyFull
+
+/-! ## Terms and values at `1` and `2` -/
+
+section Terms
+
+/-- `⋆` is closed (a private helper; #566's calibration's, private there). -/
+private theorem ground_unit : Term.Ground (unitTerm : Term signature) :=
+  ground_of_isValue (S := genSignature) (τ := .one) InTWith.unit
+
+private theorem ground_inl : Term.Ground (inlTerm unitTerm : Term signature) :=
+  ground_of_isValue (S := genSignature) (τ := Fixtures.two) (InTWith.inl InTWith.unit)
+
+/-- `inl` and `inr` never unify (a private helper; #566's calibration's, private there). -/
+private theorem not_unifiable_inl_inr_terms (u v : Term signature) :
+    ¬ LocalisedStellar.Unifiable (inlTerm u) (inrTerm v) :=
+  fun ⟨α, β, h⟩ => inlTerm_ne_inrTerm (u := Term.subst α u) (u' := Term.subst β v) h
+
+/-- The values of `2` are `inl ⋆` and `inr ⋆` (a private helper; #566's calibration's, private
+there). -/
+private theorem isValue_two_cases {c : Term signature}
+    (hc : IsValue genSignature Fixtures.two c) : c = inlTerm unitTerm ∨ c = inrTerm unitTerm := by
+  have h := mem_genValues_iff.mpr hc
+  rw [genValues_two] at h
+  simpa using h
+
+/-- A term of sort `1` has `⋆` as a closed instance (a private helper; #566's calibration's,
+private there). -/
+private theorem exists_subst_eq_unit {Γ : SortCtx genSignature} {u : Term signature}
+    (hu : InT genSignature Γ .one u) : ∃ θ : Nat → Term signature, Term.subst θ u = unitTerm := by
+  obtain ⟨θ, hθ⟩ := exists_closedSorted_gen Γ
+  exact ⟨θ, eq_unitTerm_of_isValue_one (isValue_subst_of_closedSorted hθ hu)⟩
+
+/-- `inl u`, `u` of sort `1`, matches `inl ⋆` (a private helper; #566's calibration's, private
+there). -/
+private theorem unifiable_inl_unit {Γ : SortCtx genSignature} {u : Term signature}
+    (hu : InT genSignature Γ .one u) :
+    LocalisedStellar.Unifiable (inlTerm u) (inlTerm unitTerm) := by
+  obtain ⟨θ, hθ⟩ := exists_subst_eq_unit hu
+  exact ⟨θ, Term.var, by rw [Term.subst_var]; exact congrArg inlTerm hθ⟩
+
+/-- `inr u`, `u` of sort `1`, matches `inr ⋆` (a private helper; #566's calibration's, private
+there). -/
+private theorem unifiable_inr_unit {Γ : SortCtx genSignature} {u : Term signature}
+    (hu : InT genSignature Γ .one u) :
+    LocalisedStellar.Unifiable (inrTerm u) (inrTerm unitTerm) := by
+  obtain ⟨θ, hθ⟩ := exists_subst_eq_unit hu
+  exact ⟨θ, Term.var, by rw [Term.subst_var]; exact congrArg inrTerm hθ⟩
+
+/-- **A principal unifier of a term and a variable sends every variable to a variable** (a private
+helper): the identity on the term's side and the term on the variable's unify them, so they
+factor through it, and only a variable is sent to a variable. -/
+private theorem var_of_principalUnifier_var {t : Term signature} {y : Nat}
+    {σ ρ : Nat → Term signature} (h : PrincipalUnifier t (.var y) σ ρ) (x : Nat) :
+    ∃ v, σ x = .var v := by
+  obtain ⟨μ, hμ, -⟩ := h.2 Term.var (fun _ => t) (Term.subst_var t)
+  have hx := hμ x
+  cases hσ : σ x with
+  | var v => exact ⟨v, rfl⟩
+  | app f args =>
+      rw [hσ] at hx
+      cases hx
+
+/-- Every star matches a variable point (a private helper). -/
+private theorem matchesAt_X {l : Cases} {k : Nat} (hk : k < l.length) : MatchesAt l X k :=
+  ⟨l[k], List.getElem?_eq_getElem hk, (LocalisedStellar.unifiable_X _).symm⟩
+
+end Terms
+
+/-! ## The fixtures and their interfaces -/
+
+section Fixtures
+
+/-- **The one-star presentation `[(x, t)]`, `x : A`** (a private helper): one typed case, whose
+output has no variable but `x`, and whose guard matches every value. -/
+private theorem caseConditions_oneStar {A B : CaseSort genSignature.Base} {t : Term signature}
+    (ht : InT genSignature (fun y => if y = 0 then some A else none) B t)
+    (hdet : ∀ x, t.HasVar x → X.HasVar x) : CaseConditions A B [(X, t)] where
+  nonempty := List.cons_ne_nil _ _
+  typed := by
+    intro p hp
+    rw [List.mem_singleton.mp hp]
+    exact ⟨_, inT_X (sortInhabited_gen A), ht⟩
+  determinate := by
+    intro p hp x hx
+    rw [List.mem_singleton.mp hp] at hx ⊢
+    exact hdet x hx
+  disjoint := by
+    intro k k' p p' hk hk' hne
+    have h1 := (List.getElem?_eq_some_iff.mp hk).1
+    have h2 := (List.getElem?_eq_some_iff.mp hk').1
+    simp only [List.length_cons, List.length_nil] at h1 h2
+    omega
+  exhaustive := fun c _ => ⟨_, List.mem_cons_self, LocalisedStellar.unifiable_X c⟩
+
+/-- **The presentations `[(inl u₁, t₁), (inr u₂, t₂)]` at `2 → B`** (a private helper; #566's
+calibration's `caseConditions_inlInr`, private there): with `u₁` and `u₂` of sort `1`, typed and
+determinate cases, they meet the fragment's conditions. -/
+private theorem caseConditions_inlInr {B : CaseSort genSignature.Base}
+    {u₁ u₂ t₁ t₂ : Term signature} {Γ₁ Γ₂ : SortCtx genSignature}
+    (hu₁ : InT genSignature Γ₁ .one u₁) (ht₁ : InT genSignature Γ₁ B t₁)
+    (hu₂ : InT genSignature Γ₂ .one u₂) (ht₂ : InT genSignature Γ₂ B t₂)
+    (hd₁ : ∀ x, t₁.HasVar x → u₁.HasVar x) (hd₂ : ∀ x, t₂.HasVar x → u₂.HasVar x) :
+    CaseConditions Fixtures.two B [(inlTerm u₁, t₁), (inrTerm u₂, t₂)] where
+  nonempty := List.cons_ne_nil _ _
+  typed := by
+    intro p hp
+    simp only [List.mem_cons, List.mem_nil_iff, or_false] at hp
+    rcases hp with rfl | rfl
+    · exact ⟨Γ₁, InTWith.inl hu₁, ht₁⟩
+    · exact ⟨Γ₂, InTWith.inr hu₂, ht₂⟩
+  determinate := by
+    intro p hp x hx
+    simp only [List.mem_cons, List.mem_nil_iff, or_false] at hp
+    rcases hp with rfl | rfl
+    · exact ⟨⟨0, lt_arity_of_six_le (by decide)⟩, hd₁ x hx⟩
+    · exact ⟨⟨0, lt_arity_of_six_le (by decide)⟩, hd₂ x hx⟩
+  disjoint := by
+    intro k k' p p' hk hk' hne
+    rcases k with _ | _ | k
+    · rcases k' with _ | _ | k'
+      · exact absurd rfl hne
+      · simp only [List.getElem?_cons_zero, List.getElem?_cons_succ, Option.some.injEq] at hk hk'
+        subst hk
+        subst hk'
+        exact not_unifiable_inl_inr_terms _ _
+      · simp at hk'
+    · rcases k' with _ | _ | k'
+      · simp only [List.getElem?_cons_zero, List.getElem?_cons_succ, Option.some.injEq] at hk hk'
+        subst hk
+        subst hk'
+        exact fun hu => not_unifiable_inl_inr_terms _ _ hu.symm
+      · exact absurd rfl hne
+      · simp at hk'
+    · simp at hk
+  exhaustive := by
+    intro c hc
+    rcases isValue_two_cases hc with rfl | rfl
+    · exact ⟨_, List.mem_cons_self, unifiable_inl_unit hu₁⟩
+    · exact ⟨_, List.mem_cons_of_mem _ List.mem_cons_self, unifiable_inr_unit hu₂⟩
+
+/-- `x` is a term of `1` under `x : 1`, and of `2` under `x : 2` (private helpers). -/
+private theorem inT_X_one :
+    InT genSignature (fun y => if y = 0 then some .one else none) .one X :=
+  inT_X (sortInhabited_gen .one)
+
+private theorem inT_X_two :
+    InT genSignature (fun y => if y = 0 then some Fixtures.two else none) Fixtures.two X :=
+  inT_X (sortInhabited_gen Fixtures.two)
+
+private theorem inFragment_idOne : InFragment .one .one idOne :=
+  inFragment_of_caseConditions (caseConditions_oneStar inT_X_one fun _ h => h)
+
+private theorem inFragment_constOne : InFragment .one .one constOne :=
+  inFragment_of_caseConditions (caseConditions_oneStar
+    (InTWith.mono (fun _ _ h => h.elim) (InTWith.unit : IsValue genSignature .one unitTerm))
+    fun x hx => absurd hx (Term.ground_iff_forall_not_hasVar.mp ground_unit x))
+
+private theorem inFragment_constGuardsTwo :
+    InFragment Fixtures.two Fixtures.two constGuardsTwo :=
+  inFragment_of_caseConditions (caseConditions_inlInr inT_X_one
+    (InTWith.mono (fun _ _ h => h.elim) (InTWith.inl InTWith.unit :
+      IsValue genSignature Fixtures.two (inlTerm unitTerm))) inT_X_one
+    (InTWith.mono (fun _ _ h => h.elim) (InTWith.inl InTWith.unit :
+      IsValue genSignature Fixtures.two (inlTerm unitTerm)))
+    (fun x hx => absurd hx (Term.ground_iff_forall_not_hasVar.mp ground_inl x))
+    (fun x hx => absurd hx (Term.ground_iff_forall_not_hasVar.mp ground_inl x)))
+
+private theorem inFragment_sharedGuardsTwo :
+    InFragment Fixtures.two Fixtures.two sharedGuardsTwo :=
+  inFragment_of_caseConditions (caseConditions_inlInr inT_X_one (InTWith.inl inT_X_one) inT_X_one
+    (InTWith.mono (fun _ _ h => h.elim) (InTWith.inl InTWith.unit :
+      IsValue genSignature Fixtures.two (inlTerm unitTerm)))
+    (fun _ ⟨_, hx⟩ => hx)
+    (fun x hx => absurd hx (Term.ground_iff_forall_not_hasVar.mp ground_inl x)))
+
+/-- **Every arrow to `1` has one function** (a private helper; #566's calibration's
+`functionOf_eq_one`, private there). -/
+private theorem functionOf_eq_one {A : CaseSort genSignature.Base} {l : Cases}
+    (hf : InFragment A .one l) :
+    functionOf A .one l = fun c y => IsValue genSignature A c ∧ y = unitTerm := by
+  have hV := valueFunction_arrowRel hf
+  funext c y
+  refine propext ⟨fun h => ⟨(hV.1 c y h).1, eq_unitTerm_of_isValue_one (hV.1 c y h).2⟩,
+    fun ⟨hc, hy⟩ => ?_⟩
+  obtain ⟨y', hy'⟩ := hV.2.1 c hc
+  rw [hy, ← eq_unitTerm_of_isValue_one (hV.1 c y' hy').2]
+  exact hy'
+
+/-- **An arrow each of whose cases sends the values of its block to `v` is the constant function
+`v`** (a private helper; #566's calibration's `functionOf_const` for outputs that need not be
+closed): its pairs are matched outputs (`matched_of_functionOf`), and every closed value is matched
+(`exists_matched`, `functionOf_of_matched`). -/
+private theorem functionOf_eq_const {A B : CaseSort genSignature.Base} {l : Cases}
+    {v : Term signature} (hf : InFragment A B l)
+    (hl : ∀ p ∈ l, ∀ σ : Nat → Term signature, IsValue genSignature A (Term.subst σ p.1) →
+      Term.subst σ p.2 = v) :
+    functionOf A B l = fun c y => IsValue genSignature A c ∧ y = v := by
+  funext c y
+  refine propext ⟨fun h => ⟨((valueFunction_arrowRel hf).1 c y h).1, ?_⟩, fun ⟨hc, hy⟩ => ?_⟩
+  · obtain ⟨p, hp, σ, hσ, rfl⟩ := matched_of_functionOf h
+    refine hl p hp σ ?_
+    rw [hσ]
+    exact ((valueFunction_arrowRel hf).1 c _ h).1
+  · obtain ⟨p, hp, σ, hσ⟩ := exists_matched hf hc
+    have h := functionOf_of_matched hf hc hp hσ
+    rwa [hl p hp σ (by rw [hσ]; exact hc), ← hy] at h
+
+/-- The guards up to renaming of a one-star and a two-star presentation (private helpers; #566's
+calibration's `guardSet_pair`, private there). -/
+private theorem guardSet_single (p : Term signature × Term signature) :
+    guardSet [p] = fun s => s = guardEntry p.1 := by
+  funext s
+  exact propext (by simp [guardSet])
+
+private theorem guardSet_pair (p q : Term signature × Term signature) :
+    guardSet [p, q] = fun s => s = guardEntry p.1 ∨ s = guardEntry q.1 := by
+  funext s
+  exact propext (by simp [guardSet])
+
+private theorem guardPartition_single (A : CaseSort genSignature.Base)
+    (p : Term signature × Term signature) :
+    guardPartition A [p] = fun β => β = blockOf A p.1 := by
+  funext β
+  exact propext (by simp [guardPartition])
+
+end Fixtures
+
+end ContextualSufficiencyFullTable
+
+namespace ContextualSufficiencyFull
+
+open ConstantSplitCensus BoundaryTestCensus ContextualSufficiency ContextualSufficiencyKernels
+  ContextualSufficiencyFullTable
+
+/-- **At one star, the entries at the typed points need more than the function, proved**
+(calibration; ledger G1.eqc, given S0.* and L.hMGU; the statement `varPointEntriesSeparator`): both
+presentations are arrows of the fragment (`inFragment_of_caseConditions`), with the one function of
+every arrow to `1`, one guard and one block. At `[−i(y)] ⊎ (∅ ⊎ ∅)`, `y : 1`, by
+`varPointCensus_holds`, the class of `[(x, x)]` has the entry `[−o(xσ)]` for a principal unifier
+`σ` of `x` and `y`, which sends `x` to a variable (`var_of_principalUnifier_var`); the one class of
+`[(x, ⋆)]` has the entry `[−o(⋆)]`, and a closed output is its own only variant
+(`eq_of_outputEntry_eq`). Choice: through the class carrier. -/
+theorem varPointEntriesSeparator_holds : varPointEntriesSeparator := by
+  have hfun : functionOf .one .one idOne = functionOf .one .one constOne := by
+    rw [functionOf_eq_one inFragment_idOne, functionOf_eq_one inFragment_constOne]
+  have hgs : guardSet idOne = guardSet constOne := by
+    rw [guardSet_single, guardSet_single]
+  have hgp : guardPartition .one idOne = guardPartition .one constOne := by
+    rw [guardPartition_single, guardPartition_single]
+  have hTest : VarPointTestClass .one (inputTest X false) := ⟨_, X, false, inT_X_one, rfl⟩
+  refine ⟨inFragment_idOne, inFragment_constOne, Prod.ext hfun hgs, Prod.ext hfun hgp, hTest,
+    fun Asel hA hMGU => ?_⟩
+  have hnot : ¬ AgreeEntries hMGU Asel (caseStars idOne) (caseStars constOne)
+      (inputTest X false) := by
+    obtain ⟨-, clsI, -, -, hspecI⟩ :=
+      (varPointCensus_holds .one .one idOne inFragment_idOne _ X inT_X_one false).2 Asel hA
+    obtain ⟨-, clsC, hsurjC, -, hspecC⟩ :=
+      (varPointCensus_holds .one .one constOne inFragment_constOne _ X inT_X_one false).2 Asel hA
+    obtain ⟨σ, ρ, hP, hE⟩ := (((hspecI ⟨0, by decide⟩ _ rfl).1
+      (matchesAt_X (by decide))).2 hMGU).2 rfl
+    obtain ⟨v, hv⟩ := var_of_principalUnifier_var hP 0
+    intro hAgree
+    obtain ⟨d, hd⟩ := (hAgree _).mp ⟨clsI ⟨0, by decide⟩, hE⟩
+    obtain ⟨k, rfl⟩ := hsurjC d
+    have hk : k = ⟨0, by decide⟩ := Fin.ext (by
+      have h := k.isLt
+      change (k : Nat) < 1 at h
+      show (k : Nat) = 0
+      omega)
+    subst hk
+    obtain ⟨σ', ρ', -, hE'⟩ := (((hspecC ⟨0, by decide⟩ _ rfl).1
+      (matchesAt_X (by decide))).2 hMGU).2 rfl
+    rw [hE', Term.subst_of_ground ground_unit] at hd
+    have h := eq_of_outputEntry_eq ground_unit hd
+    change unitTerm = σ 0 at h
+    rw [hv] at h
+    cases h
+  exact ⟨hnot, fun hCtr => hnot (hCtr _ _ inFragment_idOne inFragment_constOne
+      (Prod.ext hfun hgs) _ hTest),
+    fun hCtr => hnot (hCtr _ _ inFragment_idOne inFragment_constOne (Prod.ext hfun hgp) _ hTest)⟩
+
+/-- **At the typed points, `⊥1` on sets of entries needs more than the guarded incidence, proved**
+(calibration; ledger G1.eqc, given S0.* and L.hMGU; the statement `varPointOneSeparator`): both
+presentations are arrows of the fragment (`inFragment_of_caseConditions`) with the constant function
+`inl ⋆`, each case sending the values of its block there, and the guards `inl y` and `inr z`. At
+`[−i(x)] ⊎ (∅ ⊎ ∅)`, `x : 2`, every star matches the variable point, and by `varPointCensus_holds`
+each class's entry is its star's output instantiated by a principal unifier: `[−o(inl ⋆)]` for both
+stars of the first, so one entry; `[−o(inl σ(y))]`, `σ(y)` a variable
+(`var_of_principalUnifier_var`), and `[−o(inl ⋆)]` for the second, two entries
+(`not_singleEntry_of_two`). Choice: through the class carrier. -/
+theorem varPointOneSeparator_holds : varPointOneSeparator := by
+  have hfun : functionOf Fixtures.two Fixtures.two constGuardsTwo =
+      functionOf Fixtures.two Fixtures.two sharedGuardsTwo := by
+    have hC : ∀ p ∈ constGuardsTwo, ∀ σ : Nat → Term signature,
+        IsValue genSignature Fixtures.two (Term.subst σ p.1) →
+          Term.subst σ p.2 = inlTerm unitTerm := by
+      intro p hp σ _
+      simp only [constGuardsTwo, List.mem_cons, List.mem_nil_iff, or_false] at hp
+      rcases hp with rfl | rfl <;> exact Term.subst_of_ground ground_inl σ
+    have hS : ∀ p ∈ sharedGuardsTwo, ∀ σ : Nat → Term signature,
+        IsValue genSignature Fixtures.two (Term.subst σ p.1) →
+          Term.subst σ p.2 = inlTerm unitTerm := by
+      intro p hp σ hv
+      simp only [sharedGuardsTwo, List.mem_cons, List.mem_nil_iff, or_false] at hp
+      rcases hp with rfl | rfl
+      · rcases isValue_two_cases hv with h | h
+        · exact h
+        · exact absurd h inlTerm_ne_inrTerm
+      · exact Term.subst_of_ground ground_inl σ
+    rw [functionOf_eq_const inFragment_constGuardsTwo hC,
+      functionOf_eq_const inFragment_sharedGuardsTwo hS]
+  have hgs : guardSet constGuardsTwo = guardSet sharedGuardsTwo := by
+    rw [guardSet_pair, guardSet_pair]
+  have hTest : VarPointTestClass Fixtures.two (inputTest X false) :=
+    ⟨_, X, false, inT_X_two, rfl⟩
+  refine ⟨inFragment_constGuardsTwo, inFragment_sharedGuardsTwo, Prod.ext hfun hgs, hTest,
+    fun Asel hA hMGU => ?_⟩
+  -- the first: one entry, `[−o(inl ⋆)]`
+  have hOne : OrthogonalOne hMGU Asel (caseStars constGuardsTwo) (inputTest X false) := by
+    obtain ⟨-, cls, hsurj, -, hspec⟩ := (varPointCensus_holds Fixtures.two Fixtures.two
+      constGuardsTwo inFragment_constGuardsTwo _ X inT_X_two false).2 Asel hA
+    have hentry : ∀ k : Fin constGuardsTwo.length,
+        rayInjectiveExecution hMGU (cls k) = outputEntry (inlTerm unitTerm) := by
+      intro k
+      obtain ⟨σ, -, -, hE⟩ := (((hspec k _ (List.getElem?_eq_getElem k.isLt)).1
+        (matchesAt_X k.isLt)).2 hMGU).2 rfl
+      have h2 : (constGuardsTwo[(k : Nat)]).2 = inlTerm unitTerm := by
+        rcases k with ⟨_ | _ | k, hk⟩
+        · rfl
+        · rfl
+        · exact absurd hk (by change ¬ (k + 1 + 1 < 2); omega)
+      rw [hE, h2, Term.subst_of_ground ground_inl]
+    refine ⟨outputEntry (inlTerm unitTerm), fun s => ⟨?_, ?_⟩⟩
+    · rintro ⟨d, rfl⟩
+      obtain ⟨k, rfl⟩ := hsurj d
+      exact hentry k
+    · rintro rfl
+      exact ⟨cls ⟨0, by decide⟩, hentry _⟩
+  -- the second: two entries
+  have hNot : ¬ OrthogonalOne hMGU Asel (caseStars sharedGuardsTwo) (inputTest X false) := by
+    obtain ⟨-, cls, -, -, hspec⟩ := (varPointCensus_holds Fixtures.two Fixtures.two
+      sharedGuardsTwo inFragment_sharedGuardsTwo _ X inT_X_two false).2 Asel hA
+    obtain ⟨σ₀, ρ₀, hP₀, hE₀⟩ := (((hspec ⟨0, by decide⟩ _ rfl).1
+      (matchesAt_X (by decide))).2 hMGU).2 rfl
+    obtain ⟨σ₁, -, -, hE₁⟩ := (((hspec ⟨1, by decide⟩ _ rfl).1
+      (matchesAt_X (by decide))).2 hMGU).2 rfl
+    obtain ⟨v, hv⟩ := var_of_principalUnifier_var hP₀ 0
+    refine not_singleEntry_of_two ⟨_, hE₀⟩ ⟨_, hE₁⟩ fun h => ?_
+    change outputEntry (inlTerm (σ₀ 0)) = outputEntry (Term.subst σ₁ (inlTerm unitTerm)) at h
+    rw [Term.subst_of_ground ground_inl, hv] at h
+    have h' :=
+      (ctorTerm_inj (GenCtor.six_le_symbol .inl) (eq_of_outputEntry_eq ground_inl h.symm)).2
+    cases h'
+  exact ⟨hOne, hNot, fun hCtr => hNot ((hCtr _ _ inFragment_constGuardsTwo
+    inFragment_sharedGuardsTwo (Prod.ext hfun hgs) _ hTest).mp hOne)⟩
+
+end ContextualSufficiencyFull
+
+end TranscendentalSyntax.MLL.CaseTyped
