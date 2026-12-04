@@ -107,25 +107,27 @@ nothing at N; nothing about HoTT, dependent types or identity types.
 - *Item 3 counts the indices directly*, the matched class, one leg and the lone consumers, as #570's
   calibration counts its fixtures', rather than through those fixtures, which cannot be imported.
 - *Helpers*: `exchangeBijection`, `optionSumBijection`, `agreeOneClasses_of_agreeMultiplicity`,
-  `allMatch_iff_meets`, `mem_pair_iff`, `isValue_inl`, `isValue_inr`, `instanceSet_closed_iff`,
-  `discreteTwo_getElem?` and `exists_third` are private; the second to fourth are copies of #570's
-  and #571's private helpers. `isSplit_discreteTwo` is public, for the calibration, and copies
-  #570's and #575's calibrations' private ones; `isValue_two_cases` copies theirs too.
+  `allMatch_iff_meets`, `mem_pair_iff`, `isValue_inl`, `isValue_inr` and `exists_third` are
+  private; the second to fourth are copies of #570's and #571's private helpers.
+  `isSplit_discreteTwo`, `instanceSet_closed_iff` and `discreteTwo_getElem?` are public, the
+  calibration being their second consumer; the first copies #570's and #575's calibrations' private
+  ones, and `isValue_two_cases` copies theirs too.
 
 **Choice.** `Classical.choice` is used through `caseArrow_rowTable`, `valueFunction_arrowRel`,
 `caseConditions_of_inFragment`, `outputMeetsSemantic_holds`, the class carrier and the fillings, and
 in `countingPair_of_twistedPair`, `loneBijection`, `splitIndexBijection`, `exists_indicator` and
 `classes_splitIndex`, which decide or choose. Choice-free: `isValue_two_cases`, `blockOf_value`,
 `isValue_of_fullySplit`, `guardPartition_fullySplit`, `mem_guardPartition_fullySplit`,
-`fullySplit_pair`, `fullySplitCharacterised_holds`, `isSplit_discreteTwo` and `matchesBoth_all`,
-and the three structures.
+`fullySplit_pair`, `fullySplitCharacterised_holds`, `isSplit_discreteTwo`, `matchesBoth_all`,
+`instanceSet_closed_iff` and `discreteTwo_getElem?`, and the three structures.
 
 **Ledger** (plan §4). Scope: base. Supplied here: nothing. Generated, proved:
 `fullySplitCharacterised_holds`, `fullySplitFragment_holds` and `splitTwoFullySplit_holds` (G1.cmor,
 given S0.*); `swapTwoContextual_holds` and `permutationVisible_holds` (G1.comp, given S0.*, S1.wire
-and L.hMGU). Support, proved: `isValue_two_cases` and `blockOf_value` (S0.pres);
-`inFragment_rel_of_fullySplit`, `isValue_of_fullySplit`, `fullySplit_pair`,
-`fullySplitPermutation_pair`, `isSplit_discreteTwo` and `exists_indicator` (S0.sequent);
+and L.hMGU). Support, proved: `isValue_two_cases`, `blockOf_value` and `instanceSet_closed_iff`
+(S0.pres); `inFragment_rel_of_fullySplit`, `isValue_of_fullySplit`, `fullySplit_pair`,
+`fullySplitPermutation_pair`, `isSplit_discreteTwo`, `discreteTwo_getElem?` and `exists_indicator`
+(S0.sequent);
 `guardPartition_fullySplit`, `mem_guardPartition_fullySplit`, the structures `BlockValued`,
 `TwistedPair` and `CountingPair` with their fields, `blockValued_fullySplit`, `blockValued_pre`,
 `composeGuarded_snd`, `blockValued_post`, `twistedPair_pre`, `countingPair_post`,
@@ -980,8 +982,9 @@ choice. -/
 theorem matchesBoth_all : MatchesBoth fun _ _ => True :=
   ⟨⟨trivial, trivial⟩, trivial, trivial⟩
 
-/-- The closed instances of a closed guard are itself (a private helper). -/
-private theorem instanceSet_closed_iff {t w : Term signature} (ht : Term.Ground t) :
+/-- **The closed instances of a closed guard are itself** (support; ledger S0.pres): at the empty
+context every substitution is closed sorted, and a closed term is its own instance. No choice. -/
+theorem instanceSet_closed_iff {t w : Term signature} (ht : Term.Ground t) :
     InstanceSet genSignature (fun _ => none) t w ↔ w = t := by
   constructor
   · rintro ⟨θ, -, rfl⟩
@@ -989,8 +992,9 @@ private theorem instanceSet_closed_iff {t w : Term signature} (ht : Term.Ground 
   · rintro rfl
     exact ⟨Term.var, fun _ _ h => by simp at h, Term.subst_var _⟩
 
-/-- The guards of the discrete split of `2`, by position (a private helper). -/
-private theorem discreteTwo_getElem? {s : Nat} {g : SortCtx genSignature × Term signature}
+/-- **The guards of the discrete split of `2`, by position** (support; ledger S0.sequent): `inl ⋆`
+at `0` and `inr ⋆` at `1`, each at the empty context. No choice. -/
+theorem discreteTwo_getElem? {s : Nat} {g : SortCtx genSignature × Term signature}
     (hg : discreteTwo[s]? = some g) :
     (s = 0 ∧ g = ((fun _ => none), inlTerm unitTerm)) ∨
       (s = 1 ∧ g = ((fun _ => none), inrTerm unitTerm)) := by

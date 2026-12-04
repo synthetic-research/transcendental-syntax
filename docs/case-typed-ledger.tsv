@@ -7104,6 +7104,7 @@ CaseTyped.ContextualPermutations.composeGuarded_snd	Experiments.CaseTyped.Contex
 CaseTyped.ContextualPermutations.countingPair_of_twistedPair	Experiments.CaseTyped.ContextualPermutationsProofs	base	support	S0.interface	-	-	proved
 CaseTyped.ContextualPermutations.countingPair_post	Experiments.CaseTyped.ContextualPermutationsProofs	base	support	S0.interface	-	-	proved
 CaseTyped.ContextualPermutations.countingPair_postGuarded	Experiments.CaseTyped.ContextualPermutationsProofs	base	support	S0.interface	-	-	proved
+CaseTyped.ContextualPermutations.discreteTwo_getElem?	Experiments.CaseTyped.ContextualPermutationsProofs	base	support	S0.sequent	-	-	proved
 CaseTyped.ContextualPermutations.exists_indicator	Experiments.CaseTyped.ContextualPermutationsProofs	base	support	S0.sequent	-	-	proved
 CaseTyped.ContextualPermutations.fullySplitCharacterised_holds	Experiments.CaseTyped.ContextualPermutationsProofs	base	generated	G1.cmor	S0.*	-	proved
 CaseTyped.ContextualPermutations.fullySplitFragment_holds	Experiments.CaseTyped.ContextualPermutationsProofs	base	generated	G1.cmor	S0.*	-	proved
@@ -7113,6 +7114,7 @@ CaseTyped.ContextualPermutations.fullySplit_pair	Experiments.CaseTyped.Contextua
 CaseTyped.ContextualPermutations.guardPartition_fullySplit	Experiments.CaseTyped.ContextualPermutationsProofs	base	support	S0.interface	-	-	proved
 CaseTyped.ContextualPermutations.inFragment_rel_of_fullySplit	Experiments.CaseTyped.ContextualPermutationsProofs	base	support	S0.sequent	-	-	proved
 CaseTyped.ContextualPermutations.indicatorFilling	Experiments.CaseTyped.ContextualPermutationsProofs	base	support	S0.interface	-	-	proved
+CaseTyped.ContextualPermutations.instanceSet_closed_iff	Experiments.CaseTyped.ContextualPermutationsProofs	base	support	S0.pres	-	-	proved
 CaseTyped.ContextualPermutations.isSplit_discreteTwo	Experiments.CaseTyped.ContextualPermutationsProofs	base	support	S0.sequent	-	-	proved
 CaseTyped.ContextualPermutations.isValue_of_fullySplit	Experiments.CaseTyped.ContextualPermutationsProofs	base	support	S0.sequent	-	-	proved
 CaseTyped.ContextualPermutations.isValue_two_cases	Experiments.CaseTyped.ContextualPermutationsProofs	base	support	S0.pres	-	-	proved

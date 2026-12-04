@@ -38,10 +38,11 @@ other test, and nothing about entry support in other contexts.
   that its fillings' blocks and function follow from the proofs module's lemmas.
 - *The entries are read off #570's census* at the fillings themselves, presentations, with no
   transport from the composites.
-- *Private helpers*: `isValue_one_eq`, `fullySplit_unitInlTwo`, `ne_empty_of_size_pos` (a copy of
-  #571's), `eq_of_consumerEntry_eq` (#566's `eq_of_outputEntry_eq` at the consumer's sign),
-  `instanceSet_closed_iff` and `discreteTwo_getElem?` (copies of the proofs module's private ones),
-  and `entries_one`.
+- *Private helpers*: `isValue_one_eq`, `ground_inl` and `ground_inr` (copies of #570's and #575's
+  calibrations' private ones), `fullySplit_unitInlTwo`, `ne_empty_of_size_pos` (a copy of #571's),
+  `eq_of_consumerEntry_eq` (#566's `eq_of_outputEntry_eq` at the consumer's sign), and
+  `entries_one`. The proofs module's `instanceSet_closed_iff`, `discreteTwo_getElem?` and
+  `isSplit_discreteTwo` are used, not copied.
 
 **Choice.** The theorem uses `Classical.choice`, through the fillings, the class carrier and the
 entries.
@@ -102,27 +103,6 @@ private theorem eq_of_consumerEntry_eq {v v' : Term signature} (hv : Term.Ground
     LocalisedStellar.siteRay true (rootSite 1) v' at h0
   rw [Term.rename_eq_self fun x hx => absurd hx (Term.ground_iff_forall_not_hasVar.mp hv x)] at h0
   exact (LocalisedStellar.siteRay_inj h0).2.2
-
-/-- The closed instances of a closed guard are itself (a private helper; the proofs module's,
-private there). -/
-private theorem instanceSet_closed_iff {t w : Term signature} (ht : Term.Ground t) :
-    InstanceSet genSignature (fun _ => none) t w ↔ w = t := by
-  constructor
-  · rintro ⟨θ, -, rfl⟩
-    exact Term.subst_of_ground ht θ
-  · rintro rfl
-    exact ⟨Term.var, fun _ _ h => by simp at h, Term.subst_var _⟩
-
-/-- The guards of the discrete split of `2`, by position (a private helper; the proofs module's,
-private there). -/
-private theorem discreteTwo_getElem? {s : Nat} {g : SortCtx genSignature × Term signature}
-    (hg : discreteTwo[s]? = some g) :
-    (s = 0 ∧ g = ((fun _ => none), inlTerm unitTerm)) ∨
-      (s = 1 ∧ g = ((fun _ => none), inrTerm unitTerm)) := by
-  match s, hg with
-  | 0, hg => exact .inl ⟨rfl, (Option.some.inj hg).symm⟩
-  | 1, hg => exact .inr ⟨rfl, (Option.some.inj hg).symm⟩
-  | _ + 2, hg => simp at hg
 
 end Fixture
 
