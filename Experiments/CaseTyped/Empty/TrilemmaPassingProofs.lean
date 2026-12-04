@@ -430,4 +430,305 @@ theorem not_h3c_of_minus (hρ : CompositeRelocations ρ₀ ρ₁)
 
 end CaseOne
 
+/-! ## The fixed rays of a cut union, and one-star diagrams with no partner -/
+
+section Fixed
+
+variable {ρ₀ ρ₁ : SiteRelocation} {M T : RawConstellation signature} {v : Term signature}
+
+/-- **The rays of `K` and of `g` in a cut union, and the test's** (support; ledger S1.wire): `K`'s
+`+(2)(x)` and `−(3)(x)` at `1`, `g`'s `+(3)(x)` and `−(1)(v)` at `5`, and the test's star `j` at
+`4j + 3`. No choice beyond the relocation's. -/
+theorem closureUnion_fixedRays (hρ : CompositeRelocations ρ₀ ρ₁) :
+    (pairUnion M (closureTest ρ₁ (twoRayStar (rootSite 0) X (rootSite 1) v) T)).rayRef 1 0 =
+        some (LocalisedStellar.siteRay true (rootSite 2) X) ∧
+      (pairUnion M (closureTest ρ₁ (twoRayStar (rootSite 0) X (rootSite 1) v) T)).rayRef 1 1 =
+        some (LocalisedStellar.siteRay false (rootSite 3) X) ∧
+      (pairUnion M (closureTest ρ₁ (twoRayStar (rootSite 0) X (rootSite 1) v) T)).rayRef 5 0 =
+        some (LocalisedStellar.siteRay true (rootSite 3) X) ∧
+      (pairUnion M (closureTest ρ₁ (twoRayStar (rootSite 0) X (rootSite 1) v) T)).rayRef 5 1 =
+        some (LocalisedStellar.siteRay false (rootSite 1) v) ∧
+      ∀ j p, (pairUnion M (closureTest ρ₁ (twoRayStar (rootSite 0) X (rootSite 1) v) T)).rayRef
+        (4 * j + 3) p = T.rayRef j p := by
+  refine ⟨?_, ?_, ?_, ?_, fun j p => ?_⟩
+  · rw [rayRef_pairUnion, ite_eq_right (by omega)]
+    unfold closureTest
+    rw [RawConstellation.rayRef_disjointUnion, RawConstellation.rayRef_disjointUnion]
+    exact wire_negAtom_rayRef_zero 1 (2, []) (3, [])
+  · rw [rayRef_pairUnion, ite_eq_right (by omega)]
+    unfold closureTest
+    rw [RawConstellation.rayRef_disjointUnion, RawConstellation.rayRef_disjointUnion]
+    exact wire_negAtom_rayRef_one 1 (2, []) (3, [])
+  · rw [rayRef_pairUnion, ite_eq_right (by omega)]
+    unfold closureTest
+    rw [RawConstellation.rayRef_disjointUnion, RawConstellation.rayRef_disjointUnion]
+    show (ρ₁.relocate (twoRayStar (rootSite 0) X (rootSite 1) v)).rayRef 0 0 = _
+    rw [relocate_rayRef_siteRay ρ₁ twoRayStar_rayRef_zero, hρ.2.2.1]
+  · rw [rayRef_pairUnion, ite_eq_right (by omega)]
+    unfold closureTest
+    rw [RawConstellation.rayRef_disjointUnion, RawConstellation.rayRef_disjointUnion]
+    show (ρ₁.relocate (twoRayStar (rootSite 0) X (rootSite 1) v)).rayRef 0 1 = _
+    rw [relocate_rayRef_siteRay ρ₁ twoRayStar_rayRef_one, hρ.2.2.2]
+  · rw [rayRef_pairUnion, ite_eq_right (by omega), show (4 * j + 3) / 2 = 2 * j + 1 by omega]
+    unfold closureTest
+    rw [RawConstellation.rayRef_disjointUnion, ite_eq_right (by omega),
+      show (2 * j + 1) / 2 = j by omega]
+
+/-- **The root sites `1` to `3` of the cut's location are case-typed** (support; ledger
+S0.interface). No choice. -/
+theorem closureLocation_isCaseTyped (A B C : ZeroSort) :
+    (closureLocation A B C).IsCaseTyped (rootSite 1) ∧
+      (closureLocation A B C).IsCaseTyped (rootSite 2) ∧
+      (closureLocation A B C).IsCaseTyped (rootSite 3) :=
+  ⟨⟨C, closureLocation_sites A B C (by omega), (closureLocation_sortAt A B C).2.1⟩,
+    ⟨B, closureLocation_sites A B C (by omega), (closureLocation_sortAt A B C).2.2.1⟩,
+    ⟨B, closureLocation_sites A B C (by omega), (closureLocation_sortAt A B C).2.2.2⟩⟩
+
+variable {S : SortSignature} {L : Location S}
+
+/-- **A star none of whose rays has a partner is alone a correct saturated diagram** (support;
+ledger S0.psh): no link ends at it. No choice. -/
+theorem single_correctSaturated_of_noPartner {k : Nat} (hk : Occurs (pairUnion M T) k)
+    (h : ∀ p, ¬ HasPartner L (pairUnion M T) k p) :
+    (LinkDiagram.single (pairUnion M T) (DualC L) k hk).CorrectSaturated :=
+  ⟨LinkDiagram.single_correct k hk, LinkDiagram.single_saturated hk fun d =>
+    ⟨fun hs => h d.left.index.val
+      ⟨d.target, d.right.index.val, _, _, hs ▸ d.left.rayRef_eq, d.right.rayRef_eq, d.link⟩,
+    fun ht => h d.right.index.val
+      ⟨d.source, d.left.index.val, _, _, ht ▸ d.right.rayRef_eq, d.left.rayRef_eq, d.link.symm⟩⟩⟩
+
+end Fixed
+
+/-! ## Case 2: no `−` ray at the output -/
+
+section CaseTwo
+
+variable {ρ₀ ρ₁ : SiteRelocation} {B C : ZeroSort} {e T : RawConstellation signature}
+  {v : Term signature}
+
+/-- **With no `−` ray at the output, no ray at the cut site `(2, [])` has a partner** (support;
+ledger S0.H3c; VET report §1.1 (c), case 2: "e's stars are isolated in every cut union"): the cut
+site carries only the member's relocated `+` rays and `K`'s `+(2)(x)`, all of one sign. No choice
+beyond the relocation's. -/
+theorem not_partnerC_cutSite (hρ : CompositeRelocations ρ₀ ρ₁)
+    (he : Typed emptyBaseSignature (zeroLocation zero B) e)
+    (hT : Typed emptyBaseSignature (zeroLocation zero C) T)
+    (hno : ∀ k p t, e.rayRef k p ≠ some (LocalisedStellar.siteRay false (rootSite 1) t))
+    {m p j q : Nat} {b : Bool} {t : Term signature}
+    (hm : (pairUnion (ρ₀.relocate e)
+      (closureTest ρ₁ (twoRayStar (rootSite 0) X (rootSite 1) v) T)).rayRef m p =
+        some (LocalisedStellar.siteRay b (rootSite 2) t)) :
+    ¬ PartnerC (closureLocation zero B C) (pairUnion (ρ₀.relocate e)
+      (closureTest ρ₁ (twoRayStar (rootSite 0) X (rootSite 1) v) T)) m p j q := by
+  have hminus : ∀ {n r u}, (pairUnion (ρ₀.relocate e)
+      (closureTest ρ₁ (twoRayStar (rootSite 0) X (rootSite 1) v) T)).rayRef n r =
+        some (LocalisedStellar.siteRay false (rootSite 2) u) → False := fun {n r u} h => by
+    rcases siteRay_closureUnion hρ he hT h with ⟨-, ⟨-, he'⟩ | ⟨-, -, h, -⟩⟩ | ⟨h, -⟩ | ⟨h, -⟩
+    · exact hno _ _ _ he'
+    · cases h
+    · exact rootSite_ne' (by decide) h
+    · exact rootSite_ne' (by decide) h
+  rintro ⟨x, y, hx, hy, hd⟩
+  rw [hm] at hx
+  cases hx
+  obtain ⟨u, rfl, -, -, -⟩ := hd.of_siteRay rfl
+  cases b
+  · exact hminus hm
+  · exact hminus hy
+
+/-- **With no `−` ray at the output, the member's stars have no partner in a cut union** (support;
+ledger S0.H3c): their rays are relocated `+` rays at `(2, [])` or pads. No choice beyond the
+relocation's. -/
+theorem not_hasPartner_member (hρ : CompositeRelocations ρ₀ ρ₁)
+    (he : Typed emptyBaseSignature (zeroLocation zero B) e)
+    (hT : Typed emptyBaseSignature (zeroLocation zero C) T)
+    (hno : ∀ k p t, e.rayRef k p ≠ some (LocalisedStellar.siteRay false (rootSite 1) t))
+    (k p : Nat) :
+    ¬ HasPartner (closureLocation zero B C) (pairUnion (ρ₀.relocate e)
+      (closureTest ρ₁ (twoRayStar (rootSite 0) X (rootSite 1) v) T)) (2 * k) p := by
+  rintro ⟨j, q, hP⟩
+  obtain ⟨x, y, hx, hy, hd⟩ := hP
+  have hx' := hx
+  rw [rayRef_pairUnion, ite_eq_left (by omega), show 2 * k / 2 = k by omega] at hx'
+  rcases relocate_rays_of_typed_zero hρ he hx' with ⟨b, t, rfl, -, -⟩ | ⟨hpl, -⟩
+  · exact not_partnerC_cutSite hρ he hT hno hx ⟨_, _, hx, hy, hd⟩
+  · obtain ⟨b, ℓ, t, u, rfl, -⟩ := hd
+    exact LocalisedStellar.siteRay_not_plain hpl
+
+/-- **`K`'s component carries a correct saturated diagram, `K–id_B` or `K–id_B–τ`** (support;
+ledger S0.psh; VET report §1.1 (a), ll. 52–56, at any test): with no `−` ray at the output, `K`'s
+`+(2)(x)` has no partner, so `K` and `id_B`, linked at `(3, [])`, form a saturated diagram when the
+test has no `+` ray at the output; when it has one, in a star `τ`, `id_B`'s `−(1)(x)` meets it, and
+H3_c (iii) keeps `τ` to one such ray. Either way more than one vertex. No choice beyond the
+relocation's. -/
+theorem exists_wireDiagram (hρ : CompositeRelocations ρ₀ ρ₁)
+    (he : Typed emptyBaseSignature (zeroLocation zero B) e)
+    (hT : TestUniverse (zeroLocation zero B) T)
+    (hno : ∀ k p t, e.rayRef k p ≠ some (LocalisedStellar.siteRay false (rootSite 1) t))
+    (hH : H3c (closureLocation zero B B) (ρ₀.relocate e)
+      (closureTest ρ₁ (twoRayStar (rootSite 0) X (rootSite 1) X) T)) :
+    ¬¬ ∃ δ : PairDiagram (closureLocation zero B B) (ρ₀.relocate e)
+      (closureTest ρ₁ (twoRayStar (rootSite 0) X (rootSite 1) X) T),
+        δ.CorrectSaturated ∧ 1 < δ.graph.vertexCount := by
+  intro hnot
+  obtain ⟨rK0, rK1, rg0, rg1, rT⟩ := closureUnion_fixedRays (M := ρ₀.relocate e) (T := T)
+    (v := X) hρ
+  obtain ⟨hcq, -, hcd⟩ := closureLocation_isCaseTyped zero B B
+  have hTt := hT.1.1
+  have hK0 : ∀ {j q}, ¬ PartnerC (closureLocation zero B B) (pairUnion (ρ₀.relocate e)
+      (closureTest ρ₁ (twoRayStar (rootSite 0) X (rootSite 1) X) T)) 1 0 j q :=
+    not_partnerC_cutSite hρ he hTt hno rK0
+  -- The rays of `K` and `g`, by position.
+  have hK : ∀ {p x}, (pairUnion (ρ₀.relocate e)
+      (closureTest ρ₁ (twoRayStar (rootSite 0) X (rootSite 1) X) T)).rayRef 1 p = some x →
+      p = 0 ∨ p = 1 := fun {p x} h => by
+    rcases rayRef_closureUnion hρ h with ⟨h, -⟩ | ⟨-, ⟨rfl, -⟩ | ⟨rfl, -⟩⟩ | ⟨h, -⟩ | ⟨h, -⟩
+    · omega
+    · exact .inl rfl
+    · exact .inr rfl
+    · omega
+    · omega
+  have hg : ∀ {p x}, (pairUnion (ρ₀.relocate e)
+      (closureTest ρ₁ (twoRayStar (rootSite 0) X (rootSite 1) X) T)).rayRef 5 p = some x →
+      p = 0 ∨ p = 1 := fun {p x} h => by
+    rcases rayRef_closureUnion hρ h with ⟨h, -⟩ | ⟨h, -⟩ | ⟨-, ⟨rfl, -⟩ | ⟨rfl, -⟩⟩ | ⟨h, -⟩
+    · omega
+    · omega
+    · exact .inl rfl
+    · exact .inr rfl
+    · omega
+  obtain ⟨r₁, hr₁i, hr₁v⟩ := RawConstellation.exists_ray_of_rayRef rK1
+  obtain ⟨r₂, hr₂i, hr₂v⟩ := RawConstellation.exists_ray_of_rayRef rg0
+  obtain ⟨s₂, hs₂i, hs₂v⟩ := RawConstellation.exists_ray_of_rayRef rg1
+  have hl₁ : DualC (closureLocation zero B B) r₁.value r₂.value := by
+    rw [hr₁v, hr₂v]
+    exact dualC_of_caseTyped (b := false) hcd plainTerm_X plainTerm_X
+  -- The partners of `g`'s `−(1)(x)` are the test's `+` rays at the output.
+  have hgq : ∀ {j q}, PartnerC (closureLocation zero B B) (pairUnion (ρ₀.relocate e)
+      (closureTest ρ₁ (twoRayStar (rootSite 0) X (rootSite 1) X) T)) 5 1 j q →
+      j % 4 = 3 ∧ ∃ u, T.rayRef (j / 4) q = some (LocalisedStellar.siteRay true (rootSite 1) u) :=
+    fun {j q} ⟨x, y, hx, hy, hd⟩ => by
+      rw [rg1] at hx
+      cases hx
+      obtain ⟨u, rfl, -, -, -⟩ := hd.of_siteRay rfl
+      rcases siteRay_closureUnion hρ he hTt hy with ⟨h, -⟩ | ⟨h, -⟩ |
+          ⟨-, ⟨-, -, h, -⟩ | ⟨hj, hT'⟩⟩
+      · exact absurd h (rootSite_ne' (by decide))
+      · exact absurd h (rootSite_ne' (by decide))
+      · cases h
+      · exact ⟨hj, u, hT'⟩
+  -- Case (ii): a `+` ray of the test at the output, in the star `j₀`; `K–id_B–τ` is saturated.
+  have hcase : ¬ ∃ j₀ p₀ g₀, T.rayRef j₀ p₀ =
+      some (LocalisedStellar.siteRay true (rootSite 1) g₀) := by
+    rintro ⟨j₀, p₀, g₀, hj₀⟩
+    have hg₀ : PlainTerm g₀ := by
+      rcases rays_of_typed_zero hTt hj₀ with ⟨b₀, t₀, hy, ht⟩ | hpl
+      · rw [(LocalisedStellar.siteRay_inj hy).2.2]; exact ht
+      · exact absurd hpl LocalisedStellar.siteRay_not_plain
+    obtain ⟨r₃, hr₃i, hr₃v⟩ := RawConstellation.exists_ray_of_rayRef ((rT j₀ p₀).trans hj₀)
+    have hl₂ : DualC (closureLocation zero B B) s₂.value r₃.value := by
+      rw [hs₂v, hr₃v]
+      exact dualC_of_caseTyped (b := false) hcq plainTerm_X hg₀
+    let δ := LinkDiagram.ofPath r₁ r₂ s₂ r₃ hl₁ hl₂ (by rw [hr₂i, hs₂i]; decide)
+    refine hnot ⟨δ, ⟨δ.correct_of_solves
+      (ξ := fun w => if w.val = 2 then (fun y => .var y) else fun _ => g₀) fun ed => ?_, ?_⟩,
+      (show 1 < 3 by decide)⟩
+    · rcases fin_two_eq_zero_or_one ed with rfl | rfl
+      · exact (δ.edgeHolds_iff_payloads (e := ⟨0, (by decide : 0 < 2)⟩) hr₁v hr₂v plainTerm_X
+          plainTerm_X).mpr rfl
+      · exact (δ.edgeHolds_iff_payloads (e := ⟨1, (by decide : 1 < 2)⟩) hs₂v hr₃v plainTerm_X
+          hg₀).mpr (Term.subst_var g₀).symm
+    · rintro ⟨w, pos⟩ hlk
+      obtain ⟨j, q, hP⟩ := hasPartner_of_linkable hlk
+      rcases LinkDiagram.fin_three_cases w with rfl | rfl | rfl
+      · change PartnerC _ _ 1 pos j q at hP
+        obtain ⟨x, -, hx, -⟩ := id hP
+        rcases hK hx with rfl | rfl
+        · exact (hK0 hP).elim
+        · exact ⟨⟨0, (by decide : 0 < 2)⟩, false, rayPort_ext rfl hr₁i⟩
+      · change PartnerC _ _ 5 pos j q at hP
+        obtain ⟨x, -, hx, -⟩ := id hP
+        rcases hg hx with rfl | rfl
+        · exact ⟨⟨0, (by decide : 0 < 2)⟩, true, rayPort_ext rfl hr₂i⟩
+        · exact ⟨⟨1, (by decide : 1 < 2)⟩, false, rayPort_ext rfl hs₂i⟩
+      · change PartnerC _ _ (4 * j₀ + 3) pos j q at hP
+        obtain ⟨x, y, hx, hy, hd⟩ := hP
+        rw [rT] at hx
+        rcases rays_of_typed_zero hTt hx with ⟨b, u, rfl, hu⟩ | hpl
+        · obtain ⟨u', rfl, -, -, -⟩ := hd.of_siteRay rfl
+          rcases siteRay_closureUnion hρ he hTt hy with ⟨h, -⟩ | ⟨h, -⟩ |
+              ⟨-, ⟨rfl, rfl, hb, -⟩ | ⟨-, hT'⟩⟩
+          · exact absurd h (rootSite_ne' (by decide))
+          · exact absurd h (rootSite_ne' (by decide))
+          · have hb' : b = true := by
+              cases b
+              · cases hb
+              · rfl
+            subst hb'
+            have hq := hH.oneRayPerStar 5 1 (4 * j₀ + 3) p₀ pos
+              ⟨_, _, rg1, (rT j₀ p₀).trans hj₀, dualC_of_caseTyped (b := false) hcq plainTerm_X
+                hg₀⟩
+              ⟨_, _, rg1, (rT j₀ pos).trans hx, dualC_of_caseTyped (b := false) hcq plainTerm_X
+                hu⟩
+            subst hq
+            exact ⟨⟨1, (by decide : 1 < 2)⟩, true, rayPort_ext rfl hr₃i⟩
+          · obtain ⟨b', u'', hy', hu''⟩ | hpl := rays_of_typed_zero hTt hT'
+            · obtain ⟨rfl, -, rfl⟩ := LocalisedStellar.siteRay_inj hy'
+              exact (hT.2 _ _ _ _ _ _ hx hT' (dualC_of_caseTyped
+                ⟨B, arrowLocation_sites.mpr (.inr rfl), arrowLocation_sortAt_output⟩ hu
+                hu'')).elim
+            · exact absurd hpl LocalisedStellar.siteRay_not_plain
+        · obtain ⟨b, ℓ, t, u, rfl, -⟩ := hd
+          exact (LocalisedStellar.siteRay_not_plain hpl).elim
+  -- Case (i): no `+` ray of the test at the output; `K–id_B` is saturated.
+  let δ := LinkDiagram.ofLink r₁ r₂ hl₁
+  refine hnot ⟨δ, ⟨δ.correct_of_solves (ξ := fun _ y => .var y) fun ed =>
+      (δ.edgeHolds_iff_payloads (e := ed) hr₁v hr₂v plainTerm_X plainTerm_X).mpr rfl, ?_⟩,
+    (show 1 < 2 by decide)⟩
+  rintro ⟨w, pos⟩ hlk
+  obtain ⟨j, q, hP⟩ := hasPartner_of_linkable hlk
+  rcases fin_two_eq_zero_or_one w with rfl | rfl
+  · change PartnerC _ _ 1 pos j q at hP
+    obtain ⟨x, -, hx, -⟩ := id hP
+    rcases hK hx with rfl | rfl
+    · exact (hK0 hP).elim
+    · exact ⟨⟨0, Nat.one_pos⟩, false, rayPort_ext rfl hr₁i⟩
+  · change PartnerC _ _ 5 pos j q at hP
+    obtain ⟨x, -, hx, -⟩ := id hP
+    rcases hg hx with rfl | rfl
+    · exact ⟨⟨0, Nat.one_pos⟩, true, rayPort_ext rfl hr₂i⟩
+    · obtain ⟨-, u, hu⟩ := hgq hP
+      exact (hcase ⟨_, _, _, hu⟩).elim
+
+/-- **Case 2: with no `−` ray at the output, a member that passes a test has no star** (support;
+ledger S0.psh; VET report §1.1 (c), case 2: "e's stars are isolated in every cut union, and give
+c(e) classes … Then the right side of (∗) always fails"): if the identity's cut union at `T`
+passes, each star of `e` is alone a correct saturated diagram there (`not_hasPartner_member`), one
+vertex against `K`'s component's diagram of more (`exists_wireDiagram`): two shadow classes. No
+choice beyond the relocation's. -/
+theorem noStar_of_noMinus (hρ : CompositeRelocations ρ₀ ρ₁)
+    (he : Typed emptyBaseSignature (zeroLocation zero B) e)
+    (hT : TestUniverse (zeroLocation zero B) T)
+    (hno : ∀ k p t, e.rayRef k p ≠ some (LocalisedStellar.siteRay false (rootSite 1) t))
+    (hcut : PSh (closureLocation zero B B) (ρ₀.relocate e)
+      (closureTest ρ₁ (twoRayStar (rootSite 0) X (rootSite 1) X) T)) :
+    ∀ k, e k = none := by
+  intro k
+  cases hk : e k with
+  | none => rfl
+  | some s =>
+      exfalso
+      have hocc : Occurs (pairUnion (ρ₀.relocate e)
+          (closureTest ρ₁ (twoRayStar (rootSite 0) X (rootSite 1) X) T)) (2 * k) := by
+        show (if 2 * k % 2 = 0 then (ρ₀.relocate e) (2 * k / 2) else
+          (closureTest ρ₁ (twoRayStar (rootSite 0) X (rootSite 1) X) T) (2 * k / 2)).isSome = true
+        rw [ite_eq_left (by omega), show 2 * k / 2 = k by omega, relocate_isSome, hk]
+        rfl
+      have hs := single_correctSaturated_of_noPartner hocc
+        (not_hasPartner_member hρ he hT.1.1 hno k)
+      exact exists_wireDiagram hρ he hT hno hcut.1.core.h3c fun ⟨δ, hδ, hlt⟩ =>
+        not_pSh_of_vertexCount_lt hs hδ hlt hcut
+
+end CaseTwo
+
 end TranscendentalSyntax.MLL.CaseTyped.Empty
