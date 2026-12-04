@@ -657,9 +657,15 @@ Experiments.CaseTyped.ContextualSufficiencyFullProofs	X
 Experiments.CaseTyped.ContextualSufficiencyFullCalibration	X
 Experiments.CaseTyped.ContextualSufficiencyFullTable	X
 Experiments.CaseTyped.ContextualSufficiencyFullTableCalibration	X
+Experiments.CaseTyped.ContextualSufficiencyMixed	X
+Experiments.CaseTyped.ContextualSufficiencyMixedProofs	X
+Experiments.CaseTyped.ContextualSufficiencyMixedCalibration	X
 Experiments.CaseTyped.ContextualCuts	X
 Experiments.CaseTyped.ContextualCutsProofs	X
 Experiments.CaseTyped.ContextualCutsCalibration	X
+Experiments.CaseTyped.ContextualSharing	X
+Experiments.CaseTyped.ContextualSharingProofs	X
+Experiments.CaseTyped.ContextualSharingCalibration	X
 Experiments.CaseTyped.ContextualCutContexts	X
 Experiments.CaseTyped.ContextualCutContextsProofs	X
 Experiments.CaseTyped.ContextualCutContextsCalibration	X
