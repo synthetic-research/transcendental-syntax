@@ -21,10 +21,10 @@ here is in the namespace `ContextualCuts`.
 execution of the wired cut of `f` against `g` at the arrows' placement (`CompositeExecution`), every
 one, for every choice of the cut's atom and of the relocations, not a chosen one. Such executions
 exist under `HMGU` (`compositionExecutions`), which stays a hypothesis, stated apart in each
-statement that would otherwise be vacuous. D-3's Lemma A (`CaseTyped.Composition`) describes every
-execution: one star for each pair of a star `[+i(gₖ), −o(tₖ)]` of `f` and a star `[+i(g'ⱼ), −o(t'ⱼ)]`
-of `g` whose `tₖ` and `g'ⱼ` unify (`composite_execution_pairs_perStar`), a variant of the output star
-of that pair's diagram under its principal solution.
+statement that would otherwise be vacuous. D-3's Lemma A (`CaseTyped.Composition`) describes
+every execution: one star for each pair of a star `[+i(gₖ), −o(tₖ)]` of `f` and a star
+`[+i(g'ⱼ), −o(t'ⱼ)]` of `g` whose `tₖ` and `g'ⱼ` unify (`composite_execution_pairs_perStar`), a
+variant of the output star of that pair's diagram under its principal solution.
 
 **Reading a composite as a presentation.** #564's interfaces are functions on presentations
 (`Cases`), lists of cases. A composite is a raw constellation, its stars at any indices and each
@@ -112,9 +112,9 @@ agrees, and no category or quotient is formed by them.
   `guardedPartition`, `sharing`, `AgreeEntries`, `FragmentContract`, `RefinesOn`,
   `SameEpsilonEntries`, `SameEntries` and `multiplicityKernel` (`CaseTyped.ContextualSufficiency`,
   ll. 321, 327, 358, 363, 367, 525, 531, 535, 539, 544, 551, 572, 579, 592, 603, 609, 614 and 626).
-- #570's specification, none changed: `PrincipalUnifier`, `outputMeetsSemantic` and the fixtures
-  `splitIdTwo`, `constTwo`, `idTwo` and `idOne` (`CaseTyped.ContextualSufficiencyFull`, ll. 292, 381,
-  426, 439, 442 and 553).
+- #570's specification, none changed: `PrincipalUnifier`, `outputMeetsSemantic` and the
+  fixtures `splitIdTwo`, `constTwo`, `idTwo` and `idOne` (`CaseTyped.ContextualSufficiencyFull`,
+  ll. 292, 381, 426, 439, 442 and 553).
 - #557's and #561's, none changed: `Classes`, `AgreeOneClasses` and `AgreeMultiplicity`
   (`CaseTyped.ConstantSplitCensus`, ll. 251, 476 and 486), `MatchesBoth`
   (`CaseTyped.BoundaryTestCensus`, l. 221).
@@ -173,9 +173,9 @@ Calibration, proved in `CaseTyped.ContextualCutsCalibration`: `splitComposites`,
 `splitCutSeparator` and `entryCutSeparator` (G1.comp, given S0.*, S1.wire and L.hMGU).
 
 **Imports.** `CaseTyped.ContextualSufficiencyFull`, for #570's `PrincipalUnifier` and fixtures, and
-through it #564's fragment, tests, interfaces, agreements and contract, #557's and #561's carrier and
-agreements, and the regime's `CompositeExecution` and `HMGU`. No proof module and no calibration
-module.
+through it #564's fragment, tests, interfaces, agreements and contract, #557's and #561's carrier
+and agreements, and the regime's `CompositeExecution` and `HMGU`. No proof module and no
+calibration module.
 -/
 
 namespace TranscendentalSyntax.MLL.CaseTyped
@@ -276,9 +276,9 @@ wired-cut execution … with the exact domain/HMGU hypotheses"): for arrows `l :
   pair `(k, j)` being `(σgₖ, τt'ⱼ)` for a principal unifier `(σ, τ)` of `tₖ` and `g'ⱼ`.
 *By hand:* Lemma A's occurrences are the solvable pairs (`composite_execution_pairs_perStar`); the
 principal solution of an occurrence's diagram is a principal unifier of the pair, every unifier
-giving a solution of the diagram's equations; its output star is `[+i(σgₖ), −o(τt'ⱼ)]`, nothing being
-frozen and the factors having no pads; an equivalence of presentations renames each star, and a
-renamed principal unifier is principal. The composite is typed (Lemma A), so each presentation is;
+giving a solution of the diagram's equations; its output star is `[+i(σgₖ), −o(τt'ⱼ)]`, nothing
+being frozen and the factors having no pads; an equivalence of presentations renames each star, and
+a renamed principal unifier is principal. The composite is typed (Lemma A), so each presentation is;
 it is determinate through the two factors' determinacy and the unifier; its guards are disjoint and
 exhaustive by `principalBlock` and `blockBridge`. -/
 def compositeStars : Prop :=
