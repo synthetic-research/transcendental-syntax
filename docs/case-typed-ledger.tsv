@@ -3169,6 +3169,9 @@ CaseTyped.Naturals.not_isPMFunction_halvingGraph	Experiments.CaseTyped.Naturals.
 CaseTyped.Naturals.not_isPMFunction_parityGraph	Experiments.CaseTyped.Naturals.PMCalibration	naturals	calibration	G3.PM	S0.*,S3.N	7238107856,7238822093	proved
 CaseTyped.Naturals.subst_pair_values	Experiments.CaseTyped.Naturals.PMCalibration	naturals	support	S0.sorts	-	-	proved
 CaseTyped.Naturals.twoCtx	Experiments.CaseTyped.Naturals.PMCalibration	naturals	calibration	G3.PM	-	6164060826	proved
+CaseTyped.Naturals.DoublingObstruction.doublingNoCaseArrow	Experiments.CaseTyped.Naturals.DoublingObstruction	naturals	generated	G3.noinit	S0.*,S3.N	7238107856,7238822093,7404343201	target
+CaseTyped.Naturals.DoublingObstruction.doublingNoMember	Experiments.CaseTyped.Naturals.DoublingObstruction	naturals	generated	G3.noinit	S0.*,S3.N	7238107856,7238822093,7404343201	target
+CaseTyped.Naturals.DoublingObstruction.doublingNotUnaryNormalForm	Experiments.CaseTyped.Naturals.DoublingObstruction	naturals	generated	G3.noinit	S0.*,S3.N	7238107856,7238822093,7404343201	target
 CaseTyped.Naturals.IsNatArrowCategory	Experiments.CaseTyped.Naturals.CategoryTargets	naturals	support	G3.PM	-	7238107856,7238822093,6157092229,6164060826	target
 CaseTyped.Naturals.NatArrowRep	Experiments.CaseTyped.Naturals.CategoryTargets	naturals	support	G3.PM	-	7238107856,7238822093,6157092229,6164060826	target
 CaseTyped.Naturals.natArrowCategory	Experiments.CaseTyped.Naturals.CategoryTargets	naturals	target	G3.PM	S0.*,S1.wire,L.hMGU,S3.N	7238107856,7238822093,6157092229,6164060826	proved
@@ -6009,6 +6012,11 @@ CaseTyped.FibreComprehensionUniform.valueFunction_jointRel	Experiments.CaseTyped
 CaseTyped.FibreComprehensionUniform.valueFunction_sndRel	Experiments.CaseTyped.FibreComprehensionUniformProofs	base	support	G1.cmor	-	7229504670,7230621504,6178183346	proved
 CaseTyped.FibreComprehensionUniform.fixtureConstSplit	Experiments.CaseTyped.FibreComprehensionUniformCalibration	base	calibration	G1.comp	S0.*,S1.syntax	7229504670,7230621504,6178183346	proved
 CaseTyped.FibreComprehensionUniform.fixtureKernelApex	Experiments.CaseTyped.FibreComprehensionUniformCalibration	base	calibration	G1.comp	S0.*,S1.syntax	7229504670,7230621504,6178183346	proved
+CaseTyped.IdentityFamilyObstruction.DiagonalAt	Experiments.CaseTyped.IdentityFamilyObstruction	base	support	G1.comp	-	7404350076,6178183346	target
+CaseTyped.IdentityFamilyObstruction.diagonal	Experiments.CaseTyped.IdentityFamilyObstruction	base	support	G1.comp	-	7404350076,6178183346	target
+CaseTyped.IdentityFamilyObstruction.diagonalMap	Experiments.CaseTyped.IdentityFamilyObstruction	base	generated	G1.comp	S0.*,S1.syntax,S1.wire	7404350076,6178183346	target
+CaseTyped.IdentityFamilyObstruction.diagonalNotAdmitted	Experiments.CaseTyped.IdentityFamilyObstruction	base	generated	G1.comp	S0.*,S1.syntax,S1.wire	7404350076,6178183346	target
+CaseTyped.IdentityFamilyObstruction.identityFamilyTwo	Experiments.CaseTyped.IdentityFamilyObstruction	base	generated	G1.comp	S0.*,S1.syntax,S1.wire	7404350076,6178183346	target
 CaseTyped.CombProduct	Experiments.CaseTyped.NegativeGuards	base	support	S0.sorts	-	7342327667,7341973333	target
 CaseTyped.CombProduct.HasReservedLeaf	Experiments.CaseTyped.NegativeGuards	base	support	S0.pres	-	7342327667,7341973333	target
 CaseTyped.CombProduct.comb	Experiments.CaseTyped.NegativeGuards	base	support	S0.sorts	-	7342327667,7341973333	target
