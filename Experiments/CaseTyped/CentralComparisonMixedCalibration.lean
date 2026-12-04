@@ -34,10 +34,9 @@ imports it. The tests are computed by the kernel (`decide +kernel`), with no `na
   "enumerated all 512 normal-unit 2-cochain candidates on C2² (nine bits), 16 cocycles;
   normalization yields eight triples, each with two original tables, two distinct coboundaries".
 - H8-13 (#58 record 7341828593), l. 53: "Replayed H8-12 mixed fixture: 512 normalized-unit cocycle
-  candidates, 16 valid, 8 factorization-normal forms"; porter H8G's report on #567
-  (h8g-report-left.md, l. 6): "two `β` over each form, since `B` is free only at the arrow
-  `(s, 1)`"; the review of #556, item 6: "Use H8-13's C2 and C3 splitting obstruction and mixed
-  cocycle".
+  candidates, 16 valid, 8 factorization-normal forms"; porter H8G's report on #567, "What is
+  left": "two `β` over each form, since `B` is free only at the arrow `(s, 1)`"; the review of
+  #556, item 6: "Use H8-13's C2 and C3 splitting obstruction and mixed cocycle".
 - As stated: #563's `mixed`, `fixtureMixed` and `centralComparison_equivalence_holds`; #567's
   `centralComparison_normalisation_holds`, `normalise_normalUnit` and
   `normalise_factorisationNormal`; #544's `validateStrict_iff`; #556's `check_of_validate`,

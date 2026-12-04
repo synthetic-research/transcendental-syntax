@@ -30,8 +30,8 @@ No existing module changes.
   invertible icon Nβ⇒β; (f,z)↦(f,z+B(f)) is isomorphism of lifted extensions over T". The twist
   is this isomorphism read backwards.
 - H8-12 (#58 record 7341647813), §e, l. 23: "define cochain b(g,x)=c((0,x),(g,0)); c_N=c+δb".
-- Porter H8G's report on #567 (h8g-report-left.md, l. 7): "A proof needs an inverse "twist" of
-  the normalisation (generic: twist F B normal-unit, N(twist F B) = F, correction(twist F B) = B,
+- Porter H8G's report on #567, "What is left": "A proof needs an inverse "twist" of the
+  normalisation (generic: twist F B normal-unit, N(twist F B) = F, correction(twist F B) = B,
   twist (N β) (correction β) = β)".
 - The review of #556 (review 6177271465), item 6: "arbitrary normal-unit pseudofunctors require
   normalization with an invertible icon, not literal equality or automatic quotient by icons".
