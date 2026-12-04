@@ -490,6 +490,9 @@ Experiments.CaseTyped.ArrowQuotientUniversalInstances	X
 Experiments.CaseTyped.ArrowQuotientUniversalCalibration	X
 Experiments.CaseTyped.ArrowQuotientDistributive	X
 Experiments.CaseTyped.ArrowQuotientDistributiveProofs	X
+Experiments.CaseTyped.FibreComprehension	X
+Experiments.CaseTyped.FibreComprehensionProofs	X
+Experiments.CaseTyped.FibreComprehensionCalibration	X
 Experiments.CaseTyped.DirectWitnesses	X
 Experiments.CaseTyped.DirectWitnessesProofs	X
 Experiments.CaseTyped.EmptyTypeCalibration	X
@@ -633,6 +636,10 @@ Experiments.CaseTyped.ConstantSplitCensusCalibration	X
 Experiments.CaseTyped.BoundaryTestCensus	X
 Experiments.CaseTyped.BoundaryTestCensusProofs	X
 Experiments.CaseTyped.BoundaryTestCensusCalibration	X
+Experiments.CaseTyped.CentralTwoCategories	X
+Experiments.CaseTyped.CentralComparison	X
+Experiments.CaseTyped.CentralComparisonProofs	X
+Experiments.CaseTyped.CentralComparisonCalibration	X
 Experiments.ColouredResidualRealisation	X
 Experiments.ContextualSharingCounterexample	X
 Experiments.DynamicPortExposure	X

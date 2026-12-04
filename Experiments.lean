@@ -72,6 +72,9 @@ import Experiments.CaseTyped.ArrowQuotientUniversalInstances
 import Experiments.CaseTyped.ArrowQuotientUniversalCalibration
 import Experiments.CaseTyped.ArrowQuotientDistributive
 import Experiments.CaseTyped.ArrowQuotientDistributiveProofs
+import Experiments.CaseTyped.FibreComprehension
+import Experiments.CaseTyped.FibreComprehensionProofs
+import Experiments.CaseTyped.FibreComprehensionCalibration
 import Experiments.CaseTyped.DirectWitnesses
 import Experiments.CaseTyped.DirectWitnessesProofs
 import Experiments.CaseTyped.EmptyTypeCalibration
@@ -215,6 +218,10 @@ import Experiments.CaseTyped.ConstantSplitCensusCalibration
 import Experiments.CaseTyped.BoundaryTestCensus
 import Experiments.CaseTyped.BoundaryTestCensusProofs
 import Experiments.CaseTyped.BoundaryTestCensusCalibration
+import Experiments.CaseTyped.CentralTwoCategories
+import Experiments.CaseTyped.CentralComparison
+import Experiments.CaseTyped.CentralComparisonProofs
+import Experiments.CaseTyped.CentralComparisonCalibration
 import Experiments.ColouredResidualRealisation
 import Experiments.ContextualSharingCounterexample
 import Experiments.DynamicPortExposure
