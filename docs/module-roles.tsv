@@ -666,6 +666,9 @@ Experiments.CaseTyped.ContextualCutsCalibration	X
 Experiments.CaseTyped.ContextualSharing	X
 Experiments.CaseTyped.ContextualSharingProofs	X
 Experiments.CaseTyped.ContextualSharingCalibration	X
+Experiments.CaseTyped.ContextualCutContexts	X
+Experiments.CaseTyped.ContextualCutContextsProofs	X
+Experiments.CaseTyped.ContextualCutContextsCalibration	X
 Experiments.ColouredResidualRealisation	X
 Experiments.ContextualSharingCounterexample	X
 Experiments.DynamicPortExposure	X
