@@ -8,10 +8,13 @@ import Experiments.CaseTyped.ContextualSufficiencyFullTable
 The case-typed regime R_c⁺ (#58, C3) is an experimental alternative in the blueprint's sense
 (role X): semantics that the sources do not define, not ES2022 as printed; (c) stays the established
 reconstruction in the main library. This module proves the generated statements of
-`CaseTyped.ContextualCutContexts`, after the review of #572 (6187045648, next item 1). Every
-declaration is in the namespace `ContextualCutContexts`, and no statement or definition of any
-module is changed here. **Status: the two statements of item 1 are proved as stated, and neither
-was found false: `fillingExists` and `fillingClosure`.**
+`CaseTyped.ContextualCutContexts`, after the review of #572 (6187045648, next items 1 and 2) and
+the user's direction to state the preservation theorem as the soundness of a contextual
+observational equivalence. Every declaration is in the namespace `ContextualCutContexts`, and no
+statement or definition of any module is changed here. **Status: the nine generated statements are
+proved as stated, and none was found false: of item 1, `fillingExists` and `fillingClosure`; of
+item 2, `contextGuardedLaw`, `contextCongruence`, `contextualSoundness`, `emptyContextContracts`,
+`contextualReflexivity`, `contextualFin` and `contextualSymmTrans`.**
 
 **What it proves.**
 - *The empty context and one pre-factor* (`filling_nil_iff`, `filling_single_pre_iff`): the empty
@@ -25,11 +28,32 @@ was found false: `fillingExists` and `fillingClosure`.**
   pre-factors, then the post-factors, are cut each by a composite at the atom `1`
   (`exists_composite_arrowTyping`), continuing from a presentation of it (#572's `exists_presents`),
   itself in the fragment.
+- *2. The law and the congruence* (`composeGuarded_assoc`, `preGuarded_composeGuarded`,
+  `guardedPartition_of_filling`, `contextGuardedLaw_holds`, `contextCongruence_holds`): by
+  induction on the filling, #572's `guardedPartitionLaw_holds` at each step. `composeGuarded` is
+  associative when its first relation is a function, as every arrow's of the fragment is, so a
+  post-factor cut before a pre-factor is put back in order, and every order of the cuts gives the
+  guarded partition `contextGuarded` reads off the factors'. The congruence is the law on each side.
+- *2. Soundness* (`contextualSoundness_holds`): two fillings of one context by arrows of one
+  guarded partition are arrows of the fragment at the far end with one guarded partition, and
+  #571's contracts there (`splitOrVarPointMultiplicity_holds`, `splitOrVarPointRoots_holds`,
+  `splitOrVarPointFin_holds`) give the agreement, at every test of the class and selection of
+  colours.
+- *2. The corollaries*: the empty context's fillings are the arrow itself, so soundness there is
+  #571's contract (`emptyContextContracts_holds`); soundness at `l = l'` is representative
+  invariance (`contextualReflexivity_holds`); `⊥fin` holds at every filling by closure and #571's
+  `splitOrVarPointFin`, so it relates every two arrows (`contextualFin_holds`); each agreement is
+  symmetric and transitive, and transitivity passes through a filling by the middle arrow, which
+  exists under `HMGU` (`contextualSymmTrans_holds`).
 
 **Source contract.** The statements are `CaseTyped.ContextualCutContexts`'; its source contract is
 theirs. The facts used, none changed: #572 (`CaseTyped.ContextualCutsProofs`):
-`inFragment_of_presents` and `exists_presents` (ll. 675 and 768); `exists_composite_arrowTyping`
-(`CaseTyped.ArrowCategory`, l. 453).
+`inFragment_of_presents`, `exists_presents` and `guardedPartitionLaw_holds` (ll. 675, 768 and
+822); #571 (`CaseTyped.ContextualSufficiencyFullTable`): `splitOrVarPointMultiplicity_holds`,
+`splitOrVarPointFin_holds` and `splitOrVarPointRoots_holds` (ll. 812, 831 and 849);
+`exists_composite_arrowTyping` and `valueFunction_arrowRel` (`CaseTyped.ArrowCategory`, ll. 453 and
+546); `IndexBijection.symm` and `IndexBijection.trans` (`TranscendentalSyntax.Indexing`, ll. 36 and
+42).
 
 **What is not claimed.** Nothing beyond the statements: no test beyond `SplitOrVarPointTestClass`,
 no context beyond finite sequences of actual cuts with arrows of the fragment, no category or
@@ -41,15 +65,28 @@ about HoTT, dependent types or identity types.
 - *The fillings are proved by induction on the relation*, every step's execution and presentation
   being a hypothesis, never chosen.
 - *Existence cuts the pre-factors first*, at the atom `1`, the fixed typing's; any order would do.
+- *The law, not the congruence alone, carries the induction*: with every order of the cuts a
+  filling, two fillings of one context may cut in different orders, and only the associativity of
+  `composeGuarded` on functions relates them; the brief's route, "by induction, through
+  `guardedPartitionCongruence`", is #572's law at each step, which the congruence is on both sides.
+- *Soundness reads #571's contracts at the far end*, through closure and the congruence, not a
+  second census.
+- *Helpers*: `agree_symm` and `agree_trans` are private.
 
 **Choice.** `Classical.choice` is used by every theorem that mentions a filling, through
-`CompositeExecution` (`SiteRelocation.relocate`); `exists_filling` and `fillingExists_holds` also
-through `exists_presents`, which chooses the cases of a presentation.
+`CompositeExecution` (`SiteRelocation.relocate`), or a class, through the class carrier;
+`exists_filling`, `fillingExists_holds` and `contextualSymmTrans_holds` also through
+`exists_presents`, which chooses the cases of a presentation, and `preGuarded_composeGuarded`
+through `valueFunction_arrowRel`. Choice-free: `composeGuarded_assoc`.
 
 **Ledger** (plan §4). Scope: base. Supplied here: nothing. Generated, proved: `fillingExists_holds`
-(G1.comp, given S0.*, S1.wire and L.hMGU) and `fillingClosure_holds` (G1.comp, given S0.* and
-S1.wire). Support, proved: `filling_nil_iff`, `filling_single_pre_iff`, `inFragment_of_filling` and
-`exists_filling` (S0.exec). Private helpers have no rows.
+(G1.comp, given S0.*, S1.wire and L.hMGU); `fillingClosure_holds`, `contextGuardedLaw_holds`,
+`contextCongruence_holds` and `contextualFin_holds` (G1.comp, given S0.* and S1.wire);
+`contextualSoundness_holds`, `emptyContextContracts_holds`, `contextualReflexivity_holds` and
+`contextualSymmTrans_holds` (G1.comp, given S0.*, S1.wire and L.hMGU). Support, proved:
+`filling_nil_iff`, `filling_single_pre_iff`, `inFragment_of_filling` and `exists_filling`
+(S0.exec); `composeGuarded_assoc`, `preGuarded_composeGuarded` and `guardedPartition_of_filling`
+(S0.interface). Private helpers have no rows.
 
 **Imports.** `CaseTyped.ContextualCutContexts`, the statements; `CaseTyped.ContextualCutsProofs`,
 for #572's lemmas on presentations of composites; `CaseTyped.ContextualSufficiencyFullTable`, for
@@ -162,6 +199,211 @@ theorem fillingExists_holds : fillingExists := by
   exact exists_filling hMGU hK hl
 
 end Fillings
+
+/-! ## 2. The guarded partitions under a context -/
+
+section Guarded
+
+/-- **`composeGuarded` is associative when the first relation is a function** (support; ledger
+S0.interface): relational composition is associative, and the blocks
+`(U ∩ P⁻¹V) ∩ (Q ∘ P)⁻¹W` and `U ∩ P⁻¹(V ∩ Q⁻¹W)` are one set when `P` sends each value to at
+most one, so one is nonempty exactly when the other is. Without that, the first block can pass
+through two values of `P`, one in `V` and one in `Q⁻¹W`; every arrow of the fragment is a function
+(`valueFunction_arrowRel`). No choice. -/
+theorem composeGuarded_assoc
+    {P Q R : (Term signature → Term signature → Prop) × ((Term signature → Prop) → Prop)}
+    (hP : ∀ x y y', P.1 x y → P.1 x y' → y = y') :
+    composeGuarded (composeGuarded P Q) R = composeGuarded P (composeGuarded Q R) := by
+  refine Prod.ext (funext fun x => funext fun z => propext ⟨?_, ?_⟩)
+    (funext fun β => propext ⟨?_, ?_⟩)
+  · rintro ⟨y, ⟨w, hxw, hwy⟩, hyz⟩
+    exact ⟨w, hxw, y, hwy, hyz⟩
+  · rintro ⟨w, hxw, y, hwy, hyz⟩
+    exact ⟨y, ⟨w, hxw, hwy⟩, hyz⟩
+  · rintro ⟨U', W, ⟨U, V, hU, hV, -, rfl⟩, hW, ⟨x, ⟨hxU, y, hxy, hyV⟩, z, ⟨y', hxy', hyz⟩, hzW⟩,
+      rfl⟩
+    obtain rfl := hP x y y' hxy hxy'
+    refine ⟨U, fun y => V y ∧ ∃ z, Q.1 y z ∧ W z, hU, ⟨V, W, hV, hW, ⟨y, hyV, z, hyz, hzW⟩, rfl⟩,
+      ⟨x, hxU, y, hxy, hyV, z, hyz, hzW⟩, funext fun x' => propext ⟨?_, ?_⟩⟩
+    · rintro ⟨⟨hx'U, y₁, hx'y₁, hy₁V⟩, z₁, ⟨y₂, hx'y₂, hy₂z₁⟩, hz₁W⟩
+      obtain rfl := hP x' y₁ y₂ hx'y₁ hx'y₂
+      exact ⟨hx'U, y₁, hx'y₁, hy₁V, z₁, hy₂z₁, hz₁W⟩
+    · rintro ⟨hx'U, y₁, hx'y₁, hy₁V, z₁, hy₁z₁, hz₁W⟩
+      exact ⟨⟨hx'U, y₁, hx'y₁, hy₁V⟩, z₁, ⟨y₁, hx'y₁, hy₁z₁⟩, hz₁W⟩
+  · rintro ⟨U, V', hU, ⟨V, W, hV, hW, -, rfl⟩, ⟨x, hxU, y, hxy, hyV, z, hyz, hzW⟩, rfl⟩
+    refine ⟨fun x => U x ∧ ∃ y, P.1 x y ∧ V y, W, ⟨U, V, hU, hV, ⟨x, hxU, y, hxy, hyV⟩, rfl⟩, hW,
+      ⟨x, ⟨hxU, y, hxy, hyV⟩, z, ⟨y, hxy, hyz⟩, hzW⟩, funext fun x' => propext ⟨?_, ?_⟩⟩
+    · rintro ⟨hx'U, y₁, hx'y₁, hy₁V, z₁, hy₁z₁, hz₁W⟩
+      exact ⟨⟨hx'U, y₁, hx'y₁, hy₁V⟩, z₁, ⟨y₁, hx'y₁, hy₁z₁⟩, hz₁W⟩
+    · rintro ⟨⟨hx'U, y₁, hx'y₁, hy₁V⟩, z₁, ⟨y₂, hx'y₂, hy₂z₁⟩, hz₁W⟩
+      obtain rfl := hP x' y₁ y₂ hx'y₁ hx'y₂
+      exact ⟨hx'U, y₁, hx'y₁, hy₁V, z₁, hy₂z₁, hz₁W⟩
+
+/-- **The pre-factors' composites commute with a post-composite** (support; ledger S0.interface):
+along a typed chain of pre-factors, `composeGuarded` with each pre-factor's guarded partition
+commutes with `composeGuarded` with `Q` after, each pre-factor's relation being a function
+(`composeGuarded_assoc`). It puts a post-factor cut before a pre-factor back in order. Choice:
+through `valueFunction_arrowRel`. -/
+theorem preGuarded_composeGuarded {A' : CaseSort genSignature.Base}
+    (Q : (Term signature → Term signature → Prop) × ((Term signature → Prop) → Prop)) :
+    ∀ {us : List (CaseSort genSignature.Base × Cases)} {A : CaseSort genSignature.Base}
+      (P : (Term signature → Term signature → Prop) × ((Term signature → Prop) → Prop)),
+      PreChain A us A' → preGuarded A us (composeGuarded P Q) = composeGuarded (preGuarded A us P) Q
+  | [], _, _, _ => rfl
+  | p :: us, A, P, h => by
+    have hu : InFragment p.1 A p.2 := h.1
+    show preGuarded p.1 us (composeGuarded (guardedPartition p.1 A p.2) (composeGuarded P Q)) =
+      composeGuarded (preGuarded p.1 us (composeGuarded (guardedPartition p.1 A p.2) P)) Q
+    rw [← composeGuarded_assoc (P := guardedPartition p.1 A p.2) (Q := P) (R := Q)
+      (valueFunction_arrowRel hu).2.2]
+    exact preGuarded_composeGuarded Q _ h.2
+
+/-- **Every filling's guarded partition is the context's of the arrow's, by induction on the
+filling** (support; ledger S0.interface): #572's `guardedPartitionLaw_holds` at each step; a
+pre-factor's step is `preGuarded`'s first, and a post-factor's is put after the remaining
+pre-factors by `preGuarded_composeGuarded`. Choice: through #572's law. -/
+theorem guardedPartition_of_filling {K : CutContext} {l r : Cases} (hr : Filling K l r) :
+    ∀ {A B A' B' : CaseSort genSignature.Base}, CutContextAt A B A' B' K → InFragment A B l →
+      guardedPartition A' B' r = contextGuarded A B K (guardedPartition A B l) := by
+  induction hr with
+  | hole l =>
+    intro A B A' B' hK _
+    have hA : A' = A := hK.1
+    have hB : B' = B := hK.2
+    subst hA hB
+    rfl
+  | @pre D u us vs l n r b E hE hn _ ih =>
+    intro A B A' B' hK hl
+    have hu : InFragment D A u := hK.1.1
+    have hus : PreChain D us A' := hK.1.2
+    have hvs : PostChain B vs B' := hK.2
+    rw [ih ⟨hus, hvs⟩ (inFragment_of_presents hu hl hE hn),
+      guardedPartitionLaw_holds D A B u l hu hl b E hE n hn]
+    rfl
+  | @post v C us vs l n r b E hE hn _ ih =>
+    intro A B A' B' hK hl
+    have hus : PreChain A us A' := hK.1
+    have hv : InFragment B C v := hK.2.1
+    have hvs : PostChain C vs B' := hK.2.2
+    rw [ih ⟨hus, hvs⟩ (inFragment_of_presents hl hv hE hn),
+      guardedPartitionLaw_holds A B C l v hl hv b E hE n hn]
+    exact congrArg (postGuarded C vs)
+      (preGuarded_composeGuarded (guardedPartition B C v) (guardedPartition A B l) hus)
+
+/-- **The guarded partition's law under a context, proved** (generated; ledger G1.comp, given S0.*
+and S1.wire; the statement `contextGuardedLaw`): `guardedPartition_of_filling`. Choice: through
+#572's law. -/
+theorem contextGuardedLaw_holds : contextGuardedLaw :=
+  fun _ _ _ _ _ hK _ hl _ hr => guardedPartition_of_filling hr hK hl
+
+/-- **The guarded partition is a congruence for cut contexts, proved** (generated; ledger G1.comp,
+given S0.* and S1.wire; the statement `contextCongruence`): the law on each side reads the
+arrows' guarded partitions only. Choice: through #572's law. -/
+theorem contextCongruence_holds : contextCongruence := by
+  intro A B A' B' K hK l l' hl hl' hg r r' hr hr'
+  rw [guardedPartition_of_filling hr hK hl, guardedPartition_of_filling hr' hK hl', hg]
+
+end Guarded
+
+/-! ## 2. The contextual observational equivalence -/
+
+section Equivalence
+
+/-- **Soundness, proved** (generated; ledger G1.comp, given S0.*, S1.wire and L.hMGU; the statement
+`contextualSoundness`): two fillings of one context by arrows of one guarded partition are arrows
+of the fragment at the context's far end (`inFragment_of_filling`) with one guarded partition
+(`contextCongruence_holds`), so #571's contracts there give the agreement: class multiplicity and
+`⊥1` counting classes by `splitOrVarPointMultiplicity_holds`, `⊥R` in both readings, at every
+`hMGU`, by `splitOrVarPointRoots_holds`, and `⊥fin`, which both pass, by
+`splitOrVarPointFin_holds`. Choice: through the class carrier and `CompositeExecution`. -/
+theorem contextualSoundness_holds : contextualSoundness := by
+  intro O A B l l' hl hl' hg
+  refine ⟨hl, hl', fun A' B' K hK r r' hr hr' X hX Asel hA => ?_⟩
+  have hf := inFragment_of_filling hr hK hl
+  have hf' := inFragment_of_filling hr' hK hl'
+  have hgr := contextCongruence_holds A B A' B' K hK l l' hl hl' hg r r' hr hr'
+  cases O with
+  | multiplicity => exact (splitOrVarPointMultiplicity_holds A' B' Asel hA).1 r r' hf hf' hgr X hX
+  | oneClasses => exact (splitOrVarPointMultiplicity_holds A' B' Asel hA).2 r r' hf hf' hgr X hX
+  | rootsEntries =>
+    exact fun hMGU => (splitOrVarPointRoots_holds A' B' Asel hA hMGU).1 r r' hf hf' hgr X hX
+  | rootsClasses =>
+    exact fun hMGU => (splitOrVarPointRoots_holds A' B' Asel hA hMGU).2 r r' hf hf' hgr X hX
+  | fin =>
+    exact ⟨fun _ => splitOrVarPointFin_holds A' B' Asel hA r' hf' X hX,
+      fun _ => splitOrVarPointFin_holds A' B' Asel hA r hf X hX⟩
+
+/-- **The empty context gives back #571's direct-test contracts, proved** (generated; ledger
+G1.comp, given S0.*, S1.wire and L.hMGU; the statement `emptyContextContracts`): its fillings are
+the arrow itself (`filling_nil_iff`), and soundness at the empty context, from `A → B` to `A → B`,
+with the fillings `l` and `l'` (`Filling.hole`), is the contract. Choice: through soundness. -/
+theorem emptyContextContracts_holds : emptyContextContracts :=
+  ⟨fun _ _ => filling_nil_iff, fun O A B Asel hA l l' hl hl' hg X hX =>
+    (contextualSoundness_holds O A B l l' hl hl' hg).2.2 A B ⟨[], []⟩ ⟨rfl, rfl⟩ l l' (.hole l)
+      (.hole l') X hX Asel hA⟩
+
+/-- **Reflexivity on the fragment, proved** (generated; ledger G1.comp, given S0.*, S1.wire and
+L.hMGU; the statement `contextualReflexivity`): soundness at `l = l'`. Choice: through
+soundness. -/
+theorem contextualReflexivity_holds : contextualReflexivity :=
+  fun O A B l hl => contextualSoundness_holds O A B l l hl hl rfl
+
+/-- **`⊥fin` holds at every filling, so it relates every two arrows, proved** (generated; ledger
+G1.comp, given S0.* and S1.wire; the statement `contextualFin`): a filling is an arrow of the
+fragment at the context's far end (`inFragment_of_filling`), and #571's `splitOrVarPointFin_holds`
+gives it finitely many classes against every test of the class; two such facts agree. Choice:
+through the class carrier. -/
+theorem contextualFin_holds : contextualFin := by
+  have key : ∀ (A B A' B' : CaseSort genSignature.Base) (K : CutContext),
+      CutContextAt A B A' B' K → ∀ l, InFragment A B l → ∀ r, Filling K l r →
+        ∀ X, SplitOrVarPointTestClass A' B' X → ∀ Asel : Bool → Nat → Prop, MatchesBoth Asel →
+          OrthogonalFinClasses Asel (caseStars r) X :=
+    fun _ _ A' B' _ hK _ hl r hr X hX Asel hA =>
+      splitOrVarPointFin_holds A' B' Asel hA r (inFragment_of_filling hr hK hl) X hX
+  exact ⟨key, fun A B l l' hl hl' => ⟨hl, hl', fun A' B' K hK r r' hr hr' X hX Asel hA =>
+    ⟨fun _ => key A B A' B' K hK l' hl' r' hr' X hX Asel hA,
+      fun _ => key A B A' B' K hK l hl r hr X hX Asel hA⟩⟩⟩
+
+/-- Each observation's agreement is symmetric (a private helper). -/
+private theorem agree_symm {O : PreservedObservation} {Asel : Bool → Nat → Prop}
+    {Φ Ψ X : RawConstellation signature} (h : O.Agree Asel Φ Ψ X) : O.Agree Asel Ψ Φ X := by
+  cases O with
+  | multiplicity =>
+    obtain ⟨b⟩ := h
+    exact ⟨b.symm⟩
+  | oneClasses => exact Iff.symm h
+  | rootsEntries => exact fun hMGU => Iff.symm (h hMGU)
+  | rootsClasses => exact fun hMGU => Iff.symm (h hMGU)
+  | fin => exact Iff.symm h
+
+/-- Each observation's agreement is transitive (a private helper). -/
+private theorem agree_trans {O : PreservedObservation} {Asel : Bool → Nat → Prop}
+    {Φ Ψ Θ X : RawConstellation signature} (h₁ : O.Agree Asel Φ Ψ X) (h₂ : O.Agree Asel Ψ Θ X) :
+    O.Agree Asel Φ Θ X := by
+  cases O with
+  | multiplicity =>
+    obtain ⟨b₁⟩ := h₁
+    obtain ⟨b₂⟩ := h₂
+    exact ⟨b₁.trans b₂⟩
+  | oneClasses => exact Iff.trans h₁ h₂
+  | rootsEntries => exact fun hMGU => Iff.trans (h₁ hMGU) (h₂ hMGU)
+  | rootsClasses => exact fun hMGU => Iff.trans (h₁ hMGU) (h₂ hMGU)
+  | fin => exact Iff.trans h₁ h₂
+
+/-- **Symmetry, and transitivity under `HMGU`, proved** (generated; ledger G1.comp, given S0.*,
+S1.wire and L.hMGU; the statement `contextualSymmTrans`): each agreement is symmetric and
+transitive; transitivity passes through a filling of each context by the middle arrow, which
+`fillingExists_holds` gives under `HMGU`. Choice: through the class carrier and
+`exists_presents`. -/
+theorem contextualSymmTrans_holds : contextualSymmTrans := by
+  refine ⟨fun O A B l l' h => ⟨h.2.1, h.1, fun A' B' K hK r' r hr' hr X hX Asel hA =>
+    agree_symm (h.2.2 A' B' K hK r r' hr hr' X hX Asel hA)⟩, fun hMGU O A B l l' l'' h₁ h₂ =>
+    ⟨h₁.1, h₂.2.1, fun A' B' K hK r r'' hr hr'' X hX Asel hA => ?_⟩⟩
+  obtain ⟨r', hr'⟩ := fillingExists_holds hMGU A B A' B' K hK l' h₁.2.1
+  exact agree_trans (h₁.2.2 A' B' K hK r r' hr hr' X hX Asel hA)
+    (h₂.2.2 A' B' K hK r' r'' hr' hr'' X hX Asel hA)
+
+end Equivalence
 
 end ContextualCutContexts
 

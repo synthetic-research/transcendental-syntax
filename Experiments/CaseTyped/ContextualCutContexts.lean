@@ -21,13 +21,17 @@ the preservation theorem is stated as the soundness of a contextual observationa
 defined first. It is a statement-first specification: every target and every fixture is a
 `def … : Prop`, stated before any proof. The proofs are in `CaseTyped.ContextualCutContextsProofs`,
 the fixtures' in `CaseTyped.ContextualCutContextsCalibration`, which nothing imports. Every
-declaration here is in the namespace `ContextualCutContexts`. **Status: item 1, `fillingExists` and
-`fillingClosure`, is proved as stated, and neither was found false; the rest is stated. Item 2's
-observation clause, `contextObservations` when first stated, a contract under each context, is
-restated here, before any proof of it, as the soundness of the relation `ContextuallyEquivalent`
+declaration here is in the namespace `ContextualCutContexts`. **Status: the nine generated
+statements are proved as stated, and none was found false: item 1's `fillingExists` and
+`fillingClosure`, and item 2's `contextGuardedLaw`, `contextCongruence`, `contextualSoundness`,
+`emptyContextContracts`, `contextualReflexivity`, `contextualFin` and `contextualSymmTrans`, in
+`CaseTyped.ContextualCutContextsProofs`; the two calibration statements are stated. Item 2's
+observation clause, `contextObservations` when first stated, a contract under each context, was
+restated before any proof of it as the soundness of the relation `ContextuallyEquivalent`
 (`contextualSoundness`), with its corollaries, at the user's direction; `ContextContract`, which it
-used, is withdrawn, and so is the separator's clause that used it. The calibration gains the check
-that its two arrows are related.**
+used, was withdrawn, and so was the separator's clause that used it. The calibration gained the
+check that its two arrows are related. The module's code has not changed since that
+restatement.**
 
 **Cut contexts and their fillings.** A cut context (`CutContext`) is a finite list of pre-factors,
 each with its domain, and a finite list of post-factors, each with its codomain, each list in the
