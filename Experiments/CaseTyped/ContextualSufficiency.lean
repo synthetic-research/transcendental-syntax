@@ -36,8 +36,9 @@ explicit finite fragment and an explicit test class, and which fail, each failur
 `l = [(g₀, t₀), …]` of cases; its constellation `caseStars l` has the star `[+i(gₖ), −o(tₖ)]`
 (`groundStar gₖ tₖ`) at `k`. The fragment at `A → B` is the presentations whose constellation is a
 case-defined arrow `A → B` at the fixed typing (`CaseArrow (arrowTyping A B) 0 1`), for generated
-types `A` and `B`. It is finite up to renaming: a generated type has finitely many patterns up to
-renaming, so `A → B` has finitely many presentations up to renaming and order. The restriction to
+types `A` and `B`. At fixed generated `A` and `B`, it is finite up to renaming and order: a
+generated type has finitely many patterns up to renaming, so `A → B` has finitely many
+presentations up to renaming and order, but not across all generated types. The restriction to
 lists is one of presentation: an R_c-admissible arrow's stars hold one `+i` and one `−o` ray each
 and otherwise pads (`ArrowShape`); the fragment takes them with no pad, the input ray first and the
 stars at `0, 1, …`. `fragmentCharacterised` states what the fragment is: a nonempty list of typed,
@@ -151,7 +152,8 @@ forgets is stated, so that none is vacuous.
   ground cases, has two; `g ∘ f` has one star and `g ∘ f'` two.
 - *The guards up to renaming, and the guarded incidence*: not compositional. `f = {[+i(inl x),
   −o(x)], [+i(inr y), −o(⋆)]}` and `f' = {[+i(inl x), −o(⋆)], [+i(inr y), −o(⋆)]}`, `x, y : 1`, are
-  arrows `2 → 1` with one function and one guard set; with `g = [+i(⋆), −o(w)] : 1 → C`, `g ∘ f` has
+  arrows `2 → 1` with one function and one guard set; with `g = [+i(⋆), −o(w)] : 1 → C`, `w` a
+  closed value of `C` (say `⋆`, at `C = 1`; a variable `w` would break determinacy), `g ∘ f` has
   the guards `{inl ⋆, inr y}` and `g ∘ f'` the guards `{inl x, inr y}`.
 - *The sharing*: compositional: the composite's stars up to renaming are the `[+i(σgₖ), −o(σt'ⱼ)]`,
   determined up to renaming by the factors' stars up to renaming, an mgu being unique up to
@@ -166,11 +168,13 @@ suffices for entries at `ε` is open.
 - *An exhaustive disjoint split `[+o(h₁)] + … + [+o(hₘ)]` as the co-point*: the matched star takes
   the point and the one consumer whose guard holds `f c`; each unmatched star `j` makes one class
   with each consumer whose guard unifies with `tⱼ`; and each consumer that no output meets is a
-  class alone. So the count is `1 + Σⱼ #{m : tⱼ ~ hₘ} + #{m : no tₖ ~ hₘ}`: the star count no longer
-  suffices (the split identity of `2` and the split constant `inl ⋆` have two stars each and three
-  against two classes at `[−i(inl ⋆)] ⊎ ([+o(inl ⋆)] + [+o(inr ⋆)])`), while the function with the
-  guard partition does, typed patterns over generated types unifying exactly when they share a
-  closed instance.
+  class alone. So the count is `1 + Σ_{j ≠ k₀} #{m : tⱼ ~ hₘ} + #{m : no tₖ ~ hₘ}`, `k₀` the
+  matched star: the star count no longer suffices. At `[−i(inl ⋆)] ⊎ ([+o(inl ⋆)] + [+o(inr ⋆)])`,
+  the split identity of `2` and the split constant `inl ⋆` have two stars each, and two and three
+  classes: the identity the matched fork and the leg of its `inr` star; the constant the matched
+  fork, the leg of its `inr` star to the consumer `inl ⋆`, and the consumer `inr ⋆` alone. The
+  function with the guard partition does suffice, typed patterns over generated types unifying
+  exactly when they share a closed instance.
 - *A point with variables at the input*: with `∅` or `ε`, each star whose guard unifies with the
   point makes one class with a copy of it, and the others are as above, so one class per star again;
   the entries then depend on how each guard unifies with the point.
