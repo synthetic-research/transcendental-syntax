@@ -31,8 +31,8 @@ generated types.
 closed values from the presented class (`presents_eq`); the sizes are read off `genValues` by
 computation.
 
-**Choice.** By the axiom probe, `fixtureConstSplit` and `fixtureKernelApex` use
-`Classical.choice`, through D1-b and IC6 in #562's relation lemmas.
+**Choice.** By the axiom probe, no `Classical.choice` in `fixtureConstSplit`; `fixtureKernelApex`
+uses it, through D1-b and IC6 in #562's relation lemmas of `p`.
 
 **Ledger** (plan §4). Scope: base. Calibration: `fixtureConstSplit` and `fixtureKernelApex`
 (G1.comp, given S0.* and S1.syntax).
