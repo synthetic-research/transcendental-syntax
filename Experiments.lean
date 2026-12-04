@@ -255,6 +255,12 @@ import Experiments.CaseTyped.ContextualSharingCalibration
 import Experiments.CaseTyped.ContextualCutContexts
 import Experiments.CaseTyped.ContextualCutContextsProofs
 import Experiments.CaseTyped.ContextualCutContextsCalibration
+import Experiments.CaseTyped.InputEquality
+import Experiments.CaseTyped.Empty.Regime
+import Experiments.CaseTyped.Empty.Category
+import Experiments.CaseTyped.Empty.Targets
+import Experiments.CaseTyped.InputEquality.ProbeInclusion
+import Experiments.CaseTyped.Empty.Conservativity
 import Experiments.CaseTyped.ContextualPermutations
 import Experiments.CaseTyped.ContextualPermutationsProofs
 import Experiments.CaseTyped.ContextualPermutationsCalibration
