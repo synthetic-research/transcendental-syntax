@@ -7042,14 +7042,14 @@ CaseTyped.ContextualCutContexts.contextualReflexivity	Experiments.CaseTyped.Cont
 CaseTyped.ContextualCutContexts.contextualSoundness	Experiments.CaseTyped.ContextualCutContexts	base	generated	G1.comp	S0.*,S1.wire,L.hMGU	6187045648,7409005871	proved
 CaseTyped.ContextualCutContexts.contextualSymmTrans	Experiments.CaseTyped.ContextualCutContexts	base	generated	G1.comp	S0.*,S1.wire,L.hMGU	6187045648,7409005871	proved
 CaseTyped.ContextualCutContexts.emptyContextContracts	Experiments.CaseTyped.ContextualCutContexts	base	generated	G1.comp	S0.*,S1.wire,L.hMGU	6187045648,7409005871	proved
-CaseTyped.ContextualCutContexts.entryContextSeparator	Experiments.CaseTyped.ContextualCutContexts	base	calibration	G1.comp	S0.*,S1.wire,L.hMGU	6187045648,7409005871	target
+CaseTyped.ContextualCutContexts.entryContextSeparator	Experiments.CaseTyped.ContextualCutContexts	base	calibration	G1.comp	S0.*,S1.wire,L.hMGU	6187045648,7409005871	proved
 CaseTyped.ContextualCutContexts.fillingClosure	Experiments.CaseTyped.ContextualCutContexts	base	generated	G1.comp	S0.*,S1.wire	6187045648,7409005871	proved
 CaseTyped.ContextualCutContexts.fillingExists	Experiments.CaseTyped.ContextualCutContexts	base	generated	G1.comp	S0.*,S1.wire,L.hMGU	6187045648,7409005871	proved
 CaseTyped.ContextualCutContexts.forkConstContext	Experiments.CaseTyped.ContextualCutContexts	base	calibration	G1.comp	-	6187045648,7409005871	target
 CaseTyped.ContextualCutContexts.forkContext	Experiments.CaseTyped.ContextualCutContexts	base	calibration	G1.comp	-	6187045648,7409005871	target
 CaseTyped.ContextualCutContexts.postGuarded	Experiments.CaseTyped.ContextualCutContexts	base	support	S0.interface	-	6187045648,7409005871	target
 CaseTyped.ContextualCutContexts.preGuarded	Experiments.CaseTyped.ContextualCutContexts	base	support	S0.interface	-	6187045648,7409005871	target
-CaseTyped.ContextualCutContexts.prePostAgreement	Experiments.CaseTyped.ContextualCutContexts	base	calibration	G1.comp	S0.*,S1.wire,L.hMGU	6187045648,7409005871	target
+CaseTyped.ContextualCutContexts.prePostAgreement	Experiments.CaseTyped.ContextualCutContexts	base	calibration	G1.comp	S0.*,S1.wire,L.hMGU	6187045648,7409005871	proved
 CaseTyped.ContextualCutContexts.composeGuarded_assoc	Experiments.CaseTyped.ContextualCutContextsProofs	base	support	S0.interface	-	-	proved
 CaseTyped.ContextualCutContexts.contextCongruence_holds	Experiments.CaseTyped.ContextualCutContextsProofs	base	generated	G1.comp	S0.*,S1.wire	6187045648,7409005871	proved
 CaseTyped.ContextualCutContexts.contextGuardedLaw_holds	Experiments.CaseTyped.ContextualCutContextsProofs	base	generated	G1.comp	S0.*,S1.wire	6187045648,7409005871	proved
@@ -7066,6 +7066,8 @@ CaseTyped.ContextualCutContexts.filling_single_pre_iff	Experiments.CaseTyped.Con
 CaseTyped.ContextualCutContexts.guardedPartition_of_filling	Experiments.CaseTyped.ContextualCutContextsProofs	base	support	S0.interface	-	-	proved
 CaseTyped.ContextualCutContexts.inFragment_of_filling	Experiments.CaseTyped.ContextualCutContextsProofs	base	support	S0.exec	-	-	proved
 CaseTyped.ContextualCutContexts.preGuarded_composeGuarded	Experiments.CaseTyped.ContextualCutContextsProofs	base	support	S0.interface	-	-	proved
+CaseTyped.ContextualCutContexts.entryContextSeparator_holds	Experiments.CaseTyped.ContextualCutContextsCalibration	base	calibration	G1.comp	S0.*,S1.wire,L.hMGU	6187045648,7409005871	proved
+CaseTyped.ContextualCutContexts.prePostAgreement_holds	Experiments.CaseTyped.ContextualCutContextsCalibration	base	calibration	G1.comp	S0.*,S1.wire,L.hMGU	6187045648,7409005871	proved
 CaseTyped.ContextualSufficiencyFull.splitOrVarPointEntries_holds	Experiments.CaseTyped.ContextualSufficiencyFullTable	base	generated	G1.eqc	S0.*,L.hMGU	6177802951	proved
 CaseTyped.ContextualSufficiencyFull.splitOrVarPointFin_holds	Experiments.CaseTyped.ContextualSufficiencyFullTable	base	generated	G1.eqc	S0.*	6177802951	proved
 CaseTyped.ContextualSufficiencyFull.splitOrVarPointMultiplicity_holds	Experiments.CaseTyped.ContextualSufficiencyFullTable	base	generated	G1.eqc	S0.*	6177802951	proved

@@ -25,7 +25,8 @@ declaration here is in the namespace `ContextualCutContexts`. **Status: the nine
 statements are proved as stated, and none was found false: item 1's `fillingExists` and
 `fillingClosure`, and item 2's `contextGuardedLaw`, `contextCongruence`, `contextualSoundness`,
 `emptyContextContracts`, `contextualReflexivity`, `contextualFin` and `contextualSymmTrans`, in
-`CaseTyped.ContextualCutContextsProofs`; the two calibration statements are stated. Item 2's
+`CaseTyped.ContextualCutContextsProofs`; and the two calibration statements, `entryContextSeparator`
+and `prePostAgreement`, in `CaseTyped.ContextualCutContextsCalibration`. Item 2's
 observation clause, `contextObservations` when first stated, a contract under each context, was
 restated before any proof of it as the soundness of the relation `ContextuallyEquivalent`
 (`contextualSoundness`), with its corollaries, at the user's direction; `ContextContract`, which it
