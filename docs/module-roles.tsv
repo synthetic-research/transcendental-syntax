@@ -587,6 +587,7 @@ Experiments.CaseTyped.Naturals.ClassCategoryProofs	X
 Experiments.CaseTyped.Naturals.ClassCategoryCalibration	X
 Experiments.CaseTyped.Naturals.DirectWitnesses	X
 Experiments.CaseTyped.Naturals.DirectWitnessesProofs	X
+Experiments.CaseTyped.Naturals.FiniteTests	X
 Experiments.CaseTyped.ContextualCongruenceLaws	X
 Experiments.CaseTyped.ContextualCongruenceLawsCalibration	X
 Experiments.CaseTyped.ConstraintCompilerChecked	X
