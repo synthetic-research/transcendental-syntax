@@ -453,3 +453,4 @@ import Experiments.PortwiseShape
 import Experiments.SelectiveColourErasure
 import Experiments.SpaceToSpaceCandidate
 import Experiments.WitnessSymmetry
+import Experiments.WitnessSymmetryProofs
