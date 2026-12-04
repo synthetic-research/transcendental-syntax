@@ -1,7 +1,7 @@
 import Experiments.CaseTyped.ContextualSufficiency
 
 /-!
-# R_c⁺: positive B1.5 over the sequent's full test class, statement first
+# R_c⁺: positive B1.5 over the split tests and the typed points, statement first
 
 The case-typed regime R_c⁺ (#58, C3) is an experimental alternative in the blueprint's sense
 (role X): semantics that the sources do not define, not ES2022 as printed; (c) stays the established
@@ -28,7 +28,12 @@ item 1 are proved as stated, and none was found false: `splitTestAdmissible`, `s
 `splitKernelCoarser`, in `CaseTyped.ContextualSufficiencyFullCalibration`; each docstring names its
 proof. The nine statements of items 2 and 3 stay targets, each with its hand argument in its
 docstring: the proofs passed the brief's 1,500 lines, so the step stopped after item 1, as the brief
-asks. The module's code has not changed since the commit that stated it.**
+asks. The module's code has not changed since the commit that stated it, apart from one renaming
+that the review of #570 asked for: the union of the two classes, `FullTestClass` when stated, is
+`SplitOrVarPointTestClass`, a name for what it is, a selected subfamily of B18's tests; and the five
+statements of item 3, `fullMultiplicity`, `fullFin`, `fullRoots`, `fullEntries` and
+`fullSeparators` when stated, are `splitOrVarPointMultiplicity`, `splitOrVarPointFin`,
+`splitOrVarPointRoots`, `splitOrVarPointEntries` and `splitOrVarPointSeparators`.**
 
 **B1.5's contract**, as #564 states it (`FragmentContract`): an interface `I` on presentations meets
 it for an observation over a test class when any two arrows of the fragment with one interface
@@ -78,18 +83,20 @@ entries at one star, the function, no longer suffices; and `⊥1` on sets of ent
 closed point by `oneStar`, separates two arrows of two stars with one guarded incidence at the
 generic point (`varPointOneSeparator`).
 
-**3. The table over `FullTestClass`**, the split tests and the typed points with `∅` or `ε`. Despite
-its name, it is a selected subfamily of B18's tests: it has no point with variables against a
-split, and no test only `~E` to one of these. Each observation, with its minimum among the stated
-maps and its separators:
-- class multiplicity and `⊥1` counting classes: the guarded partition (`fullMultiplicity`); the
-  star count, `oneStar`, the guard set and the function fail (`splitCountSeparator`,
-  `fullSeparators`); the kernel is strictly coarser (`fullSeparators`);
-- `⊥R` in both readings: the guarded partition (`fullRoots`); `oneStar`, the star count and the
-  guard set fail (`fullSeparators`), the function by #566's `functionSeparator`;
-- `⊥fin`: every interface, as it always holds (`fullFin`);
-- entry support and `⊥1` on sets of entries: the sharing (`fullEntries`); the guarded incidence, the
-  guarded partition and the function fail (`varPointEntriesSeparator`, `varPointOneSeparator`).
+**3. The table over `SplitOrVarPointTestClass`**, the split tests or the typed points with `∅` or
+`ε`. It is a selected subfamily of B18's tests, not all of them: it has no point with variables
+against a split, and no test only `~E` to one of these. Each observation, with its minimum among the
+stated maps and its separators:
+- class multiplicity and `⊥1` counting classes: the guarded partition
+  (`splitOrVarPointMultiplicity`); the star count, `oneStar`, the guard set and the function fail
+  (`splitCountSeparator`, `splitOrVarPointSeparators`); the kernel is strictly coarser
+  (`splitOrVarPointSeparators`);
+- `⊥R` in both readings: the guarded partition (`splitOrVarPointRoots`); `oneStar`, the star count
+  and the guard set fail (`splitOrVarPointSeparators`), the function by #566's `functionSeparator`;
+- `⊥fin`: every interface, as it always holds (`splitOrVarPointFin`);
+- entry support and `⊥1` on sets of entries: the sharing (`splitOrVarPointEntries`); the guarded
+  incidence, the guarded partition and the function fail (`varPointEntriesSeparator`,
+  `varPointOneSeparator`).
 
 The table claims "minimum" only among the seven stated maps, each with its separator, and a kernel
 only where one is stated.
@@ -154,11 +161,12 @@ B18's tests, restricted only as stated below.
   (`familyConsumers` of the split, without pads or blank stars, as `shape_of_coPoints` gives them up
   to `~E`), and a test `~E` to one is not claimed; points with variables are taken with `∅` or `ε`
   only, not with a split; selections that miss a boundary colour are not stated.
-- *A kernel where none is stated*: the kernels of `⊥1`, `⊥R` and the entries over the full class are
-  not stated; "minimum" is among the seven stated maps only, with the separators.
+- *A kernel where none is stated*: the kernels of `⊥1`, `⊥R` and the entries over
+  `SplitOrVarPointTestClass` are not stated; "minimum" is among the seven stated maps only, with the
+  separators.
 - *That the sharing is a solution*: it is the constellation up to renaming and reindexing; the table
-  states that the entries over the full class need it among the stated maps, not that it
-  compresses.
+  states that the entries over `SplitOrVarPointTestClass` need it among the stated maps, not that
+  it compresses.
 - *Compositionality in Lean*: by hand only.
 - No closure of B1.5 or of C3; nothing about HoTT, dependent types or identity types; nothing at N.
   No universal property at the raw observation.
@@ -183,19 +191,19 @@ here that mentions a class, an entry or an observation depends on it.
 
 **Ledger** (plan §4). Scope: base. Supplied here: nothing. Support, lean targets, as a statement
 module's definitions are: `IsSplit`, `splitTest`, `SplitTestClass`, `ClosedTestClass`,
-`VarPointTestClass` and `FullTestClass` (S0.sequent); `OutputMeets`, `SplitLink`, `MatchedPair`,
-`LegIndex`, `LoneIndex`, `SplitIndex`, `PrincipalUnifier`, `consumerEntry`, `splitCensusAt` and
-`varPointCensusAt` (S0.exec); the fixtures `discreteTwo`, `splitIdTwo`, `splitConstTwo`,
-`splitSwapTwo`, `constTwo`, `idTwo`, `idOne`, `constOne`, `constGuardsTwo` and `sharedGuardsTwo`
-(calibration data). Generated, each stated here, proved for item 1 (its proof `X_holds` in
-`CaseTyped.ContextualSufficiencyFullProofs` or the calibration) and lean targets for items 2 and 3:
-`splitTestAdmissible`, `splitPoleConstant` and
-`varPointTestAdmissible` (G0.roles, given S0.*); `outputMeetsSemantic`, `splitMultiplicityAt`,
-`splitMultiplicityStated`, `fullMultiplicity` and `fullFin` (G1.eqc, given S0.*); `splitCensus`,
-`varPointCensus`, `fullRoots` and `fullEntries` (G1.eqc, given S0.* and L.hMGU). Calibration:
-`splitCountSeparator`, `splitKernelCoarser` and `fullSeparators` (G1.eqc, given S0.* and L.hMGU
-where an entry is read); `varPointEntriesSeparator` and `varPointOneSeparator` (G1.eqc, given S0.*
-and L.hMGU).
+`VarPointTestClass` and `SplitOrVarPointTestClass` (S0.sequent); `OutputMeets`, `SplitLink`,
+`MatchedPair`, `LegIndex`, `LoneIndex`, `SplitIndex`, `PrincipalUnifier`, `consumerEntry`,
+`splitCensusAt` and `varPointCensusAt` (S0.exec); the fixtures `discreteTwo`, `splitIdTwo`,
+`splitConstTwo`, `splitSwapTwo`, `constTwo`, `idTwo`, `idOne`, `constOne`, `constGuardsTwo` and
+`sharedGuardsTwo` (calibration data). Generated, each stated here, proved for item 1 (its proof
+`X_holds` in `CaseTyped.ContextualSufficiencyFullProofs` or the calibration) and lean targets for
+items 2 and 3: `splitTestAdmissible`, `splitPoleConstant` and `varPointTestAdmissible` (G0.roles,
+given S0.*); `outputMeetsSemantic`, `splitMultiplicityAt`,
+`splitMultiplicityStated`, `splitOrVarPointMultiplicity` and `splitOrVarPointFin` (G1.eqc, given
+S0.*); `splitCensus`, `varPointCensus`, `splitOrVarPointRoots` and `splitOrVarPointEntries` (G1.eqc,
+given S0.* and L.hMGU). Calibration: `splitCountSeparator`, `splitKernelCoarser` and
+`splitOrVarPointSeparators` (G1.eqc, given S0.* and L.hMGU where an entry is read);
+`varPointEntriesSeparator` and `varPointOneSeparator` (G1.eqc, given S0.* and L.hMGU).
 
 **Imports.** `CaseTyped.ContextualSufficiency`, for #564's fragment, tests, interfaces, agreements
 and contract, and through it #557's and #561's carrier and agreements, the regime's definitions and
@@ -244,10 +252,12 @@ def VarPointTestClass (A : CaseSort genSignature.Base) (X : RawConstellation sig
   ∃ (Δ : SortCtx genSignature) (p : Term signature) (e : Bool),
     InT genSignature Δ A p ∧ X = inputTest p e
 
-/-- **The full class, as far as items 1 and 2 reach** (support; ledger S0.sequent): the split tests
-and the typed points with `∅` or `ε`. Despite its name, a selected subfamily of B18's tests: a point
-with variables against a split is not in it, nor is a test only `~E` to one of these. -/
-def FullTestClass (A B : CaseSort genSignature.Base) (X : RawConstellation signature) : Prop :=
+/-- **The split tests or the typed points with `∅` or `ε`** (support; ledger S0.sequent): the union
+of the two classes that items 1 and 2 reach, `FullTestClass` when stated, renamed after the review
+of #570. A selected subfamily of B18's tests, not all of them: a point with variables against a
+split is not in it, nor is a test only `~E` to one of these. -/
+def SplitOrVarPointTestClass (A B : CaseSort genSignature.Base) (X : RawConstellation signature) :
+    Prop :=
   SplitTestClass A B X ∨ VarPointTestClass A X
 
 /-! ## 1. Split co-points: the census -/
@@ -604,85 +614,91 @@ def varPointOneSeparator : Prop :=
       ¬ FragmentContract Fixtures.two Fixtures.two (guardedIncidence Fixtures.two Fixtures.two)
         (VarPointTestClass Fixtures.two) (AgreeOne hMGU Asel)
 
-/-! ## 3. The table over the full class -/
+/-! ## 3. The table over the split tests and the typed points -/
 
-/-- **Class multiplicity and `⊥1` counting classes over the full class: the guarded partition**
-(generated; ledger G1.eqc, given S0.*): the guarded partition meets the contract for class
-multiplicity and for `⊥1` counting classes over `FullTestClass`. *By hand:* at a typed point there
-is one class per star (`varPointCensus`), and the blocks are the stars; at a split test,
-`splitMultiplicityStated`. One class is a matter of the count. -/
-def fullMultiplicity : Prop :=
+/-- **Class multiplicity and `⊥1` counting classes over `SplitOrVarPointTestClass`: the guarded
+partition** (generated; ledger G1.eqc, given S0.*): the guarded partition meets the contract for
+class multiplicity and for `⊥1` counting classes over `SplitOrVarPointTestClass`. *By hand:* at a
+typed point there is one class per star (`varPointCensus`), and the blocks are the stars; at a split
+test, `splitMultiplicityStated`. One class is a matter of the count. -/
+def splitOrVarPointMultiplicity : Prop :=
   ∀ (A B : CaseSort genSignature.Base) (Asel : Bool → Nat → Prop), MatchesBoth Asel →
-    FragmentContract A B (guardedPartition A B) (FullTestClass A B) (AgreeMultiplicity Asel) ∧
-      FragmentContract A B (guardedPartition A B) (FullTestClass A B) (AgreeOneClasses Asel)
+    FragmentContract A B (guardedPartition A B) (SplitOrVarPointTestClass A B)
+        (AgreeMultiplicity Asel) ∧
+      FragmentContract A B (guardedPartition A B) (SplitOrVarPointTestClass A B)
+        (AgreeOneClasses Asel)
 
-/-- **`⊥fin` over the full class: it always holds** (generated; ledger G1.eqc, given S0.*): every
-arrow of the fragment has finitely many classes against every test of `FullTestClass`, so every
-interface meets the contract for it. *By hand:* the classes are indexed by the stars, or by
-`SplitIndex`, whose legs and lone consumers are below the stars and the consumers. -/
-def fullFin : Prop :=
+/-- **`⊥fin` over `SplitOrVarPointTestClass`: it always holds** (generated; ledger G1.eqc, given
+S0.*): every arrow of the fragment has finitely many classes against every test of
+`SplitOrVarPointTestClass`, so every interface meets the contract for it. *By hand:* the classes are
+indexed by the stars, or by `SplitIndex`, whose legs and lone consumers are below the stars and the
+consumers. -/
+def splitOrVarPointFin : Prop :=
   ∀ (A B : CaseSort genSignature.Base) (Asel : Bool → Nat → Prop), MatchesBoth Asel →
-    ∀ l, InFragment A B l → ∀ X, FullTestClass A B X → OrthogonalFinClasses Asel (caseStars l) X
+    ∀ l, InFragment A B l → ∀ X, SplitOrVarPointTestClass A B X →
+      OrthogonalFinClasses Asel (caseStars l) X
 
-/-- **`⊥R` in both readings over the full class: the guarded partition** (generated; ledger G1.eqc,
-given S0.* and L.hMGU): the guarded partition meets the contract for `⊥R`, on sets of entries and
-counting classes, over `FullTestClass`. *By hand:* every ray is coloured, so the roots are `[]`;
-against a typed point with `∅` the matched output is an entry other than `[]`, so `⊥R` fails for
-every arrow; with `ε` the entries are `[]` and the unmatched guard rays, so `⊥R` on entries holds
-exactly when every guard unifies with `p`, which is the blocks' meeting `⟦p⟧`, and counting classes
-exactly at one star; at a split test it holds, in both readings, exactly when there is no leg and
-no lone consumer, which the guarded partition decides (`outputMeetsSemantic`). -/
-def fullRoots : Prop :=
+/-- **`⊥R` in both readings over `SplitOrVarPointTestClass`: the guarded partition** (generated;
+ledger G1.eqc, given S0.* and L.hMGU): the guarded partition meets the contract for `⊥R`, on sets of
+entries and counting classes, over `SplitOrVarPointTestClass`. *By hand:* every ray is coloured, so
+the roots are `[]`; against a typed point with `∅` the matched output is an entry other than `[]`,
+so `⊥R` fails for every arrow; with `ε` the entries are `[]` and the unmatched guard rays, so `⊥R`
+on entries holds exactly when every guard unifies with `p`, which is the blocks' meeting `⟦p⟧`, and
+counting classes exactly at one star; at a split test it holds, in both readings, exactly when there
+is no leg and no lone consumer, which the guarded partition decides (`outputMeetsSemantic`). -/
+def splitOrVarPointRoots : Prop :=
   ∀ (A B : CaseSort genSignature.Base) (Asel : Bool → Nat → Prop), MatchesBoth Asel →
     ∀ hMGU : HMGU,
-      FragmentContract A B (guardedPartition A B) (FullTestClass A B) (AgreeRoots hMGU Asel) ∧
-        FragmentContract A B (guardedPartition A B) (FullTestClass A B)
+      FragmentContract A B (guardedPartition A B) (SplitOrVarPointTestClass A B)
+          (AgreeRoots hMGU Asel) ∧
+        FragmentContract A B (guardedPartition A B) (SplitOrVarPointTestClass A B)
           (AgreeRootsClasses hMGU Asel)
 
-/-- **Entry support and `⊥1` on sets of entries over the full class: the sharing** (generated;
-ledger G1.eqc, given S0.* and L.hMGU): the sharing, the stars up to renaming, meets the contract for
-entry support and for `⊥1` on sets of entries over `FullTestClass`. *By hand:* two arrows with one
-sharing have stars that one bijection and one renaming per star identify; matching, meeting a
-consumer, principal unifiers and the entries `[−o(tσ)]`, `[+i(gσ)]`, the stars and the guard rays
-are carried by a renaming of a star, and the lone consumers are those that no output meets. -/
-def fullEntries : Prop :=
+/-- **Entry support and `⊥1` on sets of entries over `SplitOrVarPointTestClass`: the sharing**
+(generated; ledger G1.eqc, given S0.* and L.hMGU): the sharing, the stars up to renaming, meets the
+contract for entry support and for `⊥1` on sets of entries over `SplitOrVarPointTestClass`. *By
+hand:* two arrows with one sharing have stars that one bijection and one renaming per star identify;
+matching, meeting a consumer, principal unifiers and the entries `[−o(tσ)]`, `[+i(gσ)]`, the stars
+and the guard rays are carried by a renaming of a star, and the lone consumers are those that no
+output meets. -/
+def splitOrVarPointEntries : Prop :=
   ∀ (A B : CaseSort genSignature.Base) (Asel : Bool → Nat → Prop), MatchesBoth Asel →
     ∀ hMGU : HMGU,
-      FragmentContract A B sharing (FullTestClass A B) (AgreeEntries hMGU Asel) ∧
-        FragmentContract A B sharing (FullTestClass A B) (AgreeOne hMGU Asel)
+      FragmentContract A B sharing (SplitOrVarPointTestClass A B) (AgreeEntries hMGU Asel) ∧
+        FragmentContract A B sharing (SplitOrVarPointTestClass A B) (AgreeOne hMGU Asel)
 
-/-- **Over the full class, `oneStar`, the star count and the guard set do not meet the contract for
-`⊥1` or `⊥R`, and the guarded partition is not the kernel of class multiplicity** (calibration;
-ledger G1.eqc, given S0.* and L.hMGU):
+/-- **Over `SplitOrVarPointTestClass`, `oneStar`, the star count and the guard set do not meet the
+contract for `⊥1` or `⊥R`, and the guarded partition is not the kernel of class multiplicity**
+(calibration; ledger G1.eqc, given S0.* and L.hMGU):
 - at `2 → 2`, the one-star identity `[(x, x)]` and constant `[(x, inl ⋆)]` are arrows of the
   fragment with one guard set, and against `[−i(inl ⋆)] ⊎ ([+o(inl ⋆)] + [+o(inr ⋆)] ⊎ ∅)` the
   identity has one class, with entry `[]`, and the constant two, the consumer `inr ⋆` being lone;
   so for every selection of both boundary sites' colours and every `hMGU`, none of `oneStar`, the
   star count and the guard set meets the contract for `⊥1` in both readings or for `⊥R` in both
-  readings over `FullTestClass`;
+  readings over `SplitOrVarPointTestClass`;
 - the split identity and the swap of `2` have two functions and equally many classes against every
-  test of `FullTestClass`, two, so the kernel of class multiplicity over the full class is strictly
-  coarser than the guarded partition. -/
-def fullSeparators : Prop :=
+  test of `SplitOrVarPointTestClass`, two, so the kernel of class multiplicity over that class is
+  strictly coarser than the guarded partition. -/
+def splitOrVarPointSeparators : Prop :=
   InFragment Fixtures.two Fixtures.two idTwo ∧ InFragment Fixtures.two Fixtures.two constTwo ∧
     guardSet idTwo = guardSet constTwo ∧
     (∀ Asel : Bool → Nat → Prop, MatchesBoth Asel → ∀ hMGU : HMGU,
-      ¬ FragmentContract Fixtures.two Fixtures.two oneStar (FullTestClass Fixtures.two Fixtures.two)
-        (AgreeOneClasses Asel) ∧
-      ¬ FragmentContract Fixtures.two Fixtures.two oneStar (FullTestClass Fixtures.two Fixtures.two)
-        (AgreeOne hMGU Asel) ∧
-      ¬ FragmentContract Fixtures.two Fixtures.two oneStar (FullTestClass Fixtures.two Fixtures.two)
-        (AgreeRoots hMGU Asel) ∧
-      ¬ FragmentContract Fixtures.two Fixtures.two oneStar (FullTestClass Fixtures.two Fixtures.two)
-        (AgreeRootsClasses hMGU Asel) ∧
+      ¬ FragmentContract Fixtures.two Fixtures.two oneStar
+        (SplitOrVarPointTestClass Fixtures.two Fixtures.two) (AgreeOneClasses Asel) ∧
+      ¬ FragmentContract Fixtures.two Fixtures.two oneStar
+        (SplitOrVarPointTestClass Fixtures.two Fixtures.two) (AgreeOne hMGU Asel) ∧
+      ¬ FragmentContract Fixtures.two Fixtures.two oneStar
+        (SplitOrVarPointTestClass Fixtures.two Fixtures.two) (AgreeRoots hMGU Asel) ∧
+      ¬ FragmentContract Fixtures.two Fixtures.two oneStar
+        (SplitOrVarPointTestClass Fixtures.two Fixtures.two) (AgreeRootsClasses hMGU Asel) ∧
       ¬ FragmentContract Fixtures.two Fixtures.two starCount
-        (FullTestClass Fixtures.two Fixtures.two) (AgreeOneClasses Asel) ∧
+        (SplitOrVarPointTestClass Fixtures.two Fixtures.two) (AgreeOneClasses Asel) ∧
       ¬ FragmentContract Fixtures.two Fixtures.two guardSet
-        (FullTestClass Fixtures.two Fixtures.two) (AgreeOneClasses Asel)) ∧
+        (SplitOrVarPointTestClass Fixtures.two Fixtures.two) (AgreeOneClasses Asel)) ∧
     functionOf Fixtures.two Fixtures.two splitIdTwo ≠
       functionOf Fixtures.two Fixtures.two splitSwapTwo ∧
     ∀ Asel : Bool → Nat → Prop, MatchesBoth Asel →
-      ∀ X, FullTestClass Fixtures.two Fixtures.two X →
+      ∀ X, SplitOrVarPointTestClass Fixtures.two Fixtures.two X →
         AgreeMultiplicity Asel (caseStars splitIdTwo) (caseStars splitSwapTwo) X
 
 end ContextualSufficiencyFull

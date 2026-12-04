@@ -2,7 +2,7 @@ import Experiments.CaseTyped.ContextualSufficiencyFull
 import Experiments.CaseTyped.ContextualSufficiencyKernels
 
 /-!
-# R_c⁺: positive B1.5 over the sequent's full test class, proofs
+# R_c⁺: positive B1.5 over the split tests and the typed points, proofs
 
 The case-typed regime R_c⁺ (#58, C3) is an experimental alternative in the blueprint's sense
 (role X): semantics that the sources do not define, not ES2022 as printed; (c) stays the established
@@ -94,9 +94,9 @@ From R_c⁺: `unifiable_of_instanceSet`, `familyConsumers_apply`, `rayRef_family
 **What is not claimed.** Anything beyond the statements proved: the fragment of list presentations,
 the split tests in G2′'s normal form, and selections of both boundary sites' colours. Not proved
 here, and so not claimed beyond their hand arguments: the statements of items 2 and 3 (the typed
-points with variables, and the table over the full class). That the guarded partition is the kernel
-of class multiplicity: it is not (`splitKernelCoarser`, calibration). No closure of B1.5 or of C3;
-nothing about HoTT, dependent or identity types; nothing at N.
+points with variables, and the table over `SplitOrVarPointTestClass`). That the guarded partition is
+the kernel of class multiplicity: it is not (`splitKernelCoarser`, calibration). No closure of B1.5
+or of C3; nothing about HoTT, dependent or identity types; nothing at N.
 
 **Choices made here.**
 - *The classes are found by saturation and embeddings*, #561's method; with a split an output has

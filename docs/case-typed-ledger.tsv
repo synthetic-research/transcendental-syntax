@@ -6622,7 +6622,6 @@ CaseTyped.ContextualSufficiency.functionSeparator_holds	Experiments.CaseTyped.Co
 CaseTyped.ContextualSufficiency.guardSeparator_holds	Experiments.CaseTyped.ContextualSufficiencyKernelsCalibration	base	calibration	G1.eqc	S0.*,L.hMGU	6177802951	proved
 CaseTyped.ContextualSufficiency.sharingSeparator_holds	Experiments.CaseTyped.ContextualSufficiencyKernelsCalibration	base	calibration	G1.eqc	S0.*,L.hMGU	6177802951	proved
 CaseTyped.ContextualSufficiencyFull.ClosedTestClass	Experiments.CaseTyped.ContextualSufficiencyFull	base	support	S0.sequent	-	6177802951	target
-CaseTyped.ContextualSufficiencyFull.FullTestClass	Experiments.CaseTyped.ContextualSufficiencyFull	base	support	S0.sequent	-	6177802951	target
 CaseTyped.ContextualSufficiencyFull.IsSplit	Experiments.CaseTyped.ContextualSufficiencyFull	base	support	S0.sequent	-	6177802951	target
 CaseTyped.ContextualSufficiencyFull.LegIndex	Experiments.CaseTyped.ContextualSufficiencyFull	base	support	S0.exec	-	6177802951	target
 CaseTyped.ContextualSufficiencyFull.LoneIndex	Experiments.CaseTyped.ContextualSufficiencyFull	base	support	S0.exec	-	6177802951	target
@@ -6631,6 +6630,7 @@ CaseTyped.ContextualSufficiencyFull.OutputMeets	Experiments.CaseTyped.Contextual
 CaseTyped.ContextualSufficiencyFull.PrincipalUnifier	Experiments.CaseTyped.ContextualSufficiencyFull	base	support	S0.exec	-	6177802951	target
 CaseTyped.ContextualSufficiencyFull.SplitIndex	Experiments.CaseTyped.ContextualSufficiencyFull	base	support	S0.exec	-	6177802951	target
 CaseTyped.ContextualSufficiencyFull.SplitLink	Experiments.CaseTyped.ContextualSufficiencyFull	base	support	S0.exec	-	6177802951	target
+CaseTyped.ContextualSufficiencyFull.SplitOrVarPointTestClass	Experiments.CaseTyped.ContextualSufficiencyFull	base	support	S0.sequent	-	6177802951	target
 CaseTyped.ContextualSufficiencyFull.SplitTestClass	Experiments.CaseTyped.ContextualSufficiencyFull	base	support	S0.sequent	-	6177802951	target
 CaseTyped.ContextualSufficiencyFull.VarPointTestClass	Experiments.CaseTyped.ContextualSufficiencyFull	base	support	S0.sequent	-	6177802951	target
 CaseTyped.ContextualSufficiencyFull.constGuardsTwo	Experiments.CaseTyped.ContextualSufficiencyFull	base	calibration	G1.eqc	-	6177802951	target
@@ -6638,11 +6638,6 @@ CaseTyped.ContextualSufficiencyFull.constOne	Experiments.CaseTyped.ContextualSuf
 CaseTyped.ContextualSufficiencyFull.constTwo	Experiments.CaseTyped.ContextualSufficiencyFull	base	calibration	G1.eqc	-	6177802951	target
 CaseTyped.ContextualSufficiencyFull.consumerEntry	Experiments.CaseTyped.ContextualSufficiencyFull	base	support	S0.exec	-	6177802951	target
 CaseTyped.ContextualSufficiencyFull.discreteTwo	Experiments.CaseTyped.ContextualSufficiencyFull	base	calibration	G1.eqc	-	6177802951	target
-CaseTyped.ContextualSufficiencyFull.fullEntries	Experiments.CaseTyped.ContextualSufficiencyFull	base	generated	G1.eqc	S0.*,L.hMGU	6177802951	target
-CaseTyped.ContextualSufficiencyFull.fullFin	Experiments.CaseTyped.ContextualSufficiencyFull	base	generated	G1.eqc	S0.*	6177802951	target
-CaseTyped.ContextualSufficiencyFull.fullMultiplicity	Experiments.CaseTyped.ContextualSufficiencyFull	base	generated	G1.eqc	S0.*	6177802951	target
-CaseTyped.ContextualSufficiencyFull.fullRoots	Experiments.CaseTyped.ContextualSufficiencyFull	base	generated	G1.eqc	S0.*,L.hMGU	6177802951	target
-CaseTyped.ContextualSufficiencyFull.fullSeparators	Experiments.CaseTyped.ContextualSufficiencyFull	base	calibration	G1.eqc	S0.*,L.hMGU	6177802951	target
 CaseTyped.ContextualSufficiencyFull.idOne	Experiments.CaseTyped.ContextualSufficiencyFull	base	calibration	G1.eqc	-	6177802951	target
 CaseTyped.ContextualSufficiencyFull.idTwo	Experiments.CaseTyped.ContextualSufficiencyFull	base	calibration	G1.eqc	-	6177802951	target
 CaseTyped.ContextualSufficiencyFull.outputMeetsSemantic	Experiments.CaseTyped.ContextualSufficiencyFull	base	generated	G1.eqc	S0.*	6177802951	proved
@@ -6655,6 +6650,11 @@ CaseTyped.ContextualSufficiencyFull.splitIdTwo	Experiments.CaseTyped.ContextualS
 CaseTyped.ContextualSufficiencyFull.splitKernelCoarser	Experiments.CaseTyped.ContextualSufficiencyFull	base	calibration	G1.eqc	S0.*	6177802951	proved
 CaseTyped.ContextualSufficiencyFull.splitMultiplicityAt	Experiments.CaseTyped.ContextualSufficiencyFull	base	generated	G1.eqc	S0.*	6177802951	proved
 CaseTyped.ContextualSufficiencyFull.splitMultiplicityStated	Experiments.CaseTyped.ContextualSufficiencyFull	base	generated	G1.eqc	S0.*	6177802951	proved
+CaseTyped.ContextualSufficiencyFull.splitOrVarPointEntries	Experiments.CaseTyped.ContextualSufficiencyFull	base	generated	G1.eqc	S0.*,L.hMGU	6177802951	target
+CaseTyped.ContextualSufficiencyFull.splitOrVarPointFin	Experiments.CaseTyped.ContextualSufficiencyFull	base	generated	G1.eqc	S0.*	6177802951	target
+CaseTyped.ContextualSufficiencyFull.splitOrVarPointMultiplicity	Experiments.CaseTyped.ContextualSufficiencyFull	base	generated	G1.eqc	S0.*	6177802951	target
+CaseTyped.ContextualSufficiencyFull.splitOrVarPointRoots	Experiments.CaseTyped.ContextualSufficiencyFull	base	generated	G1.eqc	S0.*,L.hMGU	6177802951	target
+CaseTyped.ContextualSufficiencyFull.splitOrVarPointSeparators	Experiments.CaseTyped.ContextualSufficiencyFull	base	calibration	G1.eqc	S0.*,L.hMGU	6177802951	target
 CaseTyped.ContextualSufficiencyFull.splitPoleConstant	Experiments.CaseTyped.ContextualSufficiencyFull	base	generated	G0.roles	S0.*	6177802951	proved
 CaseTyped.ContextualSufficiencyFull.splitSwapTwo	Experiments.CaseTyped.ContextualSufficiencyFull	base	calibration	G1.eqc	-	6177802951	target
 CaseTyped.ContextualSufficiencyFull.splitTest	Experiments.CaseTyped.ContextualSufficiencyFull	base	support	S0.sequent	-	6177802951	target
