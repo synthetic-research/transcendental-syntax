@@ -140,8 +140,9 @@ to the concrete results if it proves too broad.
   `OffInterface` and `DeclaredOnce` for every member, `InternalApart` for initial allocations and
   relocations only, with `recPoleAtRecLocation` and `recPoleRelocate`.
 - D15 (the `≃_c` calibration) takes the review's item 2 classification of the negative tests:
-  `parityMemberGenericRejected`, a universe rejection by finiteness, and `doublingMemberSepAdmitted`,
-  an admitted pair with two classes; DBL2's pass stays [hand] and [script].
+  `parityMemberGenericRejected`, a universe rejection by finiteness, and
+  `doublingMemberSepAdmitted`, an admitted pair with two classes; DBL2's pass stays [hand] and
+  [script].
 
 **Source contract.**
 - The review of #585: its items 1–3 (the termination scope, the census's proof domain, the location

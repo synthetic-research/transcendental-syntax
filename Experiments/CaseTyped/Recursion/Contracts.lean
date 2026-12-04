@@ -102,9 +102,9 @@ hypothesis of any definition.
 
 **Imports.** `CaseTyped.Recursion.Universe`, for E-rec's pole at a location (`recPole`, `PShRec`),
 and through it the run class, forward interaction and the location contract
-(`CaseTyped.Recursion.Class`, `CaseTyped.Recursion.Locations`); `CaseTyped.Recursion.ParityDoubling`,
-for the members, and through it N's numerals (`CaseTyped.Naturals.Targets`). No calibration module,
-and no proofs module of the base.
+(`CaseTyped.Recursion.Class`, `CaseTyped.Recursion.Locations`);
+`CaseTyped.Recursion.ParityDoubling`, for the members, and through it N's numerals
+(`CaseTyped.Naturals.Targets`). No calibration module, and no proofs module of the base.
 -/
 
 namespace TranscendentalSyntax.MLL.CaseTyped.Recursion
