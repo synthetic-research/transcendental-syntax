@@ -263,6 +263,9 @@ import Experiments.CaseTyped.Empty.Category
 import Experiments.CaseTyped.Empty.Targets
 import Experiments.CaseTyped.InputEquality.ProbeInclusion
 import Experiments.CaseTyped.Empty.Conservativity
+import Experiments.CaseTyped.ContextualPermutations
+import Experiments.CaseTyped.ContextualPermutationsProofs
+import Experiments.CaseTyped.ContextualPermutationsCalibration
 import Experiments.ColouredResidualRealisation
 import Experiments.ContextualSharingCounterexample
 import Experiments.DynamicPortExposure
