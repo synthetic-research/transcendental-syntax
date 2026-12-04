@@ -78,8 +78,10 @@ entries at one star, the function, no longer suffices; and `⊥1` on sets of ent
 closed point by `oneStar`, separates two arrows of two stars with one guarded incidence at the
 generic point (`varPointOneSeparator`).
 
-**3. The table over the full class** (`FullTestClass`, the split tests and the typed points with
-`∅` or `ε`), each with the minimum among the stated maps and its separators:
+**3. The table over `FullTestClass`**, the split tests and the typed points with `∅` or `ε`. Despite
+its name, it is a selected subfamily of B18's tests: it has no point with variables against a
+split, and no test only `~E` to one of these. Each observation, with its minimum among the stated
+maps and its separators:
 - class multiplicity and `⊥1` counting classes: the guarded partition (`fullMultiplicity`); the
   star count, `oneStar`, the guard set and the function fail (`splitCountSeparator`,
   `fullSeparators`); the kernel is strictly coarser (`fullSeparators`);
@@ -103,8 +105,8 @@ it is beyond this step. #564's hand analysis stands, read again here:
 - *the star count is not*: the constant `inl ⋆` and the identity on `2`, each followed by the split
   identity of `2`, give one star and two;
 - *the guards up to renaming are not*: `[(inl x, x), (inr y, ⋆)]` and `[(inl x, ⋆), (inr y, ⋆)]`,
-  `x, y : 1`, have one function and one guard set, and followed by `[+i(⋆), −o(w)]` give the guards
-  `{inl ⋆, inr y}` and `{inl x, inr y}`.
+  `x, y : 1`, have one function and one guard set, and followed by `[+i(⋆), −o(w)]`, `w` a closed
+  value (a variable would break determinacy), give the guards `{inl ⋆, inr y}` and `{inl x, inr y}`.
 
 **Which observation, which reading, which equality.** Each statement names its interface, its
 observation, its test class and the fragment, #564's list presentations. The observations are
@@ -243,7 +245,8 @@ def VarPointTestClass (A : CaseSort genSignature.Base) (X : RawConstellation sig
     InT genSignature Δ A p ∧ X = inputTest p e
 
 /-- **The full class, as far as items 1 and 2 reach** (support; ledger S0.sequent): the split tests
-and the typed points with `∅` or `ε`. A point with variables against a split is not in it. -/
+and the typed points with `∅` or `ε`. Despite its name, a selected subfamily of B18's tests: a point
+with variables against a split is not in it, nor is a test only `~E` to one of these. -/
 def FullTestClass (A B : CaseSort genSignature.Base) (X : RawConstellation signature) : Prop :=
   SplitTestClass A B X ∨ VarPointTestClass A X
 
@@ -441,9 +444,7 @@ abbrev idTwo : Cases := [(X, X)]
 /-- **At split tests the star count, `oneStar`, the guard set and the function do not meet the
 contract for class multiplicity** (calibration, proved in
 `CaseTyped.ContextualSufficiencyFullCalibration`: `splitCountSeparator_holds`; ledger G1.eqc, given
-S0.*; #564's hand count: "the
-split identity of `2` and the split constant `inl ⋆` have two stars each and three against two
-classes at `[−i(inl ⋆)] ⊎ ([+o(inl ⋆)] + [+o(inr ⋆)])`"): at `2 → 2`, the split identity, the split
+S0.*; it checks #564's hand example): at `2 → 2`, the split identity, the split
 constant and the one-star constant are arrows of the fragment, and the discrete split of `2` is an
 exhaustive disjoint split; the split identity and the split constant have one guard set and two
 stars each, and at `[−i(inl ⋆)] ⊎ ([+o(inl ⋆)] + [+o(inr ⋆)] ⊎ ∅)` the split constant has three
