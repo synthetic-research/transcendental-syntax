@@ -54,18 +54,19 @@ hom-sets were committed before `relaxedMemberIffExhaustive`, whose proof is the 
 Lemma 0, ll. 98–103, §1.2, R1, ll. 113–123, §1.5, R8, ll. 262–267; VET's report, §1.3 (b),
 ll. 193–202, and §1.4, ll. 233–240. H3b's negative results (record 7327009857, §§1–2), proved in
 `CaseTyped.EmptyTypeCalibration`, which no module may import: the bottom lemma
-(`Fixtures.noCommonTestEmptyBlank_holds`), the empty type (`Fixtures.caseTypeUninhabitedEmpty_holds`),
-the vacuous sequent (`Fixtures.arrowSequentEmptyInputEqUniverse_holds`) and the absence of an
-R_c-shaped arrow (`Fixtures.noCaseArrowEmptySource_holds`, `not_forall_not_occurs_of_rcShaped`),
-ll. 540–698 and 1224–1407; their proofs are copied here, generalised where noted. The base's IC6,
+(`Fixtures.noCommonTestEmptyBlank_holds`), the empty type
+(`Fixtures.caseTypeUninhabitedEmpty_holds`), the vacuous sequent
+(`Fixtures.arrowSequentEmptyInputEqUniverse_holds`) and the absence of an R_c-shaped arrow
+(`Fixtures.noCaseArrowEmptySource_holds`, `not_forall_not_occurs_of_rcShaped`), ll. 540–698 and
+1224–1407; their proofs are copied here, generalised where noted. The base's IC6,
 `arrowSequent_iff_exhaustiveAt_at` (`CaseTyped.InternalCompleteness`, l. 1720), G2′'s
 `shape_of_coPoints_at` (`CaseTyped.CoPoints`, l. 468), B18's families (`b18TestFamilies_holds`,
-`CaseTyped.Roles`, l. 678), DT's step 1 (`hasPlusInput_of_pSh_at`, `CaseTyped.Members`, l. 743), whose
-proofs are followed or used.
+`CaseTyped.Roles`, l. 678), DT's step 1 (`hasPlusInput_of_pSh_at`, `CaseTyped.Members`, l. 743),
+whose proofs are followed or used.
 
 **What is not claimed.** No resolution of the closure principle at `0`, no congruence of `≃_in`,
-no closure of any gate, and nothing about identity types. IC6 is proved again only between inhabited
-types of R_c⁰'s signature's kind (any signature, inhabited input and output); the base's statement is
+no closure of any gate, and nothing about identity types. IC6 is proved again only between
+inhabited types (at any signature, with an inhabited input and output); the base's statement is
 unchanged.
 
 **Choices made here.**
@@ -86,8 +87,8 @@ unchanged.
 hom-sets, nor in `exists_value_unifiable`, `instanceSet_of_unifiable_of_vars`,
 `caseType_of_testsC_atom` and `placedTestsC_cases`. `shape_of_coPoints_inhabited` uses it, deciding
 propositions by excluded middle as the base's `shape_of_coPoints_at` does;
-`arrowSequent_iff_exhaustiveAt_inhabited` uses it, through `exists_occurs_of_rcShaped` and a proof by
-contradiction, as the base's IC6 does; `relaxedMemberIffExhaustive_holds` inherits it.
+`arrowSequent_iff_exhaustiveAt_inhabited` uses it, through `exists_occurs_of_rcShaped` and a proof
+by contradiction, as the base's IC6 does; `relaxedMemberIffExhaustive_holds` inherits it.
 
 **Ledger** (plan §4). Scope: empty. Generated, proved: `zeroTypeEmpty_holds` (G2.T0, given S0.* and
 S2.zero), `noTestOutOfEmpty_holds`, `relaxedMemberIffExhaustive_holds` and `homSets_holds`

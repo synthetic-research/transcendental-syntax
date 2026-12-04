@@ -10,8 +10,8 @@ of #577 asks to keep beside the normalised-context convention (§1: "a context w
 variable of sort 0 has no global valuations, whereas its restriction may have one … retain that
 unused-empty-sort example as a regression"; §4, item 1: "keep the unused-empty-variable
 counterexample"). It states one calibration target, `contextComparisonNeedsInhabited`, and proves
-it, the statement committed first. Nothing imports it: it is the one module of the scope `empty` that imports a calibration
-module, `CaseTyped.EmptySortCalibration`, whose example it reads.
+it, the statement committed first. Nothing imports it: it is the one module of the scope `empty`
+that imports a calibration module, `CaseTyped.EmptySortCalibration`, whose example it reads.
 
 **What it states and proves.** `contextComparisonNeedsInhabited`, proved
 (`contextComparisonNeedsInhabited_holds`): some sort context with an unused entry of an
@@ -24,8 +24,8 @@ inhabited, is false.
 #480's, §3, in `CaseTyped.EmptySortCalibration` (ll. 182–211): `emptyBaseSignature`, whose base
 sort has no value (`emptyBase_not_inhabited`, l. 75); `ctxBad`, which sorts `x` (the name `0`) by
 `1` and the unused name `1` by the uninhabited base sort (l. 189); under it `⋆` has no closed
-instance (`instanceSet_ctxBad_empty`, l. 199). The comparison is `Empty.contextComparison`, proved in
-`CaseTyped.Empty.ConventionProofs`.
+instance (`instanceSet_ctxBad_empty`, l. 199). The comparison is `Empty.contextComparison`,
+proved in `CaseTyped.Empty.ConventionProofs`.
 
 **What is not claimed.** Nothing about `normalisedInstances`, which needs no premise on the context:
 its context is normalised. No Gate 0 definition changes.
@@ -53,9 +53,9 @@ namespace TranscendentalSyntax.MLL.CaseTyped.Empty
 open SourceStellar
 
 /-- **The statement: the comparison under inhabited contexts needs its premise** (calibration,
-proved below: `contextComparisonNeedsInhabited_holds`; ledger G2.T0, given S0.* and S2.zero; the review of #577, §1: "a context with an unused variable of
-sort 0 has no global valuations, whereas its restriction may have one … retain that unused-empty-sort
-example as a regression"):
+proved below: `contextComparisonNeedsInhabited_holds`; ledger G2.T0, given S0.* and S2.zero; the
+review of #577, §1: "a context with an unused variable of sort 0 has no global valuations, whereas
+its restriction may have one … retain that unused-empty-sort example as a regression"):
 1. some sort context `Γ` sorts a name that is no variable of a star `s` by an uninhabited sort, and
    some term `t` whose variables are the star's has a closed instance `v` under `Γ` normalised to
    `s` (`restrictCtx Γ s`) and none under `Γ`;

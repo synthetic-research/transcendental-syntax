@@ -236,9 +236,9 @@ relocate (`SiteRelocation.relocate`), and the other statements mention a relocat
 `strictness` (G2.strict; proved) and `zeroStrictInitial` (G2.strict);
 `concealedIsSelected`, `absorption` and `zeroCategory` (G2.absorb); `trilemmaAtEmpty`
 (G2.trilemma; proved), `trilemmaPassingArrows` and `blankPairMeetsAll` (G2.trilemma);
-`emptyFibrePullbacks` (G2.FinSet, E10). Each row's `given` is the supplied items its statement reads. Support (lean target):
-`zeroLocation` (G2.notest), `closureLocation`, `closureTest` and `ClosurePrinciple` (G2.trilemma).
-Supplied here: nothing.
+`emptyFibrePullbacks` (G2.FinSet, E10). Each row's `given` is the supplied items its statement
+reads. Support (lean target): `zeroLocation` (G2.notest), `closureLocation`, `closureTest` and
+`ClosurePrinciple` (G2.trilemma). Supplied here: nothing.
 
 **Imports.** `CaseTyped.Empty.Category` (M⁰), and through it `CaseTyped.Empty.Regime`,
 `CaseTyped.CutDischarge` and `CaseTyped.ArrowQuotient`; `CaseTyped.GeneratedLift`, for the lift of
@@ -404,9 +404,10 @@ def relaxedMemberIffExhaustive : Prop :=
         ExhaustiveAt emptyBaseSignature (zeroLocation A B) (rootSite 0) A f)
 
 /-- **The statement: M⁰'s hom-sets** (target, proved in `CaseTyped.Empty.HomSetProofs`:
-`homSets_holds`; ledger G2.notest, given S0.*, S2.zero and S2.RA; ET record ll. 35–38: "M⁰(A, B) := RA members / ≃_c are: M_c^gen(A, B) for inhabited A; {[∅]} for
-uninhabited A; empty for inhabited A and uninhabited B"; ET report §1.2, R1 (d), ll. 120–123, and
-§1.3, R2, l. 143, "M⁰(A, B) is a singleton, on the nose"):
+`homSets_holds`; ledger G2.notest, given S0.*, S2.zero and S2.RA; ET record ll. 35–38:
+"M⁰(A, B) := RA members / ≃_c are: M_c^gen(A, B) for inhabited A; {[∅]} for uninhabited A; empty
+for inhabited A and uninhabited B"; ET report §1.2, R1 (d), ll. 120–123, and §1.3, R2, l. 143,
+"M⁰(A, B) is a singleton, on the nose"):
 1. at an inhabited `A`, the arrows `A → B` of M⁰ are the case-defined arrows of R_c⁺ at the same
    types;
 2. at an uninhabited `A`, the one arrow `A → B` is `∅`, on the nose;
@@ -420,10 +421,11 @@ def homSets : Prop :=
 /-! ## 3. E9, strictness -/
 
 /-- **The statement: arrows into an uninhabited type come only from uninhabited types** (target,
-proved in `CaseTyped.Empty.HomSetProofs`: `strictness_holds`; ledger G2.strict, given S0.* and S2.zero; ET record ll. 72–75: "For inhabited A and uninhabited B,
-⊢ A^⊥, B has no member, under Z2 and under Z1. B has no point, so ∅ and [] are both co-points. A
-blank star adds exactly one class, so nothing passes both [−p(a)] ⊎ ∅ and [−p(a)] ⊎ []"; ET report
-§1.5, R8, ll. 262–267; VET report §1.4, ll. 233–240): at an inhabited `A` and an uninhabited `B`,
+proved in `CaseTyped.Empty.HomSetProofs`: `strictness_holds`; ledger G2.strict, given S0.* and
+S2.zero; ET record ll. 72–75: "For inhabited A and uninhabited B, ⊢ A^⊥, B has no member, under Z2
+and under Z1. B has no point, so ∅ and [] are both co-points. A blank star adds exactly one class,
+so nothing passes both [−p(a)] ⊎ ∅ and [−p(a)] ⊎ []"; ET report §1.5, R8, ll. 262–267; VET report
+§1.4, ll. 233–240): at an inhabited `A` and an uninhabited `B`,
 `⊢ A^⊥, B` has no member of any shape, RA or not. Under Z2 only: Z1 is not the regime here. With
 `homSets` and `zeroStrictInitial`, the arrows into `0` come only from uninhabited types, and those
 are `≅ 0`. -/

@@ -40,9 +40,9 @@ them.
 **What is not claimed.** VET's proposition (`trilemmaPassingArrows`) and the two blank stars
 (`blankPairMeetsAll`) stay targets: they are not proved here. No resolution among A, B and C: the
 trilemma is a constraint, not a choice;
-neither Resolution B's pole, nor GC's `Ex_sl`, nor GC's dead constellation is defined or used. No
-global congruence of `EquivInBy`, and no replacement of `EquivC`. No closure of any gate, and nothing
-about identity types.
+neither Resolution B's pole, nor GC's `Ex_sl`, nor GC's dead constellation is defined or used.
+No global congruence of `EquivInBy`, and no replacement of `EquivC`. No closure of any gate, and
+nothing about identity types.
 
 **Choices made here.**
 - *The private helper copies, since calibration modules cannot be imported*: from
@@ -172,9 +172,9 @@ theorem occurs_emptyClosure {n : Nat}
         omega
     · exact absurd h Bool.false_ne_true
 
-/-- **The one link of `∅ ⊎ (K ⊎ id_B ⊎ ∅)`** (support; ledger S0.H3c): `K`'s `−(3)(x)`, ray `(1, 1)`,
-and the relocated identity's `+(3)(x)`, ray `(5, 0)`. The other two rays face no ray of the opposite
-sign at their sites. -/
+/-- **The one link of `∅ ⊎ (K ⊎ id_B ⊎ ∅)`** (support; ledger S0.H3c): `K`'s `−(3)(x)`, ray
+`(1, 1)`, and the relocated identity's `+(3)(x)`, ray `(5, 0)`. The other two rays face no ray of
+the opposite sign at their sites. -/
 theorem partnerC_emptyClosure (hρ : CompositeRelocations ρ₀ ρ₁) {L : Location emptyBaseSignature}
     {k p j q : Nat}
     (h : PartnerC L (pairUnion (ρ₀.relocate (emptyConstellation signature))
@@ -182,7 +182,8 @@ theorem partnerC_emptyClosure (hρ : CompositeRelocations ρ₀ ρ₁) {L : Loca
     (k = 1 ∧ p = 1 ∧ j = 5 ∧ q = 0) ∨ (k = 5 ∧ p = 0 ∧ j = 1 ∧ q = 1) := by
   obtain ⟨x, y, hx, hy, hd⟩ := h
   obtain ⟨b, ℓ, t, u, rfl, rfl, -⟩ := hd
-  rcases rayRef_emptyClosure hρ hx with ⟨rfl, ⟨rfl, hx'⟩ | ⟨rfl, hx'⟩⟩ | ⟨rfl, ⟨rfl, hx'⟩ | ⟨rfl, hx'⟩⟩ <;>
+  rcases rayRef_emptyClosure hρ hx with
+      ⟨rfl, ⟨rfl, hx'⟩ | ⟨rfl, hx'⟩⟩ | ⟨rfl, ⟨rfl, hx'⟩ | ⟨rfl, hx'⟩⟩ <;>
     obtain ⟨rfl, rfl, rfl⟩ := LocalisedStellar.siteRay_inj hx' <;>
     rcases rayRef_emptyClosure hρ hy with ⟨rfl, ⟨rfl, hy'⟩ | ⟨rfl, hy'⟩⟩ |
       ⟨rfl, ⟨rfl, hy'⟩ | ⟨rfl, hy'⟩⟩ <;>
@@ -296,7 +297,8 @@ theorem pSh_emptyClosure (hρ : CompositeRelocations ρ₀ ρ₁) {B : ZeroSort}
     PSh (closureLocation zero B B) (ρ₀.relocate (emptyConstellation signature))
       (closureTest ρ₁ Fixtures.idArrow (emptyConstellation signature)) := by
   have hnalt := not_altIn_emptyClosure (L := closureLocation zero B B) hρ
-  have hkey : ∀ {k p K}, SkelOf (closureLocation zero B B) (ρ₀.relocate (emptyConstellation signature))
+  have hkey : ∀ {k p K}, SkelOf (closureLocation zero B B)
+      (ρ₀.relocate (emptyConstellation signature))
       (closureTest ρ₁ Fixtures.idArrow (emptyConstellation signature)) k p K → K = .ray k p := by
     rintro k p K (⟨d, hd, -⟩ | ⟨-, rfl⟩)
     · exact (hnalt k d hd).elim
@@ -352,8 +354,8 @@ theorem pSh_emptyClosure (hρ : CompositeRelocations ρ₀ ρ₁) {B : ZeroSort}
     .step ⟨_, _, hjoin, rfl, rfl⟩ (.refl _)
   have htree : SkeletonTree (closureLocation zero B B) (ρ₀.relocate (emptyConstellation signature))
       (closureTest ρ₁ Fixtures.idArrow (emptyConstellation signature)) := by
-    refine ⟨skeletonForest_of_star (.star 1) (fun K K' h => ?_) (fun K₁ K₁' K₂ K₂' h₁ h₂ e hc => ?_),
-      fun V W hV hW => ?_⟩
+    refine ⟨skeletonForest_of_star (.star 1) (fun K K' h => ?_)
+      (fun K₁ K₁' K₂ K₂' h₁ h₂ e hc => ?_), fun V W hV hW => ?_⟩
     · rcases hlink h with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
       · exact .inl ⟨rfl, by decide⟩
       · exact .inr ⟨by decide, rfl⟩
@@ -425,7 +427,8 @@ resolution among A, B and C is claimed: the trilemma is a constraint, not a choi
 theorem trilemmaAtEmpty_holds : trilemmaAtEmpty := by
   intro B hB ρ₀ ρ₁ hρ
   have hpass := pSh_emptyClosure hρ ((inhabited_iff_sortInhabited B).mp hB)
-  refine ⟨hpass, not_pSh_empty_empty, fun E ⟨hE, hcl⟩ => not_pSh_empty_empty (L := zeroLocation zero B) ?_⟩
+  refine ⟨hpass, not_pSh_empty_empty, fun E ⟨hE, hcl⟩ =>
+    not_pSh_empty_empty (L := zeroLocation zero B) ?_⟩
   exact (hE _ testUniverse_empty).mp ((hcl _ testUniverse_empty).mp hpass)
 
 end TranscendentalSyntax.MLL.CaseTyped.Empty
