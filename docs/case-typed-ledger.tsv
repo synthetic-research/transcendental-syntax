@@ -7275,6 +7275,7 @@ CaseTyped.Recursion.BRec.support	Experiments.CaseTyped.Recursion.Class	recursion
 CaseTyped.Recursion.BRec.typed	Experiments.CaseTyped.Recursion.Class	recursion	supplied	S4.int	-	7239589034,7240128805,7239353499,7411227784	target
 CaseTyped.Recursion.ExhaustiveAtSites	Experiments.CaseTyped.Recursion.Class	recursion	support	S4.int	-	7239589034,7411227784	target
 CaseTyped.Recursion.HeadTail	Experiments.CaseTyped.Recursion.Class	recursion	supplied	S4.int	-	7239589034,7240128805,7239353499,7411227784	target
+CaseTyped.Recursion.InfiniteRun	Experiments.CaseTyped.Recursion.Class	recursion	support	G4.runs	-	7239589034,7411227784	target
 CaseTyped.Recursion.IsValueAt	Experiments.CaseTyped.Recursion.Class	recursion	support	G4.CIR	-	7411227784	target
 CaseTyped.Recursion.OneOutputKey	Experiments.CaseTyped.Recursion.Class	recursion	support	G4.CIR	-	7411227784	target
 CaseTyped.Recursion.RecDeterminate	Experiments.CaseTyped.Recursion.Class	recursion	support	S4.int	-	7239589034,7411227784	target
@@ -7293,6 +7294,10 @@ CaseTyped.Recursion.RunClass.splits	Experiments.CaseTyped.Recursion.Class	recurs
 CaseTyped.Recursion.RunFrom	Experiments.CaseTyped.Recursion.Class	recursion	support	G4.runs	-	7239589034,7411227784	target
 CaseTyped.Recursion.RunFrom.exit	Experiments.CaseTyped.Recursion.Class	recursion	support	G4.runs	-	7239589034,7411227784	target
 CaseTyped.Recursion.RunFrom.step	Experiments.CaseTyped.Recursion.Class	recursion	support	G4.runs	-	7239589034,7411227784	target
+CaseTyped.Recursion.RunStep	Experiments.CaseTyped.Recursion.Class	recursion	support	G4.runs	-	7239589034,7411227784	target
+CaseTyped.Recursion.RunSteps	Experiments.CaseTyped.Recursion.Class	recursion	support	G4.runs	-	7239589034,7411227784	target
+CaseTyped.Recursion.RunSteps.refl	Experiments.CaseTyped.Recursion.Class	recursion	support	G4.runs	-	7239589034,7411227784	target
+CaseTyped.Recursion.RunSteps.step	Experiments.CaseTyped.Recursion.Class	recursion	support	G4.runs	-	7239589034,7411227784	target
 CaseTyped.Recursion.SolvableCycle	Experiments.CaseTyped.Recursion.Class	recursion	support	G4.runs	-	7239589034,7411227784	target
 CaseTyped.Recursion.EquivInRec	Experiments.CaseTyped.Recursion.Universe	recursion	supplied	S4.convB	-	7239353499,7239589034,7237443079,7242246783,7411227784	target
 CaseTyped.Recursion.H3cRec	Experiments.CaseTyped.Recursion.Universe	recursion	supplied	S4.int	-	7239589034,7239353499,7411227784	target
@@ -7316,6 +7321,9 @@ CaseTyped.Recursion.doublingMember	Experiments.CaseTyped.Recursion.ParityDoublin
 CaseTyped.Recursion.loopSite	Experiments.CaseTyped.Recursion.ParityDoubling	recursion	supplied	S4.folds	-	7239589034,7411227784	target
 CaseTyped.Recursion.parityInternalSites	Experiments.CaseTyped.Recursion.ParityDoubling	recursion	supplied	S4.folds	-	7239589034,7411227784	target
 CaseTyped.Recursion.parityMember	Experiments.CaseTyped.Recursion.ParityDoubling	recursion	supplied	S4.folds	-	7239589034,7411227784	target
+CaseTyped.Recursion.doublingMemberTerminates	Experiments.CaseTyped.Recursion.Contracts	recursion	generated	G4.runs	S0.*,S3.N,S4.folds	7239589034,7411227784	target
+CaseTyped.Recursion.parityMemberTerminates	Experiments.CaseTyped.Recursion.Contracts	recursion	generated	G4.runs	S0.*,S3.N,S4.folds	7239589034,7411227784	target
+CaseTyped.Recursion.runClassTerminates	Experiments.CaseTyped.Recursion.Contracts	recursion	generated	G4.runs	S0.*,S3.N,S4.int	7239589034,7411227784	target
 CaseTyped.Recursion.ClosedPointCensusAt	Experiments.CaseTyped.Recursion.Targets	recursion	support	G4.CIR	-	7411227784	target
 CaseTyped.Recursion.ClosedPointCensusAt.count	Experiments.CaseTyped.Recursion.Targets	recursion	support	G4.CIR	-	7411227784	target
 CaseTyped.Recursion.ClosedPointCensusAt.onePath	Experiments.CaseTyped.Recursion.Targets	recursion	support	G4.CIR	-	7411227784	target

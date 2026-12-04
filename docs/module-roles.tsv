@@ -691,6 +691,7 @@ Experiments.CaseTyped.Recursion.Locations	X
 Experiments.CaseTyped.Recursion.Class	X
 Experiments.CaseTyped.Recursion.Universe	X
 Experiments.CaseTyped.Recursion.ParityDoubling	X
+Experiments.CaseTyped.Recursion.Contracts	X
 Experiments.CaseTyped.Recursion.Targets	X
 Experiments.ColouredResidualRealisation	X
 Experiments.ContextualSharingCounterexample	X

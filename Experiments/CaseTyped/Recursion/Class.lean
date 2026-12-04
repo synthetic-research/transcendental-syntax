@@ -29,15 +29,23 @@ of a member cycle and the run class on which FS's closed-point census is stated.
   the previous tail produced, from a payload at a site to the value at the output.
 - *A solvable member cycle* (`SolvableCycle`): stars in a cycle, each tail at the next head's site,
   whose link equations are jointly solvable, each star's variables apart.
+- *Forward interaction* (the review of #585, item 1): its successor on states, a payload waiting at
+  a site (`RunStep`, `RunFrom`'s step as a relation), its step sequences (`RunSteps`), whence
+  reachability from a closed input, and an infinite run (`InfiniteRun`). They assume no
+  termination: the termination targets are `CaseTyped.Recursion.Contracts`'.
 - *One output key* (`OneOutputKey`): the member's `−` rays at the output lie in one star or in the
   alternatives of one split, so a consumer at the output faces one skeleton key.
 - *The run class* (`RunClass`): FS's §4.1 hypotheses: `B_rec`, (S3), B10 with the first waiver, one
   output key, no solvable member cycle, and a run from every closed input to its output `e c`, a
   closed value of the output's sort, the sorts read from the typing (`IsValueAt`).
 
-**What it proves.** Nothing: the statements about these are `CaseTyped.Recursion.Targets`'.
+**What it proves.** Nothing: the statements about these are `CaseTyped.Recursion.Targets`' and
+`CaseTyped.Recursion.Contracts`'.
 
 **Source contract.**
+- The review of #585, item 1: "absence of a solvable finite cycle does not imply absence of an
+  infinite computation"; "add a precise operational successor/reachability predicate"; "Do not
+  assume the desired termination in a definition".
 - RE's report (`evidence/judgment-P1/RE/final-report.md` at 934b2761), ll. 58–66, E1.1, `B_rec(L)`:
   "(S2) every star has exactly two rays: a head: a + ray at i or at some k ∈ K; a tail: a − ray at
   some k ∈ K or at o" (ll. 59–61), "There are no pads" (l. 63), "(S4) at each site, the heads'
@@ -58,10 +66,12 @@ of a member cycle and the run class on which FS's closed-point census is stated.
   (`RunFrom`, support only).
 
 **What is not claimed.** That any of these is generated: `B_rec` and the waiver are supplied
-(S4.int). SCT is not defined (FS's D6): the slice proves termination and the absence of a correct
-member cycle per member. No fold, no fold equation, no initiality and no closure of any gate.
-That a run is a diagram, or that the run class's members are members: those are the targets
-`closedPointCensus` and `runClassMember`.
+(S4.int). SCT is not defined (FS's D6, with the termination scope of the review of #585, item 1):
+termination and the absence of a correct member cycle are targets per member, and termination is
+asked only of what a fixed closed input reaches, not of every state: global normalisation is not
+claimed. No fold, no fold equation, no initiality and no closure of any gate. That a run is a
+diagram, or that the run class's members are members: those are the targets `closedPointCensus`,
+`runClassPath` and `runClassMember`.
 
 **Choices made here, where the sources leave them open.**
 - *(S2) up to pads* reads a pad as a plain ray, as the base's arrow stars do (`IsArrowStar`); pads
@@ -77,6 +87,9 @@ That a run is a diagram, or that the run class's members are members: those are 
   its tail at the output; every earlier tail is elsewhere.
 - *A member cycle* is indexed by `Fin (m + 1)`, the next index taken modulo `m + 1`, so a star whose
   head is linked to its own tail is a cycle of length one, which B13 allows (FS's spec §4.2).
+- *A state of forward interaction* is a site and the payload waiting there, the next head's input;
+  a step matches the head's guard by a substitution, as a run does. An infinite run is a sequence of
+  states indexed by `Nat`, not a coinductive object; reachability from `c` counts its steps.
 - *One output key* is FS's "the member's −o tails lie in one split's alternatives or in one star",
   with the base's alternatives (`IsAlternative`) and R00's `HoldsSite` at the sign `−`.
 - *Sorts are read from the typing `κ`*, as the base's sequents read them (`arrowSequent κ a b`):
@@ -88,7 +101,8 @@ That a run is a diagram, or that the run class's members are members: those are 
 **Ledger** (plan §4). Scope: recursion. Supplied here: S4.int, `HeadTail`, `BRec` and
 `RecSplitsWellShaped` (RE report ll. 58–66, 93–98; VR report l. 307; FS's spec §§1.2, 2.4). Support:
 `RecDeterminate` and `ExhaustiveAtSites` (S4.int; RE report ll. 68–71); `RunFrom` and
-`SolvableCycle` (G4.runs; FS's spec §§4.2–4.3, D14); `IsValueAt`, `OneOutputKey` and `RunClass`
+`SolvableCycle` (G4.runs; FS's spec §§4.2–4.3, D14); `RunStep`, `RunSteps` and `InfiniteRun`
+(G4.runs; the review of #585, item 1; FS's spec §4.3); `IsValueAt`, `OneOutputKey` and `RunClass`
 (G4.CIR; FS's spec §§4.1, 6.2). Generated here: nothing.
 
 **Imports.** `CaseTyped.Recursion.Locations`, for the internal sites and `recLocation`; through it
@@ -214,6 +228,38 @@ def SolvableCycle (M : RawConstellation signature) : Prop :=
     (∀ j, M (k j) = some (s j)) ∧ (∀ j, IsArrowStar (ℓ j) (ℓ (j + 1)) (s j) (π j) (t j)) ∧
       ∀ j, Term.subst (ξ j) (t j) = Term.subst (ξ (j + 1)) (π (j + 1))
 
+/-! ## Forward interaction: the successor, step sequences and infinite runs -/
+
+/-- **One step of forward interaction** (support; ledger G4.runs; the review of #585, item 1: "a
+precise operational successor/reachability predicate"; FS's spec §4.3): the payload `st.2` waiting
+at the site `st.1` is matched by the head of a star of `M`, an arrow star from `st.1` (pads
+allowed), by a substitution `σ`; the successor is the star's tail site with its payload under `σ`.
+`RunFrom`'s step as a relation on states. Nothing here bounds the steps, and no state is assumed
+closed. No choice. -/
+def RunStep (M : RawConstellation signature) (st st' : StableSite × Term signature) : Prop :=
+  ∃ (k : Nat) (s : RawStar signature) (π t : Term signature) (σ : Nat → Term signature),
+    M k = some s ∧ IsArrowStar st.1 st'.1 s π t ∧ Term.subst σ π = st.2 ∧ Term.subst σ t = st'.2
+
+/-- **`m` steps of forward interaction, from `st` to `st'`** (support; ledger G4.runs; the review of
+#585, item 1): `st'` is reached from `st` by `m` successive steps (`RunStep`). The states reachable
+from a closed input `c` are those that `(rootSite 0, c)` reaches. No choice. -/
+inductive RunSteps (M : RawConstellation signature) :
+    Nat → StableSite × Term signature → StableSite × Term signature → Prop where
+  /-- No step. -/
+  | refl (st : StableSite × Term signature) : RunSteps M 0 st st
+  /-- One step, then `m` more. -/
+  | step {m : Nat} {st st' st'' : StableSite × Term signature} :
+      RunStep M st st' → RunSteps M m st' st'' → RunSteps M (m + 1) st st''
+
+/-- **An infinite run from `st`** (support; ledger G4.runs; the review of #585, item 1: "absence of
+an infinite forward interaction/run"): states from `st` on, each the successor of the one before
+(`RunStep`). From `(rootSite 0, c)`, `c` a closed value at the input, it is divergence reachable
+from a fixed closed input, which the targets of `CaseTyped.Recursion.Contracts` exclude; from an
+arbitrary state it is the divergence that global normalisation would exclude, which nothing claims.
+No choice. -/
+def InfiniteRun (M : RawConstellation signature) (st : StableSite × Term signature) : Prop :=
+  ∃ f : Nat → StableSite × Term signature, f 0 = st ∧ ∀ j, RunStep M (f j) (f (j + 1))
+
 /-- **One output key** (support; ledger G4.CIR; FS's spec §6.2 and §9.4, "The member's −o tails lie
 in one split's alternatives or in one star"; RE report ll. 93–98, the third relaxation, made vacuous
 "by an entry-star or exit-star normal form"; RJ report l. 26): the stars of `M` with a `−` ray at
@@ -237,7 +283,16 @@ outputs"), at `{i : A, o : B; K}`, with the outputs `e`: `M` is in `B_rec`, dete
 splits are B10's with the first waiver, its output rays are one key, it has no solvable member
 cycle, and from every closed value `c` of `A` at the input there is a run to `e c`, a closed value
 of `B`, `A` and `B` the sorts that `κ` gives `a` and `b`. `e` is a parameter: the census, not this
-definition, is to read it off the pole. No choice. -/
+definition, is to read it off the pole.
+
+The run to `e c` is FS's hypothesis "its run from c halts" (§4.1), a hypothesis of the general
+targets. That with (S3) and (S4) it bounds every step sequence from a closed input is a target,
+`runClassTerminates`, not part of this definition; no solvable member cycle excludes finite cyclic
+diagrams, not infinite runs (the review of #585, item 1); and nothing here bears on divergence that
+no closed input reaches (the boundary example in `CaseTyped.Recursion.Contracts`). PAR's and DBL's
+termination is stated directly on `RunStep` (`parityMemberTerminates`, `doublingMemberTerminates`),
+and their membership of this class is a target (`parityMemberRunClass`, `doublingMemberRunClass`),
+not an assumption. No choice. -/
 structure RunClass (κ : Nat → Option (CaseSort S.Base)) (a b : Nat) (K : InternalSites S)
     (M : RawConstellation signature) (e : Term signature → Term signature) : Prop where
   /-- `B_rec`. -/
