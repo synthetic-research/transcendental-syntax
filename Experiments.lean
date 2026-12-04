@@ -80,6 +80,8 @@ import Experiments.CaseTyped.DirectWitnessesProofs
 import Experiments.CaseTyped.FibreComprehensionUniform
 import Experiments.CaseTyped.FibreComprehensionUniformProofs
 import Experiments.CaseTyped.FibreComprehensionUniformCalibration
+import Experiments.CaseTyped.IdentityFamilyObstruction
+import Experiments.CaseTyped.IdentityFamilyObstructionProofs
 import Experiments.CaseTyped.EmptyTypeCalibration
 import Experiments.CaseTyped.ProvenanceCalibration
 import Experiments.CaseTyped.AnchoredProbes
@@ -137,6 +139,8 @@ import Experiments.CaseTyped.Naturals.PM
 import Experiments.CaseTyped.Naturals.PMQuadrant
 import Experiments.CaseTyped.Naturals.PMMembers
 import Experiments.CaseTyped.Naturals.PMCalibration
+import Experiments.CaseTyped.Naturals.DoublingObstruction
+import Experiments.CaseTyped.Naturals.DoublingObstructionProofs
 import Experiments.CaseTyped.ContextualCongruence
 import Experiments.CaseTyped.ContextualCongruenceProofs
 import Experiments.CaseTyped.ContextualCongruenceCalibration
