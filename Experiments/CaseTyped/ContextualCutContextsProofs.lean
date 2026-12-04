@@ -27,15 +27,15 @@ was found false: `fillingExists` and `fillingClosure`.**
   itself in the fragment.
 
 **Source contract.** The statements are `CaseTyped.ContextualCutContexts`'; its source contract is
-theirs. The facts used, none changed: #572 (`CaseTyped.ContextualCutsProofs`): `inFragment_of_presents`
-and `exists_presents` (ll. 675 and 768); `exists_composite_arrowTyping` (`CaseTyped.ArrowCategory`,
-l. 453).
+theirs. The facts used, none changed: #572 (`CaseTyped.ContextualCutsProofs`):
+`inFragment_of_presents` and `exists_presents` (ll. 675 and 768); `exists_composite_arrowTyping`
+(`CaseTyped.ArrowCategory`, l. 453).
 
-**What is not claimed.** Nothing beyond the statements: no test beyond `SplitOrVarPointTestClass`, no
-context beyond finite sequences of actual cuts with arrows of the fragment, no category or quotient,
-no converse or full abstraction. The raw observations stay apart from `P_sh`, and `≃_c` stays the
-equality for functional substitution. No closure of B1.5 or of C3; nothing at N; nothing about HoTT,
-dependent types or identity types.
+**What is not claimed.** Nothing beyond the statements: no test beyond `SplitOrVarPointTestClass`,
+no context beyond finite sequences of actual cuts with arrows of the fragment, no category or
+quotient, no converse or full abstraction. The raw observations stay apart from `P_sh`, and `≃_c`
+stays the equality for functional substitution. No closure of B1.5 or of C3; nothing at N; nothing
+about HoTT, dependent types or identity types.
 
 **Choices made here.**
 - *The fillings are proved by induction on the relation*, every step's execution and presentation
@@ -51,8 +51,8 @@ through `exists_presents`, which chooses the cases of a presentation.
 S1.wire). Support, proved: `filling_nil_iff`, `filling_single_pre_iff`, `inFragment_of_filling` and
 `exists_filling` (S0.exec). Private helpers have no rows.
 
-**Imports.** `CaseTyped.ContextualCutContexts`, the statements; `CaseTyped.ContextualCutsProofs`, for
-#572's lemmas on presentations of composites; `CaseTyped.ContextualSufficiencyFullTable`, for
+**Imports.** `CaseTyped.ContextualCutContexts`, the statements; `CaseTyped.ContextualCutsProofs`,
+for #572's lemmas on presentations of composites; `CaseTyped.ContextualSufficiencyFullTable`, for
 #571's contracts. No calibration module.
 -/
 
