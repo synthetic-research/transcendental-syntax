@@ -19,12 +19,12 @@ invariance and the existing variable-point separators." It is a statement-first 
 every target and every fixture is a `def … : Prop`, stated before any proof. The proofs are in
 `CaseTyped.ContextualSharingProofs`, the fixtures' in `CaseTyped.ContextualSharingCalibration`,
 which nothing imports. Every declaration here is in the namespace `ContextualSharing`. **Status:
-the six generated statements of items 1 to 3 are proved as stated, and none was found false:
-`distinctVariants`, `sharingBridge`, `presentsSharing`, `sharingCongruence`,
-`compositesEquivalent` and `compositeEntries`, in `CaseTyped.ContextualSharingProofs`; each
-docstring names its proof. So the stronger congruence that the review asks to prove or refute
-holds. The three calibration statements are targets.** The module's code has not changed since the
-commit that stated it.
+all nine statements are proved as stated, and none was found false: `distinctVariants`,
+`sharingBridge`, `presentsSharing`, `sharingCongruence`, `compositesEquivalent` and
+`compositeEntries`, in `CaseTyped.ContextualSharingProofs`, and `duplicatesOffFragment`,
+`entryCutSharing` and `varPointSeparatorsSharing`, in `CaseTyped.ContextualSharingCalibration`;
+each docstring names its proof. So the stronger congruence that the review asks to prove or refute
+holds.** The module's code has not changed since the commit that stated it.
 
 **What the sharing is.** `sharing l` is the set of the stars `[+i(gₖ), −o(tₖ)]` of `l` up to
 renaming and reindexing of their rays. On the fragment it is the constellation up to the library's
@@ -299,9 +299,9 @@ def compositeEntries : Prop :=
 
 /-! ## 4. Calibration -/
 
-/-- **Off the fragment, one sharing does not give equivalent presentations** (calibration, a
-target, its proof due in `CaseTyped.ContextualSharingCalibration`: `duplicatesOffFragment_holds`;
-ledger G1.eqc, given S0.*; the review of #572, next item 3: "nonempty disjoint guards should exclude
+/-- **Off the fragment, one sharing does not give equivalent presentations** (calibration, proved
+in `CaseTyped.ContextualSharingCalibration`: `duplicatesOffFragment_holds`; ledger G1.eqc, given
+S0.*; the review of #572, next item 3: "nonempty disjoint guards should exclude
 duplicate cases"): at `1 → 1`, `[(x, x), (x, x)]` is not an arrow of the fragment, its two guards
 unifying; it has the sharing of `[(x, x)]`; and the two constellations are not equivalent
 presentations, two occurrences against one. So the bridge's (⇒) needs the fragment's disjoint
@@ -310,9 +310,9 @@ def duplicatesOffFragment : Prop :=
   ¬ InFragment .one .one [(X, X), (X, X)] ∧ sharing [(X, X), (X, X)] = sharing idOne ∧
     ¬ (caseStars [(X, X), (X, X)]).PresentationEquivalent (caseStars idOne)
 
-/-- **The sharing is finer than the entry kernels before the cut** (calibration, a target, its
-proof due in `CaseTyped.ContextualSharingCalibration`: `entryCutSharing_holds`; ledger G1.comp,
-given S0.*): #572's `entryCutSeparator` pair at `1 → 1`, `[(x, x)]` and `[(⋆, ⋆)]`, are arrows of
+/-- **The sharing is finer than the entry kernels before the cut** (calibration, proved in
+`CaseTyped.ContextualSharingCalibration`: `entryCutSharing_holds`; ledger G1.comp, given S0.*):
+#572's `entryCutSeparator` pair at `1 → 1`, `[(x, x)]` and `[(⋆, ⋆)]`, are arrows of
 the fragment that agree in both entry kernels (`SameEntries`, `SameEpsilonEntries`), one star each
 with one function, and have different sharings; and the presentations of their composites after
 `h`, `h` itself up to renaming and `[(inl ⋆, ⋆), (inr ⋆, ⋆)]`, have different sharings too. So the
@@ -323,9 +323,9 @@ def entryCutSharing : Prop :=
     SameEntries .one .one idOne unitOne ∧ SameEpsilonEntries idOne unitOne ∧
     sharing idOne ≠ sharing unitOne ∧ sharing forkTwoOne ≠ sharing unitForkTwoOne
 
-/-- **#571's variable-point separators still apply, unchanged** (calibration, a target, its proof
-due in `CaseTyped.ContextualSharingCalibration`: `varPointSeparatorsSharing_holds`; ledger G1.eqc,
-given S0.*): the pair of `varPointEntriesSeparator`, `[(x, x)]` and `[(x, ⋆)]` at `1 → 1`, and the
+/-- **#571's variable-point separators still apply, unchanged** (calibration, proved in
+`CaseTyped.ContextualSharingCalibration`: `varPointSeparatorsSharing_holds`; ledger G1.eqc, given
+S0.*): the pair of `varPointEntriesSeparator`, `[(x, x)]` and `[(x, ⋆)]` at `1 → 1`, and the
 pair of `varPointOneSeparator`, `[(inl y, inl ⋆), (inr z, inl ⋆)]` and
 `[(inl y, inl y), (inr z, inl ⋆)]` at `2 → 2`, have different sharings. So the two separators, which
 #571 proves for the guarded incidence and the guarded partition, do not contradict the sharing's
