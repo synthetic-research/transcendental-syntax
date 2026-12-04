@@ -172,20 +172,26 @@ partition and the sharing; for entries at `ε` only the sharing, of those stated
 and compositional. Whether a compositional map strictly between the guard set and the sharing
 suffices for entries at `ε` is open.
 
-**Beyond the test class, by hand** [hand]. Neither is stated.
+**Beyond the test class.** Neither is stated here. `CaseTyped.ContextualSufficiencyFull` states
+both: it proves the first [Lean], and the second stays a target there [hand].
 - *An exhaustive disjoint split `[+o(h₁)] + … + [+o(hₘ)]` as the co-point*: the matched star takes
   the point and the one consumer whose guard holds `f c`; each unmatched star `j` makes one class
   with each consumer whose guard unifies with `tⱼ`; and each consumer that no output meets is a
-  class alone. So the count is `1 + Σ_{j ≠ k₀} #{m : tⱼ ~ hₘ} + #{m : no tₖ ~ hₘ}`, `k₀` the
-  matched star: the star count no longer suffices. At `[−i(inl ⋆)] ⊎ ([+o(inl ⋆)] + [+o(inr ⋆)])`,
-  the split identity of `2` and the split constant `inl ⋆` have two stars each, and two and three
-  classes: the identity the matched fork and the leg of its `inr` star; the constant the matched
-  fork, the leg of its `inr` star to the consumer `inl ⋆`, and the consumer `inr ⋆` alone. The
-  function with the guard partition does suffice, typed patterns over generated types unifying
-  exactly when they share a closed instance.
+  class alone (`ContextualSufficiencyFull.splitCensus`). So the count is
+  `1 + Σ_{j ≠ k₀} #{m : tⱼ ~ hₘ} + #{m : no tₖ ~ hₘ}`, `k₀` the matched star: the star count no
+  longer suffices. At `[−i(inl ⋆)] ⊎ ([+o(inl ⋆)] + [+o(inr ⋆)])`, the split identity of `2` and
+  the split constant `inl ⋆` have two stars each, and two and three classes: the identity the
+  matched fork and the leg of its `inr` star; the constant the matched fork, the leg of its `inr`
+  star to the consumer `inl ⋆`, and the consumer `inr ⋆` alone
+  (`ContextualSufficiencyFull.splitCountSeparator`). The function with the guard partition does
+  suffice, typed patterns over generated types unifying exactly when they share a closed instance
+  (`ContextualSufficiencyFull.outputMeetsSemantic` and `splitMultiplicityStated`). It is not the
+  kernel: the split identity and the swap of `2` agree at every closed-point test
+  (`ContextualSufficiencyFull.splitKernelCoarser`).
 - *A point with variables at the input*: with `∅` or `ε`, each star whose guard unifies with the
   point makes one class with a copy of it, and the others are as above, so one class per star again;
-  the entries then depend on how each guard unifies with the point.
+  the entries then depend on how each guard unifies with the point
+  (`ContextualSufficiencyFull.varPointCensus`, a target).
 
 **Which observation, which reading, which equality.** Each statement names its interface, its
 observation, the test class and the fragment. Extensional equality stays the equality for
@@ -236,9 +242,10 @@ construction is an analogy of motivation only, and not used.
 - *A proof in this module*: every statement here is a `Prop`; the proofs are in
   `CaseTyped.ContextualSufficiencyProofs`, `CaseTyped.ContextualSufficiencyKernels` and the two
   calibrations.
-- *Anything beyond the fragment and the test class*: no theorem about pads, other presentations,
-  split co-points, points with variables or other selections; the hand analyses above are not
-  statements.
+- *Anything beyond the fragment and the test class*: no theorem here about pads, other
+  presentations, split co-points, points with variables or other selections; the hand analyses
+  above are not statements here (`CaseTyped.ContextualSufficiencyFull` states the split co-points
+  and the points with variables).
 - *A minimum beyond the stated maps*: "minimum" is the kernel of an observation on the fragment over
   the class, and among the stated maps it is relative to them and to the four separators.
 - *That the sharing is a solution*: it is the constellation up to renaming and reindexing, stated
