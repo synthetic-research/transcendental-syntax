@@ -72,6 +72,9 @@ import Experiments.CaseTyped.ArrowQuotientUniversalInstances
 import Experiments.CaseTyped.ArrowQuotientUniversalCalibration
 import Experiments.CaseTyped.ArrowQuotientDistributive
 import Experiments.CaseTyped.ArrowQuotientDistributiveProofs
+import Experiments.CaseTyped.FibreComprehension
+import Experiments.CaseTyped.FibreComprehensionProofs
+import Experiments.CaseTyped.FibreComprehensionCalibration
 import Experiments.CaseTyped.EmptyTypeCalibration
 import Experiments.CaseTyped.ProvenanceCalibration
 import Experiments.CaseTyped.AnchoredProbes
@@ -156,6 +159,9 @@ import Experiments.CaseTyped.Naturals.PMCutsProofs
 import Experiments.CaseTyped.Naturals.PMCutsCalibration
 import Experiments.CaseTyped.Naturals.ArrowQuotientDistributiveInstances
 import Experiments.CaseTyped.Naturals.ArrowQuotientDistributiveCalibration
+import Experiments.CaseTyped.Naturals.ClassCategory
+import Experiments.CaseTyped.Naturals.ClassCategoryProofs
+import Experiments.CaseTyped.Naturals.ClassCategoryCalibration
 import Experiments.CaseTyped.ContextualCongruenceLaws
 import Experiments.CaseTyped.ContextualCongruenceLawsCalibration
 import Experiments.CaseTyped.ConstraintCompilerChecked
@@ -208,6 +214,10 @@ import Experiments.CaseTyped.ConstantSplitCensusCalibration
 import Experiments.CaseTyped.BoundaryTestCensus
 import Experiments.CaseTyped.BoundaryTestCensusProofs
 import Experiments.CaseTyped.BoundaryTestCensusCalibration
+import Experiments.CaseTyped.CentralTwoCategories
+import Experiments.CaseTyped.CentralComparison
+import Experiments.CaseTyped.CentralComparisonProofs
+import Experiments.CaseTyped.CentralComparisonCalibration
 import Experiments.CaseTyped.ContextualSufficiency
 import Experiments.CaseTyped.ContextualSufficiencyProofs
 import Experiments.CaseTyped.ContextualSufficiencyCalibration
