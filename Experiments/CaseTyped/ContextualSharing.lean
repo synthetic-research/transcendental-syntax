@@ -19,7 +19,10 @@ invariance and the existing variable-point separators." It is a statement-first 
 every target and every fixture is a `def … : Prop`, stated before any proof. The proofs are in
 `CaseTyped.ContextualSharingProofs`, the fixtures' in `CaseTyped.ContextualSharingCalibration`,
 which nothing imports. Every declaration here is in the namespace `ContextualSharing`. **Status:
-statement first; every statement here is a target.**
+the three statements of item 1 are proved as stated, and none was found false: `distinctVariants`,
+`sharingBridge` and `presentsSharing`, in `CaseTyped.ContextualSharingProofs`; each docstring names
+its proof. The others are targets.** The module's code has not changed since the commit that
+stated it.
 
 **What the sharing is.** `sharing l` is the set of the stars `[+i(gₖ), −o(tₖ)]` of `l` up to
 renaming and reindexing of their rays. On the fragment it is the constellation up to the library's
@@ -174,7 +177,7 @@ open ConstantSplitCensus BoundaryTestCensus ContextualSufficiency ContextualSuff
 
 /-! ## 1. The sharing and presentation equivalence -/
 
-/-- **No duplicate variants in the fragment** (generated, a target, its proof due in
+/-- **No duplicate variants in the fragment** (generated, proved in
 `CaseTyped.ContextualSharingProofs`: `distinctVariants_holds`; ledger G0.exhaustive, given S0.*;
 the review of #572, next item 3: "nonempty disjoint guards should exclude duplicate cases"): for
 every arrow `l` of the fragment at `A → B`,
@@ -194,8 +197,8 @@ def distinctVariants : Prop :=
       ∀ (k k' : Nat) (p p' : Term signature × Term signature), l[k]? = some p →
         l[k']? = some p' → starEntry p = starEntry p' → k = k'
 
-/-- **The bridge: one sharing exactly when equivalent presentations** (generated, a target, its
-proof due in `CaseTyped.ContextualSharingProofs`: `sharingBridge_holds`; ledger G1.eqc, given S0.*;
+/-- **The bridge: one sharing exactly when equivalent presentations** (generated, proved in
+`CaseTyped.ContextualSharingProofs`: `sharingBridge_holds`; ledger G1.eqc, given S0.*;
 the review of #572, next item 3: "check that equality of the set of star variants really supplies
 an occurrence bijection on InFragment"): two arrows `l` and `l'` of the fragment at `A → B` have one
 sharing exactly when `caseStars l` and `caseStars l'` are equivalent presentations
@@ -210,8 +213,8 @@ def sharingBridge : Prop :=
     (sharing l = sharing l' ↔ (caseStars l).PresentationEquivalent (caseStars l'))
 
 /-- **Representative invariance: every two presentations of one constellation have one sharing**
-(generated, a target, its proof due in `CaseTyped.ContextualSharingProofs`: `presentsSharing_holds`;
-ledger G1.comp, given S0.*; the review of #572, next item 3, "with representative invariance"): for
+(generated, proved in `CaseTyped.ContextualSharingProofs`: `presentsSharing_holds`; ledger
+G1.comp, given S0.*; the review of #572, next item 3, "with representative invariance"): for
 every raw constellation `E`, every composite of two arrows of the fragment at every cut atom,
 execution and relocation among them, and every two presentations `n` and `n'` of `E` (#572's
 `Presents`), `n` and `n'` have one sharing. *By hand:* `caseStars n` and `caseStars n'` are
