@@ -107,8 +107,8 @@ constructions of §4 need for their typing, each a support row.
 - A strictification (Lumsdaine–Warren, arXiv:1411.1736, need comprehension and weakly stable
   constructors before one); no stellar execution; nothing about dependent or higher types,
   identity types or univalence. It closes none of C3, B1.5 or H8.
-- Ganter–Usher's central extensions (arXiv:1407.6849, §3.2), H8-13a's parameter object and
-  H8-13b's generic evaluation `S~` are background, not defined here.
+- Ganter–Usher's central extensions (arXiv:1407.6849 v2, Example 3.1, p. 8), H8-13a's parameter
+  object and H8-13b's generic evaluation `S~` are background, not defined here.
 
 **Source contract.**
 - The review of #556 (review 6177271465), items 5 and 6 (as the brief quotes them): "Require
