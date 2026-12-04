@@ -5,10 +5,72 @@ import Experiments.CaseTyped.Empty.TrilemmaPassingProofs
 
 The case-typed regime R_c⁺ (#58, C3) is an experimental alternative in the blueprint's sense
 (role X): semantics that the sources do not define, not ES2022 as printed; (c) stays the established
-reconstruction in the main library. This module states, before its proof, the target that the
-review of #584 adds to `blankPairMeetsAll` of `CaseTyped.Empty.Targets`: the cut of `[] ⊎ []`
-against an R_c-shaped arrow has a selected execution, so that the target's third part, which
-quantifies over those executions, is not vacuous. The proofs follow.
+reconstruction in the main library. This module proves `blankPairMeetsAll` of
+`CaseTyped.Empty.Targets`, in the third step of the review of #577's proof order (§4, item 3), with
+the target that the review of #584 adds to it, stated first and committed before its proof:
+`blankPairSelectedExists`, a selected execution of the cut exists, so that the target's third part,
+which quantifies over those executions, is not vacuous. It is a proofs module, apart from that
+statement.
+
+**What it proves.**
+- *The cut of `[] ⊎ []` against an R_c-shaped `h`* (`lone_of_discharged`): the wire's `+(2)(x)`
+  meets no `−` ray at the cut site, so it stays free, at a cut site, in every diagram with the wire;
+  every input `+(3)(π)` of `h` meets the wire's `−(3)(x)` under ES2022's `D` (`dualD_blankCut`), so
+  saturation brings the wire into every diagram with a star of `h`; the blank stars have no ray.
+  So the correct saturated diagrams that discharge the cut are the two blank stars alone.
+- *A selected execution exists* (`blankPairSelectedExists_holds`): `[] ⊎ []` itself, its stars
+  represented by the two blank stars alone, with the identity as principal solution
+  (`principalOfEdgeless`) and outputs of no ray. No `HMGU` is used.
+- *`blankPairMeetsAll`* (`blankPairMeetsAll_holds`): `[] ⊎ []` is a member out of `0`, the sequent
+  having no test (`noTest_of_uninhabited`), and not RA (`not_rcShaped_of_uninhabited`; it has
+  stars); it fails every test (`Fixtures.fixtureBlankPair_holds`); every selected execution `E` of
+  its cut against an R_c-shaped `h` has two stars of no ray, one for each blank star, so
+  `E ~ps [] ⊎ []`; and the closure principle holds at `([] ⊎ [], h)` for `E`, both sides failing,
+  each with two rayless stars (`not_pSh_of_two_rayless`).
+
+**What it shows, and what does not follow.** ET's broader hypothesis, the trilemma at every located
+arrow out of `0`, is false: `[] ⊎ []` meets the identity law on the nose under the selected
+execution and the closure principle with the pole unchanged. It does so by failing every test, so
+the conjunction that `trilemmaPassingArrows` refutes, a located arrow out of `0` that passes a test,
+the `≃_c` identity law and (B2) at the ordinary wired cut with the pole unchanged, is untouched.
+Nothing else follows: not that the unchanged pole cannot host an empty type, nor that empty fibres
+need a change of pole or of composition; no no-go theorem.
+
+**Source contract.** The targets', in `CaseTyped.Empty.Targets`: VET's report, §1.1 (c),
+ll. 94–113 ("Every diagram that contains K has K's +c(z) free, so it is concealed. Every saturated
+diagram that contains an h-star contains K"); VET's record (issuecomment-7238094827), ll. 37–40;
+and the review of #584's requirement of a non-vacuous selected composite. The supplied items read:
+S1's sort `0` with Z2, the wire (S1.wire), RA (S2.RA) and Ex⁰ as H3c's selected execution (S2.Ex0,
+`IsSelectedExecution`). The base's composite cut union (`compositeUnion`, `CaseTyped.Composition`),
+the arrows' rays (`relocate_arrow_rays`, `arrow_rays`, `holdsPlusAt_input`) and ES2022's duality on
+site rays (`LocalisedStellar.dual_siteRay_iff`).
+
+**What is not claimed.** That `E` is a composite of M⁰: `[] ⊎ []` stays outside RA. No resolution
+among A, B and C; no congruence claim; no closure of any gate; nothing about identity types; not
+the review of #577's step 4.
+
+**Choices made here.** *The execution* is `[] ⊎ []` itself. *`~ps`* is read through
+`plainSiteEquivalent_iff`: a bijection of the two occurrences and, star by star, the empty
+bijection of rays.
+
+**Choice.** None in `starAt_zero_of_rayless`, `rayRef_none_of_starAt_zero`, `finZeroBijection`,
+`variant_of_zero`, `zero_of_variant`, `not_pSh_of_two_rayless`, `single_selected_of_rayless`,
+`isoRel_of_lone` and `principalOfEdgeless`. `outputStar_zero` uses `Classical.choice` through the
+output's freezing (`LocalisedStellar.freezeRay`); the others through `SiteRelocation.relocate`.
+
+**Ledger** (plan §4). Scope: empty. Target, stated here first, then proved:
+`blankPairSelectedExists` (G2.trilemma, given S0.*, S1.wire, S2.zero and S2.Ex0). Generated,
+proved: `blankPairSelectedExists_holds` and `blankPairMeetsAll_holds` (G2.trilemma), so the targets
+`blankPairSelectedExists` and `blankPairMeetsAll` are proved. Support, proved:
+`starAt_zero_of_rayless` and `rayRef_none_of_starAt_zero` (S0.interface); `rayRef_blankCut` and
+`rayRef_blankCut_blank` (S1.wire); `variant_of_zero`, `zero_of_variant`,
+`single_selected_of_rayless`, `isoRel_of_lone`, `principalOfEdgeless`, `outputStar_zero`,
+`dualD_blankCut` and `lone_of_discharged` (S0.exec); `not_pSh_of_two_rayless` (S0.psh). Helper, no
+item: `finZeroBijection`. Supplied here: nothing.
+
+**Imports.** `CaseTyped.Empty.TrilemmaPassingProofs` (`plain_star_isolated`,
+`not_pSh_of_two_singles`, `single_correctSaturated_of_noPartner`), and through it
+`CaseTyped.Empty.HomSetProofs` and the base. No calibration module.
 -/
 
 namespace TranscendentalSyntax.MLL.CaseTyped.Empty
@@ -18,20 +80,20 @@ open SourceStellar
 /-! ## The statement: the selected composite of `[] ⊎ []` exists -/
 
 /-- **The statement: the cut of `[] ⊎ []` against an R_c-shaped arrow has a selected execution**
-(target; ledger G2.trilemma, given S0.*, S1.wire, S2.zero and S2.Ex0; the review of #584: "require
-a non-vacuous selected composite. The target's part 3 quantifies over executions only
-conditionally"): for every inhabited `B`, every R_c-shaped `h : B → C` and every relocations of a
-composite, some `E` is a selected execution of the cut union of `[] ⊎ []` (`blanks 2`) against `h`,
-cut at `B` from `(2, [])` to `(3, [])`. So the third part of `blankPairMeetsAll`, which quantifies
-over these executions, is not vacuous. `[] ⊎ []` stays outside RA (`blankPairMeetsAll`, part 1):
-`E` is a selected execution of the cut, not a composite of M⁰. Not proved here yet. -/
+(target, stated first, then proved here: `blankPairSelectedExists_holds`; ledger G2.trilemma, given
+S0.*, S1.wire, S2.zero and S2.Ex0; the review of #584: "require a non-vacuous selected composite.
+The target's part 3 quantifies over executions only conditionally"): for every inhabited `B`, every
+R_c-shaped `h : B → C` and every relocations of a composite, some `E` is a selected execution of the
+cut union of `[] ⊎ []` (`blanks 2`) against `h`, cut at `B` from `(2, [])` to `(3, [])`. So the
+third part of `blankPairMeetsAll`, which quantifies over these executions, is not vacuous.
+`[] ⊎ []` stays outside RA (`blankPairMeetsAll`, part 1): `E` is a selected execution of the cut,
+not a composite of M⁰. -/
 def blankPairSelectedExists : Prop :=
   ∀ B : ZeroSort, inhabited B = true → ∀ (C : ZeroSort) (h : RawConstellation signature),
     RcShaped (arrowQuotientTyping B C) (arrowPlacement 0 1) h →
     ∀ ρ₀ ρ₁ : SiteRelocation, CompositeRelocations ρ₀ ρ₁ →
       ∃ E, IsSelectedExecution DualD (cutSites (.negAtom 1) (2, []) (3, []))
         (compositeUnion 1 ρ₀ ρ₁ (blanks 2) h) E
-
 
 /-! ## Stars with no ray -/
 
