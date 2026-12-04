@@ -39,8 +39,8 @@ admitted records, and the counts `[2, 2]` and `[2, 0]`, which are H8-13d's (l. 5
 **What is not claimed.** Nothing beyond the fixture: the fixtures at `C3`
 (`CentralComparison.fixtureSplittingThree`) and #552's tables (`CentralComparison.fixtureSlices`)
 are proved in `CaseTyped.CentralComparisonGateCalibration`, and H8-12e's mixed cocycle
-(`CentralComparison.fixtureMixed`) stays a target. The counts are of pseudofunctor data, objects,
-not of classes up to icons or cohomology;
+(`CentralComparison.fixtureMixed`) in `CaseTyped.CentralComparisonMixedCalibration`. The counts are
+of pseudofunctor data, objects, not of classes up to icons or cohomology;
 no mapping bicategory is compared; nothing is claimed for an arbitrary `W`, about stellar execution,
 or about dependent or higher types, identity types or univalence; and no item of C3, B1.5 or H8 is
 closed.
