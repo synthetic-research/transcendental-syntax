@@ -1156,6 +1156,206 @@ theorem not_chainVertex
     exact bad ed (!c) (by omega) (by omega) (by rw [Bool.not_not, hed]; exact hw)
       (by rw [Bool.not_not, hed])
 
+/-- **Case 3: beside one isolated star, the two constants are told apart** (support; ledger S0.psh;
+VET report §1.1 (c), case 3: "Take T′ = [+q(a)]: the two sides of (∗∗) count r + 1 and r + 0"):
+when the stars of the cut union are the forced tree's and one more, `ι`, with only pads, the union
+with `const_b` passes, its one class `ι`'s (`not_chainVertex`), and the union with `const_a`
+fails, the forced tree being another class (`exists_chainDiagram`). No choice beyond the
+relocation's. -/
+theorem constants_apart (hB : SortInhabited emptyBaseSignature B) (hfin : ∃ N, e.SupportBelow N)
+    (hTu : TestUniverse (zeroLocation zero C) T)
+    (hvb : InT emptyBaseSignature (fun y => if y = 0 then some B else none) C (inrTerm unitTerm))
+    {ι : Nat} (hιo : ∀ v, Occurs (closureUnion ρ₀ ρ₁ e v T) ι)
+    (hιr : ∀ v p y, (closureUnion ρ₀ ρ₁ e v T).rayRef ι p = some y → PlainTerm y)
+    (hcov : ∀ m, Occurs (closureUnion ρ₀ ρ₁ e (inrTerm unitTerm) T) m →
+      m = 2 * k₁ ∨ m = 1 ∨ m = 5 ∨ m = 3 ∨ m = ι) :
+    ¬ (PSh (closureLocation zero B C) (ρ₀.relocate e)
+        (closureTest ρ₁ (twoRayStar (rootSite 0) X (rootSite 1) (inlTerm unitTerm)) T) ↔
+      PSh (closureLocation zero B C) (ρ₀.relocate e)
+        (closureTest ρ₁ (twoRayStar (rootSite 0) X (rootSite 1) (inrTerm unitTerm)) T)) := by
+  intro hiff
+  have hsingle : ∀ v, (LinkDiagram.single (closureUnion ρ₀ ρ₁ e v T)
+      (DualC (closureLocation zero B C)) ι (hιo v)).CorrectSaturated :=
+    fun v => single_correctSaturated_of_noPartner (hιo v) (plain_star_isolated (hιr v)).1
+  have hH := h3c_chain hρ he hT h₁ honly hTr (v := inrTerm unitTerm)
+  obtain ⟨hpl, hnalt⟩ := plain_star_isolated (L := closureLocation zero B C)
+    (hιr (inrTerm unitTerm))
+  have hlab : VertexLabelOf (closureLocation zero B C) (ρ₀.relocate e)
+      (closureTest ρ₁ (twoRayStar (rootSite 0) X (rootSite 1) (inrTerm unitTerm)) T) ι (.star ι) :=
+    .inr ⟨hnalt, rfl⟩
+  have hiso : Isolated (closureLocation zero B C) (ρ₀.relocate e)
+      (closureTest ρ₁ (twoRayStar (rootSite 0) X (rootSite 1) (inrTerm unitTerm)) T) (.star ι) := by
+    rintro k p (⟨d, -, h⟩ | ⟨-, h⟩) hP
+    · cases h
+    · injection h with h
+      subst h
+      exact hpl p hP
+  have hcount : ShadowClassCount (closureLocation zero B C) (ρ₀.relocate e)
+      (closureTest ρ₁ (twoRayStar (rootSite 0) X (rootSite 1) (inrTerm unitTerm)) T) 1 := by
+    refine ⟨fun _ => LinkDiagram.single _ _ ι (hιo _), fun _ => hsingle _,
+      fun i j _ => Fin.ext (by have := i.isLt; have := j.isLt; omega),
+      fun ε hε => ⟨⟨0, Nat.one_pos⟩, ?_⟩⟩
+    have hv := hcov _ (ε.map.vertexDefined ⟨0, ε.connected.1⟩)
+    have hn := not_chainVertex hρ he hT h₁ honly hTr hT0 hε ⟨0, ε.connected.1⟩
+    have hι : ε.map.vertex ⟨0, ε.connected.1⟩ = ι := by omega
+    exact shadowEquiv_of_isolated hH.oneSplit hiso ⟨⟨0, ε.connected.1⟩, by rw [hι]; exact hlab⟩
+      ⟨⟨0, Nat.one_pos⟩, hlab⟩
+  obtain ⟨N, hN⟩ := hfin
+  obtain ⟨NT, hNT⟩ := hTu.1.2
+  have hpass : PSh (closureLocation zero B C) (ρ₀.relocate e)
+      (closureTest ρ₁ (twoRayStar (rootSite 0) X (rootSite 1) (inrTerm unitTerm)) T) :=
+    ⟨⟨⟨⟨typed_relocate_zero hρ he, N, fun i hi => hN i (by rwa [relocate_isSome] at hi)⟩,
+      ⟨typed_closureTest hρ hB hvb hT, _, supportBelow_closureTest hNT⟩, hH⟩, 1, hcount⟩,
+      hcount⟩
+  obtain ⟨δ, hδ, h4⟩ := exists_chainDiagram hρ he hT h₁ honly hTr hT0
+  exact not_pSh_of_vertexCount_lt (hsingle _) hδ (by rw [h4]; show 1 < 4; decide) (hiff.mpr hpass)
+
 end CaseThreeDiagrams
+
+/-! ## VET's proposition -/
+
+/-- **VET's proposition, the trilemma at every located arrow out of `0` that passes a test,
+proved** (generated; ledger G2.trilemma, given S0.*, S1.syntax, S1.wire and S2.zero; the target
+`Empty.trilemmaPassingArrows`; VET record ll. 42–51; VET report §1.1 (c), ll. 115–131, the hand
+proof in three cases): suppose a member `e` of `⊢ 0^⊥, B` passes a test `T`, the identity law
+holds up to `≃_c` and the closure principle holds at `(e, id_B)`; then the identity's cut union
+passes `T` too, and
+1. *a `−` ray at the output beside another ray there* breaks H3_c in it (`not_h3c_of_minus`);
+2. *no `−` ray at the output*: `e` has no star (`noStar_of_noMinus`), so `e = ∅`, and the trilemma
+   at `∅` (`trilemmaAtEmpty_holds`) refutes the hypotheses;
+3. *one `−` ray at the output, in `σ`, and no other ray there*: two more stars would be two
+   classes of that cut union (`not_pSh_of_two_singles`); with one more, `τ`, the constants are
+   told apart at `[+(1)(inl ⋆)]`, and with none at `[+(1)(inl ⋆)] ⊎ []` (`constants_apart`),
+   against `const_a ∘ e ≃_c const_b ∘ e` and the closure principle at the two constants.
+So the three requirements, the identity law and `const_a ∘ e ≃_c const_b ∘ e` up to `≃_c`, a
+located arrow that passes a test, and (B2) with the pole unchanged, cannot all hold. Only the
+composites' verdicts against interface tests are used, so this holds for every execution. No
+resolution among A, B and C is claimed: the trilemma is a constraint, not a choice. -/
+theorem trilemmaPassingArrows_holds : trilemmaPassingArrows := by
+  intro B hB e he ρ₀ ρ₁ hρ Eid Ea Eb hEid hEab hcid hca hcb T hT hpass
+  have hBi := (inhabited_iff_sortInhabited B).mp hB
+  obtain ⟨het, hfin⟩ := ((noTest_of_uninhabited (κ := arrowQuotientTyping zero B) (a := 0)
+    (b := 1) rfl (not_sortInhabited_base ())).2 e).mp he
+  have hcut : PSh (closureLocation zero B B) (ρ₀.relocate e)
+      (closureTest ρ₁ (twoRayStar (rootSite 0) X (rootSite 1) X) T) :=
+    (hcid T hT).mpr ((hEid T hT).mpr hpass)
+  -- Case 1: a `−` ray at the output beside another ray there.
+  have hn1 : ¬ ∃ k₁ p₁ t₁ k₂ p₂ b₂ t₂,
+      e.rayRef k₁ p₁ = some (LocalisedStellar.siteRay false (rootSite 1) t₁) ∧
+      e.rayRef k₂ p₂ = some (LocalisedStellar.siteRay b₂ (rootSite 1) t₂) ∧ (k₁ ≠ k₂ ∨ p₁ ≠ p₂) :=
+    fun ⟨_, _, _, _, _, _, _, h₁, h₂, hne⟩ =>
+      not_h3c_of_minus hρ het hT.1.1 h₁ h₂ hne hcut.1.core.h3c
+  -- Case 2: no `−` ray at the output.
+  have hn2 : ¬ ∀ k p t, e.rayRef k p ≠ some (LocalisedStellar.siteRay false (rootSite 1) t) :=
+    fun hno => by
+      have he0 : e = emptyConstellation signature :=
+        funext (noStar_of_noMinus hρ het hT hno hcut)
+      subst he0
+      exact (trilemmaAtEmpty_holds B hB ρ₀ ρ₁ hρ).2.2 Eid ⟨hEid, hcid⟩
+  apply hn2
+  -- Case 3: one `−` ray at the output, at `(k₁, p₁)`, and no other ray there.
+  intro k₁ p₁ t₁ h₁
+  have honly : ∀ k p b t, e.rayRef k p = some (LocalisedStellar.siteRay b (rootSite 1) t) →
+      k = k₁ ∧ p = p₁ := fun k p b t h =>
+    Decidable.byContradiction fun hne => hn1 ⟨k₁, p₁, t₁, k, p, b, t, h₁, h, by omega⟩
+  have hplain : ∀ v T' k, k ≠ k₁ → ∀ p y,
+      (closureUnion ρ₀ ρ₁ e v T').rayRef (2 * k) p = some y → PlainTerm y := fun v T' k hk p y h => by
+    rw [rayRef_pairUnion, ite_eq_left (by omega), show 2 * k / 2 = k by omega] at h
+    rcases relocate_rays_of_typed_zero hρ het h with ⟨b, t, -, -, he'⟩ | ⟨hpl, -⟩
+    · exact absurd (honly _ _ _ _ he').1 hk
+    · exact hpl
+  have hocc : ∀ v T' k, Occurs e k → Occurs (closureUnion ρ₀ ρ₁ e v T') (2 * k) :=
+    fun v T' k hk => by
+      show (if 2 * k % 2 = 0 then (ρ₀.relocate e) (2 * k / 2) else
+        (closureTest ρ₁ (twoRayStar (rootSite 0) X (rootSite 1) v) T') (2 * k / 2)).isSome = true
+      rw [ite_eq_left (by omega), show 2 * k / 2 = k by omega, relocate_isSome]
+      exact hk
+  have hmem : ∀ m, m % 2 = 0 → Occurs (ρ₀.relocate e) (m / 2) → m = 2 * (m / 2) ∧
+      Occurs e (m / 2) := fun m hm ho => by
+    unfold Occurs at ho
+    rw [relocate_isSome] at ho
+    exact ⟨by omega, ho⟩
+  -- Two more stars would be two classes of the identity's cut union.
+  have hr : ∀ k k', k ≠ k₁ → k' ≠ k₁ → Occurs e k → Occurs e k' → k = k' :=
+    fun k k' hk hk' ok ok' => Decidable.byContradiction fun hne => by
+      obtain ⟨hp, hna⟩ := plain_star_isolated (L := closureLocation zero B B) (hplain X T k hk)
+      obtain ⟨hp', hna'⟩ := plain_star_isolated (L := closureLocation zero B B)
+        (hplain X T k' hk')
+      exact not_pSh_of_two_singles (by omega) (hocc X T k ok) (hocc X T k' ok')
+        (single_correctSaturated_of_noPartner _ hp) (single_correctSaturated_of_noPartner _ hp')
+        (.inr ⟨hna, rfl⟩) (.inr ⟨hna', rfl⟩) hcut
+  -- The consumer `[+(1)(inl ⋆)]`, with and without a blank star.
+  have hconst : ∀ T', TestUniverse (zeroLocation zero (.sum .one .one)) T' →
+      (PSh (closureLocation zero B (.sum .one .one)) (ρ₀.relocate e)
+          (closureTest ρ₁ (twoRayStar (rootSite 0) X (rootSite 1) (inlTerm unitTerm)) T') ↔
+        PSh (closureLocation zero B (.sum .one .one)) (ρ₀.relocate e)
+          (closureTest ρ₁ (twoRayStar (rootSite 0) X (rootSite 1) (inrTerm unitTerm)) T')) :=
+    fun T' hT' => (hca T' hT').trans ((hEab T' hT').trans (hcb T' hT').symm)
+  let G : GuardFamily emptyBaseSignature := [(fun _ => none, inlTerm unitTerm)]
+  have hws : WellSortedFamily emptyBaseSignature (.sum .one .one) G := fun g hg => by
+    rw [List.mem_singleton.mp hg]
+    exact .inl .unit
+  have hT₀ : Typed emptyBaseSignature (zeroLocation zero (.sum .one .one))
+      (familyConsumers (rootSite 1) G) := (typed_familyConsumers hws).arrow_output rfl rfl
+  have hT₀r : ∀ j p y, (familyConsumers (rootSite 1) G).rayRef j p = some y →
+      j = 0 ∧ p = 0 ∧ y = LocalisedStellar.siteRay true (rootSite 1) (inlTerm unitTerm) :=
+    fun j p y h => by
+      obtain ⟨hp, hj, rfl⟩ := rayRef_familyConsumers h
+      have hj0 : j = 0 := by
+        have : j < 1 := hj
+        omega
+      subst hj0
+      exact ⟨rfl, hp, rfl⟩
+  have hT₀0 : (familyConsumers (rootSite 1) G).rayRef 0 0 =
+      some (LocalisedStellar.siteRay true (rootSite 1) (inlTerm unitTerm)) :=
+    rayRef_familyConsumers_of_lt (G := G) Nat.one_pos
+  have hvb : InT emptyBaseSignature (fun y => if y = 0 then some B else none) (.sum .one .one)
+      (inrTerm unitTerm) := .inr .unit
+  -- One more star `τ`: told apart at `[+(1)(inl ⋆)]`.
+  have hr1 : ¬ ∃ k₂, k₂ ≠ k₁ ∧ Occurs e k₂ := fun ⟨k₂, hk₂, ok₂⟩ => by
+    have hTu : TestUniverse (zeroLocation zero (.sum .one .one)) (familyConsumers (rootSite 1) G) :=
+      ⟨⟨hT₀, 1, fun j hj => occurs_familyConsumers.mp hj⟩, noInternalLinks_familyConsumers⟩
+    refine constants_apart hρ het hT₀ h₁ honly hT₀r hT₀0 hBi hfin hTu hvb (ι := 2 * k₂)
+      (fun v => hocc v _ k₂ ok₂) (fun v => hplain v _ k₂ hk₂) (fun m hm => ?_) (hconst _ hTu)
+    rcases occurs_closureUnion hm with ⟨h0, ho⟩ | h1 | h5 | ⟨h3, ho⟩
+    · obtain ⟨hm2, ho'⟩ := hmem m h0 ho
+      by_cases hk : m / 2 = k₁
+      · exact .inl (by omega)
+      · exact .inr (.inr (.inr (.inr (by rw [hm2, hr _ _ hk hk₂ ho' ok₂]))))
+    · exact .inr (.inl h1)
+    · exact .inr (.inr (.inl h5))
+    · have : m / 4 < 1 := occurs_familyConsumers.mp ho
+      exact .inr (.inr (.inr (.inl (by omega))))
+  -- No other star: told apart at `[+(1)(inl ⋆)] ⊎ []`.
+  have hTu : TestUniverse (zeroLocation zero (.sum .one .one))
+      ((familyConsumers (rootSite 1) G).disjointUnion (blanks 1)) := by
+    refine ⟨⟨typed_pairUnion hT₀ (typed_blanks 1), _, ProofStructure.supportBelow_disjointUnion
+      (fun j hj => occurs_familyConsumers.mp hj) (fun j hj => occurs_blanks.mp hj)⟩,
+      fun k p j q x y hx hy hd => ?_⟩
+    obtain ⟨-, -, rfl⟩ := Fixtures.rayRef_consumerBlank hx
+    obtain ⟨-, -, rfl⟩ := Fixtures.rayRef_consumerBlank hy
+    obtain ⟨b, ℓ, t, u, h1, h2, -⟩ := hd
+    obtain ⟨hb1, -⟩ := LocalisedStellar.siteRay_inj h1
+    obtain ⟨hb2, -⟩ := LocalisedStellar.siteRay_inj h2
+    subst hb1
+    exact absurd hb2 (by decide)
+  have h7 : ∀ v p, (closureUnion ρ₀ ρ₁ e v ((familyConsumers (rootSite 1) G).disjointUnion
+      (blanks 1))).rayRef 7 p = ((familyConsumers (rootSite 1) G).disjointUnion
+        (blanks 1)).rayRef 1 p := fun v p => (closureUnion_fixedRays hρ).2.2.2.2 1 p
+  refine constants_apart hρ het hTu.1.1 h₁ honly (fun j p y h => Fixtures.rayRef_consumerBlank h)
+    (by rw [RawConstellation.rayRef_disjointUnion]; exact hT₀0) hBi hfin hTu hvb (ι := 7)
+    (fun v => rfl) (fun v p y h => ?_) (fun m hm => ?_) (hconst _ hTu)
+  · rw [h7] at h
+    exact absurd (Fixtures.rayRef_consumerBlank h).1 (by decide)
+  · rcases occurs_closureUnion hm with ⟨h0, ho⟩ | h1 | h5 | ⟨h3, ho⟩
+    · obtain ⟨hm2, ho'⟩ := hmem m h0 ho
+      by_cases hk : m / 2 = k₁
+      · exact .inl (by omega)
+      · exact (hr1 ⟨_, hk, ho'⟩).elim
+    · exact .inr (.inl h1)
+    · exact .inr (.inr (.inl h5))
+    · rcases Fixtures.occurs_consumerBlank ho with h | h
+      · exact .inr (.inr (.inr (.inl (by omega))))
+      · exact .inr (.inr (.inr (.inr (by omega))))
 
 end TranscendentalSyntax.MLL.CaseTyped.Empty
