@@ -94,7 +94,7 @@ with it.
     (`compositionLemmaA_at`, `compositionCongr_at`, `compositionUnits_at`, `compositionAssoc_at`,
     `caseArrow_idArrow_at`, in `CaseTyped.Composition`), of the quotient owner's identity statement
     (`arrowQuotientIdentityAt`, false at `0`, whose identity star is untyped under Z2), of
-    `arrowQuotientNoInitial` (false in M⁰: `0` is initial), of
+    `arrowQuotientNoInitial` (whose conclusion fails in M⁰, where `0` is initial), of
     `CoproductContexts.constArrowsApart_at` and of #562's `FibreComprehension.noConeDisjoint`,
     `admittedFibres` and `d1Test`. None applies at `emptyBaseSignature`. New statements: M⁰'s own
     statements (`CaseTyped.Empty.Category`, held by `zeroCategory`), `zeroStrictInitial` and
@@ -107,8 +107,8 @@ with it.
     signature. Restricted to inhabited types; new statements at uninhabited ones: `zeroTypeEmpty`
     (IC3 at `0`: `⟦0⟧ = ∅`), `noTestOutOfEmpty` (the sequent's tests at an uninhabited input: none),
     `relaxedMemberIffExhaustive` (IC6 for RA arrows, in all cases). D1-a fails at uninhabited
-    domains (ET's record, l. 91), and is not restated; D4 and D1-b are not restated (the
-    conservativity target's not-claimed list).
+    domains (ET's record, l. 91), and is not restated; nor are D4 and D1-b (what is not
+    claimed, below).
 - *Common ground instances.*
   - `ClosedSorted` and `InstanceSet` (`CaseTyped.Sorts`): a value for every sorted name, unused
     ones included. Kept, under the convention: `contextComparison`, `normalisedInstances`.
@@ -148,11 +148,12 @@ with it.
   `selectedConservativeNonempty` and `selectedEmptyAbsorbs` (`CaseTyped.CutDischarge`), and
   `ConservativeVerdicts`, `ConservativeEquivC` and `ConservativeArrows`
   (`CaseTyped.GeneratedLift`): over any signature, no inhabitedness. Kept.
-Three base statements already settle parts of these targets, in calibration modules that no module
-may import: H3b's `EmptyTypeCalibration.caseTypeUninhabitedEmpty`,
+Five base statements already settle parts of these targets, in a calibration module that no
+module may import: H3b's `EmptyTypeCalibration.caseTypeUninhabitedEmpty`,
 `arrowSequentEmptyInputEqUniverse` and `noCaseArrowEmptySource` (for every signature and every
-uninhabited sort). Their lemmas are candidates to move to a foundation owner, so that the proofs
-here can cite them.
+uninhabited sort), and `noCommonTestEmptyBlank` and `topPolarEmpty` (at every location), on which
+the proofs of `strictness` and `noTestOutOfEmpty` would rest. Their lemmas are candidates to move to
+a foundation owner, so that the proofs here can cite them.
 
 **The D1 re-test, and what an identity type would need beyond it** (a further review the user
 shared on 2026-12-04: "an empty type removes the immediate obstruction but does not establish
