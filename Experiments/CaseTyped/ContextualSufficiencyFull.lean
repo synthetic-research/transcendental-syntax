@@ -110,19 +110,24 @@ stated maps and its separators:
 The table claims "minimum" only among the seven stated maps, each with its separator, and a kernel
 only where one is stated.
 
-**4. Compositionality, by hand** [hand]. Not stated in Lean: a composite is an execution of the
-wired cut (`CompositeExecution`), whose classes D-3's Lemma A describes, and a Lean statement over
-it is beyond this step. #564's hand analysis stands, read again here:
+**4. Compositionality**, not stated here. A composite is an execution of the wired cut
+(`CompositeExecution`), whose classes D-3's Lemma A describes; `CaseTyped.ContextualCuts` states and
+proves the first two points below over every composite, and that the entry kernels are no
+congruence. By hand: the third point, and the sharing's compositionality (#564's header). Open: a
+converse or full abstraction, and the preservation of this module's observations under cut contexts.
+#564's hand analysis, read again here:
 - *the function with the guard partition is compositional*: the composite's blocks are the nonempty
   `⟦gₖ⟧ ∩ f⁻¹⟦g'ⱼ⟧`, a value `c = θgₖ` with `f c = θtₖ = ψg'ⱼ` giving a unifier of `tₖ` and `g'ⱼ`,
   which factors through their mgu `σ`, so `c` is an instance of `σgₖ`; conversely every instance of
-  `σgₖ` is one of `gₖ` that `f` sends into `⟦g'ⱼ⟧`. By `outputMeetsSemantic` the pairs `(k, j)`
-  with `tₖ ~ g'ⱼ` are themselves read off `f` and the blocks;
+  `σgₖ` is one of `gₖ` that `f` sends into `⟦g'ⱼ⟧`. By `outputMeetsSemantic` the pairs `(k, j)` with
+  `tₖ ~ g'ⱼ` are themselves read off `f` and the blocks [Lean:
+  `ContextualCuts.guardedPartitionLaw`];
 - *the star count is not*: the constant `inl ⋆` and the identity on `2`, each followed by the split
-  identity of `2`, give one star and two;
+  identity of `2`, give one star and two [Lean: `ContextualCuts.splitCutSeparator`];
 - *the guards up to renaming are not*: `[(inl x, x), (inr y, ⋆)]` and `[(inl x, ⋆), (inr y, ⋆)]`,
   `x, y : 1`, have one function and one guard set, and followed by `[+i(⋆), −o(w)]`, `w` a closed
-  value (a variable would break determinacy), give the guards `{inl ⋆, inr y}` and `{inl x, inr y}`.
+  value (a variable would break determinacy), give the guards `{inl ⋆, inr y}` and `{inl x, inr y}`
+  [hand].
 
 **Which observation, which reading, which equality.** Each statement names its interface, its
 observation, its test class and the fragment, #564's list presentations. The observations are
@@ -176,7 +181,8 @@ B18's tests, restricted only as stated below.
 - *That the sharing is a solution*: it is the constellation up to renaming and reindexing; the table
   states that the entries over `SplitOrVarPointTestClass` need it among the stated maps, not that
   it compresses.
-- *Compositionality in Lean*: by hand only.
+- *Compositionality in Lean* here: none. `CaseTyped.ContextualCuts` proves the guarded partition's
+  law and the star count's counterexample over every composite; the rest stays by hand.
 - No closure of B1.5 or of C3; nothing about HoTT, dependent types or identity types; nothing at N.
   No universal property at the raw observation.
 - A change to any definition or statement: Gate 0, the targets, `OrthogonalOne`, `EquivC`,

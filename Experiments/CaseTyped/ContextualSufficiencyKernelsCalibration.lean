@@ -51,8 +51,8 @@ and `ground_of_isValue` (`CaseTyped.Grounding`, ll. 1284 and 561), `valueFunctio
 (`TranscendentalSyntax.TermVariables`, ll. 127 and 110).
 
 **What is not claimed.** Anything beyond the fixtures, their sorts and the observations named; no
-separator for compositionality, which stays by hand. No closure of B1.5 or of C3, nothing about
-HoTT, dependent types or identity types, nothing at N.
+separator for compositionality here (`CaseTyped.ContextualCuts` has the separators under cut). No
+closure of B1.5 or of C3, nothing about HoTT, dependent types or identity types, nothing at N.
 
 **Choices made here.**
 - *The tests used* are `[−i(inl ⋆)] ⊎ (ε ⊎ ∅)` for the function's separator, where `⊥R` can hold,
