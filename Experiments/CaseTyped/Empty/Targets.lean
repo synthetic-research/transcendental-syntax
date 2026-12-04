@@ -19,9 +19,11 @@ and VET's report).
 every item is supplied"): the sort `0` with Z2, RA, Ex⁰, the empty wiring and `≃_in`
 (`CaseTyped.Empty.Regime`, `CaseTyped.InputEquality`). The targets are what interaction is to
 generate from them, given the regime (ET's report, §2, ll. 350–361). The statements were
-committed before any proof; two are now proved, elsewhere: conservativity, in
-`CaseTyped.Empty.Conservativity` (`conservativity_holds`), and P2's item 1, in
-`CaseTyped.InputEquality.ProbeInclusion`. The others are not proved.
+committed before any proof; some are now proved, elsewhere: conservativity, in
+`CaseTyped.Empty.Conservativity` (`conservativity_holds`); P2's item 1, in
+`CaseTyped.InputEquality.ProbeInclusion`; and the empty-sort convention's two, in
+`CaseTyped.Empty.ConventionProofs` (`contextComparison_holds`, `normalisedInstances_holds`). The
+others are not proved.
 
 **The targets, in the plan's P2 order.**
 0. *Conservativity on the overlap with the base* (`conservativity`; ET's record ll. 85–93; ET's
@@ -31,7 +33,11 @@ committed before any proof; two are now proved, elsewhere: conservativity, in
    identities and composites are R_c⁺'s at the same types. Proved, in
    `CaseTyped.Empty.Conservativity` (`conservativity_holds`).
    With it, *the empty-sort convention* (the plan, l. 277; below): `contextComparison`, the
-   comparison under inhabited contexts, and `normalisedInstances`, what the convention gives.
+   comparison under inhabited contexts, and `normalisedInstances`, what the convention gives. Both
+   proved, in `CaseTyped.Empty.ConventionProofs` (`contextComparison_holds`,
+   `normalisedInstances_holds`); the regression that the review of #577 keeps, that the
+   comparison's premise cannot be dropped, is `contextComparisonNeedsInhabited`, in
+   `CaseTyped.Empty.ContextCalibration`, which nothing imports.
 1. *The shared `≃_in`*: `≃_c ⇒ ≃_in`, by probe inclusion, is `equivCImpliesEquivIn`, in the shared
    module `CaseTyped.InputEquality` (l. 659), not here; it is proved, in
    `CaseTyped.InputEquality.ProbeInclusion` (`equivCImpliesEquivIn_holds`).
@@ -221,7 +227,8 @@ relocate (`SiteRelocation.relocate`), and the other statements mention a relocat
 
 **Ledger** (plan §4). Scope: empty. Targets (generated, lean target until their proofs):
 `conservativity` (G2.FinSet: "M_c^gen ≃ FinSet_{≠∅} is unchanged", ET's record l. 88; proved);
-`contextComparison`, `normalisedInstances` and `zeroTypeEmpty` (G2.T0); `noTestOutOfEmpty`,
+`contextComparison` and `normalisedInstances` (G2.T0; proved) and `zeroTypeEmpty` (G2.T0);
+`noTestOutOfEmpty`,
 `relaxedMemberIffExhaustive` and `homSets` (G2.notest); `strictness` and `zeroStrictInitial`
 (G2.strict); `concealedIsSelected`, `absorption` and `zeroCategory` (G2.absorb); `trilemmaAtEmpty`,
 `trilemmaPassingArrows` and `blankPairMeetsAll` (G2.trilemma); `emptyFibrePullbacks` (G2.FinSet,
@@ -312,26 +319,29 @@ def conservativity : Prop :=
     CaseArrow (arrowQuotientTyping A B) 0 1 f → CaseArrow (arrowQuotientTyping B C) 0 1 g →
       (SelectedCompositeExecution 1 f g E ↔ CompositeExecution 1 f g E)
 
-/-- **The statement: the comparison under inhabited contexts** (target; ledger G2.T0, given S0.* and
-S2.zero; the plan, l. 277, "a normalised context convention with a proved comparison under inhabited
+/-- **The statement: the comparison under inhabited contexts** (target, proved in
+`CaseTyped.Empty.ConventionProofs`: `contextComparison_holds`; ledger G2.T0, given S0.* and S2.zero;
+the plan, l. 277, "a normalised context convention with a proved comparison under inhabited
 contexts"; the review of #480, §3, through `CaseTyped.EmptySortCalibration`): over every sort
 signature, for a sort context `Γ` all of whose sorts are inhabited and a term `t` whose variables
 are variables of the star `s`, the instance set of `t` under `Γ` is its instance set under `Γ`
 normalised to `s` (`restrictCtx Γ s`). So, under inhabited contexts, the convention changes no
-instance set. Not proved here. -/
+instance set. The premise cannot be dropped (`CaseTyped.Empty.ContextCalibration`,
+`contextComparisonNeedsInhabited`). -/
 def contextComparison : Prop :=
   ∀ (S : SortSignature) (Γ : SortCtx S) (s : RawStar signature) (t v : Term signature),
     (∀ x τ, Γ x = some τ → SortInhabited S τ) → (∀ x, t.HasVar x → x ∈ starVars s) →
       (InstanceSet S Γ t v ↔ InstanceSet S (restrictCtx Γ s) t v)
 
 /-- **The statement: under the convention, every term of a typed star has a closed instance**
-(target; ledger G2.T0, given S0.* and S2.zero; ET report §1.1, Lemma 0, ll. 98–102: "Under Z2, for
+(target, proved in `CaseTyped.Empty.ConventionProofs`: `normalisedInstances_holds`; ledger G2.T0,
+given S0.* and S2.zero; ET report §1.1, Lemma 0, ll. 98–102: "Under Z2, for
 every type built from 0, 1, + and ×: T_τ = ∅ iff V_τ = ∅; Lemma A (i)–(iii) hold", for Lemma A (i)):
 over every sort signature, with no `BasesInhabited`, for a star `s` typed at a location `L` by a
 context `Γ`, the normalised context `restrictCtx Γ s` has a closed sorted substitution, and every
 payload of `s` at a case-typed site of sort `τ` has a closed instance, a value of `τ`, under it.
 Under the whole context `Γ` the second fails when `Γ` sorts an unused name by an uninhabited sort
-(`CaseTyped.EmptySortCalibration`, `instanceSet_ctxBad_empty`). Not proved here. -/
+(`CaseTyped.EmptySortCalibration`, `instanceSet_ctxBad_empty`). -/
 def normalisedInstances : Prop :=
   ∀ (S : SortSignature) (L : Location S) (Γ : SortCtx S) (s : RawStar signature),
     (∀ i, RayTyped S L Γ (s.2 i)) →

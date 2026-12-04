@@ -261,6 +261,8 @@ import Experiments.CaseTyped.Empty.Category
 import Experiments.CaseTyped.Empty.Targets
 import Experiments.CaseTyped.InputEquality.ProbeInclusion
 import Experiments.CaseTyped.Empty.Conservativity
+import Experiments.CaseTyped.Empty.ConventionProofs
+import Experiments.CaseTyped.Empty.ContextCalibration
 import Experiments.CaseTyped.ContextualPermutations
 import Experiments.CaseTyped.ContextualPermutationsProofs
 import Experiments.CaseTyped.ContextualPermutationsCalibration
