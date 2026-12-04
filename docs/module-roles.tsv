@@ -490,6 +490,9 @@ Experiments.CaseTyped.ArrowQuotientUniversalInstances	X
 Experiments.CaseTyped.ArrowQuotientUniversalCalibration	X
 Experiments.CaseTyped.ArrowQuotientDistributive	X
 Experiments.CaseTyped.ArrowQuotientDistributiveProofs	X
+Experiments.CaseTyped.FibreComprehension	X
+Experiments.CaseTyped.FibreComprehensionProofs	X
+Experiments.CaseTyped.FibreComprehensionCalibration	X
 Experiments.CaseTyped.EmptyTypeCalibration	X
 Experiments.CaseTyped.ProvenanceCalibration	X
 Experiments.CaseTyped.AnchoredProbes	X
@@ -574,6 +577,9 @@ Experiments.CaseTyped.Naturals.PMCutsProofs	X
 Experiments.CaseTyped.Naturals.PMCutsCalibration	X
 Experiments.CaseTyped.Naturals.ArrowQuotientDistributiveInstances	X
 Experiments.CaseTyped.Naturals.ArrowQuotientDistributiveCalibration	X
+Experiments.CaseTyped.Naturals.ClassCategory	X
+Experiments.CaseTyped.Naturals.ClassCategoryProofs	X
+Experiments.CaseTyped.Naturals.ClassCategoryCalibration	X
 Experiments.CaseTyped.ContextualCongruenceLaws	X
 Experiments.CaseTyped.ContextualCongruenceLawsCalibration	X
 Experiments.CaseTyped.ConstraintCompilerChecked	X
@@ -623,6 +629,9 @@ Experiments.CaseTyped.CentralBundleCalibration	X
 Experiments.CaseTyped.ConstantSplitCensus	X
 Experiments.CaseTyped.ConstantSplitCensusProofs	X
 Experiments.CaseTyped.ConstantSplitCensusCalibration	X
+Experiments.CaseTyped.BoundaryTestCensus	X
+Experiments.CaseTyped.BoundaryTestCensusProofs	X
+Experiments.CaseTyped.BoundaryTestCensusCalibration	X
 Experiments.CaseTyped.CentralTwoCategories	X
 Experiments.CaseTyped.CentralComparison	X
 Experiments.CaseTyped.CentralComparisonProofs	X
