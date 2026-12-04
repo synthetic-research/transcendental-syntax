@@ -1,0 +1,666 @@
+# Findings: what the repository has established, by foundational question
+
+**Status.** Draft index for review, stage 1 of the restructuring proposal (scientific reclassification). No code was changed. Snapshot: main `e4b29ddb`; #58's checkpoint of 2026-12-04; #58 records up to 7411236719.
+
+**What this is.** The entry point for results. Each finding is stated in its exact scope, with its evidence and what it rests on. Two ledgers sit behind it:
+- `docs/module-ownership-blueprint.md` stays the declaration and provenance ledger: source claim → declarations → status;
+- `docs/case-typed-ledger.tsv` stays the supplied/generated ledger of the case-typed regime.
+
+**How each finding is described.**
+- **Owner:** where the proof lives today: stellar resolution (the main library), CaseTyped, LocalisedStellar, generic mathematics, Calibration, the bridge, or records only.
+- **Contribution:** every role that applies (Derivation, Obstruction, Characterisation, Representation, Repair, Calibration, Infrastructure, Hypothesis). An obstruction names its target: a published claim, or the regime.
+- **Evidence:**
+  - Lean-verified: a module and declaration, each found by `git grep` at `e4b29ddb`. Results only on open PRs are flagged, since they are not on main.
+  - Hand-proved, computationally tested, or conjectural, with #58 comment ids and evidence-branch paths.
+- **Significance:** central, supporting, or exploratory. "Central" carries one clause: what the finding settles or constrains, and what would change if it were false.
+- **The last line:** the assumptions, what is supplied and what is derived, and what is open.
+- **Derivation, relative to the primitives.** A structure counts as derived when the supplied structure does not already contain the property claimed. When it does, the finding is a representation.
+
+**Vocabulary.**
+- *ES2022*: Eng–Seiller, arXiv:2207.08465v1. *The thesis*: Eng, HAL tel-04179276v2.
+- *R00*: the localised stellar model ((V0), `Experiments/LocalisedStellar`). *R_c⁺*: the case-typed regime (`Experiments/CaseTyped`), with generated types `τ ::= 1 | τ+τ | τ×τ` over a sort signature.
+- `HMGU`/`hMGU`: every solvable single equation over a finite scope has a principal unifier. The bridge proves it, and every library takes it as a hypothesis (I.17).
+- `⊥fin`, `⊥1`, `⊥R`: ES2022 Def 5.1's orthogonalities, each read on sets of entries or counting classes.
+- `≃_c`: R_c⁺'s equality, the same verdicts under its pole `P_sh` against the typed tests at a location. `~E`: equality up to plain rays.
+- *Z2*: no variable of an uninhabited sort.
+- `M_c^gen`, `M_c^N`: the case-defined arrows over the generated types, and over N. *PM*: maps definable by finite pattern matching. `M^rec`: P4's recursive extension.
+
+## Start here: the five findings that matter most
+
+1. **I.4 with I.3: as printed, ES2022's execution is not compositional.** Two constellations can compete for one ray. Associativity, the adjunction and typing's invariance under execution then fail. Linearity (at most one partner per ray) is a sufficient repair (I.13).
+2. **II.5 with II.11: ES2022's own observations see more than the function an arrow computes.** On R_c⁺'s case-defined arrows, function-only interfaces fail. The guarded partition is a congruence for actual cut (#572). In the open PR #575 it is sound for a contextual equivalence over finite chains of cuts. That is the basis proposed for Exit B1, for that fragment only; it is not yet recorded.
+3. **I.7, I.8, I.1 and II.7: case analysis cannot iterate, and there is no `2^N`.** One hidden self-interacting site gives parity and doubling by actual runs, by script and by hand, not yet in Lean. But the regime's equality then becomes intensional.
+4. **IV.5 and IV.6, with IV.3: dependent structure stops at inhabited, set-level families.** Identity families and the empty type need supplied ingredients.
+5. **IV.1, IV.7 and IV.15: execution's own identifications are the symmetries of its diagrams.** It builds no new terms, so Kan fillers must be supplied (by hand). Whether interaction creates anything more is the open question K1.
+
+## 0. The question
+
+**H0 · #58's foundational question.** "Can syntactic interaction support compositional observations from which logical judgments and mathematical meaning can be justified, rather than merely implementing a preselected term-rewriting calculus?" (#58 body, l. 5).
+- *Contribution* Hypothesis. *Evidence* conjectural. *Significance* central: every finding below constrains it.
+- #58 also says: "Formal correctness of stellar resolution is a calibration step" (l. 7).
+
+## I. Interaction: is the mechanism sufficient? (What makes interaction compositional?)
+
+### Derivation
+
+**I.1 · Recursion arises from interaction through one private internal site (agent FS).**
+- **The statement.** In P4's extension, `fold(2, a, not)` and `fold(N, 0, ss)` compute parity and `n ↦ 2n` by actual execution: finite constellations of two-ray stars, each with one private site `k`. At each closed input there is exactly one correct saturated diagram, the run through `n` steps. Both compose with case-defined arrows by the cut-union. "Result: yes, in P4's extension, with one supplied ingredient, a private internal site." (record 7411227784)
+- *Owner* records only. A Lean slice under `CaseTyped/Recursion/` is estimated at 5,400–9,250 lines and has not started.
+- *Contribution* Derivation, relative to E-rec's primitives (the private site contains no recursion); Representation of two folds.
+- *Significance* central: it is the only evidence that iteration can come from execution itself, by reusing copies of finitely many stars. Were it false, recursion would have to be supplied as an operator.
+- *Evidence* computationally tested for `n ≤ 12`: three executors agree on 1,040 pairs, and 22 composites pass 532 closed sequent tests. Hand-proved for every `n`: the run at `n + 1` is the run at `n` with one more step, and a cycle would need `y = s s y`. [record 7411227784; script `evidence/recursion-FS/` at 63c0243b, as the record states]
+- *Assumes* P4's B_rec, a closed-point form of CIR and the cut-union; not SCT, the general fold or the pruned partial execution.
+- *Supplied* the site and each member's stars. *Derived*: "Iteration, termination and the output are derived from execution."
+- *Open* the general fold; Lean; the comparison with the geometry of interaction's trace (V.5). Cross-listed under IV.
+
+### Obstruction: published claims
+
+**I.2 · ES2022 Lemma 3.17 and Thm 3.18 (partial pre-execution, confluence) fail as printed.**
+- **The statement.** Thm 3.18 fails for two one-ray stars that are dual only for `A ∪ B`. Inside the head-coloured objective fragment, Lemma 3.17 with `Φ′ = ∅` and Thm 3.18 fail, by `[+a(X), +b(X)] + [−b(0)] + [−a(Y), +c(Y)] + [−c(1)]`. With `A = B`, Lemma 3.17 fails on sets of entries. Under separation and normalisation, "ES2022 Lemma 3.17 fails with multiplicities" (`Calibration/MultiplicityCounterexample.lean` ll. 1914–1918).
+- *Owner* Calibration. *Contribution* Obstruction (published claim). *Significance* supporting: it bounds gate B0 and fixes the hypotheses of I.12. "**equality of sets of entries does not establish multiplicity-preserving equality**" (#58 body, l. 96).
+- *Evidence* Lean-verified (#175, #178, #180, #192, #194):
+  - `Calibration.ConfluenceCounterexample`: `theorem3_18_fails`;
+  - `Calibration.PreExecutionCounterexample`: `lemma3_17_fails`, `theorem3_18_fails`;
+  - `Calibration.SharedRayCounterexample`: `lemma3_17_fails`;
+  - `Calibration.MultiplicityCounterexample`: `lemma3_17_fails`.
+- *Assumes* the ray-injective reconstruction, not literal Def 2.16; every `hMGU`; Def 2.11 read as `Dual` reads it.
+- *Supplied* the constellations and selections; the failures are derived by execution.
+- *Open* the literal Def 2.16 domain.
+
+**I.3 · ES2022 Lemmas 5.2 and 5.12 fail as printed: orthogonality and typing are not invariant under execution.**
+- **The statement.** Lemma 5.2 fails for `⊥1` on sets of entries (`[+c] + [−c]` beside `[−c]`). It fails for `⊥fin` through a stuck star inside a located universe: "Hence Lemma 5.2, on the ray-injective reconstruction, fails for `⊥^fin` on sets of entries, and counting classes" (blueprint l. 166). Lemma 5.12 fails on sets of entries (#194), counting classes for `⊥fin` and `⊥1` (#278), and for the stuck-star pair (#291).
+- *Owner* Calibration. *Contribution* Obstruction (published claim).
+- *Significance* central: behaviours are not closed under execution without a premise, and H2 cannot be dropped. Were it false, ES2022's §5 types would be invariant under execution outright.
+- *Evidence* Lean-verified (#194, #278, #291):
+  - `Calibration.SharedRayCounterexample`: `lemma5_2_fails`;
+  - `Calibration.StuckStarCounterexample`: `lemma5_2_fails`, `lemma5_12_fails`;
+  - `Calibration.BehavioursExamples`: `sharedRay_lemma5_12_fails`;
+  - `Calibration.BehavioursClassesExamples`: `finClasses_lemma5_12_fails`.
+- *Assumes* the ray-injective reconstruction. Def 3.15 is read as printed, and is not formalised. Thesis Lemma 64.9 is not refuted.
+- *Open* none for the printed forms; the repairs are I.13 and I.14.
+
+**I.4 · ES2022 Thms 5.20–5.21 (associativity, trefoil) and Cor 5.22 (adjunction) fail as printed.**
+- **The statement.** Take `Φ₁ = [+c]` and `Φ₂ = Φ₃ = [−c]`. There is no variable, so Def 3.15's premise holds. Yet `Ex(Φ₁ ⊎ Ex(Φ₂ ⊎ Φ₃))` has only the entry `[]`, while `Ex(Ex(Φ₁ ⊎ Φ₂) ⊎ Φ₃)` has `[]` and `[−c]`. "ES2022 Thm 5.20 fails, read on the sets of entries" (`Calibration/AssociativityCounterexample.lean` ll. 213–215).
+- **The adjunction.** It fails because `Φa` and `Φb` do not interact yet compete for a ray of `Φf`. #290 refutes it even "with no competition for a ray" (`Calibration/LocatedBehavioursExamples.lean` ll. 759–762).
+- *Owner* Calibration. *Contribution* Obstruction (published claim).
+- *Significance* central: it locates what breaks compositionality, competition for one ray. Were it false, execution would compose as ES2022 prints.
+- *Evidence* Lean-verified (#282, #283, #290):
+  - `Calibration.AssociativityCounterexample`: `associativity_fails`, `trefoil_fails`;
+  - `Calibration.AdjunctionCounterexample`: `Sets.adjunction_fails`, `Classes.adjunction_fails_fin`;
+  - `Calibration.LocatedBehavioursExamples`: `adjunction_fails`.
+- *Assumes* every `hMGU`; sets of entries, with Thm 5.21 for `⊥1`. Counting classes, `⊥1` fails on both sides of Thm 5.21, so that reading is not refuted. The thesis's §§69.43–69.44, under §64.7's shared-ray premise, are not refuted.
+- *Open* B1.4's positive theorem (I.18).
+
+**I.5 · ES2022 Lemmas 6.5–6.6 fail as printed.**
+- **The statement.** For `⊥fin` in both readings, and for `⊥1`, a singleton's orthogonal can be a behaviour with no member, not even `∅`, and `∅^⊥` contains #278's `U` and the loop `V`. "Fail as printed, for `⊥^fin`, which both sources fix here" (blueprint l. 229).
+- *Owner* Calibration. *Contribution* Obstruction (published claim). *Significance* supporting: it blocks Thm 6.7's MIX case and Lemma 6.8's proof as printed (gate C3), and led to I.14.
+- *Evidence* Lean-verified: `Calibration.BehaviourNormalisationCounterexample` (`finClasses_lemma6_5_fails`, `finClasses_lemma6_6_fails`) (#286).
+- *Assumes* the ray-injective reconstruction. *Open* Thms 6.7, 6.11 and 6.12 as printed, which are not formalised.
+
+**I.6 · Other printed statements fail when read literally.**
+- **The statement.**
+  - Prop 5.9's (⇐) fails with any sequent and adapters (Figure 29): "Read literally, with any sequent and any adapters (Def 5.6 allows any star of two rays whose opposites occur), the (⇐) fails" (blueprint l. 321).
+  - Thms 4.25–4.26 as printed fail with cuts or for the empty structure.
+  - Def 3.8's "or equivalently" fails on sets of entries: "The loop's star lies in infinitely many correct saturated classes" (`Calibration/CyclicCoversExamples.lean` ll. 167–168), while the loop has one entry.
+  - Lemma 3.13's printed equality is refuted (blueprint l. 142).
+  - α-equivalence read literally is not symmetric.
+  - Def 6.1's adapter condition read literally has no instance among indexed behaviours.
+- *Owner* Calibration, and rows of the main library. *Contribution* Obstruction (published claims), Calibration. *Significance* supporting: each fixes a reading the library had to choose.
+- *Evidence* Lean-verified (#244, #250, #336):
+  - `Calibration.LogicalCorrectnessExamples`: `prop5_9_literal_fails`;
+  - `Calibration.CertifiabilityExamples`;
+  - `Calibration.CyclicCoversExamples`: `loop_not_finiteClasses`, `loop_singleEntry`;
+  - `Calibration.AlphaCounterexamples`;
+  - `TranscendentalSyntax.LocatedBasis`: `not_printedAdapter`.
+- *Assumes* the readings recorded row by row in the blueprint. *Open* A5, ES2020 Example 24's ring obstruction.
+
+### Obstruction: the regime
+
+**I.7 · Case analysis cannot iterate.**
+- **The statement.** In R_c⁺ at N, with no recursion: "the relation of a member of `⊢ N^⊥, 2`, R_c-admissible or not, is never parity's graph" (`Experiments/CaseTyped/Naturals/Parity.lean` ll. 191–200). Parity, doubling and halving are not PM functions, nor is addition at `N × N`. "Like parity, doubling is computed by no case-defined arrow, no class and no member." (PR #576 body)
+- *Owner* CaseTyped. *Contribution* Obstruction (the regime).
+- *Significance* central: finite pattern matching with typed duality cannot iterate the successor, so recursion needs a new ingredient (I.1). Were it false, the base regime would already contain recursion.
+- *Evidence* Lean-verified (#525, #531):
+  - `Experiments.CaseTyped.Naturals.Parity`: `parityNoMember_holds`, `parity_no_caseArrow`;
+  - `Experiments.CaseTyped.Naturals.PMCalibration`: `not_isPMFunction_doublingGraph`, `not_isPMFunction_additionGraph`, `fixtureNotPM_holds`.
+
+  Doubling for members and classes is PR #576 (`CaseTyped.Naturals.DoublingObstruction`): reviewed, not on main `e4b29ddb`.
+- *Assumes* N's sorts and constructors (S3.N), which are supplied, and `Classical.choice`. The route is semantic, through D1-a at N, semantic determinacy and A2's normal form.
+- *Open* closure under iterating the successor, as an independent target (P3).
+
+**I.8 · Exponentials: `Y^X` exists only when `X` is finite or `Y` has one closed value.**
+- **The statement.** In `M^rec`, Lawvere's diagonal over enumerations of every generated type by arrows from N gives this: "M^rec has no exponential 2^N, not even a weak one". Moreover, "In M^rec, Y^X exists iff X is finite or Y has one closed value"; and "PM (M_c^N) has the same exponentials, for a different reason: its evaluations stabilise uniformly." (record 7283809000)
+- *Owner* records only. Lean states the PM half as the target `CaseTyped.Naturals.pmExponentials` (`Experiments/CaseTyped/Naturals/Targets.lean` l. 1407), not proved.
+- *Contribution* Characterisation; Obstruction (the regime).
+- *Significance* central: it bounds higher-order function types in both regimes. Were it false, `M^rec` would have `2^N`.
+- *Evidence* hand-proved by DG, with DG's computed checks, and verified by VDG: "every result of DG's record stands" (record 7284614656). Lean: "nothing here is formalised" (7283809000).
+- *Assumes* `M^rec` as P4 fixed it: total, deterministic SCT members of B_rec, up to function equality, composed by the cut-union. Either convention.
+- *Supplied* N, the SCT class and the folds as syntax. *Derived* products by parametrised runs (Lemma P).
+- *Open* Lean (P3 item 10; P4 item 11). Cross-listed under IV; for its classical part see V.1.
+
+**I.9 · No initial object at N, and no initial generated type.**
+- **The statement.** "`M_c^N` has no initial object" (`Experiments/CaseTyped/Naturals/Targets.lean` ll. 1127–1132): every type has a closed value, and constant arrows at two values differ. The same holds among the inhabited generated types.
+- *Owner* CaseTyped. *Contribution* Obstruction (the regime). *Significance* supporting: it follows from every type being inhabited (Z2), so 0 has to be added (IV.6).
+- *Evidence* Lean-verified (#534, #538): `Experiments.CaseTyped.Naturals.NoInitialObject` (`noInitialObject_holds`); `Experiments.CaseTyped.ConstantArrowsAt` (`noInitialType_at`).
+- *Supplied* inhabited sorts. *Derived* the separation of constant arrows.
+
+### Representation and characterisation
+
+**I.10 · What case analysis computes at N is PM.**
+- **The statement.** "*PM ⊆ image*: every function of `PM(A, B)` is the relation of a case-defined arrow" (`Experiments/CaseTyped/Naturals/Targets.lean` ll. 799–810). The converse holds too, so `M_c^N ≅ PM`.
+  - A relation is a PM function exactly when some functional member has it.
+  - PM is a category with no hypothesis on unifiers.
+  - `NatHom` → PM is fully faithful under `HMGU`.
+  - The generated types embed fully and faithfully, but not essentially surjectively, and with no retraction onto the image.
+- *Owner* CaseTyped, partly as a comparison. *Contribution* Representation, Characterisation. *Significance* supporting: it gives I.7's boundary its exact form, a constant or a translation on boxes.
+- *Evidence* Lean-verified (#531, #538, #547, #558):
+  - `Experiments.CaseTyped.Naturals.PM`: `pmAdequacy_holds`;
+  - `…Naturals.PMMembers`: `isPMFunction_iff_functionalMember`;
+  - `…Naturals.PMCategory`: `natHomPMComparison_holds`;
+  - `…Naturals.GeneratedEmbeddingImage`: `generatedEmbeddingFiniteSorts_holds`;
+  - `…Naturals.GeneratedEmbeddingRetractionProofs`: `generatedEmbeddingNoRetraction_holds`.
+- *Supplied* N, `z`, `s`, and determinacy (functional members). *Derived* the comparison's image. Cross-listed under IV.
+
+### Repair
+
+**I.11 · The contraction theorem, ES2022 Thm 2.25 and thesis §49.38, in the objective, ray-injective fragment.**
+- **The statement.** "Every sequence of steps that removes every edge, in any order, has one step per edge and ends at one vertex, whose free rays are the actualisation up to equivalence along the composite free-port bijection." (blueprint l. 140) Such a sequence exists under `SingleEquationMGUExists`, and for every signature through the bridge.
+- *Owner* stellar resolution; the bridge. *Contribution* Repair, Calibration. *Significance* supporting: gates A2–A4.
+- *Evidence* Lean-verified (#139, #140, #141, #147, #148, #153, #161):
+  - `TranscendentalSyntax.ContractionSequence`: `ContractionStage.contraction_reaches_actualisation`;
+  - `TranscendentalSyntax.BinaryUnifierCorrespondence`: `ContractionStage.contraction_reaches_actualisation_certified`;
+  - `Calibration.TwoPlusTwo`: `figure14_ends_at_four`.
+- *Assumes* ES2022's nondeleting `Φ+φ` on correct, ray-injective diagrams with objective links, and principal unifiers. It is not the unrestricted thesis contraction.
+- *Open* A5; thesis §50.7 at the source level.
+
+**I.12 · Partial pre-execution and confluence, repaired.**
+- **The statement.** Take the objective fragment with disjoint selections closed under `op`, under `hMGU`. With separation (H1′) and normalisation (H2), `Ex_{A∪B}(Ex_B(Φ))` and `Ex_{A∪B}(Φ)` have the same sets of entries. Over tree components with unique partners and renaming links, they are equivalent presentations, multiplicities included (blueprint ll. 176, 185).
+- *Owner* stellar resolution. *Contribution* Repair. *Significance* supporting: B0's exit, with I.2 as its boundary.
+- *Evidence* Lean-verified (#184, #191, #195, #197, #199, #220): `TranscendentalSyntax.PartialExecutionSets` (`rayInjectiveExecutionEntries_confluence`); `TranscendentalSyntax.PartialExecutionTrees` (`rayInjectiveExecutionRaw_expansion_ofTrees`).
+- *Open* whether H1′ and H2 are necessary.
+
+**I.13 · Associativity and the adjunction, repaired for linear pairs.**
+- **The statement.** On sets of entries, the adjunction holds when a recolouring splits the links (#284). Take triples whose union is a colour-separated linear pair, with at most one partner per ray. Then Thms 5.20–5.21 and Cor 5.22 hold in the stated readings, "a further restriction (#58's evidence label 6), not the printed premises" (blueprint l. 169).
+- *Owner* stellar resolution. *Contribution* Repair. *Significance* supporting: it is the positive side of I.4, a sufficient condition (no ray with two partners), not shown necessary.
+- *Evidence* Lean-verified (#284, #292, #341):
+  - `TranscendentalSyntax.ExecutionAdjunction`: `orthogonalOne_adjunction`;
+  - `TranscendentalSyntax.LinearTrefoil`: `Locations.LinearPair.executionAssoc_entries`, `Locations.LinearPair.trefoil_orthogonalFin`, `adjunction_of_seesExecution`.
+- *Assumes* `hMGU`; colours separated; selections closed under `op`. *Open* B1.4 in the thesis's form.
+
+**I.14 · Behaviours relative to a universe repair Lemmas 6.5–6.6, Prop 5.23 and Lemma 6.4.**
+- **The statement.**
+  - Relative to the normalising constellations, Lemmas 6.5–6.6 hold in both readings (#287).
+  - Relative to a universe that is the pole of the relation, Prop 5.23, the tensor's associativity and Lemma 6.4 hold for behaviours whose pre-tensors lie in it (#288).
+  - Located universes, linear located universes, colouring by address and stable sites carry this towards MLL (#290–#294).
+
+  "A proposed repair, not the sources' semantics" (blueprint l. 230).
+- *Owner* stellar resolution. *Contribution* Repair, Infrastructure. *Significance* supporting: C3's chosen route (option 1).
+- *Evidence* Lean-verified (#287, #288, #290–#294): `TranscendentalSyntax.RelativeBehaviours` (`PreBehaviour.lemma6_5_in`, `PreBehaviour.lemma6_6_in`); `TranscendentalSyntax.RelativeConnectives` (`PreBehaviour.IsPole.prop5_23_in`).
+- *Assumes* the universe as a parameter. For behaviours, Prop 5.23's pre-tensor hypothesis amounts to `A ⊆ B`. *Open* the Def 6.1 basis and Thm 6.7 (C3).
+
+### Calibration
+
+**I.15 · ES2022's worked executions, and Prop 5.17(2).**
+- **The statement.** ES2022 Example 2.9 has one correct saturated class, with entry `[4]`. The thesis's §52.3 example has two classes with one output `[X]`, so execution counts classes. #289 proves ES2022 Prop 5.17(2) "for `⊥^fin` and `⊥^1` in both readings, by currying with no execution" (#58 body, l. 178).
+- *Owner* Calibration; stellar resolution. *Contribution* Calibration. *Significance* supporting.
+- *Evidence* Lean-verified (#141, #153, #289): `Calibration.TwoPlusTwo` (`figure14_ends_at_four`); `TranscendentalSyntax.BehaviourConnectives` (`tensor_assoc_orthogonalFinClasses`).
+
+### Infrastructure
+
+**I.16 · Execution, indexed by ray-injective diagram classes.**
+- **The statement.** `Execution` indexes outputs by ray-injective correct saturated diagram classes, B1.0's choice. It is invariant under presentation and reified as a constellation. "Counting classes implies counting entries, not conversely." (blueprint l. 224)
+- *Owner* stellar resolution. *Contribution* Infrastructure. *Significance* supporting: every result above names its reading of `|Ex|`.
+- *Evidence* Lean-verified (#135, #136, #146, #171): `TranscendentalSyntax.Execution` (`rayInjectiveExecution_ofClosed`); `TranscendentalSyntax.ExecutionConstellation`; `TranscendentalSyntax.PresentationExecution`.
+- *Open* the literal Def 2.16 domain.
+
+**I.17 · `HMGU` is proved by the bridge and assumed by the libraries.**
+- **The statement.** `ScopedEquation.singleMGUExists_fin_certified` proves principal unifiers for every signature, from the 18 retained `FiniteModel` modules. No library imports the bridge, so `HMGU` stays a hypothesis wherever it is used.
+- *Owner* the bridge; generic mathematics (`FiniteModel`). *Contribution* Infrastructure. *Significance* supporting: "`Integration`, the `HMGU` discharge" is held (#58 body, l. 83).
+- *Evidence* Lean-verified: `TranscendentalSyntax.BinaryUnifierCorrespondence` (`ScopedEquation.singleMGUExists_fin_certified`).
+- *Open* `Integration`: approved on 2026-12-04 under constraints, and held.
+
+### Hypothesis and open
+
+**I.18 · Open at I.**
+- B1.4's positive theorem: thesis §§69.43–69.44 under §64.7's shared-ray premise. "The target is open" (#58 body, l. 105).
+- A5.
+- FS's recursion in Lean.
+- `≃_in`'s pole for members with internal sites, which is unstated (record 7411227784).
+- Lean targets stated, not proved: `CaseTyped.dEqualsDc` (`D = D_c` on the admissible wired-cut domain), `CaseTyped.interpDualC` and `CaseTyped.testsDualC`, P3's Kleene and fold targets, and P1b's 36 sliced targets (`docs/case-typed-ledger.tsv`).
+- *Contribution* Hypothesis. *Significance* supporting.
+
+## II. Meaning: which observations determine substitutability? (What determines mathematical meaning?)
+
+### Characterisation and derivation
+
+**II.1 · In R00, interaction generates an extensional identity (Theorem D2).**
+- **The statement.** Over any placement, two admissible-shaped constellations are `~E` "exactly when every test of `𝒰ᵒ_L` is orthogonal to both or to neither" (`Experiments/LocalisedStellar/AdmissibleSeparation.lean` ll. 1042–1043). When they differ, they are separated in both directions. Off the admissible sector, disputes keep information that no verdict reaches (the shadow lemma, by hand).
+- *Owner* LocalisedStellar. *Contribution* Characterisation; Derivation, relative to R00's primitives.
+- *Significance* central: "In R00, interaction generates an extensional identity (D2)" (record 7236462179). Were it false, R00's arrows would need a supplied identity.
+- *Evidence* Lean-verified: `Experiments.LocalisedStellar.AdmissibleSeparation` (`erasedEquivalent_iff_orthogonal_shaped`, `separated_both_ways`); `…ErasedSeparation` (`erasedEquivalent_iff_partitions`, M2.9). Hand-proved and computed on 4,780 pairs [record 7224838632].
+- *Assumes* R00's items and H1–H4; MLL without units.
+- *Supplied* formulas, addresses, basis generators and admissibility. *Derived* the pass/fail identity and its characterisation.
+- *Open* members off 𝐀 that only disputes separate.
+
+**II.2 · In R_c⁺, `≃_c` is equality of closed-point relations.**
+- **The statement.** "two non-empty R_c-shaped candidates at `{i : A, o : B}`, between generated types, are `≃_c` exactly when their closed-point relations `R_f` are equal" (`Experiments/CaseTyped/Targets.lean` ll. 515–518). Points are `≃_c` exactly when their instance sets are equal.
+- *Owner* CaseTyped. *Contribution* Characterisation. *Significance* supporting: under the regime's pole, the meaning of an arrow is its relation; contrast II.5 and II.7.
+- *Evidence* Lean-verified (#487, #488): `Experiments.CaseTyped.ArrowRelations` (`equivCIffRel_holds`); `…PointBiorthogonals` (`equivC_point_iff`).
+- *Supplied* S0.*: typed duality, H3_c, `P_sh` and the interface tests. *Derived* the identity.
+- *Open* arrows off the candidates.
+
+### Obstruction
+
+**II.3 · Interfaces that read each ray on its own cannot determine `⊥1` (B1.5's negative half).**
+- **The statement.** Take `[+p(X), +q(X), c]` and `[+p(X), +q(Y), c]`, "two centres that differ only in a shared variable" (PR #281 body). Beside `[−p(a)] + [−q(b)]` they have no class and exactly one. No per-ray interface tells them apart, and `⊥fin` does not separate them.
+- *Owner* Calibration; Experiments. *Contribution* Obstruction against per-ray interfaces.
+- *Significance* central: observation is not local to rays, since sharing a variable across rays is observable. Were it false, ports read one at a time would suffice.
+- *Evidence* Lean-verified (#281): `Calibration.ContextualSharingCensus` (`sharing_decides_orthogonalOne`, `not_orthogonalOneClasses_shared`); `Experiments.PortwiseShape` (`orthogonalOneClasses_not_perRayAlpha`).
+- *Assumes* both colours selected; counting classes, and on sets of entries for every `hMGU`.
+- *Open* B1.5's positive half for ES2022's own calculus.
+
+**II.4 · `⊥R` reads presentations (B1.6).**
+- **The statement.** `[f(X)]+[f(X)]` and `[f(X)]+[f(Y)]` present one constellation, yet their `Roots` differ. `⊥R` is therefore read on presentations, option (c), and does not descend to the α-quotient.
+- *Owner* Calibration; stellar resolution. *Contribution* Obstruction (published definition: Def 5.1's `⊥R` on the quotient). *Significance* supporting.
+- *Evidence* Lean-verified (#135; comment 6361655605): `Calibration.OrthogonalityExamples` (`roots_depends_on_presentation`); `Calibration.RootsOrthogonalityExamples`; `TranscendentalSyntax.RootsOrthogonality`.
+
+**II.5 · Function-only interfaces fail B1.5's contract over the sequent's own tests.**
+- **The statement.** The constant and its ground split compute one function. Yet raw `⊥1` (both readings), class multiplicity and `⊥R` separate them; `⊥fin` does not. With admissibility by B18's typing rule proved, "no interface that sees only the arrow's function meets B1.5's contract over the sequent's own tests" (PR #561 body).
+- *Owner* CaseTyped. *Contribution* Obstruction against function-only interfaces.
+- *Significance* central: ES2022's raw observations, run in R_c⁺, see more than the extension. Were it false, the function would be the observable meaning there.
+- *Evidence* Lean-verified (#557, #561): `Experiments.CaseTyped.ConstantSplitCensusProofs` (`inputPointContractFails_holds`, `rawEmptyTestContractFails_holds`); `…BoundaryTestCensusProofs` (`inputEvaluationContractFails_holds`, `rawDomainContractFails_holds`).
+- *Assumes* every closed value of every generated type; both boundary colours selected; B1.5's own execution.
+- *Supplied* the test class, B18. *Open* the single two-ray star's census, which is stated but not proved.
+
+**II.6 · Beyond composition, the supplied universal constructions fail up to the contextual equalities.**
+- **The statement.** Copairing respects contexts and β holds, but "η and uniqueness fail at the smallest example" (plan 7284732686, l. 564). No generated type is terminal for the case-defined arrows up to `ContextEquiv` or `PairingContextEquiv`, while `1` is terminal up to `≃_c`. Contexts that also pair are strictly finer than `ContextEquiv` on two ill-split arrows.
+- *Owner* CaseTyped. *Contribution* Obstruction (the regime). *Significance* supporting.
+- *Evidence* Lean-verified (#532–#534, #546, #550):
+  - `…CoproductContextProofs`: `copairBetaContext_holds`;
+  - `…CoproductContextCalibration`: `copairEtaNotContextual_holds`;
+  - `…CoproductEtaProofs`: `etaCriterionJointHitting_holds`;
+  - `…CaseArrowContextProofs`: `noTerminalCaseArrow_holds`, `unitTerminalOnlyUpToEquivC_holds`;
+  - `…PairingContextProofs`: `jointHittingSeparation_holds`.
+- *Assumes* per-star arrows; `HMGU` where composites must exist. *Supplied* the injections, copairing and pairing, as syntax.
+- *Open* whether the contextual quotient has any terminal object.
+
+**II.7 · Once recursion is present, the regime's test equality is intensional.**
+- **The statement.** One generic test, `[−i(v)] ⊎ ([+o(0)] + [+o(2)])`, separates two presentations of doubling, while equality of observed outputs (`≃_in`) is preserved by cuts. "So once recursion is present, the regime's test equality is intensional, and the equality for functions must be chosen (`≃_in`), not read off `≃_c`." (record 7411227784)
+- *Owner* records only. *Contribution* Obstruction (the regime).
+- *Significance* central: with recursion, function extensionality is not derived from the observations. Were it false, `≃_c` would remain the equality of functions.
+- *Evidence* computationally tested and hand-proved [record 7411227784; script `evidence/recursion-FS/` at 63c0243b, as recorded].
+- *Supplied* `≃_in` (S2.in). *Open* `≃_in`'s pole with internal sites. Cross-listed under I.
+
+**II.8 · Counting observations do not see the swap of `2` in linear contexts.**
+- **The statement.**
+  - At every split test, the identity and the swap of `2` agree in class multiplicity (#570).
+  - The swap "is invisible in all 14,952 chain contexts with one or two holes [script]".
+  - Every nontrivial permutation of 3 or 4 values is separated, and counting identifies all the global points of `2` in chain contexts.
+  - But "(2) is false for contexts with pairing" (record 7411236719).
+- *Owner* CaseTyped for the split tests; records. *Contribution* Obstruction (linear contexts); Characterisation, bounded.
+- *Significance* exploratory: it bears on whether observations see type automorphisms. Porter PV is checking the hand argument.
+- *Evidence* Lean-verified for split tests: `…ContextualSufficiencyFullProofs` (`splitMultiplicityStated_holds`). Computationally tested for chain contexts [record 7411236719; script `evidence/higher-structure-HS/claims_check.py` at 63c0243b, as recorded]. Hand-proved for the pairing context.
+
+**II.9 · Branch multiplicity and provenance escape `≃_c` (the H-track).**
+- **The statement.** Ill-split constellations are `≃_c`, since each fails every test, yet they differ in branch multiplicity (HD4a). Whether a composite is admissible depends on its bracketing (HD3d). What a composite records depends on the presentation of a `≃_c` second factor (HD3e). So `≃_c` is no congruence on non-functional members.
+- *Owner* CaseTyped. *Contribution* Obstruction (the regime). *Significance* supporting.
+- *Evidence* Lean-verified (#501, #502, #505): `…AnchoredProbes` (`equivC_of_not_splitsWellShaped`); `…ProvenanceCalibration` (`calBracketing`, `calCollapse_not_equivC`).
+- *Assumes* `HMGU` for existence.
+
+### Characterisation: B1.5's positive results and contexts
+
+**II.10 · The direct tests' observations, exactly (B1.5's positive half).**
+- **The statement.** Over case-defined arrows between generated types:
+  - at closed points with `∅` or `ε`, class multiplicity agrees exactly when the star counts do, so the star count is its minimal interface. One-star reads `⊥1` and `⊥R`, and `⊥fin` is constant;
+  - at split co-points and typed points, the guarded partition meets the contract for class multiplicity, `⊥1` counting classes and `⊥R`. Every interface meets it for `⊥fin`, and the sharing does for the entries;
+  - at mixed tests, "The classes at a mixed test are indexed by a type." (PR #573 body)
+- *Owner* CaseTyped. *Contribution* Characterisation. *Significance* supporting: the exact content of ES2022's observations on the fragment. The regime's pole `P_sh` is constant there.
+- *Evidence* Lean-verified (#564, #566, #570, #571):
+  - `…ContextualSufficiencyProofs`: `multiplicityKernel_holds`;
+  - `…ContextualSufficiencyKernels`: `orthogonalOneKernel_holds`, `rootsKernel_holds`, `finConstant_holds`, `entriesKernel_holds`;
+  - `…ContextualSufficiencyFullTable`: `splitOrVarPointMultiplicity_holds`, `splitOrVarPointEntries_holds`.
+
+  The mixed class is PR #573: reviewed, not on main `e4b29ddb`.
+- *Assumes* #564's fragment and `SplitOrVarPointTestClass`. *Open* interfaces strictly between a constellation and its function.
+
+**II.11 · Under actual cut, the guarded partition is a sound compositional invariant: Exit B1 for this fragment.**
+- **The statement.**
+  - "An interface meets B1.5's contract for class multiplicity exactly when it refines the star count" (`Experiments/CaseTyped/ContextualCuts.lean` ll. 197–208).
+  - The guarded partition is a congruence for the wired cut, with "Not claimed: the converse, nor any quotient by it." (ll. 322–329)
+  - The direct-test kernels are no congruence.
+  - Define the contextual equivalence from contexts, tests and observations alone. Then "arrows with one guarded partition are related, for each preserved observation, over every finite chain of actual cuts on both sides" (PR #575 body), though "entry support is not preserved".
+  - The sharing is preserved by cut: "invariance of the representation under cut, not a compression" (PR #574 body).
+- *Owner* CaseTyped. *Contribution* Characterisation (soundness, one direction); Obstruction (the direct kernels).
+- *Significance* central: B1's exit for this fragment and interface. Were it false, no finite summary of the fragment would be compositional.
+- *Evidence* Lean-verified (#572): `…ContextualCutsProofs` (`multiplicityContract_holds`, `guardedPartitionCongruence_holds`); `…ContextualCutsCalibration` (`splitCutSeparator_holds`, `entryCutSeparator_holds`). Contextual soundness and the sharing are PRs #575 and #574: reviewed, not on main `e4b29ddb`.
+- *Assumes* `HMGU` for fillings and transitivity; "the relation holds vacuously where no filling exists" (#58 body, l. 48).
+- *Open* the converse, completeness; B1.4.
+
+**II.12 · Context equivalence is the capped hitting function.**
+- **The statement.** On per-star arrows between generated types, "two arrows are interchangeable in every context exactly when they have the same capped hitting function" (PR #526 body). The iff needs `HMGU` and an atom of sort `1`. With contexts that also pair, `SameJointHitting` "refines `SameHitting`, strictly" (PR #537 body), and it is the greatest such relation. With contexts whose fixed arrows are case-defined, the case-defined arrows get exactly `≃_c`.
+- *Owner* CaseTyped. *Contribution* Characterisation. *Significance* supporting: substitutability for the supplied context grammars.
+- *Evidence* Lean-verified (#526, #537, #541, #554):
+  - `…ContextualCongruenceProofs`: `contextEquiv_iff_sameHitting`;
+  - `…PairingContextProofs`: `jointHittingGreatest_holds`;
+  - `…PairingContextReadingProofs`: `pairingContextCompletenessClosedEndpoints_holds`;
+  - `…CaseDefinedContextProofs`: `restrictedContextEquivIsEquivC_holds`.
+- *Supplied* the selected execution (#512), the contexts and the formers.
+
+**II.13 · When a composite is a function (relative determinacy).**
+- **The statement.** A composite is `≃_c` to a case-defined arrow exactly when `ContextOK ∧ ReachablyFunctional`. Reachable totality with reachable functionality holds exactly when some case-defined arrow has the composite's relation.
+- *Owner* CaseTyped. *Contribution* Characterisation. *Significance* supporting.
+- *Evidence* Lean-verified (#510, #516, #523): `…ContextDeterminacy` (`composite_equivC_caseArrow_iff`); `…ContextRepair` (`exists_caseArrow_compositeRel_iff`).
+- *Supplied* `ContextOK`, an experimental predicate.
+
+### Infrastructure
+
+**II.14 · The regime's proof base: grounding, relational invariance and the tree lemma.**
+- **The statement.**
+  - F1, grounding: a diagram is correct exactly when it has a sorted ground solution.
+  - F2, RIT: a skeleton correspondence that keeps partners and ground port relations keeps the verdict.
+  - F3: the tree lemma and the single shadow need `BundleRaysApart` and `BundleRaysReached` at R00 sites, where they fail in general (CE1, CE2).
+- *Owner* CaseTyped. *Contribution* Infrastructure; Obstruction (CE1 and CE2, against the records' unqualified T2). *Significance* supporting.
+- *Evidence* Lean-verified (#480–#483; record 7295017810):
+  - `…Grounding`: `pairDiagram_correct_iff_groundCorrect`;
+  - `…RelationalInvariance`: `RelationalCorrespondence.psh_iff`;
+  - `…TreeComponents`: `shadowClassCount_one_iff_covers`;
+  - `…TreeCalibration`: `Fixtures.fixtureCE1_holds`, `Fixtures.fixtureCE2_holds`.
+- *Assumes* F1's (⇒) needs only the typing (Z2): neither inhabited bases nor `hMGU`. *Open* cycles (C1).
+
+### Hypothesis and open
+
+**II.15 · Open at II.**
+- Whether counting observations see type automorphisms (porter PV).
+- Interfaces strictly between a constellation and its function.
+- A converse to II.11, a complete observational semantics.
+- B1.5 for ES2022's calculus beyond R_c⁺'s fragment.
+- *Contribution* Hypothesis.
+
+## III. Judgment: when does finite evidence justify all tests?
+
+### Characterisation
+
+**III.1 · In R_c⁺, membership is a finite syntactic shape (internal completeness).**
+- **The statement.**
+  - The co-points of a generated type are `∅` and the exhaustive disjoint families; up to `≃_c` exactly two remain.
+  - A type's members are its typed one-star points, "generic, partial and correlated points included" (`Experiments/CaseTyped/Targets.lean` ll. 419–429).
+  - `X^⊥⊥` is given by instance sets.
+  - "an R_c-admissible arrow `A → B` between generated types is a member of `⊢ A^⊥, B` exactly when it is exhaustive at its input" (ll. 444–455).
+  - Every member of `⊢ A^⊥, B` is an exhaustive R_c-shaped arrow (D1-a).
+- *Owner* CaseTyped. *Contribution* Characterisation; Derivation, relative to R_c⁺'s supplied regime.
+- *Significance* central: #58's III finding. Passing every test is decided by a finite check. Were it false, typing would not be finitely certifiable in R_c⁺.
+- *Evidence* Lean-verified (#484, #487, #494):
+  - `…ConsumerTests`: `lemmaB_holds`;
+  - `…CoPoints`: `copoints_holds`;
+  - `…InternalCompleteness`: `coPoints_two_classes`, `typeMembers_holds`, `memberIffExhaustive_holds`;
+  - `…PointBiorthogonals`: `biorthogonalFormula_holds`;
+  - `…Members`: `arrowMembersRcShaped_holds`.
+- *Assumes* inhabited generated types, Z2, and R00's sequent convention transported (B18).
+- *Supplied* typed duality, the pole, interface tests, and H3_c, which imposes disjoint guards (II.9). *Derived* exhaustiveness and the single-leaf shape, from the tests `∅` and `ε`.
+- *Open* membership beyond the interface.
+
+**III.2 · Exactness: when instance sets describe the closure.**
+- **The statement.** "(iii) no `t ∈ T_τ` repeats a variable of an infinite sort" is equivalent to Theorem 2's formula at `τ` (`Experiments/CaseTyped/Targets.lean` ll. 499–508).
+  - So N, N + N, 1 + N, 2 × N, lists over 2 and every finite sort are exact.
+  - N × N is not, because of `pair(x, x)`.
+  - With an uninhabited base, the unrestricted formula fails.
+- *Owner* CaseTyped. *Contribution* Characterisation; Obstruction (the regime, at N × N). *Significance* supporting.
+- *Evidence* Lean-verified (#489, #509, #531):
+  - `…Exactness`: `exactness_holds`;
+  - `…Naturals.ExactSorts`: `exactNaturalSorts_holds`;
+  - `…Naturals.Exactness`: `notExactNatPair_holds`;
+  - `…EmptySortCalibration`: `not_theorem2Formula_emptyBase`.
+- *Assumes* a finite sort signature, inhabited bases, Z2, and Ramsey's theorem (`Experiments.CaseTyped.Ramsey`).
+
+**III.3 · Copy and discard decide functionhood (D4).**
+- **The statement.** For a non-empty R_c-shaped `f`, copy holds exactly when every fibre of `R_f` has at most one element, and discard exactly when `f` is exhaustive. These give "DT's D4, the four-way equivalence, with its second arm as VDT repairs it" (`Experiments/CaseTyped/DeterminacyCriterion.lean` ll. 541–558).
+- *Owner* CaseTyped. *Contribution* Characterisation. *Significance* supporting: in R_c⁺, "determinacy stays supplied" (record 7236462179).
+- *Evidence* Lean-verified (#486, #490, #492, #499, #507): `…CopyLaw` (`copyLaw_holds`); `…DeterminacyCriterion` (`copyLaw_tfae`).
+- *Assumes* `HMGU`, and every execution. *Supplied* δ, ε, `Diag` and pairing, as syntax (S1.syntax).
+
+**III.4 · MLL's stellar correctness criterion (ES2022 Thm 4.31), with Thm 4.19.**
+- **The statement.** "Thm 4.31 holds in both readings" (blueprint l. 319) for well-formed, well-typed, cut-free proof-structures. With its printed left-hand side, MLL-certifiability, it holds under `hMGU`. Cut elimination is simulated by execution, as sets of entries. Every MLL+MIX proof-net reaches a correct cut-free normal form.
+- *Owner* stellar resolution; Calibration. *Contribution* Repair, Calibration.
+- *Significance* supporting: it reproduces a known criterion through ES2022's encoding. Recovering MLL "does **not** show logical judgment formation without preexisting syntax" (#58 body, l. 179).
+- *Evidence* Lean-verified (#214, #240, #242–#244, #336, #343, #346):
+  - `TranscendentalSyntax.StellarCorrectness`: `ProofStructure.forest_connected_iff_orthogonalOneClasses`;
+  - `TranscendentalSyntax.Certifiability`: `ProofStructure.thm4_31_certifiable`, `ProofStructure.thm4_25`;
+  - `TranscendentalSyntax.ProofStructureCutElimination`: `executionEntries_cutElimination`;
+  - `TranscendentalSyntax.ProofStructureCorrectReduction`: `ProofStructure.correctMIX_iff_multiForest`.
+- *Assumes* atomic axioms (#250); stated exceptions on sets of entries.
+- *Open* Figure 24's cut and compound-axiom cases.
+
+**III.5 · A located reconstruction of ES2022 §6.**
+- **The statement.** In the linear base, counting classes:
+  - a well-formed, well-typed, cut-free structure is `CorrectMIX` "exactly when orthogonal to every located switching test, unconditionally" (blueprint l. 254);
+  - it is `CorrectMLL` exactly when its vehicle is in `StrictOne`;
+  - the stable vehicle of every `CorrectMIX` structure lies in the sequent's interpretation.
+- *Owner* stellar resolution, as a reconstruction inside the main library. *Contribution* Characterisation, Repair.
+- *Significance* supporting: "None of these is the printed Thm 6.7, 6.11, 6.12 or 6.14." (`README.md` at `e4b29ddb`)
+- *Evidence* Lean-verified (#319, #327, #328, #335, #337): `TranscendentalSyntax.LocatedSwitchingConverse` (`correctMIX_iff_orthogonalLinearAt`); `TranscendentalSyntax.LocatedOneClassCertification` (`strictOne_of_mem_of_oriented`); `TranscendentalSyntax.SwitchingTestExecution` (`ProofStructure.stableTest_execution`).
+- *Assumes* #58's evidence label 6, a reconstruction; located bases. *Open* §6 as printed.
+
+**III.6 · R00's soundness and completeness.**
+- **The statement.** Every MIX-free derivation's polarised vehicle is a member of its sequent. For a polarised linking, membership holds exactly when the linking joins dual atoms and is `CorrectMLL`: "Typing is not stipulated: the tests detect it" (blueprint l. 365). On balanced sequents, the tests recover polarity. The unrestricted cut rule fails.
+- *Owner* LocalisedStellar. *Contribution* Characterisation. *Significance* supporting.
+- *Evidence* Lean-verified: `…Completeness` (`oneLinkingVehicle_mem_sequent_iff`); `…BalancedCompleteness` (`completeness_balanced`); `…Cut` (`naive_cut_fails`).
+
+### Obstruction
+
+**III.7 · In R00, admissibility is not a behaviour.**
+- **The statement.** "No family of tests that all the admissible arrows pass has them as its members" (`Experiments/LocalisedStellar/AdmissibilityTests.lean` ll. 427–429), and the admissible arrows are not closed under their biorthogonal. The padded axiom vehicle is admissible and not definable, and it and the axiom vehicle "are orthogonal to the same tests at every location" (blueprint l. 452).
+- *Owner* LocalisedStellar. *Contribution* Obstruction (the regime).
+- *Significance* central: R00's category needs a syntactic judgment, admissibility, that no family of tests justifies. Were it false, interaction alone would cut out R00's arrows.
+- *Evidence* Lean-verified: `…AdmissibilityTests` (`not_exists_tests`, `admissible_biorthogonal_ne`); `…PaddedVehicle` (`paddedVehicle_not_definable`).
+- *Open* whether disputes, a richer observation, capture it.
+
+### Representation
+
+**III.8 · In R00, definability is decidable, and the G-nets are the sign-tested arrows.**
+- **The statement.** A computable recogniser decides definability up to `~E` below a support bound; it does not decide membership. G proves what MLL + MIX + atomic weakening prove. Up to `~E`, the G-nets are isomorphic, as a `∗`-polycategory with units, to the sign-tested arrows.
+- *Owner* LocalisedStellar. *Contribution* Representation, Characterisation. *Significance* supporting.
+- *Evidence* Lean-verified:
+  - `…DefinableConditions`: `definable_iff_oneVehicle`;
+  - `…Recognition`: `recognise_iff_definableUpToErased`;
+  - `…GeneralisedAxiomProvability`: `gProv_iff`;
+  - `…GNetStarPolycategory`: `gnetIso`.
+
+### Hypothesis and open
+
+**III.9 · Open at III.**
+- Certificates, their completeness and their limits (agent FC).
+- C3's printed Thms 6.7, 6.11 and 6.12.
+- C4's limit claim.
+- *Contribution* Hypothesis.
+
+## IV. Dependence and higher identity (What mathematical structures can emerge?)
+
+Cross-listed from I: I.1 (recursion through a private site), I.7 (case analysis cannot iterate), I.8 (exponentials), I.10 (PM).
+
+### Derivation
+
+**IV.1 · Execution's own self-identifications are the symmetries of its diagrams.**
+- **The statement.** The star `[+b(X), −b(X)]` has a correct saturated class through two copies of itself, and an automorphism exchanges the copies. This gives "one point with `refl` and `p`, where `p · p = refl`: `B(ℤ/2)`, produced by execution" (record 7411236719). With `k + 1` copies it gives `ℤ/(k + 1)`. A free ray propagates the symmetry. The library's diagram classes quotient these symmetries away.
+- *Owner* Calibration for the class; records for the symmetry. *Contribution* Derivation, relative to ES2022's diagrams (only one star is supplied); Hypothesis that these are the only ones.
+- *Significance* central: the one place where identifications arise from execution itself. Were it false, every identity structure would be supplied.
+- *Evidence* Lean-verified for the class: `Calibration.CyclicCoversExamples` (`loopCover_one`: "With two levels, the cover is #207's cycle through two copies", l. 153). Hand-proved for the automorphism and for "only" [record 7411236719].
+- *Open* W5, the first experiment, with `Aut(2)` as control; K1 (IV.15).
+
+**IV.2 · In R00, a reusable (cartesian) layer emerges.**
+- **The statement.** A formula carries one counit law and cocommutativity up to `~E`, or a commutative `⅋`-comonoid, "exactly when `A` is a `⅋` of negative literals" (`Experiments/LocalisedStellar/ReusableUniqueness.lean` ll. 518–522). The structure is then unique. In the category of these comonoids, `A ⅋ B` is a product (Fox), each half of the universal property needing one law.
+- *Owner* LocalisedStellar. *Contribution* Derivation, relative to R00's primitives; Characterisation.
+- *Significance* central: the only cartesian structure that emerges without supplied copy syntax. Were it false, copying would have to be supplied, as in R_c⁺ (III.3).
+- *Evidence* Lean-verified: `…ReusableUniqueness` (`comonoid_classification`); `…FoxTheorem` (`Cotensor.fox`).
+- *Supplied* admissibility, the restriction to comonoid morphisms, and the universal properties as quantification over cones. *Derived* the comonoid laws, their uniqueness, and Fox's product.
+
+### Obstruction
+
+**IV.3 · In R00, only constant families have comprehension.**
+- **The statement.** "`p` has a pullback along every `σ` exactly when `p` is isomorphic over `Γ` to a product projection" (`Experiments/LocalisedStellar/TermCategoryCarrable.lean` ll. 466–468), or is an isomorphism. A formal empty object adds nonconstant carrable families, but each is a proposition times a constant. "only constant families have comprehension, and a formal empty object adds only propositional ones" (record 7225925637).
+- *Owner* LocalisedStellar; stellar resolution (Lemma U). *Contribution* Obstruction (the regime).
+- *Significance* central: varying proof-relevant dependency does not emerge in R00. Were it false, dependent types could be read off R00.
+- *Evidence* Lean-verified: `…TermCategoryCarrable` (`TermCategory.carrable_iff_projection`); `…TermCategoryZero` (`TermCategory.sections_of_carrableZero`); `TranscendentalSyntax.FreeTermLifts` (`lifts_bijection`). Hand-proved and computed [records 7225524588, 7225925637].
+- *Assumes* `hMGU`. The C⁰ results are abstract and do not transport to R00's C.
+- *Open* Lemma U with input patterns; Π, which was not investigated.
+
+**IV.4 · In R00: no terminal object, no self-products in the sign-tested sector, no uniform duplicator.**
+- **The statement.**
+  - Theorem T: "the two projections of `T ⅋ T` differ for every object `T` of R00's `C`" (blueprint l. 525).
+  - Q's Theorem 1: "there are fewer arrows `Γ_N → P` than pairs of arrows `Γ_N → A`" (`Experiments/LocalisedStellar/NoBinaryProducts.lean` ll. 919–922).
+  - N2: a duplicator with at most one site ray per site duplicates at most one admissible member, up to `~E`.
+- *Owner* LocalisedStellar. *Contribution* Obstruction (the regime). *Significance* supporting.
+- *Evidence* Lean-verified:
+  - `…NoTerminal`: `admCotensor_noTerminal`;
+  - `…FoxTheorem`: `Cotensor.no_terminal`;
+  - `…NoBinaryProducts`: `not_injective_pairing_testObject`, `no_binary_product`;
+  - `…UniformDuplicator`: `no_uniform_duplicator`.
+- *Open* weak products, and `A × B` with `A ≠ B`.
+
+**IV.5 · The base admits no family with an empty fibre, so no identity family.**
+- **The statement.** At the quotient owner, over any sort signature with a closed value of each sort:
+  - "classes with disjoint images have no cone, so no pullback" (`Experiments/CaseTyped/FibreComprehension.lean` ll. 427–440), so every admitted family has inhabited fibres;
+  - `ι₁ : 1 → 2` "is not admitted" (PR #562 body);
+  - "the injections `ι₁, ι₂ : 1 → 2` have no equaliser, no cone and no pullback, in this inhabited owner" (`Experiments/CaseTyped/ArrowQuotientDistributive.lean` ll. 376–395);
+  - the identity family of a type with two distinct closed values is not admitted (PR #576).
+- *Owner* CaseTyped. *Contribution* Obstruction (the regime).
+- *Significance* central: identity types need an empty fibre, which the base cannot provide. Were it false, identity families would exist in the base.
+- *Evidence* Lean-verified (#559, #562): `…FibreComprehensionProofs` (`noConeDisjoint_holds`, `admittedFibres_holds`); `…ArrowQuotientDistributiveProofs` (`noEqualiser_holds`). The identity family is PR #576 (`CaseTyped.IdentityFamilyObstruction`): reviewed, not on main `e4b29ddb`.
+- *Supplied* admission: a display map with chosen pullbacks.
+- *Open* P2's empty type, which "removes the empty-fibre obstruction, not the question of identity types" (#58 body, l. 69).
+
+**IV.6 · Adding the empty type meets a trilemma.**
+- **The statement.** At the empty arrow out of 0, "these three cannot all hold": the identity law at `∅`, even only up to `≃_c`; a located arrow out of 0; and the closure principle (B2) with the pole unchanged (record 7237443079). "The trilemma at the empty arrow extends to every located arrow out of 0 that passes some test; the one escape, two blank stars, fails every observation" (record 7238094827).
+- **In Lean, in the base regime.** `T_Z` is empty. `∅` and the blank star are both members at an uninhabited input, and they are not `≃_c`. No case-defined arrow has an empty source.
+- *Owner* CaseTyped for the calibration; records. *Contribution* Obstruction (the regime).
+- *Significance* central: 0 cannot be added without choosing a supplied repair, since Resolutions A–C each keep two of the three requirements. Were it false, 0 could be added conservatively.
+- *Evidence* hand-proved and computationally tested [records 7237443079, 7238094827; scripts `evidence/judgment-P1/ET/e5_closure.py` and `evidence/judgment-P1/VET/` at 934b2761]. Lean-verified, for the base: `…EmptyTypeCalibration` (`noCaseArrowEmptySource_holds`, `emptyBlankArrowMembersDistinct_holds`) (#500).
+- *Supplied* R_c⁰'s items (S1)–(S5). *Open* P2's resolution.
+
+**IV.7 · Execution builds no new terms, so Kan fillers must be supplied.**
+- **The statement.** "Execution never builds new terms: every output ray is an instance of an input ray" (record 7411236719). So the interior of a Kan filler is either the cap made constant, which works only for discrete types, or an instance of a supplied formal composite.
+- *Owner* records only. *Contribution* Obstruction (the regime). Kan filling is not derived: any filler requires supplied structure that already contains it, so it would be a representation.
+- *Significance* central: execution produces no higher structure above its diagrams' symmetries. Were it false, fillers could come from interaction.
+- *Evidence* hand-proved [record 7411236719; `evidence/higher-structure-HS/design-study.md` at 63c0243b, as recorded].
+- *Open* HS's reduction layer (IV.16).
+
+**IV.8 · R_c⁺ is set-level by construction, and substituting a dimension does not commute with execution.**
+- **The statement.** Disjoint guards exclude repeated stars and the overlapping faces that Kan systems need, and `≃_c` makes any interval sort isomorphic to `2`. In `[+a(y), +c(y)] + [−a(1)] + [−c(x)]`, setting `x := 1` turns a failing diagram into a correct one with output `[]` (record 7411236719).
+- *Owner* records only. *Contribution* Obstruction (the regime). *Significance* supporting.
+- *Evidence* hand-proved; the counterexample was checked by hand [record 7411236719].
+- *Open* injective cube maps, where substitution does commute (by hand).
+
+**IV.9 · Cut orders give only thin coherence.**
+- **The statement.** "Cut orders give a canonical, coherent bijection between classes, but a thin one" (record 7411236719): presentations in the fragment have no nontrivial automorphisms.
+- *Owner* records only. *Contribution* Characterisation. *Significance* exploratory.
+- *Evidence* hand-proved. *Open* K1.
+
+### Representation
+
+**IV.10 · `M_c^gen ≃ FinSet_{≠∅}`.**
+- **The statement.** The bundled category `CaseHom` is case-defined representatives up to `≃_c`, composed by execution under explicit `HMGU`. Its `CaseHom.toFun` to functions is injective and surjective on homs, and essentially surjective. "Composites exist. `HMGU` enters here only." (PR #498 body)
+- *Owner* CaseTyped. *Contribution* Representation.
+- *Significance* supporting: #58 records that much of the work "checked the structure of a category that our own records identify with the nonempty finite sets" (#58 body, l. 17).
+- *Evidence* Lean-verified (#498): `…ArrowCategory` (`arrowCategoryEquivFinSet_holds`, `CaseHom`, `CaseHom.toFun_injective`).
+- *Supplied* types, constructors and determinacy, which already contain the property.
+
+**IV.11 · In R00, `C ≃ Fam_×^{≠∅}(M)` (K3).**
+- **The statement.** Between negative `⅋`-products, the comonoid morphisms are exactly the typed unary term maps. `famF` is fully faithful and essentially surjective from the term category on nonempty families.
+- *Owner* LocalisedStellar. *Contribution* Representation. *Significance* supporting.
+- *Evidence* Lean-verified: `…FamilyFunctor` (`famF_fullyFaithful`); `…TermCategoryBridge` (`famF_isEquivalence`) [records 7230482761, 7231409837].
+- *Open* one equivalence record; it is stated as a conjunction.
+
+**IV.12 · One nonconstant family with uniform, stable comprehension, and a natural model on `M_c^gen`.**
+- **The statement.** TS's family `p = [const_a, const_b] : (1 + 1) + 1 → 1 + 1` has pullbacks along every arrow, uniformly in `σ`: "So `p` is admitted in #562's sense, and carrable" (PR #568 body). Comprehension is stable for any admitted family. `M_c^gen` carries a natural model whose closed types are exactly `a` and `b`, with strict reindexing.
+- *Owner* CaseTyped. *Contribution* Representation. *Significance* supporting: "one family has uniform comprehension" (#58 body, l. 64).
+- *Evidence* Lean-verified (#562, #568): `…FibreComprehensionUniformProofs` (`uniformPullback_holds`, `stableComprehension_holds`, `naturalModel_holds`).
+- *Supplied* the family and the recogniser `D`. *Open* a general category with families; N; identity types (IV.5).
+
+**IV.13 · H8: supplied higher structure decodes as pseudofunctors.**
+- **The statement.** Checked central tables with `Z/m` coefficients decode to normal-unit, factorisation-normal pseudofunctors into `B²(Z/m)`, with both inverse laws and no choice. Normalisation by an invertible icon and strict base change are proved. The seven central law families are generated as well-scoped systems from supplied tables.
+- *Owner* CaseTyped. *Contribution* Representation. *Significance* supporting: "H8's higher structure is supplied." (#58 body, l. 66)
+- *Evidence* Lean-verified (#540, #563, #567, #569):
+  - `…CentralComparisonProofs`: `centralComparison_equivalence_holds`;
+  - `…CentralComparisonGate`: `centralComparison_normalisation_holds`;
+  - `…CentralLawProofs`: `centralLaws_system_holds`.
+- *Supplied* the tables, equations and strict 2-groupoids. *Derived* nothing from interaction.
+- *Open* the operational bridge, which is held.
+
+### Calibration
+
+**IV.14 · Finite products, binary coproducts, a terminal object and distributivity, re-verified.**
+- **The statement.** At the quotient owner, over any sort signature: a terminal object, binary coproducts and binary products, with β and η on classes by actual cuts, and distributivity with an explicit inverse. "Finite products and binary coproducts, not bicartesian or cartesian closed" (plan 7284732686, l. 539).
+- *Owner* CaseTyped. *Contribution* Calibration, Infrastructure. *Significance* supporting: it re-verifies FinSet's structure (IV.10).
+- *Evidence* Lean-verified (#519, #555, #559, #560): `…ArrowQuotientUniversalProofs` (`terminalObject_holds`, `products_holds`, `coproducts_holds`); `…ArrowQuotientDistributiveProofs` (`distributive_holds`).
+
+### Hypothesis
+
+**IV.15 · K1: does interaction create identifications beyond its diagrams' symmetries?**
+- **The statement.** "Is every natural witness of program equivalence induced by a presentation equivalence?" (record 7411236719) If so, interaction certifies identifications but creates none beyond those symmetries, and all higher structure must be supplied.
+- *Contribution* Hypothesis. *Evidence* conjectural. *Significance* central: the decisive open question for IV. Either answer settles whether higher identity can come from interaction.
+- *Open* an operational experiment (W5). "No Lean until an operational experiment is identified." (#58 body, l. 70)
+
+**IV.16 · HS's smallest addition for higher structure.**
+- **The statement.** A reduction layer above constellations, with:
+  - rigid dimension names;
+  - dimension-dependent constructors whose stars reduce at the boundaries;
+  - one formal composite per type former.
+
+  It must be coherent under every cube map, compatible on overlaps, and have no case analysis at dimension sites. Identity types and univalence would also need an empty sort and V-type data (record 7411236719).
+- *Contribution* Hypothesis, a design. *Evidence* conjectural. *Significance* exploratory.
+
+**IV.17 · Open at IV.**
+- The identity family in Lean (PR #576).
+- P2's empty type (porter P2S).
+- Witnesses of identification (K1).
+- D2's subjective-colour gate.
+- *Contribution* Hypothesis.
+
+## V. Comparative foundations, gate D3 (Which computational foundations are adequate?)
+
+**V.1 · The exponential obstruction is Lawvere's, so it does not depend on the substrate.**
+- **The statement.** "Its classical part, Lawvere's theorem in finite-product form, is substrate-independent." (plan 7284732686, l. 699) What is specific to `M^rec` is that an arrow from N enumerates every generated type, and closure under the diagonal composite (record 7283809000).
+- *Owner* records only. *Contribution* Characterisation. *Significance* supporting: any framework with these enumerations and finite products meets I.8's bound.
+- *Evidence* hand-proved [records 7283809000, 7284614656].
+
+**V.2 · In ludics, dependency is indexed externally, and identity is a subsingleton.**
+- **The statement.** In Sironi's ludics, "Π and Σ are indexed externally", Σ is not principal in the thesis, and "The identity type is a subsingleton." (record 7356056186) Pavaux's purity is unrelated to Theorem D.
+- *Owner* records only. *Contribution* Calibration against published results.
+- *Significance* supporting: IV.3 concerns comprehension inside the system, which those results do not provide either.
+- *Evidence* a source reading [record 7356056186].
+
+**V.3 · R00 as known categorical structure.**
+- **The statement.** R00's admissible arrows form Shulman's `∗`-polycategory for right-sided sequents with a cotensor, and a coloured cyclic operad. Up to `~E`, the G-nets are the sign-tested arrows (III.8).
+- *Owner* LocalisedStellar. *Contribution* Representation. *Significance* supporting.
+- *Evidence* Lean-verified: `…GNetStarPolycategory` (`gnetIso`); modules `…ArrowStarPolycategory` and `…ArrowOperad`.
+
+**V.4 · Partition orthogonality and Acclavio–Maieli's organisations.**
+- **The statement.** `W(C)` and the organisations of `C` (CSL 2020, Def 37) have the same orthogonal. This "was checked by computation for every formula with at most six leaves and argued by hand, outside the library, and is not proved here" (blueprint l. 271).
+- *Owner* stellar resolution, for the partition theorems. *Contribution* Hypothesis, Calibration. *Significance* exploratory.
+- *Evidence* computationally tested up to six leaves, and hand.
+
+**V.5 · Open: the comparative matrix (agent D3S).**
+- **The statement.** For each constraint above: what geometry of interaction, linear realisability, ludics, realizability, Isbell closure and computational higher type theory need to obtain the structure, supplied against derived (#58 body, ll. 73–79). The 2026 papers "are **comparison/bridge candidates**, not evidence that stellar execution satisfies their premises" (#58 body, l. 229). FS's hidden loop is analogous to the trace of the geometry of interaction [analogy] (record 7411227784).
+- *Contribution* Hypothesis. *Evidence* conjectural; source audit `docs/2026-linear-realisability-isbell-nuclei-primary-audit.md`. *Significance* exploratory.
+
+## Formerly presented as primary, but Representation, Calibration or Infrastructure
+
+- **`M_c^gen ≃ FinSet_{≠∅}` and the bundled `CaseHom`** (#498): Representation (IV.10).
+- **`C ≃ Fam_×^{≠∅}(M)` with Fox's product** (K3): Representation (IV.11). Only D4's emergence is derived (IV.2).
+- **`M_c^N ≅ PM`:** PM's own category, `NatHom`, the embedding's image and the absence of a retraction (#531, #538, #542, #547, #558, #560). Representation (I.10).
+- **The universal properties and distributivity at the quotient owner** (#519, #555, #559): Calibration (IV.14).
+- **H8's central tables and their pseudofunctor comparison** (#540, #563, #567, #569): Representation of supplied structure (IV.13).
+- **Infrastructure:**
+  - the table category and the constraint compiler (#528, #530, #535, #536, #539);
+  - the quotient owner, with its switch-over and consolidations (#542, #548, #551).
+- **Repair and Calibration of the sources:** the contraction theorem (I.11), and MLL's correctness criterion and cut simulation (III.4). #58 calls formal correctness of stellar resolution "a calibration step" (l. 7).
+- **R00's `∗`-polycategory, operad and G-net packages:** Representation (III.8, V.3).
+
+## How this index was checked, and its limits
+
+- **Lean pointers.** Every declaration named above was found by `git grep` at `e4b29ddb`. The list is `data/decl-check.tsv` in the agent's notes, plus `noInitialType_at` and `not_printedAdapter`. Modules are named by their path at `e4b29ddb`.
+- **PR-only results.** Those of PRs #573–#576 are not on main `e4b29ddb`. Their reviews report green CI.
+- **Quotes.** All are exact. Docstrings and the blueprint are cited at `e4b29ddb` by file and line; PR bodies and #58 records by number and comment id. "#58 body, l. N" counts lines in the copy of #58's body supplied with this brief.
+- **Scripts.** FS's and HS's evidence is cited as their records give it, at `63c0243b`, and was not read: the agent's rules fix the evidence commit at `934b2761`, where those folders do not exist. ET's and VET's paths were checked at `934b2761`. DG's and VDG's scripts are not on `934b2761`.
+- **Not indexed separately.** P1b's 36 stated targets, D-5's product forms, the constraint compiler's internals and most calibration fixtures. They support the findings above, and the blueprint and the ledger list them.
+
+---
