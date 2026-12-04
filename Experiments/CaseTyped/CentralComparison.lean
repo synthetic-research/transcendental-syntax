@@ -41,7 +41,8 @@ which nothing imports. No existing module or statement changes.
   (`coboundaryValue`, `coboundaryCode`), the admitted codes chosen at #552's tables.
 
 **What it states.** Each a `Prop`; none is proved here. The seven of 1 to 3 are proved in
-`CaseTyped.CentralComparisonProofs`, each by its `_holds` theorem; the two of 4 stay targets.
+`CaseTyped.CentralComparisonProofs`, each by its `_holds` theorem, and the two of 4 in
+`CaseTyped.CentralComparisonGate`.
 1. *The decoding* (the review's item 6, first sentence).
    - `centralComparison_decode`: every operation of the decoded data is the tables' entry, and the
      carriers are the declared ranges.
@@ -73,8 +74,9 @@ which nothing imports. No existing module or statement changes.
      `N (β ∘ σ⁺) = (N β) ∘ σ⁺`; and at checked tables, a carrier that commutes decodes to a strict
      map, along which encoding `β ∘ σ⁺` is restricting the encoding of `β`.
 
-**The fixtures,** each a `Prop`; `CaseTyped.CentralComparisonCalibration` proves the first, and
-the others stay targets.
+**The fixtures,** each a `Prop`; `CaseTyped.CentralComparisonCalibration` proves the first,
+`CaseTyped.CentralComparisonGateCalibration` proves `fixtureSplittingThree` and `fixtureSlices`, and
+`fixtureMixed` stays a target.
 - `CentralComparison.fixtureSplittingTwo` and `CentralComparison.fixtureSplittingThree`: H8-13d's
   splitting obstruction, the numbers of factorisation-normal pseudofunctors over each fibre class.
 - `CentralComparison.fixtureMixed`: H8-12e's mixed cocycle.
@@ -132,7 +134,8 @@ a number is [Lean] once its fixture's `_holds` theorem is proved.
 **Ledger** (plan §4). Scope: base. Supplied here: the decoding, `ofInt`, `decode`, `valueAt`,
 `encode`, `decodeMap` (L.encoding). Generated here: the nine statements (G1.rel, given
 L.encoding; the equivalence given S0.* and L.encoding, as it reads admission), lean target until
-each is proved: seven are, by `CaseTyped.CentralComparisonProofs`, and the two of 4 stay target.
+each is proved: seven are, by `CaseTyped.CentralComparisonProofs`, and the two of 4, by
+`CaseTyped.CentralComparisonGate`.
 Calibration: the fixtures' tables and codes and `FibreClass` (L.encoding; lean target, as fixture
 data), and the fixtures with `SplittingCounts` and `SliceAt` (G1.rel, given S0.* and L.encoding;
 lean target until `CaseTyped.CentralComparisonCalibration` proves them: it proves
@@ -291,7 +294,8 @@ def encode (C : Checked) (hG : (decodeBase C).IsStrictTwoGroupoid)
 /-- **A carrier, decoded** (supplied; ledger L.encoding; the review of #556, item 6: "strict base
 change via induced total functors"): the carrier's four components, and on objects #549's
 `CentralStrictMaps.objectMap`, the source of the image of the identity 1-cell, in range at checked
-tables. That it is a strict map of the decoded data when the carrier commutes is a target. -/
+tables. That it is a strict map of the decoded data when the carrier commutes is part of
+`centralComparison_baseChange`, proved in `CaseTyped.CentralComparisonGate`. -/
 def decodeMap {Δ Γ : Checked} (φ : Carrier Δ.tables Γ.tables) :
     StrictMapData (decodeAction Δ) (decodeAction Γ) where
   obj x := ⟨CentralStrictMaps.objectMap φ.total Δ.tables Γ.tables (Fin.val x), by
@@ -568,7 +572,7 @@ action `A` on groupoids, and a normal-unit pseudofunctor `β : ∫_Γ A → B²(
 The normal units and the factorisation stay two predicates: `β` is compared with `N β` through the
 icon, not by an equality, and no quotient by icons is formed.
 
-*A target*: `CaseTyped.CentralComparisonProofs` does not prove it. -/
+*Proved* in `CaseTyped.CentralComparisonGate`, by `centralComparison_normalisation_holds`. -/
 def centralComparison_normalisation : Prop :=
   (∀ (G : TwoCategoryData) (A : ActionData G) [DecidableEq A.Point] [DecidableEq G.Cell1]
       [DecidableEq A.Arrow] (hG : G.IsStrictTwoGroupoid) (hA : A.IsStrict) (m : Nat)
@@ -601,7 +605,7 @@ The hypotheses are explicit: on the map, the clauses of `StrictMapData.IsStrict`
 `Commutes` at checked tables; on the actions, their strict laws. No pullback is assumed, and no
 modulus is compared: restriction of codes reads no modulus.
 
-*A target*: `CaseTyped.CentralComparisonProofs` does not prove it. -/
+*Proved* in `CaseTyped.CentralComparisonGate`, by `centralComparison_baseChange_holds`. -/
 def centralComparison_baseChange : Prop :=
   (∀ (Δ Γ : TwoCategoryData) (AΔ : ActionData Δ) (AΓ : ActionData Γ) [DecidableEq AΔ.Point]
       [DecidableEq Δ.Cell1] [DecidableEq AΔ.Arrow] [DecidableEq AΓ.Point] [DecidableEq Γ.Cell1]
@@ -720,7 +724,8 @@ def fixtureSplittingTwo : Prop :=
 
 /-- **H8-13d's obstruction at `C3`** (calibration; ledger G1.rel, given S0.* and L.encoding;
 H8-13d, l. 53: "[3,3,3], [3,0,0]"): `[3, 3, 3]` at `ε = 0` and `[3, 0, 0]` at `ε = 1`, where the
-tables at `ε = 1` are #540's fixture 2. [hand] -/
+tables at `ε = 1` are #540's fixture 2. [Lean]:
+`CentralComparison.fixtureSplittingThree_holds`, in `CaseTyped.CentralComparisonGateCalibration`. -/
 def fixtureSplittingThree : Prop :=
   SplittingCounts 3 0 [3, 3, 3] ∧ SplittingCounts 3 1 [3, 0, 0] ∧ splitting 3 1 = fixtureTwo
 
@@ -829,7 +834,8 @@ ledger G1.rel, given S0.* and L.encoding; the review of #556, item 6): at `trans
 2-action that is not trivial, with `β` the indicator of the arrow `0 → 1` and `λ` that of `s`; at
 `symmetric 3`, a base composite whose order matters, with `β` and `λ` the indicators of the arrow
 and the 1-cell `1`; and at `semidirect 3`, a horizontal composite whose order matters, with `β`
-and `λ` the indicators of `1`. -/
+and `λ` the indicators of `1`. [Lean]: `CentralComparison.fixtureSlices_holds`, in
+`CaseTyped.CentralComparisonGateCalibration`. -/
 def fixtureSlices : Prop :=
   SliceAt (translation 3) [0, 1, 0, 0, 0, 0, 0, 0, 0] [0, 1, 0] ∧
   SliceAt (symmetric 3) [0, 1, 0, 0] [0, 1, 0, 0, 0, 0] ∧
