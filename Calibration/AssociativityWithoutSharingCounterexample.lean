@@ -1,7 +1,7 @@
 import Calibration.StuckStarCounterexample
 
 /-!
-# Associativity fails with no location held by three, and thesis §69.43 as printed
+# No location held by three: the D3 bridge fails, and a source-qualified obstruction to §69.43
 
 Thesis §69.43 (eng-thesis-v2.txt, ll. 15372–15387; the text file prints `⊎` as `]` and
 loses subscripts, both restored here):
@@ -33,8 +33,9 @@ linked, "or i = i′ (in order to travel from one star to another)".
 #58's research agent D3S proposed a located form, **the D3 bridge** (`D3Bridge`): on located
 objective constellations where no location is held by all three (`NoLocationOfThree`), execution
 is associative, up to equivalent presentations, wherever both sides have finitely many classes.
-This module refutes it, and §69.43 as printed, with three variable-free triples over #291's
-signature (`StuckStarCounterexample`): four colours with no argument, every colour selected, and
+This module refutes it in Lean, for the library's reconstructed ray-injective execution, with
+three variable-free triples over #291's signature (`StuckStarCounterexample`): four colours with
+no argument, every colour selected, and
 a location for each colour, at which every constellation over the signature is located. In each,
 the third constellation is **inert** (`ThirdInert`): no ray of it can be linked to a ray of the
 other two. The left side is `Ex(Φ1 ⊎ Ex(Φ2 ⊎ Φ3))`, the right side `Ex(Ex(Φ1 ⊎ Φ2) ⊎ Φ3)`.
@@ -75,7 +76,8 @@ finitely many classes (`finiteClasses_of_pairs`), one when it has one `[+c]` and
 (`classes_subsingleton`), and pairs at different stars are different classes (`pairClass_eq`).
 Executions inherit finitely many classes (`finiteClasses_execution`).
 
-**Thesis §69.43 fails as printed, by hand, under every reading of §64.7** that #58's record
+**A source-qualified obstruction to thesis §69.43, by hand, under every reading of §64.7** that
+#58's record
 7413578980 lists, since in each triple `Φ3` is inert:
 - *Walks* (the interaction map's paths, as §64.7 prints them): an edge of `IMC` at a ray of
   `Φ3` is a link, which joins it to a ray of `Φ3`, or an edge within its star, which is a star
@@ -93,6 +95,13 @@ triples, so the proof's first step, `ExC(Φ1 ⊎ ExC(Φ2 ⊎ Φ3)) = ExC(Φ1 ⊎
 that fails: executing `Φ2 ⊎ Φ3` first uses up a ray (competition) or drops a stuck star. Thesis
 §69.44's proof, "This is a direct consequence of the associativity (cf. Theorem 69.43)"
 (l. 15398), fails with it; §69.44's statement is not checked here.
+
+This is a source-qualified obstruction, argued by hand from the thesis's text, not a machine
+check of it: §64.7 is not formalised, and the library's execution is a reconstruction whose
+actualisation and free rays differ from the sources in recorded ways. What Lean checks is that the
+D3 bridge fails, and that the two bracketings differ, on that reconstruction. And what fails is a
+premise that only excludes rays or locations shared by all three: conditions on pairwise sharing,
+or on competition inside and across the parts, can exclude these examples.
 
 **Choices.**
 - The selection is every colour, and the locations are the colours (`StuckStarCounterexample.Λ`),
