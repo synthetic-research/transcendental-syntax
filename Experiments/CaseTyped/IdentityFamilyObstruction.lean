@@ -174,8 +174,9 @@ G1.comp, given S0.*, S1.syntax and S1.wire; the review of #568, 7404350076, item
 "distinct-point identity requires an empty fibre"; the review that the user shared on 2026-12-04:
 "Establish the discrete identity-family obstruction"), at the owner, over every sort signature with
 a closed value of each sort where Result S holds, in the owner's category at every proof of its
-hypotheses, for every object `A` with two distinct closed values `a ≠ b` and every proof that the
-point `(a, b) : 1 → A × A`, the constant at `pair(a, b)`, is a representative:
+hypotheses, for every object `A` with two distinct closed values `a ≠ b`, at every proof that the
+diagonal is a representative (`diagonalMap` gives one) and every proof that the point
+`(a, b) : 1 → A × A`, the constant at `pair(a, b)`, is one:
 1. *the diagonal is not admitted*: no admitted family structure (#562's `Admitted`) on it;
 2. *nor carrable*;
 3. *its fibre over `pair(a, b)` is empty*: no closed value `x` has `pair(x, x) = pair(a, b)`;
@@ -205,7 +206,7 @@ def diagonalNotAdmitted : Prop :=
 S1.syntax and S1.wire; the review that the user shared on 2026-12-04: "the ordinary
 identity family of a discrete two-element type cannot be admitted in this model"), over every sort
 signature with a closed value of each sort where Result S holds, `2` being `1 + 1`, `a = inl ⋆` and
-`b = inr ⋆`:
+`b = inr ⋆`, at every proof that the diagonal of `2` is a representative (`diagonalMap` gives one):
 1. *the fibres over `(a, a)` and `(b, b)`* are `{a}` and `{b}`: inhabited, by `a` and by `b`;
 2. *the fibres over `(a, b)` and `(b, a)`* are empty;
 3. *so the diagonal is not admitted, and not carrable*, in the owner's category at every proof of

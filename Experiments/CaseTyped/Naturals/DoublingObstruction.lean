@@ -12,9 +12,9 @@ obstruction at `N`, at P3's recursion boundary: the review of #560 asks for it (
 the mere presence of N is not a recursion theorem"), and so does a review that the user shared on
 2026-12-04, not posted on GitHub ("Prove the doubling obstruction"). Doubling, `n ↦ 2n = sⁿ(n)`,
 iterates the successor `n` times from `n`; it is the fold of the algebra `[z, s ∘ s]` (IK report
-l. 418). Statement first: this module holds every target as a `def … : Prop`, **with no proof**.
-The statements were committed before any proof; the three targets are now proved, each in full, in
-`CaseTyped.Naturals.DoublingObstructionProofs`.
+ll. 414 and 418). Statement first: this module holds every target as a `def … : Prop`, **with no
+proof**. The statements were committed before any proof; the three targets are now proved, each in
+full, in `CaseTyped.Naturals.DoublingObstructionProofs`.
 
 **What it states.** Each is a target, proved as `X_holds`, at N's signature `natSignature`, every
 sort of which has a closed value (`basesInhabited_nat`), for the object `N`.
@@ -46,8 +46,9 @@ oracle and no code: no composite enters.
   [s^k(x) ↦ t(x)], with b_i ∈ V_B and vars(t) ⊆ {x}"; l. 198, "M(N, N): the finitely patterned
   maps, constant or n ↦ n + d (d ∈ ℤ) from some k on"; l. 82, "Parity, 2n, ⌊n/2⌋ and m + n are not
   in it"; l. 107, "non-finitely-patterned maps such as doubling, halving and the triangular root,
-  for carriers with N components"; l. 418, "The folds include doubling … None is finitely
-  patterned". Read-only in the Gate 0 notes (reports/IK-final-report.md).
+  for carriers with N components"; l. 414, "the folds fold_α(n) = α_sⁿ(α_z), for algebras
+  α : 1 + X → X in M_c^N"; l. 418, "The folds include doubling … None is finitely patterned".
+  Read-only in the Gate 0 notes (reports/IK-final-report.md).
 - `CaseTyped.Naturals.Parity`'s route for parity (`parity_no_caseArrow`, `parityNoMember_holds`,
   through `isUnaryNormalForm_of_functionalMember`), which the proofs follow; A2
   (`CaseTyped.Naturals.UnaryArrows`: `arrowsOutOfNat_holds`, `IsUnaryNormalForm`,
@@ -94,11 +95,12 @@ namespace DoublingObstruction
 
 /-- **The statement: doubling's graph has not A2's shape** (target, proved in
 `CaseTyped.Naturals.DoublingObstructionProofs`: `doublingNotUnaryNormalForm_holds`; ledger
-G3.noinit, given S0.* and S3.N; IK report l. 198, "M(N, N): the finitely patterned maps, constant or n ↦ n + d (d ∈ ℤ)
-from some k on"; l. 82, "2n … not in it"): `Fixtures.doublingGraph`, `sⁿ(z) ↦ s²ⁿ(z)` on the closed
-values, is not `IsUnaryNormalForm sortNat`. From some `k` on, A2's shape into `N` sends `k + n` to a
-constant `c` or to `c + n` (`IsUnaryNormalForm.tail_nat`). A constant would give `2k = c = 2k + 2`,
-at `n = 0` and `n = 1`; a translation, `2k = c` at `n = 0` and `2k + 2 = c + 1` at `n = 1`. -/
+G3.noinit, given S0.* and S3.N; IK report l. 198, "M(N, N): the finitely patterned maps, constant
+or n ↦ n + d (d ∈ ℤ) from some k on"; l. 82, "2n … not in it"): `Fixtures.doublingGraph`,
+`sⁿ(z) ↦ s²ⁿ(z)` on the closed values, is not `IsUnaryNormalForm sortNat`. From some `k` on, A2's
+shape into `N` sends `k + n` to a constant `c` or to `c + n` (`IsUnaryNormalForm.tail_nat`). A
+constant would give `2k = c = 2k + 2`, at `n = 0` and `n = 1`; a translation, `2k = c` at `n = 0`
+and `2k + 2 = c + 1` at `n = 1`. -/
 def doublingNotUnaryNormalForm : Prop :=
   ¬ IsUnaryNormalForm sortNat Fixtures.doublingGraph
 
@@ -122,12 +124,12 @@ def doublingNoCaseArrow : Prop :=
 /-- **The statement: no member computes doubling** (target, proved in
 `CaseTyped.Naturals.DoublingObstructionProofs`: `doublingNoMember_holds`; ledger G3.noinit, its
 second result, the initial algebra, given S0.* and S3.N; the review of #560, 7404343201, item 6;
-the review that
-the user shared on 2026-12-04, "Prove the doubling obstruction"), at N's signature: at every
-assignment `κ` of `N` to the atoms `n` and `t`, the relation of a member of `⊢ N^⊥, N`,
-R_c-admissible or not, is never doubling's graph. Its route is parity's (`parityNoMember`): a member
-with doubling's graph would have a functional relation, so A2's shape, through D1-a and semantic
-determinacy at N (`isUnaryNormalForm_of_functionalMember`), which doubling's graph has not. -/
+the review that the user shared on 2026-12-04, "Prove the doubling obstruction"), at N's
+signature: at every assignment `κ` of `N` to the atoms `n` and `t`, the relation of a member of
+`⊢ N^⊥, N`, R_c-admissible or not, is never doubling's graph. Its route is parity's
+(`parityNoMember`): a member with doubling's graph would have a functional relation, so A2's shape,
+through D1-a and semantic determinacy at N (`isUnaryNormalForm_of_functionalMember`), which
+doubling's graph has not. -/
 def doublingNoMember : Prop :=
   ∀ (κ : Nat → Option (CaseSort natSignature.Base)) (n t : Nat), κ n = some sortNat →
     κ t = some sortNat → ∀ h, arrowSequent κ n t h →
