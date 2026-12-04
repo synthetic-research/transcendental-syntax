@@ -241,6 +241,7 @@ import Experiments.CaseTyped.ContextualSufficiencyFullTable
 import Experiments.CaseTyped.ContextualSufficiencyFullTableCalibration
 import Experiments.CaseTyped.ContextualSufficiencyMixed
 import Experiments.CaseTyped.ContextualSufficiencyMixedProofs
+import Experiments.CaseTyped.ContextualSufficiencyMixedCalibration
 import Experiments.CaseTyped.ContextualCuts
 import Experiments.CaseTyped.ContextualCutsProofs
 import Experiments.CaseTyped.ContextualCutsCalibration

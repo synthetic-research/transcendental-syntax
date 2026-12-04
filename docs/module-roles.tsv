@@ -659,6 +659,7 @@ Experiments.CaseTyped.ContextualSufficiencyFullTable	X
 Experiments.CaseTyped.ContextualSufficiencyFullTableCalibration	X
 Experiments.CaseTyped.ContextualSufficiencyMixed	X
 Experiments.CaseTyped.ContextualSufficiencyMixedProofs	X
+Experiments.CaseTyped.ContextualSufficiencyMixedCalibration	X
 Experiments.CaseTyped.ContextualCuts	X
 Experiments.CaseTyped.ContextualCutsProofs	X
 Experiments.CaseTyped.ContextualCutsCalibration	X
