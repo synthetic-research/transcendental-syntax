@@ -23,9 +23,10 @@ diagrams over a constellation `Ψ` (`WitnessDiagram`), and its morphisms are the
 diagram isomorphisms (`DiagramOverIsomorphism`, the notion `sourceDiagram_eq_of_iso` takes),
 which keep star labels and ray incidences. The automorphisms of a diagram (`Aut`) are its
 isomorphisms with itself, with composition (`Aut.comp`, the library's `trans`, first one then
-the other), identity (`Aut.one`, `refl`) and inverse (`Aut.inv`, `symm`). These are
-self-identifications produced by execution, at the level of 1-cells only: nothing here is about
-identity types, univalence or HoTT.
+the other), identity (`Aut.one`, `refl`) and inverse (`Aut.inv`, `symm`). These are the
+symmetries of execution's diagrams, at the level of 1-cells only: a candidate operational origin
+of identification, not a derivation of identity types or of a higher-dimensional semantics.
+Nothing here is about univalence or HoTT.
 
 **What it states.**
 - *1. The groupoid.* Two isomorphisms are equal exactly when their vertex and edge maps are
