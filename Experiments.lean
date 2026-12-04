@@ -217,6 +217,7 @@ import Experiments.CaseTyped.ContextualSufficiencyFull
 import Experiments.CaseTyped.ContextualSufficiencyFullProofs
 import Experiments.CaseTyped.ContextualSufficiencyFullCalibration
 import Experiments.CaseTyped.ContextualCuts
+import Experiments.CaseTyped.ContextualCutsProofs
 import Experiments.ColouredResidualRealisation
 import Experiments.ContextualSharingCounterexample
 import Experiments.DynamicPortExposure
