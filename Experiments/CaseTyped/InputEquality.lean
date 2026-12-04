@@ -15,10 +15,14 @@ Statement first: a definition, and the first target of P2's order (l. 659, "the 
 **What it defines.**
 - *The input observer* `[−i(c)] ⊎ T` (`inputObserver`): a closed point at the input, beside a test
   `T` at the output.
+- *The input equality for a given pole* (`EquivInBy`, S5's form for P4): the probes are ET's, and
+  the pole that reads the verdicts and each member's location are parameters, so that members whose
+  internal sites differ are compared at the interface sites alone.
 - *The input equality* (`EquivIn`, S5): at a location `L` with the input `i` of sort `A` and the
   output `o` of sort `B`, `f ≃_in g` when `f` and `g` get the same verdict under `P_sh` against
   `[−i(c)] ⊎ T` for every closed value `c` of `A` and every interface test `T` at `{o : B}`, blank
-  stars and pads included. At an uninhabited `A` it relates every pair: there is no `c`.
+  stars and pads included: `EquivInBy` at `P_sh`, both members at `L`. At an uninhabited `A` it
+  relates every pair: there is no `c`.
 - *Its form at the arrows' placement* (`ArrowEquivIn`), at `⊢ A^⊥, B` with `κ a = some A` and
   `κ b = some B`: the input `(0, [])` and the output `(1, [])`.
 
@@ -43,19 +47,26 @@ equality of incarnations (R5 (b)): none is stated here. No closure of P2, P4 or 
 
 **Choices made here, where the sources leave them open.**
 - *General locations.* `EquivIn` takes the location, the input with its sort and the output with
-  its sort, so that P4's arrows, which live at the same placement, read it unchanged; P2's arrows
-  read it through `ArrowEquivIn`.
+  its sort; P2's arrows read it through `ArrowEquivIn`.
+- *The pole and the members' locations as parameters* (`EquivInBy`), at the request of agent FS's
+  recursion specification (#58 record 7411227784): P4's members carry private internal sites, on
+  which `≃_c` is intensional, so P4 needs `≃_in` under its own pole, each member at its own
+  location, compared through the interface sites only. This fits ET's (S5) with no choice of
+  content: the probes, closed points at the input and interface tests at the output, are ET's
+  unchanged, and the instance at `P_sh` with one location is ET's definition itself (`EquivIn` is
+  defined so). Which pole and which locations P4 reads is P4's choice, not made here.
 - *"Every typed interface test T at {q}"* is the tests' universe at `{o : B}` (`TestUniverse`,
   typed with finite support and no internal links), and the verdict is `P_sh` at `L` (`PSh`), as
   `EquivC` reads it.
 - *The observer is a union*, `(point i c).disjointUnion T`, the point's star first, as the base
   writes unions of a member and a test (`pairUnion`).
 
-**Choice.** No `Classical.choice`: `inputObserver`, `EquivIn`, `ArrowEquivIn` and the statement
-`equivCImpliesEquivIn`.
+**Choice.** No `Classical.choice`: `inputObserver`, `EquivInBy`, `EquivIn`, `ArrowEquivIn` and the
+statement `equivCImpliesEquivIn`.
 
-**Ledger** (plan §4). Scope: shared-input. Supplied here: S2.in, `EquivIn` and `ArrowEquivIn` (ET
-record §1, l. 27; ET report l. 96, l. 161). Support: `inputObserver` (S2.in). Target (generated, lean
+**Ledger** (plan §4). Scope: shared-input. Supplied here: S2.in, `EquivInBy`, `EquivIn` and
+`ArrowEquivIn` (ET record §1, l. 27; ET report l. 96, l. 161; `EquivInBy`'s parameters at FS's
+request, #58 record 7411227784). Support: `inputObserver` (S2.in). Target (generated, lean
 target until its proof): `equivCImpliesEquivIn` (G1.eqc, given S0.* and S2.in: no G2 item names a
 comparison of equalities, and G1.eqc is the generated item of the equality on arrows). Generated
 here: nothing else.
@@ -78,15 +89,28 @@ def inputObserver (i : StableSite) (c : Term signature) (T : RawConstellation si
     RawConstellation signature :=
   (point i c).disjointUnion T
 
+/-- **The input equality, for a given pole and each member at its own location** (S5; supplied;
+ledger S2.in; ET record §1, l. 27; ET report §1.3, R5, l. 161; FS's request, #58 record
+7411227784): `f`, verdicts read by `pole` at its location `Lf`, and `g`, at `Lg`, get the same
+verdict against `[−i(c)] ⊎ T` (`inputObserver`) for every closed value `c` of `A` and every
+interface test `T` at `{o : B}`, blank stars and pads included. The probes are ET's, at the
+interface sites `i` and `o` only, so members whose internal sites differ compare through them. At
+`P_sh` and one location it is ET's (S5), `EquivIn`. No choice. -/
+def EquivInBy (pole : Location S → RawConstellation signature → RawConstellation signature → Prop)
+    (Lf Lg : Location S) (i : StableSite) (A : CaseSort S.Base) (o : StableSite)
+    (B : CaseSort S.Base) (f g : RawConstellation signature) : Prop :=
+  ∀ c, IsValue S A c → ∀ T, TestUniverse (Location.single o B) T →
+    (pole Lf f (inputObserver i c T) ↔ pole Lg g (inputObserver i c T))
+
 /-- **The input equality `f ≃_in g`** (S5; supplied; ledger S2.in; ET record §1, l. 27; ET report
 §1.1, l. 96, and §1.3, R5, l. 161): at the location `L`, with the input `i` of sort `A` and the
 output `o` of sort `B`, `f` and `g` get the same verdict under `P_sh` against `[−i(c)] ⊎ T`
 (`inputObserver`) for every closed value `c` of `A` and every interface test `T` at `{o : B}`,
-blank stars and pads included. At an uninhabited `A` it relates every pair. No choice. -/
+blank stars and pads included: `EquivInBy` at the pole `P_sh`, both members at `L`. At an
+uninhabited `A` it relates every pair. No choice. -/
 def EquivIn (L : Location S) (i : StableSite) (A : CaseSort S.Base) (o : StableSite)
     (B : CaseSort S.Base) (f g : RawConstellation signature) : Prop :=
-  ∀ c, IsValue S A c → ∀ T, TestUniverse (Location.single o B) T →
-    (PSh L f (inputObserver i c T) ↔ PSh L g (inputObserver i c T))
+  EquivInBy PSh L L i A o B f g
 
 /-- **`≃_in` at the arrows' placement** `⊢ A^⊥, B` (S5; supplied; ledger S2.in; ET report §1.3, R5,
 l. 161, "At {p : A, q : B}"): `EquivIn` at `arrowLocation κ a b`, with the input `(0, [])` of sort

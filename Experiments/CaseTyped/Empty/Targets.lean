@@ -541,7 +541,7 @@ def trilemmaPassingArrows : Prop :=
       ∀ T, TestUniverse (zeroLocation zero B) T → ¬ PSh (zeroLocation zero B) e T
 
 /-- **The statement: `[] ⊎ []` meets all three requirements, and fails every observation** (target;
-ledger G2.trilemma, given S0.*, S1.wire, S2.zero and S2.Ex0; VET record ll. 37–40: "ET's open problem
+ledger G2.trilemma, given S0.*, S1.wire, S2.zero, S2.RA and S2.Ex0; VET record ll. 37–40: "ET's open problem
 1 is refuted as stated. Take e = [] ⊎ [], two blank stars. It is a member out of 0 … E8 holds on the
 nose, under Ex⁰: h ∘ e = e … (B2) holds under the unchanged pole. Both sides contain the two blank
 stars, so both always fail"; l. 56, corner D: "It is neither RA nor material"; VET report §1.1 (c),

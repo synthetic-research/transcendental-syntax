@@ -73,12 +73,13 @@ not defined here.
 `zeroCategoryOf` inherit it.
 
 **Ledger** (plan §4). Scope: empty. Support (lean target, as a specification's definitions are):
-`ZeroArrow`, `ZeroRep`, `zeroSetoid`, `ZeroHom`, `ZeroHom.ofRep`, `zeroId` and `zeroIdentityAt`
-(G2.notest, given S0.*, S2.zero and S2.RA: the hom-sets of E6); `zeroExecutionsAt`, `zeroLemmaAAt`,
-`zeroCongrAt`, `zeroUnitsAt`, `zeroAssocAt`, `ZeroRep.id`, `ZeroRep.comp`, `ZeroHom.id`,
-`ZeroHom.comp`, `zeroClassLawsAt` and `zeroCategoryOf` (G2.absorb, given S0.*, S1.wire, S2.zero,
-S2.RA and S2.Ex0, with L.hMGU for `zeroExecutionsAt` and what reads it: M⁰ is a category under Ex⁰,
-E8 (c)). Supplied here: nothing. Generated here: nothing.
+`ZeroArrow`, `ZeroRep`, `zeroSetoid`, `ZeroHom`, `ZeroHom.ofRep`, `zeroId`, `zeroIdentityAt`,
+`ZeroRep.id` and `ZeroHom.id` (G2.notest, given S0.*, S2.zero and S2.RA: the hom-sets of E6);
+`zeroLemmaAAt`, `zeroCongrAt`, `zeroUnitsAt` and `zeroAssocAt` (G2.absorb, given S0.*, S1.wire,
+S2.zero, S2.RA and S2.Ex0: M⁰ is a category under Ex⁰, E8 (c)); `zeroExecutionsAt`,
+`ZeroRep.comp`, `ZeroHom.comp`, `zeroClassLawsAt` and `zeroCategoryOf` (G2.absorb, with L.hMGU
+besides, for the existence of composites that they read). Supplied here: nothing. Generated here:
+nothing.
 
 **Imports.** `CaseTyped.Empty.Regime`, and through it `CaseTyped.CutDischarge`
 (`SelectedCompositeExecution`), `CaseTyped.ArrowQuotient` (`arrowQuotientTyping`,
