@@ -2,13 +2,14 @@ import Experiments.CaseTyped.FibreComprehensionUniform
 import Experiments.CaseTyped.FibreComprehensionProofs
 
 /-!
-# R_c⁺: TS's family with its pullbacks along every arrow of `M_c^gen`, uniformly, proved
+# R_c⁺: TS's family, its pullbacks along every arrow of `M_c^gen`, stable comprehension, proved
 
 The case-typed regime R_c⁺ (#58, C3) is an experimental alternative in the blueprint's sense
 (role X): semantics that the sources do not define, not ES2022 as printed; (c) stays the established
 reconstruction in the main library. This module proves the targets of
 `CaseTyped.FibreComprehensionUniform` in `M_c^gen`: TS's Theorem 3 uniformly in `σ`, through
-#562's criterion `pullbackByDecoder_of_values` and its `pieces`.
+#562's criterion `pullbackByDecoder_of_values` and its `pieces`, and TS's Theorem 4, stable
+comprehension, as far as its statements need.
 
 **What it proves.**
 - *Sums of lists of sorts*: the closed values of `sumSorts L` are the injections `injAt L k y` of
@@ -44,6 +45,14 @@ reconstruction in the main library. This module proves the targets of
   one-value and two-value bases (`fstRel_one`, `sndRel_one`, `fstRel_two`, `sndRel_two`), and two
   pullback cones of one cospan are isomorphic over their legs, in any category given as data
   (`iso_of_isPullback`), which gives the kernel pair's isomorphism with #562's `kernelPair_holds`.
+- *Stable comprehension* (`stableComprehension_holds`), in any category given as data: the
+  comparison map along `τ` is the mediator, the only arrow making both squares commute
+  (`reindexMap_spec`); stability by pasting (`reindexMap_isPullback`); and naturality, by
+  uniqueness of mediators.
+- *TS's natural model on `M_c^gen`* (`naturalModel_holds`): `1` terminal (#555's `eq_toUnit`); the
+  closed types `a` and `b` (`point_cases`, through `rel_point_iff`, and `const_a_ne_const_b`), with
+  apexes `1 + 1` and `1` (`uniformApex_point`); strict reindexing by the classes' laws; and
+  reindexing on the nose on presentations (`presents_comp`), with the uniform admitted structure.
 
 **Hypotheses.** Each theorem takes what its proof reads, as the targets do. At `genSignature` the
 sort oracle, the code and the closed values are the generated types' (`SortOracle.gen`,
@@ -61,16 +70,20 @@ record (7229504670), §1, Theorem 3, its construction, key lemma and instances; 
 (l. 481), `isPullback_of_pullbackByDecoder` (l. 593), `kernelPair_holds` (l. 966) and
 `pieces_holds` (l. 1160); #498's fullness (Experiments/CaseTyped/ArrowCategory.lean,
 `caseArrow_groundSplit_values`, l. 607, and `exists_caseArrow_of_valueFunction`, l. 647); the
-owner's (Experiments/CaseTyped/ArrowQuotientProofs.lean, `ArrowQuotientHom.rel_id`, l. 548, and
-the statements' proofs `arrowQuotientIdentity_at` to `arrowQuotientClassLaws_at`); the generated
-types' values (Experiments/CaseTyped/PointBiorthogonals.lean, `mem_genValues_iff`, l. 179, and
+owner's (Experiments/CaseTyped/ArrowQuotientProofs.lean, `ArrowQuotientHom.rel_id`, l. 548,
+`ArrowQuotientHom.rel_comp`, l. 556, `ArrowQuotientHom.rel_injective`, l. 538, and the statements'
+proofs `arrowQuotientIdentity_at` to `arrowQuotientClassLaws_at`); #555's terminal object
+(Experiments/CaseTyped/ArrowQuotientUniversalProofs.lean, `caseArrow_toUnitArrow`, l. 196, and
+`eq_toUnit`, l. 240) and injections (`injections_at`, l. 394); the generated types' values
+(Experiments/CaseTyped/PointBiorthogonals.lean, `mem_genValues_iff`, l. 179, and
 `genValues_nodup`, l. 209).
 
 **What is not claimed.** What `CaseTyped.FibreComprehensionUniform` does not state: no category
-with families, natural model or dependent type theory in general, and not stable comprehension
-here; not all pullbacks of the category; nothing about a family with an empty fibre; nothing over
-an infinite base sort such as N; not that the apex's summands are the occurrences of an execution;
-nothing about HoTT, identity types or univalence; no closure of C3 or B1.5.
+with families, natural model or dependent type theory in general, only TS's natural model on
+`M_c^gen` as far as Theorem 4 states it, and the comparison maps of one admitted family; not all
+pullbacks of the category; nothing about a family with an empty fibre; nothing over an infinite
+base sort such as N; not that the apex's summands are the occurrences of an execution; nothing
+about HoTT, identity types or univalence; no closure of C3 or B1.5.
 
 **Choices made here.**
 - *Everything is read on relations*, which determine the classes (D1-b), as #562's proofs do; the
@@ -82,34 +95,42 @@ nothing about HoTT, identity types or univalence; no closure of C3 or B1.5.
 - *The kernel pair's isomorphism is the mediator of #562's cone through the uniform one*, its
   inverse the converse mediator; both composites are identities by uniqueness
   (`iso_of_isPullback`).
+- *Theorem 4's laws are proved for every admitted family in every category given as data*, from
+  uniqueness of mediators and pasting; `M_c^gen` enters through `uniformAdmitted_holds`, the
+  terminal object and the presentations.
 - *Names*: every declaration is in the namespace `FibreComprehensionUniform`.
 
-**Choice.** By the axiom probe, no `Classical.choice` in 23 of the 40: `isValue_sumSorts_iff`,
+**Choice.** By the axiom probe, no `Classical.choice` in 26 of the 49: `isValue_sumSorts_iff`,
 `injAt_inj`, `isValue_fibreInj`, `fibreInj_inj`, `isValue_basePoint`, `basePoint_inj`,
 `genValues_ne_nil`, `index_unique`, `isValue_of_pieceInstance`, `isValue_uniformApex_iff`,
 `piece_unique`, `presents_eq`, `valueFunction_fstRel`, `valueFunction_sndRel`, `presents_agree`,
 `rule_congr`, `iso_of_isPullback`, `getElem?_one`, `getElem?_two`, `fstRel_one`, `sndRel_one`,
-`fstRel_two` and `sndRel_two`. The other 17 use it: through D1-b and IC6 in #562's relation lemmas
-(`rel_display_fibreInj`, `fibreInj_of_rel_display`, `cone_iff_piece`, `valueFunction_jointRel`,
-`apexValues_of_rels`, `decoder_values`), the case analysis of the decoder's relation
+`fstRel_two`, `sndRel_two`, `uniformApex_point`, `rel_point_iff` and `const_a_ne_const_b`. The
+other 23 use it: through D1-b and IC6 in #562's relation lemmas (`rel_display_fibreInj`,
+`fibreInj_of_rel_display`, `cone_iff_piece`, `valueFunction_jointRel`, `apexValues_of_rels`,
+`decoder_values`, `point_cases`), the case analysis of the decoder's relation
 (`valueFunction_decoderRel`), IC6 and finite choice in #498's fullness
 (`exists_class_of_valueFunction`, `groundSplit_presents`), the classical presentation
-(`exists_presents`), and the owner's composition, #555's pairing or `CompositeExecution`
-(`pullback_of_rels` and the six targets' proofs).
+(`exists_presents`), the chosen comparison map (`reindexMap_spec`, `reindexMap_isPullback`), and
+the owner's composition, #555's pairing or `CompositeExecution` (`pullback_of_rels`,
+`presents_comp` and the eight targets' proofs).
 
 **Ledger** (plan §4). Scope: base. Generated here: `uniformPullback_holds`, `instancesAgree_holds`,
-`uniformAdmitted_holds` and `pullback_of_rels` (G1.comp, given S0.*, S1.syntax and S1.wire);
-`uniformPieces_holds` and `uniformAdmittedHMGU_holds` (G1.comp, given S0.*, S1.syntax, S1.wire and
-L.hMGU); `presentations_holds` (G1.cmor, given S0.* and S1.syntax); `exists_presents` and
-`exists_class_of_valueFunction` (G1.cmor, given S0.*); `cone_iff_piece` and `apexValues_of_rels`
-(G1.comp, given S0.* and S1.syntax). Support, proved: `isValue_sumSorts_iff`, `injAt_inj`,
-`isValue_fibreInj`, `fibreInj_inj`, `isValue_basePoint`, `basePoint_inj`, `genValues_ne_nil`,
-`index_unique`, `isValue_of_pieceInstance`, `isValue_uniformApex_iff`, `piece_unique`,
-`getElem?_one` and `getElem?_two` (S0.pres); `rel_display_fibreInj`, `fibreInj_of_rel_display`,
-`presents_eq` and `presents_agree` (S0.sequent); `valueFunction_fstRel`, `valueFunction_sndRel`,
-`valueFunction_decoderRel`, `valueFunction_jointRel` and `groundSplit_presents` (G1.cmor);
-`decoder_values`, `rule_congr`, `iso_of_isPullback`, `fstRel_one`, `sndRel_one`, `fstRel_two` and
-`sndRel_two` (G1.comp). Supplied here: nothing.
+`uniformAdmitted_holds`, `pullback_of_rels` and `naturalModel_holds` (G1.comp, given S0.*,
+S1.syntax and S1.wire); `uniformPieces_holds` and `uniformAdmittedHMGU_holds` (G1.comp, given
+S0.*, S1.syntax, S1.wire and L.hMGU); `presentations_holds` (G1.cmor, given S0.* and S1.syntax);
+`exists_presents` and `exists_class_of_valueFunction` (G1.cmor, given S0.*); `cone_iff_piece`,
+`apexValues_of_rels` and `point_cases` (G1.comp, given S0.* and S1.syntax);
+`stableComprehension_holds` and `reindexMap_isPullback` (G1.comp). Support, proved:
+`isValue_sumSorts_iff`, `injAt_inj`, `isValue_fibreInj`, `fibreInj_inj`, `isValue_basePoint`,
+`basePoint_inj`, `genValues_ne_nil`, `index_unique`, `isValue_of_pieceInstance`,
+`isValue_uniformApex_iff`, `piece_unique`, `getElem?_one` and `getElem?_two` (S0.pres);
+`rel_display_fibreInj`, `fibreInj_of_rel_display`, `presents_eq`, `presents_agree`,
+`rel_point_iff` and `const_a_ne_const_b` (S0.sequent); `valueFunction_fstRel`,
+`valueFunction_sndRel`, `valueFunction_decoderRel`, `valueFunction_jointRel` and
+`groundSplit_presents` (G1.cmor); `decoder_values`, `rule_congr`, `iso_of_isPullback`,
+`fstRel_one`, `sndRel_one`, `fstRel_two`, `sndRel_two`, `reindexMap_spec` and `uniformApex_point`
+(G1.comp); `presents_comp` (G1.comp, given S0.* and S1.wire). Supplied here: nothing.
 
 **Imports.** `CaseTyped.FibreComprehensionUniform`, for the statements; and
 `CaseTyped.FibreComprehensionProofs`, for #562's lemmas and targets' proofs, and through it
@@ -901,6 +922,179 @@ theorem instancesAgree_holds : instancesAgree := by
       exact h₁
     · rw [← hsnd₁, ← hsnd₂]
       exact h₂
+
+/-! ## TS's Theorem 4: stable comprehension -/
+
+section Stable
+
+variable {𝒞 : LocalisedStellar.CategoryData} {E Γ : 𝒞.Obj} {p : 𝒞.Hom E Γ} (h : Admitted 𝒞 p)
+
+/-- **The comparison map is the mediator** (support; ledger G1.comp): it makes both squares
+commute, `fst σ ∘ q = fst σ'` and `snd σ ∘ q = τ ∘ snd σ'`, and it is the only arrow that does,
+by the chosen pullback's universal property (`Classical.choose_spec`). -/
+theorem reindexMap_spec {Δ Δ' : 𝒞.Obj} (σ : 𝒞.Hom Δ Γ) (τ : 𝒞.Hom Δ' Δ) {σ' : 𝒞.Hom Δ' Γ}
+    (hτ : 𝒞.comp σ τ = σ') :
+    (𝒞.comp (h.cone σ).fst (reindexMap h σ τ hτ) = (h.cone σ').fst ∧
+      𝒞.comp (h.cone σ).snd (reindexMap h σ τ hτ) = 𝒞.comp τ (h.cone σ').snd) ∧
+    ∀ m : 𝒞.Hom (h.apex σ') (h.apex σ), 𝒞.comp (h.cone σ).fst m = (h.cone σ').fst →
+      𝒞.comp (h.cone σ).snd m = 𝒞.comp τ (h.cone σ').snd → m = reindexMap h σ τ hτ := by
+  unfold reindexMap
+  exact Classical.choose_spec (h.isPullback σ (h.apex σ') trivial _)
+
+/-- **Stability, by pasting** (generated; ledger G1.comp; TS record 7229504670, §1, Theorem 4,
+"Stability holds by pasting"), in any category given as data: the comparison map along `τ` and the
+chosen display map along `σ'` are a pullback of the display map along `σ` along `τ`, relative to
+every object. A cone `(e₁, e₂)` over `snd σ` and `τ` gives the cone `(fst σ ∘ e₁, e₂)` over `p` and
+`σ'`, whose mediator `n` through the chosen pullback along `σ'` is the one asked: `q ∘ n = e₁`, both
+mediating `(fst σ ∘ e₁, snd σ ∘ e₁)` through the chosen pullback along `σ`, and uniqueness by the
+pullback along `σ'`. -/
+theorem reindexMap_isPullback {Δ Δ' : 𝒞.Obj} (σ : 𝒞.Hom Δ Γ) (τ : 𝒞.Hom Δ' Δ)
+    {σ' : 𝒞.Hom Δ' Γ} (hτ : 𝒞.comp σ τ = σ') :
+    ∃ cn : 𝒞.Cone (h.cone σ).snd τ (h.apex σ'),
+      cn.fst = reindexMap h σ τ hτ ∧ cn.snd = (h.cone σ').snd ∧
+        𝒞.IsPullback (fun _ => True) cn := by
+  obtain ⟨⟨hm₁, hm₂⟩, -⟩ := reindexMap_spec h σ τ hτ
+  refine ⟨⟨reindexMap h σ τ hτ, (h.cone σ').snd, hm₂⟩, rfl, rfl, fun D _ e => ?_⟩
+  have hcomm : 𝒞.comp p (𝒞.comp (h.cone σ).fst e.fst) = 𝒞.comp σ' e.snd := by
+    rw [← 𝒞.assoc, (h.cone σ).comm, 𝒞.assoc, e.comm, ← 𝒞.assoc, hτ]
+  obtain ⟨n, ⟨hn₁, hn₂⟩, hnu⟩ :=
+    h.isPullback σ' D trivial ⟨𝒞.comp (h.cone σ).fst e.fst, e.snd, hcomm⟩
+  have hn₁' : 𝒞.comp (h.cone σ').fst n = 𝒞.comp (h.cone σ).fst e.fst := hn₁
+  have hn₂' : 𝒞.comp (h.cone σ').snd n = e.snd := hn₂
+  have hcomm₀ : 𝒞.comp p (𝒞.comp (h.cone σ).fst e.fst) =
+      𝒞.comp σ (𝒞.comp (h.cone σ).snd e.fst) := by
+    rw [← 𝒞.assoc, (h.cone σ).comm, 𝒞.assoc]
+  obtain ⟨k, -, hku⟩ := h.isPullback σ D trivial
+    ⟨𝒞.comp (h.cone σ).fst e.fst, 𝒞.comp (h.cone σ).snd e.fst, hcomm₀⟩
+  have hmn : 𝒞.comp (reindexMap h σ τ hτ) n = e.fst := by
+    have e₁ : 𝒞.comp (reindexMap h σ τ hτ) n = k := by
+      refine hku _ ?_ ?_
+      · show 𝒞.comp (h.cone σ).fst (𝒞.comp (reindexMap h σ τ hτ) n) =
+          𝒞.comp (h.cone σ).fst e.fst
+        rw [← 𝒞.assoc, hm₁, hn₁']
+      · show 𝒞.comp (h.cone σ).snd (𝒞.comp (reindexMap h σ τ hτ) n) =
+          𝒞.comp (h.cone σ).snd e.fst
+        rw [← 𝒞.assoc, hm₂, 𝒞.assoc, hn₂', e.comm]
+    exact e₁.trans (hku e.fst rfl rfl).symm
+  refine ⟨n, ⟨hmn, hn₂'⟩, fun n' h₁ h₂ => hnu n' ?_ h₂⟩
+  show 𝒞.comp (h.cone σ').fst n' = 𝒞.comp (h.cone σ).fst e.fst
+  rw [← hm₁, 𝒞.assoc, h₁]
+
+end Stable
+
+/-- **`stableComprehension`, proved** (generated; ledger G1.comp): the squares
+(`reindexMap_spec`); stability by pasting (`reindexMap_isPullback`); and naturality by uniqueness
+of mediators: the identity mediates the cone of `σ` through itself, and the composite of the
+comparison maps along `τ` and `τ'` mediates the cone that defines the comparison map along
+`τ ∘ τ'`, by associativity. Equalities of arrows. No choice beyond the comparison maps'. -/
+theorem stableComprehension_holds : stableComprehension := by
+  intro 𝒞 E Γ p h
+  refine ⟨fun σ τ σ' hτ => ⟨(reindexMap_spec h σ τ hτ).1, reindexMap_isPullback h σ τ hτ⟩,
+    fun σ => ?_, fun σ τ τ' σ' σ'' hτ hτ' h₃ => ?_⟩
+  · exact ((reindexMap_spec h σ (𝒞.id _) (𝒞.comp_id σ)).2 (𝒞.id _) (𝒞.comp_id _)
+      (by rw [𝒞.comp_id, 𝒞.id_comp])).symm
+  · obtain ⟨⟨h₁₁, h₁₂⟩, -⟩ := reindexMap_spec h σ τ hτ
+    obtain ⟨⟨h₂₁, h₂₂⟩, -⟩ := reindexMap_spec h σ' τ' hτ'
+    refine ((reindexMap_spec h σ (𝒞.comp τ τ') h₃).2 _ ?_ ?_).symm
+    · rw [← 𝒞.assoc, h₁₁, h₂₁]
+    · rw [← 𝒞.assoc, h₁₂, 𝒞.assoc, h₂₂, ← 𝒞.assoc]
+
+section NaturalModel
+
+variable {Δ Δ' : CaseSort genSignature.Base}
+
+/-- **Reindexing on the nose on presentations** (support; ledger G1.comp, given S0.* and S1.wire;
+TS record 7229504670, §1, Theorem 4, "on the nose on canonical presentations"): if `c` presents
+`σ` and `t` gives `τ`'s values, then `c ∘ t` presents `σ ∘ τ`, by the relation of a composite
+(`ArrowQuotientHom.rel_comp`). -/
+theorem presents_comp {hs : arrowQuotientSeparationAt genSignature}
+    (hex : arrowQuotientExecutionsAt genSignature) (hA : arrowQuotientLemmaAAt genSignature)
+    (hc : arrowQuotientCongrAt genSignature) {σ : ArrowQuotientHom Δ (twoSort genSignature)}
+    {τ : ArrowQuotientHom Δ' Δ} {c : Term signature → Bool} {t : Term signature → Term signature}
+    (hσ : Presents hs σ c)
+    (ht : ∀ δ', IsValue genSignature Δ' δ' → ArrowQuotientHom.rel hs τ δ' (t δ')) :
+    Presents hs (ArrowQuotientHom.comp hex hA hc τ σ) (fun δ' => c (t δ')) :=
+  fun δ' hδ' => (ArrowQuotientHom.rel_comp hs hex hA hc τ σ δ' _).mpr
+    ⟨t δ', ht δ' hδ', hσ (t δ') (rel_isValue_class hs τ (ht δ' hδ')).2⟩
+
+/-- **The uniform apex along a point** (support; ledger G1.comp): along a class `1 → 1 + 1` that
+relates `⋆` to `basePoint b`, the apex of every presentation is the fibre `A(b)`. No choice. -/
+theorem uniformApex_point {hs : arrowQuotientSeparationAt genSignature}
+    {σ : ArrowQuotientHom .one (twoSort genSignature)} {c : Term signature → Bool} {b : Bool}
+    (hσ : Presents hs σ c) (hb : ArrowQuotientHom.rel hs σ unitTerm (basePoint b)) :
+    uniformApex .one c = fibreSort genSignature b := by
+  have hcb : c unitTerm = b := basePoint_inj (rel_functional_class hs σ (hσ _ .unit) hb)
+  show fibreSort genSignature (c unitTerm) = _
+  rw [hcb]
+
+/-- **The relation of a class out of `1`** (support; ledger S0.sequent): `⋆ ↦ w`, and nothing else,
+for the value `w` that it relates `⋆` to. No choice. -/
+theorem rel_point_iff {hs : arrowQuotientSeparationAt genSignature}
+    {σ : ArrowQuotientHom .one (twoSort genSignature)} {w : Term signature}
+    (hw : ArrowQuotientHom.rel hs σ unitTerm w) (x y : Term signature) :
+    ArrowQuotientHom.rel hs σ x y ↔ IsValue genSignature .one x ∧ y = w := by
+  constructor
+  · intro hxy
+    have hx := (rel_isValue_class hs σ hxy).1
+    rw [eq_unitTerm_of_isValue_one hx] at hxy
+    exact ⟨hx, rel_functional_class hs σ hxy hw⟩
+  · rintro ⟨hx, rfl⟩
+    rw [eq_unitTerm_of_isValue_one hx]
+    exact hw
+
+/-- **The closed types are `a` and `b`** (generated; ledger G1.comp, given S0.* and S1.syntax; TS
+record 7229504670, §1, Theorem 4, "The closed types are a and b"): every class `1 → 1 + 1` is the
+constant class at `a` or at `b`, its relation being that of one of them (`rel_point_iff`, #562's
+`rel_const`), and the relation of a class determining it (D1-b). -/
+theorem point_cases (hs : arrowQuotientSeparationAt genSignature)
+    (ha : ConstAt genSignature .one (twoSort genSignature) (inlTerm unitTerm))
+    (hb : ConstAt genSignature .one (twoSort genSignature) (inrTerm unitTerm))
+    (σ : ArrowQuotientHom .one (twoSort genSignature)) : σ = const ha ∨ σ = const hb := by
+  obtain ⟨z, hz⟩ := rel_total_class isValue_genValue hs σ
+    (InTWith.unit : IsValue genSignature .one unitTerm)
+  rcases isValue_sum_inv (rel_isValue_class hs σ hz).2 with ⟨u, rfl, hu⟩ | ⟨u, rfl, hu⟩
+  · rw [eq_unitTerm_of_isValue_one hu] at hz
+    exact .inl (ArrowQuotientHom.rel_injective hs (funext fun x => funext fun y => propext
+      ((rel_point_iff hz x y).trans (rel_const isValue_genValue hs ha (.inl .unit) x y).symm)))
+  · rw [eq_unitTerm_of_isValue_one hu] at hz
+    exact .inr (ArrowQuotientHom.rel_injective hs (funext fun x => funext fun y => propext
+      ((rel_point_iff hz x y).trans (rel_const isValue_genValue hs hb (.inr .unit) x y).symm)))
+
+/-- **The two closed types differ** (support; ledger S0.sequent): the constant class at `a` relates
+`⋆` to `a`, the one at `b` only to `b` (#562's `rel_const`). -/
+theorem const_a_ne_const_b (hs : arrowQuotientSeparationAt genSignature)
+    (ha : ConstAt genSignature .one (twoSort genSignature) (inlTerm unitTerm))
+    (hb : ConstAt genSignature .one (twoSort genSignature) (inrTerm unitTerm)) :
+    const ha ≠ const hb := by
+  intro hab
+  have h := (rel_const isValue_genValue hs ha (.inl .unit) unitTerm (inlTerm unitTerm)).mpr
+    ⟨.unit, rfl⟩
+  rw [hab] at h
+  exact inlTerm_ne_inrTerm ((rel_const isValue_genValue hs hb (.inr .unit) _ _).mp h).2
+
+end NaturalModel
+
+/-- **`naturalModel`, proved** (generated; ledger G1.comp, given S0.*, S1.syntax and S1.wire): `1`
+terminal by #555's `eq_toUnit`; the closed types (`point_cases`, `const_a_ne_const_b`) and their
+apexes (`uniformApex_point`); strict reindexing by the classes' unit and associativity laws (`hl`);
+representability with the uniform apexes (`uniformAdmitted_holds`), and reindexing on the nose on
+presentations (`presents_comp`). -/
+theorem naturalModel_holds : naturalModel := by
+  intro hs hι hex hA hc hl hpc hpk hp ha hb
+  have hT : ToUnitAt genSignature := ArrowQuotientUniversal.caseArrow_toUnitArrow isValue_genValue
+  obtain ⟨⟨h, hapex⟩, -, -⟩ := uniformAdmitted_holds hs hι hex hA hc hl hpc hpk
+    (ArrowQuotientUniversal.injections_at isValue_genValue) hp
+  refine ⟨fun D f g => ?_, point_cases hs ha hb, const_a_ne_const_b hs ha hb,
+    fun c hσ => uniformApex_point (b := true) hσ
+      ((rel_const isValue_genValue hs ha (.inl .unit) _ _).mpr ⟨.unit, rfl⟩),
+    fun c hσ => uniformApex_point (b := false) hσ
+      ((rel_const isValue_genValue hs hb (.inr .unit) _ _).mpr ⟨.unit, rfl⟩),
+    fun Δ Δ' Δ'' σ τ τ' => ⟨(hl.1 Δ _ σ).1, (hl.2 Δ'' Δ' Δ _ τ' τ σ).symm⟩,
+    fun Δ Δ' σ τ u hu => ?_, h, hapex, fun Δ Δ' σ τ c t hσ ht =>
+      ⟨presents_comp hex hA hc hσ ht, hapex _ _ _ (presents_comp hex hA hc hσ ht)⟩⟩
+  · exact (ArrowQuotientUniversal.eq_toUnit SortOracle.gen isValue_genValue hT f).trans
+      (ArrowQuotientUniversal.eq_toUnit SortOracle.gen isValue_genValue hT g).symm
+  · rw [hl.2 Δ' Δ _ _ τ u (display hp), hu]
 
 end FibreComprehensionUniform
 

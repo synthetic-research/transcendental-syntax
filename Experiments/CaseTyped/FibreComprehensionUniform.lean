@@ -13,9 +13,9 @@ far as its statements need. #562 (`CaseTyped.FibreComprehension`) gave the four 
 criterion `pullbackByDecoder_of_values` and the pieces; here the apex and the decoder are uniform,
 and #562's four pullbacks are instances. Statement first: this module holds the definitions and
 every target as a `def … : Prop`, **with no proof but those a definition needs**. Theorem 3's six
-statements were committed before any proof, and are now proved, each in full, in
-`CaseTyped.FibreComprehensionUniformProofs`; Theorem 4's two were committed after them, before
-their proofs.
+statements were committed before any proof, and Theorem 4's two after Theorem 3's proofs and
+before their own; the eight targets are now proved, each in full, in
+`CaseTyped.FibreComprehensionUniformProofs`.
 
 **Where.** `M_c^gen`: the owner's category (`CaseTyped.ArrowQuotient`) at `genSignature`, whose
 sorts are the generated types `1`, `+` and `×` and whose arrows are the `≃_c`-classes of the
@@ -510,10 +510,12 @@ noncomputable def reindexMap {𝒞 : LocalisedStellar.CategoryData} {E Γ : 𝒞
       rw [(h.cone (𝒞.comp σ τ)).comm, 𝒞.assoc]⟩)
 
 /-- **The statement: an admitted family's comprehension is stable, and its comparison maps are
-natural** (target; ledger G1.comp; TS record 7229504670, §1, Theorem 4, "Representability is
-natural in Δ. Stability holds by pasting"; VTs record 7230621504, §1, "Representability natural in
-Δ, stability, and strict reindexing, with every naturality square checked"), in any category given
-as data, for every admitted family `p` and its comparison maps `q` along `τ`, `σ ∘ τ = σ'`:
+natural** (target, proved in `CaseTyped.FibreComprehensionUniformProofs`:
+`stableComprehension_holds`; ledger G1.comp; TS record 7229504670, §1, Theorem 4,
+"Representability is natural in Δ. Stability holds by pasting"; VTs record 7230621504, §1,
+"Representability natural in Δ, stability, and strict reindexing, with every naturality square
+checked"), in any category given as data, for every admitted family `p` and its comparison maps
+`q` along `τ`, `σ ∘ τ = σ'`:
 1. *the squares*: `fst σ ∘ q = fst σ'` and `snd σ ∘ q = τ ∘ snd σ'`;
 2. *stability, by pasting*: `(q, snd σ')` is a pullback of the display map `snd σ` along `τ`,
    relative to every object: reindexing along `σ ∘ τ` is reindexing along `σ`, then along `τ`;
@@ -537,8 +539,9 @@ def stableComprehension : Prop :=
       (h₃ : 𝒞.comp σ (𝒞.comp τ τ') = σ''),
       reindexMap h σ (𝒞.comp τ τ') h₃ = 𝒞.comp (reindexMap h σ τ hτ) (reindexMap h σ' τ' hτ')
 
-/-- **The statement: TS's natural model on `M_c^gen`, as far as Theorem 4 states it** (target;
-ledger G1.comp, given S0.*, S1.syntax and S1.wire; TS record 7229504670, §1, Theorem 4, "A natural
+/-- **The statement: TS's natural model on `M_c^gen`, as far as Theorem 4 states it** (target,
+proved in `CaseTyped.FibreComprehensionUniformProofs`: `naturalModel_holds`; ledger G1.comp, given
+S0.*, S1.syntax and S1.wire; TS record 7229504670, §1, Theorem 4, "A natural
 model on M_c^gen, with 1 terminal. The closed types are a and b, with 1.A[a] = 1+1 and 1.A[b] = 1
 … Reindexing is strict on ≃_c-classes, and on the nose on canonical presentations"), in the owner's
 category at `genSignature`, at every proof of its hypotheses, the types over `Δ` being the classes
