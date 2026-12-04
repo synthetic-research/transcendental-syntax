@@ -498,6 +498,8 @@ Experiments.CaseTyped.DirectWitnessesProofs	X
 Experiments.CaseTyped.FibreComprehensionUniform	X
 Experiments.CaseTyped.FibreComprehensionUniformProofs	X
 Experiments.CaseTyped.FibreComprehensionUniformCalibration	X
+Experiments.CaseTyped.IdentityFamilyObstruction	X
+Experiments.CaseTyped.IdentityFamilyObstructionProofs	X
 Experiments.CaseTyped.EmptyTypeCalibration	X
 Experiments.CaseTyped.ProvenanceCalibration	X
 Experiments.CaseTyped.AnchoredProbes	X
@@ -555,6 +557,8 @@ Experiments.CaseTyped.Naturals.PM	X
 Experiments.CaseTyped.Naturals.PMQuadrant	X
 Experiments.CaseTyped.Naturals.PMMembers	X
 Experiments.CaseTyped.Naturals.PMCalibration	X
+Experiments.CaseTyped.Naturals.DoublingObstruction	X
+Experiments.CaseTyped.Naturals.DoublingObstructionProofs	X
 Experiments.CaseTyped.ContextualCongruence	X
 Experiments.CaseTyped.ContextualCongruenceProofs	X
 Experiments.CaseTyped.ContextualCongruenceCalibration	X
