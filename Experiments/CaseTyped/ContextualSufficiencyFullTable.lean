@@ -510,6 +510,30 @@ private theorem agreeOneClasses_of_agreeMultiplicity {Φ Ψ X : RawConstellation
     fun f ⟨a, ha⟩ => ⟨f.forward a, fun b' => by rw [← f.rightInv b', ha (f.backward b')]⟩
   exact ⟨key f, key f.symm⟩
 
+/-- The indices of a split test's classes lie in one list (a private helper): the legs' stars and
+consumers are below the arrow's length and the split's, and the lone consumers below the split's;
+which pairs are legs is decided classically. -/
+private theorem splitIndex_cover (l : Cases) (c : Term signature) (G : GuardFamily genSignature) :
+    ∃ L : List (SplitIndex l c G), ∀ i, i ∈ L := by
+  classical
+  let legs : List (LegIndex l c G) := (List.range l.length).flatMap fun k =>
+    (List.range G.length).filterMap fun s =>
+      if h : ¬ MatchesAt l c k ∧ OutputMeets l G k s then some ⟨(k, s), h⟩ else none
+  let lones : List (LoneIndex l G) := (List.range G.length).filterMap fun s =>
+    if h : s < G.length ∧ ∀ k, ¬ OutputMeets l G k s then some ⟨s, h⟩ else none
+  refine ⟨none :: (legs.map (some ∘ Sum.inl) ++ lones.map (some ∘ Sum.inr)), ?_⟩
+  rintro (_ | (⟨⟨k, s⟩, hq⟩ | ⟨s, hs⟩))
+  · exact List.mem_cons_self
+  · obtain ⟨p, g, hk, hg, -⟩ := hq.2
+    have hk' : k < l.length := (List.getElem?_eq_some_iff.mp hk).1
+    have hs' : s < G.length := (List.getElem?_eq_some_iff.mp hg).1
+    refine List.mem_cons_of_mem _ (List.mem_append_left _ (List.mem_map.mpr
+      ⟨⟨(k, s), hq⟩, List.mem_flatMap.mpr ⟨k, List.mem_range.mpr hk', ?_⟩, rfl⟩))
+    exact List.mem_filterMap.mpr ⟨s, List.mem_range.mpr hs', dite_eq_left hq⟩
+  · refine List.mem_cons_of_mem _ (List.mem_append_right _ (List.mem_map.mpr
+      ⟨⟨s, hs⟩, ?_, rfl⟩))
+    exact List.mem_filterMap.mpr ⟨s, List.mem_range.mpr hs.1, dite_eq_left hs⟩
+
 end Table
 
 end ContextualSufficiencyFullTable
@@ -538,6 +562,20 @@ theorem splitOrVarPointMultiplicity_holds : splitOrVarPointMultiplicity := by
       exact ⟨(f.symm.trans π).trans f'⟩
   exact ⟨hmult, fun l l' hf hf' hI X hX =>
     agreeOneClasses_of_agreeMultiplicity (hmult l l' hf hf' hI X hX)⟩
+
+/-- **`⊥fin` over the split tests or the typed points, proved** (generated; ledger G1.eqc, given
+S0.*; the statement `splitOrVarPointFin`): the classes are the images of an index that lies in one
+list, the stars at a typed point (`varPointCensus_holds`), `SplitIndex` at a split test
+(`splitCensus_holds`), whose legs and lone consumers are below the stars and the consumers. Choice:
+through the class carrier. -/
+theorem splitOrVarPointFin_holds : splitOrVarPointFin := by
+  intro A B Asel hA l hf X hX
+  rcases hX with ⟨c, G, hc, hG, rfl⟩ | ⟨Δ, p, e, hp, rfl⟩
+  · obtain ⟨-, cls, hs, -, -⟩ := (splitCensus_holds A B l hf c G hc hG).2 Asel hA
+    obtain ⟨L, hL⟩ := splitIndex_cover l c G
+    exact ⟨L.map cls, fun d => let ⟨i, hi⟩ := hs d; hi ▸ List.mem_map_of_mem (hL i)⟩
+  · obtain ⟨-, cls, hs, -, -⟩ := (varPointCensus_holds A B l hf Δ p hp e).2 Asel hA
+    exact ⟨List.ofFn cls, fun d => let ⟨k, hk⟩ := hs d; List.mem_ofFn.mpr ⟨k, hk.symm⟩⟩
 
 end ContextualSufficiencyFull
 

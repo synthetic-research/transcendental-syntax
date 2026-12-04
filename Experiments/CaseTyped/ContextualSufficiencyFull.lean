@@ -30,12 +30,12 @@ proof. That step left the nine statements of items 2 and 3 as targets, its proof
 brief's 1,500 lines. The next step proves the four statements of item 2, and none was found false:
 `varPointTestAdmissible` and `varPointCensus`, in `CaseTyped.ContextualSufficiencyFullTable`, and
 the separators `varPointEntriesSeparator` and `varPointOneSeparator`, in
-`CaseTyped.ContextualSufficiencyFullTableCalibration`. Of item 3, `splitOrVarPointMultiplicity` is
-proved, in `CaseTyped.ContextualSufficiencyFullTable`; the other four stay targets, each with its
-hand argument in its docstring. The module's code has not changed since the commit that stated
-it, apart from one renaming that the review of #570 asked for: the union of the two classes,
-`FullTestClass` when stated, is `SplitOrVarPointTestClass`, a name for what it is, a selected
-subfamily of B18's tests; and the five statements of item 3, `fullMultiplicity`, `fullFin`,
+`CaseTyped.ContextualSufficiencyFullTableCalibration`. Of item 3, `splitOrVarPointMultiplicity` and
+`splitOrVarPointFin` are proved, in `CaseTyped.ContextualSufficiencyFullTable`; the other three stay
+targets, each with its hand argument in its docstring. The module's code has not changed since the
+commit that stated it, apart from one renaming that the review of #570 asked for: the union of the
+two classes, `FullTestClass` when stated, is `SplitOrVarPointTestClass`, a name for what it is, a
+selected subfamily of B18's tests; and the five statements of item 3, `fullMultiplicity`, `fullFin`,
 `fullRoots`, `fullEntries` and `fullSeparators` when stated, are `splitOrVarPointMultiplicity`,
 `splitOrVarPointFin`, `splitOrVarPointRoots`, `splitOrVarPointEntries` and
 `splitOrVarPointSeparators`.**
@@ -638,8 +638,9 @@ def splitOrVarPointMultiplicity : Prop :=
       FragmentContract A B (guardedPartition A B) (SplitOrVarPointTestClass A B)
         (AgreeOneClasses Asel)
 
-/-- **`⊥fin` over `SplitOrVarPointTestClass`: it always holds** (generated; ledger G1.eqc, given
-S0.*): every arrow of the fragment has finitely many classes against every test of
+/-- **`⊥fin` over `SplitOrVarPointTestClass`: it always holds** (generated, proved in
+`CaseTyped.ContextualSufficiencyFullTable`: `splitOrVarPointFin_holds`; ledger G1.eqc, given S0.*):
+every arrow of the fragment has finitely many classes against every test of
 `SplitOrVarPointTestClass`, so every interface meets the contract for it. *By hand:* the classes are
 indexed by the stars, or by `SplitIndex`, whose legs and lone consumers are below the stars and the
 consumers. -/
