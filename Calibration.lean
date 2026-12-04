@@ -25,6 +25,7 @@ import Calibration.HyperexecutionSelectionGate
 import Calibration.InfiniteAcyclic
 import Calibration.LinearLocatedExamples
 import Calibration.LinearTrefoilExamples
+import Calibration.TrefoilMeasurementExamples
 import Calibration.LocatedBehavioursExamples
 import Calibration.MatchableVsExecutable
 import Calibration.MatchingExamples

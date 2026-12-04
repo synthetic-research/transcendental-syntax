@@ -52,7 +52,8 @@ when they are finitely many, and `0` both when there is none and when there are 
 An equality of its values is an equality of this totalised measurement, not of cardinalities, and
 it cannot recover the finiteness observation (`RawConstellation.FiniteClasses`), which tells a
 constellation with no class from one with infinitely many. `HasClassCount` keeps that distinction;
-the `0` is a choice that IN's arbitrary `p` permits.
+the `0` is a choice that IN's arbitrary `p` permits. `TrefoilMeasurementExamples`, in
+`Calibration`, checks this on the empty constellation and #207's loop.
 
 **The hand formula**, by hand from the results cited, not a Lean theorem. When the classes are
 counted for the execution's own selection `S`, IN's measurement for this measure is
@@ -172,7 +173,8 @@ section Count
 variable {Φ Φ' : RawConstellation σ} {A : Bool → Nat → Prop}
 
 /-- **`Φ` has `n` classes** for `A`: its correct saturated classes are in bijection with
-`Fin n`. A cardinality, for finitely many classes: with infinitely many, no `n` qualifies. -/
+`Fin n`. A cardinality, for finitely many classes: with infinitely many, no `n` qualifies
+(`TrefoilMeasurementExamples.finiteClasses_of_hasClassCount`, in `Calibration`). -/
 def RawConstellation.HasClassCount (Φ : RawConstellation σ) (A : Bool → Nat → Prop) (n : Nat) :
     Prop :=
   Nonempty (IndexBijection (RayInjectiveCorrectSaturatedDiagram (quotientOfRaw Φ) A) (Fin n))
@@ -183,7 +185,8 @@ there is one, the number of classes when they are finitely many
 (`RawConstellation.FiniteClasses.hasClassCount`), and `0` otherwise. A totalised measurement, not
 a cardinality: it is `0` both when there is no class and when there are infinitely many. An
 equality of its values is an equality of this measurement, not of cardinalities, and it cannot
-recover the finiteness observation (`RawConstellation.FiniteClasses`). -/
+recover the finiteness observation (`RawConstellation.FiniteClasses`;
+`TrefoilMeasurementExamples.finiteClasses_not_recovered`, in `Calibration`). -/
 noncomputable def RawConstellation.finiteClassCountOrZero (Φ : RawConstellation σ)
     (A : Bool → Nat → Prop) : Nat :=
   if h : ∃ n, Φ.HasClassCount A n then Classical.choose h else 0

@@ -292,6 +292,7 @@ Calibration.HyperexecutionSelectionGate	C
 Calibration.InfiniteAcyclic	C
 Calibration.LinearLocatedExamples	C
 Calibration.LinearTrefoilExamples	C
+Calibration.TrefoilMeasurementExamples	C
 Calibration.LocatedBehavioursExamples	C
 Calibration.MatchableVsExecutable	C
 Calibration.MatchingExamples	C
