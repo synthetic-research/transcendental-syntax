@@ -985,4 +985,177 @@ theorem h3c_chain {v : Term signature} :
 
 end CaseThree
 
+/-- **`inl ⋆` and `inr ⋆` are closed plain terms** (support; ledger S0.pres). No choice. -/
+private theorem ground_inl_inr :
+    Term.Ground (inlTerm unitTerm : Term signature) ∧
+      Term.Ground (inrTerm unitTerm : Term signature) ∧
+      PlainTerm (inlTerm unitTerm : Term signature) ∧ PlainTerm (inrTerm unitTerm : Term signature) :=
+  ⟨ground_of_isValue (S := emptyBaseSignature) (τ := .sum .one .one) (.inl .unit),
+    ground_of_isValue (S := emptyBaseSignature) (τ := .sum .one .one) (.inr .unit),
+    InTWith.plainTerm (S := emptyBaseSignature) (V := fun _ _ => False) (τ := .sum .one .one)
+      (.inl .unit),
+    InTWith.plainTerm (S := emptyBaseSignature) (V := fun _ _ => False) (τ := .sum .one .one)
+      (.inr .unit)⟩
+
+section CaseThreeDiagrams
+
+variable {ρ₀ ρ₁ : SiteRelocation} {B C : ZeroSort} {e T : RawConstellation signature}
+  {k₁ p₁ : Nat} {t₁ : Term signature}
+  (hρ : CompositeRelocations ρ₀ ρ₁) (he : Typed emptyBaseSignature (zeroLocation zero B) e)
+  (hT : Typed emptyBaseSignature (zeroLocation zero C) T)
+  (h₁ : e.rayRef k₁ p₁ = some (LocalisedStellar.siteRay false (rootSite 1) t₁))
+  (honly : ∀ k p b t, e.rayRef k p = some (LocalisedStellar.siteRay b (rootSite 1) t) →
+    k = k₁ ∧ p = p₁)
+  (hTr : ∀ j p y, T.rayRef j p = some y →
+    j = 0 ∧ p = 0 ∧ y = LocalisedStellar.siteRay true (rootSite 1) (inlTerm unitTerm))
+  (hT0 : T.rayRef 0 0 = some (LocalisedStellar.siteRay true (rootSite 1) (inlTerm unitTerm)))
+include hρ he hT h₁ honly hTr hT0
+
+/-- **Against `const_a`, the forced tree `σ–K–const_a–τ` is a correct saturated diagram**
+(support; ledger S0.psh; VET report §1.1 (c), case 3: "σ–K–const_c is a forced tree, and acts as
+the closed point [−q(c)]"): `σ`'s `−(2)(t₁)` meets `K`'s `+(2)(x)`, `K`'s `−(3)(x)` the constant's
+input, and its output `−(1)(inl ⋆)` the test's `+(1)(inl ⋆)`; `t₁` for both `x`s solves it, and
+every ray with a partner is linked. Four vertices. No choice beyond the relocation's. -/
+theorem exists_chainDiagram :
+    ∃ δ : PairDiagram (closureLocation zero B C) (ρ₀.relocate e)
+        (closureTest ρ₁ (twoRayStar (rootSite 0) X (rootSite 1) (inlTerm unitTerm)) T),
+      δ.CorrectSaturated ∧ δ.graph.vertexCount = 4 := by
+  obtain ⟨rK0, rK1, rg0, rg1, rT⟩ := closureUnion_fixedRays (M := ρ₀.relocate e) (T := T)
+    (v := inlTerm unitTerm) hρ
+  obtain ⟨hcq, hcc, hcd⟩ := closureLocation_isCaseTyped zero B C
+  obtain ⟨ga, -, pa, -⟩ := ground_inl_inr
+  have ht₁ : PlainTerm t₁ := by
+    rcases rays_of_typed_zero he h₁ with ⟨b₀, t₀, hy, ht⟩ | hpl
+    · rw [(LocalisedStellar.siteRay_inj hy).2.2]; exact ht
+    · exact absurd hpl LocalisedStellar.siteRay_not_plain
+  obtain ⟨r₁, hr₁i, hr₁v⟩ := RawConstellation.exists_ray_of_rayRef
+    (rayRef_closureUnion_member (g := twoRayStar (rootSite 0) X (rootSite 1) (inlTerm unitTerm))
+      (T := T) hρ h₁)
+  obtain ⟨r₂, hr₂i, hr₂v⟩ := RawConstellation.exists_ray_of_rayRef rK0
+  obtain ⟨s₂, hs₂i, hs₂v⟩ := RawConstellation.exists_ray_of_rayRef rK1
+  obtain ⟨r₃, hr₃i, hr₃v⟩ := RawConstellation.exists_ray_of_rayRef rg0
+  obtain ⟨s₃, hs₃i, hs₃v⟩ := RawConstellation.exists_ray_of_rayRef rg1
+  obtain ⟨r₄, hr₄i, hr₄v⟩ := RawConstellation.exists_ray_of_rayRef ((rT 0 0).trans hT0)
+  have l₁ : DualC (closureLocation zero B C) r₁.value r₂.value := by
+    rw [hr₁v, hr₂v]; exact dualC_of_caseTyped (b := false) hcc ht₁ plainTerm_X
+  have l₂ : DualC (closureLocation zero B C) s₂.value r₃.value := by
+    rw [hs₂v, hr₃v]; exact dualC_of_caseTyped (b := false) hcd plainTerm_X plainTerm_X
+  have l₃ : DualC (closureLocation zero B C) s₃.value r₄.value := by
+    rw [hs₃v, hr₄v]; exact dualC_of_caseTyped (b := false) hcq pa pa
+  let δ := LinkDiagram.ofChain3 r₁ r₂ s₂ r₃ s₃ r₄ l₁ l₂ l₃ (by rw [hr₂i, hs₂i]; decide)
+    (by rw [hr₃i, hs₃i]; decide)
+  refine ⟨δ, ⟨δ.correct_of_solves (ξ := fun w => if w.val = 1 ∨ w.val = 2 then (fun _ => t₁)
+    else fun y => .var y) fun ed => ?_, ?_⟩, rfl⟩
+  · rcases LinkDiagram.fin_three_cases ed with rfl | rfl | rfl
+    · exact (δ.edgeHolds_iff_payloads (e := ⟨0, (by decide : 0 < 3)⟩) hr₁v hr₂v ht₁
+        plainTerm_X).mpr (Term.subst_var t₁)
+    · exact (δ.edgeHolds_iff_payloads (e := ⟨1, (by decide : 1 < 3)⟩) hs₂v hr₃v plainTerm_X
+        plainTerm_X).mpr rfl
+    · exact (δ.edgeHolds_iff_payloads (e := ⟨2, (by decide : 2 < 3)⟩) hs₃v hr₄v pa pa).mpr
+        ((LocalisedStellar.subst_eq_self_of_ground ga _).trans
+          (LocalisedStellar.subst_eq_self_of_ground ga _).symm)
+  · rintro ⟨w, pos⟩ hlk
+    obtain ⟨j, q, hP⟩ := hasPartner_of_linkable hlk
+    rcases w with ⟨_ | _ | _ | _ | n, hw⟩
+    · change PartnerC _ _ (2 * k₁) pos j q at hP
+      have hp : pos = p₁ := by
+        have := partnerC_chain hρ he hT h₁ honly hTr hP
+        omega
+      exact ⟨⟨0, (by decide : 0 < 3)⟩, false, rayPort_ext rfl (hr₁i.trans hp.symm)⟩
+    · change PartnerC _ _ 1 pos j q at hP
+      have := partnerC_chain hρ he hT h₁ honly hTr hP
+      rcases (show pos = 0 ∨ pos = 1 by omega) with rfl | rfl
+      · exact ⟨⟨0, (by decide : 0 < 3)⟩, true, rayPort_ext rfl hr₂i⟩
+      · exact ⟨⟨1, (by decide : 1 < 3)⟩, false, rayPort_ext rfl hs₂i⟩
+    · change PartnerC _ _ 5 pos j q at hP
+      have := partnerC_chain hρ he hT h₁ honly hTr hP
+      rcases (show pos = 0 ∨ pos = 1 by omega) with rfl | rfl
+      · exact ⟨⟨1, (by decide : 1 < 3)⟩, true, rayPort_ext rfl hr₃i⟩
+      · exact ⟨⟨2, (by decide : 2 < 3)⟩, false, rayPort_ext rfl hs₃i⟩
+    · change PartnerC _ _ 3 pos j q at hP
+      have hp : pos = 0 := by
+        have := partnerC_chain hρ he hT h₁ honly hTr hP
+        omega
+      subst hp
+      exact ⟨⟨2, (by decide : 2 < 3)⟩, true, rayPort_ext rfl hr₄i⟩
+    · exact absurd hw (by show ¬ (n + 4 < 4); omega)
+
+/-- **Against `const_b`, no correct saturated diagram meets the forced tree** (support; ledger
+S0.psh; VET report §1.1 (c), case 3: "the two sides of (∗∗) count r + 1 and r + 0"): saturation
+carries a diagram from `σ`, `K` or `const_b` along the forced links to the link of `const_b`'s
+`−(1)(inr ⋆)` with the test's `+(1)(inl ⋆)`, and from the test's star straight to it; that
+equation has no solution. No choice beyond the relocation's. -/
+theorem not_chainVertex
+    {δ : PairDiagram (closureLocation zero B C) (ρ₀.relocate e)
+      (closureTest ρ₁ (twoRayStar (rootSite 0) X (rootSite 1) (inrTerm unitTerm)) T)}
+    (hδ : δ.CorrectSaturated) (w : Fin δ.graph.vertexCount) :
+    δ.map.vertex w ≠ 2 * k₁ ∧ δ.map.vertex w ≠ 1 ∧ δ.map.vertex w ≠ 5 ∧ δ.map.vertex w ≠ 3 := by
+  obtain ⟨rK0, rK1, rg0, rg1, rT⟩ := closureUnion_fixedRays (M := ρ₀.relocate e) (T := T)
+    (v := inrTerm unitTerm) hρ
+  obtain ⟨hcq, hcc, hcd⟩ := closureLocation_isCaseTyped zero B C
+  obtain ⟨ga, gb, pa, pb⟩ := ground_inl_inr
+  have ht₁ : PlainTerm t₁ := by
+    rcases rays_of_typed_zero he h₁ with ⟨b₀, t₀, hy, ht⟩ | hpl
+    · rw [(LocalisedStellar.siteRay_inj hy).2.2]; exact ht
+    · exact absurd hpl LocalisedStellar.siteRay_not_plain
+  have rσ := rayRef_closureUnion_member
+    (g := twoRayStar (rootSite 0) X (rootSite 1) (inrTerm unitTerm)) (T := T) hρ h₁
+  have r3 := (rT 0 0).trans hT0
+  -- A ray with a partner, at a vertex, ends an edge whose other end is a partner.
+  have step : ∀ (w : Fin δ.graph.vertexCount) (p m' p' : Nat),
+      PartnerC (closureLocation zero B C) (closureUnion ρ₀ ρ₁ e (inrTerm unitTerm) T)
+        (δ.map.vertex w) p m' p' →
+      ∃ (ed : Fin δ.graph.edgeCount) (c : Bool), δ.map.endPort ed c = ⟨w, p⟩ ∧
+        PartnerC (closureLocation zero B C) (closureUnion ρ₀ ρ₁ e (inrTerm unitTerm) T)
+          (δ.map.vertex w) p (δ.map.vertex (δ.map.endPort ed (!c)).vertex)
+            (δ.map.endPort ed (!c)).position := fun w p m' p' hP => by
+    obtain ⟨ed, c, hed⟩ := hδ.2 ⟨w, p⟩ (LinkDiagram.linkable_of_hasPartner ⟨m', p', hP⟩)
+    have h := δ.partnerC_endPort ed c
+    rw [hed] at h
+    exact ⟨ed, c, hed, h⟩
+  -- The link of `−(1)(inr ⋆)` with `+(1)(inl ⋆)` has no solution.
+  have bad : ∀ (ed : Fin δ.graph.edgeCount) (c : Bool),
+      δ.map.vertex (δ.map.endPort ed c).vertex = 5 → (δ.map.endPort ed c).position = 1 →
+      δ.map.vertex (δ.map.endPort ed (!c)).vertex = 3 → (δ.map.endPort ed (!c)).position = 0 →
+      False := fun ed c h5 h1 h3 h0 => by
+    obtain ⟨ξ, hξ⟩ := δ.solves_of_correct hδ.1
+    have e5 := δ.rayRef_endPort ed c
+    have e3 := δ.rayRef_endPort ed (!c)
+    rw [h5, h1, rg1] at e5
+    rw [h3, h0, r3] at e3
+    cases c
+    · have h := (δ.edgeHolds_iff_payloads (Option.some.inj e5).symm (Option.some.inj e3).symm
+        pb pa).mp (hξ ed)
+      rw [LocalisedStellar.subst_eq_self_of_ground gb, LocalisedStellar.subst_eq_self_of_ground ga]
+        at h
+      exact inlTerm_ne_inrTerm h.symm
+    · have h := (δ.edgeHolds_iff_payloads (Option.some.inj e3).symm (Option.some.inj e5).symm
+        pa pb).mp (hξ ed)
+      rw [LocalisedStellar.subst_eq_self_of_ground gb, LocalisedStellar.subst_eq_self_of_ground ga]
+        at h
+      exact inlTerm_ne_inrTerm h
+  have at5 : ∀ w, δ.map.vertex w = 5 → False := fun w hw => by
+    obtain ⟨ed, c, hed, hP⟩ := step w 1 3 0
+      (by rw [hw]; exact ⟨_, _, rg1, r3, dualC_of_caseTyped (b := false) hcq pb pa⟩)
+    have := partnerC_chain hρ he hT h₁ honly hTr hP
+    exact bad ed c (by rw [hed]; exact hw) (by rw [hed]) (by omega) (by omega)
+  have at1 : ∀ w, δ.map.vertex w = 1 → False := fun w hw => by
+    obtain ⟨ed, c, hed, hP⟩ := step w 1 5 0
+      (by rw [hw]; exact ⟨_, _, rK1, rg0, dualC_of_caseTyped (b := false) hcd plainTerm_X
+        plainTerm_X⟩)
+    have := partnerC_chain hρ he hT h₁ honly hTr hP
+    exact at5 (δ.map.endPort ed (!c)).vertex (by omega)
+  refine ⟨fun hw => ?_, at1 w, at5 w, fun hw => ?_⟩
+  · obtain ⟨ed, c, hed, hP⟩ := step w p₁ 1 0
+      (by rw [hw]; exact ⟨_, _, rσ, rK0, dualC_of_caseTyped (b := false) hcc ht₁ plainTerm_X⟩)
+    have := partnerC_chain hρ he hT h₁ honly hTr hP
+    exact at1 (δ.map.endPort ed (!c)).vertex (by omega)
+  · obtain ⟨ed, c, hed, hP⟩ := step w 0 5 1
+      (by rw [hw]; exact ⟨_, _, r3, rg1, dualC_of_caseTyped (b := true) hcq pa pb⟩)
+    have := partnerC_chain hρ he hT h₁ honly hTr hP
+    exact bad ed (!c) (by omega) (by omega) (by rw [Bool.not_not, hed]; exact hw)
+      (by rw [Bool.not_not, hed])
+
+end CaseThreeDiagrams
+
 end TranscendentalSyntax.MLL.CaseTyped.Empty
