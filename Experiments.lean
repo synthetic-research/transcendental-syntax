@@ -452,3 +452,4 @@ import Experiments.PolarityOrientationExample
 import Experiments.PortwiseShape
 import Experiments.SelectiveColourErasure
 import Experiments.SpaceToSpaceCandidate
+import Experiments.WitnessSymmetry
