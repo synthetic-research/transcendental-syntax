@@ -6,10 +6,134 @@ import Experiments.CaseTyped.ContextualSufficiencyKernels
 
 The case-typed regime R_c⁺ (#58, C3) is an experimental alternative in the blueprint's sense
 (role X): semantics that the sources do not define, not ES2022 as printed; (c) stays the established
-reconstruction in the main library. This module proves statements of
-`CaseTyped.ContextualSufficiencyFull`, after the review of #557 (review 6177802951), item 5. No
-statement of `CaseTyped.ContextualSufficiencyFull`, or of any other module, is changed here, and
-every declaration is in the namespace `ContextualSufficiencyFull`.
+reconstruction in the main library. This module proves the general statements of item 1 of
+`CaseTyped.ContextualSufficiencyFull`, the split co-points, after the review of #557 (review
+6177802951), item 5. No statement of `CaseTyped.ContextualSufficiencyFull`, or of any other module,
+is changed here, and every declaration is in the namespace `ContextualSufficiencyFull`. **Six
+statements are proved, as stated, and none was found false: the split tests' admissibility and the
+pole's constancy at them, the census at them, its reading by the function and the guard partition,
+and class multiplicity at a split test and over the closed points with every co-point. The
+separators of item 1 are proved in `CaseTyped.ContextualSufficiencyFullCalibration`. The statements
+of items 2 and 3 stay targets: the proofs passed the brief's 1,500 lines, so the step stopped
+after item 1.**
+
+**What it proves.**
+- *The tests and the pole* (`splitTestAdmissible_holds`, `splitPoleConstant_holds`): the consumers
+  of a well-sorted family are an interface test (`testUniverse_familyConsumers`), and of an
+  exhaustive disjoint split a co-point (G2′'s (⇐), `coPoints_of_shape`), so `[−i(c)] ⊎ (H ⊎ ∅)` is a
+  test of `⊢ A^⊥, B` (`arrowSequentTests`); every arrow of the fragment passes it under `P_sh`.
+- *Common closed instances* (`exists_commonInstance`, `unifiable_of_commonInstance`): two terms of
+  one generated type unify exactly when they have a common closed sorted instance, through the
+  sorted grounding of a unifier. At a sort with one closed value too.
+- *The rays and the links of a split test's union* (`rayRef_splitTest`, `rayKind_splitUnion`,
+  `occurs_splitUnion`, `linkedRefs_splitUnion_iff`): the consumer `s` at `8s + 3`; a guard with the
+  point when it unifies with `c`, and every output with every consumer whose guard it unifies with.
+- *The leg of a link* (`exists_legClassAt`): a correct saturated class equal to every class with
+  that link, its entry the free ray instantiated by a principal unifier of the two payloads, read
+  off a principal solution of the link merged into one scope; for any payloads and any number of
+  partners.
+- *The fork given by its two links* (`exists_forkClassAtLinks`), closed, with entry `[]`, equal to
+  every class with both links; and *a solution read on one link* (`forget_solves_link`), the scoped
+  solution of a correct diagram, scopes forgotten, making two linked rays one term.
+- *The census at a split test* (`splitCensus_holds`): one matched pair (`existsUnique_matchedPair`),
+  every output meeting some consumer (`exists_outputMeets`); the classes are the matched star's fork
+  with the point and the consumer holding `f c`, a leg for each unmatched star and each consumer its
+  output meets, and each lone consumer, distinct, and no other. A fork with another consumer is
+  saturated and not correct: its own solution would send `f c` into that consumer's guard, which a
+  disjoint split excludes. So #564's hand count,
+  `1 + Σ_{j ≠ k₀} #{s : tⱼ ~ hₛ} + #{s : no tₖ ~ hₛ}`, is right.
+- *Nothing finer than the function and the blocks* (`outputMeetsSemantic_holds`): an output meets a
+  guard exactly when the function sends a value of its block into the guard's instances.
+- *Class multiplicity* (`splitMultiplicityAt_holds`, `splitMultiplicityStated_holds`): at a split
+  test, a bijection of the classes is one of the indices; one guarded partition gives a bijection of
+  the stars keeping their blocks (`exists_blockBijection`), so one star count and a bijection of the
+  indices (`splitIndex_nonempty`); the guard set fixes the guard partition
+  (`guardPartition_eq_of_guardSet`), so the guarded incidence and the sharing refine it.
+
+**Where `HMGU` enters.** Only where an entry is read: the leg's entry and the census's.
+
+**Source contract.** The statements are `CaseTyped.ContextualSufficiencyFull`'s, from the review of
+#557 (review 6177802951), item 5; its source contract is theirs. The facts used: from #561
+(`CaseTyped.BoundaryTestCensusProofs`): `exists_edge_of_linkedRefs`, `exists_edgeAt`,
+`sourceDiagram_eq_of_embedding` and `linkedRefs_of_linkable` (ll. 528, 541, 584 and 921); from #557
+(`CaseTyped.ConstantSplitCensusProofs`): `dual_siteRay_iff_at`, `not_dual_sameSign` and
+`not_dual_of_site_ne` (ll. 174, 192 and 199); from #564 (`CaseTyped.ContextualSufficiencyProofs`):
+`occurs_caseStars`, `rayRef_caseStars`, `caseConditions_of_inFragment`, `existsUnique_matchesAt`,
+`rayInjectiveExecution_of_actualisation`, `exists_isolatedClass` and `multiplicityKernel_holds` (ll.
+175, 182, 432, 565, 672, 751 and 1778); from #566 (`CaseTyped.ContextualSufficiencyKernels`):
+`unifiable_rename_iff`, `guardEntry_eq_iff`, `exists_value_of_mem`, `subst_output_eq`,
+`functionOf_of_matched`, `functionOf_eq_of_sharing` and `guardSet_eq_of_sharing` (ll. 172, 236, 312,
+337, 512, 910 and 927). From the main library: `rayInjectiveSaturated_of_not_linkable`,
+`rayInjectiveSaturated_iff_not_linkable` and `portAvailable_of_ray`
+(`TranscendentalSyntax.RayInjectiveSaturation`, ll. 930, 954 and 965);
+`RayInjectiveCorrectSaturatedDiagram.ofClosed` and `rayInjectiveExecution_ofClosed`
+(`TranscendentalSyntax.Execution`, ll. 403 and 689);
+`RayInjectiveCorrectSaturatedDiagram.onRaw_correct` (`TranscendentalSyntax.ExecutionConstellation`,
+l. 184); `ScopedTerm.subst_fromTerm_fromTerm`, `ScopedTerm.forget` and
+`ScopedTerm.forget_subst_fromTerm` (`TranscendentalSyntax.ExecutionLinkPaths`, ll. 252, 940 and
+944); `ScopedTerm.subst_comp` (`TranscendentalSyntax.PrincipalUnification`, l. 29);
+`ScopeCode.forFin`, `ScopeCode.forFinDecode`, `ScopeCode.forFinDecode_encode` and
+`ScopedTerm.toSource` (`TranscendentalSyntax.ScopedReification`, ll. 30, 46, 49 and 60);
+`DiagramOver.principalProblemSolution_exists_of_singleMGU`
+(`TranscendentalSyntax.FinitePrincipalMGUExistence`, l. 117);
+`DiagramOver.freeRayTerm_eq_freeRayValue` and `DiagramOver.freeRayValue_eq`
+(`TranscendentalSyntax.ExecutionOneVariable`, ll. 232 and 245);
+`IndexBijection.eq_of_fin` (`TranscendentalSyntax.CyclicCovers`, l. 80). From R00: `arity_site`,
+`siteRay_inj`, `Unifiable.symm`, `oneRay_rayRef` and `value_of_rayRef` (`LocalisedStellar.Core`, ll.
+488, 491, 510, 660 and 731) and `subst_eq_self_of_ground` (`LocalisedStellar.TestFrames`, l. 112).
+From R_c⁺: `unifiable_of_instanceSet`, `familyConsumers_apply`, `rayRef_familyConsumers_of_lt`,
+`rayRef_familyConsumers`, `occurs_familyConsumers`, `universeOne_familyConsumers` and
+`coPoints_of_shape` (`CaseTyped.CoPoints`, ll. 160, 211, 224, 231, 251, 275 and 537);
+`arrowSequentTests_holds` and `caseType_of_basisPoints` (`CaseTyped.Roles`, ll. 707 and 592);
+`SortOracle.gen`, `SortOracle.subst_sortedGrounding_of_inT`,
+`SortOracle.closedSorted_sortedGrounding`, `ground_of_isValue` and `isValue_subst_of_closedSorted`
+(`CaseTyped.Grounding`, ll. 268, 1009, 1021, 561 and 1284); `exists_closedSorted_gen`
+(`CaseTyped.NegativeGuardProofs`, l. 254); `valueFunction_arrowRel` (`CaseTyped.ArrowCategory`, l.
+546); `InTWith.plainTerm` and `sortInhabited_gen` (`CaseTyped.Sorts`, ll. 410 and 961).
+
+**What is not claimed.** Anything beyond the statements proved: the fragment of list presentations,
+the split tests in G2′'s normal form, and selections of both boundary sites' colours. Not proved
+here, and so not claimed beyond their hand arguments: the statements of items 2 and 3 (the typed
+points with variables, and the table over the full class). That the guarded partition is the kernel
+of class multiplicity: it is not (`splitKernelCoarser`, calibration). No closure of B1.5 or of C3;
+nothing about HoTT, dependent or identity types; nothing at N.
+
+**Choices made here.**
+- *The classes are found by saturation and embeddings*, #561's method; with a split an output has
+  several partners, so the leg and the fork are given by their links, and their uniqueness is stated
+  for the classes with those links.
+- *A class with the matched star and a wrong consumer is excluded by its own solution*
+  (`forget_solves_link`), not by building it.
+- *The leg's entry is read off a principal solution merged into one scope* (`mergedSolution`), so
+  that #564's `rayInjectiveExecution_of_actualisation` applies, and its two halves, reified by
+  `ScopeCode.forFin`, are the principal unifier.
+- *The stars' bijection is chosen* from the equal guard partitions (`exists_blockBijection`).
+- *The private helpers copy #564's and #561's leg and fork constructions*, private there.
+
+**Choice.** As the axiom probe reports, `Classical.choice` is in thirteen of the module's
+twenty-seven public declarations: `exists_legClassAt` and `exists_forkClassAtLinks`, through the
+class carrier and the embedding argument; `existsUnique_matchedPair`, `exists_outputMeets`,
+`eq_of_blockOf_eq`, `exists_blockBijection` and `outputMeetsSemantic_holds`, through
+`caseConditions_of_inFragment` or a choice of stars; `splitIndex_nonempty`, `splitCensus_holds`,
+`splitMultiplicityAt_holds` and `splitMultiplicityStated_holds`, through the carrier and the
+bijections; `splitTestAdmissible_holds` and `splitPoleConstant_holds`, through `coPoints_of_shape`'s
+use of F2. The terms, the rays, the links, `testUniverse_familyConsumers`, `forget_solves_link`,
+`not_unifiable_of_disjointFamily` and `guardPartition_eq_of_guardSet` rest on `propext` and
+`Quot.sound` at most.
+
+**Ledger** (plan §4). Scope: base. Supplied here: nothing. Generated here, proved:
+`splitTestAdmissible_holds` and `splitPoleConstant_holds` (G0.roles, given S0.*);
+`outputMeetsSemantic_holds`, `splitMultiplicityAt_holds` and `splitMultiplicityStated_holds`
+(G1.eqc, given S0.*); `splitCensus_holds` (G1.eqc, given S0.* and L.hMGU). Support, proved: common
+instances (S0.pres); the consumers as an interface test (S0.universe); the rays and stars of a split
+test's union (S0.sequent); their colours, the leg, the fork, a solution on one link, the matched
+pair, the outputs' consumers and the indices' bijection (S0.exec); the links (S0.duality); a
+disjoint family at indices (S0.H3c); the guard set's partition and the stars' blocks and bijection
+(S0.interface). The private helpers have no rows.
+
+**Imports.** `CaseTyped.ContextualSufficiencyFull`, for the statements;
+`CaseTyped.ContextualSufficiencyKernels`, for #566's lemmas, and through it #564's, #561's and
+#557's and the main library's execution facts above. No calibration module.
 -/
 
 namespace TranscendentalSyntax.MLL.CaseTyped

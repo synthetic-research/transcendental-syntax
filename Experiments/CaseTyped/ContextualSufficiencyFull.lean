@@ -21,8 +21,14 @@ disjoint splits. So the class here has two more kinds of test:
 It is a statement-first specification: every target and every fixture is a `def … : Prop`, stated
 before any proof. The proofs are in `CaseTyped.ContextualSufficiencyFullProofs`, the fixtures' and
 separators' in `CaseTyped.ContextualSufficiencyFullCalibration`, which nothing imports. Every
-declaration here is in the namespace `ContextualSufficiencyFull`. **Status: as committed, every
-statement is a target.**
+declaration here is in the namespace `ContextualSufficiencyFull`. **Status: the eight statements of
+item 1 are proved as stated, and none was found false: `splitTestAdmissible`, `splitPoleConstant`,
+`splitCensus`, `outputMeetsSemantic`, `splitMultiplicityAt` and `splitMultiplicityStated`, in
+`CaseTyped.ContextualSufficiencyFullProofs`, and the separators `splitCountSeparator` and
+`splitKernelCoarser`, in `CaseTyped.ContextualSufficiencyFullCalibration`; each docstring names its
+proof. The nine statements of items 2 and 3 stay targets, each with its hand argument in its
+docstring: the proofs passed the brief's 1,500 lines, so the step stopped after item 1, as the brief
+asks. The module's code has not changed since the commit that stated it.**
 
 **B1.5's contract**, as #564 states it (`FragmentContract`): an interface `I` on presentations meets
 it for an observation over a test class when any two arrows of the fragment with one interface
@@ -31,7 +37,7 @@ agreements are #564's (`InFragment`, `functionOf`, `starCount`, `oneStar`, `guar
 `guardSet`, `guardedIncidence`, `sharing`; `AgreeMultiplicity`, `AgreeOneClasses`, `AgreeOne`,
 `AgreeEntries`, `AgreeRoots`, `AgreeRootsClasses`), unchanged.
 
-**1. Split co-points.**
+**1. Split co-points**, proved [Lean].
 - *The tests* (`splitTestAdmissible`, `splitPoleConstant`): `[−i(c)] ⊎ (H ⊎ ∅)`, `H` the consumers
   of an exhaustive disjoint split, is a test of `⊢ A^⊥, B` by `arrowSequentTests` and G2′'s (⇐), and
   every arrow of the fragment passes it under the regime's pole `P_sh`, which so separates nothing
@@ -57,6 +63,8 @@ agreements are #564's (`InFragment`, `functionOf`, `starCount`, `oneStar`, `guar
   the star count, `oneStar`, the guard set and the function do not meet it (`splitCountSeparator`).
   It is not the kernel: the split identity and the swap of `2` agree at every test of the class,
   with two functions (`splitKernelCoarser`).
+
+*Items 2 and 3 are stated, lean targets, with these hand arguments* [hand].
 
 **2. Points with variables** (`varPointTestAdmissible`, `varPointCensus`): `[−i(p)] ⊎ (Q ⊎ ∅)` with
 `p ∈ T_A` and `Q` the co-point `∅` or `ε` is a sequent test, `[−i(p)]` being a member of `⟦A⟧`
@@ -177,7 +185,9 @@ module's definitions are: `IsSplit`, `splitTest`, `SplitTestClass`, `ClosedTestC
 `LegIndex`, `LoneIndex`, `SplitIndex`, `PrincipalUnifier`, `consumerEntry`, `splitCensusAt` and
 `varPointCensusAt` (S0.exec); the fixtures `discreteTwo`, `splitIdTwo`, `splitConstTwo`,
 `splitSwapTwo`, `constTwo`, `idTwo`, `idOne`, `constOne`, `constGuardsTwo` and `sharedGuardsTwo`
-(calibration data). Generated, each stated here: `splitTestAdmissible`, `splitPoleConstant` and
+(calibration data). Generated, each stated here, proved for item 1 (its proof `X_holds` in
+`CaseTyped.ContextualSufficiencyFullProofs` or the calibration) and lean targets for items 2 and 3:
+`splitTestAdmissible`, `splitPoleConstant` and
 `varPointTestAdmissible` (G0.roles, given S0.*); `outputMeetsSemantic`, `splitMultiplicityAt`,
 `splitMultiplicityStated`, `fullMultiplicity` and `fullFin` (G1.eqc, given S0.*); `splitCensus`,
 `varPointCensus`, `fullRoots` and `fullEntries` (G1.eqc, given S0.* and L.hMGU). Calibration:
@@ -320,7 +330,9 @@ def splitCensusAt (l : Cases) (c : Term signature) (G : GuardFamily genSignature
 
 /-! ## 1. Split co-points: the statements -/
 
-/-- **Every split test is a test of the sequent** (generated; ledger G0.roles, given S0.*):
+/-- **Every split test is a test of the sequent** (generated, proved in
+`CaseTyped.ContextualSufficiencyFullProofs`: `splitTestAdmissible_holds`; ledger G0.roles, given
+S0.*):
 `[−i(c)]` is a closed point of `⟦A⟧`'s basis, and an exhaustive disjoint split's consumers are a
 co-point of `B` (G2′'s (⇐), `coPoints_of_shape`), so `[−i(c)] ⊎ (H ⊎ ∅)` is a test of `⊢ A^⊥, B`
 by `arrowSequentTests`. -/
@@ -328,14 +340,17 @@ def splitTestAdmissible : Prop :=
   ∀ (A B : CaseSort genSignature.Base) (X : RawConstellation signature), SplitTestClass A B X →
     SequentTestAt A B X
 
-/-- **The regime's pole separates nothing at the split tests** (generated; ledger G0.roles, given
+/-- **The regime's pole separates nothing at the split tests** (generated, proved in
+`CaseTyped.ContextualSufficiencyFullProofs`: `splitPoleConstant_holds`; ledger G0.roles, given
 S0.*): every arrow of the fragment passes every split test under `P_sh`, being a member of the
 sequent and the test a test of it. So the raw observations below are kept apart from `P_sh`. -/
 def splitPoleConstant : Prop :=
   ∀ (A B : CaseSort genSignature.Base) (l : Cases), InFragment A B l →
     ∀ X, SplitTestClass A B X → PSh (arrowLocation (arrowTyping A B) 0 1) (caseStars l) X
 
-/-- **The census at the split tests** (generated; ledger G1.eqc, given S0.* and L.hMGU; the brief:
+/-- **The census at the split tests** (generated, proved in
+`CaseTyped.ContextualSufficiencyFullProofs`: `splitCensus_holds`; ledger G1.eqc, given S0.* and
+L.hMGU; the brief:
 "The census: the classes and their entries. Check #564's hand count before you rely on it"): for
 every arrow `l` of the fragment at `A → B`, every closed value `c` of `A` and every exhaustive
 disjoint split `G` at `B`, `splitCensusAt l c G`.
@@ -351,7 +366,8 @@ def splitCensus : Prop :=
   ∀ (A B : CaseSort genSignature.Base) (l : Cases), InFragment A B l →
     ∀ c G, IsValue genSignature A c → IsSplit B G → splitCensusAt l c G
 
-/-- **The census reads the function and the guard partition only** (generated; ledger G1.eqc, given
+/-- **The census reads the function and the guard partition only** (generated, proved in
+`CaseTyped.ContextualSufficiencyFullProofs`: `outputMeetsSemantic_holds`; ledger G1.eqc, given
 S0.*; the brief: "Or something finer, if the outputs' unification with the patterns matters beyond
 the function, as it may at sorts with one closed value. Find out, and say which"): for an arrow of
 the fragment and a well-sorted family at `B`, an output `tₖ` meets a guard `hₛ` exactly when the
@@ -365,8 +381,9 @@ def outputMeetsSemantic : Prop :=
       ∀ k s, OutputMeets l G k s ↔ ∃ p h, l[k]? = some p ∧ G[s]? = some h ∧
         ∃ v w, blockOf A p.1 v ∧ functionOf A B l v w ∧ InstanceSet genSignature h.1 h.2 w
 
-/-- **Class multiplicity at a split test: the index of the classes** (generated; ledger G1.eqc,
-given S0.*): two arrows of the fragment have equally many classes against a split test exactly when
+/-- **Class multiplicity at a split test: the index of the classes** (generated, proved in
+`CaseTyped.ContextualSufficiencyFullProofs`: `splitMultiplicityAt_holds`; ledger G1.eqc, given
+S0.*): two arrows of the fragment have equally many classes against a split test exactly when
 their indices `SplitIndex` are in bijection. *By hand:* `splitCensus`. -/
 def splitMultiplicityAt : Prop :=
   ∀ (A B : CaseSort genSignature.Base) (Asel : Bool → Nat → Prop), MatchesBoth Asel →
@@ -376,7 +393,9 @@ def splitMultiplicityAt : Prop :=
           Nonempty (IndexBijection (SplitIndex l c G) (SplitIndex l' c G)))
 
 /-- **Class multiplicity over the closed points with every co-point: the function with the guard
-partition, and the stated maps that refine it** (generated; ledger G1.eqc, given S0.*): the guarded
+partition, and the stated maps that refine it** (generated, proved in
+`CaseTyped.ContextualSufficiencyFullProofs`: `splitMultiplicityStated_holds`; ledger G1.eqc, given
+S0.*): the guarded
 partition meets B1.5's contract for class multiplicity over `ClosedTestClass`, and so do the guarded
 incidence and the sharing, each of which refines it on the fragment. *By hand:* against `∅` or `ε`
 the classes are the stars (#564's `multiplicityKernel`), and the blocks are the stars, being
@@ -420,7 +439,9 @@ abbrev constTwo : Cases := [(X, inlTerm unitTerm)]
 abbrev idTwo : Cases := [(X, X)]
 
 /-- **At split tests the star count, `oneStar`, the guard set and the function do not meet the
-contract for class multiplicity** (calibration; ledger G1.eqc, given S0.*; #564's hand count: "the
+contract for class multiplicity** (calibration, proved in
+`CaseTyped.ContextualSufficiencyFullCalibration`: `splitCountSeparator_holds`; ledger G1.eqc, given
+S0.*; #564's hand count: "the
 split identity of `2` and the split constant `inl ⋆` have two stars each and three against two
 classes at `[−i(inl ⋆)] ⊎ ([+o(inl ⋆)] + [+o(inr ⋆)])`"): at `2 → 2`, the split identity, the split
 constant and the one-star constant are arrows of the fragment, and the discrete split of `2` is an
@@ -457,8 +478,9 @@ def splitCountSeparator : Prop :=
       ¬ FragmentContract Fixtures.two Fixtures.two (functionOf Fixtures.two Fixtures.two)
         (ClosedTestClass Fixtures.two Fixtures.two) (AgreeMultiplicity Asel)
 
-/-- **The guarded partition is not the kernel of class multiplicity** (calibration; ledger G1.eqc,
-given S0.*): at `2 → 2`, the split identity and the swap are arrows of the fragment with two
+/-- **The guarded partition is not the kernel of class multiplicity** (calibration, proved in
+`CaseTyped.ContextualSufficiencyFullCalibration`: `splitKernelCoarser_holds`; ledger G1.eqc, given
+S0.*): at `2 → 2`, the split identity and the swap are arrows of the fragment with two
 functions, so two guarded partitions, and for every selection of both boundary sites' colours they
 have equally many classes against every test of `ClosedTestClass`. So the kernel of class
 multiplicity over the closed points with every co-point is strictly coarser than the guarded

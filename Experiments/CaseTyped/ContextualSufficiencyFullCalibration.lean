@@ -5,9 +5,61 @@ import Experiments.CaseTyped.ContextualSufficiencyFullProofs
 
 The case-typed regime R_c⁺ (#58, C3) is an experimental alternative in the blueprint's sense
 (role X): semantics that the sources do not define, not ES2022 as printed; (c) stays the established
-reconstruction in the main library. This module proves separators of
-`CaseTyped.ContextualSufficiencyFull`, at `2 → 2`. Nothing imports it, and every declaration is in
-the namespace `ContextualSufficiencyFull`.
+reconstruction in the main library. This module proves the separators of item 1 of
+`CaseTyped.ContextualSufficiencyFull`, at `2 → 2`, after the review of #557 (review 6177802951),
+item 5. Nothing imports it, no statement of any module is changed here, and every declaration is in
+the namespace `ContextualSufficiencyFull`. **Two separators are proved, as stated, and none was
+found false: `splitCountSeparator` and `splitKernelCoarser`. The calibration statements of items 2
+and 3, `varPointEntriesSeparator`, `varPointOneSeparator` and `fullSeparators`, stay targets.**
+
+**What it proves.**
+- *The fixtures* are arrows of the fragment (`inFragment_of_caseConditions`): the split identity,
+  the split constant `inl ⋆`, the swap and the one-star constant `inl ⋆` of `2`; and the discrete
+  split `[+o(inl ⋆)] + [+o(inr ⋆)]` is an exhaustive disjoint split (CoPoints' fixtures).
+- *#564's hand count, checked at its own example* (`splitCountSeparator_holds`): at
+  `[−i(inl ⋆)] ⊎ ([+o(inl ⋆)] + [+o(inr ⋆)] ⊎ ∅)` the split constant has three classes, its matched
+  class, the leg of its second star to `inl ⋆` and the lone consumer `inr ⋆`, and the split identity
+  two, its matched class and the leg of its second star to `inr ⋆`, read off `splitCensus_holds`.
+  With one guard set and two stars each, the star count, `oneStar` and the guard set fail the
+  contract for class multiplicity over the closed points with every co-point; the one-star constant
+  and the split constant have one function and one star against two, so the function fails too.
+- *The guarded partition is not the kernel* (`splitKernelCoarser_holds`): the split identity and the
+  swap have closed outputs that cover `2`, so at every split test their classes are the matched
+  class and one per unmatched star (`splitIndex_closedOnto`), and they have the same guards; so they
+  agree in class multiplicity at every test of the class, with two functions.
+
+**Source contract.** The statements are `CaseTyped.ContextualSufficiencyFull`'s; its source contract
+is theirs. The facts used, besides the proofs module's: from #557
+(`CaseTyped.ConstantSplitCensusProofs`): `genValues_two` (l. 238); from #564
+(`CaseTyped.ContextualSufficiencyProofs`): `inFragment_of_caseConditions` and
+`multiplicityKernel_holds` (ll. 520 and 1778); from #566 (`CaseTyped.ContextualSufficiencyKernels`):
+`exists_matched`, `functionOf_of_matched` and `matched_of_functionOf` (ll. 273, 512 and 528); from
+R_c⁺: `Fixtures.wellSorted_inl_inr` and `Fixtures.disjoint_inl_inr` (`CaseTyped.CoPoints`, ll. 994
+and 1002), `mem_genValues_iff` (`CaseTyped.PointBiorthogonals`, l. 179), `inlTerm_ne_inrTerm`
+(`CaseTyped.Exactness`, l. 1237) and `valueFunction_arrowRel` (`CaseTyped.ArrowCategory`, l. 546).
+
+**What is not claimed.** That the kernel of class multiplicity over the class is any stated map:
+`splitKernelCoarser` shows that it is strictly coarser than the guarded partition, and no smaller
+interface is stated. Nothing beyond `2 → 2` and the tests named.
+
+**Choices made here.**
+- *The fixtures are at `2 → 2`*, the smallest types where a split has two blocks; #564's hand count
+  names them.
+- *The function's failure is shown at an `ε` test*, `ε` being the split with one guard.
+- *The private helpers copy #566's calibration's* (`isValue_two_cases`,
+  `not_unifiable_inl_inr_terms`, `functionOf_const`, `guardSet_pair`) and the proofs module's
+  `indexBijection` (`indexBijectionOf`), private there; calibration modules cannot be imported.
+
+**Choice.** Both separators use `Classical.choice`, through the class carrier, the census and the
+bijections.
+
+**Ledger** (plan §4). Scope: base. Supplied here: nothing. Calibration, proved:
+`splitCountSeparator_holds` and `splitKernelCoarser_holds` (G1.eqc, given S0.*). The private helpers
+have no rows.
+
+**Imports.** `CaseTyped.ContextualSufficiencyFullProofs`, for the census and class multiplicity at
+the split tests, and through it the statements and #557's, #561's, #564's and #566's lemmas.
+Nothing imports this module.
 -/
 
 namespace TranscendentalSyntax.MLL.CaseTyped
