@@ -267,6 +267,8 @@ import Experiments.CaseTyped.ContextualPermutationsCalibration
 import Experiments.CaseTyped.Recursion.Locations
 import Experiments.CaseTyped.Recursion.Class
 import Experiments.CaseTyped.Recursion.Universe
+import Experiments.CaseTyped.Recursion.ParityDoubling
+import Experiments.CaseTyped.Recursion.Targets
 import Experiments.ColouredResidualRealisation
 import Experiments.ContextualSharingCounterexample
 import Experiments.DynamicPortExposure
