@@ -107,7 +107,7 @@ dependent or identity types; nothing at N.
   `split_rays`, `splitLinks_guard`, `splitLinks_output`, `splitLinks_point`, `splitLinks_consumer`
   and `indexBijection`), private there, and adapt its `split_classes` (`mixed_classes`).
 
-**Choice.** As the axiom probe reports, `Classical.choice` is in eight of the module's fourteen
+**Choice.** As the axiom probe reports, `Classical.choice` is in eight of the module's twelve
 public declarations: `mixedTestAdmissible_holds` and `mixedPoleConstant_holds`, through
 `typeMembers_holds` and `coPoints_of_shape`; `jointForkSemantic_holds`, `exists_jointFork` and
 `mixedIndex_nonempty`, through `caseConditions_of_inFragment` and the semantic readings; and
