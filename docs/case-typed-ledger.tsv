@@ -7102,7 +7102,8 @@ CaseTyped.Empty.zeroId_of_inhabited	Experiments.CaseTyped.Empty.Conservativity	e
 CaseTyped.Empty.contextComparison_holds	Experiments.CaseTyped.Empty.ConventionProofs	empty	generated	G2.T0	S0.*,S2.zero	7237443079,7284732686	proved
 CaseTyped.Empty.exists_values_of_list	Experiments.CaseTyped.Empty.ConventionProofs	empty	support	S0.pres	-	-	proved
 CaseTyped.Empty.normalisedInstances_holds	Experiments.CaseTyped.Empty.ConventionProofs	empty	generated	G2.T0	S0.*,S2.zero	7237443079	proved
-CaseTyped.Empty.contextComparisonNeedsInhabited	Experiments.CaseTyped.Empty.ContextCalibration	empty	calibration	G2.T0	S0.*,S2.zero	-	target
+CaseTyped.Empty.contextComparisonNeedsInhabited	Experiments.CaseTyped.Empty.ContextCalibration	empty	calibration	G2.T0	S0.*,S2.zero	-	proved
+CaseTyped.Empty.contextComparisonNeedsInhabited_holds	Experiments.CaseTyped.Empty.ContextCalibration	empty	calibration	G2.T0	S0.*,S2.zero	-	proved
 CaseTyped.ContextualCutContexts.ContextuallyEquivalent	Experiments.CaseTyped.ContextualCutContexts	base	support	S0.interface	-	6187045648,7409005871	target
 CaseTyped.ContextualCutContexts.CutContext	Experiments.CaseTyped.ContextualCutContexts	base	support	S0.sequent	-	6187045648,7409005871	target
 CaseTyped.ContextualCutContexts.CutContext.post	Experiments.CaseTyped.ContextualCutContexts	base	support	S0.sequent	-	6187045648,7409005871	target
