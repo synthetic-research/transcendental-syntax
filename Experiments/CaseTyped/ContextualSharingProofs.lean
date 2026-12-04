@@ -104,7 +104,7 @@ types.
   of #572's calibration's private `entries_eq`, which no module can import.
 - *A private helper*, `sharing_le_of_principalCases`, one inclusion of the congruence.
 
-**Choice.** `Classical.choice` is in five of the ten public declarations: `distinctVariants_holds`
+**Choice.** `Classical.choice` is in six of the ten public declarations: `distinctVariants_holds`
 and `sharingBridge_holds`, through `caseConditions_of_inFragment` and #571's chosen bijection;
 `sharingCongruence_holds`, `compositesEquivalent_holds` and `compositeEntries_holds`, through
 `CompositeExecution`, the presentations' bijections and the entries; and `presents_entries`,
