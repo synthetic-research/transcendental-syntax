@@ -434,6 +434,7 @@ Calibration.TemplateSimpleCensus	Calibration/Stellar	TranscendentalSyntax.Diagra
 Calibration.TestMembershipExamples	Calibration/Logic	TranscendentalSyntax.Orthogonality, TranscendentalSyntax.Behaviours
 Calibration.ThesisUpdateRepeatedPath	Calibration/Stellar	claim: Thesis §49.33's update cannot contract a path of three occurrences
 Calibration.TreeComponentsExamples	Calibration/Stellar	TranscendentalSyntax.PartialExecutionTreeComponents
+Calibration.TrefoilCounterexample	Calibration/Logic	claim: Lemma 5.2, Theorem 5.21 and thesis §§69.44 and 69.46 fail under their printed premises
 Calibration.TrefoilMeasurementExamples	Calibration/Logic	TranscendentalSyntax.TrefoilMeasurement
 Calibration.TwoParsExamples	Calibration/Logic	claim: Two pars, three conclusions: `⊢ X⊥ ⅋ X, Y⊥, Y ⊗ (X⊥ ⅋ X)`
 Calibration.TwoPlusTwo	Calibration/Stellar	TranscendentalSyntax.ContractionSequence
