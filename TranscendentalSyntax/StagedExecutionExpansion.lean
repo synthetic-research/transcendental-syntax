@@ -24,13 +24,13 @@ proves the expansion lift, `StagedExpansionLift`, from (L1) and (L2) alone
     (`SourceDualDescent.dual_of_subst`, the note's (F1)).
   - The expansion is ray-injective (`BlockExpansion.expanded_rayInjective`), and correct when `Δ`
     is (`BlockExpansion.expanded_correct`): the blocks' principal solutions followed by `Δ`'s
-    solve it (`BlockExpansion.liftSolution_solves`, the note's (F2)).
+    solve it (`BlockExpansion.liftSolution_solves`).
   - It is saturated when `Δ` is and each free port of a block that is linkable in `Φ` comes from
     a ray of its star that is linkable in `R` (`BlockExpansion.expanded_saturated`).
   - **It keeps the entry** (`BlockExpansion.rayInjectiveExecution_expanded`). The free ports of
     `Δ` are those of the expansion (`BlockExpansion.freePorts`), and along them each output is an
     instance of the other: the expansion's principal solution factors through the blocks'
-    (`ScopedEquation.PrincipalFamilySolution.factor_substAcross`,
+    (`ScopedEquation.PrincipalFamilySolution.factor_substAcross`, the note's (F2);
     `BlockExpansion.expansion_output_instance`), and `liftSolution` with `Δ`'s solves the
     expansion (`BlockExpansion.presented_output_instance`). So the outputs are variants
     (`BlockExpansion.expansion_outputVariant`). This is `PartialExecutionEntries`'s argument,
@@ -543,9 +543,9 @@ theorem liftSolution_solves (hi : DiagramRayInjective (presentedDiagramOver δ))
           ((endEquation_side block δ τ κ g false).trans
             (ScopedTerm.subst_fromTerm_of_eq _ _ (θ _) _ _ (hΘ _ _) _).symm)))
 
-/-- **If `Δ` is correct, so is its expansion** (the note's (F2)): the blocks' principal
-solutions, followed by `Δ`'s solution read through the blocks' permutations, solve the
-expansion's equations (`liftSolution_solves`). -/
+/-- **If `Δ` is correct, so is its expansion**: the blocks' principal solutions, followed by
+`Δ`'s solution read through the blocks' permutations, solve the expansion's equations
+(`liftSolution_solves`). -/
 theorem expanded_correct (hi : DiagramRayInjective (presentedDiagramOver δ))
     (hc : (presentedDiagramOver δ).correct2022) :
     (presentedDiagramOver (expanded block δ hi)).correct2022 := by
@@ -1321,7 +1321,7 @@ theorem stagedExpansion_rayInjective :
     DiagramRayInjective (presentedDiagramOver (stagedExpansion hMGU δ hi)) :=
   BlockExpansion.expanded_rayInjective _ δ hi
 
-/-- **It is correct when `Δ` is**, with no hypothesis (the note's (F2)). -/
+/-- **It is correct when `Δ` is**, with no hypothesis. -/
 theorem stagedExpansion_correct (hc : (presentedDiagramOver δ).correct2022) :
     (presentedDiagramOver (stagedExpansion hMGU δ hi)).correct2022 :=
   BlockExpansion.expanded_correct _ δ hi hc
