@@ -1,0 +1,1308 @@
+% Compositionality and Information Loss in Stellar Resolution.
+% First draft, written on branch paper/compositionality (main 2824cf53).
+%
+% Conventions of this draft.
+% - No LaTeX compiler was available when it was written, so the preamble
+%   uses only standard packages. The file is plain ASCII.
+% - After each theorem, proposition, lemma, corollary, fact, claim and
+%   conjecture, a comment gives its status:
+%     % status: Lean <declaration>
+%     % status: hand proof, checked (record <id>)
+%     % status: hand result, reported (<agent>, record <id>)
+%     % status: hand, coordinator, to be checked (record <id>)
+%     % status: conjecture | in formalisation | open
+%   Record numbers are comments on issue #58 of the repository.
+% - Lean names are declarations at main 2824cf53, in the namespace
+%   TranscendentalSyntax.SourceStellar unless stated otherwise. Nothing
+%   that is not in Lean at that commit is given a Lean name.
+% - Quotations are exact, from text extractions of the PDFs. Those
+%   extractions drop subscripts and superscripts, print the symbol \uplus
+%   as "]" (the thesis) and put the "?" of an equation to be solved on a
+%   separate line (ES2022); all of these are restored here, and line breaks
+%   and hyphenation are undone. Page numbers are printed page numbers: for
+%   ES2022 and Girard's two preprints they equal the PDF page; for the
+%   thesis and for Maestracci--Seiller 2026 they are the PDF page minus one.
+
+\documentclass[11pt,a4paper]{article}
+
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsthm}
+\usepackage{booktabs}
+\usepackage{hyperref}
+
+\newcommand{\papertitle}{Compositionality and Information Loss in Stellar Resolution}
+
+% ---------------------------------------------------------------------------
+% Theorem-like environments
+% ---------------------------------------------------------------------------
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{fact}[theorem]{Fact}
+\newtheorem{claim}[theorem]{Claim}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{question}[theorem]{Question}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+% ---------------------------------------------------------------------------
+% Notation
+% ---------------------------------------------------------------------------
+\newcommand{\Ex}{\operatorname{Ex}}
+\newcommand{\Exlab}{\operatorname{Ex}_{\mathrm{lab}}}
+\newcommand{\Exh}{\widehat{\operatorname{Ex}}}
+\newcommand{\op}{\operatorname{op}}
+\newcommand{\Cl}{\operatorname{Cl}}
+\newcommand{\Stub}{\operatorname{Stub}}
+\newcommand{\dual}{\mathrel{\bowtie}}
+\newcommand{\ndual}{\mathrel{\not\bowtie}}
+\newcommand{\eqE}{\simeq_{E}}
+\newcommand{\eqN}{\simeq_{\#}}
+\newcommand{\neqE}{\not\simeq_{E}}
+\newcommand{\neqN}{\not\simeq_{\#}}
+\newcommand{\act}{{\Downarrow}}
+\newcommand{\lb}{[\![}
+\newcommand{\rb}{]\!]}
+\newcommand{\lean}[1]{\texttt{#1}}
+% The conditions of Section 4.
+\newcommand{\Sep}{\textup{(Sep)}}
+\newcommand{\Lone}{\textup{(L1)}}
+\newcommand{\Ltwo}{\textup{(L2)}}
+\newcommand{\Rig}{\textup{(Rig)}}
+\newcommand{\Inst}{\textup{(Inst)}}
+\newcommand{\Htwo}{\textup{(H2$'$)}}
+\newcommand{\Hbr}{\textup{(H1-br)}}
+\newcommand{\Lc}{\textup{(L1c)}}
+
+\title{\papertitle}
+\author{Rin Arakaki}
+\date{Draft of 8 December 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+% Draft.
+Stellar resolution, the computational model of Girard's transcendental syntax
+as formalised by Eng and Seiller, executes a constellation by keeping the
+actualisations of its correct saturated diagrams. Compositional reasoning
+about it rests on a partial pre-execution lemma, a confluence theorem and the
+associativity of execution, all stated in the sources under premises that
+restrict shared variables or shared rays. We show that these premises do not
+exclude three kinds of information loss: execution forgets which partners a
+ray could have had (competition), which templates were present and what they
+obliged (lost eligibility, by consumption, drop-out or instantiation), and the
+symmetries of the diagrams that produced an output (witness symmetry). On a
+ray-injective reconstruction of the calculus, we give three conditions on a
+bracketing under which pre-executing part of a constellation is faithful:
+expansion of diagrams is then an entry-preserving surjection from the classes
+of the staged execution onto those of the execution of the union, and a
+bijection when the contracted parts are rigid. The conditions are irredundant,
+every failure exhibits one of the mechanisms, and plain constellations cannot
+do better in general: we prove limits on what any reconstruction by plain
+constellations can execute in advance. We then sketch an enriched execution
+that keeps labelled residuals together with their support, and which is
+compositional against every public context; its full specification, and its
+behaviour under hiding, are work in progress.
+\end{abstract}
+
+\tableofcontents
+
+% ===========================================================================
+\section{Introduction}\label{sec:intro}
+% ===========================================================================
+% @@INTRO@@
+
+% ===========================================================================
+\section{The calculus}\label{sec:calculus}
+% ===========================================================================
+
+We work with the stellar resolution of Eng and Seiller
+\cite{EngSeiller2020,EngSeiller2022,Eng2023}, which formalises the dynamics of
+Girard's transcendental syntax \cite{Girard2017TS1,Girard2016TS2}. Our results
+concern a reconstruction of the calculus that has been formalised in Lean. It
+makes three choices where the sources leave room, and we state each of them
+with the passage it settles: the objective fragment
+(Section~\ref{sec:rays}), selections closed under $\op$
+(Section~\ref{sec:rays}) and ray-injective diagrams
+(Section~\ref{sec:diagrams}). Everything else follows ES2022
+\cite{EngSeiller2022}.
+
+\subsection{Rays, colours and duality}\label{sec:rays}
+
+Fix a first-order signature of function symbols with arities, a countable set
+of variables, and a set $C$ of \emph{colour names}. Terms are the first-order
+terms over these. Each colour name $c$ gives two \emph{coloured symbols}, $+c$
+and $-c$, of opposite polarities, and $\op$ exchanges them:
+$\op(+c) = -c$ and $\op(-c) = +c$.
+
+\begin{definition}[Rays]\label{def:rays}
+A \emph{ray} is either an uncoloured term $t$, or a coloured ray
+$+c(t_1, \ldots, t_n)$ or $-c(t_1, \ldots, t_n)$ whose arguments $t_i$ are
+uncoloured terms. For a coloured ray $r$, $\op(r)$ is $r$ with its polarity
+inverted; for an uncoloured term, $\op(t) = t$. A \emph{selection} is a set
+$A \subseteq C$ of colour names, and a coloured ray has a colour in $A$ when
+its colour name lies in $A$.
+\end{definition}
+
+\paragraph{Choice 1: the objective fragment.}
+ES2022 defines rays with colours anywhere inside terms, but announces that
+``only rays with colours as prefix will be used, hence rays
+$c(t_1, \ldots, t_n)$ such that $c \in C$ and the terms $t_i$ are
+uncoloured'' \cite[p.~9]{EngSeiller2022}. Eng's thesis calls a ray
+\emph{objective} ``if it is either uncoloured or it is a coloured ray
+$r = c(r_1, \ldots, r_n)$ such that $c$ is coloured and $r_1, \ldots, r_n$ are
+uncoloured'' \cite[\S48.7, p.~229]{Eng2023}. Definition~\ref{def:rays} keeps
+to this fragment (\lean{ObjectiveRay}, \lean{RawConstellation.Objective}).
+Every witness in this paper lies in it.
+
+\begin{definition}[Duality]\label{def:dual}
+Two rays $r$ and $s$ are \emph{dual} for a selection $A$, written
+$r \dual_A s$, when both are coloured with a colour name in $A$ and, once the
+variables of $s$ are renamed apart from those of $r$, the equation
+$r = \op(s)$ has a solution. We write $r \dual s$ when the selection is fixed
+by the context, and call $s$ a \emph{partner} of $r$.
+\end{definition}
+
+\paragraph{Choice 2: selections closed under $\op$.}
+ES2022's Definition~2.11 reads: ``Two rays $r$ and $r'$ are dual w.r.t.\ a set
+of colours $A \subseteq C$, written $r \bowtie_A r'$, when both have at least
+one colour $c \in A$ and $\{r \stackrel{?}{=} \op(r')\}$ has a solution''
+\cite[p.~11]{EngSeiller2022}.
+% The text extraction prints the "?" of "=?" on a line of its own; restored.
+If the elements of $A$ are signed colours, a selection may contain $+a$ without
+$-a$. We read selections as sets of colour names, that is, as sets of signed
+colours closed under $\op$, which is how Example~2.13 uses them: ``We have
+$+c(X) \bowtie_{\{c\}} -c(0)$'' \cite[p.~11]{EngSeiller2022}
+(\lean{OpClosed}). Signed selections that are not closed under $\op$ allow a
+further failure of confluence, a link that is dual for $A \cup B$ but for
+neither $A$ nor $B$ (\lean{ConfluenceCounterexample.Prefix.theorem3\_18\_fails});
+it lies outside our scope.
+
+Duality is symmetric, and no objective ray is dual to itself, since its
+polarity would have to face itself (\lean{not\_dual\_self}). We use one further
+property throughout.
+
+\begin{fact}[Duality descends from instances]\label{fact:F1}
+Let $r$ and $s$ be coloured rays and $\mu$, $\nu$ substitutions. If
+$\mu(r) \dual \nu(s)$, then $r \dual s$.
+\end{fact}
+% status: Lean SourceDualDescent.dual_of_subst
+
+Indeed a common instance of $\mu(r)$ and $\op(\nu(s))$ is a common instance of
+$r$ and $\op(s)$.
+
+\subsection{Stars and constellations}\label{sec:stars}
+
+\begin{definition}[Stars and constellations]\label{def:stars}
+A \emph{star} $[r_1, \ldots, r_n]$ is a finite family of rays indexed by its
+\emph{positions} $1, \ldots, n$; its variables are local to it, and stars are
+taken up to renaming of variables. A \emph{constellation} is a countable
+family of stars; a star may occur several times. We write
+$\Phi \uplus \Phi'$ for the disjoint union of two constellations and
+$\Phi + \Phi'$ when listing stars.
+\end{definition}
+
+ES2022 explains why constellations are families rather than sets:
+``The purpose of defining constellations as multiset (actually indexed
+families) is to allow a quantitative analysis in the normal form''
+\cite[p.~17]{EngSeiller2022}. A star with no coloured ray, such as $[d]$ for an
+uncoloured term $d$ or the empty star $[\,]$, takes part in no link.
+
+\subsection{Diagrams}\label{sec:diagrams}
+
+\begin{definition}[Diagrams]\label{def:diagram}
+Let $\Phi$ be a constellation and $A$ a selection. A \emph{diagram} $\delta$
+over $\Phi$ is a finite, non-empty, connected multigraph whose vertices are
+labelled by stars of $\Phi$ and whose edges are labelled by pairs of
+positions, such that an edge labelled $(j, k)$ between vertices $v$ and $w$
+joins the \emph{port} $(v, j)$ to the port $(w, k)$, and the rays at these
+ports are dual for $A$. Loops ($v = w$, $j \neq k$) and parallel edges are
+allowed. The ray of $v$'s star at position $j$ is the \emph{template} of the
+port $(v, j)$. An \emph{isomorphism} of diagrams is a bijection on vertices
+and edges that preserves incidence, the labels of vertices and the labels of
+edges, hence positions. A \emph{class} is an isomorphism class of diagrams.
+\end{definition}
+
+This is ES2022's Definition~2.16, which presents a diagram as a graph
+homomorphism into the dependency graph of Definition~2.14
+\cite[pp.~11--12]{EngSeiller2022}.
+
+\begin{definition}[Ray-injectivity]\label{def:ri}
+A diagram is \emph{ray-injective} when each of its ports carries at most one
+edge. A port that carries no edge is \emph{free}, and its template is a
+\emph{free ray} of the diagram.
+\end{definition}
+
+\paragraph{Choice 3: ray-injective diagrams.}
+The thesis builds ray-injectivity into its definition of diagrams, with the
+condition ``ensuring that all selected rays are distinct (in particular, it
+implies that a same ray cannot be connected to other rays since it appears
+only once)'' \cite[\S49.16, p.~236]{Eng2023}, and so does ES2020
+\cite[Def.~18]{EngSeiller2020}. ES2022's Definition~2.16 requires
+instead ``that a diagram has a ray linking graph which is a simple graph (A
+graph without loop on vertices and without multiple edges between two
+vertices)'' \cite[p.~13]{EngSeiller2022}, whose vertices are the rays of the
+diagram tagged with their stars. Read with occurrences of rays as vertices,
+this leaves no saturated diagram with an edge
+(\lean{not\_structurallySaturated\_of\_edge}); the other literal readings are
+analysed in the source audit (PSR record) and contradict the paper's own
+examples of infinite executions. All diagrams in this paper are
+ray-injective.
+% The PSR record's analysis of the other literal readings of Def 2.16 is a
+% hand analysis that the coordinator did not check.
+
+\begin{definition}[Correctness and actualisation]\label{def:correct}
+Let $\delta$ be a diagram over $\Phi$. Rename the variables of the star at each
+vertex $v$ apart, $x \mapsto x_v$. Each edge between the ports $(v, j)$ and
+$(w, k)$, with templates $r$ and $s$, gives the equation $r_v = \op(s_w)$, and
+these equations form the \emph{problem} $P(\delta)$. The diagram is
+\emph{correct} when $P(\delta)$ has a solution. It then has a principal
+(most general) solution $u_\delta$, unique up to renaming. The
+\emph{actualisation} $\act\delta$ is the star of the free rays of $\delta$
+under $u_\delta$, indexed by the free ports. For a free port with template
+$r$ at $v$, the ray $u_\delta(r_v)$ is its \emph{exposed value}.
+\end{definition}
+
+These are Definitions~2.21 and~2.23 of ES2022 \cite[pp.~14--15]{EngSeiller2022},
+whose problem erases colours before unifying, which comes to the same for
+dual objective rays (\lean{DiagramOver.correct2022}). A correct diagram with
+no free port is kept: its actualisation is the empty star $[\,]$. ES2020's
+notion of correctness also asks for a free ray (Definition~25)
+\cite{EngSeiller2020}.
+
+\begin{definition}[Saturation]\label{def:saturated}
+ES2022 orders diagrams by extension: ``$\delta \sqsubseteq \delta'$ if there
+exists an isomorphism $\phi$ from a graph $H \subseteq G_{\delta'}$ to
+$G_\delta$ such that $\delta = \delta' \circ \phi$. A maximal $A$-diagram
+w.r.t.\ $\sqsubseteq$ is called saturated'' \cite[Def.~2.19,
+p.~13]{EngSeiller2022}. We take maximality among ray-injective diagrams.
+\end{definition}
+
+A port is \emph{linkable} in $\Phi$ when its template is dual to some ray of
+$\Phi$; a ray is linkable or unlinkable in $\Phi$ in the same sense.
+
+\begin{fact}[Saturation is the absence of linkable free ports]\label{fact:sat}
+A ray-injective diagram over $\Phi$ is saturated if and only if none of its
+free ports is linkable in $\Phi$.
+\end{fact}
+% status: Lean rayInjectiveSaturated_iff_freePort_not_linkable
+
+Saturation is thus decided on templates, before and independently of
+correctness: a diagram is not saturated as soon as a free template is dual to
+some ray, even if every extension at that port is incorrect. This is the
+source of the mechanism we call instantiation (Section~\ref{sec:mechanisms}).
+
+\begin{definition}[Execution]\label{def:execution}
+ES2022 defines ``$\Ex_A(\Phi) := \act\mathrm{CSatDiags}_A(\Phi)$, where
+$\act\mathrm{CSatDiags}_A(\Phi) := \{\act\delta \mid \delta \in
+\mathrm{CSatDiags}_A(\Phi)\}$'' \cite[Def.~2.27, p.~17]{EngSeiller2022}, the
+actualisations of the correct saturated diagrams. We write $\Ex(\Phi)$ when
+$A$ is the set of all colour names, and use two presentations.
+\begin{enumerate}
+\item \emph{As a constellation.} For each class $\kappa$ of correct saturated
+  ray-injective diagrams over $\Phi$, fix a representative $\delta_\kappa$ with
+  principal solution $u_\kappa$. Then $\Ex(\Phi)$ has one star for each class,
+  $\act\delta_\kappa$ with its variables renamed apart
+  (\lean{rayInjectiveExecutionRaw}). The ray at the position of a free port
+  with template $r$ is $u_\kappa(r)$; we say that $r$ is its template.
+\item \emph{As a set of entries.} An \emph{entry} is a star up to renaming of
+  variables and reordering of rays. The entries of $\Ex(\Phi)$ are those of the
+  stars $\act\delta$ for correct saturated $\delta$
+  (\lean{rayInjectiveExecutionEntries}).
+\end{enumerate}
+We write $\Cl(\Phi)$ for the set of classes of correct saturated ray-injective
+diagrams over $\Phi$, so that $\Ex(\Phi)$ has one star for each element of
+$\Cl(\Phi)$.
+\end{definition}
+
+\begin{definition}[Two readings]\label{def:readings}
+For constellations $X$ and $Y$:
+\begin{itemize}
+\item $X \eqE Y$ when they have the same set of entries;
+\item $X \eqN Y$ when there is a bijection between their stars that preserves
+  entries, that is, when they have the same entries with the same
+  multiplicities.
+\end{itemize}
+Thus $\Ex(X) \eqN \Ex(Y)$ means that there is an entry-preserving bijection
+from $\Cl(X)$ to $\Cl(Y)$.
+\end{definition}
+
+The sources support both readings. ES2022's Definition~2.27 forms a set, while
+its p.~17 asks for indexed families (above); the thesis counts classes:
+``$\mathrm{AEx}([X, +c(X)] + [-c(X)]) = [X]$ but
+$\mathrm{AEx}([X, +c(X)] + [-c(X)] + [-c(X)]) = [X] + [X]$''
+\cite[\S52.3, p.~259]{Eng2023}. We state every result for the reading it
+covers.
+
+\begin{remark}[Finite means finitely many classes]\label{rem:finite}
+We say that $\Ex(\Phi)$ is \emph{finite} when $\Cl(\Phi)$ is finite. A finite set
+of entries is not enough for what follows: the star $[+b(X), -b(X)]$ has
+infinitely many classes, its cyclic covers, and the single entry $[\,]$
+(\lean{CyclicCoversExamples.loop\_not\_finiteClasses},
+\lean{CyclicCoversExamples.loop\_singleEntry}).
+\end{remark}
+
+\subsection{Two facts about solutions and cycles}\label{sec:facts}
+
+\begin{fact}[Staged unification]\label{fact:F2}
+Let $P$ and $Q$ be finite sets of equations and $u$ a principal solution of
+$P$.
+\begin{enumerate}
+\item Every solution $\sigma$ of $P \cup Q$ factors as $\sigma = \mu \circ u$.
+\item If $v$ is a principal solution of $u(Q)$, then $v \circ u$ is a
+  principal solution of $P \cup Q$.
+\end{enumerate}
+\end{fact}
+% status: (1) Lean ScopedEquation.PrincipalFamilySolution.factor_substAcross
+% and DiagramOver.PrincipalProblemSolution.actualisation_factor (the form
+% used for actualisations); (2) standard fact of first-order unification,
+% proved below by hand from (1), not cited from Lean.
+
+For (2): $v \circ u$ solves $P$ because $u$ does, and $Q$ because $v$ solves
+$u(Q)$. If $\sigma$ solves $P \cup Q$, then $\sigma = \mu \circ u$ by (1), and
+$\mu$ solves $u(Q)$, so $\mu = \nu \circ v$ and $\sigma = \nu \circ (v \circ u)$.
+
+\begin{fact}[Covers]\label{fact:F3}
+If a correct saturated ray-injective diagram over $\Phi$ has an edge on a
+cycle, then $\Ex(\Phi)$ has infinitely many classes. Hence, when $\Ex(\Phi)$ is
+finite, every class of $\Phi$ is a tree: its multigraph has no cycle, no loop
+and no parallel edges.
+\end{fact}
+% status: Lean RawConstellation.not_finiteClasses_of_onCycle
+
+The correct saturated covers of a cycle of every degree are pairwise
+non-isomorphic, which gives infinitely many classes. Without finiteness,
+correct saturated diagrams need not be trees; cycles and parallel edges occur
+throughout Section~\ref{sec:obstructions}.
+
+\begin{corollary}[Exposed values never link]\label{cor:exposed}
+No two rays of $\Ex(\Psi)$ are dual. More precisely, if $r$ and $r'$ are the
+templates of free ports of correct saturated diagrams over $\Psi$, with
+principal solutions $u$ and $u'$, then $u(r) \ndual u'(r')$.
+\end{corollary}
+% status: hand proof, checked (record 7523996610)
+
+\begin{proof}
+If $u(r) \dual u'(r')$, then $r \dual r'$ by Fact~\ref{fact:F1}. But $r'$ is a
+ray of $\Psi$ and $r$ is the template of a free port of a saturated diagram
+over $\Psi$, which is unlinkable in $\Psi$ by Fact~\ref{fact:sat}.
+\end{proof}
+
+% ===========================================================================
+\section{Compositional obstructions}\label{sec:obstructions}
+% ===========================================================================
+
+\subsection{Bracketings}\label{sec:bracketings}
+
+\begin{definition}[Star bracketing]\label{def:bracketing}
+Let $\Psi$ and $\Psi'$ be constellations, $\Psi$ to be executed first and
+$\Psi'$ the rest. The \emph{union} and the \emph{staged execution} are
+\[
+  U := \Ex(\Psi' \uplus \Psi)
+  \qquad\text{and}\qquad
+  S := \Ex(\Psi' \uplus \Ex(\Psi)).
+\]
+The bracketing is \emph{faithful} for a reading when $S$ and $U$ agree in that
+reading.
+\end{definition}
+
+The compositional statements of the sources compare such pairs. ES2022's
+partial pre-execution lemma reads: ``Let $\Phi$ and $\Phi'$ be constellations
+and $A, B \subseteq C$ be sets of colours such that
+$\Phi \Cap_{A \cup B} \Phi' = \emptyset$. We have
+$\Ex_{A \cup B}(\Ex_B(\Phi) \uplus \Phi') = \Ex_{A \cup B}(\Phi \uplus \Phi')$''
+\cite[Lemma~3.17, p.~28]{EngSeiller2022}. With $A = B$ the set of all colours,
+this is the faithfulness of the bracketing $\Psi = \Phi$, $\Psi' = \Phi'$.
+Associativity reads: ``For constellations $\Phi_1$, $\Phi_2$ and $\Phi_3$ such
+that $\Phi_1 \Cap_A \Phi_2 \Cap_A \Phi_3 = \emptyset$, we have:
+$\Ex_A(\Phi_1 \uplus \Ex_A(\Phi_2 \uplus \Phi_3)) =
+\Ex_A(\Ex_A(\Phi_1 \uplus \Phi_2) \uplus \Phi_3)$''
+\cite[Thm.~5.20, p.~50]{EngSeiller2022}. Its left side is the staged
+execution of the \emph{right bracketing}, $\Psi = \Phi_2 \uplus \Phi_3$ and
+$\Psi' = \Phi_1$; its right side is that of the \emph{left bracketing},
+$\Psi = \Phi_1 \uplus \Phi_2$ and $\Psi' = \Phi_3$. Both bracketings have the
+same union, $\Ex(\Phi_1 \uplus \Phi_2 \uplus \Phi_3)$. So associativity holds
+when both bracketings are faithful, and fails when exactly one of them is.
+The invariance of orthogonality under execution
+\cite[Lemma~5.2, p.~45]{EngSeiller2022} compares the same observable of $U$
+and $S$ for $\Psi = \Phi$, since ES2022's orthogonalities are properties of
+$\Ex(\Phi_1 \uplus \Phi_2)$ \cite[Def.~5.1, p.~44]{EngSeiller2022}. Finally,
+\emph{colour bracketing} compares $\Ex_B(\Ex_A(\Phi))$ with
+$\Ex_{A \cup B}(\Phi)$ for disjoint selections, as in the confluence theorem
+\cite[Thm.~3.18, p.~29]{EngSeiller2022}.
+
+The sources' premises restrict sharing. ES2022's Definition~3.15
+\cite[p.~28]{EngSeiller2022} defines the set $\Phi_1 \Cap_A \Phi_2$ of
+variables accessible, through paths in the dependency graph, from both
+constellations, and extends it to $n$ constellations by intersection; it is
+empty when the constellations have no variables. The thesis's premises are on
+rays instead: $\Cap_C(\Phi_1, \ldots, \Phi_n)$ is the set of rays ``reachable
+from some $\Phi_i[k][l]$ for all $1 \le i \le n$ in $\mathrm{IM}_C(\Phi)$ with a
+non-empty path'' \cite[\S64.7, p.~301]{Eng2023}, where $\mathrm{IM}_C$ is the
+interaction map of \S64.4 and $\Phi$ is left unbound; we read it as
+$\sum_i \Phi_i$.
+
+\subsection{The mechanisms}\label{sec:mechanisms}
+
+We name four mechanisms and give a minimal witness for each. All colours are
+selected; $a$, $b$ and $d$ are constants or uncoloured rays as the context
+shows, and
+\[
+  K := [-c, +c, +c, +e], \qquad G := [+b, +b'].
+\]
+
+\begin{lemma}[A stuck star]\label{lem:stuck}
+If $K$ is the only star of $\Phi$ with a ray of colour $c$, then no saturated
+ray-injective diagram over $\Phi$ contains $K$.
+\end{lemma}
+% status: Lean StuckStarCounterexample.K_stuck
+
+\begin{proof}
+In a saturated diagram with $n \ge 1$ copies of $K$, every port of colour $c$
+is linkable, hence linked (Fact~\ref{fact:sat}), and only to another port of
+colour $c$ of a copy of $K$. The $n$ copies have $2n$ ports $+c$ and $n$ ports
+$-c$, and a perfect matching between them would need $2n = n$.
+\end{proof}
+
+\paragraph{Competition.}
+A ray of $\Psi$ with partners both in $\Psi$ and in $\Psi'$ may link to either
+side in the union, while the first stage commits it to its partners in $\Psi$.
+
+\begin{example}[Competition]\label{ex:competition}
+\leavevmode
+\begin{enumerate}
+\item \emph{On counts} (triple $A'$): $\Psi = [+c] + [-c]$ and
+  $\Psi' = [-c] + [+c]$. The union has four classes, one for each pairing of a
+  $+c$ with a $-c$, all with entry $[\,]$. Since $\Ex(\Psi) = [\,]$, the
+  staged execution has two classes, $[\,]$ and the pair inside $\Psi'$. So
+  $U \eqE S$ but $U \neqN S$.
+\item \emph{On sets}: $\Psi = [+c, d] + [-c]$ and $\Psi' = [-c, e] + [+c]$.
+  Then $\Ex(\Psi) = [d]$, $S = \{[d], [e]\}$, and
+  $U = \{[\,], [d], [e], [d, e]\}$, one entry for each pairing.
+\end{enumerate}
+\end{example}
+
+\paragraph{Lost eligibility.}
+A ray can lose its partners through the first stage, and then stays free in
+$S$ although it is bound in $U$; or it can keep partners that its exposed value
+no longer has. This happens in three ways.
+
+\begin{example}[Lost eligibility]\label{ex:eligibility}
+\leavevmode
+\begin{enumerate}
+\item \emph{Consumption}: $\Psi = [+c] + [-c]$ and $\Psi' = [-c]$. The ray
+  $-c$ of $\Psi'$ has the partner $+c$ in $\Psi$, but $+c$ also has a partner
+  in $\Psi$ and the first stage consumes it: $\Ex(\Psi) = [\,]$, so
+  $S = \{[\,], [-c]\}$, while $U = \{[\,]\}$, from two classes.
+\item \emph{Drop-out} (triple $B$): $\Psi = K + G$ and $\Psi' = [-e]$. By
+  Lemma~\ref{lem:stuck}, $K$ lies in no class, so $\Ex(\Psi) = G$ and
+  $S = \{[-e], G\}$. In the union, the only partner of $-e$ is the $+e$ of $K$,
+  so no class contains $[-e]$, and $U = \{G\}$.
+\item \emph{Instantiation}: $\Psi = [-c(X), +e(X)] + [+c(a)]$ and
+  $\Psi' = [-e(b)] + [d]$. The class of $\Psi$ links $-c(X)$ to $+c(a)$, so
+  $\Ex(\Psi) = [+e(a)]$, which is not dual to $-e(b)$, and
+  $S = \{[+e(a)], [-e(b)], [d]\}$. In the union, the template $+e(X)$ is dual to
+  $-e(b)$, so a saturated diagram containing the first star must link both of
+  its rays, which forces $X = a$ and $X = b$. Hence no class contains that star,
+  $[-e(b)]$ is never saturated, and $U = \{[d]\}$.
+\end{enumerate}
+\end{example}
+
+\paragraph{Witness symmetry.}
+The last mechanism concerns multiplicities only. When a class of $\Psi$ has
+automorphisms that move its free ports, the union counts the ways of
+attaching $\Psi'$ to it up to these automorphisms, while the staged execution,
+whose stars have fixed positions, counts them all.
+
+\begin{example}[Witness symmetry]\label{ex:symmetry}
+Let $\Psi = [+b, -b, +e]$ and $\Psi' = [-e, a] + [-e, d]$. The classes of $\Psi$
+are the directed cycles $C_k$ of $k \ge 1$ copies, each $+b$ linked to the next
+copy's $-b$; their automorphism groups are the rotation groups $\mathbb{Z}/k$,
+and $\Ex(\Psi) = \{[+e^k] : k \ge 1\}$, where $+e^k$ stands for $k$ rays $+e$. A
+class of the union is a cycle $C_k$ with each $+e$ capped by $[-e, a]$ or
+$[-e, d]$, counted up to rotation; a staged class caps each position of
+$[+e^k]$. Both sides have the entries $[a^i d^j]$, $i + j \ge 1$, so
+$U \eqE S$. But the entry $[a, d]$ has multiplicity~1 in $U$ and~2 in $S$, and
+$[a, a, d]$ has multiplicity~1 in $U$ and~3 in $S$: the union counts
+necklaces, the staged execution words.
+\end{example}
+
+These examples are checked by hand in record 7523996610 and by bounded
+enumeration in the scripts of agent CMP. In Lean, the triples $A'$ and $B$
+(\lean{AssociativityWithoutSharingCounterexample.competitionClassesNotAssoc\_holds},
+\lean{AssociativityWithoutSharingCounterexample.stuckNotAssoc\_holds}) give
+items~1 of Example~\ref{ex:competition} and~2 of Example~\ref{ex:eligibility} as
+failures of associativity, the constellations of
+\lean{SharedRayCounterexample.lemma3\_17\_fails} give the consumption example,
+and those of \lean{LocatedBehavioursExamples.adjunction\_fails} the
+instantiation example, where Lean proves that $U$ has exactly one class and $S$
+does not. The automorphism groups of the covers of the loop
+$[+b(X), -b(X)]$ are cyclic
+(\lean{WitnessSymmetry.loopCoverAutCyclic\_holds}, in the library's
+experiments). Example~\ref{ex:competition}(2) and the two separations of
+Section~\ref{sec:irredundance} are being formalised together with the
+theorems of Section~\ref{sec:conditions} (record 7524947836);
+Example~\ref{ex:symmetry} is checked by hand and by bounded enumeration only.
+% Not in Lean at main 2824cf53: Example competition (2), the two #290
+% separations and the witness-symmetry example. Record 7524947836 names
+% "the witnesses W1-W3 for (Sep), (L1) and (L2)" on the Lean track; that W1
+% is Example competition (2) is MS's reading.
+
+For colour bracketing, the same mechanisms appear without competition. In the
+constellation
+$[+a(X), +b(X)] + [-b(0)] + [-a(Y), +c(Y)] + [-c(1)]$, executing $\{b, c\}$ first
+leaves $[+a(0)] + [-a(1)]$, which no longer link, while executing everything
+at once gives no class, since the one saturated diagram needs $X = 0$, $X = Y$
+and $Y = 1$: this is instantiation
+(\lean{PreExecutionCounterexample.theorem3\_18\_fails}). Another constellation
+has two staged classes that expand to one class, through an automorphism of a
+$2$-cycle: witness symmetry
+(\lean{MultiplicityCounterexample.theorem3\_18\_fails}).
+
+\begin{remark}[Mechanisms without disagreement]\label{rem:coincidence}
+A mechanism can be present while the two sides agree. In
+Example~\ref{ex:competition}(1) competition changes counts but not entries.
+With $\Psi = K$ and $\Psi' = [-e, +q, +q, -q]$, the ray $-e$ loses its only
+partner by drop-out, yet $U = S = \emptyset$ in both readings, because the star
+of $\Psi'$ is itself stuck, as in Lemma~\ref{lem:stuck}.
+\end{remark}
+
+\subsection{Published statements that fail as printed}\label{sec:audit}
+
+Table~\ref{tab:audit} lists the compositional statements of ES2022 and of the
+thesis that fail as printed, on the reconstruction of
+Section~\ref{sec:calculus}, with witnesses that meet their premises. It is
+drawn from the source audit (the PSR record on issue \#58) and the
+repository's index of findings. A dagger marks the premises whose satisfaction
+we check by hand: neither Definition~3.15 of ES2022 nor \S64.7 of the thesis is
+formalised as such.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{p{0.16\textwidth}p{0.13\textwidth}p{0.25\textwidth}p{0.33\textwidth}}
+\toprule
+Statement & Premise & Witness and mechanism & Lean (main 2824cf53) \\
+\midrule
+ES2022 Lemma~3.17 (p.~28) & Def.~3.15$^\dagger$ &
+  $[+c] + [-c]$ against $[-c]$: consumption; the colour-bracketing
+  witnesses above: instantiation, witness symmetry &
+  \lean{SharedRayCounterexample.lemma3\_17\_fails},
+  \lean{PreExecutionCounterexample.lemma3\_17\_fails},
+  \lean{MultiplicityCounterexample.lemma3\_17\_fails} \\
+ES2022 Thm.~3.18 (p.~29) & unbound $\Phi'$; the proof sets $\Phi' := \emptyset$ &
+  instantiation; witness symmetry &
+  \lean{PreExecutionCounterexample.theorem3\_18\_fails},
+  \lean{MultiplicityCounterexample.theorem3\_18\_fails} \\
+Thesis Lemma~64.9 (p.~302), Thm.~64.10 (p.~304) & \S64.7$^\dagger$ at
+  $\Phi' = \emptyset$; none &
+  as for Thm.~3.18 & as for Thm.~3.18 \\
+ES2022 Lemma~5.2 (p.~45) & Def.~3.15$^\dagger$ &
+  $[+c] + [-c]$ against $[-c]$: consumption; $G + K$ against
+  $[-b, -b', -e]$: drop-out &
+  \lean{SharedRayCounterexample.lemma5\_2\_fails},
+  \lean{StuckStarCounterexample.lemma5\_2\_fails},
+  \lean{StuckStarCounterexample.lemma5\_2\_fails\_classes} \\
+ES2022 Lemma~5.12 (p.~48) & none &
+  the same, through behaviours &
+  \lean{BehavioursExamples.sharedRay\_lemma5\_12\_fails},
+  \lean{BehavioursClassesExamples.finClasses\_lemma5\_12\_fails},
+  \lean{BehavioursClassesExamples.oneClasses\_lemma5\_12\_fails},
+  \lean{StuckStarCounterexample.lemma5\_12\_fails},
+  \lean{StuckStarCounterexample.lemma5\_12\_fails\_classes} \\
+ES2022 Thm.~5.20 (p.~50) & Def.~3.15$^\dagger$ &
+  $([+c], [-c], [-c])$: consumption; $A = ([-c], [+c] + [-c], G)$ and $A'$:
+  competition; $B = ([-e], K, G)$: drop-out &
+  \lean{AssociativityCounterexample.associativity\_fails},
+  \lean{AssociativityWithoutSharingCounterexample.competitionNotAssoc\_holds},
+  \lean{AssociativityWithoutSharingCounterexample.competitionClassesNotAssoc\_holds},
+  \lean{AssociativityWithoutSharingCounterexample.stuckNotAssoc\_holds} \\
+ES2022 Thm.~5.21 (p.~50) & Def.~3.15$^\dagger$ &
+  $([+c], [-c], [-c])$ for $\perp^1$; counting classes, for each of the three
+  orthogonalities, triples built on $K$ (by hand, PSR record) &
+  \lean{AssociativityCounterexample.trefoil\_fails} \\
+ES2022 Cor.~5.22 (p.~51) & Def.~3.15$^\dagger$ &
+  $([+c], [-c], [-c])$ and $([+c, +d], [-c], [-c, -d])$: consumption; the
+  instantiation example: instantiation &
+  \lean{AdjunctionCounterexample.Sets.adjunction\_fails},
+  \lean{AdjunctionCounterexample.Classes.adjunction\_fails\_fin},
+  \lean{AdjunctionCounterexample.Classes.adjunction\_fails\_one},
+  \lean{LocatedBehavioursExamples.adjunction\_fails} \\
+Thesis \S69.43 (p.~330) & \S64.7$^\dagger$ &
+  $A$, $A'$, $B$ & as for Thm.~5.20, the last three \\
+Thesis \S69.44 (p.~331) & \S64.7$^\dagger$ &
+  $([-e], K, G)$ for $\perp^1$, $([-e], K, [d])$ for $\perp^R$ and
+  $([+f, -f, -e], K, \emptyset)$ for $\perp^{\mathrm{fin}}$: drop-out &
+  none; by hand (PSR record) \\
+Thesis \S69.46 (p.~331) & \S64.7$^\dagger$, read over
+  $\Phi_a \uplus \Phi_b$ & as for Cor.~5.22 & as for Cor.~5.22 \\
+\bottomrule
+\end{tabular}
+\caption{Compositional statements that fail as printed. All witnesses are
+ground except the instantiation witnesses. Mechanisms as in
+Section~\ref{sec:mechanisms}; $\perp^1$, $\perp^R$ and $\perp^{\mathrm{fin}}$ are
+the orthogonalities of ES2022's Definition~5.1.}
+\label{tab:audit}
+\end{table}
+
+\paragraph{Premises read by hand.}
+\emph{ES2022 Definition~3.15.} The set of shared variables is empty for
+constellations without variables, so every ground witness meets the premises
+$\Phi \Cap_{A \cup B} \Phi' = \emptyset$ and
+$\Phi_1 \Cap_A \Phi_2 \Cap_A \Phi_3 = \emptyset$. In the instantiation example,
+read as the adjunction triple $(\Phi_f, \Phi_a, \Phi_b) =
+([-c(X), +e(X)], [+c(a)], [-e(b)] + [d])$, Lean proves that $\Phi_a$ and
+$\Phi_b$ have no variable; that this meets the premise
+$\Phi_a \Cap_A \Phi_b = \emptyset$ is again our reading of Definition~3.15.
+\emph{Thesis \S64.7.} In the triples $A$, $A'$ and $B$, the third constellation
+links nothing outside itself or is empty, so no ray is reachable from all
+three, whether reachability is read with walks, paths or single links. The
+two-party premise of \S69.46, $\Cap_C(\Phi_a, \Phi_b) = \emptyset$, read over
+$\Phi_a \uplus \Phi_b$ as its notation suggests, holds for the witnesses of
+Corollary~5.22 under every reading, since their $\Phi_a$ and $\Phi_b$ do not
+link to each other (PSR record). Two-party premises are delicate in general:
+read with walks, a single link between $\Phi$ and $\Phi'$ makes both of its rays
+shared, so the premise forbids all interaction between the parties.
+% The PSR record notes that, under walks, Sections 69.8 and 69.31 hold but
+% are idle, and that Section 69.46's premise, evaluated over
+% Phi_f + Phi_a + Phi_b with walks, would exclude its witnesses.
+
+\begin{remark}[An inert third party]\label{rem:inert}
+A premise that restricts only what all three constellations share holds as
+soon as one of them is empty or inert. Associativity then contains the
+two-party comparison of $\Ex(\Phi_1 \uplus \Ex(\Phi_2))$ with
+$\Ex(\Ex(\Phi_1 \uplus \Phi_2))$, which is Lemma~3.17 without a premise; the
+triples $A$, $A'$ and $B$ are of this form. So no premise of the three-way kind
+can make associativity hold.
+\end{remark}
+% status: hand result, reported (PSR, PSR record); immediate
+
+\paragraph{What the sources diagnose.}
+Both sources identify competition between two parties. ES2022 writes that
+``The problem is that stars from two disjoint constellations can alter a same
+variable and a partial execution will erase some potential connexions which
+were present'' \cite[p.~27]{EngSeiller2022}, and the thesis that ``stars from
+two distinct constellations want to access the same ray and an execution of a
+constellation may erase some potential connections which were present and
+required by another constellation'' \cite[\S64.1, p.~300]{Eng2023}. For
+associativity, ES2022 notes: ``We need a restriction on the interaction between
+constellations as in Seiller's works [98, Proposition 12][99, Theorem 24] where
+the same problem exists'' \cite[p.~50]{EngSeiller2022}, where [98] and [99] are
+\cite{Seiller2012IGM} and \cite{Seiller2016IGA}. In the sources searched by the
+related-work survey (the PLW record), we did not find drop-out or
+instantiation as separate routes, the failure of confluence at
+$\Phi' = \emptyset$, the effect on multiplicities, or the observation that
+three-way premises are vacuous when one party is inert.
+% PLW's caveat applies: this is a statement about the sources searched,
+% not a proof that these observations are new.
+
+Some further statements fail only under particular readings (thesis
+\S\S69.8 and~69.31 under the narrow reading of \S64.7, a signed-selection
+instance of Theorem~3.18) or for reasons unrelated to composition (ES2022's
+Lemmas~6.5 and~6.6, which concern divergent tests). The PSR record lists them;
+we do not discuss them here.
+
+% ===========================================================================
+\section{Conditions for compositionality}\label{sec:conditions}
+% ===========================================================================
+
+Throughout this section, $\Psi$ and $\Psi'$ are constellations in the objective
+fragment, all executions use one selection closed under $\op$ (all colours,
+unless stated otherwise), and diagrams are ray-injective. For each class
+$\kappa \in \Cl(\Psi)$ we fix the representative $\delta_\kappa$ and the
+principal solution $u_\kappa$ of Definition~\ref{def:execution}, so that
+$\Ex(\Psi)$ has the star $x_\kappa := \act\delta_\kappa$, whose positions are
+the free ports of $\delta_\kappa$. The staged classes are the elements of
+$\Cl(\Psi' \uplus \Ex(\Psi))$, and the union classes those of
+$\Cl(\Psi' \uplus \Psi)$.
+
+\subsection{The conditions}\label{sec:the-conditions}
+
+\begin{definition}[Blocks]\label{def:blocks}
+In a diagram over $\Psi' \uplus \Psi$, a \emph{$\Psi$-vertex} is a vertex
+labelled by a star of $\Psi$, and a \emph{$\Psi'$-vertex} one labelled by a star
+of $\Psi'$. The \emph{blocks} of the diagram are the connected components of the
+subgraph formed by its $\Psi$-vertices and the edges between them. An edge
+between a $\Psi'$-vertex and a $\Psi$-vertex is a \emph{cross edge}.
+\end{definition}
+
+\begin{definition}[Conditions on a bracketing]\label{def:conditions}
+\leavevmode
+\begin{description}
+\item[\Sep] No ray of $\Psi$ is dual both to a ray of $\Psi$ and to a ray of
+  $\Psi'$.
+\item[\Lone] For every $\kappa \in \Cl(\Psi)$ and every free port of
+  $\delta_\kappa$ with template $r$: if $r$ is dual to some ray of $\Psi'$, then
+  $u_\kappa(r)$ is dual to some ray of $\Psi'$.
+\item[\Ltwo] Every ray of $\Psi'$ that is dual to no ray of $\Psi'$ but to
+  some ray of $\Psi$ is dual to some ray of $\Ex(\Psi)$.
+\item[\Rig] For every $\kappa \in \Cl(\Psi)$ whose star $x_\kappa$ labels a
+  vertex of some correct saturated diagram over $\Psi' \uplus \Ex(\Psi)$, every
+  automorphism of $\delta_\kappa$ fixes each free port of $\delta_\kappa$.
+\end{description}
+\end{definition}
+
+Each condition rules out one mechanism of Section~\ref{sec:mechanisms}.
+\Sep{} rules out competition between partners inside $\Psi$ and partners in
+$\Psi'$. \Lone{} rules out an exposed ray that loses, through instantiation,
+the obligation its template had towards $\Psi'$. \Ltwo{} rules out a ray of
+$\Psi'$ that loses all its partners in the first stage, by consumption,
+drop-out or instantiation. \Rig{} rules out witness symmetry. None of them
+assumes that an execution is finite, or that the constellations are located.
+
+\subsection{Expansion and contraction}\label{sec:lifts}
+
+By Corollary~\ref{cor:exposed}, no edge of a diagram over
+$\Psi' \uplus \Ex(\Psi)$ joins two vertices labelled by stars of $\Ex(\Psi)$.
+
+\begin{definition}[Expansion]\label{def:expansion}
+Let $\varepsilon$ be a diagram over $\Psi' \uplus \Ex(\Psi)$. Its
+\emph{expansion} $\exp(\varepsilon)$ replaces each vertex labelled $x_\kappa$
+by a fresh copy of $\delta_\kappa$, and attaches each edge at position $p$ of
+that vertex to the free port $p$ of the copy.
+\end{definition}
+
+\begin{lemma}[Expansion]\label{lem:expansion}
+Let $\varepsilon$ be a correct diagram over $\Psi' \uplus \Ex(\Psi)$.
+\begin{enumerate}
+\item $\exp(\varepsilon)$ is a correct ray-injective diagram over
+  $\Psi' \uplus \Psi$, and $\act\exp(\varepsilon)$ and $\act\varepsilon$ have
+  the same entry.
+\item Isomorphic diagrams have isomorphic expansions.
+\item If $\varepsilon$ is saturated and \Lone{} and \Ltwo{} hold, then
+  $\exp(\varepsilon)$ is saturated.
+\end{enumerate}
+Hence, under \Lone{} and \Ltwo{}, expansion induces an entry-preserving map
+\[
+  q \colon \Cl(\Psi' \uplus \Ex(\Psi)) \to \Cl(\Psi' \uplus \Psi).
+\]
+\end{lemma}
+% status: hand, coordinator, to be checked (record 7525354140); in
+% formalisation. Items 1 and 2 are steps of the proof of Theorem A1 checked
+% in record 7523996610; what is new is that item 3 needs only (L1) and (L2).
+
+\begin{proof}
+(1) The edges of $\varepsilon$ between $\Psi'$-vertices are kept, and the edges
+inside the copies are edges of the $\delta_\kappa$. An edge of $\varepsilon$
+between position $p$ of $x_\kappa$, whose ray is $u_\kappa(r)$ for the template
+$r$ of $p$, and a $\Psi'$-port with template $s$ has $u_\kappa(r) \dual s$, so
+$r \dual s$ by Fact~\ref{fact:F1}, and it becomes a legitimate cross edge.
+The expansion is connected because $\varepsilon$ and the $\delta_\kappa$ are,
+and ray-injective because they are and each free port of a copy receives at
+most the one edge at its position in $\varepsilon$. Its problem is
+$P_{\mathrm{int}} \cup Q$, where $P_{\mathrm{int}}$ is the union of the
+problems of the copies, with principal solution $u := \bigsqcup_\kappa
+u_\kappa$ (variables renamed apart), and $Q$ consists of the equations of the
+edges of $\varepsilon$, read on templates. Up to renaming, $u(Q)$ is the
+problem $P(\varepsilon)$, which has a principal solution $v$ since
+$\varepsilon$ is correct. By Fact~\ref{fact:F2}(2), $v \circ u$ is a principal
+solution of the expansion's problem. Its free ports are the free ports of
+$\varepsilon$, and $v \circ u$ gives each of them the ray it has in
+$\act\varepsilon$.
+
+(2) An isomorphism $\varepsilon \to \varepsilon'$ maps each vertex labelled
+$x_\kappa$ to a vertex labelled $x_\kappa$ and preserves positions; extend it by
+the identity of $\delta_\kappa$ on each copy.
+
+(3) A free port of $\exp(\varepsilon)$ is of one of two kinds.
+\emph{A free port of a copy of $\delta_\kappa$}, with template $r$, free at its
+position $p$ in $\varepsilon$. Since $\delta_\kappa$ is saturated over $\Psi$,
+$r$ is dual to no ray of $\Psi$. If $r$ were dual to a ray of $\Psi'$, then by
+\Lone{} $u_\kappa(r)$ would be dual to a ray of $\Psi'$, and the free position
+$p$ of $\varepsilon$ would be linkable, against the saturation of
+$\varepsilon$.
+\emph{A free $\Psi'$-port}, with template $s$, free in $\varepsilon$. Since
+$\varepsilon$ is saturated, $s$ is dual to no ray of $\Psi'$ and to no ray of
+$\Ex(\Psi)$; by \Ltwo{} it is then dual to no ray of $\Psi$ either.
+So no free port of $\exp(\varepsilon)$ is linkable in $\Psi' \uplus \Psi$,
+and $\exp(\varepsilon)$ is saturated by Fact~\ref{fact:sat}.
+\end{proof}
+
+The duality of the cross edges and the correctness of the expansion need no
+condition; its saturation uses \Lone{} at the ports of the blocks and \Ltwo{}
+at the ports of $\Psi'$.
+
+\begin{lemma}[Contraction]\label{lem:contraction}
+Assume \Sep{}, and let $\delta$ be a correct saturated diagram over
+$\Psi' \uplus \Psi$.
+\begin{enumerate}
+\item Each block $B$ of $\delta$, as a diagram over $\Psi$, is correct and
+  saturated; let $\kappa(B) \in \Cl(\Psi)$ be its class.
+\item Choose isomorphisms $\phi_B \colon B \to \delta_{\kappa(B)}$. Replacing
+  each block $B$ by one vertex labelled $x_{\kappa(B)}$, and attaching each
+  cross edge at the position $\phi_B(p)$ of the port $p$ of $B$ it meets, gives
+  a correct saturated diagram $\mathrm{con}(\delta)$ over
+  $\Psi' \uplus \Ex(\Psi)$, with the same entry as $\delta$.
+\item $\exp(\mathrm{con}(\delta))$ is isomorphic to $\delta$.
+\end{enumerate}
+\end{lemma}
+% status: hand, coordinator, to be checked (record 7525354140); in
+% formalisation. The contraction is the half of Theorem A1 checked in
+% record 7523996610; what is new is that it needs only (Sep).
+
+\begin{proof}
+(1) The block $B$ is connected by definition, and ray-injective as a subgraph of
+$\delta$. Its problem is a subset of $P(\delta)$, so the solution of
+$P(\delta)$ restricts to one of it, and $B$ is correct. Let $p$ be a free port of
+$B$ with template $r$. Every edge of $\delta$ between two $\Psi$-vertices at a
+vertex of $B$ belongs to $B$, so either $p$ is free in $\delta$, and $r$ is
+unlinkable in $\Psi' \uplus \Psi$ because $\delta$ is saturated, or $p$ carries
+a cross edge, and then $r$ is dual to a ray of $\Psi'$, hence by \Sep{} to no
+ray of $\Psi$. In both cases $r$ is unlinkable in $\Psi$, so $B$ is saturated
+over $\Psi$ by Fact~\ref{fact:sat}.
+
+(2) Let $u_B$ be the principal solution of $B$; through $\phi_B$ it is
+$u_{\kappa(B)}$ up to renaming. A cross edge of $\delta$ between a port $p$ of
+$B$ with template $r$ and a $\Psi'$-port with template $s$ becomes an edge
+between the position $\phi_B(p)$ of $x_{\kappa(B)}$, whose ray is $u_B(r)$ up to
+renaming, and the same $\Psi'$-port. The solution $\sigma$ of $P(\delta)$ solves
+the problem of $B$, so it factors as $\mu \circ u_B$ there
+(Fact~\ref{fact:F2}(1)); then $\mu(u_B(r)) = \sigma(r)$ and $\sigma(\op(s))$
+coincide, so $u_B(r)$ and $\op(s)$ have a common instance and
+$u_B(r) \dual s$. Thus $\mathrm{con}(\delta)$ is a diagram. It is connected
+because $\delta$ and the blocks are, and ray-injective because each position
+of $x_{\kappa(B)}$ is one free port of $B$. Write
+$P(\delta) = P_{\mathrm{blocks}} \cup Q$, with $Q$ the equations of the edges
+outside the blocks, and $u = \bigsqcup_B u_B$. Then $P(\mathrm{con}(\delta))$ is
+$u(Q)$ up to renaming, and $\mu$ solves it, so $\mathrm{con}(\delta)$ is
+correct; by Fact~\ref{fact:F2}(2) it has the same entry as $\delta$, as in
+Lemma~\ref{lem:expansion}(1).
+It remains to see that $\mathrm{con}(\delta)$ is saturated. A free
+$\Psi'$-port has a template $s$ unlinkable in $\Psi' \uplus \Psi$; if $s$ were
+dual to a ray $u_\kappa(r)$ of $\Ex(\Psi)$, then $s \dual r$ by
+Fact~\ref{fact:F1}. A free position of $x_{\kappa(B)}$ is a free port of
+$\delta$ in $B$, with a template $r$ unlinkable in $\Psi' \uplus \Psi$; its ray
+$u_B(r)$ is dual to no ray of $\Psi'$, by Fact~\ref{fact:F1} again, and to no
+ray of $\Ex(\Psi)$, by Corollary~\ref{cor:exposed}.
+
+(3) Expanding $\mathrm{con}(\delta)$ puts a copy of $\delta_{\kappa(B)}$ in
+place of each block, and $\phi_B^{-1}$ maps it onto $B$, compatibly with the
+cross edges by construction.
+\end{proof}
+
+Only part~(1) uses \Sep. Lemma~\ref{lem:contraction} does not claim that
+$\mathrm{con}(\delta)$ is determined by $\delta$ up to isomorphism: it depends
+on the choice of the $\phi_B$, and two choices that differ by an automorphism
+of a block moving its free ports can give non-isomorphic staged classes. This
+is where rigidity enters.
+
+\subsection{The principal theorem}\label{sec:principal}
+
+\begin{theorem}[Expansion is a surjection]\label{thm:surjection}
+Assume \Sep, \Lone{} and \Ltwo. Expansion induces an entry-preserving
+surjection
+\[
+  q \colon \Cl(\Psi' \uplus \Ex(\Psi)) \to \Cl(\Psi' \uplus \Psi)
+\]
+from the staged classes onto the union classes. If moreover \Rig{} holds, $q$
+is a bijection.
+\end{theorem}
+% status: hand proof, checked (records 7523996610 and 7524947836); in
+% formalisation. The surjection is the coordinator's check of CMP's
+% Theorem A1, corrected in record 7524947836 (no inverse claimed without
+% (Rig)); the injectivity under (Rig) is CMP's Theorem A2, checked in record
+% 7523996610.
+
+\begin{proof}
+By Lemma~\ref{lem:expansion}, $q$ is well defined and preserves entries. By
+Lemma~\ref{lem:contraction}, every union class is the class of
+$\exp(\mathrm{con}(\delta))$ for some $\delta$, so $q$ is onto.
+
+Assume \Rig, and let $\psi \colon \exp(\varepsilon_1) \to \exp(\varepsilon_2)$
+be an isomorphism. In $\exp(\varepsilon_i)$ no edge joins two different copies,
+since no edge of $\varepsilon_i$ joins two vertices labelled by stars of
+$\Ex(\Psi)$, and each copy is connected: the blocks of $\exp(\varepsilon_i)$
+are exactly the copies. As $\psi$ preserves the labels of vertices, it maps
+blocks onto blocks: the copy of $\delta_\kappa$ at a vertex $v$ of
+$\varepsilon_1$ onto the copy of some $\delta_{\kappa'}$ at a vertex $v'$ of
+$\varepsilon_2$. Then $\kappa = \kappa'$, since representatives of distinct
+classes are not isomorphic, and through the two copies $\psi$ restricts to an
+automorphism $\alpha_v$ of $\delta_\kappa$. Since $x_\kappa$
+labels the vertex $v$ of the correct saturated diagram $\varepsilon_1$, \Rig{}
+says that $\alpha_v$ fixes every free port of $\delta_\kappa$. Define
+$\bar\psi \colon \varepsilon_1 \to \varepsilon_2$ as $\psi$ on $\Psi'$-vertices
+and on edges, and by $v \mapsto v'$ on the other vertices. A cross edge at
+position $p$ of $v$ is, in $\exp(\varepsilon_1)$, the edge at the free port $p$
+of the copy at $v$, which $\psi$ maps to the edge at the port $\alpha_v(p) = p$
+of the copy at $v'$, that is, to the cross edge at position $p$ of $v'$. So
+$\bar\psi$ is an isomorphism, and $q$ is one-to-one.
+\end{proof}
+
+\begin{corollary}\label{cor:surjection}
+Assume \Sep, \Lone{} and \Ltwo. For an entry $e$, let $S_e$ and $U_e$ be the sets
+of staged and of union classes with entry $e$.
+\begin{enumerate}
+\item $U \eqE S$: the sets of entries are equal.
+\item $|S_e| \ge |U_e|$ for every entry $e$, a cardinal inequality, which uses
+  the axiom of choice when the fibres are infinite.
+\item If \Rig{} holds, $U \eqN S$.
+\end{enumerate}
+\end{corollary}
+% status: (1) hand proof, checked (record 7523996610), CMP's Theorem A1; in
+% formalisation. (2) hand result, reported (coordinator, record 7524947836),
+% being checked by agent SPEC; it is immediate from Theorem thm:surjection.
+% (3) hand proof, checked (record 7523996610), CMP's Theorem A2.
+
+\begin{proof}
+The surjection $q$ restricts to surjections $S_e \to U_e$. So $S_e$ is
+non-empty exactly when $U_e$ is, which gives~(1); a surjection has a section,
+which gives~(2); and~(3) is the bijective case.
+\end{proof}
+
+The proof splits by hypothesis, and so does the conclusion.
+
+\begin{corollary}[One-sided inclusions]\label{cor:inclusions}
+\leavevmode
+\begin{enumerate}
+\item If \Lone{} and \Ltwo{} hold, every entry of $S$ is an entry of $U$.
+\item If \Sep{} holds, every entry of $U$ is an entry of $S$.
+\end{enumerate}
+So when only \Sep{} fails, which is competition, the union can only gain
+entries; and when only \Lone{} or \Ltwo{} fails, which is lost eligibility, the
+staged execution can only gain entries.
+\end{corollary}
+% status: hand, coordinator, to be checked (record 7525354140)
+
+\begin{proof}
+(1) is Lemma~\ref{lem:expansion} and (2) is Lemma~\ref{lem:contraction}.
+\end{proof}
+
+The examples of Section~\ref{sec:mechanisms} fit: in
+Example~\ref{ex:competition}(2), only \Sep{} fails and $S \subsetneq U$; in the
+drop-out and instantiation examples, \Sep{} holds and $U \subsetneq S$. In the
+consumption example both \Sep{} and \Ltwo{} fail, and neither inclusion is
+guaranteed.
+
+\subsection{Rigidity}\label{sec:rigidity}
+
+\begin{lemma}[Rigidity]\label{lem:rigidity}
+A ray-injective diagram over an objective constellation whose multigraph is a
+finite tree has no automorphism other than the identity.
+\end{lemma}
+% status: hand proof, checked (record 7523996610); uses Lean not_dual_self
+
+\begin{proof}
+\emph{An automorphism $\alpha$ that fixes a vertex $v$ is the identity.} It
+fixes each port $(v, j)$, since it preserves positions. By ray-injectivity at
+most one edge meets $(v, j)$, so $\alpha$ fixes that edge and its other end,
+together with the port it occupies. By connectedness $\alpha$ fixes
+everything.
+
+\emph{Every automorphism $\alpha$ fixes a vertex.} The centre of a finite tree,
+a vertex or an edge, is fixed by every automorphism. If it is a vertex, we are
+done. If it is an edge $e$ between ports $(u, i)$ and $(w, j)$, and $\alpha$
+does not fix $u$, then $\alpha$ exchanges $u$ and $w$, so these carry the same
+star, and $\alpha(e)$ is an edge between $u$ and $w$, hence $e$ itself, as a
+tree has no parallel edges. Since $\alpha$ preserves positions, $\alpha(e)$
+occupies the ports $(w, i)$ and $(u, j)$; so $i = j$, and the two ends of $e$
+carry the same template $r$. Then $r \dual r$, which is impossible for an
+objective ray (\lean{not\_dual\_self}).
+\end{proof}
+
+\begin{proposition}[Rigidity from finiteness]\label{prop:rig-finite}
+\Rig{} holds in each of the following cases:
+\begin{enumerate}
+\item $\Ex(\Psi)$ is finite;
+\item $\Ex(\Psi' \uplus \Psi)$ is finite, and \Lone{} and \Ltwo{} hold.
+\end{enumerate}
+\end{proposition}
+% status: hand proof, checked (record 7523996610), with (Sep), (L1) and
+% (L2) in case 2; that case 2 needs only (L1) and (L2) rests on Lemma
+% lem:expansion (record 7525354140). Uses Lean
+% RawConstellation.not_finiteClasses_of_onCycle.
+
+\begin{proof}
+(1) By Fact~\ref{fact:F3}, every class of $\Psi$ is a tree, and
+Lemma~\ref{lem:rigidity} applies. (2) If $x_\kappa$ labels a vertex of a
+correct saturated $\varepsilon$, then $\exp(\varepsilon)$ is a union class by
+Lemma~\ref{lem:expansion}, hence a tree by Fact~\ref{fact:F3}; the copy of
+$\delta_\kappa$ in it is a connected subgraph of a tree, hence a tree, and
+Lemma~\ref{lem:rigidity} applies.
+\end{proof}
+
+\begin{corollary}[The finite case]\label{cor:finite}
+Assume \Sep, \Lone{} and \Ltwo. If $\Ex(\Psi)$ or $\Ex(\Psi' \uplus \Psi)$ has
+finitely many classes, then $U \eqN S$.
+\end{corollary}
+% status: hand proof, checked (record 7523996610)
+
+The finiteness that matters is that of $\Ex(\Psi)$ or of the union, not of the
+staged execution, and it means finitely many classes
+(Remark~\ref{rem:finite}). The tree property is specific to correct
+saturated diagrams: the constellation $[+a, +b, -c, +c, +c] + [-a, -b]$ has no
+class, since its first star is stuck as in Lemma~\ref{lem:stuck}, yet its two
+stars form a correct diagram with a $2$-cycle of $a$- and $b$-edges.
+
+\subsection{Instantiation and the ground case}\label{sec:ground}
+
+\begin{definition}\label{def:inst}
+\leavevmode
+\begin{description}
+\item[\Htwo] Every star of $\Psi$ with a ray dual to a ray of $\Psi'$ labels a
+  vertex of some class of $\Psi$.
+\item[\Inst] For every $\kappa \in \Cl(\Psi)$, every free port of
+  $\delta_\kappa$ with template $r$, and every ray $s$ of $\Psi'$ with
+  $r \dual s$, we have $u_\kappa(r) \dual s$.
+\item[\Hbr] In no star of $\Psi$ does a variable occur both in a ray dual to a
+  ray of $\Psi'$ and in a ray dual to a ray of $\Psi$.
+\end{description}
+\end{definition}
+
+\begin{proposition}\label{prop:instantiation}
+\Sep, \Htwo{} and \Inst{} imply \Lone{} and \Ltwo.
+\end{proposition}
+% status: hand proof, checked (record 7523996610)
+
+\begin{proof}
+\Lone{} is a special case of \Inst. For \Ltwo, let $s$ be a ray of $\Psi'$ with
+no partner in $\Psi'$ and a partner $r$ in $\Psi$, at a position of a star
+$\theta$ of $\Psi$. By \Sep, $r$ has no partner in $\Psi$, so its port is free
+in every diagram over $\Psi$. By \Htwo, $\theta$ labels a vertex of some
+$\delta_\kappa$, and by \Inst, $u_\kappa(r) \dual s$.
+\end{proof}
+
+\begin{proposition}\label{prop:hbr}
+\Hbr{} implies \Inst.
+\end{proposition}
+% status: hand proof, checked (record 7523996610)
+
+\begin{proof}
+Let $r$ be the template of a free port of $\delta_\kappa$, dual to a ray of
+$\Psi'$. The equations of $\delta_\kappa$ come from edges between rays dual to
+rays of $\Psi$, and by \Hbr{} none of them contains a variable of $r$ at its
+vertex. So the principal solution $u_\kappa$ can be taken to fix these
+variables, and $u_\kappa(r)$ is a renaming of $r$.
+\end{proof}
+
+For ground $\Psi$, \Inst{} holds trivially, since $u_\kappa(r) = r$.
+
+\begin{corollary}[The ground case]\label{cor:ground}
+Let $\Psi$ have no variables, and assume \Sep{} and \Htwo. Then $U \eqE S$, and
+$U \eqN S$ if moreover $\Ex(\Psi)$ or $\Ex(\Psi' \uplus \Psi)$ is finite. In
+particular, a ground triple whose two bracketings both satisfy \Sep{} and
+\Htwo{}, and whose union $\Ex(\Phi_1 \uplus \Phi_2 \uplus \Phi_3)$ is finite,
+satisfies associativity up to presentation.
+\end{corollary}
+% status: hand proof, checked (record 7523996610)
+
+Corollary~\ref{cor:ground} proves, without any locatedness hypothesis, a
+claim of an earlier hand sketch on the repository's issue tracker (record
+7413578980), which assumed locatedness and finitely many classes on each side.
+With variables, \Sep{} and \Htwo{} do not suffice: the instantiation example of
+Example~\ref{ex:eligibility} satisfies both, but not \Inst. Replacing its
+$+e(X)$ by $+e(Y)$ restores \Hbr, hence \Inst, and the two sides agree:
+$U = S = \{[\,], [d]\}$.
+
+\subsection{Colour staging}\label{sec:colour-staging}
+
+The same lifts apply to colour bracketing, with the components of the
+$A$-edges as blocks.
+
+\begin{proposition}[Colour staging]\label{prop:colour}
+Let $A$ and $B$ be disjoint selections closed under $\op$, and $\Phi$ an
+objective constellation. Consider the condition:
+\begin{description}
+\item[\Lc] for every $A$-class $\kappa$ of $\Phi$ and every free port of
+  $\delta_\kappa$ whose template $r$ has a colour in $B$: if $r$ is dual for
+  $B$ to some ray of $\Phi$, then $u_\kappa(r)$ is dual for $B$ to some ray of
+  $\Ex_A(\Phi)$.
+\end{description}
+If \Lc{} holds, then $\Ex_B(\Ex_A(\Phi)) \eqE \Ex_{A \cup B}(\Phi)$. If moreover
+every $A$-class whose star labels a vertex of a correct saturated $B$-diagram
+over $\Ex_A(\Phi)$ fixes its free ports under all its automorphisms, then
+$\Ex_B(\Ex_A(\Phi)) \eqN \Ex_{A \cup B}(\Phi)$.
+\end{proposition}
+% status: hand proof, checked (record 7523996610)
+
+\begin{proof}[Proof sketch]
+Each ray has one colour name, so a ray with a colour in $B$ has no partner for
+$A$, and conversely: the analogue of \Sep{} holds automatically. In a correct
+saturated $(A \cup B)$-diagram, the components of the $A$-edges are therefore
+correct and saturated $A$-diagrams, exactly as in
+Lemma~\ref{lem:contraction}(1), and contracting them gives a correct saturated
+$B$-diagram over $\Ex_A(\Phi)$ with the same entry. Conversely, the expansion of
+a correct saturated $B$-diagram over $\Ex_A(\Phi)$ is a correct diagram with the
+same entry, as in Lemma~\ref{lem:expansion}(1); edges between two expanded
+vertices are now allowed, and are dual by Fact~\ref{fact:F1}. Every free port
+of the expansion is a free port of a copy of some $\delta_\kappa$, unlinkable
+for $A$ since $\delta_\kappa$ is $A$-saturated, and unlinkable for $B$ by \Lc{}
+and the saturation of the $B$-diagram. No analogue of \Ltwo{} is needed,
+because every star of $\Phi$ goes through the first stage; a star that drops
+out shows up as a failure of \Lc{} at its would-be partners. Injectivity under
+the rigidity hypothesis is proved as in Theorem~\ref{thm:surjection}.
+\end{proof}
+
+In the instantiation witness for colour bracketing of
+Section~\ref{sec:mechanisms}, with $\{b, c\}$ executed first, the template
+$+a(X)$ is dual to $-a(Y)$ while its exposed value $+a(0)$ is dual to no ray of
+the first stage's result: \Lc{} fails by instantiation. The witness-symmetry
+witness fails the rigidity hypothesis.
+
+\begin{remark}[The library's hypotheses]\label{rem:library-confluence}
+The library proves colour-staged confluence on sets of entries
+(\lean{rayInjectiveExecutionEntries\_confluence}) under two hypotheses for
+each order of the stages: \emph{semantic separation}, that executing for the
+first selection only renames the free rays coloured in the second, and
+\emph{normalisation}, that every star lies in a class for the first
+selection. These imply \Lc: if $r \dual_B s$ with $s$ a ray of $\Phi$, the star
+of $s$ lies in some $A$-class $\kappa'$, where the port of $s$ is free because
+$s$ has no partner for $A$, and both $u_\kappa(r)$ and $u_{\kappa'}(s)$ are
+renamings of $r$ and $s$, hence dual for $B$.
+\end{remark}
+% status: hand result, reported (MS, in this draft; no record), not checked.
+% Record 7524947836 asks agent SPEC to check the relations to the library.
+
+\subsection{Irredundance}\label{sec:irredundance}
+
+\begin{proposition}[Irredundance]\label{prop:irredundance}
+In Corollary~\ref{cor:surjection}, none of \Sep, \Lone{} and \Ltwo{} can be
+dropped from~(1) while the other two are kept, and \Rig{} cannot be dropped
+from~(3). Table~\ref{tab:irredundance} gives, for each condition, a bracketing
+in which it fails, the others hold, and the conclusion fails.
+\end{proposition}
+% status: hand proof, checked (record 7523996610), every row, also computed
+% by bounded enumeration (CMP's scripts). Lean, as associativity or
+% adjunction failures: rows 1 and 3
+% (AssociativityWithoutSharingCounterexample.competitionClassesNotAssoc_holds,
+% .stuckNotAssoc_holds) and row 4 (LocatedBehavioursExamples.adjunction_fails,
+% which proves that U has one class and S does not). Rows 2, 5 and 6: in
+% formalisation (record 7524947836). Row 7: hand and computed only.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{p{0.12\textwidth}p{0.21\textwidth}p{0.16\textwidth}p{0.16\textwidth}p{0.18\textwidth}}
+\toprule
+Fails & $\Psi$ & $\Psi'$ & $U$ & $S$ \\
+\midrule
+\Sep, counts & $[+c] + [-c]$ & $[-c] + [+c]$ & $[\,]$, 4 classes &
+  $[\,]$, 2 classes \\
+\Sep, sets & $[+c, d] + [-c]$ & $[-c, e] + [+c]$ &
+  $\{[\,], [d], [e], [d, e]\}$ & $\{[d], [e]\}$ \\
+\Ltwo, by drop-out & $K + G$ & $[-e]$ & $\{G\}$ & $\{[-e], G\}$ \\
+\Lone{} and \Ltwo, by instantiation & $[-c(X), +e(X)] + [+c(a)]$ &
+  $[-e(b)] + [d]$ & $\{[d]\}$ & $\{[+e(a)], [-e(b)], [d]\}$ \\
+\Lone{} only & $[-c(X), +e(X)] + [+c(a)] + [+e(b)]$ & $[-e(b)] + [d]$ &
+  $\{[\,], [d]\}$ & $\{[\,], [+e(a)], [d]\}$ \\
+\Ltwo{} only, by instantiation & $[-c(X), +e(X)] + [+c(a)]$ &
+  $[-e(b)] + [-e(a)] + [d]$ & $\{[\,], [d]\}$ & $\{[\,], [-e(b)], [d]\}$ \\
+\Rig, counts & $[+b, -b, +e]$ & $[-e, a] + [-e, d]$ &
+  $[a, d]$ once, $[a, a, d]$ once & $[a, d]$ twice, $[a, a, d]$ three times \\
+\bottomrule
+\end{tabular}
+\caption{An irredundant family of witnesses. In each row the conditions not
+named hold. The drop-out row also fails \Htwo, as
+Proposition~\ref{prop:instantiation} requires. In the last row \Ltwo{} holds
+through the class $C_1$, whose exposed $+e$ is a partner of $-e$.}
+\label{tab:irredundance}
+\end{table}
+
+In the row where only \Lone{} fails, the added star $[+e(b)]$ is a class of
+$\Psi$ by itself and keeps $-e(b)$ eligible, so \Ltwo{} holds; but the template
+$+e(X)$ is dual to $-e(b)$ while its exposed value $+e(a)$ is dual to no ray
+of $\Psi'$. In the row where only \Ltwo{} fails, $+e(a)$ is dual to $-e(a)$, so
+\Lone{} holds, but no exposed value is dual to $-e(b)$.
+
+This is irredundance, not necessity. The conditions quantify over all classes
+and rays of $\Psi$, including those that occur in no staged class, and the two
+sides can agree when a condition fails (Remark~\ref{rem:coincidence}). Nor is
+\Htwo{} necessary for the conclusion: with
+$\Psi = [-d, +d, +d, +c] + [+c]$ and $\Psi' = [-c]$, the first star drops out
+and \Htwo{} fails, but the second still exposes $+c$, and $U = S = \{[\,]\}$.
+% status of the (H2') example: hand proof, checked (record 7523996610)
+
+\subsection{Classification}\label{sec:classification}
+
+\begin{proposition}[Every failure exhibits a mechanism]\label{prop:classification}
+Suppose that $U \neqE S$. Then \Sep, \Lone{} or \Ltwo{} fails, and every such
+failure exhibits one of the mechanisms of Section~\ref{sec:mechanisms}:
+\begin{enumerate}
+\item if \Sep{} fails at a ray of $\Psi$, that ray has partners in $\Psi$ and in
+  $\Psi'$: competition;
+\item if \Ltwo{} fails at a ray $s$ of $\Psi'$, let $r$ be a partner of $s$ in
+  $\Psi$, at a position of a star $\theta$. Then the first of the following that
+  applies holds:
+  \begin{enumerate}
+  \item $r$ has a partner in $\Psi$, so its port is linked in every class
+    containing $\theta$, and \Sep{} fails: consumption;
+  \item $\theta$ labels a vertex of no class of $\Psi$: drop-out;
+  \item $\theta$ labels a vertex of some $\delta_\kappa$, where the port of $r$
+    is free, and $u_\kappa(r) \ndual s$: instantiation;
+  \end{enumerate}
+\item if \Lone{} fails, an exposed ray has lost a partner that its template
+  has in $\Psi'$: instantiation.
+\end{enumerate}
+Suppose instead that \Sep, \Lone{} and \Ltwo{} hold and $U \neqN S$. Then \Rig{}
+fails: some class of $\Psi$ that occurs in a staged class has an automorphism
+that moves a free port (witness symmetry). That class is not a tree, and
+$\Ex(\Psi)$ and $\Ex(\Psi' \uplus \Psi)$ both have infinitely many classes.
+\end{proposition}
+% status: hand proof, checked (record 7523996610), worded with the
+% coordinator's correction: it classifies failures, it does not explain them.
+
+\begin{proof}
+The first claim is Corollary~\ref{cor:surjection}(1). In case~2, if $r$ has no
+partner in $\Psi$ its port is free in every diagram over $\Psi$, so the three
+cases are exhaustive, and in case~(c) $u_\kappa(r) \ndual s$ because \Ltwo{}
+fails at $s$. For the last claim, $q$ is not injective by
+Corollary~\ref{cor:surjection}(3), so \Rig{} fails by
+Theorem~\ref{thm:surjection}. The class $\kappa$ at fault is not a tree by
+Lemma~\ref{lem:rigidity}, so $\Ex(\Psi)$ is infinite by Fact~\ref{fact:F3}; and
+$\delta_\kappa$ is a block of the expansion of a staged class, which is a union
+class by Lemma~\ref{lem:expansion}, so $\Ex(\Psi' \uplus \Psi)$ is infinite too.
+\end{proof}
+
+The proposition classifies failures; it does not explain them. It shows which
+condition fails, not that the corresponding mechanism causes the difference,
+and Remark~\ref{rem:coincidence} shows the mechanisms at work where the two
+sides agree. On counts, witness symmetry acts as follows: if a block has
+automorphism group $\Gamma$, the staged side counts attachments to its
+boundary as words, while the union counts their $\Gamma$-orbits, by
+Burnside's lemma; the two agree when $\Gamma$ acts trivially on the
+attachments that occur. By Corollary~\ref{cor:finite}, witness symmetry
+cannot occur when $\Ex(\Psi)$ or the union has finitely many classes. Under
+colour staging (Proposition~\ref{prop:colour}) competition cannot occur, and
+failures on sets are failures of \Lc, by drop-out or instantiation.
+
+\subsection{Relation to the library}\label{sec:library-relation}
+
+The library already proves a form of partial pre-execution with a second
+constellation $\Phi'$, on sets of entries, when no ray of $\Phi'$ has a colour
+in the first stage's selection, under semantic separation and normalisation
+(\lean{rayInjectiveExecutionEntries\_expansion\_disjointUnion}). When the
+internal links of $\Psi$ use only colours of the first stage and its links
+with $\Psi'$ only other colours, that theorem gives the faithfulness of the
+star bracketing on sets. Theorem~\ref{thm:surjection} adds the case where one
+colour links both inside $\Psi$ and across, and replaces the library's
+hypotheses by semantic conditions that are irredundant
+(Proposition~\ref{prop:irredundance}).
+% status: hand result, reported (coordinator, record 7524947836); being
+% checked by agent SPEC.
+The library also proves associativity, the trefoil property and the
+adjunction on colour-separated linear pairs, where each ray has at most one
+partner (\lean{Locations.LinearPair.executionAssoc\_entries},
+\lean{Locations.LinearPair.trefoil\_orthogonalFin}). Whether
+Theorem~\ref{thm:surjection} subsumes these is still to be checked: the
+instantiation example has at most one partner for each ray and still fails,
+so in linear pairs it is presumably locatedness that supplies \Inst.
+% Open item from the coordinator's check, record 7523996610.
+
+% @@NEXT@@
+
+\section*{Acknowledgements}
+% Placeholder. The author decides what to write here, including whether and
+% how to disclose the use of AI assistance in preparing this work.
+[To be written by the author.]
+
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}
