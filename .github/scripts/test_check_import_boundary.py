@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
 """Regression tests for check_import_boundary.py."""
+import contextlib
+import io
 import sys
 import tempfile
 import unittest
@@ -8,9 +10,17 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from check_import_boundary import (  # noqa: E402
-    UNIT_PREREQUISITES, HeaderError, allowed_units, check, imports)
+    REQUIRED_METADATA, UNIT_PREREQUISITES, HeaderError, allowed_units, imports, main, ratchet,
+    read_module_map)
+from check_import_boundary import check as full_check  # noqa: E402
 
 FINITE_TERM = "TranscendentalSyntax.FiniteModel.Term"
+
+
+def check(repo):
+    """The violations of `repo` under the rules these tests exercise one at a time, without the
+    requirement that the S0 metadata exist; `MetadataTest` covers the requirement."""
+    return full_check(repo, required=())
 
 
 def write_tree(test, contents):
@@ -439,6 +449,160 @@ class UnitLayeringTest(unittest.TestCase):
                         "but UNIT_PREREQUISITES in check_import_boundary.py gives ['Behaviours', 'ProofTheory']")
         self.assertOnly(self.tree(extra={"docs/architecture.md": "# Architecture\n"}),
                         "docs/architecture.md: has no table headed '| Unit | Direct prerequisites |'")
+
+
+def dag_document():
+    """An architecture document whose table states the unit DAG `UNIT_PREREQUISITES`."""
+    return "# Architecture\n\n| Unit | Direct prerequisites |\n| --- | --- |\n" + "".join(
+        f"| `{unit}` | {', '.join(f'`{p}`' for p in prerequisites) or 'none'} |\n"
+        for unit, prerequisites in UNIT_PREREQUISITES.items())
+
+
+ROLES = {
+    "TranscendentalSyntax.Syntax": "S",
+    "TranscendentalSyntax.Diagrams": "P\troot",
+    "TranscendentalSyntax.Proofs": "P\troot",
+    "TranscendentalSyntax.BinaryUnifierCorrespondence": "S",
+    "Calibration.Fixture": "C",
+    "Experiments.Probe": "X",
+}
+# Proofs (ProofTheory) importing Diagrams (Stellar) breaks the DAG.
+BREAK = {"TranscendentalSyntax/Proofs.lean": "import TranscendentalSyntax.Diagrams\n"}
+EXCEPTION = ("TranscendentalSyntax.Proofs", "TranscendentalSyntax.Diagrams")
+
+
+def complete_tree(test, files=None, units=None, roles=None, exceptions=(), drop=()):
+    """A tree with every S0 metadata file but those in `drop`: `UnitLayeringTest`'s modules and
+    unit map, with `ROLES`, the `exceptions` and a contract stating the DAG. A file, unit row
+    or role of None in the overrides is left out."""
+    def merged(defaults, overrides):
+        return {k: v for k, v in {**defaults, **(overrides or {})}.items() if v is not None}
+    contents = merged(UnitLayeringTest.FILES, files)
+    contents["docs/module-units.tsv"] = "# module, unit, subject\n" + "".join(
+        f"{m}\t{u}\t{s}\n" for m, (u, s) in merged(UnitLayeringTest.UNITS, units).items())
+    contents["docs/module-roles.tsv"] = "# module, role, entry\n" + "".join(
+        f"{m}\t{r}\n" for m, r in merged(ROLES, roles).items())
+    contents["docs/layering-exceptions.tsv"] = "# importer, imported\n" + "".join(
+        f"{a}\t{b}\n" for a, b in exceptions)
+    contents["docs/architecture.md"] = dag_document()
+    for name in drop:
+        del contents[name]
+    return write_tree(test, contents)
+
+
+def quiet_main(argv):
+    """`main`'s exit status on `argv`, with its output discarded."""
+    with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+        return main(argv)
+
+
+class MetadataTest(unittest.TestCase):
+    """The S0 metadata must exist: the check fails closed."""
+
+    def test_complete_tree_passes(self):
+        repo = complete_tree(self)
+        self.assertEqual(full_check(repo), [])
+        self.assertEqual(quiet_main(["check", str(repo)]), 0)
+
+    def test_each_missing_metadata_file_fails(self):
+        for name in REQUIRED_METADATA:
+            with self.subTest(missing=name):
+                repo = complete_tree(self, drop=[name])
+                self.assertIn(f"{name}: is missing, and the S0 contract (docs/architecture.md) requires it",
+                              full_check(repo))
+                self.assertEqual(quiet_main(["check", str(repo)]), 1)
+
+
+class RatchetTest(unittest.TestCase):
+    """With a base, the exceptions may only shrink, up to the module map."""
+
+    def assertNew(self, head, base, module_map, exception):
+        """The ratchet rejects exactly the head exception `exception`."""
+        violations, notices = ratchet(head, base, module_map)
+        self.assertEqual(notices, [])
+        self.assertEqual(len(violations), 1, violations)
+        self.assertIn(f"{exception[0]} {exception[1]} is a new exception", violations[0])
+
+    def test_unchanged_exceptions_pass(self):
+        base = complete_tree(self, files=BREAK, exceptions=[EXCEPTION])
+        head = complete_tree(self, files=BREAK, exceptions=[EXCEPTION])
+        self.assertEqual(ratchet(head, base, {}), ([], []))
+
+    def test_new_edge_with_matching_exception_fails(self):
+        # The head is consistent on its own: it lists the import it adds. The ratchet rejects it.
+        base = complete_tree(self)
+        head = complete_tree(self, files=BREAK, exceptions=[EXCEPTION])
+        self.assertEqual(full_check(head), [])
+        self.assertNew(head, base, {}, EXCEPTION)
+        self.assertEqual(quiet_main(["check", str(head), "--base", str(base)]), 1)
+
+    def test_swapped_exception_fails(self):
+        # The head discharges the base's exception and lists a new one instead: same count.
+        base = complete_tree(self, files=BREAK, exceptions=[EXCEPTION])
+        swapped = ("TranscendentalSyntax.Syntax", "TranscendentalSyntax.Proofs")  # Unification -> ProofTheory
+        head = complete_tree(self, files={"TranscendentalSyntax/Syntax.lean": "import TranscendentalSyntax.Proofs\n"},
+                             exceptions=[swapped])
+        self.assertEqual(full_check(head), [])
+        self.assertNew(head, base, {}, swapped)
+
+    def test_shrinking_passes(self):
+        base = complete_tree(self, files=BREAK, exceptions=[EXCEPTION])
+        head = complete_tree(self)
+        self.assertEqual(ratchet(head, base, {}), ([], []))
+        self.assertEqual(quiet_main(["check", str(head), "--base", str(base)]), 0)
+
+    def test_pure_move_is_carried_by_the_map(self):
+        moved = "TranscendentalSyntax.ProofTheory.Proofs"
+        base = complete_tree(self, files=BREAK, exceptions=[EXCEPTION])
+        head = complete_tree(
+            self,
+            files={"TranscendentalSyntax/Proofs.lean": None,
+                   "TranscendentalSyntax/ProofTheory/Proofs.lean": BREAK["TranscendentalSyntax/Proofs.lean"],
+                   "TranscendentalSyntax.lean": f"import TranscendentalSyntax.Diagrams\nimport {moved}\n"},
+            units={"TranscendentalSyntax.Proofs": None, moved: ("TranscendentalSyntax/ProofTheory", "-")},
+            roles={"TranscendentalSyntax.Proofs": None, moved: "P\troot"},
+            exceptions=[(moved, EXCEPTION[1])])
+        self.assertEqual(full_check(head), [])
+        module_map = {EXCEPTION[0]: moved}
+        self.assertEqual(ratchet(head, base, module_map), ([], []))
+        # Without the map, the moved exception is a new one.
+        self.assertNew(head, base, {}, (moved, EXCEPTION[1]))
+        map_file = Path(head, "module-map.tsv")
+        map_file.write_text(f"{EXCEPTION[0]}\t{moved}\n", encoding="utf-8")
+        self.assertEqual(quiet_main(["check", str(head), "--base", str(base), "--map", str(map_file)]), 0)
+        self.assertEqual(quiet_main(["check", str(head), "--base", str(base)]), 1)
+
+    def test_base_before_s0_is_skipped(self):
+        base = complete_tree(self, drop=["docs/module-units.tsv", "docs/layering-exceptions.tsv",
+                                         "docs/architecture.md"])
+        head = complete_tree(self)
+        violations, notices = ratchet(head, base, {})
+        self.assertEqual(violations, [])
+        self.assertEqual(len(notices), 1)
+        self.assertIn("predates S0", notices[0])
+
+    def test_base_with_part_of_the_metadata_fails(self):
+        for kept in ("docs/module-units.tsv", "docs/layering-exceptions.tsv", "docs/architecture.md"):
+            with self.subTest(kept=kept):
+                base = complete_tree(self, drop=[n for n in ("docs/module-units.tsv", "docs/layering-exceptions.tsv",
+                                                             "docs/architecture.md") if n != kept])
+                violations, _ = ratchet(complete_tree(self), base, {})
+                self.assertEqual(len(violations), 1, violations)
+                self.assertIn(f"has {kept} but not", violations[0])
+
+    def test_module_map_must_be_well_formed_and_injective(self):
+        repo = complete_tree(self)
+        for text in ("A\n", "A\tB\tC\n", "A\tB\nA\tC\n", "A\tC\nB\tC\n"):
+            with self.subTest(text=text):
+                map_file = Path(repo, "module-map.tsv")
+                map_file.write_text(text, encoding="utf-8")
+                with self.assertRaises(ValueError):
+                    read_module_map(map_file)
+                self.assertEqual(quiet_main(["check", str(repo), "--base", str(repo), "--map", str(map_file)]), 1)
+
+    def test_usage(self):
+        self.assertEqual(quiet_main(["check", ".", "--map", "module-map.tsv"]), 2)
+        self.assertEqual(quiet_main(["check", "a", "b"]), 2)
 
 
 if __name__ == "__main__":

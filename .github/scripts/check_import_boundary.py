@@ -16,14 +16,17 @@
   from BinaryUnifierCorrespondence, which CI builds separately. The axiom
   audit does not rely on reachability: `CheckAxioms.lean` finds every module
   in the source tree.
-- `docs/module-roles.tsv`, when present, lists every module of the three
+- The S0 metadata must exist: `docs/module-roles.tsv`, `docs/module-units.tsv`,
+  `docs/layering-exceptions.tsv` and `docs/architecture.md`. A missing file
+  fails the check, which never skips a rule for want of its file.
+- `docs/module-roles.tsv` lists every module of the three
   libraries with its role (P, S, C or X) and whether the root imports it
   directly. Each module must live in the library its role names, the root
   must import exactly the listed root entries, every public (P) module of
   the main library except the bridge must be one, and `Calibration.lean` and
   `Experiments.lean` must import every module of their library.
 - `SourceStellar*.lean` filenames are obsolete.
-- `docs/module-units.tsv`, when present, gives every module of the three
+- `docs/module-units.tsv` gives every module of the three
   libraries, aggregate roots excluded, exactly one row: its target unit
   directory (`TranscendentalSyntax/<Unit>/…` or `Calibration/<Unit>/…`) or
   `deferred`, and, for a calibration, its subject. Every row names a module;
@@ -37,9 +40,8 @@
   checked against the DAG; an import of an aggregate root by a module with a
   unit breaks it, since a root has no unit. `docs/layering-exceptions.tsv`
   lists the imports that broke the DAG when it was introduced: an unlisted
-  break fails, and so does a listed import that no longer breaks it, so the
-  list only shrinks.
-- `docs/architecture.md`, when present, states the DAG in a table headed
+  break fails, and so does a listed import that no longer breaks it.
+- `docs/architecture.md` states the DAG in a table headed
   `| Unit | Direct prerequisites |`, which must agree with `UNIT_PREREQUISITES`.
 
 FiniteModel is not a default build target, and CI compiles only the modules
@@ -47,7 +49,18 @@ the bridge imports, so header parsing fails closed: an unterminated block
 comment, an `import` without a module name, or an `import` outside the
 module header is reported as a violation.
 
-Usage: check_import_boundary.py [REPO_ROOT]
+**The ratchet.** With `--base BASE_ROOT`, the tree at BASE_ROOT is the pull
+request's base, and the list of exceptions may only shrink: an exception is the
+pair (importing module, imported module), and every exception of the head must
+be the image of an exception of the base under the module map. So a new
+prohibited import that comes with a matching exception fails, and so does
+swapping one exception for another. The map is the file `--map MAP_FILE`, with
+lines `<old module><TAB><new module>` as `migration_check.py` writes them after
+validating a migration; without it, the map is the identity. A base without any
+S0 metadata (unit map, exceptions file and contract) predates the ratchet, and is
+reported and skipped; a base with only some of them fails.
+
+Usage: check_import_boundary.py [REPO_ROOT] [--base BASE_ROOT [--map MAP_FILE]]
 """
 import re
 import sys
@@ -71,9 +84,12 @@ UNIT_PREREQUISITES = {
     "Models": ("Logic",),
 }
 UNIT_LIBRARIES = ("TranscendentalSyntax", CALIBRATION)  # directories organised by unit
+ROLES_FILE = "docs/module-roles.tsv"
 UNITS_FILE = "docs/module-units.tsv"
 EXCEPTIONS_FILE = "docs/layering-exceptions.tsv"
 ARCHITECTURE_FILE = "docs/architecture.md"
+REQUIRED_METADATA = (ROLES_FILE, UNITS_FILE, EXCEPTIONS_FILE, ARCHITECTURE_FILE)
+S0_METADATA = (UNITS_FILE, EXCEPTIONS_FILE, ARCHITECTURE_FILE)  # what a base before S0 lacks
 DAG_TABLE_HEADER = "| Unit | Direct prerequisites |"
 DEFERRED = "deferred"
 CLAIM = "claim: "
@@ -151,14 +167,19 @@ def library_modules(repo, library):
     return found + sorted(directory.rglob("*.lean")) if directory.is_dir() else found
 
 
-def check(repo):
-    """Return boundary violations for the repository rooted at `repo`."""
+def check(repo, required=REQUIRED_METADATA):
+    """Return boundary violations for the repository rooted at `repo`. Each metadata file in
+    `required` must exist; the tests of single rules require fewer."""
     pkg = repo / "TranscendentalSyntax"
     finite_dir = pkg / "FiniteModel"
     violations = []
 
     def report(path, message):
         violations.append(f"{path.relative_to(repo)}: {message}")
+
+    for name in required:
+        if not (repo / name).is_file():
+            report(repo / name, "is missing, and the S0 contract (docs/architecture.md) requires it")
 
     cache = {}
 
@@ -232,7 +253,7 @@ def check(repo):
         for module in sorted(members - seen):
             report(module, f"not reachable from {library}.lean, so it is neither built nor audited")
 
-    roles_file = repo / "docs" / "module-roles.tsv"
+    roles_file = repo / ROLES_FILE
     if roles_file.exists():
         check_roles(repo, roles_file, finite_dir, scan, report)
 
@@ -470,9 +491,81 @@ def check_architecture_doc(path, report):
                    f"{sorted(expected) if unit in UNIT_PREREQUISITES else 'no such unit'}")
 
 
+def read_module_map(path):
+    """The module map in `path`, as {old module: new module}.
+
+    Raises ValueError if a line is not `<old module><TAB><new module>`, or the map is not
+    injective."""
+    module_map = {}
+    for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+        if not line.strip() or line.startswith("#"):
+            continue
+        fields = line.split("\t")
+        if len(fields) != 2 or not all(fields):
+            raise ValueError(f"{path}: line {number}: expected <old module><TAB><new module>: {line!r}")
+        if fields[0] in module_map:
+            raise ValueError(f"{path}: line {number}: {fields[0]} is mapped twice")
+        module_map[fields[0]] = fields[1]
+    if len(set(module_map.values())) != len(module_map):
+        raise ValueError(f"{path}: two modules are mapped to one: the map is not injective")
+    return module_map
+
+
+def ratchet(repo, base, module_map):
+    """The ratchet: violations if an exception of `repo` is not the image, under
+    `module_map`, of an exception of the tree `base`; and notices, for a base without
+    S0 metadata, which predates the ratchet."""
+    present = [name for name in S0_METADATA if (base / name).is_file()]
+    if not present:
+        return [], [f"ratchet: the base {base} has none of {', '.join(S0_METADATA)}: it predates "
+                    f"S0, so there is no list of exceptions to shrink"]
+    if len(present) < len(S0_METADATA):
+        missing = ", ".join(name for name in S0_METADATA if name not in present)
+        return [f"ratchet: the base {base} has {', '.join(present)} but not {missing}"], []
+    violations = []
+
+    def report(path, message):
+        violations.append(f"{path}: {message}")
+
+    base_rows = read_rows(base / EXCEPTIONS_FILE, 2, lambda path, message: report(
+        f"base {EXCEPTIONS_FILE}", message))
+    images = {(module_map.get(a, a), module_map.get(b, b)) for _, (a, b) in base_rows}
+    head_file = repo / EXCEPTIONS_FILE
+    if not head_file.is_file():
+        return [f"{EXCEPTIONS_FILE}: is missing"], []
+    for number, (importer, imported) in read_rows(head_file, 2, lambda path, message: None):
+        if (importer, imported) not in images:
+            report(EXCEPTIONS_FILE, f"line {number}: {importer} {imported} is a new exception: no "
+                   f"exception of the base is carried to it by the module map, and the list only shrinks")
+    return violations, []
+
+
 def main(argv):
-    repo = Path(argv[1]) if len(argv) > 1 else Path.cwd()
+    """Check the repository that `argv` names, and with `--base`, the ratchet: 0 if there is
+    no violation, 1 if there is, and 2 on a usage error."""
+    args, base, map_file = argv[1:], None, None
+    while len(args) >= 2 and args[-2] in ("--base", "--map"):
+        if args[-2] == "--base":
+            base = Path(args[-1])
+        else:
+            map_file = Path(args[-1])
+        args = args[:-2]
+    if len(args) > 1 or (map_file is not None and base is None):
+        print("usage: check_import_boundary.py [REPO_ROOT] [--base BASE_ROOT [--map MAP_FILE]]",
+              file=sys.stderr)
+        return 2
+    repo = Path(args[0]) if args else Path.cwd()
     violations = check(repo)
+    if base is not None:
+        try:
+            module_map = read_module_map(map_file) if map_file is not None else {}
+        except (OSError, ValueError) as err:
+            violations.append(f"ratchet: the module map cannot be read: {err}")
+        else:
+            found, notices = ratchet(repo, base, module_map)
+            violations += found
+            for notice in notices:
+                print(notice)
     if violations:
         print("\n".join(violations), file=sys.stderr)
         return 1
