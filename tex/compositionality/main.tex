@@ -2767,7 +2767,7 @@ constellations over a given signature (Sections~\ref{sec:symmetric}
 and~\ref{sec:variables}). None of them is a lower bound for arbitrary semantic
 interfaces.
 
-\subsection{Public links cannot be executed in advance}\label{sec:public-links}
+\subsection{Executing public links in advance}\label{sec:public-links}
 
 \begin{definition}[Interfaces and executed links]\label{def:interface}
 An \emph{interface} assigns to each module $\Psi$ an object $I(\Psi)$ that can be
@@ -2783,18 +2783,27 @@ contains $r$ and $s$ and is closed under partners in $\Psi$, and let
 $\Psi^{\ell}$ be $\Psi$ with the rays of $R_\ell$ recoloured by a fresh private
 colour, polarities kept. Let
 $E_\ell := \Ex(\Psi^{\ell}) \uplus \Stub(\Psi)$, with a stub for each public
-template of $\Psi$. An interface \emph{executes} $\ell$ when
-$I(\Psi) = I(\Psi^{\ell})$, and \emph{executes it with stubs} when
-$I(\Psi) = I(E_\ell)$.
+template of $\Psi$, and let $E_\ell^{\mathrm{lab}}$ be the enriched object
+whose labelled stars are the labelled residuals of the classes of
+$\Psi^{\ell}$ for its private colours, the fresh one included, and whose
+support is the set of public templates of $\Psi$ with their original colours,
+so that it contains $r$ and $s$ (Section~\ref{sec:labelled}). An interface
+\emph{executes} $\ell$ when $I(\Psi) = I(\Psi^{\ell})$, \emph{executes it with
+stubs} when $I(\Psi) = I(E_\ell)$, and \emph{executes it with labels and
+support} when, for every context $T$, the projection of $I(\Psi)$ composed
+with $T$ is $\Ex(E_\ell^{\mathrm{lab}} \uplus \iota(T))$.
 \end{definition}
+% E_l^lab is agent SPEC's (record 7527128604, the note's Section 8.4).
 
 Recolouring $R_\ell$ keeps every link, since $R_\ell$ is closed under partners,
 so $\Psi$ and $\Psi^{\ell}$ have the same diagrams and classes; and every ray of
 $R_\ell$ has a partner, hence is never free in a saturated diagram, so
 $\Ex(\Psi^{\ell})$ is $\Ex(\Psi)$. Executing a link thus loses nothing for the
 module alone. If a compositional interface executes $\ell$, then
-$\Ex(\Psi \uplus T) \simeq \Ex(\Psi^{\ell} \uplus T)$ for every context $T$, and
-with stubs $\Ex(\Psi \uplus T) \simeq \Ex(E_\ell \uplus T)$. To show that no
+$\Ex(\Psi \uplus T) \simeq \Ex(\Psi^{\ell} \uplus T)$ for every context $T$,
+with stubs $\Ex(\Psi \uplus T) \simeq \Ex(E_\ell \uplus T)$, and with labels and
+support $\Ex(\Psi \uplus T) \simeq \Ex(E_\ell^{\mathrm{lab}} \uplus \iota(T))$.
+To show that no
 compositional interface executes $\ell$, it suffices to find a context that
 separates the two sides.
 
@@ -2963,6 +2972,51 @@ Sealing $[+c] + [-c]$ with a stub, next to $G$, and testing against $[-c, d]$
 gives $\{[\,], G\}$: keeping eligibility does not repair competition, even on
 sets.
 
+The finiteness hypothesis of Theorem~\ref{thm:C1} can be dropped, and labels
+and support do no better than stubs.
+
+\begin{theorem}[Counts without finiteness]\label{thm:C1star}
+Let $\ell = (r, s)$ be a public link of $\Psi$ that is live, in a class
+$\kappa$, let $p_r$ and $p_s$ be the probes of Lemma~\ref{lem:probes}, and let
+$T := [p_r, m] + [p_s]$ for a fresh uncoloured constant $m$. Then
+\[
+  \Ex(\Psi \uplus T) \neqN \Ex(E_\ell \uplus T)
+  \qquad\text{and}\qquad
+  \Ex(\Psi \uplus T) \neqN \Ex(E_\ell^{\mathrm{lab}} \uplus \iota(T)).
+\]
+More precisely, at least two classes of the union contain $m$, and exactly
+one on each executed side does, with entry $[m]$. If $\ell$ lies on a cycle of
+$\kappa$ and $\kappa$ has a free port, the sets of entries differ as well.
+Hence no interface compositional for $\eqN$ executes a live public link, with
+stubs or with labels and support, and no interface compositional on sets of
+entries does so for a link on a cycle of a class with a free port. The
+conclusions of Theorem~\ref{thm:C1prime} also hold with
+$E_\ell^{\mathrm{lab}}$ in place of $E_\ell$.
+\end{theorem}
+% status: hand, reported (SPEC, record 7527128604): the note's C1* and C1''
+% (Section 8.4, Theorem F of its "For the paper"), and its extension of
+% C1' to E_l^lab; not checked by the coordinator.
+
+\begin{proof}[Proof sketch]
+\emph{Executed sides.} By Lemma~\ref{lem:probes}(2), no ray or label that comes
+from $\Psi^{\ell}$ is dual to a probe. The probe $p_r$ is dual to the template
+$r$, which is in the support of $E_\ell^{\mathrm{lab}}$ and has a stub in
+$E_\ell$, so it is linkable, and so is $p_s$. Their partners are each other and
+stubs, which lie in no saturated diagram, so the only class containing $m$ is
+the pair of $[p_r, m]$ linked to $[p_s]$, with entry $[m]$. \emph{Union.} The
+pair is a
+class. So is the diagram $D$ obtained from $\kappa$ by removing $\ell$ and
+attaching $p_r$ at the port of $r$ and $p_s$ at the port of $s$; if $\ell$ is a
+bridge, take instead the part $\kappa_r$ with $[p_r, m]$, as in
+Theorem~\ref{thm:C1prime}. $D$ is correct, solved by the principal solution
+of $\kappa$ extended to the variables of the probes, and saturated by
+Lemma~\ref{lem:probes}(3), and it contains $m$. If the entry of $D$ is $[m]$,
+the multiplicities of $[m]$ differ; otherwise the sets of entries differ. When
+$\ell$ lies on a cycle of $\kappa$ and $\kappa$ has a free port, the entry of $D$
+contains $m$ and the ray of that port, and no class of the executed sides has
+it.
+\end{proof}
+
 \begin{remark}[One-sided contexts]\label{rem:C2}
 The universal quantifier over contexts matters. If contexts are restricted to
 negative public rays, sealing $[+c] + [-c]$ without stubs preserves the number
@@ -2981,12 +3035,45 @@ $[-c]$ on its own.
 % [-c] + [-e, +x, +x] (computed); the smaller context [-c] is MS's hand
 % computation in this draft (no record), not checked.
 
+What remains on sets is a live public link $\ell$ such that every class
+containing $\ell$ has no free port and has $\ell$ on a cycle. Such a link forces
+$\Ex(\Psi)$ to have infinitely many classes, by Fact~\ref{fact:F3}, and
+Theorem~\ref{thm:C1star} separates it on counts. On sets both outcomes occur.
+\begin{itemize}
+\item \emph{The identity wire is executed invisibly.} Let $\Psi := [+c, -c]$,
+  with $c$ public and nullary, and $\ell$ its link. The classes of $\Psi$ are
+  the cycles of wires, with entry $[\,]$, and $E_\ell^{\mathrm{lab}}$ has an
+  empty star for each of them and the support $\{+c, -c\}$. Against a context,
+  a chain of wires joins a ray $+c$ of the context to a ray $-c$ of the
+  context, and since the rays are ground, contracting the chain to a direct
+  link changes no equation and no entry; closed cycles of wires match the
+  empty stars. So $\Ex(\Psi \uplus T)$ and
+  $\Ex(E_\ell^{\mathrm{lab}} \uplus \iota(T))$ have the same entries for every
+  context $T$.
+\item \emph{The swap wire is separated.} Let
+  $\Psi := [-c(X, Y), +b(Y, X)] + [-b(U, V), +c(U, V)]$, with $b$ private, $c$
+  public, and $\ell$ the link between $+c(U, V)$ and $-c(X, Y)$; every class
+  of $\Psi$ is a closed cycle. Against
+  $T := [+c(Z_1, Z_2), m(Z_1, Z_2)] + [-c(W_1, W_2), n(W_1, W_2)]$, with $m$ and
+  $n$ uncoloured, a chain through an odd number of copies of $\Psi$ swaps the
+  two arguments, so the union has the entry
+  $[m(Z_1, Z_2), n(Z_2, Z_1)]$. On the executed sides the two rays of $T$ can
+  only be linked directly, which gives $[m(Z_1, Z_2), n(Z_1, Z_2)]$ and not
+  the swapped entry.
+\end{itemize}
+% status: hand, reported (SPEC, record 7527128604, the note's Section 8.4),
+% computed by SPEC's scripts (its Section 11 E); not checked by the
+% coordinator. MS rechecked both by hand in this draft (no record).
+
 \begin{question}\label{q:cycle}
-With stubs, can an interface that is compositional on sets of entries execute
-a public link that lies on a cycle in every class containing it? Such a link
-forces $\Ex(\Psi)$ to have infinitely many classes, by Fact~\ref{fact:F3}.
+Let $\ell$ be a live public link such that every class containing $\ell$ has
+no free port and has $\ell$ on a cycle. When can an interface that is
+compositional on sets of entries execute $\ell$, with stubs or with labels and
+support?
 \end{question}
-% status: open
+% status: open. SPEC's note suggests, without a precise formulation or a
+% test, that this holds exactly when every path through the module acts on
+% the context's terms as a direct link does.
 
 So ``no internal link left'' can only mean ``no private link left'', which is
 why the enriched object of Section~\ref{sec:enriched} executes the private
@@ -2994,9 +3081,11 @@ colours only.
 
 \subsection{Symmetric boundaries need private cycles}\label{sec:symmetric}
 
-When counting classes, the enrichment of Theorem~\ref{thm:B1} needs the
-private classes to be trees. The next result shows that plain constellations
-cannot avoid this in general.
+When counting classes, the enriched execution needs the private classes to
+be rigid on their public ports (Corollary~\ref{cor:T7}), and the ground stubs
+of Theorem~\ref{thm:B1} need them to be trees. The next result shows, for the
+boundary and the class of plain constellations stated, that a plain
+constellation cannot avoid this without a private cycle.
 
 \begin{proposition}[Counting classes, a symmetric boundary]\label{prop:symmetric}
 Let $\Psi_{\mathrm{sym}} := [+b, -b, +e]$, with $b$ private and $e$ public, both
@@ -3051,11 +3140,13 @@ leaves, and a cycle of $\delta$ lies among stars of $\Xi$, on private links.
 \end{proof}
 
 The argument only needs the multiplicity of $[a, d]$ to be odd. For counting
-classes, then, $\Psi_{\mathrm{sym}}$ has no normal form in the sense of~(N1)
-among plain constellations of this kind. The construction of
-Theorem~\ref{thm:B1} gives $\Ex_P(\Psi_{\mathrm{sym}}) =
+classes, then, no plain constellation of this kind represents
+$\Psi_{\mathrm{sym}}$ and satisfies N1-obs (Section~\ref{sec:representations}).
+The construction of Theorem~\ref{thm:B1} gives $\Ex_P(\Psi_{\mathrm{sym}}) =
 \{[+e^k] : k \ge 1\}$ plus a stub: it agrees with $\Psi_{\mathrm{sym}}$ on entries,
-but yields $[a, d]$ twice against $T$, as in Example~\ref{ex:symmetry}. Keeping
+but yields $[a, d]$ twice against $T$, as in Example~\ref{ex:symmetry}, and so
+does the enriched execution, whose hidden class $C_2$ has a rotation that moves
+its public ports (Example~\ref{ex:hiding-twice}). Keeping
 the symmetry would need data about the automorphisms of the boundary, as in
 earlier boundary-group summaries (record 7417029025); we defer this
 reconstruction.
@@ -3096,11 +3187,46 @@ $\delta_\kappa$ has an edge.
 \end{proof}
 
 So a plain-constellation normal form of $\Psi_{\mathrm{I}}$ must keep an
-internal link, or carry extra data such as labels. A gadget in the project's notes keeps
-one internal link for each instantiated private class, pairing a star that
-carries the obligations with one that restores the values; this is a sketch,
-not checked, and one link per class is the gadget's cost, not a proved lower
-bound. Stubs alone do not help. A stub that re-obliges the residual $+c(0)$,
+internal link, or carry extra data such as labels. The argument applies to
+every entry whose loss a context witnesses. Call an entry $e$ of $\Ex(\Psi)$
+\emph{instantiation-witnessed} by a context $T_0$ when no ray of $T_0$ is dual
+to a ray of $e$ and $e \notin \Ex(\Psi \uplus T_0)$.
+
+\begin{proposition}[Lower bounds for plain representations]\label{prop:LB}
+Let $\Psi$ be a module and $\Xi$ a constellation, over any colours, fresh
+private ones included.
+\begin{enumerate}
+\item \emph{Links.} If $\Ex(\Xi) \eqE \Ex(\Psi)$ and
+  $\Ex(\Xi \uplus T_0) \eqE \Ex(\Psi \uplus T_0)$, and $e$ is
+  instantiation-witnessed by $T_0$, then every class of $\Xi$ with entry $e$
+  has an edge.
+\item \emph{Support.} If $[s] \notin \Ex(\Psi \uplus [s])$ for a ray $s$, and
+  $\Ex(\Xi \uplus [s]) \eqE \Ex(\Psi \uplus [s])$, then $\Xi$ has a ray dual
+  to $s$.
+\end{enumerate}
+\end{proposition}
+% status: hand, reported (SPEC, record 7527128604): the note's Theorem 7.2
+% (LB-link) and Proposition 6.2 (LB-support), Theorem D of its "For the
+% paper"; not checked by the coordinator.
+
+\begin{proof}[Proof sketch]
+(1) A class of $\Xi$ with no edge is a single star whose rays are those of $e$
+and are unlinkable in $\Xi$. No ray of $T_0$ is dual to them, so the star is
+still a class of $\Xi \uplus T_0$, and $e \in \Ex(\Xi \uplus T_0)$, against
+$e \notin \Ex(\Psi \uplus T_0)$. (2) Otherwise $[s]$ is a class of
+$\Xi \uplus [s]$, with entry $[s]$.
+\end{proof}
+
+Proposition~\ref{prop:variables} is the case $e = [+c(0)]$ and
+$T_0 = [-c(1)]$ of~(1). Both bounds cover plain constellations only. The
+enriched object $(R, \Sigma)$ has no link, because its labels carry the
+obligations that an instantiated plain star cannot carry, and~(2) is met by
+its support, by stubs, or by stars that lie in no class. The bound~(1) holds
+class by class: one link of $\Xi$ can serve many classes, and a bound on the
+number of distinct links is open. The gadget of
+Section~\ref{sec:representations} pays one private link for each labelled star
+with instantiated values in each class that uses it; that is its cost, not a
+proved lower bound. Stubs alone do not help. A stub that re-obliges the residual $+c(0)$,
 such as $[-c(Z), +z, +z, -z]$, already fails with no context: the residual is
 linkable to the stub, hence never saturated, and the projection is empty
 instead of $\{[+c(0)]\}$. The plain template stub $[+c(Y), +z, +z, -z]$ does not
@@ -3434,10 +3560,14 @@ Theorems~\ref{thm:B1} and~\ref{thm:B2} & hand proof, checked by the coordinator
 Remark~\ref{rem:B2prime} & hand, reported, not checked & --- \\
 Theorems~\ref{thm:C0}, \ref{thm:C1} and~\ref{thm:C1prime},
   Lemma~\ref{lem:probes} & hand proof, checked by the coordinator & --- \\
+Theorem~\ref{thm:C1star} & hand, reported, not checked & --- \\
 Remark~\ref{rem:C2} & computed, not checked & --- \\
+The identity and swap wires before Question~\ref{q:cycle} & hand, reported,
+  and computed; not checked & --- \\
 Question~\ref{q:cycle} & open & --- \\
 Propositions~\ref{prop:symmetric} and~\ref{prop:variables} & hand proof,
   checked by the coordinator & --- \\
+Proposition~\ref{prop:LB} & hand, reported, not checked & --- \\
 \bottomrule
 \end{tabular}
 \caption{The status of the results of Sections~\ref{sec:enriched}
