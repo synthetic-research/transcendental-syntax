@@ -1,6 +1,8 @@
 # Findings: what is established, obstructed and open, by foundational question
 
-**Status.** A dated research view, as of 2026-12-04, main [`04bbb5fb`](https://github.com/synthetic-research/transcendental-syntax/tree/04bbb5fb): #58's checkpoint of 2026-12-04, and #58 records up to [7413578980](https://github.com/synthetic-research/transcendental-syntax/issues/58#issuecomment-7413578980). Results only in the open PRs [#580](https://github.com/synthetic-research/transcendental-syntax/pull/580), [#581](https://github.com/synthetic-research/transcendental-syntax/pull/581) and [#582](https://github.com/synthetic-research/transcendental-syntax/pull/582) are marked as such. It is stage 1 of the restructuring proposal, a scientific reclassification, and changes no code.
+**Status.** A dated research view, as of 2026-12-08, main [`2824cf53`](https://github.com/synthetic-research/transcendental-syntax/tree/2824cf53): #58's checkpoint of 2026-12-04, and #58 records up to [7522065264](https://github.com/synthetic-research/transcendental-syntax/issues/58#issuecomment-7522065264). [#580](https://github.com/synthetic-research/transcendental-syntax/pull/580) to [#584](https://github.com/synthetic-research/transcendental-syntax/pull/584) have landed since the previous snapshot, `04bbb5fb`, so no result here rests on an open PR. It is stage 1 of the restructuring proposal, a scientific reclassification, and changes no code.
+
+**Direction.** Paper first, since 2026-12-08 ([record 7521314106](https://github.com/synthetic-research/transcendental-syntax/issues/58#issuecomment-7521314106)): the first paper's working title is "On the Compositionality of Stellar Resolution", and the user agreed to "pausing P4, P2 and the stream of unchecked hand studies".
 
 **Updates.** The coordinator updates the index at each landing that changes a finding and at each #58 record that adds one, and moves the date and the snapshot with it. Between updates, #58 and the open PRs may hold newer results.
 
@@ -12,7 +14,7 @@
 
 ## The five questions: established, obstructed, unknown
 For each question: what is established, what is obstructed, and what is unknown. The findings below are the evidence.
-- **Labels:** [Lean], a Lean theorem at the snapshot; [Lean, open PR #N], a Lean theorem in an open PR, with the checks the PR reports; [reported hand proof] and [reported script check], known from a #58 record; [published], a published source's statement.
+- **Labels:** [Lean], a Lean theorem at the snapshot; [checked by hand by the coordinator], a hand result whose check by the coordinator is recorded on #58; [reported hand proof] or [reported hand result], and [reported script check], known from a #58 record and not checked by the coordinator unless the finding says so; [published], a published source's statement.
 
 ### I. Interaction: is the mechanism sufficient, and what makes it compositional?
 - **Established:**
@@ -21,11 +23,11 @@ For each question: what is established, what is obstructed, and what is unknown.
   - recursion from execution through one private internal site, relative to P4's primitives (I.1) [reported script check, reported hand proof].
 - **Obstructed:**
   - as printed, in our ray-injective reconstruction, ES2022's execution is not compositional: when constellations compete for a ray, Lemma 3.17 and Thm 3.18 fail, as do Lemmas 5.2 and 5.12, Thms 5.20–5.21 under the printed variable-sharing premise, Cor 5.22 and Lemmas 6.5–6.6 (I.2–I.5) [Lean];
-  - thesis §69.43 fails as printed, under its own premise and every reading of §64.7 (I.19) [reported hand proof; Lean calibration pending];
+  - thesis §69.43 fails as printed, under its own premise and every reading of §64.7 (I.19): on #582's triples the two bracketings differ, on our reconstruction [Lean], and the triples meet §64.7's premise by hand, since §64.7 is not formalised [reported hand proof];
   - in the base regime at N, case analysis cannot iterate: parity and doubling are computed by no case-defined arrow, class or member (I.7, I.10) [Lean];
   - in P4's recursive extension `M^rec`, and separately in PM, `Y^X` exists only when `X` is finite or `Y` has one closed value. In `M^rec` this is Lawvere's diagonal under its enumerations from N and its closure under the diagonal composite, not an obstruction for recursion in general (I.8) [reported hand proof, verified].
 - **Unknown:**
-  - B1.4's positive theorem. Its gate names the thesis's form, which fails as printed (I.19), and D3S's bridge, a condition on locations alone, fails too (V.6). Conditions per bracketing are a hand sketch;
+  - B1.4's positive theorem beyond #341's linear pairs. The thesis's form, which fails as printed (I.19), is no longer its target: when #582 landed, "The negative half is accepted, and the unconditional thesis target retired", and "A wider claim per bracketing is conjectural sufficiency" ([record 7416422222](https://github.com/synthetic-research/transcendental-syntax/issues/58#issuecomment-7416422222)). D3S's bridge, a condition on locations alone, fails too (V.6). Conditions per bracketing are a hand sketch;
   - recursion in Lean, and whether other mechanisms derive it (I.1, I.18).
 
 ### II. Meaning: which observations determine substitutability?
@@ -51,7 +53,7 @@ For each question: what is established, what is obstructed, and what is unknown.
   - in R_c⁺, membership is a finite syntactic shape, and finite types have a finite set of tests that certifies it (III.1, III.10) [Lean].
 - **Obstructed:**
   - in R00, admissibility is not a behaviour (III.7) [Lean];
-  - at N → 1, under `P_sh`, no finite family of placed sequent tests certifies membership (III.10) [Lean, open PR #580];
+  - at N → 1, under `P_sh`, no finite family of placed sequent tests certifies membership (III.10) [Lean];
   - with recursion, membership is Π₂-complete, so certificates are supplied, sound and incomplete (III.10) [reported hand proof].
 - **Unknown:**
   - conjecture FG in general: the other infinite input types, and tests outside the placed sequent tests, object-dependent tests, other observations or compound tests (III.10);
@@ -61,7 +63,7 @@ For each question: what is established, what is obstructed, and what is unknown.
 - **Established:**
   - the finite generated types form `FinSet_{≠∅}`, with products, coproducts and distributivity (IV.10, IV.14) [Lean]. This is a representation, not an emergence;
   - one nonconstant family with uniform, stable comprehension (IV.12) [Lean];
-  - nontrivial symmetry of execution witnesses, with nontrivial transport on later witness classes: the cover of the loop with `k + 1` levels has automorphism group exactly `ℤ/(k + 1)`, and its shift moves a later class (IV.1) [Lean for the class; Lean, open PR #581, for the groups]. The two classes moved have the same execution entry, so no observation invariant under the output family sees the action;
+  - nontrivial symmetry of execution witnesses, with nontrivial transport on later witness classes: the cover of the loop with `k + 1` levels has automorphism group exactly `ℤ/(k + 1)`, and its shift moves a later class (IV.1) [Lean]. The two classes moved have the same execution entry, so no observation invariant under the output family sees the action;
   - every output ray of an execution is an instance of an input ray (IV.7) [reported hand proof].
 - **Obstructed:**
   - in the inhabited case-defined quotient, the distinct-point diagonal is not an admitted display map, since no admitted family there has an empty fibre (IV.5) [Lean];
@@ -79,7 +81,7 @@ For each question: what is established, what is obstructed, and what is unknown.
   - every framework compared supplies compositionality by a two-party rule, and none derives it (V.6) [published];
   - the empty-type trilemma looks specific to stellar resolution (V.6) [published].
 - **Obstructed:**
-  - D3S's bridge, associativity when no ray location is shared by three constellations, fails as stated: the missing condition is per bracketing, not per location (V.6) [reported hand proof; Lean calibration pending].
+  - D3S's bridge, associativity when no ray location is shared by three constellations, fails as stated (V.6) [Lean]; the missing condition is per bracketing, not per location [reported hand proof].
 - **Unknown:**
   - whether conditions per bracketing give associativity beyond the linear case (V.6);
   - what the other frameworks need for recursion and for witnessed equivalence (V.5).
@@ -88,9 +90,9 @@ For each question: what is established, what is obstructed, and what is unknown.
 - **Owner:** where the proof lives today: stellar resolution (the main library), CaseTyped, LocalisedStellar, generic mathematics, Calibration, the bridge, or records only.
 - **Contribution:** every role that applies (Derivation, Obstruction, Characterisation, Representation, Repair, Calibration, Infrastructure, Hypothesis). An obstruction names its target: a published claim, or the regime.
 - **Evidence:**
-  - *Lean theorem at snapshot:* a module and declaration, each found by `git grep` at `04bbb5fb`. That checks that the declaration exists there, not its statement.
-  - *Lean theorem in open PR (reported checks):* a declaration in an open PR, not on main, with the gate and CI its PR reports; this index did not check them.
-  - *Reported hand proof*, *reported script check*: known from a #58 record, which is linked, and which this index read; it did not re-derive the proof or rerun the script. A verification recorded on #58 is named.
+  - *Lean theorem at snapshot:* a module and declaration, each found by `git grep` at `2824cf53`. That checks that the declaration exists there, not its statement.
+  - *Checked by hand by the coordinator:* a hand result whose check by the coordinator is recorded on #58, in a linked record. It is not in Lean unless the finding says so.
+  - *Reported hand proof* or *reported hand result*, and *reported script check*: known from a #58 record, which is linked, and which this index read; it did not re-derive the proof or rerun the script. The agent is named, and so is a verification recorded on #58.
   - *Conjectural:* a hypothesis, stated as one.
 - **Significance:** central, supporting, or exploratory. "Central" carries one clause: what the finding settles or constrains, and what would change if it were false.
 - **The last line:** the assumptions, what is supplied and what is derived, and what is open.
@@ -109,11 +111,11 @@ For each question: what is established, what is obstructed, and what is unknown.
 
 ## Start here: the five findings that matter most
 
-1. **I.4 with I.3: as printed, ES2022's execution is not compositional, in our ray-injective reconstruction, under the printed variable-sharing premise.** Two constellations can compete for one ray. Associativity, the adjunction and typing's invariance under execution then fail. The repairs need their stated hypotheses (I.13): triples whose union is a colour-separated linear pair, with selections closed under `op`, for associativity, the trefoil and the adjunction; a recolouring that splits the links, for the adjunction on sets of entries. Separately, the thesis's §69.43 fails as printed under its own premise, for every reading of §64.7, by a reported hand proof, now checked in Lean in the open PR #582 (I.19).
+1. **I.4 with I.3: as printed, ES2022's execution is not compositional, in our ray-injective reconstruction, under the printed variable-sharing premise.** Two constellations can compete for one ray. Associativity, the adjunction and typing's invariance under execution then fail. The repairs need their stated hypotheses (I.13): triples whose union is a colour-separated linear pair, with selections closed under `op`, for associativity, the trefoil and the adjunction; a recolouring that splits the links, for the adjunction on sets of entries. Separately, the thesis's §69.43 fails as printed under its own premise, for every reading of §64.7 (I.19): Lean proves that the two bracketings of #582's triples differ on our reconstruction, and that they meet §64.7's premise is argued by hand, "a source-qualified obstruction" ([record 7416422222](https://github.com/synthetic-research/transcendental-syntax/issues/58#issuecomment-7416422222)).
 2. **II.5, II.11 and II.8: ES2022's own observations see more than the function an arrow computes; the guarded partition is sound for five of them over finite chains of cuts, but not complete.** On R_c⁺'s case-defined arrows, function-only interfaces fail. The guarded partition is a congruence for the wired cut (#572), a law about the interface. Observational soundness is a separate theorem (#575): over finite well-typed sequential cut contexts, at tests of `SplitOrVarPointTestClass`, arrows of one guarded partition agree in class multiplicity, `⊥1` counting classes, `⊥R` in both readings, and `⊥fin` counting classes. Entry support is not preserved, and `⊥1` on sets of entries is not included. Exit B1 is recorded as met for this fragment, interface and observation family only, not for ES2022's observations or contexts in general. The converse fails: all five are blind to the swap of `2` in those contexts (#578).
 3. **I.7, I.8, I.1 and II.7: two regimes, two obstructions.** In the base regime at N, finite pattern matching cannot compute parity or doubling: no case-defined arrow, class or member does (I.7). In P4's recursive extension `M^rec`, of total deterministic SCT members up to function equality, every generated type is enumerated from N and the arrows are closed under the diagonal composite, so by Lawvere's diagonal there is no `2^N`, not even a weak one; PM has the same exponentials, for a different reason (I.8). That is an obstruction under those hypotheses, not one to exponentials for recursion in general. One hidden self-interacting site gives parity and doubling by actual runs, by script and by hand, not yet in Lean (I.1); but the regime's test equality then becomes intensional (II.7).
 4. **IV.5 and IV.6, with IV.3: in the inhabited case-defined quotient, the distinct-point diagonal is not an admitted display map.** Its fibre over two distinct closed values is empty, and every admitted family there has inhabited fibres. Admitting empty fibres is necessary for that model's identity family, not sufficient for identity elimination or higher identity, and #576 does not rule out identity types in general. Adding an empty type meets a trilemma (IV.6); P2's specification of it is on main, with two comparisons proved and the trilemma stated, not proved (#577). In R00, only constant families have comprehension (IV.3).
-5. **IV.1, IV.7 and IV.15: nontrivial symmetries occur in execution diagrams; whether interaction supplies coherent higher identities or Kan operations remains open.** The covers of the loop `[+b(X), −b(X)]` have automorphism groups `ℤ/(k + 1)`, and the shift moves a later witness class (open PR #581), but the two classes it moves have the same execution entry. That every output ray is an instance of an input ray is a scoped finding; the Kan obstruction drawn from it is conjectural. K1 constrains this regime and this notion of witness only.
+5. **IV.1, IV.7 and IV.15: nontrivial symmetries occur in execution diagrams; whether interaction supplies coherent higher identities or Kan operations remains open.** The covers of the loop `[+b(X), −b(X)]` have automorphism groups `ℤ/(k + 1)`, and the shift moves a later witness class (#581), but the two classes it moves have the same execution entry. That every output ray is an instance of an input ray is a scoped finding; the Kan obstruction drawn from it is conjectural. K1 constrains this regime and this notion of witness only.
 
 ## 0. The question
 
@@ -170,18 +172,18 @@ For each question: what is established, what is obstructed, and what is unknown.
   - `Calibration.AssociativityCounterexample`: `associativity_fails`, `trefoil_fails`;
   - `Calibration.AdjunctionCounterexample`: `Sets.adjunction_fails`, `Classes.adjunction_fails_fin`;
   - `Calibration.LocatedBehavioursExamples`: `adjunction_fails`.
-- *Assumes* the ray-injective reconstruction; Def 3.15 read as printed, and not formalised; every `hMGU`; sets of entries, with Thm 5.21 for `⊥1`. Counting classes, `⊥1` fails on both sides of Thm 5.21, so that reading is not refuted. The thesis's §69.43, under §64.7's shared-ray premise, is a separate statement and a separate finding (I.19), by hand only.
+- *Assumes* the ray-injective reconstruction; Def 3.15 read as printed, and not formalised; every `hMGU`; sets of entries, with Thm 5.21 for `⊥1`. Counting classes, `⊥1` fails on both sides of Thm 5.21, so that reading is not refuted. The thesis's §69.43, under §64.7's shared-ray premise, is a separate statement and a separate finding (I.19), with #582's Lean counterexamples and its premise read by hand.
 - *Open* B1.4's positive theorem (I.18).
 
 **I.5 · ES2022 Lemmas 6.5–6.6 fail as printed.**
-- **The statement.** For `⊥fin` in both readings, and for `⊥1`, a singleton's orthogonal can be a behaviour with no member, not even `∅`, and `∅^⊥` contains #278's `U` and the loop `V`. "Fail as printed, for `⊥^fin`, which both sources fix here" (blueprint l. 229).
+- **The statement.** For `⊥fin` in both readings, and for `⊥1`, a singleton's orthogonal can be a behaviour with no member, not even `∅`, and `∅^⊥` contains #278's `U` and the loop `V`. "Fail as printed, for `⊥^fin`, which both sources fix here" (blueprint l. 232).
 - *Owner* Calibration. *Contribution* Obstruction (published claim). *Significance* supporting: it blocks Thm 6.7's MIX case and Lemma 6.8's proof as printed (gate C3), and led to I.14.
 - *Evidence* Lean theorem at snapshot: `Calibration.BehaviourNormalisationCounterexample` (`finClasses_lemma6_5_fails`, `finClasses_lemma6_6_fails`) (#286).
 - *Assumes* the ray-injective reconstruction. *Open* Thms 6.7, 6.11 and 6.12 as printed, which are not formalised.
 
 **I.6 · Other printed statements fail when read literally.**
 - **The statement.**
-  - Prop 5.9's (⇐) fails with any sequent and adapters (Figure 29): "Read literally, with any sequent and any adapters (Def 5.6 allows any star of two rays whose opposites occur), the (⇐) fails" (blueprint l. 321).
+  - Prop 5.9's (⇐) fails with any sequent and adapters (Figure 29): "Read literally, with any sequent and any adapters (Def 5.6 allows any star of two rays whose opposites occur), the (⇐) fails" (blueprint l. 324).
   - Thms 4.25–4.26 as printed fail with cuts or for the empty structure.
   - Def 3.8's "or equivalently" fails on sets of entries: "The loop's star lies in infinitely many correct saturated classes" (`Calibration/CyclicCoversExamples.lean` ll. 167–168), while the loop has one entry.
   - Lemma 3.13's printed equality is refuted (blueprint l. 142).
@@ -202,11 +204,11 @@ For each question: what is established, what is obstructed, and what is unknown.
   - **B:** `Φ1 = [−e]`, `Φ2 = [−c, +c, +c, +e]` (#291's stuck star), `Φ3 = [+b, +b′]`.
 
   In both, the premise holds "under every reading of §64.7, whether by walks, single links or locations", and "The two sides differ already as sets of stars, so the failure does not depend on counting classes". The printed proof breaks where it assumes no ray is shared: "saturating `Φ2 ⊎ Φ3` uses up the `+c` that `Φ1` needed (A), and a part that never saturates drops out (B)". §69.44's trefoil assumes the same premise, and its proof rests on §69.43, so that proof fails too; "Whether its statement fails is not checked here." This is a different statement from ES2022's Thm 5.20, whose failure under Def 3.15's premise is I.4, in Lean.
-- *Owner* records only. *Contribution* Obstruction (published claim: the thesis's).
-- *Significance* central: B1.4's gate names the thesis's form as its positive target (I.18), and that form is false as printed. Were it false, §69.43's premise would make the two bracketings of A and of B agree.
-- *Evidence* reported hand proof: [hand] in the record, "checked by me against the thesis text" by the coordinator. Lean theorem in open PR (reported checks): [#582](https://github.com/synthetic-research/transcendental-syntax/pull/582), `Calibration.AssociativityWithoutSharingCounterexample`. A, a second triple that keeps the entries but not the class count, and B each meet every premise of D3S's bridge, with an inert third constellation, for every `hMGU`. That `⋒_C` is then empty under each reading of §64.7 is by hand, in its docstring, since §64.7 is not formalised.
+- *Owner* Calibration, for the counterexamples (#582); records, for their application to the thesis. *Contribution* Obstruction (published claim: the thesis's).
+- *Significance* central: B1.4's gate named the thesis's form as its positive target, and that form is false as printed; B1.4 has since been re-scoped (I.18). Were it false, §69.43's premise would make the two bracketings of A and of B agree.
+- *Evidence* Lean theorem at snapshot (#582): `Calibration.AssociativityWithoutSharingCounterexample` (`competitionNotAssoc_holds`, `competitionClassesNotAssoc_holds`, `stuckNotAssoc_holds`, `notD3Bridge_holds`). A, a second triple that keeps the entries but not the class count, and B each meet every premise of D3S's bridge, with an inert third constellation, for every `hMGU`, and their two bracketings differ. That `⋒_C` is then empty under each reading of §64.7 is by hand, in its docstring, since §64.7 is not formalised: a reported hand proof, [hand] in the record, "checked by me against the thesis text" by the coordinator. So #582 gives "a source-qualified obstruction to thesis §69.43, argued by hand" ([record 7416422222](https://github.com/synthetic-research/transcendental-syntax/issues/58#issuecomment-7416422222)).
 - *Assumes* the thesis's text as the record reads it. The triples are located, variable-free and colour-separated, with finitely many classes on both sides.
-- *Open* #582's review and landing; whether §69.44's statement fails; B1.4's re-scoping (I.18).
+- *Open* whether §69.44's statement fails; B1.4 beyond #341 (I.18).
 
 ### Obstruction: the regime
 
@@ -216,7 +218,7 @@ For each question: what is established, what is obstructed, and what is unknown.
 - *Significance* central: in the base regime, finite pattern matching with typed duality cannot iterate the successor, so recursion there needs a new ingredient (I.1). Were it false, some case-defined arrow, class or member at N would compute parity or doubling.
 - *Evidence* Lean theorem at snapshot (#525, #531, #576):
   - `Experiments.CaseTyped.Naturals.Parity`: `parityNoMember_holds`, `parity_no_caseArrow`;
-  - `Experiments.CaseTyped.Naturals.PMCalibration`: `not_isPMFunction_doublingGraph`, `not_isPMFunction_additionGraph`, `fixtureNotPM_holds`;
+  - `Experiments.CaseTyped.Naturals.PMCalibration`: `not_isPMFunction_doublingGraph`, `not_isPMFunction_additionGraph`, `Fixtures.fixtureNotPM_holds`;
   - `Experiments.CaseTyped.Naturals.DoublingObstructionProofs`: `doublingNotUnaryNormalForm_holds`, `doublingNoCaseArrow_holds`, `doublingNoMember_holds`.
 - *Assumes* N's sorts and constructors (S3.N), which are supplied, and `Classical.choice`. The route is semantic, through D1-a at N, semantic determinacy and A2's normal form.
 - *Open* closure under iterating the successor, as an independent target (P3).
@@ -267,7 +269,7 @@ For each question: what is established, what is obstructed, and what is unknown.
 - *Open* A5; thesis §50.7 at the source level.
 
 **I.12 · Partial pre-execution and confluence, repaired.**
-- **The statement.** Take the objective fragment with disjoint selections closed under `op`, under `hMGU`. With separation (H1′) and normalisation (H2), `Ex_{A∪B}(Ex_B(Φ))` and `Ex_{A∪B}(Φ)` have the same sets of entries. Over tree components with unique partners and renaming links, they are equivalent presentations, multiplicities included (blueprint ll. 176, 185).
+- **The statement.** Take the objective fragment with disjoint selections closed under `op`, under `hMGU`. With separation (H1′) and normalisation (H2), `Ex_{A∪B}(Ex_B(Φ))` and `Ex_{A∪B}(Φ)` have the same sets of entries. Over tree components with unique partners and renaming links, they are equivalent presentations, multiplicities included (blueprint ll. 178, 187).
 - *Owner* stellar resolution. *Contribution* Repair. *Significance* supporting: B0's exit, with I.2 as its boundary.
 - *Evidence* Lean theorem at snapshot (#184, #191, #195, #197, #199, #220): `TranscendentalSyntax.PartialExecutionSets` (`rayInjectiveExecutionEntries_confluence`); `TranscendentalSyntax.PartialExecutionTrees` (`rayInjectiveExecutionRaw_expansion_ofTrees`).
 - *Open* whether H1′ and H2 are necessary.
@@ -286,7 +288,7 @@ For each question: what is established, what is obstructed, and what is unknown.
   - Relative to a universe that is the pole of the relation, Prop 5.23, the tensor's associativity and Lemma 6.4 hold for behaviours whose pre-tensors lie in it (#288).
   - Located universes, linear located universes, colouring by address and stable sites carry this towards MLL (#290–#294).
 
-  "A proposed repair, not the sources' semantics" (blueprint l. 230).
+  "A proposed repair, not the sources' semantics" (blueprint l. 233).
 - *Owner* stellar resolution. *Contribution* Repair, Infrastructure. *Significance* supporting: C3's chosen route (option 1).
 - *Evidence* Lean theorem at snapshot (#287, #288, #290–#294): `TranscendentalSyntax.RelativeBehaviours` (`PreBehaviour.lemma6_5_in`, `PreBehaviour.lemma6_6_in`); `TranscendentalSyntax.RelativeConnectives` (`PreBehaviour.IsPole.prop5_23_in`).
 - *Assumes* the universe as a parameter. For behaviours, Prop 5.23's pre-tensor hypothesis amounts to `A ⊆ B`. *Open* the Def 6.1 basis and Thm 6.7 (C3).
@@ -301,7 +303,7 @@ For each question: what is established, what is obstructed, and what is unknown.
 ### Infrastructure
 
 **I.16 · Execution, indexed by ray-injective diagram classes.**
-- **The statement.** `Execution` indexes outputs by ray-injective correct saturated diagram classes, B1.0's choice. It is invariant under presentation and reified as a constellation. "Counting classes implies counting entries, not conversely." (blueprint l. 224)
+- **The statement.** `Execution` indexes outputs by ray-injective correct saturated diagram classes, B1.0's choice. It is invariant under presentation and reified as a constellation. "Counting classes implies counting entries, not conversely." (blueprint l. 227)
 - *Owner* stellar resolution. *Contribution* Infrastructure. *Significance* supporting: every result above names its reading of `|Ex|`.
 - *Evidence* Lean theorem at snapshot (#135, #136, #146, #171): `TranscendentalSyntax.Execution` (`rayInjectiveExecution_ofClosed`); `TranscendentalSyntax.ExecutionConstellation`; `TranscendentalSyntax.PresentationExecution`.
 - *Open* the literal Def 2.16 domain.
@@ -315,7 +317,7 @@ For each question: what is established, what is obstructed, and what is unknown.
 ### Hypothesis and open
 
 **I.18 · Open at I.**
-- B1.4's positive theorem. #58's gate names the thesis's form, §§69.43–69.44 under §64.7's shared-ray premise: "The target is open" (#58's checkpoint of 2026-12-04). That form fails as printed, by hand, and in Lean in the open PR #582 (I.19). The coordinator recommends re-scoping B1.4 to conditions per bracketing, (Sep) and (H2′), a hand sketch whose linear case is `LinearTrefoil` (#341, I.13), and leaves the gate text unchanged until that is decided on #58 ([record 7413578980](https://github.com/synthetic-research/transcendental-syntax/issues/58#issuecomment-7413578980)).
+- B1.4's positive theorem. #58's gate named the thesis's form, §§69.43–69.44 under §64.7's shared-ray premise: "The target is open" (#58's checkpoint of 2026-12-04). That form fails as printed (I.19), on #582's Lean counterexamples with §64.7's premise read by hand. When #582 landed, B1.4 was re-scoped in #58's body, as #582's review decided: "The negative half is accepted, and the unconditional thesis target retired"; "#341's `LinearTrefoil` is the restricted positive theorem" (I.13); "A wider claim per bracketing is conjectural sufficiency" ([record 7416422222](https://github.com/synthetic-research/transcendental-syntax/issues/58#issuecomment-7416422222)). Conditions per bracketing, (Sep) and (H2′), are a hand sketch ([record 7413578980](https://github.com/synthetic-research/transcendental-syntax/issues/58#issuecomment-7413578980)).
 - A5.
 - FS's recursion in Lean.
 - `≃_in`'s pole for members with internal sites, which is unstated ([record 7411227784](https://github.com/synthetic-research/transcendental-syntax/issues/58#issuecomment-7411227784)).
@@ -523,7 +525,7 @@ For each question: what is established, what is obstructed, and what is unknown.
 - *Assumes* `HMGU`, and every execution. *Supplied* δ, ε, `Diag` and pairing, as syntax (S1.syntax).
 
 **III.4 · MLL's stellar correctness criterion (ES2022 Thm 4.31), with Thm 4.19.**
-- **The statement.** "Thm 4.31 holds in both readings" (blueprint l. 319) for well-formed, well-typed, cut-free proof-structures. With its printed left-hand side, MLL-certifiability, it holds under `hMGU`. Cut elimination is simulated by execution, as sets of entries. Every MLL+MIX proof-net reaches a correct cut-free normal form.
+- **The statement.** "Thm 4.31 holds in both readings" (blueprint l. 322) for well-formed, well-typed, cut-free proof-structures. With its printed left-hand side, MLL-certifiability, it holds under `hMGU`. Cut elimination is simulated by execution, as sets of entries. Every MLL+MIX proof-net reaches a correct cut-free normal form.
 - *Owner* stellar resolution; Calibration. *Contribution* Repair, Calibration.
 - *Significance* supporting: it reproduces a known criterion through ES2022's encoding. Recovering MLL "does **not** show logical judgment formation without preexisting syntax" (#58's checkpoint of 2026-12-04).
 - *Evidence* Lean theorem at snapshot (#214, #240, #242–#244, #336, #343, #346):
@@ -536,23 +538,23 @@ For each question: what is established, what is obstructed, and what is unknown.
 
 **III.5 · A located reconstruction of ES2022 §6.**
 - **The statement.** In the linear base, counting classes:
-  - a well-formed, well-typed, cut-free structure is `CorrectMIX` "exactly when orthogonal to every located switching test, unconditionally" (blueprint l. 254);
+  - a well-formed, well-typed, cut-free structure is `CorrectMIX` "exactly when orthogonal to every located switching test, unconditionally" (blueprint l. 257);
   - it is `CorrectMLL` exactly when its vehicle is in `StrictOne`;
   - the stable vehicle of every `CorrectMIX` structure lies in the sequent's interpretation.
 - *Owner* stellar resolution, as a reconstruction inside the main library. *Contribution* Characterisation, Repair.
-- *Significance* supporting: "None of these is the printed Thm 6.7, 6.11, 6.12 or 6.14." (`README.md` at `04bbb5fb`)
+- *Significance* supporting: "None of these is the printed Thm 6.7, 6.11, 6.12 or 6.14." (`README.md` at `2824cf53`)
 - *Evidence* Lean theorem at snapshot (#319, #327, #328, #335, #337): `TranscendentalSyntax.LocatedSwitchingConverse` (`correctMIX_iff_orthogonalLinearAt`); `TranscendentalSyntax.LocatedOneClassCertification` (`strictOne_of_mem_of_oriented`); `TranscendentalSyntax.SwitchingTestExecution` (`ProofStructure.stableTest_execution`).
 - *Assumes* #58's evidence label 6, a reconstruction; located bases. *Open* §6 as printed.
 
 **III.6 · R00's soundness and completeness.**
-- **The statement.** Every MIX-free derivation's polarised vehicle is a member of its sequent. For a polarised linking, membership holds exactly when the linking joins dual atoms and is `CorrectMLL`: "Typing is not stipulated: the tests detect it" (blueprint l. 365). On balanced sequents, the tests recover polarity. The unrestricted cut rule fails.
+- **The statement.** Every MIX-free derivation's polarised vehicle is a member of its sequent. For a polarised linking, membership holds exactly when the linking joins dual atoms and is `CorrectMLL`: "Typing is not stipulated: the tests detect it" (blueprint l. 368). On balanced sequents, the tests recover polarity. The unrestricted cut rule fails.
 - *Owner* LocalisedStellar. *Contribution* Characterisation. *Significance* supporting.
 - *Evidence* Lean theorem at snapshot: `Experiments.LocalisedStellar.Completeness` (`oneLinkingVehicle_mem_sequent_iff`); `Experiments.LocalisedStellar.BalancedCompleteness` (`completeness_balanced`); `Experiments.LocalisedStellar.Cut` (`naive_cut_fails`).
 
 ### Obstruction
 
 **III.7 · In R00, admissibility is not a behaviour.**
-- **The statement.** "No family of tests that all the admissible arrows pass has them as its members" (`Experiments/LocalisedStellar/AdmissibilityTests.lean` ll. 427–429), and the admissible arrows are not closed under their biorthogonal. The padded axiom vehicle is admissible and not definable, and it and the axiom vehicle "are orthogonal to the same tests at every location" (blueprint l. 452).
+- **The statement.** "No family of tests that all the admissible arrows pass has them as its members" (`Experiments/LocalisedStellar/AdmissibilityTests.lean` ll. 427–429), and the admissible arrows are not closed under their biorthogonal. The padded axiom vehicle is admissible and not definable, and it and the axiom vehicle "are orthogonal to the same tests at every location" (blueprint l. 455).
 - *Owner* LocalisedStellar. *Contribution* Obstruction (the regime).
 - *Significance* central: R00's category needs a syntactic judgment, admissibility, that no family of tests justifies. Were it false, some family of tests would have exactly the admissible arrows as its members.
 - *Evidence* Lean theorem at snapshot: `Experiments.LocalisedStellar.AdmissibilityTests` (`not_exists_tests`, `admissible_biorthogonal_ne`); `Experiments.LocalisedStellar.PaddedVehicle` (`paddedVehicle_not_definable`).
@@ -577,16 +579,16 @@ For each question: what is established, what is obstructed, and what is unknown.
 - C4's limit claim.
 - *Contribution* Hypothesis.
 
-**III.10 · Finite certification: finite tests at finite types, a shape check at N, no finite family of placed sequent tests at N → 1 under `P_sh` (open PR #580), and, by hand, no complete certificate with recursion (agent FC).**
+**III.10 · Finite certification: finite tests at finite types, a shape check at N, no finite family of placed sequent tests at N → 1 under `P_sh` (#580), and, by hand, no complete certificate with recursion (agent FC).**
 - **The statement.**
   - At the finite generated types, a finite set of `2|V_A|` sequent tests certifies membership.
   - At N, membership is III.1's decidable shape check.
-  - **At N → 1, in the open PR #580,** the direction of FC's conjecture FG at N is proved in this scope: "under P_sh, no finite family of placed sequent tests certifies membership at N→1; a finite family suffices between the original generated types" (the review of #580). The hole arrow `f_m`, which maps every numeral to `⋆` except `m`, is R_c-shaped and not a member, and passes exactly the tests that avoid `m`: "No single admissible sequent test detects every hole; the closed-point test at m detects the hole at m" (same review). "FG's general iff over A,B in M_c^N is not established. Nor does the theorem exclude a finite family of raw tests outside placedTestsC, an object-dependent testing procedure, a different observation, or a new compound test language" (same review). Instead of a fixed battery of tests, "the existing RcShaped ∧ ExhaustiveAt characterization gives a candidate symbolic certificate" (same review). Nothing is claimed about RJ's counting convention, under which one generic test would see every hole, or about P4's extension (#580's body).
+  - **At N → 1 (#580),** the direction of FC's conjecture FG at N is proved in this scope: "under P_sh, no finite family of placed sequent tests certifies membership at N→1; a finite family suffices between the original generated types" (the review of #580). The hole arrow `f_m`, which maps every numeral to `⋆` except `m`, is R_c-shaped and not a member, and passes exactly the tests that avoid `m`: "No single admissible sequent test detects every hole; the closed-point test at m detects the hole at m" (same review). "FG's general iff over A,B in M_c^N is not established. Nor does the theorem exclude a finite family of raw tests outside placedTestsC, an object-dependent testing procedure, a different observation, or a new compound test language" (same review). Instead of a fixed battery of tests, "the existing RcShaped ∧ ExhaustiveAt characterization gives a candidate symbolic certificate" (same review). Nothing is claimed about RJ's counting convention, under which one generic test would see every hole, or about P4's extension (#580's body).
   - With P4's recursion, membership is Π₂-complete (by hand), so every decidable sound certificate is incomplete. Size-change termination is one, supplied ([record 7411803118](https://github.com/synthetic-research/transcendental-syntax/issues/58#issuecomment-7411803118)).
   - Conjecture FG: some finite family of sequent tests certifies membership exactly when the input type is finite.
-- *Owner* CaseTyped for the finite tests; open PR #580 for N → 1; records. *Contribution* Characterisation (finite types); Obstruction (N → 1, for placed sequent tests under `P_sh`; recursion, by hand); Hypothesis (FG in general).
+- *Owner* CaseTyped, for the finite tests and for N → 1 (#580); records. *Contribution* Characterisation (finite types); Obstruction (N → 1, for placed sequent tests under `P_sh`; recursion, by hand); Hypothesis (FG in general).
 - *Significance* central: it locates where finite evidence can justify usage here. Were FG false, given its proved half at the finite generated types, some infinite input type would have a finite family of sequent tests that certifies membership; #580 excludes that at N → 1, for placed sequent tests under `P_sh`.
-- *Evidence* Lean theorem at snapshot: `Experiments/CaseTyped/Members.lean` (`arrowSequent_iff_pointTests`) and `Experiments/CaseTyped/Naturals/Members.lean` (`arrowSequent_iff_rcShaped_exhaustiveAt_nat`). Reported hand proof: Π₂-completeness, still to check against B_rec's final clauses [[record 7411803118](https://github.com/synthetic-research/transcendental-syntax/issues/58#issuecomment-7411803118); [`evidence/certification-FC/certification.md`](https://github.com/synthetic-research/transcendental-syntax/blob/37800462/evidence/certification-FC/certification.md) at 37800462]. Lean theorem in open PR (reported checks), for N → 1: [#580](https://github.com/synthetic-research/transcendental-syntax/pull/580), `Experiments.CaseTyped.Naturals.FiniteTestsProofs`, proving `holeArrowNonMember`, `holeArrowVerdict`, `noFiniteGabaritNat` and `finiteGabaritGen`; its body reports its gate and green CI on aefdce3c, against main `04bbb5fb`.
+- *Evidence* Lean theorem at snapshot: `Experiments/CaseTyped/Members.lean` (`arrowSequent_iff_pointTests`) and `Experiments/CaseTyped/Naturals/Members.lean` (`arrowSequent_iff_rcShaped_exhaustiveAt_nat`). Reported hand proof: Π₂-completeness, still to check against B_rec's final clauses [[record 7411803118](https://github.com/synthetic-research/transcendental-syntax/issues/58#issuecomment-7411803118); [`evidence/certification-FC/certification.md`](https://github.com/synthetic-research/transcendental-syntax/blob/37800462/evidence/certification-FC/certification.md) at 37800462]. Lean theorem at snapshot, for N → 1 (#580): `Experiments.CaseTyped.Naturals.FiniteTestsProofs` (`holeArrowNonMember_holds`, `holeArrowVerdict_holds`, `noFiniteGabaritNat_holds`, `finiteGabaritGen_holds`), which prove the targets of `Experiments.CaseTyped.Naturals.FiniteTests` (`holeArrowNonMember`, `holeArrowVerdict`, `noFiniteGabaritNat`, `finiteGabaritGen`).
 - *Open* FG in general: the other infinite input types, and the finite types of the extended signature; the coverage certificate for the finite guard language; whether a universal-instance or compound test detects the holes, and at what cost (the review of #580).
 
 ## IV. Dependence and higher identity (What mathematical structures can emerge?)
@@ -596,7 +598,7 @@ Cross-listed from I: I.1 (recursion through a private site), I.7 (case analysis 
 ### Derivation
 
 **IV.1 · Nontrivial symmetry of execution witnesses, with nontrivial transport on later witness classes.**
-- **The statement.** The star `Φloop = [+b(X), −b(X)]` has a correct saturated class through two copies of itself, and an automorphism exchanges the copies ([record 7411236719](https://github.com/synthetic-research/transcendental-syntax/issues/58#issuecomment-7411236719)). PR #581, open, proves in Lean, for every `k`:
+- **The statement.** The star `Φloop = [+b(X), −b(X)]` has a correct saturated class through two copies of itself, and an automorphism exchanges the copies ([record 7411236719](https://github.com/synthetic-research/transcendental-syntax/issues/58#issuecomment-7411236719)). #581 proves in Lean, for every `k`:
   - the diagram isomorphisms are data, not a truncation: they form a groupoid whose components are exactly the execution's classes (`isoEqIff`, `witnessComponents`), so "the classes are the quotient that forgets the automorphisms" (#581's body);
   - `Φloop` is rigid (`loopStarRigid`): every self-equivalence of its presentation fixes its occurrence, both rays and `X`;
   - its cover with `k + 1` levels has automorphism group exactly `ℤ/(k + 1)` (`loopCoverAutCyclic`); with two levels, the identity and one involution (`loopCoverAutTwo`);
@@ -604,9 +606,9 @@ Cross-listed from I: I.1 (recursion through a private site), I.7 (case analysis 
 
   The review of #581 calls this "nontrivial symmetry of execution witnesses, with nontrivial transport on later witness classes".
 - **Its limit.** The two classes moved have the same execution entry, by the library's `rayInjectiveExecution_transport`, under `hMGU`: "Corresponding classes have equal entries in the execution" (`TranscendentalSyntax/PresentationExecution.lean` l. 98). So no observation invariant under the output family sees the action: the permutation is nontrivial on class identities, not on the entry, entry support or class cardinality. A nontrivial automorphism of a representative is an automorphism in its presentation groupoid, not by itself a path in the execution's output carrier, which quotients those automorphisms away. This is not a derivation of an identity type or of a higher-dimensional semantics.
-- *Owner* Calibration for the class; open PR #581 (`Experiments.WitnessSymmetry`, role X) for the groups and the transport. *Contribution* Derivation of the groups, relative to the library's diagram isomorphisms, supplied as morphisms (`Φloop` has no symmetry; `ℤ/(k + 1)` comes from its covers); Hypothesis that such symmetries can serve as identifications.
+- *Owner* Calibration for the class; Experiments for the groups and the transport (#581, `Experiments.WitnessSymmetry`, role X). *Contribution* Derivation of the groups, relative to the library's diagram isomorphisms, supplied as morphisms (`Φloop` has no symmetry; `ℤ/(k + 1)` comes from its covers); Hypothesis that such symmetries can serve as identifications.
 - *Significance* central: the first candidate for identifications that execution's own witnesses carry. Had the automorphisms been trivial, only this candidate would have been excluded; that would not have shown that all higher structure must be supplied.
-- *Evidence* Lean theorem at snapshot for the class: `Calibration.CyclicCoversExamples` (`loopCover_one`: "With two levels, the cover is #207's cycle through two copies", l. 153). Lean theorem in open PR (reported checks) for the rest: [#581](https://github.com/synthetic-research/transcendental-syntax/pull/581), `Experiments.WitnessSymmetryProofs`; its body reports its gate and green CI on 45b698e9, against main `04bbb5fb`. HS's claim that these are "The only self-identifications execution produces" is labelled [hand] in the record, but no classification of natural witnesses establishes it, so it is conjectural here (K1, IV.15).
+- *Evidence* Lean theorem at snapshot for the class: `Calibration.CyclicCoversExamples` (`loopCover_one`: "With two levels, the cover is #207's cycle through two copies", l. 153). Lean theorem at snapshot for the rest (#581): `Experiments.WitnessSymmetryProofs` (`isoEqIff_holds`, `witnessComponents_holds`, `loopStarRigid_holds`, `loopCoverAutCyclic_holds`, `loopCoverAutTwo_holds`, `plusShiftOnEntry_holds`, `entrySwapExchanges_holds`, `shiftActsNontrivially_holds`), which prove the targets of `Experiments.WitnessSymmetry` named above. HS's claim that these are "The only self-identifications execution produces" is labelled [hand] in the record, but no classification of natural witnesses establishes it, so it is conjectural here (K1, IV.15).
 - *Supplied* the morphisms, the objects (representatives), and the reading of the induced action on free ports in level order (#581). *Derived* the groups and the class exchange, relative to those.
 - *Open* an independently justified observation that sees the action; 2-cells; the control W1, `Aut(2)` in the class category, which #581 skipped; K1 (IV.15).
 
@@ -629,7 +631,7 @@ Cross-listed from I: I.1 (recursion through a private site), I.7 (case analysis 
 
 **IV.4 · In R00: no terminal object, no self-products in the sign-tested sector, no uniform duplicator.**
 - **The statement.**
-  - Theorem T: "the two projections of `T ⅋ T` differ for every object `T` of R00's `C`" (blueprint l. 525).
+  - Theorem T: "the two projections of `T ⅋ T` differ for every object `T` of R00's `C`" (blueprint l. 528).
   - Q's Theorem 1: "there are fewer arrows `Γ_N → P` than pairs of arrows `Γ_N → A`" (`Experiments/LocalisedStellar/NoBinaryProducts.lean` ll. 919–922).
   - N2: a duplicator with at most one site ray per site duplicates at most one admissible member, up to `~E`.
 - *Owner* LocalisedStellar. *Contribution* Obstruction (the regime). *Significance* supporting.
@@ -768,9 +770,9 @@ Cross-listed from I: I.1 (recursion through a private site), I.7 (case analysis 
 - *Evidence* Lean theorem at snapshot: `Experiments.LocalisedStellar.GNetStarPolycategory` (`gnetIso`); modules `Experiments.LocalisedStellar.ArrowStarPolycategory` and `Experiments.LocalisedStellar.ArrowOperad`.
 
 **V.4 · Partition orthogonality and Acclavio–Maieli's organisations.**
-- **The statement.** `W(C)` and the organisations of `C` (CSL 2020, Def 37) have the same orthogonal. This "was checked by computation for every formula with at most six leaves and argued by hand, outside the library, and is not proved here" (blueprint l. 271).
+- **The statement.** `W(C)` and the organisations of `C` (CSL 2020, Def 37) have the same orthogonal. This "was checked by computation for every formula with at most six leaves and argued by hand, outside the library, and is not proved here" (blueprint l. 274).
 - *Owner* stellar resolution, for the partition theorems. *Contribution* Hypothesis, Calibration. *Significance* exploratory.
-- *Evidence* a script check up to six leaves and a hand argument, both reported by the blueprint (l. 271); not in Lean.
+- *Evidence* a script check up to six leaves and a hand argument, both reported by the blueprint (l. 274); not in Lean.
 
 **V.5 · The comparative matrix (agent D3S): see V.6.**
 - **The statement.** For each constraint above: what geometry of interaction, linear realisability, ludics, realizability, Isbell closure and computational higher type theory need to obtain the structure, supplied against derived. "For each cell the question is what the framework needs to obtain the structure, not whether it can represent it." ([record 7411757875](https://github.com/synthetic-research/transcendental-syntax/issues/58#issuecomment-7411757875)) The 2026 papers "are **comparison/bridge candidates**, not evidence that stellar execution satisfies their premises" (#58's checkpoint of 2026-12-04). FS's hidden loop is analogous to the trace of the geometry of interaction [analogy] ([record 7411227784](https://github.com/synthetic-research/transcendental-syntax/issues/58#issuecomment-7411227784)).
@@ -785,10 +787,10 @@ Cross-listed from I: I.1 (recursion through a private site), I.7 (case analysis 
 
   The 2026 Isbell-nuclei paper assumes "an associative execution product" (Def. 11) and derives the trefoil from it (Prop. 12). The empty-type trilemma looks specific to stellar resolution: ludics' daimon and realizability's nonempty pole avoid it.
 - **D3S's bridge fails as stated (agent B14S).** The bridge said: "on located constellations where no ray location is shared by three constellations, `(Φ, Ψ) ↦ Ex(Φ ⊎ Ψ)` is associative wherever both sides have finitely many classes" ([record 7411757875](https://github.com/synthetic-research/transcendental-syntax/issues/58#issuecomment-7411757875)). Three located, variable-free, colour-separated triples meet its premise, and their two bracketings differ ([record 7413578980](https://github.com/synthetic-research/transcendental-syntax/issues/58#issuecomment-7413578980)). With an inert third constellation, associativity is Lemma 3.17's comparison, which #194 refutes (I.2), and any premise on what all three share then holds vacuously. So "No condition on locations can stand in for the two-party conditions, so composition must be stated per bracketing." The repair per bracketing, (Sep) and (H2′), is a hand sketch with a bounded check, and its linear case is proved (`LinearTrefoil`, I.13).
-- *Owner* records only. *Contribution* Characterisation (comparative); Obstruction (the bridge, by hand).
+- *Owner* records only, for the comparison; Calibration, for the bridge's failure (#582). *Contribution* Characterisation (comparative); Obstruction (the bridge, in Lean).
 - *Significance* central: in every framework compared, compositionality comes from a supplied two-party rule, and for stellar resolution no condition on locations alone supplies it. Were the comparison false, some framework compared would derive its two-party rule from interaction.
-- *Evidence* published, with the two key quotations checked against the papers' text [[record 7411757875](https://github.com/synthetic-research/transcendental-syntax/issues/58#issuecomment-7411757875); [`evidence/comparative-D3S/comparison.md`](https://github.com/synthetic-research/transcendental-syntax/blob/b26baeb6/evidence/comparative-D3S/comparison.md) at b26baeb6]. The bridge's failure: reported hand proof, "each step a Lean fact; bounded; checked by me" in [record 7413578980](https://github.com/synthetic-research/transcendental-syntax/issues/58#issuecomment-7413578980); its Lean calibration is pending.
-- *Open* associativity under conditions per bracketing, beyond the linear case; B1.4's re-scoping (I.18).
+- *Evidence* published, with the two key quotations checked against the papers' text [[record 7411757875](https://github.com/synthetic-research/transcendental-syntax/issues/58#issuecomment-7411757875); [`evidence/comparative-D3S/comparison.md`](https://github.com/synthetic-research/transcendental-syntax/blob/b26baeb6/evidence/comparative-D3S/comparison.md) at b26baeb6]. The bridge's failure: Lean theorem at snapshot (#582): `Calibration.AssociativityWithoutSharingCounterexample` (`notD3Bridge_holds`), for the library's reconstructed ray-injective execution and every `hMGU`. It was first a reported hand proof, "each step a Lean fact; bounded; checked by me" in [record 7413578980](https://github.com/synthetic-research/transcendental-syntax/issues/58#issuecomment-7413578980), whose diagnosis, per bracketing rather than per location, stays by hand.
+- *Open* associativity under conditions per bracketing, beyond the linear case; B1.4 beyond #341 (I.18).
 
 ## Formerly presented as primary, but Representation, Calibration or Infrastructure
 
@@ -805,10 +807,10 @@ Cross-listed from I: I.1 (recursion through a private site), I.7 (case analysis 
 
 ## How this index was checked, and its limits
 
-- **Lean pointers.** Every module and declaration named above as a Lean theorem at the snapshot, including the statement targets named as unproved, was found by `git grep` at `04bbb5fb`, by its declaration line in the named module's file. That checks that it exists there, not its statement. Modules are named by their path at `04bbb5fb`.
-- **Line citations.** The Lean files cited by line are unchanged between `e4b29ddb` and `04bbb5fb`, except two that #575 and #576 added, and the blueprint changed only after its last cited line. Every quotation from them was checked at `04bbb5fb`, at the lines cited.
-- **Open PRs.** #580, #581 and #582 are not on main. Their results are marked "Lean theorem in open PR (reported checks)": each body reports a local gate and green CI on a head that merged main `04bbb5fb`, and each review recommends merging, #580's after scope clarifications that III.10 follows. This index read their bodies and reviews, not their code.
-- **Quotes.** All are exact, with their sources: docstrings and the blueprint at `04bbb5fb` by file and line; PR bodies by number; #58 records by linked comment id; #58's body by its checkpoint of 2026-12-04. The quotations from #58's body were checked against that checkpoint's text when the index was first written, and this revision did not reread it.
+- **Lean pointers.** Every module and declaration named above as a Lean theorem at the snapshot, including the statement targets named as unproved, was found by `git grep` at `2824cf53`, by its declaration line in the named module's file. That checks that it exists there, not its statement. Modules are named by their path at `2824cf53`.
+- **Line citations.** The Lean files cited by line are unchanged between `04bbb5fb` and `2824cf53`, and their quotations were checked at `04bbb5fb`, at the lines cited. The blueprint gained rows in #582 to #584, so its citations from l. 170 on were moved to their lines at `2824cf53`, and every quotation from it was checked there.
+- **Landings since the previous snapshot.** #580 to #584 landed on 2026-12-04, the last as main `2824cf53` (landing records [7416264265](https://github.com/synthetic-research/transcendental-syntax/issues/58#issuecomment-7416264265), [7416264855](https://github.com/synthetic-research/transcendental-syntax/issues/58#issuecomment-7416264855), [7416422222](https://github.com/synthetic-research/transcendental-syntax/issues/58#issuecomment-7416422222), [7416891857](https://github.com/synthetic-research/transcendental-syntax/issues/58#issuecomment-7416891857) and [7418257751](https://github.com/synthetic-research/transcendental-syntax/issues/58#issuecomment-7418257751)). Their results are Lean theorems at the snapshot, stated in the scope of their reviews as the landing records give it. This index read those records, and the declarations' names and docstrings, not the proofs.
+- **Quotes.** All are exact, with their sources: docstrings and the blueprint at `2824cf53` by file and line; PR bodies by number; #58 records by linked comment id; #58's body by its checkpoint of 2026-12-04. The quotations from #58's body were checked against that checkpoint's text when the index was first written, and this revision did not reread it.
 - **Evidence branches.** Paths on the evidence branch are linked at the commits their records cite, `63c0243b`, `37800462`, `934b2761` and `b26baeb6`. This revision did not open them. ET's and VET's paths were checked at `934b2761` when the index was first written. DG's and VDG's scripts are not on `934b2761`; their records keep them in notes folders.
 - **Not indexed separately.** P1b's 36 stated targets, D-5's product forms, the constraint compiler's internals and most calibration fixtures. They support the findings above, and the blueprint and the ledger list them.
 

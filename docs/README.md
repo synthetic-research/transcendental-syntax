@@ -6,7 +6,7 @@ This index separates the documents that describe the repository as it is from da
 
 | Document | Contents |
 | --- | --- |
-| [Index of findings](findings.md) | A dated research view, as of 2026-12-04 and main `04bbb5fb`: what is established, obstructed and open, by #58's foundational questions. For each finding: its ownership, its scientific contribution, the kind of its evidence, and its significance; hypotheses are labelled as such. The entry point for results, updated at each landing or #58 record that changes a finding; the blueprint stays the declaration and provenance ledger. |
+| [Index of findings](findings.md) | A dated research view, as of 2026-12-08 and main `2824cf53`: what is established, obstructed and open, by #58's foundational questions. For each finding: its ownership, its scientific contribution, the kind of its evidence, and its significance; hypotheses are labelled as such. The entry point for results, updated at each landing or #58 record that changes a finding; the blueprint stays the declaration and provenance ledger. |
 | [Module and API ownership blueprint](module-ownership-blueprint.md) | The theorem-to-source ledger. §2 maps each source result to its declarations, hypotheses and kind of evidence, and its "Not yet formalised" table lists what remains; §3 compares the readings of which ray links a diagram may have; §§4–6 record module ownership, the renames of each batch and the retirements. |
 | [Module roles](module-roles.tsv) | Each module's role (public theory, supporting lemma, calibration or experiment), and whether the root `TranscendentalSyntax.lean` imports it. CI checks the libraries against it. |
 | [Research workflow](research-workflow.md) | How targets are planned, reviewed and merged. |
