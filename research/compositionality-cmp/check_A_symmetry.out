@@ -1,0 +1,11 @@
+Ex(Psi) up to 3 vertices: {[+e] x1, [+e, +e] x1, [+e, +e, +e] x1}
+entry : union multiplicity vs staged multiplicity
+  [a]          1 vs 1
+  [d]          1 vs 1
+  [a, a]       1 vs 1
+  [a, d]       1 vs 2
+  [d, d]       1 vs 1
+  [a, a, a]    1 vs 1
+  [a, a, d]    1 vs 3
+  [a, d, d]    1 vs 3
+  [d, d, d]    1 vs 1

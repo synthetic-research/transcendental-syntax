@@ -1,0 +1,6 @@
+union (bound 8): {[m, n, n, n] x1, [n, n, n, n, n, n] x1}  stubbed (bound 6): {[m, n, n, n] x1, [n, n, n, n, n, n] x1}  agree: True
+union (bound 8): {[n, n, n, n, n, n] x1}  stubbed (bound 6): {[n, n, n, n, n, n] x1}  agree: True
+union (bound 8): {[] x2}  stubbed (bound 6): {[] x2}  agree: True
+unary: Psi = [+a(1), -c(0)] + [+c(XX), -a(XX)] + [-a(XX), +c(1)] | T = [+c(XZ)]
+   union (6): {[+c(1)] x1}  union (8): {[+c(1)] x1}
+   stubbed: {[+c(1)] x2}  labelled: {[+c(1)] x1}

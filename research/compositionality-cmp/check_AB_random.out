@@ -1,0 +1,14 @@
+mode=ground seed=31 trials=1200 kept=507
+  encoding : [predicted, agree | not predicted, agree anyway]
+  plain    : [345, 345, 162, 0]
+  stubs    : [348, 348, 159, 29]
+  labelled : [348, 348, 159, 29]
+  EF       : [348, 348, 159, 88]
+  prediction failures: 0
+mode=unary seed=32 trials=1200 kept=765
+  encoding : [predicted, agree | not predicted, agree anyway]
+  plain    : [580, 580, 185, 0]
+  stubs    : [580, 580, 185, 0]
+  labelled : [580, 580, 185, 0]
+  EF       : [580, 580, 185, 76]
+  prediction failures: 0

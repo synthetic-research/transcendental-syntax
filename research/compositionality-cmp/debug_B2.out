@@ -1,0 +1,15 @@
+Psi = [-a, n] + [+a, +a, -c, n] | T = [+c, m] + [+c, +c]
+   Ex_a(Psi) classes: [((0, 0, 1), 3)]
+   union  : {[m, n, n, n] x1}
+   stubbed: {[m, n, n, n] x1, [n, n, n, n, n, n] x1}
+   Ex_a(Psi) sizes up to 9: [3]
+Psi = [-a, n] + [+a, +a, -c, n] | T = [+c, +c]
+   Ex_a(Psi) classes: [((0, 0, 1), 3)]
+   union  : {}
+   stubbed: {[n, n, n, n, n, n] x1}
+   Ex_a(Psi) sizes up to 9: [3]
+Psi = [-a] + [+a, +c, +a] | T = [-c] + [-c, -c]
+   Ex_a(Psi) classes: [((0, 0, 1), 3)]
+   union  : {[] x1}
+   stubbed: {[] x2}
+   Ex_a(Psi) sizes up to 9: [3]

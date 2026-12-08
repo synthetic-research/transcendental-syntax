@@ -1,0 +1,4 @@
+seed=43 trials=600, modules skipped for time=0: [(module, probe) pairs, sets differ]
+  live      [158, 158]
+  not live  [43, 43]
+exit 0

@@ -1,0 +1,72 @@
+== B14S A (Sep and L2 fail: competition/consumption)
+   Psi  = [+c] + [-c] + [+b, +b']
+   Psi' = [-c]
+   conditions: {'Sep': False, 'L1': True, 'L2': False, "H2'": True}  finite (heuristic, bound 6): True
+   Ex(Psi)            = {[] x1, [+b, +b'] x1}
+   Ex(Psi' + Psi)     = {[] x2, [+b, +b'] x1}
+   Ex(Psi' + Ex(Psi)) = {[] x1, [-c] x1, [+b, +b'] x1}
+   equal counting classes: False ; equal sets of entries: False
+== B14S A' (only Sep fails; counts differ, entries agree)
+   Psi  = [+c] + [-c]
+   Psi' = [-c] + [+c]
+   conditions: {'Sep': False, 'L1': True, 'L2': True, "H2'": True}  finite (heuristic, bound 6): True
+   Ex(Psi)            = {[] x1}
+   Ex(Psi' + Psi)     = {[] x4}
+   Ex(Psi' + Ex(Psi)) = {[] x2}
+   equal counting classes: False ; equal sets of entries: True
+== Sep only fails, sets differ
+   Psi  = [+c, d] + [-c]
+   Psi' = [-c, e] + [+c]
+   conditions: {'Sep': False, 'L1': True, 'L2': True, "H2'": True}  finite (heuristic, bound 6): True
+   Ex(Psi)            = {[d] x1}
+   Ex(Psi' + Psi)     = {[] x1, [d] x1, [d, e] x1, [e] x1}
+   Ex(Psi' + Ex(Psi)) = {[d] x1, [e] x1}
+   equal counting classes: False ; equal sets of entries: False
+== B14S B (only L2 fails: drop-out; H2' fails)
+   Psi  = [-c, +c, +c, +e] + [+b, +b']
+   Psi' = [-e]
+   conditions: {'Sep': True, 'L1': True, 'L2': False, "H2'": False}  finite (heuristic, bound 6): True
+   Ex(Psi)            = {[+b, +b'] x1}
+   Ex(Psi' + Psi)     = {[+b, +b'] x1}
+   Ex(Psi' + Ex(Psi)) = {[-e] x1, [+b, +b'] x1}
+   equal counting classes: False ; equal sets of entries: False
+== H2' fails, L2 holds (identity holds)
+   Psi  = [-d, +d, +d, +c] + [+c]
+   Psi' = [-c]
+   conditions: {'Sep': True, 'L1': True, 'L2': True, "H2'": False}  finite (heuristic, bound 6): True
+   Ex(Psi)            = {[+c] x1}
+   Ex(Psi' + Psi)     = {[] x1}
+   Ex(Psi' + Ex(Psi)) = {[] x1}
+   equal counting classes: True ; equal sets of entries: True
+== I.2 staged (L1 and L2 fail by instantiation; Sep, H2' hold)
+   Psi  = [+a(XX), +b(XX)] + [-b(0)] + [-a(XY), +c(XY)]
+   Psi' = [-c(1)]
+   conditions: {'Sep': True, 'L1': False, 'L2': False, "H2'": True}  finite (heuristic, bound 6): True
+   Ex(Psi)            = {[+c(0)] x1}
+   Ex(Psi' + Psi)     = {}
+   Ex(Psi' + Ex(Psi)) = {[-c(1)] x1, [+c(0)] x1}
+   equal counting classes: False ; equal sets of entries: False
+== only L1 fails (instantiation of an exposed ray; L2 holds by [+c(1)])
+   Psi  = [+a(XX), +c(XX)] + [-a(0)] + [+c(1)]
+   Psi' = [-c(1)]
+   conditions: {'Sep': True, 'L1': False, 'L2': True, "H2'": True}  finite (heuristic, bound 6): True
+   Ex(Psi)            = {[+c(0)] x1, [+c(1)] x1}
+   Ex(Psi' + Psi)     = {[] x1}
+   Ex(Psi' + Ex(Psi)) = {[] x1, [+c(0)] x1}
+   equal counting classes: False ; equal sets of entries: False
+== only L2 fails (instantiation hides -c(1)'s partner; L1 holds by -c(0))
+   Psi  = [+a(XX), +c(XX)] + [-a(0)]
+   Psi' = [-c(1)] + [-c(0)]
+   conditions: {'Sep': True, 'L1': True, 'L2': False, "H2'": True}  finite (heuristic, bound 6): True
+   Ex(Psi)            = {[+c(0)] x1}
+   Ex(Psi' + Psi)     = {[] x1}
+   Ex(Psi' + Ex(Psi)) = {[] x1, [-c(1)] x1}
+   equal counting classes: False ; equal sets of entries: False
+== separated variables (Inst holds): identity holds
+   Psi  = [+a(XX), +c(XY)] + [-a(0)]
+   Psi' = [-c(1)] + [-c(0)]
+   conditions: {'Sep': True, 'L1': True, 'L2': True, "H2'": True}  finite (heuristic, bound 6): True
+   Ex(Psi)            = {[+c(X0)] x1}
+   Ex(Psi' + Psi)     = {[] x2}
+   Ex(Psi' + Ex(Psi)) = {[] x2}
+   equal counting classes: True ; equal sets of entries: True

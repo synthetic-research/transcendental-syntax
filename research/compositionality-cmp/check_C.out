@@ -1,0 +1,6 @@
+C1 seed=21: [instances, F(Psi) > F(seal), F(Psi) > F(E_L)]
+  live      [40, 40, 40]
+  not live  [329, 0, 0]
+C2 [+c] + [-c], negative contexts, seed=22: kept 272, equal class counts 272, equal entries 88
+C2 [+c] + [+c] + [-c], negative contexts, seed=23: kept 274, equal class counts 98, equal entries 98
+   separating context: [-c] + [-e, +x, +x] : {[] x4, [-e, +x, +x] x1} vs {[] x2, [-c] x1, [-e, +x, +x] x1}

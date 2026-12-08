@@ -1,0 +1,8 @@
+mode=ground seed=11 kept (module, context) pairs=355
+  plain     agrees counting classes in 355 of 355
+  stubbed   agrees counting classes in 355 of 355
+mode=unary seed=12 kept (module, context) pairs=463
+  plain     agrees counting classes in 463 of 463
+  stubbed   agrees counting classes in 463 of 463
+  labelled  agrees counting classes in 463 of 463
+  gadget    agrees counting classes in 463 of 463

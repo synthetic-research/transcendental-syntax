@@ -1,0 +1,40 @@
+== #290 left bracketing: Sep and H2' hold, L1 and L2 fail (Inst fails)
+   Psi  = [-c(XX), +e(XX)] + [+c(a)]
+   Psi' = [-e(b)] + [d]
+   conditions: {'Sep': True, 'L1': False, 'L2': False, "H2'": True}  finite (heuristic, bound 6): True
+   Ex(Psi)            = {[+e(a)] x1}
+   Ex(Psi' + Psi)     = {[d] x1}
+   Ex(Psi' + Ex(Psi)) = {[-e(b)] x1, [+e(a)] x1, [d] x1}
+   equal counting classes: False ; equal sets of entries: False
+== #290 right bracketing (Psi = Phi_a + R first): identity holds
+   Psi  = [+c(a)] + [-e(b)] + [d]
+   Psi' = [-c(XX), +e(XX)]
+   conditions: {'Sep': True, 'L1': True, 'L2': True, "H2'": True}  finite (heuristic, bound 6): True
+   Ex(Psi)            = {[-e(b)] x1, [+c(a)] x1, [d] x1}
+   Ex(Psi' + Psi)     = {[d] x1}
+   Ex(Psi' + Ex(Psi)) = {[d] x1}
+   equal counting classes: True ; equal sets of entries: True
+== #290 + [+e(b)] in Psi: only L1 fails
+   Psi  = [-c(XX), +e(XX)] + [+c(a)] + [+e(b)]
+   Psi' = [-e(b)] + [d]
+   conditions: {'Sep': True, 'L1': False, 'L2': True, "H2'": True}  finite (heuristic, bound 6): True
+   Ex(Psi)            = {[+e(a)] x1, [+e(b)] x1}
+   Ex(Psi' + Psi)     = {[] x1, [d] x1}
+   Ex(Psi' + Ex(Psi)) = {[] x1, [+e(a)] x1, [d] x1}
+   equal counting classes: False ; equal sets of entries: False
+== #290 + [-e(a)] in Psi': only L2 fails
+   Psi  = [-c(XX), +e(XX)] + [+c(a)]
+   Psi' = [-e(b)] + [-e(a)] + [d]
+   conditions: {'Sep': True, 'L1': True, 'L2': False, "H2'": True}  finite (heuristic, bound 6): True
+   Ex(Psi)            = {[+e(a)] x1}
+   Ex(Psi' + Psi)     = {[] x1, [d] x1}
+   Ex(Psi' + Ex(Psi)) = {[] x1, [-e(b)] x1, [d] x1}
+   equal counting classes: False ; equal sets of entries: False
+== #290 with the instantiation removed ([+e(Y)] instead of [+e(X)]): Inst holds
+   Psi  = [-c(XX), +e(XY)] + [+c(a)]
+   Psi' = [-e(b)] + [d]
+   conditions: {'Sep': True, 'L1': True, 'L2': True, "H2'": True}  finite (heuristic, bound 6): True
+   Ex(Psi)            = {[+e(X0)] x1}
+   Ex(Psi' + Psi)     = {[] x1, [d] x1}
+   Ex(Psi' + Ex(Psi)) = {[] x1, [d] x1}
+   equal counting classes: True ; equal sets of entries: True

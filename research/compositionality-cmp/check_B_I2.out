@@ -1,0 +1,13 @@
+plain     [+c(0)]
+stubbed   [+c(0)] + [+c(XY), +z, +z, -z]
+labelled  [+c(0)]{labels [+c(X('l', (2, 1), 'Y'))]} + [+c(XY), +z, +z, -z]
+gadget    [+c(X('g', 2, 'Y')), +d0(X('g', 2, 'Y'))] + [-d0(0)] + [+c(XY), +z, +z, -z]
+{}                         union {[+c(0)] x1}                 plain:ok stubbed:ok labelled:ok gadget:ok
+[-c(1)]                    union {}                           plain:{[-c(1)] x1, [+c(0)] x1} stubbed:{[+c(0)] x1} labelled:ok gadget:ok
+[-c(0)]                    union {[] x1}                      plain:ok stubbed:ok labelled:ok gadget:ok
+[+c(0)]                    union {[+c(0)] x2}                 plain:ok stubbed:ok labelled:ok gadget:ok
+[-c(Z)]                    union {[] x1}                      plain:ok stubbed:ok labelled:ok gadget:ok
+[-c(1)] + [+c(0)]          union {[+c(0)] x1}                 plain:{[-c(1)] x1, [+c(0)] x2} stubbed:{[+c(0)] x2} labelled:ok gadget:ok
+[-c(1)] + [-c(0)]          union {[] x1}                      plain:{[] x1, [-c(1)] x1} stubbed:ok labelled:ok gadget:ok
+[+c(0), -c(1)]             union {}                           plain:{[-c(1), +c(0)] x1, [+c(0)] x1} stubbed:{[+c(0)] x1} labelled:ok gadget:ok
+[-c(1), m] + [-c(Z), m]    union {[m] x1}                     plain:{[-c(1), m] x1, [m] x1} stubbed:ok labelled:ok gadget:ok

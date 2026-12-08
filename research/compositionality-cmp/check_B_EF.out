@@ -1,0 +1,38 @@
+== A    = [-c] | [+c]+[-c] | G
+   plain    union {[] x2, [+b, +b'] x1}          right {[] x1, [-c] x1, [+b, +b'] x1} left {[] x2, [+b, +b'] x1}          DIFFER
+   stubs    union {[] x2, [+b, +b'] x1}          right {[] x1, [+b, +b'] x1}          left {[] x2, [+b, +b'] x1}          sets agree
+   labelled union {[] x2, [+b, +b'] x1}          right {[] x1, [+b, +b'] x1}          left {[] x2, [+b, +b'] x1}          sets agree
+   EF       union {[] x2}                        right {[] x1}                        left {[] x2}                        sets agree
+== A'   = [-c]+[+c] | [+c]+[-c] | -
+   plain    union {[] x4}                        right {[] x2}                        left {[] x4}                        sets agree
+   stubs    union {[] x4}                        right {[] x2}                        left {[] x4}                        sets agree
+   labelled union {[] x4}                        right {[] x2}                        left {[] x4}                        sets agree
+   EF       union {[] x4}                        right {[] x2}                        left {[] x4}                        sets agree
+== A*   = [-c,d] | [+c]+[-c] | G
+   plain    union {[] x1, [+b, +b'] x1, [d] x1}  right {[] x1, [-c, d] x1, [+b, +b'] x1} left {[] x1, [+b, +b'] x1, [d] x1}  DIFFER
+   stubs    union {[] x1, [+b, +b'] x1, [d] x1}  right {[] x1, [+b, +b'] x1}          left {[] x1, [+b, +b'] x1, [d] x1}  DIFFER
+   labelled union {[] x1, [+b, +b'] x1, [d] x1}  right {[] x1, [+b, +b'] x1}          left {[] x1, [+b, +b'] x1, [d] x1}  DIFFER
+   EF       union {[] x1, [d] x1}                right {[] x1}                        left {[] x1, [d] x1}                DIFFER
+== B    = [-e] | K | G
+   plain    union {[+b, +b'] x1}                 right {[-e] x1, [+b, +b'] x1}        left {[+b, +b'] x1}                 DIFFER
+   stubs    union {[+b, +b'] x1}                 right {[+b, +b'] x1}                 left {[+b, +b'] x1}                 counts agree
+   labelled union {[+b, +b'] x1}                 right {[+b, +b'] x1}                 left {[+b, +b'] x1}                 counts agree
+   EF       union {}                             right {}                             left {}                             counts agree
+== #290 = [-c(X),+e(X)] | [+c(a)] | [-e(b)]+[d]
+   plain    union {[d] x1}                       right {[d] x1}                       left {[-e(b)] x1, [+e(a)] x1, [d] x1} DIFFER
+   stubs    union {[d] x1}                       right {[d] x1}                       left {[+e(a)] x1, [d] x1}           DIFFER
+   labelled union {[d] x1}                       right {[d] x1}                       left {[d] x1}                       counts agree
+   EF       union {[d] x1}                       right {[d] x1}                       left {[d] x1}                       counts agree
+== check (0): explicit forms after deleting marks = closed residuals
+   (0) A union    Ex(X+CA): 9 classes (finite within bound 6: True); unmarked part = closed residuals: True
+   (0) A right    Ex(X+CA): 6 classes (finite within bound 6: True); unmarked part = closed residuals: True
+   (0) A* union   Ex(X+CA): 9 classes (finite within bound 6: True); unmarked part = closed residuals: True
+   (0) #290 union Ex(X+CA): 8 classes (finite within bound 6: True); unmarked part = closed residuals: True
+   (0) #290 left  Ex(X+CA): 4 classes (finite within bound 6: True); unmarked part = closed residuals: True
+   (0) K alone    Ex(X+CA): 5 classes (finite within bound 5: False); unmarked part = closed residuals: True
+== check (1): colour-staged explicit forms on #180 (A = {a}, B = {b, c})
+   one step  : 12 classes, finite: True
+   two steps : 12 classes, finite: True
+   explicit forms agree counting classes: True
+   unmarked part, one step: {}  two steps: {}
+   ES2022 for comparison: one step {}  two steps {[-a(1)] x1, [+a(0)] x1}
