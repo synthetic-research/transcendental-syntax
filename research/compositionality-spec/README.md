@@ -19,3 +19,8 @@ Run a script with `python3 -I <script> [sections]` from inside this folder; none
 - `vha_lib.py` is VHA's own enumerator. It uses `stellar.py`'s terms but not its execution. `vha_sanity.py` compares the two, and compares `vha_lib.py` with `spec_lib.py`.
 - `vha_checks.py` runs the bounded checks by section: HA, HAV, PRS, PR and CO. Its arguments are the section, a seed, a number of trials, a weight bound and a time limit per trial. `vha_p54.py` counts the two families with infinite multiplicities, and `vha_small.py` computes the small counterexamples (a) to (e).
 - The `.out` files hold the outputs of the runs the report cites, named by section, bound and seed. §6 of the report gives each command. The coordinator reran `vha_small.py` and `vha_p54.py 6` and got the same bytes.
+
+## The Lean design for hiding adequacy
+
+- `lean-design-hiding.md` is agent HAP's design for formalising the enriched calculus and hiding adequacy in Lean, as it was handed back. It covers the representation, why enriched execution is not an instance of the library's execution, the proof map onto T1's blocks, the milestones with estimates, the risks, the readings of the paper, and the decisions for the user.
+- The definitions and HA's targets, stated and not proved, are on branch `stellar/enriched-statements`, in `TranscendentalSyntax/EnrichedExecution.lean`, with sanity lemmas. There is no PR, because the user has not yet decided whether hiding adequacy is the principal theorem or goes into Lean.
