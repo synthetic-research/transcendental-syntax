@@ -46,6 +46,25 @@ module states it on the library's execution and states the targets of hiding ade
   proved); HA(3)'s sufficiency, `Rig_pub(A, B)` giving `≃_#` (`HidingCountsOfRigid`); and its last
   clause, trees giving `Rig_pub(A, B)` (`HidingRigidOfTrees`) and finitely many classes giving
   trees (`HidingTreesOfFinite`).
+- **Sanity checks**, proved, that the definitions are not vacuous. The embedding meets (W1)
+  (`EnrichedObject.embed_wellLabelled`) and avoids the colours none of its rays has
+  (`EnrichedObject.embed_avoids`). Obligations are as Defs `enriched` and `hiding` note
+  (`EnrichedObject.obligation_embed_iff`, `EnrichedObject.obligation_union_iff`,
+  `EnrichedObject.obligation_hide_iff`). Hiding keeps one labelled star for each class
+  (`EnrichedObject.hideOccurrences`), and the readings are ordered as the paper orders them
+  (`EnrichedObject.entriesAgree_of_countsAgree`, `EnrichedObject.ContextEquivN.contextEquivE`,
+  `EnrichedObject.Equiv.setEquiv`). With no link, the classes are the saturated stars
+  (`EnrichedObject.unlinkedClasses`). For the empty selection they are all the stars
+  (`EnrichedObject.classesNone`), so hiding it keeps one labelled star for each star
+  (`EnrichedObject.hideNoneOccurrences`).
+- **Example `ex:enriched`(1)** (`EnrichedExample`). The module and its `Exh_c(Ψ)`, computed by
+  hand, meet HA's hypotheses against the context (`EnrichedExample.module_hidingHypotheses`,
+  `EnrichedExample.hidden_hidingHypotheses`). Against it, the label `+e(X)` leaves `[+e(a)]` and
+  `[−e(b)]` unsaturated (`EnrichedExample.not_saturatedAt_value`,
+  `EnrichedExample.not_saturatedAt_context`), so the one class is `[d]`
+  (`EnrichedExample.class_eq_dClass`). Plain staging keeps `[+e(a)]`
+  (`EnrichedExample.plain_saturatedAt_value`), and a template with no star still obliges the
+  context, the mechanism of item (2) (`EnrichedExample.not_saturatedAt_template`).
 
 **Readings.** Where the paper is open, the reading chosen:
 - Edges are read on values, as the library's diagrams read rays, where the paper reads them on
@@ -64,13 +83,21 @@ module states it on the library's execution and states the targets of hiding ade
 particular, not that edges read on values and on labels give the same correct diagrams, that
 classes of `embed Φ` are the library's classes (Prop `embedding`), that every presentation of a
 class gives one entry, or HA(2) and HA(3)'s necessity, which need the expansion as a definition
-and the reattachments of Def `rigidity`.
+and the reattachments of Def `rigidity`. Nor that `RawConstellation.enrich` computes the example's
+`Exh_c(Ψ)`, which is given by hand, or that the labelled stars of `Hide_∅(X)` are the stars of
+`X` up to renaming: `EnrichedObject.hideNoneOccurrences` matches occurrences only.
 
 **`Classical.choice`.** `EnrichedObject.hide` and `RawConstellation.enrich` read each class off a
 chosen presentation (`EnrichedClass.chosenPresentation`, the library's
 `RayInjectiveCorrectSaturatedDiagram.chosenPresentation`) placed at its code (`natCode`), so they
-and every target that mentions them use choice. The class notions, entries, labelled entries and
-equivalences are choice-free.
+choose data. `EnrichedObject.unlinkedStar`, and so `EnrichedObject.unlinkedClasses` and
+`EnrichedObject.classesNone`, read a star off the library's representative
+(`SourceDiagram.rep`). Every other notion chooses nothing, but every notion that mentions
+classes depends on `Classical.choice` through `EnrichedClass`: the library's
+`SourceDiagram.correct2022` does, by its proof of invariance
+(`DiagramOverIsomorphism.equationsSolvable_iff`), as the library's own classes
+(`RayInjectiveCorrectSaturatedDiagram`) do. The notions on objects, rays and diagrams, saturation
+among them, and `≈`, `≈_set` and `HidingHypotheses`, do not depend on it.
 
 Scope: the ray-injective reconstruction of ES2022's execution, with ES2022's correctness, in the
 objective fragment, with selections closed under `op`. New mathematics: the sources have no
@@ -521,5 +548,669 @@ tree. -/
 def HidingTreesOfFinite : Prop :=
   ∀ {σ : Signature} {X : EnrichedObject σ} {A : Bool → Nat → Prop},
     X.FiniteClasses A → ∀ κ : EnrichedClass X A, κ.Tree
+
+/-! ## Sanity checks
+
+The facts below show that the definitions say what the paper says, and that they are not
+vacuous. They prove nothing about hiding adequacy. -/
+
+/-- **An isomorphism of labelled stars is reflexive**: the identity on positions and on
+variables. -/
+theorem LabelledStar.Iso.refl (s : LabelledStar σ) : s.Iso s :=
+  ⟨IndexBijection.identity _, VariablePermutation.identity, fun _ => Term.rename_id _,
+    fun _ => ⟨VariablePermutation.identity, Term.rename_id _⟩⟩
+
+/-- **A presentation gives its class a labelled entry**, its residual. -/
+theorem EnrichedClass.Presentation.hasLabelledEntry {X : EnrichedObject σ}
+    {B : Bool → Nat → Prop} {κ : EnrichedClass X B} (P : κ.Presentation) :
+    κ.HasLabelledEntry P.residual :=
+  ⟨P, LabelledStar.Iso.refl _⟩
+
+/-- **Every class has an entry**, given principal unifiers for single equations. -/
+theorem EnrichedClass.exists_hasEntry {X : EnrichedObject σ} {B : Bool → Nat → Prop}
+    (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists σ (Fin n))
+    (κ : EnrichedClass X B) : ∃ s, κ.HasEntry s :=
+  let ⟨P⟩ := κ.presentation_nonempty hMGU
+  ⟨_, P, rfl⟩
+
+/-- Every position of a star is a free port of the one-vertex diagram on it: the library's
+private `single_free` (`ExecutionIdempotence`), restated. -/
+theorem DiagramOver.freePort_single {R : RawConstellation σ} {S : Bool → Nat → Prop}
+    (o : R.Occurrence) {k : Nat} (hk : k < (R.starAt o).1) :
+    FreePort (DiagramOver.single S o) ⟨⟨0, Nat.zero_lt_one⟩, k⟩ :=
+  ⟨((DiagramOver.single S o).portAvailable_iff _).mpr hk, fun ⟨f, _⟩ => Fin.elim0 f⟩
+
+/-- No ray has a colour of the empty selection. This is `not_hasSelectedColour_none` of
+`DependencyContraction`, which this module does not import. -/
+private theorem noColour : ∀ {v : Term σ}, ¬ HasSelectedColour (fun _ _ => False) v
+  | .var _, h => h
+  | .app (.plain _) _, ⟨_, h⟩ => noColour h
+  | .app (.colour _ _ _) _, h => by
+      rcases h with h | ⟨_, h⟩
+      · exact h
+      · exact noColour h
+
+namespace EnrichedObject
+
+/-! ### The embedding, unions and hiding -/
+
+/-- **The embedding meets (W1)**: each ray labels itself. -/
+theorem embed_wellLabelled (Φ : RawConstellation σ) : (embed Φ).WellLabelled := fun r =>
+  (congrArg (LabelledRay r.value) (RawConstellation.rayTermAt_eq (Φ := Φ) r)).mpr
+    (LabelledRay.refl _)
+
+/-- **The obligations of the embedding are the rays** of the constellation. -/
+theorem obligation_embed_iff {Φ : RawConstellation σ} {t : Term σ} :
+    (embed Φ).Obligation t ↔ ∃ (i : Nat) (r : IndexedRay Φ i), r.value = t := by
+  constructor
+  · rintro (⟨i, r, hr⟩ | h)
+    · exact ⟨i, r, (Φ.rayTermAt_eq r).symm.trans hr⟩
+    · exact h.elim
+  · rintro ⟨i, r, rfl⟩
+    exact Or.inl ⟨i, r, Φ.rayTermAt_eq r⟩
+
+/-- **The embedding avoids `A`** when no ray has a colour in `A`. -/
+theorem embed_avoids {Φ : RawConstellation σ} {A : Bool → Nat → Prop}
+    (h : ∀ {i : Nat} (r : IndexedRay Φ i), ¬ HasSelectedColour A r.value) :
+    (embed Φ).Avoids A :=
+  ⟨fun r => ⟨h r, (congrArg (fun t => ¬ HasSelectedColour A t)
+      (RawConstellation.rayTermAt_eq (Φ := Φ) r)).mpr (h r)⟩,
+    fun _ ht => ht.elim⟩
+
+/-- **The obligations of a union are those of its parts**, `O(X ⊎ Y) = O(X) ∪ O(Y)`, as
+Def `enriched` notes. -/
+theorem obligation_union_iff (X Y : EnrichedObject σ) {t : Term σ} :
+    (X.union Y).Obligation t ↔ X.Obligation t ∨ Y.Obligation t := by
+  constructor
+  · rintro (⟨k, r, hr⟩ | h | h)
+    · have hfound := r.found
+      change (if k % 2 = 0 then X.values (k / 2) else Y.values (k / 2)) = _ at hfound
+      change (if k % 2 = 0 then X.label (k / 2) r.index.val
+        else Y.label (k / 2) r.index.val) = t at hr
+      by_cases hk : k % 2 = 0
+      · rw [ite_eq_left hk] at hfound hr
+        exact Or.inl (Or.inl ⟨k / 2, ⟨r.count, r.star, hfound, r.index⟩, hr⟩)
+      · rw [ite_eq_right hk] at hfound hr
+        exact Or.inr (Or.inl ⟨k / 2, ⟨r.count, r.star, hfound, r.index⟩, hr⟩)
+    · exact Or.inl (Or.inr h)
+    · exact Or.inr (Or.inr h)
+  · rintro ((⟨i, r, hr⟩ | h) | (⟨i, r, hr⟩ | h))
+    · refine Or.inl ⟨2 * i, ⟨r.count, r.star,
+        (X.values.disjointUnion_even Y.values i).trans r.found, r.index⟩, ?_⟩
+      change (if 2 * i % 2 = 0 then X.label (2 * i / 2) r.index.val
+        else Y.label (2 * i / 2) r.index.val) = t
+      rw [ite_eq_left (by omega), show 2 * i / 2 = i by omega]
+      exact hr
+    · exact Or.inr (Or.inl h)
+    · refine Or.inl ⟨2 * i + 1, ⟨r.count, r.star,
+        (X.values.disjointUnion_odd Y.values i).trans r.found, r.index⟩, ?_⟩
+      change (if (2 * i + 1) % 2 = 0 then X.label ((2 * i + 1) / 2) r.index.val
+        else Y.label ((2 * i + 1) / 2) r.index.val) = t
+      rw [ite_eq_right (by omega), show (2 * i + 1) / 2 = i by omega]
+      exact hr
+    · exact Or.inr (Or.inr h)
+
+variable (X : EnrichedObject σ)
+
+/-- **`Hide_A(X)` has one labelled star for each class** in `Cl_A(X)`. -/
+noncomputable def hideOccurrences
+    (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists σ (Fin n))
+    (A : Bool → Nat → Prop) :
+    IndexBijection (X.hide hMGU A).values.Occurrence (EnrichedClass X A) :=
+  RawConstellation.ofFamilyOccurrences (EnrichedClass.natCode_injective (X := X) (B := A))
+    fun κ => (κ.chosenPresentation hMGU).residual.values
+
+/-- **An available port lies at a ray of the values**, at its star index and position. -/
+theorem exists_indexedRay_of_portAvailable {B : Bool → Nat → Prop}
+    {δ : DiagramOver (quotientOfRaw X.values) B} {p : RayPort δ.graph}
+    (hp : PortAvailable δ p) :
+    ∃ r : IndexedRay X.values (δ.diagram.presentation.map.vertex p.vertex),
+      r.index.val = p.position := by
+  obtain ⟨s, hs, hlt⟩ := hp
+  change (X.values (δ.diagram.presentation.map.vertex p.vertex)).map alphaClassOfRaw =
+    some s at hs
+  cases hraw : X.values (δ.diagram.presentation.map.vertex p.vertex) with
+  | none =>
+      rw [hraw] at hs
+      exact absurd hs (by simp)
+  | some raw =>
+      rw [hraw] at hs
+      have hn : raw.1 = s.1 := congrArg Sigma.fst (Option.some.inj hs)
+      exact ⟨⟨raw.1, raw.2, hraw, ⟨p.position, by rw [hn]; exact hlt⟩⟩, rfl⟩
+
+/-- **The label at an available port is a label** of `X`. -/
+theorem isLabel_portLabel {B : Bool → Nat → Prop} {δ : DiagramOver (quotientOfRaw X.values) B}
+    {p : RayPort δ.graph} (hp : PortAvailable δ p) : X.IsLabel (X.portLabel δ p) := by
+  obtain ⟨r, hr⟩ := X.exists_indexedRay_of_portAvailable hp
+  exact ⟨_, r, by rw [hr]; rfl⟩
+
+/-- **The labels of `Hide_A(X)` are labels of `X`**: each is the label at a free port of the
+chosen presentation of a class. -/
+theorem isLabel_of_isLabel_hide
+    (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists σ (Fin n))
+    (A : Bool → Nat → Prop) {ℓ : Term σ} (h : (X.hide hMGU A).IsLabel ℓ) : X.IsLabel ℓ := by
+  obtain ⟨k, r, hr⟩ := h
+  have hfound := r.found
+  by_cases hk : ∃ κ : EnrichedClass X A, κ.val.val.natCode = k
+  · have hv : (X.hide hMGU A).values k =
+        some ((Classical.choose hk).chosenPresentation hMGU).residual.values :=
+      dite_eq_left hk
+    have hl : (X.hide hMGU A).label k r.index.val =
+        ((Classical.choose hk).chosenPresentation hMGU).residual.labelAt r.index.val :=
+      dite_eq_left hk
+    rw [hv] at hfound
+    have hsize : ((Classical.choose hk).chosenPresentation hMGU).residual.size = r.count :=
+      congrArg Sigma.fst (Option.some.inj hfound)
+    have hlt : r.index.val < ((Classical.choose hk).chosenPresentation hMGU).residual.size := by
+      rw [hsize]
+      exact r.index.isLt
+    rw [hl, LabelledStar.labelAt, dite_eq_left hlt] at hr
+    rw [← hr]
+    exact X.isLabel_portLabel (((Classical.choose hk).chosenPresentation
+      hMGU).diagram.freePortOrder.forward ⟨r.index.val, hlt⟩).property.1
+  · have hv : (X.hide hMGU A).values k = none := dite_eq_right hk
+    rw [hv] at hfound
+    exact absurd hfound (by simp)
+
+/-- **Hiding keeps the obligations**: `O(Hide_A(X)) = O(X)`, as Def `hiding` notes. -/
+theorem obligation_hide_iff (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists σ (Fin n))
+    (A : Bool → Nat → Prop) {t : Term σ} : (X.hide hMGU A).Obligation t ↔ X.Obligation t :=
+  ⟨fun h => h.elim (fun hl => Or.inl (X.isLabel_of_isLabel_hide hMGU A hl))
+      fun hs => hs.elim Or.inr Or.inl,
+    X.obligation_hide hMGU A⟩
+
+/-! ### The readings -/
+
+/-- **`≃_#` gives `≃_E`**: a bijection between the classes with an entry carries the entry. -/
+theorem entriesAgree_of_countsAgree {X Y : EnrichedObject σ} {B : Bool → Nat → Prop}
+    (h : X.CountsAgree Y B) : X.EntriesAgree Y B := fun s =>
+  let ⟨b⟩ := h s
+  ⟨fun ⟨κ, hκ⟩ => ⟨_, (b.forward ⟨κ, hκ⟩).property⟩,
+    fun ⟨κ, hκ⟩ => ⟨_, (b.backward ⟨κ, hκ⟩).property⟩⟩
+
+/-- **`X ≡_# Y` gives `X ≡_E Y`.** -/
+theorem ContextEquivN.contextEquivE {X Y : EnrichedObject σ} {P : Bool → Nat → Prop}
+    (h : X.ContextEquivN Y P) : X.ContextEquivE Y P :=
+  fun W hW => entriesAgree_of_countsAgree (h W hW)
+
+/-- **`X ≈ Y` gives `X ≈_set Y`.** -/
+theorem Equiv.setEquiv {X Y : EnrichedObject σ} {P : Bool → Nat → Prop} (h : X.Equiv Y P) :
+    X.SetEquiv Y P := by
+  obtain ⟨⟨b, hb⟩, ho⟩ := h
+  refine ⟨fun o => ⟨b.forward o, hb o⟩, fun o' => ⟨b.backward o', ?_⟩, ho⟩
+  have h' := hb (b.backward o')
+  rwa [b.rightInv] at h'
+
+/-! ### Objects with no link, and the empty selection -/
+
+variable {B : Bool → Nat → Prop}
+
+/-- **The class of the one-vertex diagram on a star**, when it is saturated. -/
+def singleClass (o : X.values.Occurrence) (h : X.SaturatedAt B (DiagramOver.single B o)) :
+    EnrichedClass X B :=
+  ⟨⟨sourceDiagramOf (DiagramOver.single B o), DiagramOver.single_rayInjective o⟩, h,
+    DiagramOver.single_correct o⟩
+
+/-- The same star gives the same one-vertex class. -/
+theorem singleClass_congr {o o' : X.values.Occurrence} (h : o = o')
+    (ho : X.SaturatedAt B (DiagramOver.single B o)) :
+    X.singleClass o ho = X.singleClass o' (h ▸ ho) := by
+  subst h
+  rfl
+
+/-- The stars of a diagram over the values are at occurrences of the values. -/
+theorem values_isSome_of_vertex (ε : DiagramOver (quotientOfRaw X.values) B)
+    (v : Fin ε.graph.vertexCount) :
+    (X.values (ε.diagram.presentation.map.vertex v)).isSome := by
+  have h : (ε.raw (ε.diagram.presentation.map.vertex v)).isSome :=
+    ε.diagram.presentation.map.vertexDefined v
+  have hq : (ε.raw (ε.diagram.presentation.map.vertex v)).map alphaClassOfRaw =
+      (X.values (ε.diagram.presentation.map.vertex v)).map alphaClassOfRaw :=
+    congrFun ε.identifies _
+  cases hx : X.values (ε.diagram.presentation.map.vertex v) with
+  | none =>
+      rw [hx] at hq
+      cases hr : ε.raw (ε.diagram.presentation.map.vertex v) with
+      | none =>
+          rw [hr] at h
+          exact absurd h (by simp)
+      | some _ =>
+          rw [hr] at hq
+          exact absurd hq (by simp)
+  | some _ => rfl
+
+/-- With no link, a diagram has one vertex. -/
+private theorem vertex_eq_of_unlinked (hR : DependencyEdge X.values B → False)
+    (ε : DiagramOver (quotientOfRaw X.values) B) (v w : Fin ε.graph.vertexCount) : v = w :=
+  Fin.ext (by
+    have h := DiagramOver.vertexCount_eq_one_of_unlinked hR ε
+    have hv := v.isLt
+    have hw := w.isLt
+    omega)
+
+/-- With no link, a diagram whose vertex is at `o` is the one on `o`: the library's private
+`singleIso` (`ExecutionIdempotence`), restated. -/
+private def singleIsoOfUnlinked (hR : DependencyEdge X.values B → False)
+    (o : X.values.Occurrence) (ε : DiagramOver (quotientOfRaw X.values) B)
+    (hlabel : ∀ v, ε.diagram.presentation.map.vertex v = o.val) :
+    DiagramOverIsomorphism (DiagramOver.single B o) ε where
+  vertex :=
+    { forward := fun _ => ⟨0, by
+        have := DiagramOver.vertexCount_eq_one_of_unlinked hR ε
+        omega⟩
+      backward := fun _ => ⟨0, Nat.zero_lt_one⟩
+      leftInv := fun v => Fin.ext (by
+        have := v.isLt
+        change v.val < 1 at this
+        change 0 = v.val
+        omega)
+      rightInv := fun v => vertex_eq_of_unlinked X hR ε _ _ }
+  edge :=
+    { forward := fun f => Fin.elim0 f
+      backward := fun f => (DiagramOver.no_edge_of_unlinked hR ε f).elim
+      leftInv := fun f => Fin.elim0 f
+      rightInv := fun f => (DiagramOver.no_edge_of_unlinked hR ε f).elim }
+  starLabel := fun _ => (hlabel _).symm
+  rayLink := fun f => Fin.elim0 f
+
+/-- **The star of a class with no link**: the star at the one vertex of its representative. -/
+noncomputable def unlinkedStar (hR : DependencyEdge X.values B → False)
+    (κ : EnrichedClass X B) : X.values.Occurrence :=
+  ⟨κ.val.val.rep.diagram.presentation.map.vertex ⟨0, by
+      rw [DiagramOver.vertexCount_eq_one_of_unlinked hR κ.val.val.rep]
+      exact Nat.zero_lt_one⟩,
+    X.values_isSome_of_vertex _ _⟩
+
+/-- With no link, the representative of a class is the one-vertex diagram on its star. -/
+private noncomputable def unlinkedIso (hR : DependencyEdge X.values B → False)
+    (κ : EnrichedClass X B) :
+    DiagramOverIsomorphism (DiagramOver.single B (X.unlinkedStar hR κ)) κ.val.val.rep :=
+  singleIsoOfUnlinked X hR _ κ.val.val.rep fun _ =>
+    congrArg κ.val.val.rep.diagram.presentation.map.vertex (vertex_eq_of_unlinked X hR _ _ _)
+
+/-- **With no link, the classes are the saturated stars**: each class is the one-vertex diagram
+on its star, and that diagram is a class exactly when it is saturated. -/
+noncomputable def unlinkedClasses (hR : DependencyEdge X.values B → False) :
+    IndexBijection (EnrichedClass X B)
+      {o : X.values.Occurrence // X.SaturatedAt B (DiagramOver.single B o)} where
+  forward κ := ⟨X.unlinkedStar hR κ, by
+    have h := κ.property.1
+    rw [← κ.val.val.rep_class] at h
+    exact X.saturatedAt_of_iso (unlinkedIso X hR κ).symm h⟩
+  backward o := X.singleClass o.val o.property
+  leftInv κ := Subtype.ext (Subtype.ext (by
+    change sourceDiagramOf (DiagramOver.single B (X.unlinkedStar hR κ)) = κ.val.val
+    rw [← κ.val.val.rep_class]
+    exact sourceDiagram_eq_of_iso (unlinkedIso X hR κ)))
+  rightInv o := Subtype.ext (by
+    obtain ⟨iso⟩ := Quotient.exact (SourceDiagram.rep_class
+      (sourceDiagramOf (DiagramOver.single B o.val)))
+    exact Subtype.ext (iso.starLabel _))
+
+/-- **For the empty selection, every diagram is saturated**: no label is dual to anything. -/
+theorem saturatedAt_none (δ : DiagramOver (quotientOfRaw X.values) fun _ _ => False) :
+    X.SaturatedAt (fun _ _ => False) δ :=
+  fun _ _ _ _ hd => noColour hd.1
+
+/-- For the empty selection, the values have no link. -/
+theorem unlinked_none (l : DependencyEdge X.values fun _ _ => False) : False :=
+  noColour l.dual.1
+
+/-- **For the empty selection, the classes are the stars.** -/
+noncomputable def classesNone :
+    IndexBijection (EnrichedClass X fun _ _ => False) X.values.Occurrence :=
+  (X.unlinkedClasses X.unlinked_none).trans
+    { forward := Subtype.val
+      backward := fun o => ⟨o, X.saturatedAt_none _⟩
+      leftInv := fun _ => rfl
+      rightInv := fun _ => rfl }
+
+/-- **Hiding the empty selection keeps one labelled star for each star** of `X`. -/
+noncomputable def hideNoneOccurrences
+    (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists σ (Fin n)) :
+    IndexBijection (X.hide hMGU fun _ _ => False).values.Occurrence X.values.Occurrence :=
+  (X.hideOccurrences hMGU _).trans X.classesNone
+
+end EnrichedObject
+
+/-! ### Example `ex:enriched`(1) -/
+
+namespace EnrichedExample
+
+/-- The signature of Example `ex:enriched`(1): the colours `c` (symbol `0`) and `e` (`1`), each
+with one argument, and the constants `a` (`2`), `b` (`3`) and `d` (`4`). -/
+def signature : Signature where
+  arity f := if f < 2 then 1 else 0
+  colourable f := f < 2
+
+/-- `±c(t)`, with the polarity `p` (`true` for `+`). -/
+def c (p : Bool) (t : Term signature) : Term signature :=
+  .app (.colour p 0 (by decide : (0 : Nat) < 2)) fun _ => t
+
+/-- `±e(t)`, with the polarity `p`. -/
+def e (p : Bool) (t : Term signature) : Term signature :=
+  .app (.colour p 1 (by decide : (1 : Nat) < 2)) fun _ => t
+
+/-- The constant `a`. -/
+def a : Term signature := .app (.plain 2) Fin.elim0
+
+/-- The constant `b`. -/
+def b : Term signature := .app (.plain 3) Fin.elim0
+
+/-- The constant `d`, uncoloured. -/
+def d : Term signature := .app (.plain 4) Fin.elim0
+
+/-- Every colour, with either polarity: the selection of the final execution. -/
+def all : Bool → Nat → Prop := fun _ _ => True
+
+/-- The private colour `c`, with either polarity. -/
+def privateC : Bool → Nat → Prop := fun _ f => f = 0
+
+theorem rename_a (ρ : Nat → Nat) : Term.rename ρ a = a :=
+  congrArg (Term.app (.plain 2)) (funext fun i => Fin.elim0 i)
+
+theorem subst_a (θ : Nat → Term signature) : Term.subst θ a = a :=
+  congrArg (Term.app (.plain 2)) (funext fun i => Fin.elim0 i)
+
+theorem opposite_a : Term.opposite a = a :=
+  congrArg (Term.app (.plain 2)) (funext fun i => Fin.elim0 i)
+
+theorem rename_b (ρ : Nat → Nat) : Term.rename ρ b = b :=
+  congrArg (Term.app (.plain 3)) (funext fun i => Fin.elim0 i)
+
+theorem subst_b (θ : Nat → Term signature) : Term.subst θ b = b :=
+  congrArg (Term.app (.plain 3)) (funext fun i => Fin.elim0 i)
+
+theorem opposite_b : Term.opposite b = b :=
+  congrArg (Term.app (.plain 3)) (funext fun i => Fin.elim0 i)
+
+theorem a_ne_b : a ≠ b := by
+  intro h
+  injection h with h _
+  injection h with h
+  omega
+
+theorem e_injective {p : Bool} {t u : Term signature} (h : e p t = e p u) : t = u := by
+  injection h with _ h
+  exact congrFun h ⟨0, Nat.zero_lt_one⟩
+
+theorem plainTerm_a : PlainTerm a := PlainTerm.app 2 _ fun i => Fin.elim0 i
+
+theorem plainTerm_b : PlainTerm b := PlainTerm.app 3 _ fun i => Fin.elim0 i
+
+theorem plainTerm_d : PlainTerm d := PlainTerm.app 4 _ fun i => Fin.elim0 i
+
+theorem no_colour_d {A : Bool → Nat → Prop} : ¬ HasSelectedColour A d :=
+  fun ⟨i, _⟩ => Fin.elim0 i
+
+theorem objectiveRay_c (p : Bool) {t : Term signature} (ht : PlainTerm t) : ObjectiveRay (c p t) :=
+  Or.inr ⟨p, 0, _, fun _ => t, rfl, fun _ => ht⟩
+
+theorem objectiveRay_e (p : Bool) {t : Term signature} (ht : PlainTerm t) : ObjectiveRay (e p t) :=
+  Or.inr ⟨p, 1, _, fun _ => t, rfl, fun _ => ht⟩
+
+/-- **Rays of one polarity are not dual**: the opposite of the second has the other polarity. -/
+theorem not_dual_same (p : Bool) (t u : Term signature) : ¬ Dual all (e p t) (e p u) := by
+  rintro ⟨-, -, θ, h⟩
+  have hc := congrArg Term.headColour h
+  change some (p, 1) = some (!p, 1) at hc
+  cases p <;> simp at hc
+
+/-- **`+e(a)` and `−e(b)` are not dual**: `a` and `b` do not unify. -/
+theorem not_dual_values : ¬ Dual all (e true a) (e false b) := by
+  rintro ⟨-, -, θ, h⟩
+  change e true (Term.subst θ (Term.rename (fun x => 2 * x) a)) =
+    e true (Term.subst θ (Term.opposite (Term.rename (fun x => 2 * x + 1) b))) at h
+  rw [rename_a, subst_a, rename_b, opposite_b, subst_b] at h
+  exact a_ne_b (e_injective h)
+
+/-- Nor are `−e(b)` and `+e(a)`. -/
+theorem not_dual_values_symm : ¬ Dual all (e false b) (e true a) := by
+  rintro ⟨-, -, θ, h⟩
+  change e false (Term.subst θ (Term.rename (fun x => 2 * x) b)) =
+    e false (Term.subst θ (Term.opposite (Term.rename (fun x => 2 * x + 1) a))) at h
+  rw [rename_b, subst_b, rename_a, opposite_a, subst_a] at h
+  exact a_ne_b (e_injective h).symm
+
+/-- **The label `+e(X)` is dual to `−e(b)`**: `X := b` unifies them. -/
+theorem dual_label_context : Dual all (e true (.var 0)) (e false b) := by
+  refine ⟨Or.inl trivial, Or.inl trivial, fun _ => b, ?_⟩
+  change e true b =
+    e true (Term.subst (fun _ => b) (Term.opposite (Term.rename (fun x => 2 * x + 1) b)))
+  rw [rename_b, opposite_b, subst_b]
+
+/-- And `−e(b)` to the label `+e(X)`. -/
+theorem dual_context_label : Dual all (e false b) (e true (.var 0)) := by
+  refine ⟨Or.inl trivial, Or.inl trivial, fun _ => b, ?_⟩
+  change e false (Term.subst (fun _ => b) (Term.rename (fun x => 2 * x) b)) = e false b
+  rw [rename_b, subst_b]
+
+/-- The module `Ψ = [−c(X), +e(X)] + [+c(a)]` of the example, with `c` private. -/
+def module : RawConstellation signature :=
+  RawConstellation.ofList
+    [⟨2, fun k => if k.val = 0 then c false (.var 0) else e true (.var 0)⟩, ⟨1, fun _ => c true a⟩]
+
+/-- **`Exh_c(Ψ)`, as the example computes it by hand**: the one labelled star
+`[(+e(a) | +e(X))]`, and the support `{+e(X)}`. `RawConstellation.enrich` is not evaluated
+here. -/
+def hidden : EnrichedObject signature where
+  values := RawConstellation.ofList [⟨1, fun _ => e true a⟩]
+  label _ _ := e true (.var 0)
+  support t := t = e true (.var 0)
+
+/-- The context `T = [−e(b)] + [d]`. -/
+def context : RawConstellation signature :=
+  RawConstellation.ofList [⟨1, fun _ => e false b⟩, ⟨1, fun _ => d⟩]
+
+/-- The object of the final execution, `Exh_c(Ψ) ⊎ ι(T)`. -/
+def withContext : EnrichedObject signature :=
+  hidden.union (EnrichedObject.embed context)
+
+theorem module_ray {i : Nat} (r : IndexedRay module i) :
+    r.value = c false (.var 0) ∨ r.value = e true (.var 0) ∨ r.value = c true a := by
+  obtain ⟨s, hs, k, hk⟩ := MLL.RawConstellation.ofList_ray r
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hs
+  rcases hs with rfl | rfl
+  · by_cases h0 : k.val = 0
+    · exact Or.inl (hk.trans (ite_eq_left h0))
+    · exact Or.inr (Or.inl (hk.trans (ite_eq_right h0)))
+  · exact Or.inr (Or.inr hk)
+
+theorem hidden_ray {i : Nat} (r : IndexedRay hidden.values i) : r.value = e true a := by
+  obtain ⟨s, hs, k, hk⟩ := MLL.RawConstellation.ofList_ray r
+  rw [List.mem_singleton] at hs
+  subst hs
+  exact hk
+
+theorem context_ray {i : Nat} (r : IndexedRay context i) : r.value = e false b ∨ r.value = d := by
+  obtain ⟨s, hs, k, hk⟩ := MLL.RawConstellation.ofList_ray r
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hs
+  rcases hs with rfl | rfl
+  · exact Or.inl hk
+  · exact Or.inr hk
+
+theorem union_ray {i : Nat} (r : IndexedRay (hidden.values.disjointUnion context) i) :
+    r.value = e true a ∨ r.value = e false b ∨ r.value = d := by
+  have hfound := r.found
+  change (if i % 2 = 0 then hidden.values (i / 2) else context (i / 2)) = _ at hfound
+  by_cases hi : i % 2 = 0
+  · rw [ite_eq_left hi] at hfound
+    exact Or.inl (hidden_ray ⟨r.count, r.star, hfound, r.index⟩)
+  · rw [ite_eq_right hi] at hfound
+    exact Or.inr (context_ray ⟨r.count, r.star, hfound, r.index⟩)
+
+theorem context_objective : context.Objective := fun r => by
+  rcases context_ray r with h | h <;> rw [h]
+  · exact objectiveRay_e false plainTerm_b
+  · exact Or.inl plainTerm_d
+
+theorem context_avoids : (EnrichedObject.embed context).Avoids privateC :=
+  EnrichedObject.embed_avoids fun r => by
+    rcases context_ray r with h | h <;> rw [h]
+    · rintro (h | ⟨_, h⟩)
+      · exact Nat.one_ne_zero h
+      · obtain ⟨i, _⟩ := h
+        exact Fin.elim0 i
+    · exact no_colour_d
+
+/-- **The example meets the hypotheses of hiding adequacy**: hiding `c` in `ι(Ψ)`, against the
+context `ι(T)`, all colours being selected in the final execution. -/
+theorem module_hidingHypotheses :
+    HidingHypotheses (EnrichedObject.embed module) (EnrichedObject.embed context) privateC all where
+  objective r := by
+    rcases module_ray r with h | h | h
+    · exact (congrArg ObjectiveRay h).mpr (objectiveRay_c false (PlainTerm.var 0))
+    · exact (congrArg ObjectiveRay h).mpr (objectiveRay_e true (PlainTerm.var 0))
+    · exact (congrArg ObjectiveRay h).mpr (objectiveRay_c true plainTerm_a)
+  wellLabelled := EnrichedObject.embed_wellLabelled module
+  contextObjective := context_objective
+  contextWellLabelled := EnrichedObject.embed_wellLabelled context
+  opClosed_left _ _ h := h
+  opClosed_right _ _ _ := trivial
+  subset _ _ _ := trivial
+  avoids := context_avoids
+
+/-- **So does the enriched object it hides to**, whose label `+e(X)` is not its value `+e(a)`
+and whose support is not empty. -/
+theorem hidden_hidingHypotheses :
+    HidingHypotheses hidden (EnrichedObject.embed context) privateC all where
+  objective r := by
+    rw [hidden_ray r]
+    exact objectiveRay_e true plainTerm_a
+  wellLabelled r := by
+    rw [hidden_ray r]
+    exact ⟨rfl, fun _ => a, rfl⟩
+  contextObjective := context_objective
+  contextWellLabelled := EnrichedObject.embed_wellLabelled context
+  opClosed_left _ _ h := h
+  opClosed_right _ _ _ := trivial
+  subset _ _ _ := trivial
+  avoids := context_avoids
+
+/-- The star `[+e(a)]`, at index `0` of the union. -/
+def valueStar : (hidden.values.disjointUnion context).Occurrence := ⟨0, rfl⟩
+
+/-- The star `[−e(b)]`, at index `1`. -/
+def contextStar : (hidden.values.disjointUnion context).Occurrence := ⟨1, rfl⟩
+
+/-- The star `[d]`, at index `3`. -/
+def dStar : (hidden.values.disjointUnion context).Occurrence := ⟨3, rfl⟩
+
+/-- **Labels at work**: in `Exh_c(Ψ) ⊎ ι(T)`, the star `[+e(a)]` is not saturated, since its
+label `+e(X)` is dual to the obligation `−e(b)`, a label of the context. -/
+theorem not_saturatedAt_value :
+    ¬ withContext.SaturatedAt all (DiagramOver.single all valueStar) := fun h =>
+  h _ (DiagramOver.freePort_single valueStar Nat.zero_lt_one) (e false b)
+    (Or.inl ⟨1, ⟨1, fun _ => e false b, rfl, ⟨0, Nat.zero_lt_one⟩⟩, rfl⟩) dual_label_context
+
+/-- Nor is the star `[−e(b)]`, whose label is dual to the label `+e(X)`. -/
+theorem not_saturatedAt_context :
+    ¬ withContext.SaturatedAt all (DiagramOver.single all contextStar) := fun h =>
+  h _ (DiagramOver.freePort_single contextStar Nat.zero_lt_one) (e true (.var 0))
+    (Or.inl ⟨0, ⟨1, fun _ => e true a, rfl, ⟨0, Nat.zero_lt_one⟩⟩, rfl⟩) dual_context_label
+
+/-- **`[d]` is saturated**: its one ray is uncoloured. -/
+theorem saturatedAt_d : withContext.SaturatedAt all (DiagramOver.single all dStar) := by
+  intro p _ t _ hd
+  have h1 : withContext.portLabel (DiagramOver.single all dStar) p =
+      withContext.label 3 p.position := rfl
+  have h2 : withContext.label 3 p.position = context.rayTermAt 1 p.position := rfl
+  have h3 : context.rayTermAt 1 p.position = if p.position < 1 then d else .var 0 := rfl
+  rw [h1, h2, h3] at hd
+  by_cases hk : p.position < 1
+  · rw [ite_eq_left hk] at hd
+    exact no_colour_d hd.1
+  · rw [ite_eq_right hk] at hd
+    exact hd.1
+
+/-- The class of `[d]`. -/
+def dClass : EnrichedClass withContext all :=
+  withContext.singleClass dStar saturatedAt_d
+
+/-- **No two values are dual**, so no diagram over `Exh_c(Ψ) ⊎ ι(T)` has an edge. -/
+theorem no_link (l : DependencyEdge (hidden.values.disjointUnion context) all) : False := by
+  have hd := l.dual
+  rcases union_ray l.left with h1 | h1 | h1 <;> rcases union_ray l.right with h2 | h2 | h2 <;>
+    rw [h1, h2] at hd
+  · exact not_dual_same true a a hd
+  · exact not_dual_values hd
+  · exact no_colour_d hd.2.1
+  · exact not_dual_values_symm hd
+  · exact not_dual_same false b b hd
+  · exact no_colour_d hd.2.1
+  all_goals exact no_colour_d hd.1
+
+/-- The stars of `Exh_c(Ψ) ⊎ ι(T)` are at `0`, `1` and `3`. -/
+theorem occurrence_cases (o : (hidden.values.disjointUnion context).Occurrence) :
+    o = valueStar ∨ o = contextStar ∨ o = dStar := by
+  obtain ⟨k, hk⟩ := o
+  change (if k % 2 = 0 then hidden.values (k / 2) else context (k / 2)).isSome = true at hk
+  by_cases hp : k % 2 = 0
+  · rw [ite_eq_left hp] at hk
+    have hlt := RawConstellation.ofList_isSome_iff.mp hk
+    change k / 2 < 1 at hlt
+    exact Or.inl (Subtype.ext (show k = 0 by omega))
+  · rw [ite_eq_right hp] at hk
+    have hlt := RawConstellation.ofList_isSome_iff.mp hk
+    change k / 2 < 2 at hlt
+    have hk' : k = 1 ∨ k = 3 := by omega
+    rcases hk' with rfl | rfl
+    · exact Or.inr (Or.inl rfl)
+    · exact Or.inr (Or.inr rfl)
+
+/-- **`Ex(Exh_c(Ψ) ⊎ ι(T))` has one class, the one-vertex diagram on `[d]`**, as the example
+computes: no two values are dual, so each class is one star (`EnrichedObject.unlinkedClasses`),
+and `[+e(a)]` and `[−e(b)]` are not saturated. -/
+theorem class_eq_dClass (κ : EnrichedClass withContext all) : κ = dClass := by
+  have hκ := (withContext.unlinkedClasses no_link).leftInv κ
+  rcases occurrence_cases ((withContext.unlinkedClasses no_link).forward κ).val with h | h | h
+  · exact (not_saturatedAt_value
+      (h ▸ ((withContext.unlinkedClasses no_link).forward κ).property)).elim
+  · exact (not_saturatedAt_context
+      (h ▸ ((withContext.unlinkedClasses no_link).forward κ).property)).elim
+  · exact hκ.symm.trans (withContext.singleClass_congr h
+      ((withContext.unlinkedClasses no_link).forward κ).property)
+
+/-- **Plain staging keeps `[+e(a)]`**: in `ι(Ex_c(Ψ) ⊎ T)`, with the same values and no other
+labels or templates, its one-vertex diagram is saturated, since `+e(a)` is dual to no ray. -/
+theorem plain_saturatedAt_value :
+    (EnrichedObject.embed (hidden.values.disjointUnion context)).SaturatedAt all
+      (DiagramOver.single all valueStar) := by
+  intro p _ t ht hd
+  obtain ⟨i, r, rfl⟩ := EnrichedObject.obligation_embed_iff.mp ht
+  have h1 : (EnrichedObject.embed (hidden.values.disjointUnion context)).portLabel
+      (DiagramOver.single all valueStar) p =
+      (EnrichedObject.embed (hidden.values.disjointUnion context)).label 0 p.position := rfl
+  have h2 : (EnrichedObject.embed (hidden.values.disjointUnion context)).label 0 p.position =
+      (hidden.values.disjointUnion context).rayTermAt 0 p.position := rfl
+  have h3 : (hidden.values.disjointUnion context).rayTermAt 0 p.position =
+      if p.position < 1 then e true a else .var 0 := rfl
+  rw [h1, h2, h3] at hd
+  by_cases hk : p.position < 1
+  · rw [ite_eq_left hk] at hd
+    rcases union_ray r with h | h | h <;> rw [h] at hd
+    · exact not_dual_same true a a hd
+    · exact not_dual_values hd
+    · exact no_colour_d hd.2.1
+  · rw [ite_eq_right hk] at hd
+    exact hd.1
+
+/-- An object with no star and the one template `+e(X)`. -/
+def templateOnly : EnrichedObject signature where
+  values := RawConstellation.ofList []
+  label _ _ := .var 0
+  support t := t = e true (.var 0)
+
+/-- **The support at work**: the template `+e(X)` alone, with no star, still obliges the
+context's ray `−e(b)`, so `[−e(b)]` is not saturated. This is the mechanism of Example
+`ex:enriched`(2), on a smaller object than the paper's. -/
+theorem not_saturatedAt_template :
+    ¬ (templateOnly.union (EnrichedObject.embed context)).SaturatedAt all
+      (DiagramOver.single all
+        (⟨1, rfl⟩ : (templateOnly.values.disjointUnion context).Occurrence)) := fun h =>
+  h _ (DiagramOver.freePort_single _ Nat.zero_lt_one) (e true (.var 0)) (Or.inr (Or.inl rfl))
+    dual_context_label
+
+end EnrichedExample
 
 end TranscendentalSyntax.SourceStellar
