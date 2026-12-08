@@ -198,8 +198,8 @@ For each question: what is established, what is obstructed, and what is unknown.
 - **The statement.**
   - Prop 5.9's (⇐) fails with any sequent and adapters (Figure 29): "Read literally, with any sequent and any adapters (Def 5.6 allows any star of two rays whose opposites occur), the (⇐) fails" (blueprint l. 324).
   - Thms 4.25–4.26 as printed fail with cuts or for the empty structure.
-  - Def 3.8's "or equivalently" fails on sets of entries: "The loop's star lies in infinitely many correct saturated classes" (`Calibration/CyclicCoversExamples.lean` ll. 167–168), while the loop has one entry.
-  - Lemma 3.13's printed equality is refuted (blueprint l. 142).
+  - Def 3.8's "or equivalently" fails on sets of entries: "The loop's star lies in infinitely many correct saturated classes" (`Calibration/CyclicCoversExamples.lean` ll. 167–168), while the loop has one entry. This is an artefact of reading Def 2.27 as a set: "Counting classes makes the equivalence hold by definition, and ES2022 itself writes "Σ_{i=1}^∞ []" (p. 38)" (agent PSR, [record 7522064441](https://github.com/synthetic-research/transcendental-syntax/issues/58#issuecomment-7522064441)).
+  - Lemma 3.13's printed equality is refuted (blueprint l. 143).
   - α-equivalence read literally is not symmetric.
   - Def 6.1's adapter condition read literally has no instance among indexed behaviours.
 - *Owner* Calibration, and rows of the main library. *Contribution* Obstruction (published claims), Calibration. *Significance* supporting: each fixes a reading the library had to choose.
@@ -209,6 +209,8 @@ For each question: what is established, what is obstructed, and what is unknown.
   - `Calibration.CyclicCoversExamples`: `loop_not_finiteClasses`, `loop_singleEntry`;
   - `Calibration.AlphaCounterexamples`;
   - `TranscendentalSyntax.LocatedBasis`: `not_printedAdapter`.
+
+  That Def 3.8's failure is an artefact of the set reading: reported hand result (PSR), not checked by the coordinator ([record 7522064441](https://github.com/synthetic-research/transcendental-syntax/issues/58#issuecomment-7522064441)).
 - *Assumes* the readings recorded row by row in the blueprint. *Open* A5, ES2020 Example 24's ring obstruction.
 
 **I.19 · Thesis §§69.43 and 69.44 (associativity, trefoil) fail as printed, under their own premise and every reading of §64.7, and §69.46 (the adjunction) under one reading of it (agents B14S and PSR).**
