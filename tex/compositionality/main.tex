@@ -76,14 +76,18 @@
 % A link drawn in words: two linked stars joined by a dash marked with the
 % colour of the link.
 \newcommand{\lk}[1]{\mathrel{\overset{#1}{\text{---}}}}
-% The enriched calculus of Section 5 (provisional).
-\newcommand{\Hide}{\operatorname{H}}
-\newcommand{\proj}{\pi}
+% The enriched calculus of Section 5.
+\newcommand{\Hide}{\operatorname{hide}}
+\newcommand{\labels}{\operatorname{labels}}
+\newcommand{\equivE}{\equiv_{E}}
+\newcommand{\equivN}{\equiv_{\#}}
 % The conditions of Section 4.
 \newcommand{\Sep}{\textup{(Sep)}}
 \newcommand{\Lone}{\textup{(L1)}}
 \newcommand{\Ltwo}{\textup{(L2)}}
 \newcommand{\Rig}{\textup{(Rig)}}
+\newcommand{\Rigx}{\textup{(Rig$^{\mathrm{exact}}$)}}
+\newcommand{\RigP}[2]{\textup{(Rig$_{\mathrm{pub}}(#1, #2)$)}}
 \newcommand{\Inst}{\textup{(Inst)}}
 \newcommand{\Htwo}{\textup{(H2$'$)}}
 \newcommand{\Hbr}{\textup{(H1-br)}}
@@ -1711,52 +1715,67 @@ so in linear pairs it is presumably locatedness that supplies \Inst.
 % ===========================================================================
 \section{Enriched execution}\label{sec:enriched}
 % ===========================================================================
-% DRAFT, PENDING THE SPECIFICATION. Agent SPEC is writing the exact
-% specification of the enriched calculus and investigating hiding (records
-% 7524947836 and 7525354140). This section presents the calculus
-% abstractly, states the two theorems of agent CMP's note that the
-% coordinator checked, and states the proposed principal theorem as a
-% conjecture. It is meant to stand whatever SPEC's outcome: a theorem, a
-% precise obstruction, or a list of the hypotheses that remain.
+% DRAFT, rewritten from agent SPEC's specification of the enriched calculus
+% (research branch research/compositionality-spec, commit 812167fc,
+% note.md: "For the paper", Sections 1, 2 and 5) and from the coordinator's
+% check of it, record 7527128604. Statuses used below:
+% - "hand proof (SPEC), checked by the coordinator (record 7527128604)":
+%   the definitions, Theorem thm:HA, Corollaries cor:T7 and cor:N2,
+%   Proposition prop:union, Theorem thm:algebra and the lemmas they use.
+% - "hand, reported (SPEC, record 7527128604)": what the coordinator's
+%   check lists as reported but not checked, and what it does not mention.
+% An adversarial check of Theorem thm:HA and Theorem thm:algebra is running
+% (record 7527128604, "Next"), on paper, with bounded checks on non-rigid
+% modules. Nothing in this section is in Lean.
 
-\emph{This section is a draft, pending the specification of the enriched
-calculus, which is in progress. Its definitions are provisional, and its
-principal statement, Conjecture~\ref{conj:hiding}, is proposed, not yet
-proved.}
+\emph{This section is a draft. Its results are proved by hand; none is
+formalised.}
 
 Section~\ref{sec:conditions} restricts the bracketings under which ordinary
-execution can be staged. Here we change what execution produces instead. We
-propose an enriched calculus whose execution keeps two things that ordinary
-execution discards: the template of each exposed ray, which carries its
-obligations, and the templates that a module offers to its contexts, which
-carry their eligibility. Its general operation is \emph{hiding}, which makes a
-set of colours private and executes it; the enriched execution of a
-constellation is hiding applied to the constellation seen as an enriched
-object. What is established is that one round of enriched execution answers
-every context as the module does (Section~\ref{sec:adequacy}). That hiding
-composes, so that enriched objects are reusable interfaces, is the proposed
-principal theorem (Section~\ref{sec:hiding}).
+execution can be staged. Here we change what execution produces instead. The
+enriched calculus keeps two things that ordinary execution discards: the
+template of each exposed ray, as a \emph{label} that carries its obligations,
+and the templates met so far, as a \emph{support} that keeps other rays
+eligible. Its general operation is \emph{hiding}, which executes a selection of
+colours, updates values and keeps labels and support; the enriched execution of
+a module is hiding applied to the module seen as an enriched object.
+
+The principal theorem, hiding adequacy (Theorem~\ref{thm:HA}), says that hiding
+a selection changes nothing that a context free of that selection can observe:
+on sets of entries with no hypothesis beyond the discipline on colours, and on
+counts under rigidity of the hidden classes on their public ports, which is
+exactly what injectivity of the comparison needs in every context. Each
+mechanism of Section~\ref{sec:obstructions} is neutralised by one ingredient:
+competition by colour, since contexts do not use the hidden colours;
+instantiation by labels, since linkability reads labels; and drop-out by the
+support, which keeps the templates of stars that drop out. Hiding then
+composes (Theorem~\ref{thm:algebra}): on sets of entries, hiding in stages
+agrees with hiding at once, in either order, and the composition it defines is
+associative; on counts the same holds under rigidity, and witness symmetry is
+the precise obstruction without it (Example~\ref{ex:hiding-twice}).
 
 \subsection{Modules, contexts and criteria}\label{sec:criteria}
 
-A \emph{module} is a constellation $\Psi$ in the objective fragment whose
-colours are split into \emph{private} colours $P$, which no context uses, and
-\emph{public} colours $Q$. A \emph{context} is a constellation whose rays are
-uncoloured or have public colours. We write $\Ex_P(\Psi)$ for the execution of
-$\Psi$ with the selection $P$: it executes the private colours and leaves the
-public rays open. Section~\ref{sec:public-links} shows why public links must
-stay open: no interface that is compositional on sets of entries can execute
-one without keeping the eligibility it consumes, and keeping it is not enough
-when the link is a bridge.
+A \emph{module} is a constellation $\Psi$ in the objective fragment with a
+selection $P$ closed under $\op$, its \emph{private} colours; every other colour
+is \emph{public}. A \emph{context} is a constellation in which no colour of $P$
+occurs; it may use any other colour, fresh ones included, and uncoloured rays.
+The contexts of the earlier note (record 7523996610) use only uncoloured rays
+and the public colours that occur in $\Psi$; we call them \emph{narrow}. We
+write $\Ex_P(\Psi)$ for the execution of $\Psi$ with the selection $P$: it
+executes the private colours and leaves the public rays open.
+Section~\ref{sec:public-links} shows why public links must stay open: in the
+cases stated there, executing one in advance changes what some context
+observes.
 
 The candidates were judged against four criteria, fixed before any
-construction (record 7523996610). For an enrichment $\Exh$, with a
-composition with contexts and a projection $\proj$ that executes an enriched
-object with no context:
+construction (record 7523996610). For an enrichment $\Exh$, with a composition
+with contexts and a projection that executes an enriched object with no
+context:
 \begin{description}
 \item[(N1) normal form] no link remains between two private rays of
   $\Exh(\Psi)$, and $\Exh$ is idempotent up to redundant support;
-\item[(N2) projection] $\proj(\Exh(\Psi))$ agrees with $\Ex(\Psi)$;
+\item[(N2) projection] the projection of $\Exh(\Psi)$ agrees with $\Ex(\Psi)$;
 \item[(N3) economy] $\Exh(\Psi)$ depends only on the part of $\Ex(\Psi)$ with no
   open public port, on the private residuals, and on data indexed by open
   public ports or public templates, not on internal diagrams;
@@ -1765,48 +1784,213 @@ object with no context:
   modules with disjoint private colours compose by union.
 \end{description}
 Criterion~(N3) is informal: a theorem about economy would need a definition of
-it first.
+it first. Criterion~(N1), taken literally, fails for the stub encoding, and
+Section~\ref{sec:representations} splits it into a structural and an
+observational form.
 
 \subsection{The enriched calculus}\label{sec:labelled}
 
-\begin{definition}[Enriched constellations; provisional]\label{def:enriched}
-An \emph{enriched constellation} is a pair $X = (R, \Sigma)$, where $R$ is a
-constellation in which every coloured ray carries a \emph{label}, a ray of the
-same colour taken up to renaming, and $\Sigma$, the \emph{support}, is a set of
-coloured rays, each taken up to renaming. Duality between rays of enriched
-constellations is computed on their labels, while equations and actualisations
-use the rays themselves, their \emph{values}. A diagram over $R$ is
-\emph{saturated relative to $\Sigma$} when none of its free ports is dual, on
-labels, to a ray of $R$ or to an element of $\Sigma$. The operations are:
-\begin{itemize}
-\item \emph{embedding}: $\iota(\Phi) := (\Phi, \emptyset)$, each ray labelled by
-  itself;
-\item \emph{union}: $(R, \Sigma) \uplus (R', \Sigma') := (R \uplus R', \Sigma
-  \cup \Sigma')$;
-\item \emph{hiding}: for a selection $P$ closed under $\op$,
-  $\Hide_P(R, \Sigma) := (R_P, \Sigma_P)$, where $R_P$ is the execution of $R$
-  for $P$ over the correct diagrams saturated relative to $\Sigma$, each
-  exposed ray keeping the label of its port, and $\Sigma_P$ is the set of the
-  elements of $\Sigma$ and of the labels of rays of $R$ whose colours are not
-  in $P$;
-\item \emph{projection}: $\proj(R, \Sigma)$ is the execution of $R$ for all
-  colours over the correct diagrams saturated relative to $\Sigma$, with the
-  labels forgotten.
-\end{itemize}
-The \emph{enriched execution} of a constellation $\Phi$ for $P$ is
-\[
-  \Exh_P(\Phi) := \Hide_P(\iota(\Phi)).
-\]
+Throughout this section, rays are objective, selections are closed under $\op$,
+diagrams are ray-injective, correctness is that of ES2022, constellations are
+countable, and classes are isomorphism classes of diagrams, which preserve the
+indices of stars and positions.
+
+\begin{definition}[Enriched objects]\label{def:enriched}
+\leavevmode
+\begin{enumerate}
+\item A \emph{labelled ray} $(v \mid \ell)$ is a pair of rays with the same
+  colour and polarity, or both uncoloured, such that the \emph{value} $v$ is an
+  instance of the \emph{label} $\ell$. We call this condition \textup{(W1)}.
+\item A \emph{labelled star} is a finite family of labelled rays indexed by
+  positions. Its values share the variables of the star; each label has
+  variables of its own and is taken up to renaming on its own.
+\item An \emph{enriched object} is a pair $X = (L, \Sigma)$ of a countable family
+  $L$ of labelled stars and a set $\Sigma$, the \emph{support}, of rays taken up
+  to renaming, its \emph{templates}. The \emph{obligations} of $X$ are
+  $O(X) := \labels(L) \cup \Sigma$.
+\item The \emph{union} is $(L_1, \Sigma_1) \uplus (L_2, \Sigma_2) :=
+  (L_1 \uplus L_2, \Sigma_1 \cup \Sigma_2)$, so that
+  $O(X \uplus Y) = O(X) \cup O(Y)$. The \emph{embedding}
+  $\iota(\Phi) := (\Phi^\circ, \emptyset)$ labels each ray of a constellation
+  $\Phi$ by itself.
+\end{enumerate}
 \end{definition}
 
-So $\proj(\iota(\Phi)) = \Ex(\Phi)$, and, unfolding the definition,
-$\Exh_P(\Psi) = (R, \Sigma)$ for a module $\Psi$ with private colours $P$,
-where $R$, the \emph{labelled residuals}, is $\Ex_P(\Psi)$ with each exposed
-ray labelled by its template, and $\Sigma$ is the set of public templates of
-$\Psi$. The labels give an exposed ray the linkability of its template; the
-support keeps a context ray eligible when its partners in $\Psi$ dropped out
-or were consumed in the private stage. Against a context $T$, we compute
-$\proj(\Exh_P(\Psi) \uplus \iota(T))$.
+\begin{definition}[Execution of an enriched object]\label{def:enriched-execution}
+Let $X = (L, \Sigma)$ be an enriched object and $B$ a selection. A diagram over
+$X$ for $B$ is a diagram over the stars of $L$, as in
+Definition~\ref{def:diagram}, whose edges join ports with labels dual for $B$.
+It is \emph{correct} when the equations between the values at the ends of its
+edges have a solution, the values of each vertex being renamed apart from
+those of the others, and \emph{saturated} when no free port has a label dual
+for $B$ to an element of $O(X)$. The \emph{residual} of a correct saturated
+diagram is the labelled star of its free ports, each value under the principal
+solution and each label unchanged. Its \emph{entry} is the star of its values
+up to renaming and reordering, and its \emph{labelled entry} is the residual up
+to a joint renaming of the values, an independent renaming of each label, and
+reordering. We write $\Cl_B(X)$ for the set of classes of correct saturated
+diagrams over $X$ for $B$, and $\Ex_B(X)$ for the family of their residuals,
+one for each class.
+\end{definition}
+
+So edges and saturation read labels and obligations, and equations read
+values. For plain constellations nothing changes.
+
+\begin{proposition}\label{prop:embedding}
+For every constellation $\Phi$ and selection $B$, $\Ex_B(\iota(\Phi))$ and
+$\Ex_B(\Phi)$ have the same diagrams, classes and residual values, and the
+labels of the residuals are their templates. Since
+$\iota(\Phi \uplus \Phi') = \iota(\Phi) \uplus \iota(\Phi')$, also
+$\Ex(\iota(\Psi) \uplus \iota(T)) = \Ex(\Psi \uplus T)$.
+\end{proposition}
+% status: hand proof (SPEC), checked by the coordinator (record 7527128604);
+% the note's Proposition 1.1. An adversarial check is running.
+
+\begin{proof}
+Edges compare labels, which are the rays; equations compare values, which are
+the rays; and $O(\iota(\Phi))$ is the set of rays of $\Phi$, so saturation is
+that of Fact~\ref{fact:sat}.
+\end{proof}
+
+\begin{definition}[Hiding, enrichment and composition]\label{def:hiding}
+Let $X = (L, \Sigma)$ be an enriched object and $A$ a selection.
+\begin{enumerate}
+\item The \emph{hiding} of $A$ in $X$ is
+  \[
+    \Hide_A(X) := (L', \Sigma \cup \labels(L)),
+  \]
+  where $L'$ has one labelled star for each class in $\Cl_A(X)$, its residual,
+  read off a fixed representative with a fixed order on its free ports. So the
+  $A$-execution inside a hiding is saturated relative to all of $O(X)$, labels
+  are kept and values updated, and, as $\labels(L') \subseteq \labels(L)$,
+  hiding keeps the obligations: $O(\Hide_A(X)) = O(X)$. We write $\Hide_c$ for
+  $\Hide_{\{c\}}$.
+\item The \emph{enriched execution} of a module $\Psi$ with private colours $P$
+  is $\Exh_P(\Psi) := (R, \Sigma_\Psi)$, where $R$ lists the labelled residuals
+  of the classes of $\Psi$ for $P$, each free ray carrying its value under the
+  principal solution and its template as label, and $\Sigma_\Psi$ is the set of
+  public templates of $\Psi$, whether or not their stars lie in a class.
+\item The \emph{composition} along a selection $C$ is
+  $X \mathbin{;_C} Y := \Hide_C(X \uplus Y)$.
+\end{enumerate}
+\end{definition}
+
+The support enters the $A$-execution itself: a free port whose label is dual
+for $A$ to a template of $\Sigma$ is linkable, so its class is not saturated.
+The templates of stars that dropped out at an earlier stage stay in $\Sigma$,
+and they still oblige the rays of $L$ (Example~\ref{ex:enriched}(3)).
+
+The two operations agree up to templates that can never be used. A template
+$t \in \Sigma$ is \emph{inert} in $X$, for a selection $P'$, when it is
+uncoloured, or when its colour is in $P'$ and no label of $L$ is dual to $t$.
+% The uncoloured case is MS's addition (no record): SPEC's note (Section
+% 1.4) defines inertness for templates with a colour in P' only, but
+% supports also collect uncoloured labels, through Sigma union labels(L),
+% and those are dual to nothing. Without the addition, Lemma
+% lem:support-after-hiding and the clauses "the same obligations up to
+% inert templates" can fail by an uncoloured template, for instance for
+% Psi = [+c, -c, +c, n] with P empty, where hiding c keeps n in the
+% obligations and Exh_{c}(Psi) does not. Reported to the coordinator.
+
+\begin{lemma}[Pruning]\label{lem:pruning}
+Removing templates that are inert for $P'$ from $X$ changes no execution
+$\Ex(X \uplus W)$ with $W$ free of the colours of $P'$, nor any object obtained
+from $X$ by unions with such objects and by hidings, up to the same removal.
+\end{lemma}
+% status: hand proof (SPEC), checked by the coordinator (record 7527128604);
+% the note's Lemma 1.2. An adversarial check is running. The uncoloured
+% case of inertness is MS's (no record).
+
+\begin{proof}
+Obligations act only through duality with the label of a port. Labels never
+change: hiding keeps them, and a union adds only labels of objects free of
+$P'$. An uncoloured template is dual to nothing. A template with a colour in
+$P'$ can only be dual to a label with that colour, hence to a label of $L$, and
+an inert template is dual to none of them.
+\end{proof}
+
+\begin{proposition}[Enrichment is hiding]\label{prop:enrichment-hiding}
+For a module $\Psi$ with private colours $P$, $\Exh_P(\Psi)$ and
+$\Hide_P(\iota(\Psi))$ have the same labelled stars, and their supports differ
+by the templates of $\Psi$ that are uncoloured or have a colour in $P$, which
+are inert in $\Hide_P(\iota(\Psi))$.
+\end{proposition}
+% status: hand proof (SPEC), checked by the coordinator (record 7527128604);
+% the note's Proposition 1.3. An adversarial check is running.
+
+\begin{proof}
+$\Hide_P(\iota(\Psi))$ executes $\Psi$ for $P$, saturated relative to the rays
+of $\Psi$, which by Proposition~\ref{prop:embedding} gives the classes of
+$\Psi$ for $P$, with the templates as labels. Its support is the set of all
+templates of $\Psi$: $\Sigma_\Psi$, the templates with colours in $P$, and the
+uncoloured ones. A template with a colour in $P$ is inert, because a label of
+$R$ with a colour in $P$ is the template of a free port of a class saturated
+relative to the rays of $\Psi$, and so is dual to no ray of $\Psi$.
+\end{proof}
+
+For private colours $P$, call $X = (L, \Sigma)$ \emph{well formed} when
+\begin{description}
+\item[\textup{(WF1)}] every label of $L$ with a public colour is in $\Sigma$, up
+  to renaming, and
+\item[\textup{(WF2)}] no label of $L$ with a colour in $P$ is dual to an element
+  of $O(X)$.
+\end{description}
+$\Exh_P(\Psi)$ is well formed: its labels are templates of $\Psi$, and its
+private labels are unlinkable by saturation for $P$.
+
+\begin{lemma}[The support after hiding]\label{lem:support-after-hiding}
+Let $X$ be well formed for $P$, and $c$ a public colour. Then $\Hide_c(X)$ is
+well formed for $P \cup \{c\}$, and its support $\Sigma \cup \labels(L)$ is
+$\Sigma$ without its templates of colour $c$, up to templates that are inert
+for $P \cup \{c\}$.
+\end{lemma}
+% status: hand proof (SPEC), checked by the coordinator (record 7527128604);
+% the note's Lemma 1.4. An adversarial check is running.
+
+\begin{proof}
+Hiding keeps obligations. A label of $\Hide_c(X)$ with a public colour other
+than $c$ is a public label of $L$, hence in $\Sigma$. A label with a colour in
+$P$ is a label of $L$, unlinkable to $O(X)$ by \textup{(WF2)}, and a label of
+colour $c$ labels a free port of a $c$-class saturated relative to $O(X)$, so it
+is unlinkable too. By \textup{(WF1)}, the templates added to the support are
+uncoloured or are labels of $L$ with colours in $P$, and a label of
+$\Hide_c(X)$ dual to one of the latter would contradict \textup{(WF2)}; the
+templates of colour $c$ in $\Sigma$ are dual to no label of $\Hide_c(X)$, by
+saturation for $c$. All of them are inert, and Lemma~\ref{lem:pruning} removes
+them.
+\end{proof}
+
+So the support grows with every union and hiding, but what a hiding adds is
+inert and may be pruned. The templates of colour $c$ act during the hiding of
+$c$, where they oblige the rays of colour $c$, and never afterwards.
+
+\begin{definition}[Contexts and equivalences]\label{def:ctx-equiv}
+Let $P$ be a selection of private colours.
+\begin{enumerate}
+\item An \emph{admissible context} is an enriched object in which no colour of
+  $P$ occurs, in any value, label or template. The plain admissible contexts
+  are the objects $\iota(T)$ for contexts $T$.
+\item $X \equivE Y$ (respectively $X \equivN Y$) when
+  $\Ex(X \uplus W) \eqE \Ex(Y \uplus W)$ (respectively $\eqN$) for every
+  admissible context $W$, all colours being selected in the final execution.
+\item $X \approx Y$ when $X$ and $Y$ have the same family of labelled stars, up
+  to reindexing and to isomorphism of labelled stars, and the same obligations
+  up to inert templates; $X \approx_{\mathrm{set}} Y$ when they have the same
+  \emph{set} of labelled stars up to isomorphism, and the same obligations up to
+  inert templates. An isomorphism of labelled stars is a joint renaming of the
+  values, an independent renaming of each label, and a permutation of the
+  positions.
+\end{enumerate}
+\end{definition}
+
+$X \approx Y$ gives isomorphic executions in every context, hence
+$X \equivN Y$; and $X \approx_{\mathrm{set}} Y$ gives $X \equivE Y$, by
+re-indexing each vertex of a diagram to an isomorphic star of the other
+family, since saturation reads only the obligations. Contexts are enriched
+objects so that the equivalences are congruences for union: if $Z$ is free of
+$P$ and $W$ is admissible, then $Z \uplus W$ is admissible, and it is enriched
+even when $W$ is plain. Plain contexts are a special case, and every adequacy
+result below covers them, narrow ones included.
 
 \begin{example}[Labels and support at work]\label{ex:enriched}
 \leavevmode
@@ -1815,63 +1999,319 @@ $\proj(\Exh_P(\Psi) \uplus \iota(T))$.
   Example~\ref{ex:eligibility}(3) as a module and a context:
   $\Psi = [-c(X), +e(X)] + [+c(a)]$, with $c$ private and $e$ public, and
   $T = [-e(b)] + [d]$. The private stage gives the class
-  $[-c(X), +e(X)] \lk{c} [+c(a)]$, so $R = [+e(a)]$, labelled $+e(X)$, and
-  $\Sigma = \{+e(X)\}$. Against $T$, the label $+e(X)$ is dual to $-e(b)$, so
-  neither $[+e(a)]$ nor $[-e(b)]$ is saturated alone, and the diagram
-  $[+e(a)] \lk{e} [-e(b)]$ is incorrect. Only $[d]$ remains:
-  $\proj(\Exh_P(\Psi) \uplus \iota(T)) = \{[d]\} = \Ex(\Psi \uplus T)$, where
-  plain staging gave $\{[+e(a)], [-e(b)], [d]\}$.
+  $[-c(X), +e(X)] \lk{c} [+c(a)]$, so $\Exh_P(\Psi)$ has the one labelled star
+  $[(+e(a) \mid +e(X))]$ and the support $\{+e(X)\}$. Against $\iota(T)$, the
+  label $+e(X)$ is dual to $-e(b)$, so neither that star nor $[-e(b)]$ is
+  saturated alone, and the diagram joining them is incorrect, since the values
+  $+e(a)$ and $-e(b)$ do not unify. Only $[d]$ remains:
+  $\Ex(\Exh_P(\Psi) \uplus \iota(T)) = \{[d]\} = \Ex(\Psi \uplus T)$, where plain
+  staging gave $\{[+e(a)], [-e(b)], [d]\}$.
 \item \emph{Support.} Take the drop-out of the triple $B$: $\Psi = K + G$, with
   $c$ private and $b$, $b'$ and $e$ public, and $T = [-e]$. The private stage
-  drops $K$, so $R = G$ and $\Sigma = \{+e, +b, +b'\}$. Against $T$, the ray $-e$
-  is dual to $+e \in \Sigma$, so $[-e]$ is never saturated, while $G$ is:
-  $\proj(\Exh_P(\Psi) \uplus \iota(T)) = \{G\} = \Ex(\Psi \uplus T)$, where
+  drops $K$, so $\Exh_P(\Psi)$ has the one star $G$, labelled by itself, and the
+  support $\{+e, +b, +b'\}$. Against $\iota(T)$, the ray $-e$ is dual to
+  $+e \in \Sigma$ but to no ray of $G$, so $[-e]$ is never saturated, while $G$
+  is: $\Ex(\Exh_P(\Psi) \uplus \iota(T)) = \{G\} = \Ex(\Psi \uplus T)$, where
   plain staging gave $\{[-e], G\}$.
+\item \emph{Support during hiding.} Let $\Psi = [-a, +a, +a, +c] + [-c, n]$, with
+  $P = \{a\}$ and $n$ an uncoloured constant. The first star drops out, as in
+  Lemma~\ref{lem:stuck}, so $\Exh_a(\Psi)$ has the one labelled star $[-c, n]$,
+  and its support contains $+c$. Hiding $c$ then gives no labelled star: the
+  label $-c$ is dual to $+c$ in the support, and no star has a ray $+c$. This
+  agrees with $\Exh_{\{a, c\}}(\Psi)$, which is empty because a diagram with
+  $[-c, n]$ must contain the stuck star. Without the support, hiding $c$ would
+  keep $[-c, n]$.
 \end{enumerate}
 \end{example}
-% Both items are computed by hand in this draft from the provisional
-% definition.
+% Items 1 and 2: MS's hand computations from these definitions (no record).
+% Item 3: SPEC's witness (note, Section 11 D), computed, rerun by the
+% coordinator and checked by hand (record 7527128604).
 
-\paragraph{Stubs encode the support.}
-For a public template $r$ and a fresh private colour $z$, the \emph{stub} of $r$
-is the star $[r, +z, +z, -z]$, and $\Stub(\Psi)$ has one stub for each public
-template of $\Psi$. No saturated diagram contains a stub: every $z$-port is
-linkable, and $n$ stubs have $2n$ ports $+z$ and $n$ ports $-z$, as in
-Lemma~\ref{lem:stuck}. A ray is dual to the stub of $r$ exactly when it is dual
-to $r$. So a stub-free diagram over $R \uplus T \uplus \Stub(\Psi)$ is
-saturated exactly when it is saturated relative to $\Sigma$ over $R \uplus T$,
-and the stubs, which occur in no saturated diagram, encode the support inside
-the calculus. The stubs are Girard's catch-all stars restricted to the module's
-own templates (Section~\ref{sec:related}).
-% status of this encoding: hand result, reported (MS, in this draft; no
-% record), not checked. Record 7524947836 asks agent SPEC to define (R,
-% Sigma) with relative saturation and to prove the stub encoding equivalent.
+\subsection{Hiding adequacy}\label{sec:hiding}
+
+Fix an enriched object $X = (L, \Sigma)$ and selections $A \subseteq B$. For each
+class $\kappa \in \Cl_A(X)$, let $\delta_\kappa$ be the representative and
+order of free ports fixed in Definition~\ref{def:hiding}, and $\rho_\kappa$ the
+labelled star of $\Hide_A(X)$ read off it. As in Section~\ref{sec:lifts}, the
+\emph{expansion} $\exp(\delta')$ of a diagram $\delta'$ over
+$\Hide_A(X) \uplus W$ replaces each vertex labelled $\rho_\kappa$, a
+\emph{residual vertex}, by a fresh copy of $\delta_\kappa$, and attaches each
+edge at a position of that vertex to the corresponding free port of the copy.
+In a diagram over $X \uplus W$, the \emph{$A$-components} are the connected
+components of the subgraph of the edges whose labels have a colour in $A$.
+
+\begin{definition}[Reattachment and rigidity]\label{def:rigidity}
+Let $\delta'$ be a diagram over $\Hide_A(X) \uplus W$, and choose, for each
+residual vertex $v$ labelled $\rho_{\kappa(v)}$, an automorphism $\alpha_v$ of
+$\delta_{\kappa(v)}$. The \emph{reattachment} $\delta'^{\alpha}$ moves each edge
+at position $k$ of $v$ to position $\alpha_v(k)$.
+\begin{description}
+\item[\Rigx] holds at $\delta'$ when every reattachment of $\delta'$ is
+  isomorphic to $\delta'$.
+\item[\RigP{A}{B}] holds when every automorphism of every class in $\Cl_A(X)$
+  fixes each of its free ports with a colour in $B \setminus A$.
+\end{description}
+\end{definition}
+
+\begin{theorem}[Hiding adequacy]\label{thm:HA}
+Let $X$ be an enriched object, $A \subseteq B$ selections closed under $\op$,
+and $W$ an enriched object in which no colour of $A$ occurs, in any value, label
+or template. Let $S := \Cl_B(\Hide_A(X) \uplus W)$ and
+$U := \Cl_B(X \uplus W)$, and let $S_e$ and $U_e$ be their classes with entry
+$e$.
+\begin{enumerate}
+\item \emph{Sets.} Expansion induces a map $\exp \colon S \to U$ that preserves
+  entries and labelled entries, and it is onto: every class in $U$ contracts to
+  a class in $S$ whose expansion is isomorphic to it. Hence
+  \[
+    \Ex_B(\Hide_A(X) \uplus W) \eqE \Ex_B(X \uplus W),
+  \]
+  and $|S_e| \ge |U_e|$ for every entry $e$.
+\item \emph{Counts.} The fibre of $\exp$ over the class of $\exp(\delta')$
+  consists of the classes of the reattachments of $\delta'$, and is finite. So
+  $\exp$ is injective at $\delta'$ if and only if \Rigx{} holds at $\delta'$,
+  and $\Ex_B(\Hide_A(X) \uplus W) \eqN \Ex_B(X \uplus W)$ if and only if $\exp$
+  is injective over every entry $e$ for which $U_e$ is finite.
+\item \emph{Rigidity.} $\exp$ is injective for every such $W$ if and only if
+  \RigP{A}{B} holds. This is the case when every class in $\Cl_A(X)$ is a tree,
+  in particular when $\Cl_A(X)$ is finite. So \RigP{A}{B} gives $\eqN$ against
+  every such $W$; it is not necessary for that
+  (Remark~\ref{rem:rig-not-necessary}).
+\end{enumerate}
+The proof uses none of \Sep, \Lone, \Ltwo{} and Fact~\ref{fact:F1}, and, for
+sets, no finiteness.
+\end{theorem}
+% status: hand proof (SPEC), checked by the coordinator (record 7527128604);
+% the note's Theorem HA, Theorem A of its "For the paper". An adversarial
+% check of it is running (record 7527128604, "Next"), on paper, with
+% bounded checks on non-rigid modules. Not in Lean.
+
+\begin{proof}
+\emph{Outline.} This is the expansion and contraction of
+Section~\ref{sec:conditions}, with the $A$-components as blocks, in a calculus
+where none of the three conditions can fail. Competition cannot occur because
+$W$ has no colour of $A$: every $A$-edge lies inside $X$, so the blocks are
+fixed by colour, which replaces \Sep. Instantiation and drop-out cannot change
+linkability, because linkability reads labels and obligations, and hiding
+changes neither: the labels of free ports are kept, and
+$O(\Hide_A(X)) = O(X)$. This replaces \Lone{} and \Ltwo.
+
+\emph{Step 0.} An $A$-edge of a diagram over $X \uplus W$ joins two vertices of
+$L$, since duality for $A$ needs a colour of $A$ at both ends.
+
+\emph{Contraction.} Let $\delta$ be a correct diagram over $X \uplus W$ for $B$,
+saturated relative to $O(X \uplus W)$, and $\beta$ an $A$-component of $\delta$
+in $L$. Then $\beta$ is a correct $A$-diagram over $L$, saturated relative to
+$O(X)$: its equations are among those of $\delta$, and a free port of $\beta$ is
+either free in $\delta$, and then dual for $B$, hence for $A$, to no element of
+$O(X \uplus W) \supseteq O(X)$, or attached in $\delta$ by an edge that is not
+an $A$-edge, and then its label has no colour in $A$. This is where the support
+matters: the templates of stars that dropped out of the $A$-execution are in
+$\Sigma$, and $\beta$ must avoid them too. So $\beta$ lies in a class $\kappa$.
+Choose an isomorphism $\phi_\beta \colon \beta \to \delta_\kappa$, replace
+$\beta$ by one vertex labelled $\rho_\kappa$, and attach each remaining edge at
+the position that $\phi_\beta$ gives its end. The reattached edges join ports
+with the same labels as before, so they are edges. By Fact~\ref{fact:F2}, the
+equations split into those inside the components and the rest, so the result
+$\mathrm{con}(\delta)$ is correct, with the same residual. It is saturated,
+because it has the same free ports, with the same labels, and the same
+obligations: $O(\Hide_A(X) \uplus W) = O(X \uplus W)$.
+
+\emph{Expansion.} Conversely, let $\delta'$ be a correct diagram over
+$\Hide_A(X) \uplus W$, saturated relative to its obligations. Its expansion is
+correct, with the same residual, by Fact~\ref{fact:F2}, and has the same free
+ports with the same labels, since every internal port of a copy of
+$\delta_\kappa$ is used. The obligations are equal, so $\exp(\delta')$ is
+saturated. This is where the support $\Sigma \cup \labels(L)$ matters: it keeps
+the templates of the stars that dropped out. Moreover $\delta'$ has no
+$A$-edge: two residual ports with colours in $A$ have labels dual for $A$ to
+nothing in $O(X)$, by the saturation of the $A$-classes, and $W$ has no colour
+of $A$. So the $A$-components of $\exp(\delta')$ are exactly the inserted
+copies. An isomorphism of diagrams over $\Hide_A(X) \uplus W$ preserves the
+indices of stars, so it extends by the identity on the copies, and $\exp$ is
+well defined on classes. It is onto, since
+$\exp(\mathrm{con}(\delta)) \cong \delta$ through the inverses of the
+$\phi_\beta$. This proves part~1.
+
+\emph{Fibres.} A reattachment $\delta'^{\alpha}$ is a correct saturated diagram
+with the same residual: $\alpha_v$ preserves positions, hence labels, and the
+principal solution of $\delta_\kappa$ is invariant under $\alpha_v$ up to
+renaming. Its expansion is isomorphic to $\exp(\delta')$, through $\alpha_v$ on
+each copy. Conversely, an isomorphism
+$\psi \colon \exp(\delta'_1) \to \exp(\delta'_2)$ preserves labels, hence the
+colours of edges, so it maps $A$-components to $A$-components, that is, copies
+to copies of the same $\delta_\kappa$; on each copy it is an automorphism
+$\alpha_v$, and it induces an isomorphism from $\delta'^{\alpha}_1$ to
+$\delta'_2$. A finite diagram has finitely many automorphisms, so the fibres
+are finite. If $U_e$ is finite, then so is $S_e$, and the two have the same
+size exactly when $\exp$ is injective over $e$; if $U_e$ is infinite, both are
+countably infinite. This proves part~2.
+
+\emph{Rigidity.} At a residual vertex of $\delta'$, only ports with a colour in
+$B \setminus A$ can carry an edge: ports with a colour in $A$ have no partner,
+other colours are not selected, and uncoloured rays never link. If every
+$\alpha_v$ fixes these ports, then $\delta'^{\alpha} = \delta'$, which gives
+sufficiency. For necessity, suppose that an automorphism $\alpha$ of
+$\delta_\kappa$ moves a free port $p$ with a colour in $B \setminus A$ to
+$p' \neq p$. Let the \emph{probe context} $W_\kappa$ have one plain star
+$[\op(v_q)', m_q]$ for each free port $q$ of $\delta_\kappa$ with a colour in
+$B \setminus A$, where $v_q$ is the value at $q$, the prime marks fresh
+variables, and $m_q$ is a fresh uncoloured constant; by \textup{(W1)},
+$\op(v_q)'$ is dual to the label at $q$. The diagram $\delta'$ made of
+$\rho_\kappa$ with every probe attached at its port is correct and saturated,
+and its reattachment by $\alpha$, which attaches the probe of $p$ at $p'$, is
+not isomorphic to it, since an isomorphism fixes each probe vertex and
+preserves positions; yet both expand to isomorphic diagrams. Finally, a tree
+has only the identity automorphism, by the proof of Lemma~\ref{lem:rigidity}
+read on labels, and finitely many classes are trees, by the covering argument
+of Fact~\ref{fact:F3} read on labelled diagrams: a cover is solved by copying
+the principal solution to each sheet.
+\end{proof}
+
+\begin{remark}[Rigidity is not necessary for counts]\label{rem:rig-not-necessary}
+Let $X = \iota(\Psi)$ with $\Psi := [+b, -b, +e] + [+b, -b]$, both colours of
+arity zero, $A = \{b\}$, and $B$ the set of all colours. The class formed by
+two copies of $[+b, -b, +e]$ in a $2$-cycle has a rotation that exchanges its
+two free $e$-ports, so \RigP{A}{B} fails. Yet $\eqN$ holds against every
+admissible context. Let $e$ be an entry with finitely many union classes. A
+union class with entry $e$ that contained a star of $\Psi$ would contain
+$b$-cycles of such stars, since every $b$-port is linkable, hence linked, and
+only to stars of $\Psi$; subdividing a $b$-edge by a copy of $[+b, -b]$ keeps
+correctness, since everything is ground, saturation and the entry, and would
+give infinitely many classes with entry $e$. A hidden class with a residual
+vertex expands to a union class containing a star of $\Psi$, so no hidden class
+over $e$ has a residual vertex, expansion is the identity over $e$, and
+Theorem~\ref{thm:HA}(2) applies.
+\end{remark}
+% status: hand proof (SPEC), checked by the coordinator (record 7527128604:
+% "the counterexample to necessity, by subdividing a b-edge"). The note's
+% Section 2.5 argues against plain contexts; the same argument covers
+% enriched admissible ones, since they have no colour b anywhere (MS, no
+% record). An adversarial check is running.
+
+The instances that the criteria of Section~\ref{sec:criteria} ask for are
+one-line applications.
+
+\begin{corollary}[Contextual adequacy]\label{cor:T7}
+Let $\Psi$ be a module in the objective fragment with private colours $P$
+closed under $\op$, and $T$ a context, with diagrams ray-injective and
+correctness that of ES2022. Then
+\[
+  \Ex(\Exh_P(\Psi) \uplus \iota(T)) \eqE \Ex(\Psi \uplus T),
+\]
+and the same holds with any admissible enriched context in place of
+$\iota(T)$. Expansion is injective for every context $T$ if and only if every
+automorphism of every class of $\Psi$ for $P$ fixes its free ports with public
+colours; then $\eqN$ holds for every $T$, in particular when $\Ex_P(\Psi)$ is
+finite. At a given $T$, $\eqN$ holds exactly when expansion is injective over
+the entries with finitely many union classes; otherwise the enriched side has
+more classes.
+\end{corollary}
+% status: hand proof (SPEC), checked by the coordinator (record 7527128604);
+% the note's Corollary A.1 (T7). An adversarial check is running.
+
+\begin{proof}
+Theorem~\ref{thm:HA} with $X = \iota(\Psi)$, $A = P$, $B$ the set of all colours
+and $W = \iota(T)$, with Propositions~\ref{prop:embedding}
+and~\ref{prop:enrichment-hiding} and Lemma~\ref{lem:pruning}. The probe context
+of the proof of Theorem~\ref{thm:HA} is plain.
+\end{proof}
+
+\begin{corollary}[Recovery by projection]\label{cor:N2}
+Under the hypotheses of Corollary~\ref{cor:T7},
+$\Ex(\Exh_P(\Psi)) \eqE \Ex(\Psi)$, and $\eqN$ holds when \Rigx{} holds at every
+correct saturated diagram over $\Exh_P(\Psi)$ alone, all colours being
+selected.
+\end{corollary}
+% status: hand proof (SPEC), checked by the coordinator (record 7527128604);
+% the note's Corollary A.2 (N2). An adversarial check is running.
+
+\begin{proof}
+Theorem~\ref{thm:HA} with $X = \iota(\Psi)$, $A = P$, $B$ the set of all
+colours and $W$ empty, as in the proof of Corollary~\ref{cor:T7}.
+\end{proof}
+
+\begin{proposition}[Union with disjoint private colours]\label{prop:union}
+Let $\Psi_1$ and $\Psi_2$ be modules with disjoint private colours $P_1$ and
+$P_2$, such that no colour of $P_2$ occurs in $\Psi_1$ and none of $P_1$ in
+$\Psi_2$. Then
+\[
+  \Exh_{P_1 \cup P_2}(\Psi_1 \uplus \Psi_2) =
+  \Exh_{P_1}(\Psi_1) \uplus \Exh_{P_2}(\Psi_2),
+\]
+with the union of the two supports. The public links inside each module and
+between the two are not executed.
+\end{proposition}
+% status: hand proof (SPEC), checked by the coordinator (record 7527128604);
+% the note's Proposition 5.1, Proposition A.3 of its "For the paper".
+
+\begin{proof}
+An edge with a colour in $P_1 \cup P_2$ joins two rays of one colour, in $P_1$
+with both rays in $\Psi_1$, or in $P_2$ with both in $\Psi_2$, so a connected
+diagram lies in one module. Saturation of a diagram over $\Psi_1$ relative to
+$\Psi_1 \uplus \Psi_2$ is saturation for $P_1$ relative to $\Psi_1$, as
+$\Psi_2$ has no ray with a colour in $P_1$, and the public templates of
+$\Psi_1 \uplus \Psi_2$ are those of $\Psi_1$ and of $\Psi_2$.
+\end{proof}
+
+So the enriched execution meets (N2), by Corollary~\ref{cor:N2}, and (N4), by
+Corollary~\ref{cor:T7} and Proposition~\ref{prop:union}, each in the reading
+stated. It meets (N3) as far as that informal criterion goes: closed private
+classes are classes of $\Ex(\Psi)$, open ones are recorded by their residuals,
+the support is indexed by templates, and what hiding adds to it is inert
+(Lemma~\ref{lem:support-after-hiding}). The public links that
+Proposition~\ref{prop:union} leaves unexecuted are executed only by the final
+execution against a context, or by a hiding; Section~\ref{sec:public-links}
+shows when executing them before the context is known changes what some context
+observes.
+
+\subsection{Representations}\label{sec:representations}
+
+The enriched object is not a plain constellation. Its support can be encoded by
+plain stars, its labels by plain stars when the module is ground, and, at the
+price of private links, in general.
+
+\paragraph{Stubs.}
+For a set $\Sigma$ of templates and a fresh colour $z$, let $\Stub(\Sigma)$ have
+one star $[t, +z, +z, -z]$ for each $t \in \Sigma$, renamed apart, and write
+$\Stub(\Psi) := \Stub(\Sigma_\Psi)$. No saturated diagram with $z$ selected
+contains a stub: every $z$-port is linkable, only to $z$-ports, which occur only
+in stubs, and $n$ stubs have $2n$ ports $+z$ and $n$ ports $-z$, as in
+Lemma~\ref{lem:stuck}. A ray is dual to the stub of $t$ exactly when it is dual
+to $t$. The stubs are Girard's catch-all stars restricted to the module's own
+templates (Section~\ref{sec:related}).
 % That stubs are catch-alls restricted to the module's own templates: hand
 % proof, checked (record 7523996610).
 
-\paragraph{The criterion (N1), corrected.}
-As first stated, (N1) fails for the stub encoding: the stub $[r, +z, +z, -z]$
-contains linkable private rays. What matters about a stub is that it occurs in
-no saturated diagram, not that its private rays are unlinkable. With the
-support kept as data, (N1) holds for $(R, \Sigma)$: the private rays of $R$
-have labels unlinkable for $P$ in $\Psi$, so no two of them are dual
-(record 7524947836).
+\begin{theorem}[Stubs encode the support]\label{thm:stubs}
+Let $X = (L, \Sigma)$ be an enriched object and $W$ an admissible context, in
+neither of which $z$ occurs, and let $B$ be a selection containing $z$. The
+correct diagrams over $(L, \emptyset) \uplus \iota(\Stub(\Sigma)) \uplus W$ for
+$B$ that are saturated relative to their obligations are exactly the correct
+diagrams over $(L, \emptyset) \uplus W$ that are saturated relative to
+$O(X \uplus W)$, and they have the same residuals.
+\end{theorem}
+% status: hand, reported (SPEC, record 7527128604); not checked by the
+% coordinator. The note's Theorem 3.1. It replaces this draft's earlier
+% argument for the stub encoding (MS, no record).
 
-\paragraph{Labels and sharing.}
-Labels only decide linkability, and duality renames each ray apart, so taking
-each label up to renaming loses nothing for one execution against a context,
-while the values keep the variables that rays share (record 7524947836). We do
-not claim that this extends to repeated execution; that is part of the
-question of Section~\ref{sec:hiding}.
+\begin{proof}[Proof sketch]
+No saturated diagram contains a stub, by the count above. For diagrams without
+stubs, the obligations are $\labels(L) \cup \Sigma \cup \{+z, -z\} \cup O(W)$,
+since a stub's rays are their own labels, and $\pm z$ is dual only to rays of
+colour $z$, which occur only in stubs.
+\end{proof}
 
-\subsection{Contextual adequacy}\label{sec:adequacy}
-
-The two theorems of the note are stated for the stub encoding. The first
-needs no labels, because ground templates are their own values.
+The hypothesis that $z$ is selected is needed: with $z$ unselected, the stub of
+a template that nothing links to would be a class on its own. So stubs encode
+the support for a final execution, and hiding is defined on the pair
+$(R, \Sigma)$ itself. In the earlier note (record 7523996610), contextual
+adequacy was proved directly for two stub encodings, against narrow contexts.
 
 \begin{theorem}[Ground stubs]\label{thm:B1}
 Let $\Psi$ be a ground module and
-$E_{\mathrm{st}}(\Psi) := \Ex_P(\Psi) \uplus \Stub(\Psi)$. For every context $T$,
+$E_{\mathrm{st}}(\Psi) := \Ex_P(\Psi) \uplus \Stub(\Psi)$. For every narrow
+context $T$,
 \[
   \Ex(E_{\mathrm{st}}(\Psi) \uplus T) \eqE \Ex(\Psi \uplus T),
 \]
@@ -1881,9 +2321,10 @@ when $\Ex_P(\Psi)$ is finite.
 % status: hand proof, checked (record 7523996610)
 
 \begin{theorem}[Labelled stubs]\label{thm:B2}
-Let $\Psi$ be a module, variables allowed, and let $E_{\mathrm{lab}}(\Psi)$ be
-$\Ex_P(\Psi)$ with each exposed ray labelled by its template, together with
-$\Stub(\Psi)$. For every context $T$, executing with duality on labels,
+Let $\Psi$ be a module, variables allowed, and let
+$E_{\mathrm{lab}}(\Psi)$ be $\Ex_P(\Psi)$ with each exposed ray labelled by its
+template, together with $\Stub(\Psi)$. For every narrow context $T$, executing
+with duality on labels,
 \[
   \Exlab(E_{\mathrm{lab}}(\Psi) \uplus T) \eqE \Ex(\Psi \uplus T),
 \]
@@ -1891,49 +2332,115 @@ and $\eqN$ holds when every class of $\Psi$ for $P$ is a tree.
 \end{theorem}
 % status: hand proof, checked (record 7523996610)
 
-\begin{proof}[Proof sketch]
-\emph{Outline.} The proofs are those of Section~\ref{sec:conditions}, with the
-components of the private links as blocks, as in
-Proposition~\ref{prop:colour}, and the context added at the second stage.
-Each condition of Section~\ref{sec:conditions} is either automatic or replaced
-by the construction.
+The proofs in record 7523996610 are those of Section~\ref{sec:conditions}, with
+the components of the private links as blocks and the context added at the
+second stage. In the present terms, $\Exlab$ is the execution of
+Definition~\ref{def:enriched-execution}, Theorem~\ref{thm:B2} is
+Corollary~\ref{cor:T7} read through Theorem~\ref{thm:stubs}, and that reading
+extends it to all contexts; Theorem~\ref{thm:B1} is its case where each value is
+its own label. The support is needed even then, because of drop-out
+(Example~\ref{ex:enriched}(2)). More generally, when each value at a public port
+is a renaming of its label, the plain residuals with the support, or with
+stubs, are adequate against every context.
+% status of the reading through thm:stubs: it rests on Theorem thm:stubs,
+% hand, reported (SPEC, record 7527128604). Status of the last sentence:
+% hand, reported (SPEC, record 7527128604), the note's Corollary 6.1, which
+% the coordinator's check does not mention.
 
-The analogue of \Sep{} is automatic, since private rays have only private
-partners and contexts have no private colour. The analogue of \Lone{} holds
-trivially for ground modules, and by construction with labels, since an exposed
-ray is then exactly as linkable as its template; where a partner dropped out in
-the private stage, the stubs make the exposed ray linkable, as its template is
-in $\Psi$. The stubs replace \Ltwo: in the expansion step, a context ray that is
-unlinkable in the staged constellation is dual to no stub, hence to no template
-of $\Psi$. For counts, rigidity follows from Lemma~\ref{lem:rigidity}.
-\end{proof}
+\paragraph{The criterion (N1), restated.}
+Taken literally, (N1) fails for the stub encodings: the stub $[t, +z, +z, -z]$
+contains linkable private rays. What matters about a stub is that it occurs in
+no saturated diagram. (N1) splits into two forms. Its \emph{structural} form,
+for an enriched object, is \textup{(WF2)}: no private label is dual to an
+obligation. It holds for $\Exh_P(\Psi)$, and it gives idempotence
+(Theorem~\ref{thm:algebra}(vi)). Its \emph{observational} form, N1-obs, for any
+representation $K$, says that no correct saturated diagram over $K$ and an
+admissible context contains an edge with a private colour. N1-obs holds for
+$(R, \Sigma)$ and for the two stub encodings, and fails for the module itself,
+whose private links are executed again, and for the gadget below.
+% status: the structural form and idempotence: hand proof (SPEC), checked
+% by the coordinator (record 7527128604). N1-obs for (R, Sigma), for the
+% stub encodings and for the gadget: hand, reported (SPEC, record
+% 7527128604), the note's Section 3. The correction that the literal (N1)
+% fails for stubs is the review's, recorded in 7524947836.
 
-By the stub encoding, Theorem~\ref{thm:B2} says that
-$\proj(\Exh_P(\Psi) \uplus \iota(T)) \eqE \proj(\iota(\Psi \uplus T))$ for every
-context $T$, as Example~\ref{ex:enriched} illustrates. Finiteness and rigidity
-serve only for counting classes, and groundness only for \Lone. With $T$
-empty, the theorems give (N2). The construction meets (N3) as far as that
-informal criterion goes: closed private classes are classes of $\Ex(\Psi)$,
-open ones are recorded by their residuals only, and the support is indexed by
-public templates. For ground stubs, (N4) also holds for the union of two
-modules with disjoint private colours, each serving as part of the other's
-context (record 7523996610); the note claims the same with labels.
-% Status of the last clause: hand result, reported (CMP, record
-% 7523996610); the coordinator checked the union case for ground stubs only.
-% The (R, Sigma) form of B2 rests on the stub encoding, which is not yet
-% checked (see above).
+\paragraph{Labels and sharing.}
+Each label is taken up to renaming on its own, so two rays of a star whose
+templates shared a variable no longer share it in their labels. This loses
+nothing. Every operation of the calculus reads a label only through duality
+with a label or template renamed apart, through its colour and polarity, or by
+copying it; so labels taken independently up to renaming suffice for every
+operation, repeated hiding and composition included. The sharing between the
+rays of a star lives in its values, which every principal solution updates.
+Conditions that inspect the variables shared inside a star, such as \Hbr, do
+not survive this, and must be read on values.
+% status: hand, reported (SPEC, record 7527128604); the note's Proposition
+% 4.1, by inspection of each definition; not mentioned in the coordinator's
+% check.
 
-\begin{remark}[An analogue of Lemma~3.17 in the enriched calculus]\label{rem:analogue}
-Read with the context $T$ as a second constellation $\Phi'$, Theorem~\ref{thm:B2}
-is a partial pre-execution lemma: if the colours $P$ executed first do not occur
-in $\Phi'$, then
-$\Exlab(E_{\mathrm{lab}}(\Phi) \uplus \Phi') \eqE \Ex(\Phi \uplus \Phi')$, with no
-premise on variables. This is an analogue, in the enriched calculus, of ES2022's
-Lemma~3.17 with $A \cup B$ the set of all colours. It shows the law recovered by
-changing how execution is represented. It is not a vindication of Lemma~3.17
-for plain execution, which fails as printed (Table~\ref{tab:audit}).
-\end{remark}
-% status: immediate from Theorem thm:B2 (MS's reading, in this draft).
+\paragraph{Plain constellations with private links.}
+For instantiated labels a plain constellation can do the same job at the price
+of private links. A gadget from the project's notes (records 7523996610
+and 7527128604) replaces a labelled star $s$ whose labels
+$\ell_1, \ldots, \ell_n$ have values $v_1, \ldots, v_n$, not all renamings of
+them, by two plain stars
+\[
+  G_s := [\ell'_1, \ldots, \ell'_n, +d_s(\bar x)]
+  \qquad\text{and}\qquad
+  M_s := [-d_s(\sigma(\bar x))],
+\]
+where the $\ell'_i$ are the labels renamed apart, $\bar x$ lists their
+variables, $\sigma$ is the matcher with $\sigma(\ell'_i) = v_i$, which exists by
+\textup{(W1)} since the $\ell'_i$ have disjoint variables, and $d_s$ is a fresh
+private colour. In a saturated diagram each $G_s$ is linked to one $M_s$, and
+merging the pair gives back $s$. Together with stubs for the support, this
+plain constellation has classes in bijection, class for class and with the
+same entries, with those of $(R, \Sigma)$, against every admissible context
+that avoids the fresh colours; every class that uses a gadget contains its
+private $d_s$-link, so the gadget fails N1-obs. For the plain constellations
+considered in Section~\ref{sec:variables}, some internal link is
+unavoidable.
+% status: hand, reported (SPEC, record 7527128604); the note's Theorem 7.1,
+% which completes the earlier sketch of agent CMP (record 7523996610). The
+% note calls the second star W_s; it is M_s here, as W names contexts.
+
+\paragraph{An enriched analogue of Lemma~3.17.}
+Read with the context as a second constellation, hiding adequacy is a partial
+pre-execution lemma.
+
+\begin{proposition}\label{prop:H}
+Let $\Phi$ and $\Phi'$ be objective constellations, $A$ and $B$ disjoint
+selections closed under $\op$, and suppose that no ray of $\Phi'$ has a colour
+in $B$. Then
+\[
+  \Ex_{A \cup B}(\Hide_B(\iota(\Phi)) \uplus \iota(\Phi')) \eqE
+  \Ex_{A \cup B}(\Phi \uplus \Phi'),
+\]
+with no hypothesis on $\Phi$, and $\eqN$ holds under \RigP{B}{A \cup B}.
+\end{proposition}
+% status: hand, reported (SPEC, record 7527128604); the note's Proposition
+% 9.2, Proposition H of its "For the paper". It is the instance
+% X = iota(Phi), hidden selection B, final selection A union B and
+% W = iota(Phi') of Theorem thm:HA. It replaces this draft's earlier remark
+% (MS, no record).
+
+This is an analogue, in the enriched calculus, of ES2022's Lemma~3.17. It shows
+that the law can be recovered by changing how execution is represented, not by
+strengthening its hypotheses. It does not vindicate Lemma~3.17 for plain
+execution, which fails as printed (Table~\ref{tab:audit}). The hypothesis on
+$\Phi'$ cannot be dropped: with $\Phi = [+b] + [-b]$, $\Phi' = [-b, d]$ and
+$B = \{b\}$, the union gives $\{[\,], [d]\}$ and the enriched side $\{[\,]\}$,
+because $[-b, d]$ stays linkable through the support while its only partner was
+consumed. This is competition, as in the source audit's triple $A^*$
+(Section~\ref{sec:public-links}). Under the library's hypotheses, semantic
+separation and normalisation for $B$, labels and support are redundant, and
+plain and enriched execution agree: semantic separation guards against
+instantiation, and normalisation against drop-out. This explains the library's
+theorem (\lean{rayInjectiveExecutionEntries\_expansion\_disjointUnion}).
+% status: the counterexample: hand, reported (SPEC, record 7527128604, the
+% note's Section 9.2), recomputed by hand by MS (no record). The
+% redundancy under the library's hypotheses: hand, reported (SPEC, record
+% 7527128604), the note's Proposition 9.3.
 
 When $\Phi'$ does use colours executed first, labels and support do not
 suffice, because they do not undo competition:
@@ -1947,89 +2454,215 @@ with $\Ex(\Psi' \uplus \Psi)$ on sets under \Sep{} alone, and on counts under
 % status: hand result, reported (CMP, record 7523996610); not separately
 % checked by the coordinator.
 
-The price of labels is that $\Exh_P(\Psi)$ is not a plain constellation.
-Section~\ref{sec:limits} shows that, with variables, a plain constellation over
-the same signature cannot do the same job without keeping an internal link,
-and that counting classes adds a further obstruction.
+\subsection{The algebra of hiding}\label{sec:algebra}
 
-\subsection{Hiding adequacy and coherence: the proposed principal theorem}\label{sec:hiding}
+\begin{proposition}[Coherence of hiding]\label{prop:coherence}
+Let $A$ and $D$ be disjoint selections closed under $\op$, and $X$ an enriched
+object. Then
+\[
+  \Hide_D(\Hide_A(X)) \approx_{\mathrm{set}} \Hide_{A \cup D}(X),
+\]
+and both have the obligations $O(X)$. Moreover,
+$\Hide_D(\Hide_A(X)) \approx \Hide_{A \cup D}(X)$ if and only if the expansion
+of Theorem~\ref{thm:HA}, for $B = A \cup D$ and $W$ empty, is injective over
+each labelled entry that only finitely many classes in $\Cl_{A \cup D}(X)$
+have. In particular they are $\approx$ when every automorphism of every class
+in $\Cl_A(X)$ fixes its free ports with a colour in $D$. The same holds with
+$A$ and $D$ exchanged.
+\end{proposition}
+% status: hand proof (SPEC), checked by the coordinator (record 7527128604),
+% with the coordinator's correction: the note's "they are approx iff
+% expansion is injective" holds only over the labelled entries with
+% finitely many classes, as stated here; the "if" direction stands as the
+% note states it. The note's Proposition 5.4. An adversarial check is
+% running.
 
-Theorems~\ref{thm:B1} and~\ref{thm:B2} concern one round: a plain module,
-hidden once, against a plain context. A reusable interface needs more:
-enriched constellations must compose with each other, and hiding must apply to
-them again, as when two modules are joined and a colour they share is made
-private. We keep three targets apart:
+\begin{proof}
+The $D$-classes of $Y := \Hide_A(X)$ are its $(A \cup D)$-classes: a diagram over
+$Y$ has no $A$-edge, as in the proof of Theorem~\ref{thm:HA}, and, since
+$O(Y) = O(X)$ and the labels of $Y$ with colours in $A$ are dual for $A$ to
+nothing there, the two saturation conditions coincide.
+Theorem~\ref{thm:HA}, with $B = A \cup D$ and $W$ empty, gives a surjection,
+preserving labelled residuals, from the $(A \cup D)$-classes of $Y$ onto those
+of $X$. $\Hide_D(Y)$ lists the residuals of the former and
+$\Hide_{A \cup D}(X)$ those of the latter, so they have the same set of labelled
+stars, and their supports are $O(Y) = O(X)$ and $O(X)$. The families agree with
+multiplicities when, for each labelled entry, the two numbers of classes are
+equal; as the fibres are finite (Theorem~\ref{thm:HA}(2)), this holds for an
+entry with infinitely many classes in $\Cl_{A \cup D}(X)$, and for one with
+finitely many exactly when the surjection is injective over it. The last
+clause is \RigP{A}{A \cup D}.
+\end{proof}
+
+\begin{theorem}[The algebra of hiding]\label{thm:algebra}
+Let $X$, $Y$ and $Z$ be enriched objects, and $A$, $C$ and $D$ selections closed
+under $\op$.
 \begin{enumerate}
-\item the associativity of union itself;
-\item the congruence of contextual equivalence under union and under hiding;
-\item the coherence of repeated hiding and execution.
+\item[(i)] \emph{Union.} $\uplus$ is associative and commutative, with unit
+  $(\emptyset, \emptyset)$, up to reindexing.
+\item[(ii)] \emph{Congruence.} For private colours $P$, $\equivE$ and $\equivN$
+  are congruences for union with objects in which no colour of $P$ occurs. If
+  $X \equivE Y$ for $P$, then $\Hide_c(X) \equivE \Hide_c(Y)$ for
+  $P \cup \{c\}$; the same holds for $\equivN$ when $X$ and $Y$ both satisfy
+  \RigP{\{c\}}{\mathcal{C}}, where $\mathcal{C}$ is the set of all colours.
+\item[(iii)] \emph{Coherence.} If $A \cap D = \emptyset$, then
+  $\Hide_D(\Hide_A(X)) \approx_{\mathrm{set}} \Hide_{A \cup D}(X)
+  \approx_{\mathrm{set}} \Hide_A(\Hide_D(X))$, with the same obligations; the
+  first relation is $\approx$ when the classes in $\Cl_A(X)$ are rigid on their
+  free ports with a colour in $D$.
+\item[(iv)] \emph{Staging.} For a module $\Psi$ with private colours $P$ and a
+  public colour $c$, $\Hide_c(\Exh_P(\Psi)) \approx_{\mathrm{set}}
+  \Exh_{P \cup \{c\}}(\Psi)$, hence the two are $\equivE$, and they are $\approx$
+  when the classes of $\Psi$ for $P$ are rigid on their free ports of colour
+  $c$. The execution of $c$ inside $\Hide_c$ is saturated relative to the
+  support, and afterwards the support is $\Sigma_\Psi$ without its templates of
+  colour $c$, up to inert templates.
+\item[(v)] \emph{Associativity.} If $C \cap D = \emptyset$, no colour of $C$
+  occurs in $Z$, and no colour of $D$ occurs in $X$, then
+  $(X \mathbin{;_C} Y) \mathbin{;_D} Z \approx_{\mathrm{set}}
+  X \mathbin{;_C} (Y \mathbin{;_D} Z)$, hence the two are $\equivE$; they are
+  $\approx$ when the classes of $X \uplus Y \uplus Z$ for $C$ are rigid on their
+  free ports with a colour in $D$, and those for $D$ on their free ports with a
+  colour in $C$.
+\item[(vi)] \emph{Idempotence.} $\Hide_A(\Hide_A(X)) = \Hide_A(X)$, so the
+  enriched execution, extended to enriched objects as $\Hide_P$, is
+  idempotent.
 \end{enumerate}
-The first is easy: union is associative and commutative up to the indexing of
-stars, since it is the disjoint union of constellations together with the
-union of supports.
-% status of target 1: immediate from the provisional definition.
+Without the rigidity hypotheses, the relations of (iii) to (v) need not be
+$\approx$ (Example~\ref{ex:hiding-twice}). Whether $\equivN$ is a congruence
+for hiding without rigidity is open.
+\end{theorem}
+% status: hand proof (SPEC), checked by the coordinator (record 7527128604);
+% Theorem B of the note's "For the paper", Sections 1.4 and 5. An
+% adversarial check of it is running (record 7527128604, "Next").
 
-\begin{definition}[Contextual equivalence; provisional]\label{def:ctx-equiv}
-Call an enriched constellation \emph{admissible} if it is built from plain
-constellations by embedding, union and hiding. Two admissible $X$ and $X'$ are
-\emph{contextually equivalent}, $X \approx X'$, when
-$\proj(X \uplus Y) \eqE \proj(X' \uplus Y)$ for every admissible $Y$ in which no
-colour hidden in $X$ or $X'$ occurs.
-\end{definition}
+\begin{proof}[Proof sketch]
+(i) is immediate from Definition~\ref{def:enriched}. (ii) If $X \equiv Y$ for $P$
+and $Z$ is free of $P$, then for every context $W$ admissible for $X \uplus Z$,
+the object $Z \uplus W$ is admissible for $X$, which gives the congruence for
+union in both readings; this is where contexts must be enriched. For hiding,
+if $W$ is free of $P \cup \{c\}$, then
+\[
+  \Ex(\Hide_c(X) \uplus W) \eqE \Ex(X \uplus W) \eqE \Ex(Y \uplus W) \eqE
+  \Ex(\Hide_c(Y) \uplus W),
+\]
+by Theorem~\ref{thm:HA}, the hypothesis and Theorem~\ref{thm:HA} again; under
+the rigidity hypothesis, the same chain holds for $\eqN$. (iii) is
+Proposition~\ref{prop:coherence}, applied in both orders. (iv) follows from
+Propositions~\ref{prop:enrichment-hiding} and~\ref{prop:coherence}, with
+$A = P$ and $D = \{c\}$, and Lemmas~\ref{lem:pruning}
+and~\ref{lem:support-after-hiding}. (v) If $Z$ is free of $C$, then
+$\Hide_C(E) \uplus Z \approx \Hide_C(E \uplus Z)$ for every $E$: no edge with a
+colour in $C$ meets $Z$, so the $C$-classes of $E \uplus Z$ are those of $E$
+and the single stars of $Z$, and $O(Z)$ has no colour of $C$. Hence
+$(X \mathbin{;_C} Y) \mathbin{;_D} Z \approx
+\Hide_D(\Hide_C(X \uplus Y \uplus Z))$ and, symmetrically,
+$X \mathbin{;_C} (Y \mathbin{;_D} Z) \approx \Hide_C(\Hide_D(X \uplus Y \uplus
+Z))$, since hiding and union preserve $\approx$ and $\approx_{\mathrm{set}}$;
+(iii) relates the two. (vi) The labels of $\Hide_A(X)$ with a colour in $A$ are
+dual for $A$ to nothing in $O(X) = O(\Hide_A(X))$, so the classes of
+$\Hide_A(X)$ for $A$ are its single stars, each its own residual, and the
+support becomes $O(X)$ again.
+\end{proof}
 
-\begin{conjecture}[Hiding adequacy and coherence]\label{conj:hiding}
-Let $X$ and $Y$ be admissible, and $P$ a selection closed under $\op$ whose
-colours do not occur in $Y$.
-\begin{enumerate}
-\item \emph{Hiding adequacy:}
-  $\proj(\Hide_P(X) \uplus Y) \eqE \proj(X \uplus Y)$.
-\item \emph{Coherence:} $\Hide_Q(\Hide_P(X)) \approx \Hide_{P \cup Q}(X)$ for
-  every selection $Q$ closed under $\op$ and disjoint from $P$, and
-  $\Hide_P(X) \uplus Y \approx \Hide_P(X \uplus Y)$.
-\end{enumerate}
-\end{conjecture}
-% status: conjecture. Proposed, not yet proved; agent SPEC is working on it
-% (records 7524947836 and 7525354140). The case X = iota(Psi), Y = iota(T)
-% of item 1 is Theorem thm:B2, through the stub encoding.
-% TODO(author-walkthrough): a worked example of hiding twice, such as two
-% modules joined on a shared public colour that is then hidden, computed
-% both ways, once SPEC's specification fixes the definitions.
+\begin{example}[Hiding twice: the order matters on counts]\label{ex:hiding-twice}
+Let $X := \iota([+b, -b, +e] + [-e, a] + [-e, d])$, with $b$ and $e$ of arity
+zero and $a$ and $d$ uncoloured constants: Example~\ref{ex:symmetry} as one
+object. We follow the residual $[a, d]$.
+\begin{itemize}
+\item \emph{Hiding $b$, then $e$.} The classes of $X$ for $b$ are the cycles
+  $C_k$ of $k \ge 1$ copies of $[+b, -b, +e]$, each $+b$ linked to the next
+  copy's $-b$, and the single stars $[-e, a]$ and $[-e, d]$, which have no
+  $b$-port. So $\Hide_b(X)$ has the labelled stars $[+e^k]$, one for each
+  $k \ge 1$, with the $k$ free ports of $C_k$ in a fixed order, and the stars
+  $[-e, a]$ and $[-e, d]$; its support is $O(X)$. Hiding $e$ then caps each
+  position of $[+e^k]$ by a copy of $[-e, a]$ or of $[-e, d]$. An isomorphism
+  fixes the vertex $[+e, +e]$ and its positions, so capping position~1 with
+  $a$ and position~2 with $d$, or the converse, gives two classes.
+  $\Hide_e(\Hide_b(X))$ has the labelled star $[a, d]$ twice.
+\item \emph{Hiding $e$, then $b$.} The classes of $X$ for $e$ are the pairs
+  $[+b, -b, +e] \lk{e} [-e, a]$ and $[+b, -b, +e] \lk{e} [-e, d]$, which are
+  trees, so $\Hide_e(X)$ has the labelled stars $[+b, -b, a]$ and
+  $[+b, -b, d]$. Hiding $b$ then forms cycles of these stars, counted up to
+  rotation, and for the residual $[a, d]$ there is one class: the $2$-cycle of
+  $[+b, -b, a]$ and $[+b, -b, d]$. $\Hide_b(\Hide_e(X))$ has $[a, d]$ once.
+\item \emph{Hiding both at once.} A class of $X$ for $\{b, e\}$ is a cycle $C_k$
+  with each $+e$ capped. For $[a, d]$, the cycle $C_2$ is capped by $a$ on one
+  copy and by $d$ on the other, and the rotation of $C_2$ exchanges the two
+  cappings, so there is one class. $\Hide_{\{b, e\}}(X)$ has $[a, d]$ once.
+\end{itemize}
+On sets the three agree, as Theorem~\ref{thm:algebra}(iii) says. On counts,
+hiding $b$ first loses the rotation of $C_2$, which exchanges the two free
+$e$-ports of the class: the rigidity hypothesis of
+Proposition~\ref{prop:coherence} fails for $A = \{b\}$ and $D = \{e\}$. The
+classes for $e$ are trees, hence rigid, and hiding $e$ first agrees with hiding
+both. The same count gives $[a, a, d]$ three times after hiding $b$ first, and
+once otherwise.
+\end{example}
+% Computed by agent SPEC (note, Sections 11 D and F) and rerun by the
+% coordinator, who checked it by hand (record 7527128604). The walkthrough
+% in words and the count for [a, a, d] are MS's (no record).
 
-The conjecture is stated on sets of entries. On counts, a version would need
-rigidity hypotheses on the hidden classes, as in Section~\ref{sec:rigidity}:
-labels and support do not record the symmetries of hidden classes, and the
-symmetric boundary of Section~\ref{sec:symmetric} defeats them.
-
-\begin{remark}[What adequacy would give]\label{rem:adequacy-gives}
-If hiding adequacy holds, so does the rest. Contextual equivalence is a
-congruence for union with any admissible $Z$ in which no colour hidden in $X$
-or $X'$ occurs, by its definition, since $Z \uplus Y$ is then an admissible
-context. It is a congruence for hiding: if $X \approx X'$, then
-$\proj(\Hide_P(X) \uplus Y) \eqE \proj(X \uplus Y) \eqE \proj(X' \uplus Y) \eqE
-\proj(\Hide_P(X') \uplus Y)$. And three applications of adequacy give
-$\proj(\Hide_Q(\Hide_P(X)) \uplus Y) \eqE \proj(X \uplus Y) \eqE
-\proj(\Hide_{P \cup Q}(X) \uplus Y)$, which is the first half of coherence.
+\begin{remark}[The counting obstruction]\label{rem:counting-obstruction}
+In Example~\ref{ex:hiding-twice}, the two classes of $\Hide_e(\Hide_b(X))$ with
+residual $[a, d]$ differ only in which position of $[+e, +e]$ each marker is
+attached to. The labels and the support are the same at both positions, so no
+change to labels or support identifies the two classes. What would repair the
+counts is the action of the automorphism group of each hidden class on its
+boundary: a symmetry-preserving reconstruction, which we defer
+(Section~\ref{sec:discussion}). By Theorem~\ref{thm:HA}(2), hiding adds
+classes exactly through automorphisms of hidden classes that move attached
+ports, so witness symmetry is the precise obstruction to hiding on counts. For
+ordinary execution it is one of the mechanisms that a failure on counts can
+exhibit, competition being another (Proposition~\ref{prop:classification}).
 \end{remark}
-% status: hand, MS, in this draft (no record); not checked. It assumes
-% that the side conditions on colours compose as stated.
+% status: hand (SPEC), checked by the coordinator (record 7527128604), as
+% the counting obstruction of the note's Theorem B. The comparison with
+% ordinary execution is MS's (no record).
 
-Three points are where a proof could fail. Labels are taken up to renaming,
-so two rays of one star whose labels shared a variable no longer share it;
-this is harmless for one round (record 7524947836) and unproved for repeated
-hiding. The support grows with every union and hiding, so (N3) would need a
-rule for discarding redundant support. And the conjecture says nothing on
-counts.
+\begin{remark}[What adequacy gives by itself]\label{rem:adequacy-gives}
+Three applications of Theorem~\ref{thm:HA} give
+$\Ex(\Hide_D(\Hide_A(X)) \uplus W) \eqE \Ex(X \uplus W) \eqE
+\Ex(\Hide_{A \cup D}(X) \uplus W)$ for every $W$ free of $A \cup D$, so
+$\Hide_D \circ \Hide_A$ and $\Hide_{A \cup D}$ are $\equivE$; and, as in the
+proof of Theorem~\ref{thm:algebra}(ii), $\equivE$ is a congruence for hiding.
+Proposition~\ref{prop:coherence} is stronger: the two hidings have the same
+labelled stars.
+\end{remark}
+% status: hand, reported (SPEC, record 7527128604). This draft's earlier
+% conditional remark (MS, no record), now unconditional; the chain of
+% equivalences is also SPEC's proof of Theorem thm:algebra(ii) on sets,
+% which the coordinator checked.
 
-\paragraph{What each outcome would mean.}
-If the conjecture holds, enriched constellations are reusable interfaces on
-sets of entries: hiding can be applied in any grouping and any order without
-changing what any admissible context observes, and Remark~\ref{rem:analogue}
-extends from one round to any number. If it fails, the failure is a further
-loss of information of the kind of Section~\ref{sec:obstructions}, now for
-enriched execution, and what this section establishes is contextual adequacy
-for one round, Theorems~\ref{thm:B1} and~\ref{thm:B2}, which stands either way.
-If it holds under further hypotheses, these are conditions on enriched
-constellations, to be set beside those of Section~\ref{sec:conditions}.
+Plain contexts are as strong as enriched ones when they may use fresh colours:
+then the equivalences of Definition~\ref{def:ctx-equiv} are the same whether
+they quantify over plain or over enriched contexts, through the gadget and the
+stubs. If contexts are confined to narrow ones, this is open.
+Theorem~\ref{thm:HA} does not depend on it, since it is proved for enriched
+contexts directly.
+% status: hand, reported (SPEC, record 7527128604); the note's Proposition
+% 5.3, not checked by the coordinator.
+
+\paragraph{What hiding gives.}
+Enriched objects are reusable interfaces on sets of entries: hiding can be
+applied in any grouping and any order without changing the sets of entries
+that any admissible context observes. On counts they are reusable under
+rigidity of the hidden classes on
+their attached ports, which holds in particular when each hidden execution is
+finite. Without it, hiding never loses an entry and can only add classes, and
+it adds them only through automorphisms of hidden classes that move attached
+ports, that is, through witness symmetry. The results keep five kinds of
+compositionality apart: contextual adequacy (Corollary~\ref{cor:T7}), recovery
+of ordinary execution (Corollary~\ref{cor:N2}), closure under union with
+disjoint private colours (Proposition~\ref{prop:union}), congruence and
+coherence of hiding, and associativity of the composition it defines
+(Theorem~\ref{thm:algebra}).
+
+The price of labels is that $\Exh_P(\Psi)$ is not a plain constellation.
+Section~\ref{sec:limits} shows, for the classes of plain constellations stated
+there, that with variables a plain constellation cannot do the same job without
+keeping an internal link, and that counting classes across a symmetric boundary
+needs a private cycle.
 
 % ===========================================================================
 \section{Limits of reconstruction}\label{sec:limits}
@@ -2583,9 +3216,9 @@ experimental proof of concept.
 % ===========================================================================
 \section{Formal verification and discussion}\label{sec:formal}
 % ===========================================================================
-% DRAFT. Statuses as at main e947a025; to be updated as the formalisation
-% of Section 4 (record 7524947836) and the specification of Section 5
-% progress.
+% DRAFT. Statuses as at main e947a025 and record 7527128604; to be updated
+% as the formalisation of Section 4 (record 7524947836) and the adversarial
+% check of Section 5 (record 7527128604) progress.
 
 \emph{This section is a draft.}
 
@@ -2610,8 +3243,10 @@ Tables~\ref{tab:corr-a} and~\ref{tab:corr-b} give the status of each result.
 ``Lean'' names a declaration on the library's main branch at commit
 \texttt{e947a025}. ``Hand proof, checked by the coordinator'' means a proof on
 paper by one of the project's agents, checked by hand by the project's
-coordinator; ``hand'' alone means a proof on paper not yet checked. ``In
-formalisation'' means that a Lean proof is in progress; the expansion and
+coordinator; ``hand'' alone means a proof on paper not yet checked, and
+``hand, reported'' a proof given in an agent's note and not reproduced or
+checked here. ``Computed'' means a run of the project's enumeration scripts.
+``In formalisation'' means that a Lean proof is in progress; the expansion and
 contraction lemmas and the principal theorem of Section~\ref{sec:conditions}
 are being formalised now. The counterexamples added by PR~588 are on the main
 branch and are cited in Table~\ref{tab:audit}. Of the pull requests that concern
@@ -2683,14 +3318,27 @@ to~\ref{sec:conditions}.}
 \toprule
 Result & Status & Lean declaration \\
 \midrule
+Propositions~\ref{prop:embedding} and~\ref{prop:enrichment-hiding},
+  Lemmas~\ref{lem:pruning} and~\ref{lem:support-after-hiding} & hand proof,
+  checked by the coordinator & --- \\
+Theorem~\ref{thm:HA}, Remark~\ref{rem:rig-not-necessary},
+  Corollaries~\ref{cor:T7} and~\ref{cor:N2}, Proposition~\ref{prop:union} &
+  hand proof, checked by the coordinator; an adversarial check is running &
+  --- \\
+Proposition~\ref{prop:coherence}, Theorem~\ref{thm:algebra},
+  Remark~\ref{rem:counting-obstruction} & hand proof, checked by the
+  coordinator, who corrected the counting clause of
+  Proposition~\ref{prop:coherence}; an adversarial check is running & --- \\
+Example~\ref{ex:enriched}(3), Example~\ref{ex:hiding-twice} & computed, and
+  checked by hand by the coordinator & --- \\
+Example~\ref{ex:enriched}(1) and~(2) & hand, not checked & --- \\
+Theorem~\ref{thm:stubs}, Proposition~\ref{prop:H},
+  Remark~\ref{rem:adequacy-gives}; the gadget, labels and sharing, and plain
+  against enriched contexts (Sections~\ref{sec:representations}
+  and~\ref{sec:algebra}) & hand, reported, not checked & --- \\
 Theorems~\ref{thm:B1} and~\ref{thm:B2} & hand proof, checked by the coordinator
   & --- \\
-The stub encoding of the support (Section~\ref{sec:labelled}) & hand, not
-  checked & --- \\
-Remark~\ref{rem:analogue} & immediate from Theorem~\ref{thm:B2} & --- \\
 Remark~\ref{rem:B2prime} & hand, reported, not checked & --- \\
-Conjecture~\ref{conj:hiding} & conjecture & --- \\
-Remark~\ref{rem:adequacy-gives} & hand, not checked & --- \\
 Theorems~\ref{thm:C0}, \ref{thm:C1} and~\ref{thm:C1prime},
   Lemma~\ref{lem:probes} & hand proof, checked by the coordinator & --- \\
 Remark~\ref{rem:C2} & computed, not checked & --- \\
@@ -2727,17 +3375,25 @@ maximality condition decided on templates, and we do not claim it for other
 calculi.
 
 \paragraph{Symmetries.}
-Section~\ref{sec:symmetric} shows that counting classes needs data about the
-symmetries of hidden classes, which neither labels nor support provide. Earlier
-work on the project summarised boundaries by their automorphism groups (record
+Section~\ref{sec:symmetric} and Remark~\ref{rem:counting-obstruction} show that
+counting classes needs data about the symmetries of hidden classes, which
+neither labels nor support provide: a plain constellation needs a private
+cycle, and hiding in stages loses the rotation of a hidden class. Earlier work
+on the project summarised boundaries by their automorphism groups (record
 7417029025). A reconstruction that preserves symmetries is deferred to later
 work.
 
 \paragraph{Open problems.}
-The principal one is Conjecture~\ref{conj:hiding}: whether hiding composes,
-which decides whether enriched constellations are reusable interfaces. Others
-are the cycle case of Question~\ref{q:cycle}, a version of the conjecture for
-counting classes, and whether Theorem~\ref{thm:surjection} subsumes the
+On counts, whether $\equivN$ is a congruence for hiding without rigidity
+(Theorem~\ref{thm:algebra}(ii)), and a reconstruction that keeps the action of
+each hidden class's automorphisms on its boundary, which would repair the
+counts of Example~\ref{ex:hiding-twice}. For public links, a criterion for the
+closed cycle-only case of Question~\ref{q:cycle}. For representations, whether
+plain contexts confined to narrow ones are as strong as enriched ones
+(Section~\ref{sec:algebra}), and a bound on the number of links that a plain
+representation needs, beyond the bound class by class of
+Section~\ref{sec:variables}. For the formalisation, Theorems~\ref{thm:HA}
+and~\ref{thm:algebra}, and whether Theorem~\ref{thm:surjection} subsumes the
 library's results on linear pairs (Section~\ref{sec:library-relation}).
 
 \paragraph{Beyond this paper.}
