@@ -1,31 +1,114 @@
 import TranscendentalSyntax.ExecutionSplitting
 import TranscendentalSyntax.ExecutionUnion
+import TranscendentalSyntax.PartialExecutionEntries
 import TranscendentalSyntax.StagedExecution
 
 /-!
 # Expanding a staged diagram
 
 A diagram over the staged constellation `Ψ′ ⊎ Ex(Ψ)` (`StagedExecution`) expands into one over
-the union `Ψ′ ⊎ Ψ`: each star of `Ex(Ψ)` is replaced by the representative of its class, and each
-edge is attached at the corresponding free port (agent CMP's note on #58, record 7523996610,
-§1.2, as corrected by records 7524947836 and 7525354140).
-- **Expanding along blocks** (`BlockExpansion`). A block for a star (`StarBlock`) is a
-  ray-injective diagram with a principal solution and a bijection of the star's positions with
-  its free ports along which the renamed star is its output. A ray-injective diagram `Δ` with a
-  block for each star of its constellation glues into a diagram with the blocks at `Δ`'s
-  vertices and a link at each of `Δ`'s edges (`BlockExpansion.gluing`,
-  `BlockExpansion.expanded`). The links are dual (`BlockExpansion.endSource_dual`, by
-  `SourceDualDescent.dual_of_subst`); the expansion is ray-injective
-  (`BlockExpansion.expanded_rayInjective`), correct when `Δ` is
-  (`BlockExpansion.expanded_correct`), and saturated when `Δ` is and a free port of a block
-  linkable in the new constellation comes from a linkable ray of its star
-  (`BlockExpansion.expanded_saturated`).
-- **The staged blocks** (`stagedBlock`): a star of `Ψ′` keeps the one-vertex diagram on it
-  (`evenBlock`); a star of `Ex(Ψ)` gets the aligned representative of its class, moved into the
-  union (`oddBlock`, `classMap`), attached through `execPort` and renamed by `execVariant`. The
-  saturation condition holds under (L1) and (L2) (`stagedBlock_linkable`).
-- **The staged expansion** (`stagedExpansion`) is ray-injective and correct with no hypothesis,
-  and saturated under (L1) and (L2) (`stagedExpansion_saturated`).
+the union `Ψ′ ⊎ Ψ`: each star of `Ex(Ψ)` is replaced by the representative of its class, each
+star of `Ψ′` stays, and each edge is attached at the corresponding free ports (agent CMP's note on
+#58, record 7523996610, §1.2, as corrected by records 7524947836 and 7525354140). This module
+proves the expansion lift, `StagedExpansionLift`, from (L1) and (L2) alone
+(`stagedExpansionLift_holds`):
+- **Expanding along blocks** (`BlockExpansion`), for any constellations `R` and `Φ`. A *block* for
+  a star (`StarBlock`) is a ray-injective diagram over `Φ` with a principal solution and a
+  bijection of the star's positions with its free ports, along which the star, renamed by one
+  permutation, is the block's output. A ray-injective diagram `Δ` over `R` with a block for each
+  star glues into a diagram over `Φ`, with the block of each vertex's star at that vertex and a
+  link for each edge, attached at the blocks' free ports for the edge's ends
+  (`BlockExpansion.gluing`, `BlockExpansion.expanded`, `BlockExpansion.linkEnd_of_port`).
+  - The links are dual (`BlockExpansion.endSource_dual`): an edge's rays are renamed plain
+    instances of the blocks' rays, and duality descends from instances
+    (`SourceDualDescent.dual_of_subst`, the note's (F1)).
+  - The expansion is ray-injective (`BlockExpansion.expanded_rayInjective`), and correct when `Δ`
+    is (`BlockExpansion.expanded_correct`): the blocks' principal solutions followed by `Δ`'s
+    solve it (`BlockExpansion.liftSolution_solves`, the note's (F2)).
+  - It is saturated when `Δ` is and each free port of a block that is linkable in `Φ` comes from
+    a ray of its star that is linkable in `R` (`BlockExpansion.expanded_saturated`).
+  - **It keeps the entry** (`BlockExpansion.rayInjectiveExecution_expanded`). The free ports of
+    `Δ` are those of the expansion (`BlockExpansion.freePorts`), and along them each output is an
+    instance of the other: the expansion's principal solution factors through the blocks'
+    (`ScopedEquation.PrincipalFamilySolution.factor_substAcross`,
+    `BlockExpansion.expansion_output_instance`), and `liftSolution` with `Δ`'s solves the
+    expansion (`BlockExpansion.presented_output_instance`). So the outputs are variants
+    (`BlockExpansion.expansion_outputVariant`). This is `PartialExecutionEntries`'s argument,
+    whose blocks are the aligned classes of `Ex_B(Φ)`, for any blocks.
+- **The staged blocks** (`stagedBlock`). A star of `Ψ′`, at an even index, keeps the one-vertex
+  diagram on it (`StagedExpansion.evenBlock`). A star of `Ex(Ψ)`, at an odd index, gets the
+  representative of its class (`StagedExpansion.oddBlock`, `StagedExpansion.oddBlock_diagram`):
+  the class's aligned presentation, moved to the odd indices of the union
+  (`StagedExpansion.classMap`), attached through `execPort`
+  (`StagedExpansion.oddBlock_port_forward_val`) and renamed by `execVariant`. The saturation
+  condition holds by (L1) at the blocks of stars of `Ex(Ψ)`, whose classes are saturated in `Ψ`,
+  and by (L2) at the stars of `Ψ′` (`stagedBlock_linkable`).
+- **The staged expansion** (`stagedExpansion`) is ray-injective and correct with no hypothesis
+  (`stagedExpansion_rayInjective`, `stagedExpansion_correct`), saturated under (L1) and (L2)
+  (`stagedExpansion_saturated`), and keeps the entry with no hypothesis
+  (`rayInjectiveExecution_stagedExpansion`).
+- **Its blocks can be recovered.** No edge of a diagram over `Ψ′ ⊎ Ex(Ψ)` joins two stars of
+  `Ex(Ψ)` (`StagedExpansion.dependencyEdge_even`, by `rayInjectiveExecutionRaw_no_dependencyEdge`),
+  so no link of the expansion joins two stars of `Ψ` (`stagedExpansion_not_innerEdge_linkEdge`),
+  while every edge of a block does (`stagedExpansion_innerEdge_embedEdge`). So the blocks are
+  exactly the components of the expansion's edges between stars of `Ψ` (`StagedExpansion.InnerEdge`,
+  `stagedExpansion_innerWalk_iff`, `stagedExpansion_component_eq_iff`).
+- **The lift.** The expansion of a class's presentation on the raw constellation
+  (`RayInjectiveCorrectSaturatedDiagram.onRaw`) is a correct saturated class over the union
+  (`stagedExpansionClass`) with the class's entry (`rayInjectiveExecution_stagedExpansionClass`).
+  That gives the lift under (L1) and (L2) (`stagedExpansionLift_of_conditions`), and so the target
+  (`stagedExpansionLift_holds`).
+
+**Interface for the later steps.** Two later steps of the plan for Theorem A1 build on this
+module: M6, the round trip with the contraction and the surjection, and M7, the expansion on
+isomorphism classes. The docstrings of the declarations they use say so:
+- the correspondence of `Δ`'s vertices with the expansion's blocks: `BlockExpansion.gluing_part`,
+  `GluingData.embed` and `Gluing.vertexPart`, with the links at the blocks' free ports
+  (`BlockExpansion.linkEnd_eq`, `BlockExpansion.linkEnd_of_port`);
+- the correspondence of a star's rays with its block's free ports: `StarBlock.port`, through
+  `execPort` for a star of `Ex(Ψ)` (`StagedExpansion.oddBlock_port_forward_val`), and of `Δ`'s free
+  ports with the expansion's (`BlockExpansion.freePorts`, `BlockExpansion.blockPort`);
+- the representative of each class, named once (`StagedExpansion.classMap`), and the blocks as the
+  components of the edges between stars of `Ψ` (`stagedExpansion_component_eq_iff`);
+- the entry (`BlockExpansion.rayInjectiveExecution_expanded`,
+  `rayInjectiveExecution_stagedExpansion`) and the expansion of a class (`stagedExpansionClass`).
+
+**Not claimed.** That isomorphic diagrams over `Ψ′ ⊎ Ex(Ψ)` have isomorphic expansions (M7); that
+the expansion on classes is onto, or inverse to the contraction (M6, which needs (Sep)); that it
+is injective when the blocks have only trivial automorphisms; anything about multiplicities.
+
+**Choices.**
+- Blocks are data (`StarBlock`), over any constellations, so one gluing serves every expansion of
+  stars into diagrams. The staged block at a vertex depends only on the vertex's occurrence.
+- The representative of a class is its aligned presentation
+  (`RayInjectiveCorrectSaturatedDiagram.aligned`, built from the library's one chosen presentation
+  of each class), named once, moved into the union, as `StagedExpansion.classMap`. No use site
+  chooses again.
+- A star of `Ψ′` gets the one-vertex diagram on it, renamed by the identity.
+- On classes, the expansion takes the class's presentation on the raw constellation
+  (`RayInjectiveCorrectSaturatedDiagram.onRaw`), one for each class.
+- An edge between two stars of `Ψ` is read off the parity of its ends' labels
+  (`StagedExpansion.InnerEdge`), as `RawConstellation.disjointUnion` puts `Ψ` at the odd indices.
+- Each lemma takes only the hypotheses it uses. Objectivity and `OpClosed S`, which
+  `StagedExpansionLift` carries, are used nowhere.
+
+**`Classical.choice`.** Every declaration depends on it except `IndexBijection.finCast`,
+`RawStar.ray_cast`, `PresentedDiagram.singleFreePorts`, `BlockExpansion.occ`,
+`BlockExpansion.endVertex`, `BlockExpansion.endRay`, `BlockExpansion.endRay_index`,
+`BlockExpansion.freePosition`, `BlockExpansion.position_lt_of_available` and
+`StagedExpansion.InnerEdge`. It enters through the library's notions the declarations mention:
+`presentedDiagramOver`, the ray at a free port (`DiagramOver.freeRay`), the classes and their
+presentations, and the execution. The module's own uses: `BlockExpansion.portPosition` decides
+whether a port is free, and `BlockExpansion.expansion_output_instance` chooses a factor for each
+block. The representative of a class, and the identification of a star of `Ex(Ψ)` with it, come
+from the library's choices (`RayInjectiveCorrectSaturatedDiagram.aligned`, `execClass`,
+`execVariant`, `execPort`).
+
+Scope: the ray-injective reconstruction of ES2022's execution (Def 2.27), with ES2022's
+correctness and saturation as maximality (`rayInjectiveSaturated_iff_freePort_not_linkable`),
+under `hMGU`. The union is #174's `RawConstellation.disjointUnion`, with `Ψ′` at the even indices
+and `Ψ` at the odd ones, and entries are α-classes of stars up to reindexing. The results are
+original, not a source's claim (#58 record 7523996610).
 -/
 
 namespace TranscendentalSyntax.SourceStellar
@@ -316,10 +399,20 @@ noncomputable def gluing (hi : DiagramRayInjective (presentedDiagramOver δ)) : 
   ends_free := ends_free block δ
   ends_distinct := ends_distinct block δ hi
 
-/-- **The expanded diagram**, presented on `Φ`. -/
+/-- **The expanded diagram**, presented on `Φ` (M6's and M7's interface). -/
 noncomputable def expanded (hi : DiagramRayInjective (presentedDiagramOver δ)) :
     PresentedDiagram Φ S :=
   (gluing block δ hi).glued
+
+/-- **The block at each vertex of `Δ` is a part of the expansion** (M6's and M7's interface):
+vertex `a` of the block at `v` is `(gluing block δ hi).embed v a`, every vertex of the
+expansion is one (`GluingData.vertex_cases`), and `Gluing.vertexPart` reads `v` back
+(`Gluing.vertexPart_embed`). The links attach at the blocks' free ports (`linkEnd_eq`,
+`linkEnd_of_port`). -/
+theorem gluing_part (hi : DiagramRayInjective (presentedDiagramOver δ))
+    (v : Fin δ.presentation.graph.vertexCount) :
+    (gluing block δ hi).part v = (atVertex block δ v).diagram :=
+  rfl
 
 /-- **It is ray-injective**, as the blocks are. -/
 theorem expanded_rayInjective (hi : DiagramRayInjective (presentedDiagramOver δ)) :
@@ -340,6 +433,28 @@ noncomputable def partLift {W : Type}
     ((atVertex block δ v).permutation.backward
       ((ScopeCode.forFin (partSize block δ v)).encode b y)))
 
+/-- An edge's ray at its end, without colours, is the block's source ray there, without
+colours, under the block's principal solution, renamed back. -/
+theorem endRay_underlying (g : Fin δ.presentation.graph.edgeCount) (b : Bool) :
+    Term.underlying (endRay δ g b).value = Term.rename
+      (atVertex block δ (endVertex δ g b)).permutation.backward
+      ((ScopedTerm.subst (atVertex block δ (endVertex δ g b)).solution.substitution
+        (ScopedTerm.fromTerm (endPort block δ g b).val.vertex
+          (Term.underlying (endSource block δ g b).value))).toSource
+        (ScopeCode.forFin (partSize block δ (endVertex δ g b)))) := by
+  let P := atVertex block δ (endVertex δ g b)
+  let ρ := P.permutation
+  let c := ScopeCode.forFin (partSize block δ (endVertex δ g b))
+  let a := (endPort block δ g b).val.vertex
+  have hray : (endRay δ g b).value = Term.rename ρ.backward
+      ((ScopedTerm.subst P.solution.substitution
+        (ScopedTerm.fromTerm a (endSource block δ g b).value)).toSource c) := by
+    rw [← Term.rename_backward_forward ρ (endRay δ g b).value, endRay_value,
+      SourceDualDescent.toSource_subst_fromTerm]
+  rw [hray, Term.underlying_rename, ScopedTerm.toSource_underlying,
+    ScopedTerm.underlying_subst_plain _ P.solution.plain_substitution,
+    ScopedTerm.fromTerm_underlying]
+
 /-- At an end of an edge, `Δ`'s equation side, moved by `κ`, is the block's output side
 with `partLift` substituted. -/
 theorem endEquation_side {W : Type}
@@ -353,22 +468,8 @@ theorem endEquation_side {W : Type}
         (ScopedTerm.subst (atVertex block δ (endVertex δ g b)).solution.substitution
           (ScopedTerm.fromTerm (endPort block δ g b).val.vertex
             (Term.underlying (endSource block δ g b).value))) := by
-  let P := atVertex block δ (endVertex δ g b)
-  let ρ := P.permutation
-  let c := ScopeCode.forFin (partSize block δ (endVertex δ g b))
-  let a := (endPort block δ g b).val.vertex
-  have hray : (endRay δ g b).value = Term.rename ρ.backward
-      ((ScopedTerm.subst P.solution.substitution
-        (ScopedTerm.fromTerm a (endSource block δ g b).value)).toSource c) := by
-    rw [← Term.rename_backward_forward ρ (endRay δ g b).value, endRay_value,
-      SourceDualDescent.toSource_subst_fromTerm]
-  have hund : Term.underlying (endRay δ g b).value = Term.rename ρ.backward
-      ((ScopedTerm.subst P.solution.substitution
-        (ScopedTerm.fromTerm a (Term.underlying (endSource block δ g b).value))).toSource c) := by
-    rw [hray, Term.underlying_rename, ScopedTerm.toSource_underlying,
-      ScopedTerm.underlying_subst_plain _ P.solution.plain_substitution,
-      ScopedTerm.fromTerm_underlying]
-  rw [hund, ScopedTerm.subst_fromTerm_rename_toSource, ScopedTerm.substAcross_substAcross]
+  rw [endRay_underlying, ScopedTerm.subst_fromTerm_rename_toSource,
+    ScopedTerm.substAcross_substAcross]
   rfl
 
 /-- **The blocks' principal solutions, followed by a substitution `τ` on `Δ`'s vertices**
@@ -457,7 +558,7 @@ theorem expanded_correct (hi : DiagramRayInjective (presentedDiagramOver δ))
 /-! ### Saturation -/
 
 /-- **The end of a link at a port of `Δ` is the corresponding free port of the block
-there.** -/
+there** (M6's interface): the block's port for the position of the star (`StarBlock.port`). -/
 theorem linkEnd_of_port (v : Fin δ.presentation.graph.vertexCount)
     (k : Fin (R.starAt (occ δ v)).1) (g : Fin δ.presentation.graph.edgeCount) (b : Bool)
     (h : cond b (δ.presentation.leftPort g) (δ.presentation.rightPort g) = ⟨v, k.val⟩) :
@@ -525,11 +626,354 @@ theorem expanded_saturated (hi : DiagramRayInjective (presentedDiagramOver δ))
     (port_free_of_noLink block δ v ⟨⟨a, pos⟩, hpart⟩ hnolink)
     ((PresentedDiagram.linkable_iff δ _).mpr (hlink (occ δ v) ⟨⟨a, pos⟩, hpart⟩ hl'))
 
+/-! ### Free ports -/
+
+/-- An available port of `Δ` is a position of the star at its vertex. -/
+theorem position_lt_of_available {v : Fin δ.presentation.graph.vertexCount} {k : Nat}
+    (h : PortAvailable (presentedDiagramOver δ) ⟨v, k⟩) : k < (R.starAt (occ δ v)).1 :=
+  ((presentedDiagramOver δ).portAvailable_iff ⟨v, k⟩).mp h
+
+/-- The position of the star at a free port of `Δ`. -/
+def freePosition (p : {p // FreePort (presentedDiagramOver δ) p}) :
+    Fin (R.starAt (occ δ p.val.vertex)).1 :=
+  ⟨p.val.position, position_lt_of_available δ p.property.1⟩
+
+/-- **The free port of the block at a free port of `Δ`** (M6's interface): the block's
+port for the position of the star there. -/
+def blockPort (p : {p // FreePort (presentedDiagramOver δ) p}) :
+    {q // FreePort (presentedDiagramOver (atVertex block δ p.val.vertex).diagram) q} :=
+  (atVertex block δ p.val.vertex).port.forward (freePosition δ p)
+
+/-- The origin of an end at a free port of a block is the position of that free port. -/
+theorem endOrigin_port (v : Fin δ.presentation.graph.vertexCount)
+    (q : {q // FreePort (presentedDiagramOver (atVertex block δ v).diagram) q}) :
+    endOrigin block δ (⟨v, q.val.vertex⟩, q.val.position) =
+      (v, ((atVertex block δ v).port.backward q).val) := by
+  change (v, portPosition block δ v ⟨q.val.vertex, q.val.position⟩) = _
+  unfold portPosition
+  split
+  · rfl
+  · exact absurd q.property ‹_›
+
+/-- **A free port of `Δ` gives a free port of its expansion**: the free port of the block
+at its vertex, which no link uses. -/
+noncomputable def expansionPort (hi : DiagramRayInjective (presentedDiagramOver δ))
+    (p : {p // FreePort (presentedDiagramOver δ) p}) :
+    {q // FreePort (presentedDiagramOver (expanded block δ hi)) q} :=
+  ⟨⟨(gluing block δ hi).embed p.val.vertex (blockPort block δ p).val.vertex,
+      (blockPort block δ p).val.position⟩,
+    ((gluing block δ hi).freePort_embed_iff rfl _ _ _).mpr ⟨(blockPort block δ p).property,
+      fun g b hg => by
+        have h' : (endVertex δ g b,
+            (cond b (δ.presentation.leftPort g) (δ.presentation.rightPort g)).position) =
+            (p.val.vertex, ((atVertex block δ p.val.vertex).port.backward
+              (blockPort block δ p)).val) :=
+          (endOrigin_linkEnd block δ g b).symm.trans
+            ((congrArg (endOrigin block δ) hg).trans (endOrigin_port block δ _ _))
+        have hk : ((atVertex block δ p.val.vertex).port.backward (blockPort block δ p)).val =
+            p.val.position := by
+          unfold blockPort
+          rw [(atVertex block δ p.val.vertex).port.leftInv]
+          rfl
+        have h : (endVertex δ g b,
+            (cond b (δ.presentation.leftPort g) (δ.presentation.rightPort g)).position) =
+            (p.val.vertex, p.val.position) := h'.trans (congrArg (Prod.mk _) hk)
+        apply p.property.2
+        refine ⟨g, ?_⟩
+        have hport : cond b (δ.presentation.leftPort g) (δ.presentation.rightPort g) = p.val :=
+          RayPort.ext (by cases b <;> exact congrArg Prod.fst h) (congrArg Prod.snd h)
+        cases b
+        · exact Or.inr hport
+        · exact Or.inl hport⟩⟩
+
+/-- The free port of `Δ` behind a free port of a block that no link uses. -/
+theorem back_free (v : Fin δ.presentation.graph.vertexCount)
+    (q : {q // FreePort (presentedDiagramOver (atVertex block δ v).diagram) q})
+    (hnolink : ∀ g b, (gluingData block δ).linkEnd g b ≠ (⟨v, q.val.vertex⟩, q.val.position)) :
+    FreePort (presentedDiagramOver δ) ⟨v, ((atVertex block δ v).port.backward q).val⟩ :=
+  ⟨portAvailable_of_ray _ _ (R.rayAt (occ δ v) ((atVertex block δ v).port.backward q)) rfl,
+    port_free_of_noLink block δ v q hnolink⟩
+
+/-- **A free port of the expansion comes from a free port of `Δ`.** -/
+noncomputable def expansionPortBack (hi : DiagramRayInjective (presentedDiagramOver δ))
+    (q : {q // FreePort (presentedDiagramOver (expanded block δ hi)) q}) :
+    {p // FreePort (presentedDiagramOver δ) p} :=
+  let x := (gluing block δ hi).vertexNumbering.forward q.val.vertex
+  have hx : (gluing block δ hi).embed x.1 x.2 = q.val.vertex :=
+    (gluing block δ hi).vertexNumbering.leftInv q.val.vertex
+  have hq : FreePort (presentedDiagramOver (expanded block δ hi))
+      ⟨(gluing block δ hi).embed x.1 x.2, q.val.position⟩ := hx ▸ q.property
+  have hparts := ((gluing block δ hi).freePort_embed_iff rfl x.1 x.2 q.val.position).mp hq
+  ⟨⟨x.1, ((atVertex block δ x.1).port.backward ⟨⟨x.2, q.val.position⟩, hparts.1⟩).val⟩,
+    back_free block δ x.1 ⟨⟨x.2, q.val.position⟩, hparts.1⟩ hparts.2⟩
+
+/-- Reading a free port back at a glued vertex, known to be a given block's vertex. -/
+private theorem back_eq (hi : DiagramRayInjective (presentedDiagramOver δ))
+    (x : (gluing block δ hi).Vertex) (v : Fin δ.presentation.graph.vertexCount)
+    (a : Fin (partSize block δ v)) (hx : x = ⟨v, a⟩) (pos : Nat)
+    (h₁ : FreePort (presentedDiagramOver (atVertex block δ x.1).diagram) ⟨x.2, pos⟩)
+    (h₂ : FreePort (presentedDiagramOver (atVertex block δ v).diagram) ⟨a, pos⟩) :
+    (⟨x.1, ((atVertex block δ x.1).port.backward ⟨⟨x.2, pos⟩, h₁⟩).val⟩ :
+      RayPort δ.presentation.graph) =
+      ⟨v, ((atVertex block δ v).port.backward ⟨⟨a, pos⟩, h₂⟩).val⟩ := by
+  subst hx
+  rfl
+
+theorem expansionPortBack_expansionPort (hi : DiagramRayInjective (presentedDiagramOver δ))
+    (p : {p // FreePort (presentedDiagramOver δ) p}) :
+    expansionPortBack block δ hi (expansionPort block δ hi p) = p := by
+  apply Subtype.ext
+  have hx : (gluing block δ hi).vertexNumbering.forward
+      ((gluing block δ hi).embed p.val.vertex (blockPort block δ p).val.vertex) =
+      ⟨p.val.vertex, (blockPort block δ p).val.vertex⟩ :=
+    (gluing block δ hi).vertexNumbering.rightInv _
+  refine (back_eq block δ hi _ _ _ hx _ _ (blockPort block δ p).property).trans ?_
+  have hk : (atVertex block δ p.val.vertex).port.backward
+      ⟨⟨(blockPort block δ p).val.vertex, (blockPort block δ p).val.position⟩,
+        (blockPort block δ p).property⟩ = freePosition δ p :=
+    (atVertex block δ p.val.vertex).port.leftInv _
+  exact RayPort.ext rfl (congrArg Fin.val hk)
+
+theorem expansionPort_expansionPortBack (hi : DiagramRayInjective (presentedDiagramOver δ))
+    (q : {q // FreePort (presentedDiagramOver (expanded block δ hi)) q}) :
+    expansionPort block δ hi (expansionPortBack block δ hi q) = q := by
+  apply Subtype.ext
+  let x := (gluing block δ hi).vertexNumbering.forward q.val.vertex
+  have hx : (gluing block δ hi).embed x.1 x.2 = q.val.vertex :=
+    (gluing block δ hi).vertexNumbering.leftInv _
+  have hq : FreePort (presentedDiagramOver (expanded block δ hi))
+      ⟨(gluing block δ hi).embed x.1 x.2, q.val.position⟩ := by
+    rw [hx]
+    exact q.property
+  have hp := (((gluing block δ hi).freePort_embed_iff rfl x.1 x.2 q.val.position).mp hq).1
+  have hval : (blockPort block δ (expansionPortBack block δ hi q)).val = ⟨x.2, q.val.position⟩ :=
+    congrArg Subtype.val ((atVertex block δ x.1).port.rightInv ⟨⟨x.2, q.val.position⟩, hp⟩)
+  have hv := (congrArg ((gluing block δ hi).embed x.1) (congrArg RayPort.vertex hval)).trans hx
+  have hpos := congrArg RayPort.position hval
+  exact RayPort.ext hv hpos
+
+/-- **The free ports of `Δ` are those of its expansion** (M6's interface): a free port
+of `Δ` goes to the block's free port for its position (`blockPort`), which no link uses. -/
+noncomputable def freePorts (hi : DiagramRayInjective (presentedDiagramOver δ)) :
+    IndexBijection {p // FreePort (presentedDiagramOver δ) p}
+      {q // FreePort (presentedDiagramOver (expanded block δ hi)) q} where
+  forward := expansionPort block δ hi
+  backward := expansionPortBack block δ hi
+  leftInv := expansionPortBack_expansionPort block δ hi
+  rightInv := expansionPort_expansionPortBack block δ hi
+
+/-! ### Free rays and outputs -/
+
+/-- **A free ray of `Δ` is the block's output there, renamed back.** -/
+theorem freeRayTerm_presented (p : {p // FreePort (presentedDiagramOver δ) p}) :
+    (presentedDiagramOver δ).freeRayTerm p = ScopedTerm.fromTerm p.val.vertex
+      (Term.rename (atVertex block δ p.val.vertex).permutation.backward
+        (((atVertex block δ p.val.vertex).solution.actualisation (blockPort block δ p)).toSource
+          (ScopeCode.forFin _))) := by
+  have hval : ((presentedDiagramOver δ).freeRay p).value =
+      (R.starAt (occ δ p.val.vertex)).2 (freePosition δ p) :=
+    IndexedRay.value_eq_of_position _ (R.rayAt _ (freePosition δ p))
+      ((presentedDiagramOver δ).freeRay_index p)
+  change ScopedTerm.fromTerm p.val.vertex ((presentedDiagramOver δ).freeRay p).value = _
+  rw [hval]
+  exact congrArg (ScopedTerm.fromTerm p.val.vertex)
+    ((Term.rename_backward_forward _ _).symm.trans
+      (congrArg (Term.rename _) ((atVertex block δ p.val.vertex).value (freePosition δ p))))
+
+/-- **A free ray of the expansion is the block's free ray** at the corresponding free
+port. -/
+theorem freeRayTerm_expanded (hi : DiagramRayInjective (presentedDiagramOver δ))
+    (p : {p // FreePort (presentedDiagramOver δ) p}) :
+    (presentedDiagramOver (expanded block δ hi)).freeRayTerm (expansionPort block δ hi p) =
+      ScopedTerm.fromTerm
+        ((gluing block δ hi).embed p.val.vertex (blockPort block δ p).val.vertex)
+        ((presentedDiagramOver (atVertex block δ p.val.vertex).diagram).freeRay
+          (blockPort block δ p)).value := by
+  have hlabel := (gluing block δ hi).label_embed p.val.vertex (blockPort block δ p).val.vertex
+  have hval : ((presentedDiagramOver (expanded block δ hi)).freeRay
+      (expansionPort block δ hi p)).value =
+      ((presentedDiagramOver (atVertex block δ p.val.vertex).diagram).freeRay
+        (blockPort block δ p)).value :=
+    IndexedRay.value_eq_of_position _
+      (IndexedRay.castOcc hlabel.symm
+        ((presentedDiagramOver (atVertex block δ p.val.vertex).diagram).freeRay
+          (blockPort block δ p)))
+      (((presentedDiagramOver (expanded block δ hi)).freeRay_index
+        (expansionPort block δ hi p)).trans
+        (DiagramOver.freeRay_index _ (blockPort block δ p)).symm)
+  change ScopedTerm.fromTerm _
+    ((presentedDiagramOver (expanded block δ hi)).freeRay (expansionPort block δ hi p)).value = _
+  rw [hval]
+  rfl
+
+/-- **The expansion's output is an instance of `Δ`'s.** A principal solution of the
+expansion, moved to a block, factors through the block's principal solution (the note's
+(F2)); the factors, read through the blocks' permutations, solve `Δ`, so they are an
+instance of `Δ`'s principal solution, and so is the expansion's output of `Δ`'s. -/
+theorem expansion_output_instance (hi : DiagramRayInjective (presentedDiagramOver δ))
+    (uD : (presentedDiagramOver δ).PrincipalProblemSolution)
+    (uX : (presentedDiagramOver (expanded block δ hi)).PrincipalProblemSolution) :
+    ∃ l : Fin δ.presentation.graph.vertexCount → Nat →
+        ScopedTerm σ (Fin (expanded block δ hi).presentation.graph.vertexCount),
+      ∀ p, ScopedTerm.substAcross l (uD.actualisation p) =
+        uX.actualisation (expansionPort block δ hi p) := by
+  classical
+  let G := gluing block δ hi
+  have hsol := (G.satisfied_iff rfl uX.substitution).mp uX.solves
+  have hfac : ∀ v : Fin δ.presentation.graph.vertexCount,
+      ∃ μ : Fin (partSize block δ v) → Nat → ScopedTerm σ (Fin G.graph.vertexCount),
+        ∀ a x, uX.substitution (G.embed v a) x = ScopedTerm.substAcross μ
+          ((atVertex block δ v).solution.substitution a x) := by
+    intro v
+    exact (atVertex block δ v).solution.factor_substAcross
+      ⟨0, (atVertex block δ v).diagram.connected.1⟩
+      (fun a x => uX.substitution (G.embed v a) x) (fun f => hsol.1 v f)
+  let μ := fun v => Classical.choose (hfac v)
+  have hμ : ∀ v a x, uX.substitution (G.embed v a) x = ScopedTerm.substAcross (μ v)
+      ((atVertex block δ v).solution.substitution a x) :=
+    fun v => Classical.choose_spec (hfac v)
+  have hpos : ∀ v, 0 < partSize block δ v :=
+    fun v => (atVertex block δ v).diagram.connected.1
+  let ν : Fin δ.presentation.graph.vertexCount → Nat → ScopedTerm σ (Fin G.graph.vertexCount) :=
+    fun v z => μ v
+      (ScopeCode.forFinDecode (partSize block δ v) (hpos v)
+        ((atVertex block δ v).permutation.forward z)).1
+      (ScopeCode.forFinDecode (partSize block δ v) (hpos v)
+        ((atVertex block δ v).permutation.forward z)).2
+  have hA : ∀ v (U : ScopedTerm σ (Fin (partSize block δ v))),
+      ScopedTerm.substAcross
+        (fun b y => ν v ((atVertex block δ v).permutation.backward
+          ((ScopeCode.forFin (partSize block δ v)).encode b y))) U =
+        ScopedTerm.substAcross (μ v) U := by
+    intro v U
+    congr 1
+    funext b y
+    simp only [ν, VariablePermutation.rightInv, ScopeCode.forFinDecode_encode]
+  have hB : ∀ g, ScopedTerm.substAcross ν ((presentedDiagramOver δ).underlyingEquation g).lhs =
+      ScopedTerm.substAcross ν ((presentedDiagramOver δ).underlyingEquation g).rhs := by
+    intro g
+    have side : ∀ b, ScopedTerm.substAcross ν (ScopedTerm.fromTerm (endVertex δ g b)
+          (Term.underlying (endRay δ g b).value)) =
+        ScopedTerm.subst uX.substitution (ScopedTerm.fromTerm
+          (G.embed (endVertex δ g b) (endPort block δ g b).val.vertex)
+          (Term.underlying (endSource block δ g b).value)) := by
+      intro b
+      refine (congrArg
+        (fun t => ScopedTerm.substAcross ν (ScopedTerm.fromTerm (endVertex δ g b) t))
+        (endRay_underlying block δ g b)).trans ?_
+      refine (ScopedTerm.substAcross_fromTerm_rename_toSource _ _ _ _ _).trans ?_
+      refine (hA _ _).trans ?_
+      exact (ScopedTerm.subst_fromTerm_of_eq uX.substitution _ _ _ (μ _) (hμ _ _) _).symm
+    have hlink := hsol.2 g
+    rw [G.underlyingEquation_linkEdge rfl g] at hlink
+    exact (side true).trans (hlink.trans (side false).symm)
+  obtain ⟨l, hl⟩ := uD.factor_substAcross ⟨0, δ.connected.1⟩ ν hB
+  refine ⟨l, fun p => ?_⟩
+  have hν : (fun v x => ScopedTerm.substAcross l (uD.substitution v x)) = ν :=
+    funext fun v => funext fun x => (hl v x).symm
+  refine (ScopedTerm.substAcross_comp uD.substitution l _).trans ?_
+  rw [hν]
+  refine (congrArg (ScopedTerm.substAcross ν) (freeRayTerm_presented block δ p)).trans ?_
+  refine (ScopedTerm.substAcross_fromTerm_rename_toSource _ _ _ _ _).trans ?_
+  refine (hA _ _).trans ?_
+  refine Eq.trans ?_
+    (congrArg (ScopedTerm.subst uX.substitution) (freeRayTerm_expanded block δ hi p)).symm
+  exact (ScopedTerm.subst_fromTerm_of_eq uX.substitution _ _ _ (μ _) (hμ _ _) _).symm
+
+/-- **`Δ`'s output is an instance of the expansion's.** The blocks' principal solutions
+followed by `Δ`'s, moved to one vertex of the expansion by an injective code of `Δ`'s
+variables, solve the expansion (`liftSolution_solves`), so they are an instance of its
+principal solution; decoding gives `Δ`'s output back. -/
+theorem presented_output_instance (hi : DiagramRayInjective (presentedDiagramOver δ))
+    (uD : (presentedDiagramOver δ).PrincipalProblemSolution)
+    (uX : (presentedDiagramOver (expanded block δ hi)).PrincipalProblemSolution) :
+    ∃ l : Fin (expanded block δ hi).presentation.graph.vertexCount → Nat →
+        ScopedTerm σ (Fin δ.presentation.graph.vertexCount),
+      ∀ p, ScopedTerm.substAcross l (uX.actualisation (expansionPort block δ hi p)) =
+        uD.actualisation p := by
+  let G := gluing block δ hi
+  have hN : 0 < (expanded block δ hi).presentation.graph.vertexCount :=
+    (G.graph_connected G.skeleton_connected).1
+  have hm : 0 < δ.presentation.graph.vertexCount := δ.connected.1
+  let κ : Fin δ.presentation.graph.vertexCount → Nat →
+      ScopedTerm σ (Fin (expanded block δ hi).presentation.graph.vertexCount) :=
+    fun v z => .var ⟨0, hN⟩ ((ScopeCode.forFin δ.presentation.graph.vertexCount).encode v z)
+  let κ' : Fin (expanded block δ hi).presentation.graph.vertexCount → Nat →
+      ScopedTerm σ (Fin δ.presentation.graph.vertexCount) :=
+    fun _ k => .var (ScopeCode.forFinDecode _ hm k).1 (ScopeCode.forFinDecode _ hm k).2
+  obtain ⟨μ, hμ⟩ := uX.principal (liftSolution block δ hi uD.substitution κ)
+    (liftSolution_solves block δ hi uD.substitution uD.solves κ)
+  refine ⟨fun w x => ScopedTerm.substAcross κ' (μ w x), fun p => ?_⟩
+  have hE : ScopedTerm.substAcross κ (uD.actualisation p) =
+      ScopedTerm.subst μ (uX.actualisation (expansionPort block δ hi p)) := by
+    have lhs : ScopedTerm.substAcross κ (uD.actualisation p) =
+        ScopedTerm.substAcross (partLift block δ uD.substitution κ p.val.vertex)
+          ((atVertex block δ p.val.vertex).solution.actualisation (blockPort block δ p)) := by
+      refine (congrArg (fun t => ScopedTerm.substAcross κ (ScopedTerm.subst uD.substitution t))
+        (freeRayTerm_presented block δ p)).trans ?_
+      exact (congrArg (ScopedTerm.substAcross κ)
+        (ScopedTerm.subst_fromTerm_rename_toSource _ _ _ _ _)).trans
+        (ScopedTerm.substAcross_substAcross _ _ _)
+    have rhs : ScopedTerm.subst μ (uX.actualisation (expansionPort block δ hi p)) =
+        ScopedTerm.substAcross (partLift block δ uD.substitution κ p.val.vertex)
+          ((atVertex block δ p.val.vertex).solution.actualisation (blockPort block δ p)) := by
+      refine (congrArg (fun t => ScopedTerm.subst μ (ScopedTerm.subst uX.substitution t))
+        (freeRayTerm_expanded block δ hi p)).trans ?_
+      refine (ScopedTerm.subst_comp uX.substitution μ _).trans ?_
+      exact ScopedTerm.subst_fromTerm_of_eq _ _ _ _ _
+        (fun x => (hμ _ x).symm.trans (liftSolution_embed block δ hi _ κ _ _ x)) _
+    exact lhs.trans rhs.symm
+  refine (ScopedTerm.substAcross_comp μ κ' _).symm.trans ?_
+  rw [← hE]
+  exact ScopedTerm.substAcross_encode_decode hm _ _
+
+/-- **The two outputs are equivalent along the bijection of free ports**, whichever
+principal solutions are chosen. -/
+theorem expansion_outputEquivalent (hi : DiagramRayInjective (presentedDiagramOver δ))
+    (uD : (presentedDiagramOver δ).PrincipalProblemSolution)
+    (uX : (presentedDiagramOver (expanded block δ hi)).PrincipalProblemSolution) :
+    OutputEquivalentAlong (freePorts block δ hi) uD.actualisation uX.actualisation := by
+  obtain ⟨l, hl⟩ := expansion_output_instance block δ hi uD uX
+  obtain ⟨l', hl'⟩ := presented_output_instance block δ hi uD uX
+  exact ⟨⟨l, hl⟩, ⟨l', fun q =>
+    (congrArg (fun q => ScopedTerm.substAcross l' (uX.actualisation q))
+      ((freePorts block δ hi).rightInv q)).symm.trans (hl' _)⟩⟩
+
+/-- **So they are variants.** -/
+theorem expansion_outputVariant (hi : DiagramRayInjective (presentedDiagramOver δ))
+    (uD : (presentedDiagramOver δ).PrincipalProblemSolution)
+    (uX : (presentedDiagramOver (expanded block δ hi)).PrincipalProblemSolution) :
+    OutputVariant uD.actualisation uX.actualisation :=
+  OutputEquivalent.variant ⟨_, expansion_outputEquivalent block δ hi uD uX⟩
+
+/-- **The expansion keeps the entry** (M6's and M7's interface): a class that `Δ` presents
+and one that its expansion presents have the same entry in `rayInjectiveExecution`, as
+α-classes of stars up to reindexing. Neither class's saturation is used beyond its
+existence. -/
+theorem rayInjectiveExecution_expanded
+    (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists σ (Fin n))
+    (hi : DiagramRayInjective (presentedDiagramOver δ))
+    {c : RayInjectiveCorrectSaturatedDiagram (quotientOfRaw R) S}
+    (hc : sourceDiagramOf (presentedDiagramOver δ) = c.val.val)
+    {c' : RayInjectiveCorrectSaturatedDiagram (quotientOfRaw Φ) S}
+    (hc' : sourceDiagramOf (presentedDiagramOver (expanded block δ hi)) = c'.val.val) :
+    rayInjectiveExecution hMGU c' = rayInjectiveExecution hMGU c := by
+  obtain ⟨uD⟩ := (presentedDiagramOver δ).principalProblemSolution_exists_of_singleMGU
+    (c.correct_of_class hc) (hMGU _)
+  obtain ⟨uX⟩ :=
+    (presentedDiagramOver (expanded block δ hi)).principalProblemSolution_exists_of_singleMGU
+      (c'.correct_of_class hc') (hMGU _)
+  exact ((rayInjectiveExecution_eq hMGU (d := c) ⟨presentedDiagramOver δ, hc, uD⟩).trans
+    ((Quotient.sound
+      ((expansion_outputVariant block δ hi uD uX).outputRawStar_variant _ _ _ _)).trans
+      (rayInjectiveExecution_eq hMGU (d := c')
+        ⟨presentedDiagramOver (expanded block δ hi), hc', uX⟩).symm)).symm
+
 end BlockExpansion
 
 /-! ## The blocks of the staged constellation -/
 
-section StagedBlocks
+namespace StagedExpansion
 
 variable (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists σ (Fin n))
   {Ψ Ψ' : RawConstellation σ} {S : Bool → Nat → Prop}
@@ -629,7 +1073,8 @@ noncomputable def classSolution (d : RayInjectiveCorrectSaturatedDiagram (quotie
 /-- **The moved representative has the representative's output** at each free port. -/
 theorem classSolution_actualisation (d : RayInjectiveCorrectSaturatedDiagram (quotientOfRaw Ψ) S)
     (q : {p // FreePort (d.aligned hMGU).diagram p}) :
-    (classSolution hMGU Ψ' d).actualisation ((classMap hMGU Ψ' d).freePortBijection.symm.forward q) =
+    (classSolution hMGU Ψ' d).actualisation
+        ((classMap hMGU Ψ' d).freePortBijection.symm.forward q) =
       (d.aligned hMGU).output q :=
   congrArg (ScopedTerm.subst (d.aligned hMGU).solution.substitution)
     (PresentedDiagram.relabelMap_freeRayTerm _ _ _ q.val q.property _)
@@ -654,26 +1099,25 @@ noncomputable def oddBlock
     exact congrArg (ScopedTerm.toSource (ScopeCode.forFin _))
       (classSolution_actualisation hMGU _ _).symm
 
-/-- **The block of a star of the staged constellation** (M6's and M7's interface): at an even
-occurrence, a star of `Ψ′`, the one-vertex diagram on it (`evenBlock`); at an odd one, a star of
-`Ex(Ψ)`, the representative of its class (`oddBlock`). It depends on the occurrence only. -/
-noncomputable def stagedBlock
-    (o : (Ψ'.disjointUnion (rayInjectiveExecutionRaw hMGU Ψ S)).Occurrence) :
-    StarBlock (Ψ'.disjointUnion Ψ) S
-      ((Ψ'.disjointUnion (rayInjectiveExecutionRaw hMGU Ψ S)).starAt o) :=
-  if h : o.val % 2 = 0 then evenBlock hMGU o h else oddBlock hMGU o (by omega)
+/-- **The block of a star of `Ex(Ψ)` attaches the representative through `execPort`** (M7's
+interface): the free port for a position of the star is the representative's free port that
+`execPort` gives, moved into the union. -/
+theorem oddBlock_port_forward_val
+    (o : (Ψ'.disjointUnion (rayInjectiveExecutionRaw hMGU Ψ S)).Occurrence) (h : o.val % 2 = 1)
+    (k : Fin ((Ψ'.disjointUnion (rayInjectiveExecutionRaw hMGU Ψ S)).starAt o).1) :
+    ((oddBlock hMGU o h).port.forward k).val =
+      ((execPort hMGU (execOcc hMGU o h)).forward
+        (Fin.cast (congrArg Sigma.fst (execOcc_starAt hMGU o h)).symm k)).val :=
+  rfl
 
-theorem stagedBlock_even
-    (o : (Ψ'.disjointUnion (rayInjectiveExecutionRaw hMGU Ψ S)).Occurrence) (h : o.val % 2 = 0) :
-    stagedBlock hMGU o = evenBlock hMGU o h := by
-  unfold stagedBlock
-  exact dite_eq_left h
-
-theorem stagedBlock_odd
+/-- **The block of a star of `Ex(Ψ)` is the representative of its class** (M7's interface),
+moved into the union: the class is the one at the star's occurrence of `Ex(Ψ)`
+(`execClass`). -/
+theorem oddBlock_diagram
     (o : (Ψ'.disjointUnion (rayInjectiveExecutionRaw hMGU Ψ S)).Occurrence) (h : o.val % 2 = 1) :
-    stagedBlock hMGU o = oddBlock hMGU o h := by
-  unfold stagedBlock
-  exact dite_eq_right (by omega)
+    (oddBlock hMGU o h).diagram =
+      (classMap hMGU Ψ' (execClass hMGU (execOcc hMGU o h))).diagram :=
+  rfl
 
 /-! ### Linkable rays of the blocks -/
 
@@ -688,7 +1132,8 @@ theorem rayLinkableAt_staged_of_even (hL2 : Ψ.PartnersSurvive hMGU Ψ' S) {k po
     r.relabel (union_eq_staged_of_even hMGU hk).symm
   rcases Nat.mod_two_eq_zero_or_one k' with hk' | hk'
   · exact ⟨r', hr, k', s.relabel (union_eq_staged_of_even hMGU hk').symm, hd⟩
-  · let r0 : IndexedRay Ψ' (k / 2) := r.relabel (RawConstellation.disjointUnion_of_even Ψ' Ψ hk).symm
+  · let r0 : IndexedRay Ψ' (k / 2) :=
+      r.relabel (RawConstellation.disjointUnion_of_even Ψ' Ψ hk).symm
     by_cases hpart : ∃ (j : Nat) (t : IndexedRay Ψ' j), Dual S r0.value t.value
     · obtain ⟨j, t, ht⟩ := hpart
       exact ⟨r', hr, 2 * j, t.relabel (RawConstellation.disjointUnion_even Ψ' _ j), ht⟩
@@ -753,6 +1198,68 @@ theorem oddBlock_linkable (hL1 : Ψ.ExposedLinkable Ψ' S)
       ((rayInjectiveSaturated_iff_freePort_not_linkable P.diagram
         (d.aligned_rayInjective hMGU)).mp (d.aligned_saturated hMGU) q'.val q'.property)
 
+/-! ### Edges of the two sides -/
+
+/-- **No dependency edge joins two stars of `Ex(Ψ)`** (M7's interface): two rays of `Ex(Ψ)`
+are never dual (`rayInjectiveExecutionRaw_no_dependencyEdge`). So each edge of a diagram over
+`Ψ′ ⊎ Ex(Ψ)` has an end at a star of `Ψ′`, an even index. -/
+theorem dependencyEdge_even
+    (d : DependencyEdge (Ψ'.disjointUnion (rayInjectiveExecutionRaw hMGU Ψ S)) S) :
+    d.source % 2 = 0 ∨ d.target % 2 = 0 := by
+  rcases Nat.mod_two_eq_zero_or_one d.source with hs | hs
+  · exact Or.inl hs
+  rcases Nat.mod_two_eq_zero_or_one d.target with ht | ht
+  · exact Or.inr ht
+  exact (rayInjectiveExecutionRaw_no_dependencyEdge hMGU Ψ S
+    { source := d.source / 2
+      target := d.target / 2
+      left := d.left.relabel (RawConstellation.disjointUnion_of_odd Ψ' _ hs).symm
+      right := d.right.relabel (RawConstellation.disjointUnion_of_odd Ψ' _ ht).symm
+      dual := d.dual }).elim
+
+variable (Ψ Ψ' S) in
+/-- **An edge between two stars of `Ψ`** in a diagram over `Ψ′ ⊎ Ψ` (M7's interface): both its
+ends have odd labels. The blocks of a diagram over the union are the components of these edges
+(`StagedExecution`). -/
+def InnerEdge (D : PresentedDiagram (Ψ'.disjointUnion Ψ) S)
+    (e : Fin D.presentation.graph.edgeCount) : Prop :=
+  D.presentation.map.vertex (D.presentation.graph.source e) % 2 = 1 ∧
+    D.presentation.map.vertex (D.presentation.graph.target e) % 2 = 1
+
+end StagedExpansion
+
+open StagedExpansion
+
+/-! ## The staged blocks -/
+
+section StagedBlocks
+
+variable (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists σ (Fin n))
+  {Ψ Ψ' : RawConstellation σ} {S : Bool → Nat → Prop}
+
+/-- **The block of a star of the staged constellation** (M6's and M7's interface): at an even
+occurrence, a star of `Ψ′`, the one-vertex diagram on it (`StagedExpansion.evenBlock`); at an
+odd one, a star of `Ex(Ψ)`, the representative of its class (`StagedExpansion.oddBlock`). It
+depends on the occurrence only, so isomorphic diagrams get the same blocks at corresponding
+vertices. -/
+noncomputable def stagedBlock
+    (o : (Ψ'.disjointUnion (rayInjectiveExecutionRaw hMGU Ψ S)).Occurrence) :
+    StarBlock (Ψ'.disjointUnion Ψ) S
+      ((Ψ'.disjointUnion (rayInjectiveExecutionRaw hMGU Ψ S)).starAt o) :=
+  if h : o.val % 2 = 0 then evenBlock hMGU o h else oddBlock hMGU o (by omega)
+
+theorem stagedBlock_even
+    (o : (Ψ'.disjointUnion (rayInjectiveExecutionRaw hMGU Ψ S)).Occurrence) (h : o.val % 2 = 0) :
+    stagedBlock hMGU o = evenBlock hMGU o h := by
+  unfold stagedBlock
+  exact dite_eq_left h
+
+theorem stagedBlock_odd
+    (o : (Ψ'.disjointUnion (rayInjectiveExecutionRaw hMGU Ψ S)).Occurrence) (h : o.val % 2 = 1) :
+    stagedBlock hMGU o = oddBlock hMGU o h := by
+  unfold stagedBlock
+  exact dite_eq_right (by omega)
+
 /-- **Every block meets the saturation condition** of `BlockExpansion.expanded_saturated`,
 under (L1) and (L2). -/
 theorem stagedBlock_linkable (hL1 : Ψ.ExposedLinkable Ψ' S) (hL2 : Ψ.PartnersSurvive hMGU Ψ' S)
@@ -768,6 +1275,28 @@ theorem stagedBlock_linkable (hL1 : Ψ.ExposedLinkable Ψ' S) (hL2 : Ψ.Partners
     exact evenBlock_linkable hMGU hL2 o h
   · rw [stagedBlock_odd hMGU o h]
     exact oddBlock_linkable hMGU hL1 o h
+
+/-- **The labels of a block have the parity of its occurrence.** -/
+theorem stagedBlock_label
+    (o : (Ψ'.disjointUnion (rayInjectiveExecutionRaw hMGU Ψ S)).Occurrence)
+    (a : Fin (stagedBlock hMGU o).diagram.presentation.graph.vertexCount) :
+    (stagedBlock hMGU o).diagram.presentation.map.vertex a % 2 = o.val % 2 := by
+  revert a
+  rcases Nat.mod_two_eq_zero_or_one o.val with h | h
+  · rw [stagedBlock_even hMGU o h]
+    intro _
+    rfl
+  · rw [stagedBlock_odd hMGU o h]
+    intro _
+    show (2 * _ + 1) % 2 = o.val % 2
+    omega
+
+/-- **The block of a star of `Ψ′` has no edge.** -/
+theorem stagedBlock_edgeCount_even
+    (o : (Ψ'.disjointUnion (rayInjectiveExecutionRaw hMGU Ψ S)).Occurrence) (h : o.val % 2 = 0) :
+    (stagedBlock hMGU o).diagram.presentation.graph.edgeCount = 0 := by
+  rw [stagedBlock_even hMGU o h]
+  rfl
 
 end StagedBlocks
 
@@ -808,6 +1337,204 @@ theorem stagedExpansion_saturated (hL1 : Ψ.ExposedLinkable Ψ' S)
         RayInjectiveDiagram (quotientOfRaw (Ψ'.disjointUnion Ψ)) S) :=
   BlockExpansion.expanded_saturated _ δ hi hsat (stagedBlock_linkable hMGU hL1 hL2)
 
+/-- **It keeps the entry** (M6's and M7's interface), with no hypothesis: a class that `Δ`
+presents and one that its staged expansion presents have the same entry in
+`rayInjectiveExecution` (`BlockExpansion.rayInjectiveExecution_expanded`). -/
+theorem rayInjectiveExecution_stagedExpansion
+    {c : RayInjectiveCorrectSaturatedDiagram
+      (quotientOfRaw (Ψ'.disjointUnion (rayInjectiveExecutionRaw hMGU Ψ S))) S}
+    (hc : sourceDiagramOf (presentedDiagramOver δ) = c.val.val)
+    {c' : RayInjectiveCorrectSaturatedDiagram (quotientOfRaw (Ψ'.disjointUnion Ψ)) S}
+    (hc' : sourceDiagramOf (presentedDiagramOver (stagedExpansion hMGU δ hi)) = c'.val.val) :
+    rayInjectiveExecution hMGU c' = rayInjectiveExecution hMGU c :=
+  BlockExpansion.rayInjectiveExecution_expanded (stagedBlock hMGU) δ hMGU hi hc hc'
+
+/-! ### The blocks can be recovered -/
+
+/-- The parity of a vertex's label in the staged expansion is that of its block's vertex in
+`Δ`. -/
+theorem stagedExpansion_label_embed (v : Fin δ.presentation.graph.vertexCount)
+    (a : Fin (BlockExpansion.partSize (stagedBlock hMGU) δ v)) :
+    (stagedExpansion hMGU δ hi).presentation.map.vertex
+        ((BlockExpansion.gluing (stagedBlock hMGU) δ hi).embed v a) % 2 =
+      δ.presentation.map.vertex v % 2 := by
+  have h : (stagedExpansion hMGU δ hi).presentation.map.vertex
+      ((BlockExpansion.gluing (stagedBlock hMGU) δ hi).embed v a) =
+      (stagedBlock hMGU (BlockExpansion.occ δ v)).diagram.presentation.map.vertex a :=
+    (BlockExpansion.gluing (stagedBlock hMGU) δ hi).label_embed v a
+  rw [h]
+  exact stagedBlock_label hMGU _ a
+
+/-- **The edges of the blocks are between stars of `Ψ`**: a block of a star of `Ex(Ψ)` has odd
+labels, and one of a star of `Ψ′` has no edge. -/
+theorem stagedExpansion_innerEdge_embedEdge (v : Fin δ.presentation.graph.vertexCount)
+    (f : Fin ((BlockExpansion.gluing (stagedBlock hMGU) δ hi).edgeCount v)) :
+    InnerEdge Ψ Ψ' S (stagedExpansion hMGU δ hi)
+      ((BlockExpansion.gluing (stagedBlock hMGU) δ hi).embedEdge v f) := by
+  let G := BlockExpansion.gluing (stagedBlock hMGU) δ hi
+  rcases Nat.mod_two_eq_zero_or_one (δ.presentation.map.vertex v) with h | h
+  · exact absurd (Nat.lt_of_lt_of_eq f.isLt
+      (stagedBlock_edgeCount_even hMGU (BlockExpansion.occ δ v) h)) (Nat.not_lt_zero _)
+  · have hs : (stagedExpansion hMGU δ hi).presentation.graph.source (G.embedEdge v f) =
+        G.embed v ((G.part v).presentation.graph.source f) := G.source_embedEdge v f
+    have ht : (stagedExpansion hMGU δ hi).presentation.graph.target (G.embedEdge v f) =
+        G.embed v ((G.part v).presentation.graph.target f) := G.target_embedEdge v f
+    refine ⟨?_, ?_⟩
+    · rw [hs]
+      exact (stagedExpansion_label_embed hMGU δ hi v _).trans h
+    · rw [ht]
+      exact (stagedExpansion_label_embed hMGU δ hi v _).trans h
+
+/-- **No link is between two stars of `Ψ`**: a link comes from an edge of `Δ`, which has an
+end at a star of `Ψ′` (`StagedExpansion.dependencyEdge_even`), where the block is that star. -/
+theorem stagedExpansion_not_innerEdge_linkEdge (g : Fin δ.presentation.graph.edgeCount) :
+    ¬ InnerEdge Ψ Ψ' S (stagedExpansion hMGU δ hi)
+      ((BlockExpansion.gluing (stagedBlock hMGU) δ hi).linkEdge g) := by
+  rintro ⟨hs, ht⟩
+  have hs : δ.presentation.map.vertex (δ.presentation.graph.source g) % 2 = 1 :=
+    (stagedExpansion_label_embed hMGU δ hi (δ.presentation.graph.source g) _).symm.trans
+      ((congrArg (fun x => (stagedExpansion hMGU δ hi).presentation.map.vertex x % 2)
+        ((BlockExpansion.gluing (stagedBlock hMGU) δ hi).source_linkEdge g).symm).trans hs)
+  have ht : δ.presentation.map.vertex (δ.presentation.graph.target g) % 2 = 1 :=
+    (stagedExpansion_label_embed hMGU δ hi (δ.presentation.graph.target g) _).symm.trans
+      ((congrArg (fun x => (stagedExpansion hMGU δ hi).presentation.map.vertex x % 2)
+        ((BlockExpansion.gluing (stagedBlock hMGU) δ hi).target_linkEdge g).symm).trans ht)
+  have hd := dependencyEdge_even hMGU (δ.presentation.map.edge g)
+  rw [δ.presentation.map.preservesSource g, δ.presentation.map.preservesTarget g] at hd
+  omega
+
+/-- An edge between two stars of `Ψ` stays in one block. -/
+theorem stagedExpansion_vertexPart_eq
+    (e : Fin (stagedExpansion hMGU δ hi).presentation.graph.edgeCount)
+    (he : InnerEdge Ψ Ψ' S (stagedExpansion hMGU δ hi) e) :
+    (BlockExpansion.gluing (stagedBlock hMGU) δ hi).vertexPart
+        ((stagedExpansion hMGU δ hi).presentation.graph.source e) =
+      (BlockExpansion.gluing (stagedBlock hMGU) δ hi).vertexPart
+        ((stagedExpansion hMGU δ hi).presentation.graph.target e) := by
+  let G := BlockExpansion.gluing (stagedBlock hMGU) δ hi
+  rcases G.edge_cases e with ⟨v, f, rfl⟩ | ⟨g, rfl⟩
+  · have hs : (stagedExpansion hMGU δ hi).presentation.graph.source (G.embedEdge v f) =
+        G.embed v ((G.part v).presentation.graph.source f) := G.source_embedEdge v f
+    have ht : (stagedExpansion hMGU δ hi).presentation.graph.target (G.embedEdge v f) =
+        G.embed v ((G.part v).presentation.graph.target f) := G.target_embedEdge v f
+    rw [hs, ht, G.vertexPart_embed, G.vertexPart_embed]
+  · exact absurd he (stagedExpansion_not_innerEdge_linkEdge hMGU δ hi g)
+
+/-- A walk along edges between stars of `Ψ` stays in one block. -/
+theorem stagedExpansion_vertexPart_eq_of_walk
+    {u w : Fin (stagedExpansion hMGU δ hi).presentation.graph.vertexCount}
+    (p : (stagedExpansion hMGU δ hi).presentation.graph.PWalk
+      (InnerEdge Ψ Ψ' S (stagedExpansion hMGU δ hi)) u w) :
+    (BlockExpansion.gluing (stagedBlock hMGU) δ hi).vertexPart u =
+      (BlockExpansion.gluing (stagedBlock hMGU) δ hi).vertexPart w := by
+  induction p with
+  | refl => rfl
+  | step e he adj _ ih =>
+      rcases adj with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+      · exact (stagedExpansion_vertexPart_eq hMGU δ hi e he).trans ih
+      · exact (stagedExpansion_vertexPart_eq hMGU δ hi e he).symm.trans ih
+
+/-- Edges between stars of `Ψ` join any two vertices of one block: the block is connected. -/
+theorem stagedExpansion_walk_of_block (v : Fin δ.presentation.graph.vertexCount)
+    (a a' : Fin (BlockExpansion.partSize (stagedBlock hMGU) δ v)) :
+    (stagedExpansion hMGU δ hi).presentation.graph.PWalk
+      (InnerEdge Ψ Ψ' S (stagedExpansion hMGU δ hi))
+      ((BlockExpansion.gluing (stagedBlock hMGU) δ hi).embed v a)
+      ((BlockExpansion.gluing (stagedBlock hMGU) δ hi).embed v a') := by
+  let G := BlockExpansion.gluing (stagedBlock hMGU) δ hi
+  have key : ∀ {b b' : Fin (G.vertexCount v)}, (G.part v).presentation.graph.Walk b b' →
+      (stagedExpansion hMGU δ hi).presentation.graph.PWalk
+        (InnerEdge Ψ Ψ' S (stagedExpansion hMGU δ hi)) (G.embed v b) (G.embed v b') := by
+    intro b b' w
+    induction w with
+    | refl b => exact .refl _
+    | step f adj _ ih =>
+        refine .step (G.embedEdge v f) (stagedExpansion_innerEdge_embedEdge hMGU δ hi v f) ?_ ih
+        rw [G.source_embedEdge v f, G.target_embedEdge v f]
+        rcases adj with ⟨h1, h2⟩ | ⟨h1, h2⟩
+        · exact Or.inl ⟨congrArg (G.embed v) h1, congrArg (G.embed v) h2⟩
+        · exact Or.inr ⟨congrArg (G.embed v) h1, congrArg (G.embed v) h2⟩
+  exact key ((G.part v).connected.2 a a')
+
+/-- **The blocks are the components of the edges between stars of `Ψ`** (M7's interface): two
+vertices of the staged expansion are joined by such edges exactly when they lie in the block of
+one vertex of `Δ`. The blocks of stars of `Ψ′` are single vertices. -/
+theorem stagedExpansion_innerWalk_iff (v v' : Fin δ.presentation.graph.vertexCount)
+    (a : Fin (BlockExpansion.partSize (stagedBlock hMGU) δ v))
+    (a' : Fin (BlockExpansion.partSize (stagedBlock hMGU) δ v')) :
+    (stagedExpansion hMGU δ hi).presentation.graph.PWalk
+        (InnerEdge Ψ Ψ' S (stagedExpansion hMGU δ hi))
+        ((BlockExpansion.gluing (stagedBlock hMGU) δ hi).embed v a)
+        ((BlockExpansion.gluing (stagedBlock hMGU) δ hi).embed v' a') ↔ v = v' := by
+  constructor
+  · intro p
+    exact (Gluing.vertexPart_embed (BlockExpansion.gluing (stagedBlock hMGU) δ hi) v a).symm.trans
+      ((stagedExpansion_vertexPart_eq_of_walk hMGU δ hi p).trans
+        (Gluing.vertexPart_embed (BlockExpansion.gluing (stagedBlock hMGU) δ hi) v' a'))
+  · rintro rfl
+    exact stagedExpansion_walk_of_block hMGU δ hi v a a'
+
+/-- **So the components of those edges are the blocks** (`FiniteMultigraph.component`). -/
+theorem stagedExpansion_component_eq_iff (v v' : Fin δ.presentation.graph.vertexCount)
+    (a : Fin (BlockExpansion.partSize (stagedBlock hMGU) δ v))
+    (a' : Fin (BlockExpansion.partSize (stagedBlock hMGU) δ v')) :
+    (stagedExpansion hMGU δ hi).presentation.graph.component
+        (InnerEdge Ψ Ψ' S (stagedExpansion hMGU δ hi))
+        ((BlockExpansion.gluing (stagedBlock hMGU) δ hi).embed v a) =
+      (stagedExpansion hMGU δ hi).presentation.graph.component
+        (InnerEdge Ψ Ψ' S (stagedExpansion hMGU δ hi))
+        ((BlockExpansion.gluing (stagedBlock hMGU) δ hi).embed v' a') ↔ v = v' :=
+  FiniteMultigraph.component_eq_iff.trans (stagedExpansion_innerWalk_iff hMGU δ hi v v' a a')
+
 end StagedExpansion
+
+/-! ## The expansion lift -/
+
+section Lift
+
+variable (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists σ (Fin n))
+  {Ψ Ψ' : RawConstellation σ} {S : Bool → Nat → Prop}
+
+/-- **The staged expansion of a class** (M7's interface): the class of the staged expansion of
+its presentation on the raw `Ψ′ ⊎ Ex(Ψ)` (`RayInjectiveCorrectSaturatedDiagram.onRaw`),
+correct and, under (L1) and (L2), saturated. -/
+noncomputable def stagedExpansionClass (hL1 : Ψ.ExposedLinkable Ψ' S)
+    (hL2 : Ψ.PartnersSurvive hMGU Ψ' S)
+    (e : RayInjectiveCorrectSaturatedDiagram
+      (quotientOfRaw (Ψ'.disjointUnion (rayInjectiveExecutionRaw hMGU Ψ S))) S) :
+    RayInjectiveCorrectSaturatedDiagram (quotientOfRaw (Ψ'.disjointUnion Ψ)) S :=
+  RayInjectiveCorrectSaturatedDiagram.ofPresented
+    (stagedExpansion hMGU e.onRaw e.onRaw_rayInjective)
+    (stagedExpansion_rayInjective hMGU _ _)
+    (stagedExpansion_saturated hMGU _ _ hL1 hL2 e.onRaw_saturated)
+    (stagedExpansion_correct hMGU _ _ e.onRaw_correct)
+
+/-- **It has the class's entry.** -/
+theorem rayInjectiveExecution_stagedExpansionClass (hL1 : Ψ.ExposedLinkable Ψ' S)
+    (hL2 : Ψ.PartnersSurvive hMGU Ψ' S)
+    (e : RayInjectiveCorrectSaturatedDiagram
+      (quotientOfRaw (Ψ'.disjointUnion (rayInjectiveExecutionRaw hMGU Ψ S))) S) :
+    rayInjectiveExecution hMGU (stagedExpansionClass hMGU hL1 hL2 e) =
+      rayInjectiveExecution hMGU e :=
+  rayInjectiveExecution_stagedExpansion hMGU e.onRaw e.onRaw_rayInjective e.onRaw_class rfl
+
+/-- **The expansion lift under (L1) and (L2) alone**: every correct saturated class over
+`Ψ′ ⊎ Ex(Ψ)` has one over `Ψ′ ⊎ Ψ` with the same entry, its staged expansion. Neither
+objectivity nor `OpClosed S` is used. -/
+theorem stagedExpansionLift_of_conditions (hL1 : Ψ.ExposedLinkable Ψ' S)
+    (hL2 : Ψ.PartnersSurvive hMGU Ψ' S)
+    (e : RayInjectiveCorrectSaturatedDiagram
+      (quotientOfRaw (Ψ'.disjointUnion (rayInjectiveExecutionRaw hMGU Ψ S))) S) :
+    ∃ d : RayInjectiveCorrectSaturatedDiagram (quotientOfRaw (Ψ'.disjointUnion Ψ)) S,
+      rayInjectiveExecution hMGU d = rayInjectiveExecution hMGU e :=
+  ⟨stagedExpansionClass hMGU hL1 hL2 e, rayInjectiveExecution_stagedExpansionClass hMGU hL1 hL2 e⟩
+
+end Lift
+
+/-- **The expansion lift holds** (`StagedExpansionLift`, PR 590's target), by
+`stagedExpansionLift_of_conditions`: the target's objectivity and `OpClosed S` are not used. -/
+theorem stagedExpansionLift_holds : StagedExpansionLift := by
+  intro _ hMGU _ _ _ _ _ _ hL1 hL2 e
+  exact stagedExpansionLift_of_conditions hMGU hL1 hL2 e
 
 end TranscendentalSyntax.SourceStellar
