@@ -10,6 +10,8 @@ The document itself changed no Lean code. Renames, moves and retirements happen 
 
 ## 1. Roles
 
+Since S0 (8 December 2026), [`architecture.md`](architecture.md) §1 defines the roles by maturity, with the library, and its definitions replace these. The roles below are those by which the modules were first assigned, by relation to the sources; no assignment changed at S0.
+
 Every module gets one of four roles:
 
 - **P, public theory.** The sources' notions as this repository reads them, and theorems about those notions that other results or #58's targets cite. §2 names the canonical declarations. Renaming one needs an old→new entry in this document.

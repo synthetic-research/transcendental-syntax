@@ -9,12 +9,20 @@ On 8 December 2026 the user approved the three points this contract first propos
 Each module has three properties. They are independent, and each is recorded in one place.
 
 - **Unit: what the module is about.** Its mathematical theory, judged by content. The path records it: `TranscendentalSyntax/<Unit>/…` or `Calibration/<Unit>/…`. Until a module moves, [`module-units.tsv`](module-units.tsv) records its target directory. The map is retired once the paths express every unit.
-- **Maturity: how settled it is.** The library records it. `TranscendentalSyntax` and `Calibration` are established: the first holds coherent definitions and established results, the second the tests of the sources' definitions and claims. `Experiments` is experimental: provisional definitions and hypotheses under investigation. The roles of [`module-roles.tsv`](module-roles.tsv) (P and S in the main library, C in Calibration, X in Experiments) follow the library and do not change at S0.
+- **Maturity: how settled it is.** The library records it. `TranscendentalSyntax` and `Calibration` are established: the first holds coherent definitions and established results, the second the tests of the sources' definitions and claims. `Experiments` is experimental: provisional definitions and hypotheses under investigation. The roles of [`module-roles.tsv`](module-roles.tsv) follow the library, as defined below.
 - **Provenance: where the mathematics comes from.** Published, reconstructed, repaired or original. §2 of the [blueprint](module-ownership-blueprint.md) records it, row by row, for published, reconstructed and repaired claims; original mathematics is the rest. Whether to add a provenance column, to the map or elsewhere, is a question left for the user.
 
 None of the three determines another. Original mathematics can be established, and it belongs to whichever unit its content does. `Experiments` describes epistemic maturity, not authorship. This revises two earlier rules:
 - Roles, and with them libraries, were assigned by relation to the sources, which is why the models went to Experiments as role X. Now the library records maturity, and provenance is separate.
 - Promotions ported the essential closure of chosen theorems. Now an established model theory moves whole (§6).
+
+**The roles, from S0.** This contract defines the four roles of [`module-roles.tsv`](module-roles.tsv) by maturity, and these definitions replace those of the blueprint's §1, which assigned them by relation to the sources:
+- **P, public theory:** a main-library module that the root imports, the bridge excepted (§5). It holds established definitions and the results that other results cite, whether they read the sources or are original.
+- **S, supporting lemma:** a main-library module that exists to prove the results of P modules.
+- **C, calibration:** a module of `Calibration`, testing the sources' definitions and claims.
+- **X, experimental:** a module of `Experiments`: provisional definitions and hypotheses under investigation, whatever their provenance.
+
+The transition changes no assignment at S0. Each module keeps the role it was given before, which already names its library, as CI checks. The first assignments that only the new definitions allow are those of the first model theory promoted to `Models/` (§6), whose modules become P and S although the sources do not define them.
 
 ## 2. The units
 
@@ -77,7 +85,7 @@ The libraries:
 - **`Experiments`** may import the main library, outside the certified family, and Calibration. Neither of them imports Experiments. Its modules are `deferred` in the map, and their imports are not checked against the table.
 - **`Papers`**, a library added in step P0, restates the paper's results as theorems proved by library declarations. It owns no mathematics: a module that supports the paper keeps its unit. It may import the main library and Calibration, and nothing imports it. The LaTeX sources go in `tex/`, which cannot collide with `Papers/` on a case-insensitive file system.
 
-**The check.** `check_import_boundary.py` reads the imports of every module, moved or not. It takes each module's unit from the map, and requires a module whose path lies in a unit directory to have that unit there. An import against the table fails, unless [`layering-exceptions.tsv`](layering-exceptions.tsv) lists it. A listed import that no longer breaks the table also fails, so the list only shrinks. The existing boundaries stay: the quarantine (§5), and each library's reachability from its root.
+**The check.** `check_import_boundary.py` reads the imports of every module, moved or not. It takes each module's unit from the map, and requires a module whose path lies in a unit directory to have that unit there. An import against the table fails, unless [`layering-exceptions.tsv`](layering-exceptions.tsv) lists it. A listed import that no longer breaks the table also fails. On a pull request, the ratchet compares the list with the base's: every exception must be the image of one of the base's under the PR's module map (§8), so the list only shrinks. The check fails if the map, the exceptions file, the roles file or this contract is missing. The existing boundaries stay: the quarantine (§5), and each library's reachability from its root.
 
 **The 29 exceptions.** They are the imports that broke the table at S0, all inside the main library: Unification into Stellar 9, ProofTheory into Logic 7, Stellar into Logic 5, Stellar into Behaviours 3, Behaviours into Logic 2, Mathematics into ProofTheory 2, and Mathematics into Logic 1. PAR's analysis traces each to development order: a declaration that belongs to a lower unit sits in the later module that first needed it, and none is a lower theory depending on a higher one.
 
@@ -109,21 +117,52 @@ When a model theory is established, it moves whole into `TranscendentalSyntax/Mo
 
 ## 8. The migration invariant
 
-A move must preserve the mathematics, not only compile.
+A move must preserve the mathematics, not only compile. CI checks this on every pull request, from the diff between its base and its head ([`migration.yaml`](../.github/workflows/migration.yaml)).
 
-- **Inventories.** Before and after each move, the PR's author runs [`DeclarationInventory.lean`](../.github/scripts/DeclarationInventory.lean) and compares the two outputs with [`compare_declaration_inventories.py`](../.github/scripts/compare_declaration_inventories.py).
-  - The inventory lists every project constant with its modules, its kind, a hash of its type, binder names included, a hash of its value, and its axioms.
-  - Private and auxiliary names embed their module. The inventory normalises them before hashing, and the comparison matches them modulo their module.
-  - A move passes only if the comparison reports nothing but module changes. The PR records the result.
-  - The inventory takes about a minute, and CI does not run it.
-- **What a move PR contains.**
-  - The moved files, with their names unchanged, and their import lines.
-  - The module names in the map, the roles file and the exceptions file.
-  - The references of §7.
-  - The CI constants that name the moved paths.
+**Modes.** [`migration_check.py`](../.github/scripts/migration_check.py) decides the mode from the `.lean` files of the two trees.
+- **Pure migration:** the PR renames a `.lean` file, as git's rename detection finds it at 75% similarity, or it both deletes a `.lean` file and adds another, which may be a rename that git missed. The module map must pass the five checks below, and the ratchet applies under the map.
+- **Ordinary development:** no rename, and not both a deletion and an addition. The ratchet applies with the identity map. No inventory comparison gates the PR, so new modules with their rows in the map, and mathematical changes that discharge exceptions, pass.
+- **Declaration moves** between files that stay in place are not a mode yet. Before the first relocation PR (§9), CI gets one: the PR commits a list of moves, each a declaration with its old and its new module, and the inventories must agree up to exactly those moves, including the private and auxiliary names they rename. Until then, a PR that relocates declarations without renaming a file is reviewed as ordinary development, and nothing checks that it preserves them. A PR that renames a file cannot move declarations: its comparison fails on any change of module.
 
-  Nothing else: no renames, no statement changes, no proof simplifications and no unrelated changes.
-- **Renames** go in separate PRs, whose comparison lists exactly what they change in an allow-file.
+**The module map.** The map pairs each renamed library module with its new name. The user approved deriving it from git's rename detection, on one condition: git only proposes a correspondence, and the checks are the authority. A pure migration passes only if:
+1. **Completeness.** Every deleted `.lean` file is paired with an added one, and every added one with a deleted one. A relocation that git did not detect fails, and a pure migration adds and deletes nothing else.
+2. **Uniqueness.** No file is a candidate for two pairings, and git's pairs are exactly the candidates. A candidate is a deleted and an added file whose similarity, as git estimates it, reaches 75%; the check computes git's estimate for every such pair. Where git would pick one of two near-identical candidates, the check fails instead. Near-identical files therefore move in separate PRs. At `2824cf53`, no two library files are candidates for each other.
+3. **Permitted changes.** The source check: every changed `.lean` file equals its base version, or its rename source, once import lines are dropped and the map is applied to module names. A moved module's name may be rewritten into its image's, in full (`TranscendentalSyntax.Syntax`), without its library (`Syntax`) or as a path (`TranscendentalSyntax/Syntax.lean`); nothing else may change. A wrong pairing fails here.
+4. **Identity.** Only the validated map reaches [`DeclarationInventory.lean`](../.github/scripts/DeclarationInventory.lean). On the base side, it renames each moved module inside the names that embed it: private names `_private.<module>.0.…`, auxiliary names `_aux_<module>___…`, and names with macro scopes, both as constant names and as literal names in types and values. No module is erased, so distinct private and auxiliary declarations stay distinct. The inventory fails if the map is not injective, if a renaming would be ambiguous, or if two constants would get one name.
+5. **Preservation.** [`compare_declaration_inventories.py`](../.github/scripts/compare_declaration_inventories.py) then compares the base's inventory, under the map, with the head's, with no allowed difference. Rows are matched by exact name, and every difference fails: a declaration added or removed, or a change of modules, kind, type, value, axioms, reducibility or attributes.
+
+**The ratchet.** [`check_import_boundary.py`](../.github/scripts/check_import_boundary.py), given the base, requires every exception of the head to be the image under the map of an exception of the base. A new prohibited import that comes with a matching exception fails, and so does swapping one exception for another. A change to the DAG stays an ordinary reviewed diff; if it creates a break, the exception the break needs is new, and the ratchet rejects it. A base without any S0 metadata predates the ratchet, which then reports that and passes, so that the S0 PR itself can land.
+
+**The evidence.** Every run uploads the artifact `migration-evidence`, also when a check fails: the commits, the report of `migration_check.py` with the renames git proposed and their similarity, the validated map, the ratchet's output and, for a pure migration, both inventories and their comparison. GitHub keeps artifacts for the repository's retention period; the recorded commits let anyone take the inventories again. Before pushing, the author can run the same steps on two checkouts, where BASE, HEAD and OUT are absolute paths. The first four commands run in HEAD, the rest in BASE:
+
+    python3 .github/scripts/migration_check.py BASE HEAD OUT
+    python3 .github/scripts/check_import_boundary.py . --base BASE --map OUT/module-map.tsv
+    lake build $(lake env lean --run .github/scripts/DeclarationInventory.lean --modules)
+    lake env lean --run .github/scripts/DeclarationInventory.lean > OUT/head.tsv
+
+    lake build $(lake env lean --run HEAD/.github/scripts/DeclarationInventory.lean --modules)
+    lake env lean --run HEAD/.github/scripts/DeclarationInventory.lean --map OUT/module-map.tsv > OUT/base.tsv
+    python3 HEAD/.github/scripts/compare_declaration_inventories.py OUT/base.tsv OUT/head.tsv
+
+Each inventory takes one to three minutes after the build.
+
+**What the checks do not cover.** The inventory is not a complete equivalence check.
+- For every constant it records its modules, kind, type hash (binder names included), value hash, axioms, reducibility (the attribute, and the kernel's hints for a definition), and whether it is an instance or a simp lemma.
+- It records no other attribute (such as `@[ext]`), no compiled code nor the attributes that steer it (such as `@[implemented_by]`), no notation, macro or parser beyond the constants that declare them, and no other environment extension.
+- The value hash is Lean's own `Expr.hash`, of 32 bits, and ignores binder names; the type hash has 64 bits. A change escapes only through a collision.
+- The source check covers the syntax of a pure move: no `.lean` file changes but for import lines and module names. Since the text is the same, so are the attributes, notations and compiled code it declares, but only as far as the same text elaborates alike under the new imports. Where imports change what elaboration does, the inventory sees it in types, values, reducibility and the two attributes, and nothing sees the rest.
+- The source check permits a moved module's name wherever its spelling appears, code included; the inventory catches any effect on declarations.
+- Files other than `.lean` files, such as the map, the roles file and the documentation, are reviewed diffs. `check_import_boundary.py` checks them against the head, and the ratchet checks the exceptions against the base.
+
+**What a move PR contains.**
+- The moved files, with their names unchanged, and their import lines.
+- The module names in the map, the roles file and the exceptions file.
+- The references of §7.
+- The CI constants that name the moved paths.
+
+Nothing else: no renames, no statement changes, no proof simplifications and no unrelated changes. A move onto a path that another file leaves in the same PR looks to git like a change in place, and fails the source check; such moves go in two PRs.
+
+**Renames** of declarations go in separate PRs. CI does not gate them on the inventory, since they rename no file: their author compares the inventories by hand, with an allow-file that lists exactly what they change, and records the result in the PR.
 
 ## 9. The steps
 
@@ -137,7 +176,7 @@ A move must preserve the mathematics, not only compile.
 
 Each step moves the calibrations placed in its unit.
 
-The declaration moves that remove the 29 exceptions come next. Each is its own PR, which deletes the lines of the exceptions it removes. They follow the moves of both units involved, so that new modules land in their final directories.
+The declaration moves that remove the 29 exceptions come next. Each is its own PR, which deletes the lines of the exceptions it removes. They follow the moves of both units involved, so that new modules land in their final directories. The first of them needs CI's mode for declaration moves (§8).
 
 P0, the `Papers` library, can come at any time; later moves edit its imports. The models are deferred (§6), and the twelve top-level experiments stay where they are.
 
