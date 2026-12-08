@@ -9,22 +9,28 @@ ES2022 Lemma 5.2 (es2022.txt, ll. 2538–2539, p. 45; spacing normalised):
 > such that Φ ⋒A∪B Φ′ = ∅. We have Φ ⊥ Φ′ if and only if Ex(Φ) ⊥ Φ′ for ⊥ ∈ {⊥1, ⊥fin, ⊥R}.
 
 Thesis §69.8 (eng-thesis-v2.txt, ll. 15056–15059, p. 324; the text file prints `⊎` as `]` and
-sets the superscripts `fin` and `R` on the following lines, all restored here):
+sets the superscripts `fin` and `R` on the following lines, all restored here, spacing
+normalised):
 > **Lemma (Invariance of orthogonality under execution).** Let Φ and Φ′ be constellations such
 > that ⋒C(Φ, Φ′) = ∅ for a set of colours C ⊆ F+ ⊎ F−. We have Φ ⊥C Φ′ if and only if
 > ExC(Φ) ⊥C Φ′ for ⊥C ∈ {⊥1C, ⊥finC, ⊥RC}.
 
-ES2022 Thm 5.21 (es2022.txt, ll. 2812–2815, p. 50):
+ES2022 Thm 5.21 (es2022.txt, ll. 2812–2815, p. 50; spacing normalised):
 > **Theorem 5.21 (Trefoil Property for execution-based orthogonality).** Choose a set of colours
 > A ⊆ C. For constellations Φ1, Φ2, Φ3 and for i, j, k ∈ {1, 2, 3} such that
 > Φ1 ⋒A Φ2 ⋒A Φ3 = ∅, we have:
 > Φ1 ⊥A ExA(Φ2 ⊎ Φ3) if and only if ExA(Φ1 ⊎ Φ2) ⊥A Φ3.
 
-Thesis §69.44 (eng-thesis-v2.txt, ll. 15389–15393, p. 331; `⊎` restored):
+Thesis §69.44 (eng-thesis-v2.txt, ll. 15389–15393, p. 331; `⊎` restored, spacing normalised):
 > **Theorem (Trefoil Property for execution-based orthogonality).** Let C ⊆ F+ ⊎ F− be a set
 > of colours. For constellations Φ1, Φ2, Φ3 and for i, j, k ∈ {1, 2, 3} such that
 > ⋒C(Φ1, Φ2, Φ3) = ∅, we have:
 > Φ1 ⊥C ExC(Φ2 ⊎ Φ3) if and only if ExC(Φ1 ⊎ Φ2) ⊥C Φ3.
+
+Thesis §69.46 (eng-thesis-v2.txt, ll. 15403–15406, p. 331; `⊎` restored, spacing normalised):
+> **Corollary (Adjunction).** Choose a set of colours C ⊆ F+ ⊎ F−. For all constellations Φf,
+> Φa and Φb such that ⋒C(Φa, Φb) = ∅, we have:
+> Φf ⊥C Φa ⊎ Φb if and only if ExC(Φf ⊎ Φa) ⊥C Φb.
 
 Both trefoil proofs end "This is a direct consequence of the associativity" (es2022.txt l. 2819,
 Theorem 5.20; eng-thesis-v2.txt l. 15398, Theorem 69.43). Neither statement uses its `i, j, k`.
@@ -82,11 +88,16 @@ counting classes (thesis §69.4's count). `K = [−c, +c, +c, +e]` is #291's stu
   third party empties a three-party premise, and the trefoil then compares `Φ1 ⊥ Ex(Φ2 ⊎ Φ3)`
   with `Ex(Φ1 ⊎ Φ2) ⊥ Φ3` with no premise left. §64.7 is not formalised: that `⋒C` is empty is
   a reading, by hand, not a theorem. The union is objective (`objective`), as #582 asks.
+- *§69.46's* `⋒C(Φa, Φb)` is read through its surrogate `NoLinkAcross`: with no ray of `Φa` dual
+  to a ray of `Φb`, no link joins them and no walk crosses between them. Its proof reads the
+  premise as "no variable were shared by both Φa and Φb" (ll. 15411–15412), which holds, as no
+  ray of these triples has a variable (`AssociativityCounterexample.no_variable`,
+  `AdjunctionCounterexample.Classes.no_variable`).
 
 **What is not claimed.**
 - That thesis §69.8 fails under the walk or path readings of §64.7. There its two-party premise
-  forbids any link between `Φ` and `Φ′` (record 7522064441, Fact G1), and here a ray of `Φ′` is
-  linked to a ray of `Φ` in every pair: `[−e]`'s `−e` to `K`'s `+e`, `[−c]` to `+c`.
+  forbids any link between `Φ` and `Φ′` (record 7522064441, Fact G1), and here, in every pair, a
+  ray of `Φ′` is dual to a ray of `Φ`: `[−e]`'s `−e` to `K`'s `+e`, `[−c]`'s `−c` to `+c`.
 - Anything about repairs, (Sep) and (H2′), or enriched execution.
 - §64.7 or Def 3.15 as Lean definitions: `ThirdInert` and the absence of variables are
   surrogates, read by hand.
@@ -103,8 +114,12 @@ counting classes (thesis §69.4's count). `K = [−c, +c, +c, +e]` is #291's stu
   it.
 
 **`Classical.choice`.** The execution chooses representatives (`rayInjectiveExecutionRaw`), so
-every statement about it uses choice, and saturation arguments go by contradiction
-(`StuckStarCounterexample.incident_of_dual`).
+every target statement, and every theorem about an execution, uses choice. So do the arguments
+through #291's star labels and saturation (`StuckStarCounterexample.class_no_K`,
+`StuckStarCounterexample.incident_of_dual`): `no_class_of_starsIn_nil`, `KE_no_class`,
+`WK_no_class`, `WE_link_position` and `loop_saturated`; and so does `loop_correct`. The fixtures,
+the lemmas on stars up to α, on the star of uncoloured rays and on supports, the no-link facts,
+`dropOutEquiv`, and the loop's diagram, cycle and free port are choice-free.
 
 Scope: the library's ray-injective execution, with ES2022's correctness and structural
 saturation, under `hMGU`; the union is #174's `RawConstellation.disjointUnion`. Entries are stars
@@ -362,10 +377,11 @@ theorem shared_supportBelow : (Φ.disjointUnion Φ').SupportBelow 3 := by
       · omega
       · simp [h0, h1, h2] at hi
 
-/-- **Target 1 holds.** `Ex(Φ ⊎ Φ′)` has the one entry `[]` (`SharedRayCounterexample.union_entries`),
-which is the star of uncoloured rays, as every ray of `Φ ⊎ Φ′` is coloured. `Ex(Ex(Φ) ⊎ Φ′)` has
-the two entries `[]` and `[−c]` (`SharedRayCounterexample.empty_entry_after`,
-`SharedRayCounterexample.minus_entry`), so not exactly one. -/
+/-- **Target 1 holds.** `Ex(Φ ⊎ Φ′)` has the one entry `[]`
+(`SharedRayCounterexample.union_entries`), which is the star of uncoloured rays, as every ray of
+`Φ ⊎ Φ′` is coloured. `Ex(Ex(Φ) ⊎ Φ′)` has the two entries `[]` and `[−c]`
+(`SharedRayCounterexample.empty_entry_after`, `SharedRayCounterexample.minus_entry`), so not
+exactly one. -/
 theorem lemma5_2_roots_fails_holds : lemma5_2_roots_fails := fun hMGU =>
   ⟨⟨3, shared_supportBelow, fun s => (union_entries hMGU s).trans
       (by rw [roots_eq_empty (Φ := Φ.disjointUnion Φ') (N := 3) rfl])⟩,
@@ -402,7 +418,8 @@ theorem lemma5_2_roots_fails_twoColour_holds : lemma5_2_roots_fails_twoColour :=
   · rintro ⟨N, -, h⟩
     obtain ⟨ε⟩ := execution_presentationEquivalent hMGU
     have hentry : rayInjectiveExecutionEntries hMGU
-        ((rayInjectiveExecutionRaw hMGU Φ S).disjointUnion Φ') S (Quotient.mk _ (single 0 false)) := by
+        ((rayInjectiveExecutionRaw hMGU Φ S).disjointUnion Φ') S
+        (Quotient.mk _ (single 0 false)) := by
       rw [rayInjectiveExecutionEntries_presentationEquiv hMGU
         (ε.disjointUnion (RawConstellation.PresentationEquiv.refl Φ'))]
       exact ⟨minusClass, minusClass_entry hMGU⟩
@@ -854,7 +871,8 @@ end Trefoil
 /-- **Target 4 holds**: in each triple nothing links in `Φa ⊎ Φb`
 (`AssociativityCounterexample.no_link`, `AdjunctionCounterexample.Classes.no_link_between`), so
 nothing links across them (`noLinkAcross_of_unlinked`), and the triple fails the adjunction
-(`AdjunctionCounterexample.Sets.adjunction_fails`, `AdjunctionCounterexample.Classes.adjunction_fails_fin`,
+(`AdjunctionCounterexample.Sets.adjunction_fails`,
+`AdjunctionCounterexample.Classes.adjunction_fails_fin`,
 `AdjunctionCounterexample.Classes.adjunction_fails_one`). -/
 theorem adjunction69_46_fails_holds : adjunction69_46_fails :=
   ⟨fun hMGU => ⟨noLinkAcross_of_unlinked AssociativityCounterexample.no_link,
