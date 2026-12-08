@@ -15,28 +15,100 @@ and (L2) (`RawConstellation.PartnersSurvive`); `StagedExecutionClasses` states (
 and (L2) (`stagedEntriesAgree_holds`), and an injective expansion on classes under (L1), (L2) and
 (Rig) (`stagedExpansionInjective_holds`). This module states the table's rows 2, 5, 6 and 7 as
 targets, each with every hypothesis of the general theorem except the one condition, that
-condition's failure, and the failure of the conclusion:
+condition's failure, and the failure of the conclusion, and proves them for every `hMGU`. In each
+row `Ψ` and `Ψ′` are objective, and the selection `S` takes every colour, so it is closed under
+`op`.
 
-- **Row 2, "(Sep), sets"** (`SeparationIrredundant`), over #291's signature with plain constants
-  `d` and `e`: `Ψ = [+c, d] + [−c]` and `Ψ′ = [−c, e] + [+c]`. `[]` is an entry of `Ex(Ψ′ ⊎ Ψ)`
-  and not of `Ex(Ψ′ ⊎ Ex(Ψ))`.
-- **Row 5, "(L1) only"** (`ExposedLinkableIrredundant`), over #290's signature:
-  `Ψ = [−c(X), +e(X)] + [+c(a)] + [+e(b)]` and `Ψ′ = [−e(b)] + [d]`. `[+e(a)]` is an entry of
-  `Ex(Ψ′ ⊎ Ex(Ψ))` and not of `Ex(Ψ′ ⊎ Ψ)`.
-- **Row 6, "(L2) only, by instantiation"** (`PartnersSurviveIrredundant`), over #290's
-  signature: `Ψ = [−c(X), +e(X)] + [+c(a)]` and `Ψ′ = [−e(b)] + [−e(a)] + [d]`. `[−e(b)]` is an
-  entry of `Ex(Ψ′ ⊎ Ex(Ψ))` and not of `Ex(Ψ′ ⊎ Ψ)`.
-- **Row 7, "(Rig), counts"** (`RigidIrredundant`), over #291's signature with plain constants `a`
-  and `d`: `Ψ = [+b, −b, +e]` and `Ψ′ = [−e, a] + [−e, d]`. The expansion on classes
-  (`stagedExpansionClass`) is not injective.
+- **Row 2, "(Sep), sets"** (`SeparationIrredundant`, `separationIrredundant_holds`), over #291's
+  signature with plain constants `d` and `e`: `Ψ = [+c, d] + [−c]` and `Ψ′ = [−c, e] + [+c]`.
+  (Sep) fails: `Ψ`'s `−c` is dual to `Ψ`'s `+c` and to `Ψ′`'s (`SepFails.not_separatedFrom`).
+  (L1) holds, as no ray of `Ψ` has a variable (`SepFails.exposedLinkable`), and (L2) vacuously
+  (`SepFails.partnersSurvive`). `[]` is an entry of `Ex(Ψ′ ⊎ Ψ)`, from `Ψ′`'s `[+c]` linked to
+  `Ψ`'s `[−c]` (`SepFails.union_entry_empty`), and not of `Ex(Ψ′ ⊎ Ex(Ψ))`, where every diagram
+  has a free port, as no ray of `Ex(Ψ)` has a colour (`SepFails.execution_ray_uncoloured`,
+  `SepFails.staged_freePort`, `SepFails.not_staged_entry_empty`).
+- **Row 5, "(L1) only"** (`ExposedLinkableIrredundant`, `exposedLinkableIrredundant_holds`), over
+  #290's signature: `Ψ = [−c(X), +e(X)] + [+c(a)] + [+e(b)]` and `Ψ′ = [−e(b)] + [d]`. (Sep) holds
+  (`L1Fails.separatedFrom`), and (L2) through the one-vertex class on `[+e(b)]`
+  (`L1Fails.partnersSurvive`). (L1) fails at the class of `[−c(X), +e(X)]` linked to `[+c(a)]`
+  (`L1Fails.classKA`): the template `+e(X)` is dual to `−e(b)`, and the exposed value `+e(a)`
+  (`L1Fails.output_portEX`) to no ray of `Ψ′` (`L1Fails.not_exposedLinkable`). `[+e(a)]` is an
+  entry of `Ex(Ψ′ ⊎ Ex(Ψ))` (`L1Fails.staged_entry`) and not of `Ex(Ψ′ ⊎ Ψ)`
+  (`L1Fails.not_union_entry`).
+- **Row 6, "(L2) only, by instantiation"** (`PartnersSurviveIrredundant`,
+  `partnersSurviveIrredundant_holds`), over #290's signature: `Ψ = [−c(X), +e(X)] + [+c(a)]`
+  (#290's `P`) and `Ψ′ = [−e(b)] + [−e(a)] + [d]`. (Sep) holds (`L2Fails.separatedFrom`), and
+  (L1), as every ray of `Ex(P)` is `+e(a)` up to renaming
+  (`LocatedBehavioursExamples.executionP_ray`), dual to `−e(a)` (`L2Fails.exposedLinkable`). (L2)
+  fails at `−e(b)`, whose partner `+e(X)` in `P` is instantiated to `+e(a)`
+  (`L2Fails.not_partnersSurvive`). `[−e(b)]` is an entry of `Ex(Ψ′ ⊎ Ex(P))`
+  (`L2Fails.staged_entry`) and not of `Ex(Ψ′ ⊎ P)` (`L2Fails.not_union_entry`).
+- **Row 7, "(Rig), counts"** (`RigidIrredundant`, `rigidIrredundant_holds`), over #291's
+  signature with plain constants `a` and `d`: `Ψ = [+b, −b, +e]` and `Ψ′ = [−e, a] + [−e, d]`.
+  (Sep) holds, as only `±b` link inside `Ψ` (`RigFails.separatedFrom`); (L1) holds, as no ray of
+  `Ψ` has a variable (`RigFails.exposedLinkable`); and (L2) by the note's Proposition 1.4
+  (`RawConstellation.SeparatedFrom.partnersSurvive`), with the class of the 2-cycle of copies of
+  `Ψ`'s star for (H2′) (`RigFails.cycClass`, `RigFails.partnersSurvive`). (Rig) fails
+  (`RigFails.not_rigid`): the rotation of the 2-cycle (`RigFails.cycRot`), moved to its class's
+  aligned diagram (`RigFails.rotAlong`), exchanges the two free ports. The expansion on classes
+  (`stagedExpansionClass`) is not injective (`RigFails.stagedClass_ne`, `RigFails.expansion_eq`):
+  the star `x` of `Ex(Ψ)` at the 2-cycle's class has two rays, both `+e` (`RigFails.starX_size`,
+  `RigFails.execution_ray`), and the diagrams `δ 0` and `δ 1` over `Ψ′ ⊎ Ex(Ψ)`
+  (`RigFails.stagedDiagram`) cap them with `[−e, a]` and `[−e, d]` in the two orders. Their
+  classes differ, as an isomorphism keeps labels and so fixes the three vertices; their staged
+  gluings are isomorphic, by identities at `[−e, a]` and `[−e, d]` and, at `x`'s block, the
+  rotation moved there (`RigFails.blockX_swaps`, `RigFails.gluingIso`), so they have one
+  expansion (`GluingIsomorphism.glued`, `stagedExpansionClass_eq`).
+- **Rays of entries, locally** (`template_of_entry`, `execution_ray_template`): a ray of an entry
+  is, renamed, a plain instance of a ray of the constellation dual to no ray of it, since the
+  output at a free port is an instance of its template, and by saturation a template that a link
+  could use is never free. Rows 2, 5 and 7 find the rays of `Ex(Ψ)` with it, and rows 5 and 6
+  rule out an entry of the union.
 
-The proofs follow the statements.
+**Source contract.** The paper's Table `tab:irredundance`, rows 2, 5, 6 and 7, and the note's §1.5
+(#58 record 7523996610). Each row's differing entry is the table's. Row 7's `δ 0` and `δ 1` cap `x`
+with `[−e, a]` at its first ray and `[−e, d]` at its second, or the converse, which by hand gives
+the table's `[a, d]` twice on the staged side. The table's caption says that row 7's (L2) holds
+through the class `C₁` of one copy with a self-loop, whose exposed `+e` is a partner of `−e`;
+`RawConstellation.PartnersSurvive` asks only for some ray of `Ex(Ψ)` dual to `−e`, which `C₁`
+gives, and the proof here takes the 2-cycle's.
+
+**Not claimed.** Rows 1, 3 and 4 against the conditions: they are in Lean as associativity or
+adjunction failures (`AssociativityWithoutSharingCounterexample.competitionClassesNotAssoc_holds`,
+`AssociativityWithoutSharingCounterexample.stuckNotAssoc_holds`,
+`LocatedBehavioursExamples.adjunction_fails`). The table's other entries, and row 7's counts
+(`[a, d]` once on the union and twice on the staged side, `[a, a, d]` once and three times); the
+entries of `δ 0` and `δ 1` are not computed. That the conditions are necessary, which the note's
+§1.6 shows they are not.
+
+**Choices.**
+- `S` takes every colour (`StuckStarCounterexample.S`, `LocatedBehavioursExamples.S`). Selecting
+  only the colours that occur, as `b` and `e` in row 7, gives the same links, as the other rays
+  are plain.
+- Row 2's differing entry is `[]`; `[d, e]` would also do.
+- Row 7 states non-injectivity for every proof of (L1) and (L2), and proves both. Correctness is
+  free there: every constellation over #291's signature is located
+  (`StuckStarCounterexample.locatedAt`).
+- Row 7's classes are told apart as `MultiplicityCounterexample.delta_not_iso` tells its two
+  apart, by the labels and the positions that an isomorphism keeps, and their expansions are
+  matched by an isomorphism of gluings, with no census of classes.
+
+**`Classical.choice`.** The four targets depend on it, through the library's execution and
+classes, which choose presentations, representatives and principal solutions. So does every
+theorem here about the execution, a class, or `Ψ′ ⊎ Ex(Ψ)`; every proof of saturation or
+correctness, through the library's (`rayInjectiveSaturated_of_not_linkable`,
+`RawConstellation.RenamingLinked.diagramsCorrect`); (L1) by (Inst)
+(`RawConstellation.instancesKeepLinks_of_ground`); and the two presentations chosen here
+(`onRawPresentation`, `L1Fails.presentationKA`). The fixtures, the cases of rays, (Sep), the
+diagrams over `Ψ`, the rotation and the lemmas on terms, rays and the ports of one diagram do
+not; `exists_freePort` decides incidence over the finitely many edges instead.
 
 Scope: the ray-injective reconstruction of ES2022's execution (Def 2.27), with ES2022's
 correctness and saturation as maximality, under any `hMGU`, on sets of entries (rows 2, 5 and 6)
-and on classes up to isomorphism (row 7). Every colour of each signature is selected. The results
-are original, not a source's claim (#58 record 7523996610, with the conditions as #58 records
-7524947836 and 7525354140 set them).
+and on classes up to isomorphism (row 7). The union is `RawConstellation.disjointUnion`, with `Ψ′`
+at the even indices and `Ψ` or `Ex(Ψ)` at the odd ones. The results are original, not a source's
+claim (#58 record 7523996610, with the conditions as #58 records 7524947836 and 7525354140 set
+them).
 -/
 
 namespace TranscendentalSyntax.SourceStellar.StagedExecutionWitnesses
@@ -335,15 +407,18 @@ theorem not_incident_of_unlinkable {v : Fin δ.presentation.graph.vertexCount}
 
 /-- **A diagram has a free port** when each star either is *good*, with a ray dual to no ray, or
 has a ray all of whose partners are at good stars: a vertex at a good star has a free port, and
-otherwise the ray of the vertex is free or linked to a good star. -/
-theorem exists_freePort (Good : Nat → Prop)
+otherwise the ray of the vertex is free or linked to a good star. Each star is good or not
+(`hem`), and incidence is decided over the finitely many edges, so no choice is made. -/
+theorem exists_freePort (Good : Nat → Prop) (hem : ∀ i, Good i ∨ ¬ Good i)
     (hgood : ∀ i, (Φ i).isSome → Good i → ∃ r : IndexedRay Φ i,
       ∀ {j : Nat} (s : IndexedRay Φ j), ¬ Dual A r.value s.value ∧ ¬ Dual A s.value r.value)
     (hbad : ∀ i, (Φ i).isSome → ¬ Good i → ∃ r : IndexedRay Φ i,
       ∀ {j : Nat} (s : IndexedRay Φ j),
         (Dual A r.value s.value ∨ Dual A s.value r.value) → Good j) :
     ∃ p, FreePort (presentedDiagramOver δ) p := by
-  classical
+  have hdec : ∀ p, Decidable (PortIncident (presentedDiagramOver δ) p) := fun p => by
+    unfold PortIncident
+    infer_instance
   have free_of_good : ∀ w : Fin δ.presentation.graph.vertexCount,
       Good (δ.presentation.map.vertex w) → ∃ p, FreePort (presentedDiagramOver δ) p := by
     intro w hw
@@ -351,14 +426,16 @@ theorem exists_freePort (Good : Nat → Prop)
     exact ⟨⟨w, r.index.val⟩, portAvailable_of_ray (presentedDiagramOver δ) _ r rfl,
       not_incident_of_unlinkable δ r hr⟩
   let v₀ : Fin δ.presentation.graph.vertexCount := ⟨0, δ.connected.1⟩
-  by_cases hg : Good (δ.presentation.map.vertex v₀)
+  rcases hem (δ.presentation.map.vertex v₀) with hg | hg
   · exact free_of_good v₀ hg
   · obtain ⟨r, hr⟩ := hbad _ (δ.presentation.map.vertexDefined v₀) hg
-    by_cases hinc : PortIncident (presentedDiagramOver δ) ⟨v₀, r.index.val⟩
-    · obtain ⟨f, hf⟩ := hinc
+    cases hdec ⟨v₀, r.index.val⟩ with
+    | isFalse hinc =>
+      exact ⟨⟨v₀, r.index.val⟩, portAvailable_of_ray (presentedDiagramOver δ) _ r rfl, hinc⟩
+    | isTrue hinc =>
+      obtain ⟨f, hf⟩ := hinc
       obtain ⟨w, s, -, hd⟩ := other_end_of_used δ r hf
       exact free_of_good w (hr s hd)
-    · exact ⟨⟨v₀, r.index.val⟩, portAvailable_of_ray (presentedDiagramOver δ) _ r rfl, hinc⟩
 
 /-- **A port whose rays are dual to no ray, in either order, cannot be linked.** -/
 theorem not_linkable_of_unlinkable (p : RayPort δ.presentation.graph)
@@ -455,9 +532,9 @@ theorem size_pos_of_exists_freePort
   size_pos_of_freePort hMGU (onRawPresentation hMGU d) hp
 
 /-- **A ray of an entry is, renamed, a plain instance of a ray of `Φ` dual to no ray of `Φ`**
-(t1l's note: an output is an instance of its free template, and a template that a link of `Φ`
-could use is never free): the output at a free port of a presentation on `Φ`, whose ray there
-cannot be linked, by saturation. -/
+(an output is an instance of its free template, and a template that a link of `Φ` could use is
+never free): the output at a free port of a presentation on `Φ`, whose ray there cannot be
+linked, by saturation. -/
 theorem template_of_entry (d : RayInjectiveCorrectSaturatedDiagram (quotientOfRaw Φ) A)
     {a : RawStar σ} (ha : rayInjectiveExecution hMGU d = Quotient.mk _ a) (k : Fin a.1) :
     ∃ (i : Nat) (t : IndexedRay Φ i) (ρ : VariablePermutation) (μ : Nat → Term σ),
@@ -677,7 +754,8 @@ theorem Ψ_unlinkable {i : Nat} (t : IndexedRay Ψ i)
 /-- **Every diagram over `Ψ` has a free port**: `[+c, d]`'s `d` is dual to nothing, and `[−c]`'s
 `−c` is dual only to `[+c, d]`'s `+c`. -/
 theorem Ψ_freePort (δ : PresentedDiagram Ψ S) : ∃ p, FreePort (presentedDiagramOver δ) p := by
-  refine exists_freePort δ (fun i => i = 0) (fun i _ hi => ?_) (fun i hi hne => ?_)
+  refine exists_freePort δ (fun i => i = 0) (fun _ => Decidable.em _) (fun i _ hi => ?_)
+    (fun i hi hne => ?_)
   · subst hi
     exact ⟨⟨2, starCD.2, rfl, ⟨1, by decide⟩⟩, fun s => plain_not_dual 4 s.value⟩
   · have hi1 : i = 1 := by
@@ -721,7 +799,8 @@ are dual to nothing, and `[+c]`'s `+c` is dual only to `[−c, e]`'s `−c`. -/
 theorem staged_freePort
     (δ : PresentedDiagram (Ψ'.disjointUnion (rayInjectiveExecutionRaw hMGU Ψ S)) S) :
     ∃ p, FreePort (presentedDiagramOver δ) p := by
-  refine exists_freePort δ (fun i => i ≠ 2) (fun i hi hne => ?_) (fun i hi hg => ?_)
+  refine exists_freePort δ (fun i => i ≠ 2) (fun _ => Decidable.em _) (fun i hi hne => ?_)
+    (fun i hi hg => ?_)
   · rcases Nat.mod_two_eq_zero_or_one i with he | ho
     · have hi0 : i = 0 := by
         rcases (by omega : i = 0 ∨ i = 2 ∨ 4 ≤ i) with h | h | h
