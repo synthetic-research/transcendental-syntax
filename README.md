@@ -9,7 +9,7 @@ This repository studies one foundational question: can syntactic interaction sup
 - dependence and higher identity;
 - comparative foundations.
 
-Each finding comes with its scope, what it leaves open, and its evidence: a Lean theorem at that snapshot, a hand result checked by the coordinator, a hand proof or script check reported on #58, or a published source. Hypotheses and conjectures are listed as such, not as results. Most of the results so far are constraints: published theorems that fail as printed, obstructions, and characterisations under stated hypotheses. The index is updated at each landing or #58 record that changes a finding.
+Each finding comes with its scope, what it leaves open, and its evidence: a Lean theorem at that snapshot, a Lean theorem in an open PR, labelled as such, a hand result checked by the coordinator, a hand proof, script check or comparison reported on #58, or a published source. Hypotheses and conjectures are listed as such, not as results. Most of the results so far are constraints: published theorems that fail as printed, obstructions, and characterisations under stated hypotheses. The index is updated at each landing or #58 record that changes a finding.
 
 **What is studied.** The most developed object of study is Eng–Seiller's stellar resolution. Lean 4 formalises it with no dependency beyond Lean itself, under the hypotheses each result states. Neither the complete transcendental-syntax programme nor Eng–Seiller's full stellar-resolution semantics has been formalised. That stellar resolution has been formalised correctly is a calibration step, not evidence of a foundation.
 
