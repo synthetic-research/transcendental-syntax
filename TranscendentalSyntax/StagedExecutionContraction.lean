@@ -1,4 +1,7 @@
 import TranscendentalSyntax.DiagramDecomposition
+import TranscendentalSyntax.ExecutionUnion
+import TranscendentalSyntax.PartialExecutionExpansion
+import TranscendentalSyntax.StagedExecution
 
 /-!
 # Staged execution: the contraction lift
@@ -95,6 +98,13 @@ noncomputable def localVertex (v : Fin δ.graph.vertexCount) :
     Fin (B.partVertices (B.partOf v)).length :=
   B.localIn (B.partOf v) v (FiniteMultigraph.mem_componentVertices.mpr rfl)
 
+/-- Every part has a vertex: its first. -/
+theorem partVertices_length_pos (k : Fin B.partCount) : 0 < (B.partVertices k).length :=
+  List.length_pos_iff.mpr (FiniteMultigraph.componentVertices_ne_nil k)
+
+/-- The first vertex of a part, as a vertex of the part. -/
+def firstLocal (k : Fin B.partCount) : Fin (B.partVertices k).length :=
+  ⟨0, B.partVertices_length_pos k⟩
 
 theorem partOf_partVertex (k : Fin B.partCount) (a : Fin (B.partVertices k).length) :
     B.partOf (B.partVertex k a) = k :=
@@ -592,6 +602,35 @@ theorem partOf_target_of_inPart {e : Fin δ.graph.edgeCount} (he : B.inPart e) :
 theorem mem_links {e : Fin δ.graph.edgeCount} : e ∈ B.links ↔ ¬ B.inPart e :=
   FiniteMultigraph.mem_linkList
 
+/-- **A part is correct** when the diagram is: a solution, moved to the part's vertices,
+solves the part's equations, which are some of the diagram's. As
+`contractionPart_correct`, for any predicate. -/
+theorem decompositionPart_correct (hc : δ.correct2022) (k : Fin B.partCount) :
+    (B.decompositionPartOver k).correct2022 := by
+  obtain ⟨θ, hθ⟩ := hc
+  let κ : Fin δ.graph.vertexCount → Nat → ScopedTerm σ (Fin (B.partVertices k).length) :=
+    fun _ y => .var (B.firstLocal k) y
+  let θk : Fin (B.partVertices k).length → Nat → ScopedTerm σ (Fin (B.partVertices k).length) :=
+    fun a x => ScopedTerm.substAcross κ (θ (B.partVertex k a) x)
+  refine ⟨θk, fun f => ?_⟩
+  have key : ∀ f' : Fin (B.partEdges k).length,
+      ScopedTerm.subst θk (ScopedTerm.fromTerm ((B.partGraph k).source f')
+        (Term.underlying (δ.diagram.presentation.map.edge (B.partEdgeAt k f')).left.value)) =
+      ScopedTerm.subst θk (ScopedTerm.fromTerm ((B.partGraph k).target f')
+        (Term.underlying (δ.diagram.presentation.map.edge (B.partEdgeAt k f')).right.value)) := by
+    intro f'
+    let e := B.partEdgeAt k f'
+    let L := Term.underlying (δ.diagram.presentation.map.edge e).left.value
+    let R := Term.underlying (δ.diagram.presentation.map.edge e).right.value
+    exact ((ScopedTerm.subst_fromTerm_of_eq θk _ θ _ κ (fun _ => rfl) L).trans
+      (congrArg (fun v => ScopedTerm.substAcross κ (ScopedTerm.subst θ (ScopedTerm.fromTerm v L)))
+        (B.partVertex_source k f'))).trans
+      ((congrArg (ScopedTerm.substAcross κ) (hθ e)).trans
+        ((ScopedTerm.subst_fromTerm_of_eq θk _ θ _ κ (fun _ => rfl) R).trans
+          (congrArg (fun v => ScopedTerm.substAcross κ (ScopedTerm.subst θ (ScopedTerm.fromTerm v R)))
+            (B.partVertex_target k f'))).symm)
+  exact key f
+
 /-! ### Isomorphisms map parts to parts -/
 
 variable {ε : DiagramOver Ψ S} {S₀' : Bool → Nat → Prop}
@@ -651,31 +690,21 @@ of the image of any of its vertices (`partOf_iso`). -/
 noncomputable def partIso (h : DiagramOverIsomorphism δ ε) (B' : ε.PartPredicate S₀')
     (hB : ∀ e, B.inPart e ↔ B'.inPart (h.edge.forward e)) :
     IndexBijection (Fin B.partCount) (Fin B'.partCount) where
-  forward k := B'.partOf (h.vertex.forward (B.partVertex k ⟨0, List.length_pos_iff.mpr
-    (FiniteMultigraph.componentVertices_ne_nil k)⟩))
-  backward k := B.partOf (h.vertex.backward (B'.partVertex k ⟨0, List.length_pos_iff.mpr
-    (FiniteMultigraph.componentVertices_ne_nil k)⟩))
+  forward k := B'.partOf (h.vertex.forward (B.partVertex k (B.firstLocal k)))
+  backward k := B.partOf (h.vertex.backward (B'.partVertex k (B'.firstLocal k)))
   leftInv k := by
-    have hk : 0 < (B.partVertices k).length :=
-      List.length_pos_iff.mpr (FiniteMultigraph.componentVertices_ne_nil k)
-    let k' := B'.partOf (h.vertex.forward (B.partVertex k ⟨0, hk⟩))
-    have hk' : 0 < (B'.partVertices k').length :=
-      List.length_pos_iff.mpr (FiniteMultigraph.componentVertices_ne_nil k')
-    show B.partOf (h.vertex.backward (B'.partVertex k' ⟨0, hk'⟩)) = k
-    have hb : B'.partOf (h.vertex.forward (h.vertex.backward (B'.partVertex k' ⟨0, hk'⟩))) =
-        B'.partOf (h.vertex.forward (B.partVertex k ⟨0, hk⟩)) := by
+    let k' := B'.partOf (h.vertex.forward (B.partVertex k (B.firstLocal k)))
+    show B.partOf (h.vertex.backward (B'.partVertex k' (B'.firstLocal k'))) = k
+    have hb : B'.partOf (h.vertex.forward (h.vertex.backward (B'.partVertex k' (B'.firstLocal k')))) =
+        B'.partOf (h.vertex.forward (B.partVertex k (B.firstLocal k))) := by
       rw [h.vertex.rightInv]
       exact B'.partOf_partVertex k' _
     exact ((B.partOf_iso_iff h B' hB _ _).mp hb).trans (B.partOf_partVertex k _)
   rightInv k := by
-    have hk : 0 < (B'.partVertices k).length :=
-      List.length_pos_iff.mpr (FiniteMultigraph.componentVertices_ne_nil k)
-    let k' := B.partOf (h.vertex.backward (B'.partVertex k ⟨0, hk⟩))
-    have hk' : 0 < (B.partVertices k').length :=
-      List.length_pos_iff.mpr (FiniteMultigraph.componentVertices_ne_nil k')
-    show B'.partOf (h.vertex.forward (B.partVertex k' ⟨0, hk'⟩)) = k
-    have hb : B.partOf (B.partVertex k' ⟨0, hk'⟩) =
-        B.partOf (h.vertex.backward (B'.partVertex k ⟨0, hk⟩)) :=
+    let k' := B.partOf (h.vertex.backward (B'.partVertex k (B'.firstLocal k)))
+    show B'.partOf (h.vertex.forward (B.partVertex k' (B.firstLocal k'))) = k
+    have hb : B.partOf (B.partVertex k' (B.firstLocal k')) =
+        B.partOf (h.vertex.backward (B'.partVertex k (B'.firstLocal k))) :=
       B.partOf_partVertex k' _
     have h' := (B.partOf_iso_iff h B' hB _ _).mpr hb
     rw [h.vertex.rightInv] at h'
@@ -689,6 +718,290 @@ theorem partOf_iso (h : DiagramOverIsomorphism δ ε) (B' : ε.PartPredicate S�
 
 end PartPredicate
 
+/-! ## Blocks: the parts at odd labels (M2) -/
+
+/-- **The odd predicate**: the edges whose two ends are at odd labels. Over `Ψ′ ⊎ Ψ`, which
+has `Ψ`'s stars at the odd labels, these are the edges inside `Ψ`, so its parts are the
+**blocks**, the components of the edges inside `Ψ` (`IsBlock`), and the vertices at stars
+of `Ψ′`, one by one. -/
+def oddPredicate (δ : DiagramOver Ψ S) : δ.PartPredicate S where
+  inPart e := δ.diagram.presentation.map.vertex (δ.graph.source e) % 2 = 1 ∧
+    δ.diagram.presentation.map.vertex (δ.graph.target e) % 2 = 1
+  dual e _ := (δ.diagram.presentation.map.edge e).dual
+
+variable {δ : DiagramOver Ψ S}
+
+theorem oddPredicate_inPart {e : Fin δ.graph.edgeCount} :
+    δ.oddPredicate.inPart e ↔ (δ.diagram.presentation.map.vertex (δ.graph.source e) % 2 = 1 ∧
+      δ.diagram.presentation.map.vertex (δ.graph.target e) % 2 = 1) :=
+  Iff.rfl
+
+/-- **An isomorphism matches the odd predicates**: it keeps the labels, and sends the ends
+of an edge to the ends of its image. So it maps blocks to blocks
+(`PartPredicate.partOf_iso`). -/
+theorem oddPredicate_iso {ε : DiagramOver Ψ S} (h : DiagramOverIsomorphism δ ε)
+    (e : Fin δ.graph.edgeCount) :
+    δ.oddPredicate.inPart e ↔ ε.oddPredicate.inPart (h.edge.forward e) := by
+  rw [oddPredicate_inPart, oddPredicate_inPart, h.starLabel (δ.graph.source e),
+    h.starLabel (δ.graph.target e)]
+  rcases h.rayLink e with ⟨h1, h2⟩ | ⟨h1, h2⟩
+  · have e1 : h.vertex.forward (δ.graph.source e) = ε.graph.source (h.edge.forward e) :=
+      congrArg RayPort.vertex h1
+    have e2 : h.vertex.forward (δ.graph.target e) = ε.graph.target (h.edge.forward e) :=
+      congrArg RayPort.vertex h2
+    rw [e1, e2]
+  · have e1 : h.vertex.forward (δ.graph.source e) = ε.graph.target (h.edge.forward e) :=
+      congrArg RayPort.vertex h1
+    have e2 : h.vertex.forward (δ.graph.target e) = ε.graph.source (h.edge.forward e) :=
+      congrArg RayPort.vertex h2
+    rw [e1, e2]
+    exact and_comm
+
+/-- A walk along edges between odd labels stays where it is, or joins two odd labels. -/
+theorem oddPredicate_walk {u w : Fin δ.graph.vertexCount}
+    (p : δ.graph.PWalk δ.oddPredicate.inPart u w) :
+    u = w ∨ (δ.diagram.presentation.map.vertex u % 2 = 1 ∧
+      δ.diagram.presentation.map.vertex w % 2 = 1) := by
+  induction p with
+  | refl v => exact Or.inl rfl
+  | @step e he u v w adj _ ih =>
+      have he' := oddPredicate_inPart.mp he
+      have hu : δ.diagram.presentation.map.vertex u % 2 = 1 := by
+        rcases adj with ⟨h1, _⟩ | ⟨h1, _⟩
+        · rw [h1]; exact he'.1
+        · rw [h1]; exact he'.2
+      have hv : δ.diagram.presentation.map.vertex v % 2 = 1 := by
+        rcases adj with ⟨_, h2⟩ | ⟨_, h2⟩
+        · rw [h2]; exact he'.2
+        · rw [h2]; exact he'.1
+      rcases ih with h | h
+      · exact Or.inr ⟨hu, h ▸ hv⟩
+      · exact Or.inr ⟨hu, h.2⟩
+
+/-- Two vertices of one part of the odd predicate are equal, or both at odd labels. -/
+theorem oddPredicate_partOf {v w : Fin δ.graph.vertexCount}
+    (h : δ.oddPredicate.partOf v = δ.oddPredicate.partOf w) :
+    v = w ∨ (δ.diagram.presentation.map.vertex v % 2 = 1 ∧
+      δ.diagram.presentation.map.vertex w % 2 = 1) :=
+  oddPredicate_walk (FiniteMultigraph.component_eq_iff.mp h)
+
+/-- A **block**: a part of the odd predicate whose first vertex is at an odd label. Then all
+its labels are odd (`block_label_odd`). Any other part is one vertex at an even label
+(`not_block_vertex`, `not_block_label`, `not_block_vertexCount`) with no edge
+(`not_block_edgeCount`). -/
+abbrev IsBlock (k : Fin δ.oddPredicate.partCount) : Prop :=
+  δ.diagram.presentation.map.vertex (δ.oddPredicate.partVertex k (δ.oddPredicate.firstLocal k))
+    % 2 = 1
+
+theorem block_label_odd {k : Fin δ.oddPredicate.partCount} (hk : δ.IsBlock k)
+    (a : Fin (δ.oddPredicate.partVertices k).length) :
+    δ.diagram.presentation.map.vertex (δ.oddPredicate.partVertex k a) % 2 = 1 := by
+  rcases oddPredicate_partOf
+      ((δ.oddPredicate.partOf_partVertex k (δ.oddPredicate.firstLocal k)).trans
+        (δ.oddPredicate.partOf_partVertex k a).symm) with h | h
+  · rw [← h]
+    exact hk
+  · exact h.2
+
+theorem not_block_vertex {k : Fin δ.oddPredicate.partCount} (hk : ¬ δ.IsBlock k)
+    (a : Fin (δ.oddPredicate.partVertices k).length) :
+    δ.oddPredicate.partVertex k a = δ.oddPredicate.partVertex k (δ.oddPredicate.firstLocal k) := by
+  rcases oddPredicate_partOf ((δ.oddPredicate.partOf_partVertex k a).trans
+      (δ.oddPredicate.partOf_partVertex k (δ.oddPredicate.firstLocal k)).symm) with h | h
+  · exact h
+  · exact absurd h.2 hk
+
+theorem not_block_label {k : Fin δ.oddPredicate.partCount} (hk : ¬ δ.IsBlock k)
+    (a : Fin (δ.oddPredicate.partVertices k).length) :
+    δ.diagram.presentation.map.vertex (δ.oddPredicate.partVertex k a) % 2 = 0 := by
+  rw [not_block_vertex hk a]
+  rcases Nat.mod_two_eq_zero_or_one (δ.diagram.presentation.map.vertex
+    (δ.oddPredicate.partVertex k (δ.oddPredicate.firstLocal k))) with h | h
+  · exact h
+  · exact absurd h hk
+
+theorem not_block_vertexCount {k : Fin δ.oddPredicate.partCount} (hk : ¬ δ.IsBlock k) :
+    (δ.oddPredicate.partVertices k).length = 1 := by
+  have hpos := δ.oddPredicate.partVertices_length_pos k
+  rcases Nat.lt_or_ge 1 (δ.oddPredicate.partVertices k).length with h | h
+  · have heq := δ.oddPredicate.partVertex_injective k (not_block_vertex hk ⟨1, h⟩)
+    have hv : (1 : Nat) = 0 := congrArg Fin.val heq
+    exact absurd hv (by decide)
+  · omega
+
+theorem not_block_edgeCount {k : Fin δ.oddPredicate.partCount} (hk : ¬ δ.IsBlock k) :
+    (δ.oddPredicate.partEdges k).length = 0 := by
+  rcases hl : δ.oddPredicate.partEdges k with _ | ⟨e, l⟩
+  · rfl
+  · exfalso
+    have he : e ∈ δ.oddPredicate.partEdges k := by
+      rw [hl]
+      exact List.mem_cons.mpr (Or.inl rfl)
+    obtain ⟨hp, hsrc⟩ := FiniteMultigraph.mem_componentEdges.mp he
+    have hmem : δ.graph.source e ∈ δ.oddPredicate.partVertices k :=
+      FiniteMultigraph.mem_componentVertices.mpr hsrc
+    have h0 := not_block_label hk (δ.oddPredicate.localIn k _ hmem)
+    rw [δ.oddPredicate.partVertex_localIn] at h0
+    have h1 := (oddPredicate_inPart.mp hp).1
+    omega
+
 end DiagramOver
+
+section Blocks
+
+variable {σ : Signature} {Ψ Ψ' : RawConstellation σ} {S : Bool → Nat → Prop}
+  (δ : PresentedDiagram (Ψ'.disjointUnion Ψ) S)
+
+/-- **The parts of a diagram over `Ψ′ ⊎ Ψ`**, along the odd predicate: its blocks, the
+components of its edges inside `Ψ`, and its vertices at stars of `Ψ′`, one by one. For M6,
+which vertex lies in which part: `(stagedParts δ).partOf`. -/
+abbrev stagedParts : (presentedDiagramOver δ).PartPredicate S :=
+  (presentedDiagramOver δ).oddPredicate
+
+/-- The map that takes block `k` to `Ψ`: each label `i`, odd, to `i / 2`. -/
+noncomputable def blockMap (k : Fin (stagedParts δ).partCount) (hk : (presentedDiagramOver δ).IsBlock k) :
+    ((stagedParts δ).decompositionPart k).PortMap Ψ S :=
+  ((stagedParts δ).decompositionPart k).relabelMap (fun i => i / 2) fun a =>
+    (RawConstellation.disjointUnion_of_odd Ψ' Ψ (DiagramOver.block_label_odd hk a)).symm
+
+/-- **Block `k`, over `Ψ`**: the part, relabelled by `blockMap`. -/
+noncomputable def blockDiagram (k : Fin (stagedParts δ).partCount)
+    (hk : (presentedDiagramOver δ).IsBlock k) : PresentedDiagram Ψ S :=
+  (blockMap δ k hk).diagram
+
+/-- **A block is ray-injective** when the diagram is. -/
+theorem blockDiagram_rayInjective (hi : DiagramRayInjective (presentedDiagramOver δ))
+    (k : Fin (stagedParts δ).partCount) (hk : (presentedDiagramOver δ).IsBlock k) :
+    DiagramRayInjective (presentedDiagramOver (blockDiagram δ k hk)) :=
+  (blockMap δ k hk).rayInjective_iff.mpr ((stagedParts δ).decompositionPart_rayInjective hi k)
+
+/-- **A block is correct** when the diagram is. -/
+theorem blockDiagram_correct (hc : (presentedDiagramOver δ).correct2022)
+    (k : Fin (stagedParts δ).partCount) (hk : (presentedDiagramOver δ).IsBlock k) :
+    (presentedDiagramOver (blockDiagram δ k hk)).correct2022 :=
+  ((blockMap δ k hk).correct_iff fun _ _ => Iff.rfl).mpr
+    ((stagedParts δ).decompositionPart_correct hc k)
+
+/-- A port of a block that no edge of the block uses, at a ray dual to a ray of `Ψ`, gives a
+contradiction: a link of the diagram there would make the ray dual to one of `Ψ′`, against
+(Sep); with no edge there, the diagram is linkable at a free port. -/
+private theorem block_not_linkable (hi : DiagramRayInjective (presentedDiagramOver δ))
+    (hsat : RayInjectiveSaturated (⟨sourceDiagramOf (presentedDiagramOver δ), hi⟩ :
+      RayInjectiveDiagram (quotientOfRaw (Ψ'.disjointUnion Ψ)) S))
+    (hsep : Ψ.SeparatedFrom Ψ' S) (k : Fin (stagedParts δ).partCount)
+    (hk : (presentedDiagramOver δ).IsBlock k)
+    (p : RayPort (blockDiagram δ k hk).presentation.graph)
+    (hp : ¬ PortIncident (presentedDiagramOver (blockDiagram δ k hk)) p)
+    (s : IndexedRay Ψ ((blockDiagram δ k hk).presentation.map.vertex p.vertex))
+    (hs : s.index.val = p.position) {i : Nat} (t : IndexedRay Ψ i) (hst : Dual S s.value t.value)
+    (hlink : (presentedDiagramOver δ).Linkable ((stagedParts δ).liftPort k p)) : False := by
+  have hj : δ.presentation.map.vertex ((stagedParts δ).partVertex k p.vertex) % 2 = 1 :=
+    DiagramOver.block_label_odd hk p.vertex
+  let P := (stagedParts δ).liftPort k p
+  let s' : IndexedRay (Ψ'.disjointUnion Ψ) (δ.presentation.map.vertex P.vertex) :=
+    s.relabel (RawConstellation.disjointUnion_of_odd Ψ' Ψ hj)
+  have havail : PortAvailable (presentedDiagramOver δ) P := portAvailable_of_ray _ P s' hs
+  by_cases hinc : PortIncident (presentedDiagramOver δ) P
+  · -- An edge of the diagram uses the port. It is not in the block, so it is a link, whose
+    -- other end is at a star of `Ψ′`.
+    have hnot : ¬ PortIncident ((stagedParts δ).decompositionPartOver k) p :=
+      fun h => hp (((blockMap δ k hk).portIncident_iff p).mpr h)
+    have hnopart := (((stagedParts δ).decompositionPart_freePort_iff k p).mp ⟨havail, hnot⟩).2
+    obtain ⟨e, he⟩ := hinc
+    have hlinkE : ¬ (stagedParts δ).inPart e := hnopart e he
+    rcases he with he | he
+    · have hsrc : (δ.presentation.map.edge e).source = δ.presentation.map.vertex P.vertex := by
+        rw [δ.presentation.map.preservesSource e]
+        exact congrArg (fun q : RayPort δ.presentation.graph => δ.presentation.map.vertex q.vertex) he
+      have hval : (δ.presentation.map.edge e).left.value = s.value :=
+        IndexedRay.value_eq_of_position ((δ.presentation.map.edge e).left.castOcc hsrc) s'
+          ((congrArg RayPort.position he).trans hs.symm)
+      have hodd : δ.presentation.map.vertex (δ.presentation.graph.source e) % 2 = 1 := by
+        rw [← δ.presentation.map.preservesSource e, hsrc]
+        exact hj
+      have heven : (δ.presentation.map.edge e).target % 2 = 0 := by
+        rw [δ.presentation.map.preservesTarget e]
+        rcases Nat.mod_two_eq_zero_or_one
+          (δ.presentation.map.vertex (δ.presentation.graph.target e)) with h | h
+        · exact h
+        · exact absurd (DiagramOver.oddPredicate_inPart.mpr ⟨hodd, h⟩) hlinkE
+      let t' : IndexedRay Ψ' ((δ.presentation.map.edge e).target / 2) :=
+        (δ.presentation.map.edge e).right.relabel
+          (RawConstellation.disjointUnion_of_even Ψ' Ψ heven).symm
+      exact hsep s t t' hst (by rw [← hval]; exact (δ.presentation.map.edge e).dual)
+    · have htgt : (δ.presentation.map.edge e).target = δ.presentation.map.vertex P.vertex := by
+        rw [δ.presentation.map.preservesTarget e]
+        exact congrArg (fun q : RayPort δ.presentation.graph => δ.presentation.map.vertex q.vertex) he
+      have hval : (δ.presentation.map.edge e).right.value = s.value :=
+        IndexedRay.value_eq_of_position ((δ.presentation.map.edge e).right.castOcc htgt) s'
+          ((congrArg RayPort.position he).trans hs.symm)
+      have hodd : δ.presentation.map.vertex (δ.presentation.graph.target e) % 2 = 1 := by
+        rw [← δ.presentation.map.preservesTarget e, htgt]
+        exact hj
+      have heven : (δ.presentation.map.edge e).source % 2 = 0 := by
+        rw [δ.presentation.map.preservesSource e]
+        rcases Nat.mod_two_eq_zero_or_one
+          (δ.presentation.map.vertex (δ.presentation.graph.source e)) with h | h
+        · exact h
+        · exact absurd (DiagramOver.oddPredicate_inPart.mpr ⟨h, hodd⟩) hlinkE
+      let t' : IndexedRay Ψ' ((δ.presentation.map.edge e).source / 2) :=
+        (δ.presentation.map.edge e).left.relabel
+          (RawConstellation.disjointUnion_of_even Ψ' Ψ heven).symm
+      exact hsep s t t' hst (by rw [← hval]; exact (δ.presentation.map.edge e).dual.symm)
+  · -- No edge uses the port: it is free in the diagram, where it is linkable.
+    exact (rayInjectiveSaturated_iff_freePort_not_linkable _ hi).mp hsat P ⟨havail, hinc⟩ hlink
+
+/-- **A block is saturated**, under (Sep), when the diagram is: a link of `Ψ` at a free port
+of the block is one of `Ψ′ ⊎ Ψ` at the odd labels, which the diagram's saturation forbids
+where no edge of the diagram ends, and (Sep) where a link to `Ψ′` ends. -/
+theorem blockDiagram_saturated (hi : DiagramRayInjective (presentedDiagramOver δ))
+    (hsat : RayInjectiveSaturated (⟨sourceDiagramOf (presentedDiagramOver δ), hi⟩ :
+      RayInjectiveDiagram (quotientOfRaw (Ψ'.disjointUnion Ψ)) S))
+    (hsep : Ψ.SeparatedFrom Ψ' S) (k : Fin (stagedParts δ).partCount)
+    (hk : (presentedDiagramOver δ).IsBlock k) :
+    RayInjectiveSaturated (⟨sourceDiagramOf (presentedDiagramOver (blockDiagram δ k hk)),
+      blockDiagram_rayInjective δ hi k hk⟩ : RayInjectiveDiagram (quotientOfRaw Ψ) S) := by
+  apply rayInjectiveSaturated_of_not_linkable
+  rintro p hp ⟨out, d, hd, hpos⟩
+  have hj : δ.presentation.map.vertex ((stagedParts δ).partVertex k p.vertex) % 2 = 1 :=
+    DiagramOver.block_label_odd hk p.vertex
+  have hd' : cond out d.source d.target =
+      δ.presentation.map.vertex ((stagedParts δ).partVertex k p.vertex) / 2 := hd
+  let d' : DependencyEdge (Ψ'.disjointUnion Ψ) S :=
+    d.relabel (fun i => 2 * i + 1) (RawConstellation.disjointUnion_odd Ψ' Ψ d.source)
+      (RawConstellation.disjointUnion_odd Ψ' Ψ d.target)
+  have hlink : (presentedDiagramOver δ).Linkable ((stagedParts δ).liftPort k p) := by
+    refine ⟨out, d', ?_, hpos⟩
+    show cond out (2 * d.source + 1) (2 * d.target + 1) =
+      δ.presentation.map.vertex ((stagedParts δ).partVertex k p.vertex)
+    generalize δ.presentation.map.vertex ((stagedParts δ).partVertex k p.vertex) = j at hj hd'
+    cases out <;> simp only [cond] at hd' ⊢ <;> omega
+  cases out with
+  | true =>
+      exact block_not_linkable δ hi hsat hsep k hk p hp (d.left.castOcc hd) hpos d.right d.dual hlink
+  | false =>
+      exact block_not_linkable δ hi hsat hsep k hk p hp (d.right.castOcc hd) hpos d.left
+        d.dual.symm hlink
+
+/-- **The hypotheses of the staged contraction**, on a diagram presented on `Ψ′ ⊎ Ψ`: it is
+ray-injective, correct and saturated, and `Ψ` is separated from `Ψ′` (Sep). -/
+structure StagedHypotheses (δ : PresentedDiagram (Ψ'.disjointUnion Ψ) S) : Prop where
+  rayInjective : DiagramRayInjective (presentedDiagramOver δ)
+  correct : (presentedDiagramOver δ).correct2022
+  saturated : RayInjectiveSaturated (⟨sourceDiagramOf (presentedDiagramOver δ), rayInjective⟩ :
+    RayInjectiveDiagram (quotientOfRaw (Ψ'.disjointUnion Ψ)) S)
+  separated : Ψ.SeparatedFrom Ψ' S
+
+/-- **The class of a block**, a correct saturated class of `Ψ` (M2). For M6: the block's
+class. -/
+noncomputable def blockClass {δ : PresentedDiagram (Ψ'.disjointUnion Ψ) S} (h : StagedHypotheses δ)
+    (k : Fin (stagedParts δ).partCount) (hk : (presentedDiagramOver δ).IsBlock k) :
+    RayInjectiveCorrectSaturatedDiagram (quotientOfRaw Ψ) S :=
+  RayInjectiveCorrectSaturatedDiagram.ofPresented (blockDiagram δ k hk)
+    (blockDiagram_rayInjective δ h.rayInjective k hk)
+    (blockDiagram_saturated δ h.rayInjective h.saturated h.separated k hk)
+    (blockDiagram_correct δ h.correct k hk)
+
+end Blocks
 
 end TranscendentalSyntax.SourceStellar
