@@ -7,9 +7,22 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from check_import_boundary import HeaderError, check, imports  # noqa: E402
+from check_import_boundary import (  # noqa: E402
+    UNIT_PREREQUISITES, HeaderError, allowed_units, check, imports)
 
 FINITE_TERM = "TranscendentalSyntax.FiniteModel.Term"
+
+
+def write_tree(test, contents):
+    """Write `contents` (relative path -> text) into a temporary repository for `test`."""
+    tmp = tempfile.TemporaryDirectory()
+    test.addCleanup(tmp.cleanup)
+    repo = Path(tmp.name)
+    for rel, text in contents.items():
+        path = repo / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding="utf-8")
+    return repo
 
 
 class ImportsTest(unittest.TestCase):
@@ -235,6 +248,197 @@ class CheckTest(unittest.TestCase):
         self.assertViolation(
             {"TranscendentalSyntax/SourceStellarOld.lean": "def z := 1\n"},
             "obsolete source-provenance filename prefix")
+
+
+class UnitDagTest(unittest.TestCase):
+    def test_dag_is_acyclic(self):
+        allowed = allowed_units()
+        self.assertEqual(set(allowed), set(UNIT_PREREQUISITES))
+        self.assertEqual(allowed["Logic"], set(UNIT_PREREQUISITES) - {"Models"})
+        self.assertEqual(allowed["Behaviours"], {"Mathematics", "Unification", "Stellar", "Behaviours"})
+        self.assertEqual(allowed["ProofTheory"], {"Mathematics", "ProofTheory"})
+
+    def test_cycles_and_unknown_units_are_rejected(self):
+        with self.assertRaisesRegex(ValueError, "cycle: Mathematics -> Logic -> Behaviours"):
+            allowed_units({**UNIT_PREREQUISITES, "Mathematics": ("Logic",)})
+        with self.assertRaisesRegex(ValueError, "Graphs is not a unit"):
+            allowed_units({"Mathematics": ("Graphs",)})
+
+
+class UnitLayeringTest(unittest.TestCase):
+    """docs/module-units.tsv, the unit DAG and docs/layering-exceptions.tsv."""
+
+    FILES = {
+        "TranscendentalSyntax.lean":
+            "import TranscendentalSyntax.Diagrams\nimport TranscendentalSyntax.Proofs\n",
+        "TranscendentalSyntax/Syntax.lean": "def x := 1\n",
+        "TranscendentalSyntax/Diagrams.lean": "import TranscendentalSyntax.Syntax\n",
+        "TranscendentalSyntax/Proofs.lean": "def p := 1\n",
+        "TranscendentalSyntax/FiniteModel/Term.lean": "def y := 1\n",
+        "TranscendentalSyntax/BinaryUnifierCorrespondence.lean": f"import {FINITE_TERM}\n",
+        "Calibration.lean": "import Calibration.Fixture\n",
+        "Calibration/Fixture.lean": "import TranscendentalSyntax.Diagrams\n",
+        "Experiments.lean": "import Experiments.Probe\n",
+        "Experiments/Probe.lean": "import TranscendentalSyntax.Proofs\n",
+    }
+    UNITS = {
+        "TranscendentalSyntax.Syntax": ("TranscendentalSyntax/Unification", "-"),
+        "TranscendentalSyntax.Diagrams": ("TranscendentalSyntax/Stellar/Diagrams", "-"),
+        "TranscendentalSyntax.Proofs": ("TranscendentalSyntax/ProofTheory", "-"),
+        FINITE_TERM: ("TranscendentalSyntax/Unification/Certified/FiniteModel", "-"),
+        "TranscendentalSyntax.BinaryUnifierCorrespondence": ("TranscendentalSyntax/Unification/Certified", "-"),
+        "Calibration.Fixture": ("Calibration/Stellar", "TranscendentalSyntax.Diagrams"),
+        "Experiments.Probe": ("deferred", "-"),
+    }
+
+    def tree(self, files=None, units=None, exceptions=None, extra=None):
+        """A tree with a unit map; a unit of None drops the module's row."""
+        rows = {**self.UNITS, **(units or {})}
+        contents = {**self.FILES, **(files or {}), **(extra or {})}
+        contents["docs/module-units.tsv"] = "# module, unit, subject\n" + "".join(
+            f"{m}\t{u}\t{s}\n" for m, (u, s) in rows.items() if u is not None)
+        if exceptions is not None:
+            contents["docs/layering-exceptions.tsv"] = "# importer, imported\n" + "".join(
+                f"{a}\t{b}\n" for a, b in exceptions)
+        return write_tree(self, contents)
+
+    def assertOnly(self, repo, expected):
+        """`repo` has exactly one violation, and it contains `expected`."""
+        violations = check(repo)
+        self.assertEqual(len(violations), 1, violations)
+        self.assertIn(expected, violations[0])
+
+    def test_clean_tree(self):
+        self.assertEqual(check(self.tree()), [])
+
+    def test_new_violation_fails(self):
+        self.assertOnly(
+            self.tree({"TranscendentalSyntax/Proofs.lean": "import TranscendentalSyntax.Diagrams\n"}),
+            "TranscendentalSyntax/Proofs.lean: imports TranscendentalSyntax.Diagrams (Stellar), against "
+            "the unit DAG of docs/architecture.md: ProofTheory may import only Mathematics, ProofTheory")
+
+    def test_listed_violation_passes(self):
+        breaking = {"TranscendentalSyntax/Proofs.lean": "import TranscendentalSyntax.Diagrams\n"}
+        listed = [("TranscendentalSyntax.Proofs", "TranscendentalSyntax.Diagrams")]
+        self.assertEqual(check(self.tree(breaking, exceptions=listed)), [])
+
+    def test_stale_exception_fails(self):
+        # The first import follows the DAG, the second no longer exists, the third is deferred.
+        for importer, imported in (("TranscendentalSyntax.Diagrams", "TranscendentalSyntax.Syntax"),
+                                   ("TranscendentalSyntax.Proofs", "TranscendentalSyntax.Diagrams"),
+                                   ("Experiments.Probe", "TranscendentalSyntax.Proofs")):
+            with self.subTest(importer=importer):
+                self.assertOnly(
+                    self.tree(exceptions=[(importer, imported)]),
+                    f"docs/layering-exceptions.tsv: line 2: {importer} no longer imports {imported} "
+                    "against the unit DAG; delete the line")
+
+    def test_missing_row_fails(self):
+        self.assertOnly(self.tree(units={"Calibration.Fixture": (None, None)}),
+                        "docs/module-units.tsv: Calibration.Fixture is missing")
+
+    def test_extra_row_fails(self):
+        self.assertOnly(
+            self.tree(units={"TranscendentalSyntax.Gone": ("TranscendentalSyntax/Stellar", "-")}),
+            "docs/module-units.tsv: line 9: TranscendentalSyntax.Gone has no module file")
+
+    def test_malformed_and_duplicate_rows_fail(self):
+        repo = self.tree()
+        units = repo / "docs" / "module-units.tsv"
+        text = units.read_text(encoding="utf-8")
+        units.write_text(text + "TranscendentalSyntax.Proofs\tTranscendentalSyntax/Logic\t-\n"
+                         + "Calibration.Fixture\tCalibration/Stellar\n", encoding="utf-8")
+        violations = sorted(check(repo))
+        self.assertEqual(len(violations), 2, violations)
+        self.assertIn("line 10: malformed row", violations[0])
+        self.assertIn("line 9: a second row for TranscendentalSyntax.Proofs", violations[1])
+
+    def test_path_must_agree_with_the_map(self):
+        moved = {"TranscendentalSyntax/Stellar/Walks.lean": "import TranscendentalSyntax.Syntax\n",
+                 "TranscendentalSyntax.lean": self.FILES["TranscendentalSyntax.lean"]
+                 + "import TranscendentalSyntax.Stellar.Walks\n"}
+        # Sub-directories are for navigation only.
+        self.assertEqual(check(self.tree(moved, units={
+            "TranscendentalSyntax.Stellar.Walks": ("TranscendentalSyntax/Stellar/Execution", "-")})), [])
+        self.assertOnly(
+            self.tree(moved, units={"TranscendentalSyntax.Stellar.Walks": ("TranscendentalSyntax/Unification", "-")}),
+            "TranscendentalSyntax/Stellar/Walks.lean: lies in the unit directory TranscendentalSyntax/Stellar, "
+            "but docs/module-units.tsv gives it TranscendentalSyntax/Unification")
+
+    def test_deferred_module_is_skipped(self):
+        # The probe reaches every unit and a calibration; as a Mathematics module it would fail.
+        probe = ("import TranscendentalSyntax.Proofs\nimport TranscendentalSyntax.Diagrams\n"
+                 "import Calibration.Fixture\n")
+        self.assertEqual(check(self.tree({"Experiments/Probe.lean": probe})), [])
+        violations = check(self.tree(
+            {"TranscendentalSyntax/Syntax.lean": "import TranscendentalSyntax.Proofs\n"},
+            units={"TranscendentalSyntax.Syntax": ("TranscendentalSyntax/Mathematics", "-")}))
+        self.assertTrue(any("TranscendentalSyntax/Syntax.lean: imports TranscendentalSyntax.Proofs" in v
+                            for v in violations), violations)
+
+    def test_only_experiments_are_deferred(self):
+        self.assertOnly(self.tree(units={"TranscendentalSyntax.Proofs": ("deferred", "-")}),
+                        "TranscendentalSyntax.Proofs must have a unit: only Experiments modules are deferred")
+        self.assertOnly(self.tree(units={"Experiments.Probe": ("TranscendentalSyntax/Logic", "-")}),
+                        "Experiments.Probe has the unit TranscendentalSyntax/Logic, outside its library")
+
+    def test_units_must_be_unit_directories(self):
+        for target in ("TranscendentalSyntax/Interaction", "TranscendentalSyntax", "Examples/Stellar",
+                       "TranscendentalSyntax/Stellar//Diagrams"):
+            with self.subTest(target=target):
+                self.assertOnly(self.tree(units={"TranscendentalSyntax.Diagrams": (target, "-")}),
+                                f"TranscendentalSyntax.Diagrams has the unit {target!r}, which is neither")
+        self.assertOnly(
+            self.tree(units={"Calibration.Fixture": ("TranscendentalSyntax/Stellar", "claim: a fixture")}),
+            "Calibration.Fixture has the unit TranscendentalSyntax/Stellar, outside its library")
+
+    def test_calibrations_follow_the_dag(self):
+        self.assertOnly(
+            self.tree({"Calibration/Fixture.lean":
+                       "import TranscendentalSyntax.Diagrams\nimport TranscendentalSyntax.Proofs\n"}),
+            "Calibration/Fixture.lean: imports TranscendentalSyntax.Proofs (ProofTheory), against the unit "
+            "DAG of docs/architecture.md: Stellar may import only Mathematics, Unification, Stellar")
+        upper = {"Calibration.lean": "import Calibration.Fixture\n",
+                 "Calibration/Fixture.lean": "import Calibration.Upper\n",
+                 "Calibration/Upper.lean": "import TranscendentalSyntax.Diagrams\nimport TranscendentalSyntax.Proofs\n"}
+        units = {"Calibration.Upper": ("Calibration/Logic", "claim: a fixture")}
+        self.assertOnly(self.tree(upper, units),
+                        "Calibration/Fixture.lean: imports Calibration.Upper (Logic), against the unit DAG")
+        upper["Calibration/Fixture.lean"] = "import TranscendentalSyntax.Diagrams\n"
+        upper["Calibration.lean"] = "import Calibration.Fixture\nimport Calibration.Upper\n"
+        self.assertEqual(check(self.tree(upper, units)), [])
+
+    def test_aggregate_root_has_no_unit(self):
+        self.assertOnly(self.tree({"Calibration/Fixture.lean": "import TranscendentalSyntax\n"}),
+                        "Calibration/Fixture.lean: imports the aggregate root TranscendentalSyntax, which has no unit")
+
+    def test_subjects(self):
+        for subject in ("claim: ES2022 Example 2.9", "TranscendentalSyntax.Diagrams, TranscendentalSyntax.Syntax"):
+            with self.subTest(subject=subject):
+                self.assertEqual(check(self.tree(units={"Calibration.Fixture": ("Calibration/Stellar", subject)})), [])
+        for subject, expected in (
+                ("TranscendentalSyntax.Gone", "names 'TranscendentalSyntax.Gone', which is not a main-library module"),
+                ("Diagrams", "names 'Diagrams'"),
+                ("Experiments.Probe", "names 'Experiments.Probe'"),
+                ("-", "the calibration Calibration.Fixture needs a subject"),
+                ("claim: ", "the calibration Calibration.Fixture needs a subject")):
+            with self.subTest(subject=subject):
+                self.assertOnly(self.tree(units={"Calibration.Fixture": ("Calibration/Stellar", subject)}), expected)
+        self.assertOnly(self.tree(units={"TranscendentalSyntax.Proofs": ("TranscendentalSyntax/ProofTheory", "claim: x")}),
+                        "TranscendentalSyntax.Proofs is not a calibration, so its subject is '-'")
+
+    def test_architecture_doc_mirrors_the_dag(self):
+        table = "| Unit | Direct prerequisites |\n| --- | --- |\n" + "".join(
+            f"| `{unit}` | {', '.join(f'`{p}`' for p in prerequisites) or 'none'} |\n"
+            for unit, prerequisites in UNIT_PREREQUISITES.items())
+        doc = "# Architecture\n\nThe DAG:\n\n" + table + "\nMore text.\n"
+        self.assertEqual(check(self.tree(extra={"docs/architecture.md": doc})), [])
+        wrong = doc.replace("| `Logic` | `Behaviours`, `ProofTheory` |", "| `Logic` | `Behaviours` |")
+        self.assertOnly(self.tree(extra={"docs/architecture.md": wrong}),
+                        "docs/architecture.md: its unit DAG gives Logic the prerequisites ['Behaviours'], "
+                        "but UNIT_PREREQUISITES in check_import_boundary.py gives ['Behaviours', 'ProofTheory']")
+        self.assertOnly(self.tree(extra={"docs/architecture.md": "# Architecture\n"}),
+                        "docs/architecture.md: has no table headed '| Unit | Direct prerequisites |'")
 
 
 if __name__ == "__main__":
