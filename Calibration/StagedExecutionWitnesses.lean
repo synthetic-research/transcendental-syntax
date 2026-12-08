@@ -256,6 +256,14 @@ theorem fin_two (w : Fin 2) : w = 0 ∨ w = 1 := by
   · exact .inl rfl
   · exact .inr rfl
 
+/-- `Fin 3` has three elements. -/
+theorem fin_three (w : Fin 3) : w = 0 ∨ w = 1 ∨ w = 2 := by
+  obtain ⟨k, hk⟩ := w
+  rcases (by omega : k = 0 ∨ k = 1 ∨ k = 2) with rfl | rfl | rfl
+  · exact .inl rfl
+  · exact .inr (.inl rfl)
+  · exact .inr (.inr rfl)
+
 /-- **A ray at a known star is one of its rays, at its position.** -/
 theorem ray_of_found {Φ : RawConstellation σ} {i : Nat} {s : RawStar σ} (hs : Φ i = some s)
     (r : IndexedRay Φ i) : ∃ h : r.index.val < s.1, r.value = s.2 ⟨r.index.val, h⟩ := by
@@ -332,7 +340,8 @@ theorem exists_freePort (Good : Nat → Prop)
     (hgood : ∀ i, (Φ i).isSome → Good i → ∃ r : IndexedRay Φ i,
       ∀ {j : Nat} (s : IndexedRay Φ j), ¬ Dual A r.value s.value ∧ ¬ Dual A s.value r.value)
     (hbad : ∀ i, (Φ i).isSome → ¬ Good i → ∃ r : IndexedRay Φ i,
-      ∀ {j : Nat} (s : IndexedRay Φ j), (Dual A r.value s.value ∨ Dual A s.value r.value) → Good j) :
+      ∀ {j : Nat} (s : IndexedRay Φ j),
+        (Dual A r.value s.value ∨ Dual A s.value r.value) → Good j) :
     ∃ p, FreePort (presentedDiagramOver δ) p := by
   classical
   have free_of_good : ∀ w : Fin δ.presentation.graph.vertexCount,
@@ -425,8 +434,9 @@ noncomputable def onRawPresentation (d : RayInjectiveCorrectSaturatedDiagram (qu
     d.Presentation where
   diagram := presentedDiagramOver d.onRaw
   represents := d.onRaw_class
-  solution := Classical.choice ((presentedDiagramOver d.onRaw).principalProblemSolution_exists_of_singleMGU
-    d.onRaw_correct (hMGU _))
+  solution := Classical.choice
+    ((presentedDiagramOver d.onRaw).principalProblemSolution_exists_of_singleMGU
+      d.onRaw_correct (hMGU _))
 
 /-- **A class with a free port has an entry with a ray**: the entry's rays are the outputs at
 the free ports. -/
@@ -1270,5 +1280,620 @@ side and not of the union. -/
 theorem partnersSurviveIrredundant_holds : PartnersSurviveIrredundant := fun hMGU =>
   ⟨Ψ_objective, Ψ'_objective, fun _ _ _ => trivial, separatedFrom, exposedLinkable hMGU,
     not_partnersSurvive hMGU, staged_entry hMGU, not_union_entry hMGU⟩
+
+/-! ## Row 7: without (Rig) -/
+
+namespace RigFails
+
+open StuckStarCounterexample
+
+/-! ### The rays and the conditions on them -/
+
+/-- `+b` in `Ψ`. -/
+def plusB : IndexedRay Ψ 0 := rayAt (rfl : Ψ 0 = some (starOf listBBE)) ⟨0, by decide⟩
+
+/-- `−b` in `Ψ`. -/
+def minusB : IndexedRay Ψ 0 := rayAt (rfl : Ψ 0 = some (starOf listBBE)) ⟨1, by decide⟩
+
+/-- `+e` in `Ψ`. -/
+def plusE : IndexedRay Ψ 0 := rayAt (rfl : Ψ 0 = some (starOf listBBE)) ⟨2, by decide⟩
+
+/-- **The rays of `Ψ`**: `+b`, `−b` and `+e`, at the positions `0`, `1` and `2` of its star. -/
+theorem Ψ_ray_cases {i : Nat} (r : IndexedRay Ψ i) :
+    i = 0 ∧ ((r.index.val = 0 ∧ r.value = ray b true) ∨ (r.index.val = 1 ∧ r.value = ray b false) ∨
+      (r.index.val = 2 ∧ r.value = ray e true)) := by
+  rcases (by omega : i = 0 ∨ 1 ≤ i) with rfl | hi
+  · have h3 : r.index.val < 3 := (ray_of_found (rfl : Ψ 0 = some starBBE) r).1
+    refine ⟨rfl, ?_⟩
+    rcases (by omega : r.index.val = 0 ∨ r.index.val = 1 ∨ r.index.val = 2) with h | h | h
+    · exact .inl ⟨h, IndexedRay.value_eq_of_position r plusB h⟩
+    · exact .inr (.inl ⟨h, IndexedRay.value_eq_of_position r minusB h⟩)
+    · exact .inr (.inr ⟨h, IndexedRay.value_eq_of_position r plusE h⟩)
+  · have hf := r.found
+    rw [show Ψ i = none from List.getElem?_eq_none (by simp; omega)] at hf
+    cases hf
+
+/-- **The rays of `Ψ′`**: `−e`, `a` and `d`. -/
+theorem Ψ'_ray_cases {k : Nat} (t : IndexedRay Ψ' k) :
+    t.value = ray e false ∨ t.value = plainA ∨ t.value = plainD := by
+  rcases (by omega : k = 0 ∨ k = 1 ∨ 2 ≤ k) with rfl | rfl | hk
+  · obtain ⟨h, hv⟩ := ray_of_found (rfl : Ψ' 0 = some starEA) t
+    have h2 : t.index.val < 2 := h
+    rcases (by omega : t.index.val = 0 ∨ t.index.val = 1) with h0 | h1
+    · exact .inl (hv.trans (by show rayEA t.index.val = _; rw [h0]; rfl))
+    · exact .inr (.inl (hv.trans (by show rayEA t.index.val = _; rw [h1]; rfl)))
+  · obtain ⟨h, hv⟩ := ray_of_found (rfl : Ψ' 1 = some starED) t
+    have h2 : t.index.val < 2 := h
+    rcases (by omega : t.index.val = 0 ∨ t.index.val = 1) with h0 | h1
+    · exact .inl (hv.trans (by show rayED t.index.val = _; rw [h0]; rfl))
+    · exact .inr (.inr (hv.trans (by show rayED t.index.val = _; rw [h1]; rfl)))
+  · have hf := t.found
+    rw [show Ψ' k = none from List.getElem?_eq_none (by simp; omega)] at hf
+    cases hf
+
+/-- **Only `±b` links inside `Ψ`**: the ends of a link of `Ψ` are at positions below `2`, as `Ψ`
+has no `−e`. -/
+theorem Ψ_link_position {i j : Nat} {r : IndexedRay Ψ i} {s : IndexedRay Ψ j}
+    (hd : Dual S r.value s.value) : r.index.val < 2 ∧ s.index.val < 2 := by
+  obtain ⟨-, hr⟩ := Ψ_ray_cases r
+  obtain ⟨-, hs⟩ := Ψ_ray_cases s
+  rcases hr with ⟨hi, hv⟩ | ⟨hi, hv⟩ | ⟨hi, hv⟩ <;>
+    rcases hs with ⟨hj, hw⟩ | ⟨hj, hw⟩ | ⟨hj, hw⟩ <;>
+    rw [hv, hw] at hd <;>
+    first
+    | exact ⟨by omega, by omega⟩
+    | exact absurd (dual_ray_iff.mp hd) (by decide)
+
+/-- **(Sep) holds**: a ray of `Ψ` with a partner in `Ψ` is `±b`, and `Ψ′` has no `b`. -/
+theorem separatedFrom : Ψ.SeparatedFrom Ψ' S := by
+  intro i j k r s t hrs hrt
+  have hr2 := (Ψ_link_position hrs).1
+  obtain ⟨-, hr⟩ := Ψ_ray_cases r
+  have hrb : r.value = ray b true ∨ r.value = ray b false := by
+    rcases hr with ⟨-, hv⟩ | ⟨-, hv⟩ | ⟨h2, -⟩
+    · exact .inl hv
+    · exact .inr hv
+    · exact absurd hr2 (by omega)
+  rcases Ψ'_ray_cases t with ht | ht | ht <;> rw [ht] at hrt
+  · rcases hrb with hv | hv <;> rw [hv] at hrt <;> exact absurd (dual_ray_iff.mp hrt) (by decide)
+  · exact (SepFails.plain_not_dual 4 r.value).2 hrt
+  · exact (SepFails.plain_not_dual 5 r.value).2 hrt
+
+/-- **(Inst) holds**: no ray of `Ψ` has a variable
+(`RawConstellation.instancesKeepLinks_of_ground`). -/
+theorem instancesKeepLinks : Ψ.InstancesKeepLinks Ψ' S :=
+  RawConstellation.instancesKeepLinks_of_ground fun r =>
+    Term.ground_iff_forall_not_hasVar.mpr ((starsIn_ofList listBBE).noVar (Ψ := Ψ) r)
+
+/-- **(L1) holds**, by (Inst) (`RawConstellation.InstancesKeepLinks.exposedLinkable`). -/
+theorem exposedLinkable : Ψ.ExposedLinkable Ψ' S :=
+  RawConstellation.InstancesKeepLinks.exposedLinkable instancesKeepLinks
+
+/-! ### The 2-cycle and its rotation -/
+
+/-- The swap of `0` and `1`. -/
+def swapTwo : IndexBijection (Fin 2) (Fin 2) where
+  forward v := ⟨1 - v.val, by omega⟩
+  backward v := ⟨1 - v.val, by omega⟩
+  leftInv v := Fin.ext (by have := v.isLt; show 1 - (1 - v.val) = v.val; omega)
+  rightInv v := Fin.ext (by have := v.isLt; show 1 - (1 - v.val) = v.val; omega)
+
+/-- The link from `+b` to `−b`. -/
+def linkB : DependencyEdge Ψ S := ⟨0, 0, plusB, minusB, dual_ray_iff.mpr ⟨rfl, rfl⟩⟩
+
+/-- **The 2-cycle**: two copies of `[+b, −b, +e]`, the edge `f` from the `+b` of the copy `f` to
+the `−b` of the other copy. -/
+def cyc : PresentedDiagram Ψ S where
+  presentation :=
+    { graph := ⟨2, 2, fun f => f, swapTwo.forward⟩
+      map :=
+        { vertex := fun _ => 0
+          vertexDefined := fun _ => rfl
+          edge := fun _ => linkB
+          preservesSource := fun _ => rfl
+          preservesTarget := fun _ => rfl } }
+  connected := ⟨Nat.zero_lt_two, fun u v => by
+    rcases fin_two u with rfl | rfl <;> rcases fin_two v with rfl | rfl
+    · exact .refl _
+    · exact .step (0 : Fin 2) (.inl ⟨rfl, rfl⟩) (.refl _)
+    · exact .step (0 : Fin 2) (.inr ⟨rfl, rfl⟩) (.refl _)
+    · exact .refl _⟩
+  rayLinksSimple := ⟨fun _ h => absurd (congrArg RayPort.position h) (by decide : ¬ (0 : Nat) = 1),
+    fun _ _ hne h => by
+      rcases h with ⟨h, -⟩ | ⟨h, -⟩
+      · exact hne (congrArg RayPort.vertex h)
+      · exact absurd (congrArg RayPort.position h) (by decide : ¬ (0 : Nat) = 1)⟩
+
+/-- **It is ray-injective**: its two links share no end. -/
+theorem cyc_rayInjective : DiagramRayInjective (presentedDiagramOver cyc) := by
+  intro p f f' hf hf'
+  rcases fin_two f with rfl | rfl <;> rcases fin_two f' with rfl | rfl <;>
+    first
+    | rfl
+    | (rcases hf with hf | hf <;> rcases hf' with hf' | hf' <;>
+        exact absurd (hf.trans hf'.symm) (by decide))
+
+/-- **Each port of either copy at a position below `2` is at a link.** -/
+theorem cyc_portIncident (v : Fin 2) {k : Nat} (hk : k < 2) :
+    PortIncident (presentedDiagramOver cyc) ⟨v, k⟩ := by
+  rcases (by omega : k = 0 ∨ k = 1) with rfl | rfl
+  · exact ⟨v, .inl rfl⟩
+  · exact ⟨swapTwo.forward v, .inr (RayPort.ext (swapTwo.leftInv v) rfl)⟩
+
+/-- **It is saturated**: the ends of a link of `Ψ` are at positions below `2`
+(`Ψ_link_position`), all at links. -/
+theorem cyc_saturated :
+    RayInjectiveSaturated (⟨sourceDiagramOf (presentedDiagramOver cyc), cyc_rayInjective⟩ :
+      RayInjectiveDiagram (quotientOfRaw Ψ) S) := by
+  apply rayInjectiveSaturated_of_not_linkable
+  rintro ⟨v, k⟩ hfree ⟨out, d, -, hk⟩
+  apply hfree
+  have hk' : cond out d.left.index.val d.right.index.val = k := hk
+  refine cyc_portIncident v ?_
+  rw [← hk']
+  cases out
+  · exact (Ψ_link_position d.dual).2
+  · exact (Ψ_link_position d.dual).1
+
+/-- **It is correct**: every constellation over #291's signature is located
+(`StuckStarCounterexample.locatedAt`). -/
+theorem cyc_correct : (presentedDiagramOver cyc).correct2022 :=
+  RawConstellation.RenamingLinked.diagramsCorrect
+    (Locations.LocatedAt.renamingLinked (locatedAt S Ψ)) cyc
+
+/-- **The class of the 2-cycle.** -/
+def cycClass : RayInjectiveCorrectSaturatedDiagram (quotientOfRaw Ψ) S :=
+  RayInjectiveCorrectSaturatedDiagram.ofPresented cyc cyc_rayInjective cyc_saturated cyc_correct
+
+/-- **The rotation of the 2-cycle**: the automorphism that swaps its two copies. -/
+def cycRot : DiagramOverIsomorphism (presentedDiagramOver cyc) (presentedDiagramOver cyc) where
+  vertex := swapTwo
+  edge := swapTwo
+  starLabel _ := rfl
+  rayLink _ := .inl ⟨rfl, rfl⟩
+
+/-- **The `+e` of each copy is free.** -/
+theorem cyc_freePort (v : Fin 2) : FreePort (presentedDiagramOver cyc) ⟨v, 2⟩ :=
+  ⟨portAvailable_of_ray _ _ plusE rfl, fun ⟨_, hf⟩ => by
+    rcases hf with hf | hf
+    · exact absurd (congrArg RayPort.position hf) (by decide : ¬ (0 : Nat) = 2)
+    · exact absurd (congrArg RayPort.position hf) (by decide : ¬ (1 : Nat) = 2)⟩
+
+/-- **The free ports are the `+e`s.** -/
+theorem cyc_free_position {p : RayPort (presentedDiagramOver cyc).graph}
+    (hp : FreePort (presentedDiagramOver cyc) p) : p.position = 2 := by
+  obtain ⟨r, hr⟩ := (presentedDiagramOver cyc).rawRayAtAvailablePort p hp.1
+  have h3 : r.index.val < 3 := (ray_of_found (rfl : Ψ 0 = some starBBE) r).1
+  rcases (by omega : p.position < 2 ∨ p.position = 2) with h | h
+  · exact absurd (cyc_portIncident p.vertex h) hp.2
+  · exact h
+
+/-- **A diagram isomorphic to the 2-cycle has two free ports**, numbered by the 2-cycle's
+copies. -/
+def freeIndex {D : DiagramOver (quotientOfRaw Ψ) S}
+    (φ : DiagramOverIsomorphism D (presentedDiagramOver cyc)) :
+    IndexBijection {p // FreePort D p} (Fin 2) where
+  forward p := φ.vertex.forward p.val.vertex
+  backward v := ⟨⟨φ.vertex.backward v, 2⟩, (freePort_iso_iff φ.symm ⟨v, 2⟩).mp (cyc_freePort v)⟩
+  leftInv p := Subtype.ext (RayPort.ext (φ.vertex.leftInv _)
+    (cyc_free_position ((freePort_iso_iff φ p.val).mp p.property)).symm)
+  rightInv v := φ.vertex.rightInv v
+
+/-- **The rotation, moved along an isomorphism onto the 2-cycle.** -/
+def rotAlong {D : DiagramOver (quotientOfRaw Ψ) S}
+    (φ : DiagramOverIsomorphism D (presentedDiagramOver cyc)) : DiagramOverIsomorphism D D :=
+  φ.trans (cycRot.trans φ.symm)
+
+/-- **It maps each free port to any other**: the two free ports are the two copies' `+e`s, which the
+rotation swaps. -/
+theorem rotAlong_swaps {D : DiagramOver (quotientOfRaw Ψ) S}
+    (φ : DiagramOverIsomorphism D (presentedDiagramOver cyc)) {p q : RayPort D.graph}
+    (hp : FreePort D p) (hq : FreePort D q) (hne : p ≠ q) :
+    mapRayPort (rotAlong φ).vertex p = q := by
+  have hp2 : p.position = 2 := cyc_free_position ((freePort_iso_iff φ p).mp hp)
+  have hq2 : q.position = 2 := cyc_free_position ((freePort_iso_iff φ q).mp hq)
+  have hv : φ.vertex.forward q.vertex = swapTwo.forward (φ.vertex.forward p.vertex) := by
+    apply Fin.ext
+    have h1 : (φ.vertex.forward p.vertex).val < 2 := (φ.vertex.forward p.vertex).isLt
+    have h2 : (φ.vertex.forward q.vertex).val < 2 := (φ.vertex.forward q.vertex).isLt
+    have h3 : (φ.vertex.forward p.vertex).val ≠ (φ.vertex.forward q.vertex).val := fun h =>
+      hne (RayPort.ext ((φ.vertex.leftInv p.vertex).symm.trans
+        ((congrArg φ.vertex.backward (Fin.ext h)).trans (φ.vertex.leftInv q.vertex)))
+        (hp2.trans hq2.symm))
+    show (φ.vertex.forward q.vertex).val = 1 - (φ.vertex.forward p.vertex).val
+    omega
+  exact RayPort.ext ((congrArg φ.vertex.backward hv.symm).trans (φ.vertex.leftInv q.vertex))
+    (hp2.trans hq2.symm)
+
+/-- **(H2′) holds**: the 2-cycle has a vertex at `Ψ`'s one star. -/
+theorem boundaryNormalising : Ψ.BoundaryNormalising Ψ' S := fun r _ =>
+  ⟨cycClass, presentedDiagramOver cyc, rfl, ⟨0, Nat.zero_lt_two⟩, (Ψ_ray_cases r).1.symm⟩
+
+variable (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists σ (Fin n))
+
+/-- **(L2) holds**, by (Sep), (H2′) and (Inst)
+(`RawConstellation.SeparatedFrom.partnersSurvive`). -/
+theorem partnersSurvive : Ψ.PartnersSurvive hMGU Ψ' S :=
+  RawConstellation.SeparatedFrom.partnersSurvive hMGU separatedFrom boundaryNormalising
+    instancesKeepLinks
+
+/-- **The aligned diagram of a class of the 2-cycle is isomorphic to it.** -/
+theorem alignedIso (κ : RayInjectiveCorrectSaturatedDiagram (quotientOfRaw Ψ) S)
+    (hκ : κ.val.val = sourceDiagramOf (presentedDiagramOver cyc)) :
+    Nonempty (DiagramOverIsomorphism (κ.aligned hMGU).diagram (presentedDiagramOver cyc)) :=
+  Quotient.exact ((κ.aligned hMGU).represents.trans hκ)
+
+/-! ### The two diagrams over `Ψ′ ⊎ Ex(Ψ)` -/
+
+/-- `Ψ′ ⊎ Ex(Ψ)`. -/
+noncomputable abbrev Rs : RawConstellation σ := Ψ'.disjointUnion (rayInjectiveExecutionRaw hMGU Ψ S)
+
+/-- The occurrence of the 2-cycle's class in `Ex(Ψ)`. -/
+noncomputable def occX : (rayInjectiveExecutionRaw hMGU Ψ S).Occurrence :=
+  (rayInjectiveExecutionRaw_occurrences hMGU).backward cycClass
+
+/-- The class there is the 2-cycle's. -/
+theorem execClass_occX :
+    (execClass hMGU (occX hMGU)).val.val = sourceDiagramOf (presentedDiagramOver cyc) :=
+  congrArg (fun κ => κ.val.val) ((rayInjectiveExecutionRaw_occurrences hMGU).rightInv cycClass)
+
+/-- The label of the star `x` of `Ex(Ψ)` at the 2-cycle's class, in `Ψ′ ⊎ Ex(Ψ)`. -/
+noncomputable def labelX : Nat := 2 * (occX hMGU).val + 1
+
+/-- The star `x`. -/
+noncomputable abbrev starX : RawStar σ := (rayInjectiveExecutionRaw hMGU Ψ S).starAt (occX hMGU)
+
+theorem Rs_labelX : Rs hMGU (labelX hMGU) = some (starX hMGU) :=
+  (RawConstellation.disjointUnion_odd Ψ' _ _).trans (Option.some_get (occX hMGU).property).symm
+
+/-- **`x` has two rays**: they number the 2-cycle's free ports (`execPort`). -/
+theorem starX_size : (starX hMGU).1 = 2 := by
+  obtain ⟨φ⟩ := alignedIso hMGU _ (execClass_occX hMGU)
+  exact IndexBijection.eq_of_fin ((execPort hMGU (occX hMGU)).trans (freeIndex φ))
+
+/-- A renaming of a ray is that ray. -/
+theorem rename_eq_ray {f : Nat → Nat} {t : Term σ} {k : Fin 4} {p : Bool}
+    (h : Term.rename f t = ray k p) : t = ray k p := by
+  cases t with
+  | var x => cases h
+  | app hd args =>
+    have hh := congrArg headOf h
+    change some hd = some (Head.colour p k.val k.isLt) at hh
+    cases hh
+    exact congrArg (Term.app _) (funext fun i => Fin.elim0 i)
+
+/-- **Every ray of `Ex(Ψ)` is `+e`**: a renamed instance of a ray of `Ψ` dual to no ray of `Ψ`
+(`execution_ray_template`), that is of `+e`. -/
+theorem execution_ray {j : Nat} (r : IndexedRay (rayInjectiveExecutionRaw hMGU Ψ S) j) :
+    r.value = ray e true := by
+  obtain ⟨_, t, ρ, μ, -, heq, ht⟩ := execution_ray_template hMGU r
+  have htv : t.value = ray e true := by
+    obtain ⟨-, h⟩ := Ψ_ray_cases t
+    rcases h with ⟨-, hv⟩ | ⟨-, hv⟩ | ⟨-, hv⟩
+    · exact absurd (by rw [hv]; exact dual_ray_iff.mpr ⟨rfl, rfl⟩) (ht minusB)
+    · exact absurd (by rw [hv]; exact dual_ray_iff.mpr ⟨rfl, rfl⟩) (ht plusB)
+    · exact hv
+  rw [htv, Term.subst_of_ground (t := ray e true) (fun i => Fin.elim0 i)] at heq
+  exact rename_eq_ray heq
+
+/-- The ray of `x` at a position. -/
+noncomputable def rayX (j : Fin 2) : IndexedRay (Rs hMGU) (labelX hMGU) :=
+  ⟨(starX hMGU).1, (starX hMGU).2, Rs_labelX hMGU, Fin.cast (starX_size hMGU).symm j⟩
+
+theorem rayX_value (j : Fin 2) : (rayX hMGU j).value = ray e true :=
+  execution_ray hMGU (rayAtOccurrence (occX hMGU) (Fin.cast (starX_size hMGU).symm j))
+
+/-- `−e` at `[−e, a]`. -/
+def minusEA : IndexedRay (Rs hMGU) 0 := ⟨2, starEA.2, rfl, ⟨0, by decide⟩⟩
+
+/-- `−e` at `[−e, d]`. -/
+def minusED : IndexedRay (Rs hMGU) 2 := ⟨2, starED.2, rfl, ⟨0, by decide⟩⟩
+
+/-- The links of `δ k`: the link `0` from `x`'s position `k` to `[−e, a]`'s `−e`, the link `1`
+from `x`'s other position to `[−e, d]`'s `−e`. -/
+noncomputable def linkOf (k : Fin 2) : Fin 2 → DependencyEdge (Rs hMGU) S
+  | ⟨0, _⟩ => ⟨labelX hMGU, 0, rayX hMGU k, minusEA hMGU, by
+      rw [rayX_value]
+      exact dual_ray_iff.mpr ⟨rfl, rfl⟩⟩
+  | _ => ⟨labelX hMGU, 2, rayX hMGU (swapTwo.forward k), minusED hMGU, by
+      rw [rayX_value]
+      exact dual_ray_iff.mpr ⟨rfl, rfl⟩⟩
+
+/-- **The diagram `δ k` over `Ψ′ ⊎ Ex(Ψ)`**: `x` at the vertex `0`, `[−e, a]` at `1` and
+`[−e, d]` at `2`, with the links `linkOf k`. `δ 0` and `δ 1` attach `[−e, a]` to different rays
+of `x`. -/
+noncomputable def stagedDiagram (k : Fin 2) : PresentedDiagram (Rs hMGU) S where
+  presentation :=
+    { graph := ⟨3, 2, fun _ => ⟨0, by decide⟩, fun g => ⟨g.val + 1, by have := g.isLt; omega⟩⟩
+      map :=
+        { vertex := fun v => if v.val = 0 then labelX hMGU else 2 * (v.val - 1)
+          vertexDefined := fun v => by
+            rcases fin_three v with rfl | rfl | rfl
+            · show (Rs hMGU (labelX hMGU)).isSome
+              rw [Rs_labelX]
+              rfl
+            · show (Rs hMGU 0).isSome
+              rfl
+            · show (Rs hMGU 2).isSome
+              rfl
+          edge := linkOf hMGU k
+          preservesSource := fun g => by rcases fin_two g with rfl | rfl <;> rfl
+          preservesTarget := fun g => by rcases fin_two g with rfl | rfl <;> rfl } }
+  connected := ⟨Nat.zero_lt_succ 2, fun u v => by
+    rcases fin_three u with rfl | rfl | rfl <;> rcases fin_three v with rfl | rfl | rfl
+    · exact .refl _
+    · exact .step (0 : Fin 2) (.inl ⟨rfl, rfl⟩) (.refl _)
+    · exact .step (1 : Fin 2) (.inl ⟨rfl, rfl⟩) (.refl _)
+    · exact .step (0 : Fin 2) (.inr ⟨rfl, rfl⟩) (.refl _)
+    · exact .refl _
+    · exact .step (0 : Fin 2) (.inr ⟨rfl, rfl⟩) (.step (1 : Fin 2) (.inl ⟨rfl, rfl⟩) (.refl _))
+    · exact .step (1 : Fin 2) (.inr ⟨rfl, rfl⟩) (.refl _)
+    · exact .step (1 : Fin 2) (.inr ⟨rfl, rfl⟩) (.step (0 : Fin 2) (.inl ⟨rfl, rfl⟩) (.refl _))
+    · exact .refl _⟩
+  rayLinksSimple := ⟨fun g h => by
+      have h' : (0 : Nat) = g.val + 1 := congrArg (fun p => p.vertex.val) h
+      omega,
+    fun g f hne h => by
+      rcases h with ⟨-, h⟩ | ⟨h, -⟩
+      · have h' : g.val + 1 = f.val + 1 := congrArg (fun p => p.vertex.val) h
+        exact hne (Fin.ext (by omega))
+      · have h' : (0 : Nat) = f.val + 1 := congrArg (fun p => p.vertex.val) h
+        omega⟩
+
+/-- **The ports of `δ k`'s links**: the link `g` uses `x`'s position `(k + g) mod 2` and position
+`0` of the vertex `g + 1`. -/
+theorem staged_usedBy (k : Fin 2) {p : RayPort (presentedDiagramOver (stagedDiagram hMGU k)).graph}
+    {g : Fin 2} (h : PortUsedBy (presentedDiagramOver (stagedDiagram hMGU k)) p g) :
+    (p.vertex.val = 0 ∧ p.position = (k.val + g.val) % 2) ∨
+      (p.vertex.val = g.val + 1 ∧ p.position = 0) := by
+  have hk := k.isLt
+  rcases fin_two g with rfl | rfl <;> rcases h with h | h <;> subst h
+  · exact .inl ⟨rfl, show k.val = (k.val + 0) % 2 by omega⟩
+  · exact .inr ⟨rfl, rfl⟩
+  · exact .inl ⟨rfl, show 1 - k.val = (k.val + 1) % 2 by omega⟩
+  · exact .inr ⟨rfl, rfl⟩
+
+/-- **It is ray-injective**: its two links share no end. -/
+theorem staged_rayInjective (k : Fin 2) :
+    DiagramRayInjective (presentedDiagramOver (stagedDiagram hMGU k)) := by
+  intro p f f' hf hf'
+  have h := staged_usedBy hMGU k (g := f) hf
+  have h' := staged_usedBy hMGU k (g := f') hf'
+  have hk := k.isLt
+  have hf2 : f.val < 2 := f.isLt
+  have hf2' : f'.val < 2 := f'.isLt
+  exact Fin.ext (by omega)
+
+/-- **Both rays of `x` are at links.** -/
+theorem staged_incident_x (k : Fin 2) {pos : Nat} (h : pos < 2) :
+    PortIncident (presentedDiagramOver (stagedDiagram hMGU k)) ⟨⟨0, Nat.zero_lt_succ 2⟩, pos⟩ := by
+  have hk := k.isLt
+  rcases (by omega : pos = k.val ∨ pos = 1 - k.val) with rfl | rfl
+  · exact ⟨(0 : Fin 2), .inl rfl⟩
+  · exact ⟨(1 : Fin 2), .inl rfl⟩
+
+/-- **It is saturated**: its free ports are `[−e, a]`'s `a` and `[−e, d]`'s `d`, dual to nothing;
+`x`'s two rays and the two `−e`s are at links. -/
+theorem staged_saturated (k : Fin 2) :
+    RayInjectiveSaturated (⟨sourceDiagramOf (presentedDiagramOver (stagedDiagram hMGU k)),
+      staged_rayInjective hMGU k⟩ : RayInjectiveDiagram (quotientOfRaw (Rs hMGU)) S) := by
+  refine rayInjectiveSaturated_of_not_linkable _ _ fun q hq =>
+    not_linkable_of_unlinkable (stagedDiagram hMGU k) q fun r hr {j} s => ?_
+  obtain ⟨v, pos⟩ := q
+  change r.index.val = pos at hr
+  rcases fin_three v with rfl | rfl | rfl
+  · have h := (ray_of_found (Rs_labelX hMGU) r).1
+    rw [starX_size] at h
+    exact absurd (staged_incident_x hMGU k (hr ▸ h)) hq
+  · obtain ⟨h, hv⟩ := ray_of_found (rfl : Rs hMGU 0 = some starEA) r
+    have h2 : r.index.val < 2 := h
+    rcases (by omega : r.index.val = 0 ∨ r.index.val = 1) with h0 | h1
+    · exact absurd ⟨(0 : Fin 2), .inr (by rw [← hr, h0]; rfl)⟩ hq
+    · have hrv : r.value = .app (.plain 4) Fin.elim0 :=
+        hv.trans (by show rayEA r.index.val = _; rw [h1]; rfl)
+      exact ⟨fun hd => (SepFails.plain_not_dual 4 s.value).1 (hrv ▸ hd),
+        fun hd => (SepFails.plain_not_dual 4 s.value).2 (hrv ▸ hd)⟩
+  · obtain ⟨h, hv⟩ := ray_of_found (rfl : Rs hMGU 2 = some starED) r
+    have h2 : r.index.val < 2 := h
+    rcases (by omega : r.index.val = 0 ∨ r.index.val = 1) with h0 | h1
+    · exact absurd ⟨(1 : Fin 2), .inr (by rw [← hr, h0]; rfl)⟩ hq
+    · have hrv : r.value = .app (.plain 5) Fin.elim0 :=
+        hv.trans (by show rayED r.index.val = _; rw [h1]; rfl)
+      exact ⟨fun hd => (SepFails.plain_not_dual 5 s.value).1 (hrv ▸ hd),
+        fun hd => (SepFails.plain_not_dual 5 s.value).2 (hrv ▸ hd)⟩
+
+/-- **It is correct**, as every diagram over #291's signature is. -/
+theorem staged_correct (k : Fin 2) : (presentedDiagramOver (stagedDiagram hMGU k)).correct2022 :=
+  RawConstellation.RenamingLinked.diagramsCorrect
+    (Locations.LocatedAt.renamingLinked (locatedAt S (Rs hMGU))) (stagedDiagram hMGU k)
+
+/-- **The class of `δ k`.** -/
+noncomputable def stagedClass (k : Fin 2) :
+    RayInjectiveCorrectSaturatedDiagram (quotientOfRaw (Rs hMGU)) S :=
+  RayInjectiveCorrectSaturatedDiagram.ofPresented (stagedDiagram hMGU k)
+    (staged_rayInjective hMGU k) (staged_saturated hMGU k) (staged_correct hMGU k)
+
+/-- **The classes of `δ 0` and `δ 1` differ**: an isomorphism keeps labels, so it fixes `x`,
+`[−e, a]` and `[−e, d]`, and the link to `[−e, a]` is at `x`'s position `0` in `δ 0` and `1` in
+`δ 1`. -/
+theorem stagedClass_ne : stagedClass hMGU 0 ≠ stagedClass hMGU 1 := fun h => by
+  obtain ⟨ι⟩ := Quotient.exact (congrArg (fun d => d.val.val) h)
+  have hfix : ∀ v, (ι.vertex.forward v).val = v.val := by
+    intro v
+    have hl := ι.starLabel v
+    have hv : v.val < 3 := v.isLt
+    have hw : (ι.vertex.forward v).val < 3 := (ι.vertex.forward v).isLt
+    change (if v.val = 0 then labelX hMGU else 2 * (v.val - 1)) =
+      (if (ι.vertex.forward v).val = 0 then labelX hMGU else 2 * ((ι.vertex.forward v).val - 1))
+      at hl
+    unfold labelX at hl
+    by_cases h0 : v.val = 0 <;> by_cases h1 : (ι.vertex.forward v).val = 0
+    · omega
+    · rw [ite_eq_left h0, ite_eq_right h1] at hl
+      omega
+    · rw [ite_eq_right h0, ite_eq_left h1] at hl
+      omega
+    · rw [ite_eq_right h0, ite_eq_right h1] at hl
+      omega
+  have h1fix : (ι.vertex.forward ⟨1, Nat.one_lt_succ_succ 1⟩).val = 1 := hfix _
+  have h0fix : (ι.vertex.forward ⟨0, Nat.zero_lt_succ 2⟩).val = 0 := hfix _
+  rcases ι.rayLink ⟨0, Nat.zero_lt_two⟩ with ⟨ha, hb⟩ | ⟨ha, -⟩
+  · rcases fin_two (ι.edge.forward ⟨0, Nat.zero_lt_two⟩) with he | he <;> rw [he] at ha hb
+    · exact absurd (congrArg RayPort.position ha) (by decide : ¬ (0 : Nat) = 1)
+    · have hv : (ι.vertex.forward ⟨1, Nat.one_lt_succ_succ 1⟩).val = 2 :=
+        congrArg (fun p => p.vertex.val) hb
+      omega
+  · have hv : (ι.vertex.forward ⟨0, Nat.zero_lt_succ 2⟩).val =
+        (ι.edge.forward ⟨0, Nat.zero_lt_two⟩).val + 1 := congrArg (fun p => p.vertex.val) ha
+    omega
+
+/-! ### (Rig) fails, and the expansion is not injective -/
+
+/-- **(Rig) fails**: `x` labels the vertex `0` of `δ 0`, and the rotation, moved to the 2-cycle
+class's aligned diagram (`rotAlong`), moves its free ports. -/
+theorem not_rigid : ¬ Ψ.Rigid hMGU Ψ' S := fun h => by
+  obtain ⟨φ⟩ := alignedIso hMGU cycClass rfl
+  have hfree : ∀ v : Fin 2,
+      FreePort (cycClass.aligned hMGU).diagram ⟨φ.vertex.backward v, 2⟩ :=
+    fun v => (freePort_iso_iff φ.symm ⟨v, 2⟩).mp (cyc_freePort v)
+  have hne : (⟨φ.vertex.backward (0 : Fin 2), 2⟩ : RayPort (cycClass.aligned hMGU).diagram.graph) ≠
+      ⟨φ.vertex.backward (1 : Fin 2), 2⟩ := fun heq =>
+    absurd ((φ.vertex.rightInv (0 : Fin 2)).symm.trans
+      ((congrArg (fun p => φ.vertex.forward p.vertex) heq).trans (φ.vertex.rightInv (1 : Fin 2))))
+      (by decide : ¬ (0 : Fin 2) = 1)
+  have hfix := h cycClass ⟨stagedClass hMGU 0, stagedDiagram hMGU 0, rfl,
+    ⟨0, Nat.zero_lt_succ 2⟩, rfl⟩ (rotAlong φ) _ (hfree 0)
+  exact hne (hfix.symm.trans (rotAlong_swaps φ (hfree 0) (hfree 1) hne))
+
+/-- The occurrence of `x` in `Ψ′ ⊎ Ex(Ψ)`. -/
+noncomputable def oX : (Rs hMGU).Occurrence := ⟨labelX hMGU, by rw [Rs_labelX]; rfl⟩
+
+/-- **The block of `x` has an automorphism that maps each free port to any other**: the block is
+the 2-cycle class's aligned diagram, moved into `Ψ′ ⊎ Ψ` (`StagedExpansion.oddBlock`), and the
+rotation moves with it (`PresentedDiagram.PortMap.isomorphism`). -/
+theorem blockX_swaps : ∃ α : DiagramOverIsomorphism
+      (presentedDiagramOver (stagedBlock hMGU (oX hMGU)).diagram)
+      (presentedDiagramOver (stagedBlock hMGU (oX hMGU)).diagram),
+    ∀ p q, FreePort (presentedDiagramOver (stagedBlock hMGU (oX hMGU)).diagram) p →
+      FreePort (presentedDiagramOver (stagedBlock hMGU (oX hMGU)).diagram) q → p ≠ q →
+        mapRayPort α.vertex p = q := by
+  have hodd : (oX hMGU).val % 2 = 1 := by
+    show (2 * (occX hMGU).val + 1) % 2 = 1
+    omega
+  rw [stagedBlock_odd hMGU (oX hMGU) hodd]
+  have hocc : StagedExpansion.execOcc hMGU (oX hMGU) hodd = occX hMGU :=
+    Subtype.ext (by show (2 * (occX hMGU).val + 1) / 2 = (occX hMGU).val; omega)
+  have hκ : (execClass hMGU (StagedExpansion.execOcc hMGU (oX hMGU) hodd)).val.val =
+      sourceDiagramOf (presentedDiagramOver cyc) := by
+    rw [hocc]
+    exact execClass_occX hMGU
+  obtain ⟨φ⟩ := alignedIso hMGU _ hκ
+  let m := StagedExpansion.classMap hMGU Ψ'
+    (execClass hMGU (StagedExpansion.execOcc hMGU (oX hMGU) hodd))
+  exact ⟨m.isomorphism (rotAlong φ) m
+      fun v => congrArg (fun i => 2 * i + 1) ((rotAlong φ).starLabel v),
+    fun p q hp hq hne =>
+      rotAlong_swaps φ ((m.freePort_iff p).mp hp) ((m.freePort_iff q).mp hq) hne⟩
+
+/-- The staged gluing of `δ k` (`BlockExpansion.gluing`). -/
+noncomputable abbrev gluingOf (k : Fin 2) : Gluing (Ψ'.disjointUnion Ψ) S S :=
+  BlockExpansion.gluing (stagedBlock hMGU) (stagedDiagram hMGU k) (staged_rayInjective hMGU k)
+
+/-- The isomorphisms of the blocks of `δ 0` onto those of `δ 1`: `α` at `x`, identities at
+`[−e, a]` and `[−e, d]`. -/
+noncomputable def partIsoOf (α : DiagramOverIsomorphism
+      (presentedDiagramOver (stagedBlock hMGU (oX hMGU)).diagram)
+      (presentedDiagramOver (stagedBlock hMGU (oX hMGU)).diagram)) :
+    ∀ i, DiagramOverIsomorphism ((gluingOf hMGU 0).partOver rfl i)
+      ((gluingOf hMGU 1).partOver rfl ((IndexBijection.identity _).forward i))
+  | ⟨0, _⟩ => α
+  | ⟨_ + 1, _⟩ => DiagramOverIsomorphism.refl _
+
+/-- **The ends at `x` of corresponding links differ**: the link `g` is at `x`'s position `g` in
+`δ 0` and at the other one in `δ 1`. -/
+theorem endPort_ne (j : Fin 2) :
+    (BlockExpansion.endPort (stagedBlock hMGU) (stagedDiagram hMGU 0) j true).val ≠
+      (BlockExpansion.endPort (stagedBlock hMGU) (stagedDiagram hMGU 1) j true).val := fun h => by
+  have ha := ((stagedBlock hMGU (oX hMGU)).port.leftInv _).symm.trans
+    ((congrArg (stagedBlock hMGU (oX hMGU)).port.backward (Subtype.ext h)).trans
+      ((stagedBlock hMGU (oX hMGU)).port.leftInv _))
+  have hv := congrArg Fin.val ha
+  rcases fin_two j with rfl | rfl
+  · exact absurd hv (by decide : ¬ (0 : Nat) = 1)
+  · exact absurd hv (by decide : ¬ (1 : Nat) = 0)
+
+/-- **`α` matches the links' ends at `x`**, as it maps each free port to any other. -/
+theorem linkEnd_true (α : DiagramOverIsomorphism
+      (presentedDiagramOver (stagedBlock hMGU (oX hMGU)).diagram)
+      (presentedDiagramOver (stagedBlock hMGU (oX hMGU)).diagram))
+    (hα : ∀ p q, FreePort (presentedDiagramOver (stagedBlock hMGU (oX hMGU)).diagram) p →
+      FreePort (presentedDiagramOver (stagedBlock hMGU (oX hMGU)).diagram) q → p ≠ q →
+        mapRayPort α.vertex p = q) (j : Fin 2) :
+    Gluing.mapEnd (IndexBijection.identity _) (partIsoOf hMGU α)
+        ((gluingOf hMGU 0).linkEnd j true) =
+      (gluingOf hMGU 1).linkEnd j true := by
+  have key := hα _ _
+    (BlockExpansion.endPort (stagedBlock hMGU) (stagedDiagram hMGU 0) j true).property
+    (BlockExpansion.endPort (stagedBlock hMGU) (stagedDiagram hMGU 1) j true).property
+    (endPort_ne hMGU j)
+  refine (congrArg (Gluing.mapEnd (IndexBijection.identity _) (partIsoOf hMGU α))
+    (BlockExpansion.linkEnd_eq (stagedBlock hMGU) (stagedDiagram hMGU 0) j true)).trans
+      (Eq.trans ?_
+        (BlockExpansion.linkEnd_eq (stagedBlock hMGU) (stagedDiagram hMGU 1) j true).symm)
+  have hvert := congrArg (fun p => p.vertex.val) key
+  have hpos := congrArg RayPort.position key
+  exact Prod.ext (sigmaFin_ext (n := (gluingOf hMGU 1).vertexCount) rfl hvert) hpos
+
+/-- **The identities match the links' other ends**, at `[−e, a]` and `[−e, d]`. -/
+theorem linkEnd_false (α : DiagramOverIsomorphism
+      (presentedDiagramOver (stagedBlock hMGU (oX hMGU)).diagram)
+      (presentedDiagramOver (stagedBlock hMGU (oX hMGU)).diagram)) (j : Fin 2) :
+    Gluing.mapEnd (IndexBijection.identity _) (partIsoOf hMGU α)
+        ((gluingOf hMGU 0).linkEnd j false) =
+      (gluingOf hMGU 1).linkEnd j false := by
+  refine (congrArg (Gluing.mapEnd (IndexBijection.identity _) (partIsoOf hMGU α))
+    (BlockExpansion.linkEnd_eq (stagedBlock hMGU) (stagedDiagram hMGU 0) j false)).trans
+      (Eq.trans ?_
+        (BlockExpansion.linkEnd_eq (stagedBlock hMGU) (stagedDiagram hMGU 1) j false).symm)
+  rcases fin_two j with rfl | rfl <;> rfl
+
+/-- **The staged gluings of `δ 0` and `δ 1` are isomorphic**: the same blocks, `α` at `x`, and the
+same links. -/
+noncomputable def gluingIso (α : DiagramOverIsomorphism
+      (presentedDiagramOver (stagedBlock hMGU (oX hMGU)).diagram)
+      (presentedDiagramOver (stagedBlock hMGU (oX hMGU)).diagram))
+    (hα : ∀ p q, FreePort (presentedDiagramOver (stagedBlock hMGU (oX hMGU)).diagram) p →
+      FreePort (presentedDiagramOver (stagedBlock hMGU (oX hMGU)).diagram) q → p ≠ q →
+        mapRayPort α.vertex p = q) :
+    GluingIsomorphism (gluingOf hMGU 0) (gluingOf hMGU 1) where
+  part := IndexBijection.identity _
+  partIso := partIsoOf hMGU α
+  link := IndexBijection.identity _
+  linkEnd j := .inl ⟨linkEnd_true hMGU α hα j, linkEnd_false hMGU α j⟩
+
+/-- **`δ 0` and `δ 1` have one staged expansion**, up to isomorphism (`GluingIsomorphism.glued`),
+so their classes have one image (`stagedExpansionClass_eq`). -/
+theorem expansion_eq (hL1 : Ψ.ExposedLinkable Ψ' S) (hL2 : Ψ.PartnersSurvive hMGU Ψ' S) :
+    stagedExpansionClass hMGU hL1 hL2 (stagedClass hMGU 0) =
+      stagedExpansionClass hMGU hL1 hL2 (stagedClass hMGU 1) := by
+  obtain ⟨α, hα⟩ := blockX_swaps hMGU
+  refine Subtype.ext (Subtype.ext ?_)
+  rw [stagedExpansionClass_eq hMGU hL1 hL2 _ (stagedDiagram hMGU 0) rfl
+      (staged_rayInjective hMGU 0),
+    stagedExpansionClass_eq hMGU hL1 hL2 _ (stagedDiagram hMGU 1) rfl
+      (staged_rayInjective hMGU 1)]
+  exact sourceDiagram_eq_of_iso ((gluingIso hMGU α hα).glued rfl)
+
+end RigFails
+
+open StuckStarCounterexample RigFails in
+/-- **Row 7 of Table `tab:irredundance` holds**: without (Rig), the expansion on classes sends the
+two classes `δ 0` and `δ 1`, which attach `[−e, a]` and `[−e, d]` to different rays of `x`, to one
+class. -/
+theorem rigidIrredundant_holds : RigidIrredundant := fun hMGU =>
+  ⟨AssociativityWithoutSharingCounterexample.objective Ψ,
+    AssociativityWithoutSharingCounterexample.objective Ψ', fun _ _ _ => trivial, separatedFrom,
+    exposedLinkable, partnersSurvive hMGU, not_rigid hMGU,
+    fun hL1 hL2 hinj => stagedClass_ne hMGU (hinj (expansion_eq hMGU hL1 hL2))⟩
 
 end TranscendentalSyntax.SourceStellar.StagedExecutionWitnesses
