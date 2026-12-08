@@ -9,10 +9,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - name: Enforce source / finite-model import boundary
+      - name: Enforce the import boundaries and the unit DAG
         run: |
           python3 .github/scripts/test_check_import_boundary.py
           python3 .github/scripts/check_import_boundary.py
+      # The inventory itself is run by hand before and after each move
+      # (docs/architecture.md), not here.
+      - name: Test the declaration-inventory comparison
+        run: python3 .github/scripts/test_compare_declaration_inventories.py
       - uses: leanprover/lean-action@v1
         with:
           test: false
