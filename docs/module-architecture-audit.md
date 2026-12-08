@@ -1,5 +1,7 @@
 # Mathematical module ownership and dependency audit
 
+**Retired requirement — 8 December 2026.** The decision below that primary research belongs in flat `TranscendentalSyntax/*.lean` is retired. With 277 modules in the main library, a flat directory shows neither which mathematical theory a module belongs to nor whether theories depend on each other in the right direction. The import graph grew in development order instead: 29 imports go against the dependency order of the theories. The libraries are now organised by mathematical theory, in units with a dependency DAG that CI checks for every import, whether or not the module has moved yet: see [the architecture](architecture.md).
+
 **Historical snapshot — 18 October 2026 (PR #23).** This document
 records the module names and dependency decisions at that checkpoint. Its
 fixed-presentation diagram classes (`DiagramIsomorphism`, `DiagramClass`) are
