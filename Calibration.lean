@@ -152,3 +152,4 @@ import Calibration.PolarisedCutExecutionExamples
 import Calibration.LocatedOneClassTestsExamples
 import Calibration.LocatedOneClassCompletenessExamples
 import Calibration.LocatedOneClassCertificationExamples
+import Calibration.TrefoilCounterexample

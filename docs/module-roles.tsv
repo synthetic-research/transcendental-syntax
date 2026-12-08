@@ -351,6 +351,7 @@ Calibration.StageTwoResidual	C
 Calibration.StuckStarCounterexample	C
 Calibration.TemplateSimpleCensus	C
 Calibration.TestMembershipExamples	C
+Calibration.TrefoilCounterexample	C
 Calibration.ProofStructureTestUnionExamples	C
 Calibration.ProofStructureAddressColourExamples	C
 Calibration.StableLocationsExamples	C
