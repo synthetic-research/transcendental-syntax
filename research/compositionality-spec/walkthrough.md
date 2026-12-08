@@ -798,7 +798,8 @@ Coherence, staging, associativity and congruence for hiding then follow from HA,
 - **Hiding.** hide_A(X) := (L′, Σ ∪ labels(L)).
   - L′ has one residual for each class of the A-execution of L, saturated relative to O(X). Labels are kept and values updated.
   - So hiding executes A, and keeps as obligations every label the object had, including those of stars that drop out.
-- **Enrichment is the first hiding.** Êx_P(Ψ) = hide_P(ι(Ψ)), up to *inert* templates: templates of a private colour to which no label is Dual. Removing them never changes a class. These are SPEC's Proposition 1.3 and Lemma 1.2 [hand, SPEC; checked by the coordinator (7527128604)].
+- **Enrichment is the first hiding.** Êx_P(Ψ) = hide_P(ι(Ψ)), up to *inert* templates: uncoloured templates, and templates of a private colour to which no label is Dual. Removing them never changes a class.
+  - *Correction, 2026-12-08.* SPEC's note counts only the second kind as inert. But hiding puts every label into the support, uncoloured ones included, while Σ_Ψ holds only the public templates. So with SPEC's wording, Proposition 1.3 fails as soon as Ψ has an uncoloured ray, and so do Lemma 1.4 and the clauses "up to inert templates". The manuscript agent found it; the coordinator's check had missed it. An uncoloured template is Dual to nothing, so counting it as inert repairs all of them, and nothing else changes. The adversarial check is asked to confirm. These are SPEC's Proposition 1.3 and Lemma 1.2 [hand, SPEC; checked by the coordinator (7527128604)].
 - **Composition.** X ;_C Y := hide_C(X ⊎ Y).
 
 **Contexts and equivalences.**
