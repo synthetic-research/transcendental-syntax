@@ -261,4 +261,153 @@ def adjunction69_46_fails : Prop :=
             BehavioursClassesExamples.S)
           AdjunctionCounterexample.Classes.Φb)
 
+/-! ## Stars up to α, the star of uncoloured rays, and supports -/
+
+section General
+
+variable {σ : Signature}
+
+/-- **Renaming variables keeps whether a colour occurs.** -/
+theorem hasColour_rename (ρ : Nat → Nat) : ∀ t : Term σ, (Term.rename ρ t).hasColour = t.hasColour
+  | .var _ => rfl
+  | .app (.colour _ _ _) _ => rfl
+  | .app (.plain _) args => by
+      show ((List.finRange _).any fun i => (Term.rename ρ (args i)).hasColour) =
+        (List.finRange _).any fun i => (args i).hasColour
+      congr 1
+      funext i
+      exact hasColour_rename ρ (args i)
+
+/-- **A star of uncoloured rays is not a variant of a star with a coloured ray**: a variant maps
+each ray to a ray of the other star, renamed. -/
+theorem mk_ne_of_hasColour {a b : RawStar σ} (ha : ∀ i, (a.2 i).hasColour = false) {j : Fin b.1}
+    (hb : (b.2 j).hasColour = true) :
+    (Quotient.mk _ a : UnorderedAlphaStar σ) ≠ Quotient.mk _ b := fun h => by
+  obtain ⟨π, ρ, hρ⟩ := Quotient.exact h
+  have hc := congrArg Term.hasColour (hρ (π.backward j))
+  rw [π.rightInv, hasColour_rename, ha, hb] at hc
+  cases hc
+
+/-- The rays of the star of uncoloured rays have no colour. -/
+theorem hasColour_of_mem_rootRays {Φ : RawConstellation σ} {N : Nat} {t : Term σ}
+    (h : t ∈ Φ.rootRays N) : t.hasColour = false := by
+  obtain ⟨i, -, hi⟩ := List.mem_flatMap.mp h
+  split at hi
+  · cases hi
+  · simpa using (List.mem_filter.mp hi).2
+
+/-- **The star of uncoloured rays is no star with a coloured ray.** -/
+theorem roots_ne_of_hasColour (Φ : RawConstellation σ) (N : Nat) {b : RawStar σ} {j : Fin b.1}
+    (hb : (b.2 j).hasColour = true) : Φ.roots N ≠ Quotient.mk _ b :=
+  mk_ne_of_hasColour (fun k => hasColour_of_mem_rootRays (List.get_mem _ k)) hb
+
+/-- **With no uncoloured ray below `N`, the star of uncoloured rays is `[]`.** -/
+theorem roots_eq_empty {Φ : RawConstellation σ} {N : Nat} (h : Φ.rootRays N = []) :
+    Φ.roots N = UnorderedAlphaStar.empty :=
+  Quotient.sound (RawStar.variant_empty (congrArg List.length h))
+
+/-- **With the one uncoloured ray `t` below `N`, it is `[t]`.** -/
+theorem roots_eq_single {Φ : RawConstellation σ} {N : Nat} {t : Term σ}
+    (h : Φ.rootRays N = [t]) : Φ.roots N = Quotient.mk _ ⟨1, fun _ => t⟩ := by
+  unfold RawConstellation.roots
+  rw [h]
+  refine congrArg (Quotient.mk _) (congrArg (Sigma.mk 1) (funext fun k => ?_))
+  obtain ⟨_ | n, hk⟩ := k
+  · rfl
+  · exact absurd hk (by simp)
+
+/-- **Two different entries are not one.** -/
+theorem not_singleEntry_of_two {E : UnorderedAlphaStar σ → Prop} {s t : UnorderedAlphaStar σ}
+    (hs : E s) (ht : E t) (hst : s ≠ t) : ¬ SingleEntry E := fun ⟨_, hu⟩ =>
+  hst (((hu s).mp hs).trans ((hu t).mp ht).symm)
+
+/-- **No link in a union means no link across it**: a link across would be one of the union. -/
+theorem noLinkAcross_of_unlinked {X Y : RawConstellation σ} {A : Bool → Nat → Prop}
+    (h : DependencyEdge (X.disjointUnion Y) A → False) : X.NoLinkAcross Y A := fun r s =>
+  ⟨fun hd => h ⟨_, _, r.relabel (RawConstellation.disjointUnion_even X Y _),
+      s.relabel (RawConstellation.disjointUnion_odd X Y _), hd⟩,
+    fun hd => h ⟨_, _, s.relabel (RawConstellation.disjointUnion_odd X Y _),
+      r.relabel (RawConstellation.disjointUnion_even X Y _), hd⟩⟩
+
+/-- A list of stars has its stars below its length. -/
+theorem supportBelow_ofList (L : List (RawStar σ)) :
+    (RawConstellation.ofList L).SupportBelow L.length := fun i hi =>
+  Nat.lt_of_not_le fun hle => by
+    change (L[i]?).isSome = true at hi
+    rw [List.getElem?_eq_none hle] at hi
+    cases hi
+
+/-- The empty constellation has no star. -/
+theorem supportBelow_empty : (emptyConstellation σ).SupportBelow 0 := fun _ h => by
+  cases h
+
+end General
+
+/-! ## 1. Lemma 5.2 for `⊥^R` on sets, by competition -/
+
+section Competition
+
+open SharedRayCounterexample
+
+/-- `Φ ⊎ Φ′` has its stars below `3`. -/
+theorem shared_supportBelow : (Φ.disjointUnion Φ').SupportBelow 3 := by
+  rw [union_eq]
+  intro i hi
+  unfold U at hi
+  by_cases h0 : i = 0
+  · omega
+  · by_cases h1 : i = 1
+    · omega
+    · by_cases h2 : i = 2
+      · omega
+      · simp [h0, h1, h2] at hi
+
+/-- **Target 1 holds.** `Ex(Φ ⊎ Φ′)` has the one entry `[]` (`SharedRayCounterexample.union_entries`),
+which is the star of uncoloured rays, as every ray of `Φ ⊎ Φ′` is coloured. `Ex(Ex(Φ) ⊎ Φ′)` has
+the two entries `[]` and `[−c]` (`SharedRayCounterexample.empty_entry_after`,
+`SharedRayCounterexample.minus_entry`), so not exactly one. -/
+theorem lemma5_2_roots_fails_holds : lemma5_2_roots_fails := fun hMGU =>
+  ⟨⟨3, shared_supportBelow, fun s => (union_entries hMGU s).trans
+      (by rw [roots_eq_empty (Φ := Φ.disjointUnion Φ') (N := 3) rfl])⟩,
+    fun h => not_singleEntry_of_two (empty_entry_after hMGU) (minus_entry hMGU) empty_ne_minus
+      (OrthogonalRoots.orthogonalOne hMGU S h)⟩
+
+end Competition
+
+section TwoColour
+
+open BehavioursClassesExamples
+
+/-- `Φ ⊎ Φ′` has its stars below `3`. -/
+theorem union_supportBelow : union.SupportBelow 3 := fun _ hi =>
+  Nat.lt_of_not_le fun h => by
+    rw [union_none h] at hi
+    cases hi
+
+/-- **Target 1′ holds.** `Ex(Φ ⊎ Φ′)` has the one entry `[]`
+(`BehavioursClassesExamples.union_entry`), the star of uncoloured rays. `Ex(Φ)` presents `[+d]`,
+so `Ex(Ex(Φ) ⊎ Φ′)` has the entry `[−c]` (`BehavioursClassesExamples.minusClass_entry`), which has
+a colour and so is not the star of uncoloured rays (`roots_ne_of_hasColour`). `⊥^1` and `⊥^fin`
+hold on both sides (`BehavioursClassesExamples.orthogonal_entries`). -/
+theorem lemma5_2_roots_fails_twoColour_holds : lemma5_2_roots_fails_twoColour := fun hMGU => by
+  obtain ⟨h1, h2, h3, h4⟩ := orthogonal_entries hMGU
+  have hroots := roots_eq_empty (Φ := Φ.disjointUnion Φ') (N := 3) rfl
+  refine ⟨⟨⟨3, union_supportBelow, fun s => ⟨?_, ?_⟩⟩, ?_⟩, ⟨h1, h2⟩, ⟨h3, h4⟩⟩
+  · rintro ⟨D, rfl⟩
+    rw [hroots]
+    exact union_entry hMGU D
+  · rintro rfl
+    rw [hroots]
+    exact ⟨cycleCover 0, union_entry hMGU _⟩
+  · rintro ⟨N, -, h⟩
+    obtain ⟨ε⟩ := execution_presentationEquivalent hMGU
+    have hentry : rayInjectiveExecutionEntries hMGU
+        ((rayInjectiveExecutionRaw hMGU Φ S).disjointUnion Φ') S (Quotient.mk _ (single 0 false)) := by
+      rw [rayInjectiveExecutionEntries_presentationEquiv hMGU
+        (ε.disjointUnion (RawConstellation.PresentationEquiv.refl Φ'))]
+      exact ⟨minusClass, minusClass_entry hMGU⟩
+    exact roots_ne_of_hasColour _ N (j := ⟨0, Nat.zero_lt_one⟩) rfl ((h _).mp hentry).symm
+
+end TwoColour
+
 end TranscendentalSyntax.SourceStellar.TrefoilCounterexample
