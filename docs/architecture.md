@@ -103,7 +103,7 @@ When a model theory is established, it moves whole into `TranscendentalSyntax/Mo
 
 ## 7. References
 
-- **Exact resolution, as now.** A module token in the blueprint's §2 names a module exactly: [`check_blueprint_ledger.py`](../.github/scripts/check_blueprint_ledger.py) reads it as a module name, or as one after a library prefix (`TranscendentalSyntax.`, `Calibration.`, `Experiments.`). There is no suffix matching, and no token can name two modules at S0. An ambiguous reference is never resolved by preferring one library to another.
+- **Exact resolution, as now.** A module token in the blueprint's §2 names a module exactly: [`check_blueprint_ledger.py`](../.github/scripts/check_blueprint_ledger.py) reads it as a module name, or as one after a library prefix (`TranscendentalSyntax.`, `Calibration.`, `Experiments.`). There is no suffix matching. A token that names modules in two libraries fails the check, so an ambiguous reference is never resolved by preferring one library to another. No token names two modules at S0.
 - **Moves rewrite references** *(proposed)*. Each move PR rewrites, by script, the §2 tokens and the docstring mentions of the modules it moves: `Syntax` becomes `Unification.Syntax`. This costs about 270 lines of §2 across the steps, and keeps ambiguity impossible.
 - **Dated records** keep the names they were written with, as for renames: the blueprint's §5 batch records, and dated notes elsewhere.
 
