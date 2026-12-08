@@ -1,0 +1,17 @@
+== D: hiding on random modules (private a; public c, to be hidden; public e), seed 81, 220 modules x 5 contexts, bound 6
+   modules kept                                         143
+     with drop-out in the a- or c-stage                 4
+     with an instantiated label after hiding c          8
+   (iv) hide_c(Ex^_a) = Ex^_{a,c}: sets                 143
+   (iv) ... multisets                                   143
+   (iii) hide_e hide_c = hide_c hide_e = hide_{c,e}: sets 143
+   (iii) ... multisets                                  143
+   (module, context) pairs                              563
+   HA: Ex(hide_c X + T) = Ex(X + T), sets               563
+   HA ... counting                                      563
+   T7+HA: Ex(hide_c X + T) = Ex(Psi + T), sets          563
+   T7+HA ... counting                                   563
+   ablation, no support in hide_c: sets agree           560
+   ablation, plain values, no support: sets agree       555
+   prediction failures: 0
+   (199 s)

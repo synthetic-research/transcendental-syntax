@@ -1,0 +1,22 @@
+== C2: the split on random star bracketings (unary, colours a and c), seed 71, 700 trials, bound 6, max_matchings 200000
+   ... 250 trials, 107 kept, 61 s
+   ... 350 trials, 154 kept, 91 s
+   ... 400 trials, 175 kept, 114 s
+   ... 600 trials, 268 kept, 208 s
+   skipped                                      391
+   kept                                         309
+   L1&L2                                        213
+   L1&L2: E_S subset E_U                        213
+   L1&L2 (finite, so rigid): |S_e| <= |U_e|     213
+   Sep                                          205
+   Sep: E_U subset E_S                          205
+   Sep: |U_e| <= |S_e|                          205
+   all three                                    205
+   all three (finite): equal counts             205
+   sets differ                                  100
+     some union-only entry                      55
+     ... and Sep fails                          55
+     some staged-only entry                     96
+     ... and L1 or L2 fails                     96
+   prediction failures: 0
+   (273 s)

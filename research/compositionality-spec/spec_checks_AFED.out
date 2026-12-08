@@ -1,0 +1,33 @@
+== A: T7 on I.2, bound 6 vertices
+   R = [+c(0){+c(X('l', (2, 1), 'Y'))}]  public support = [+c(XY)]
+   K4 = [+c(X('g', 0, ('l', (2, 1), 'Y'))), +d0(X('g', 0, ('l', (2, 1), 'Y')))] + [-d0(0)]
+   {}                         union {[+c(0)] x1}             lab+supp:ok lab+stubs:ok K4+stubs:ok K1:ok K2:ok lab,:ok
+   [-c(1)]                    union {}                       lab+supp:ok lab+stubs:ok K4+stubs:ok K1:{[-c(1)] x1, [+c(0)] x1} K2:{[+c(0)] x1} lab,:ok
+   [-c(0)]                    union {[] x1}                  lab+supp:ok lab+stubs:ok K4+stubs:ok K1:ok K2:ok lab,:ok
+   [+c(0)]                    union {[+c(0)] x2}             lab+supp:ok lab+stubs:ok K4+stubs:ok K1:ok K2:ok lab,:ok
+   [-c(Z)]                    union {[] x1}                  lab+supp:ok lab+stubs:ok K4+stubs:ok K1:ok K2:ok lab,:ok
+   [-c(1)] + [+c(0)]          union {[+c(0)] x1}             lab+supp:ok lab+stubs:ok K4+stubs:ok K1:{[-c(1)] x1, [+c(0)] x2} K2:{[+c(0)] x2} lab,:ok
+   [-c(1)] + [-c(0)]          union {[] x1}                  lab+supp:ok lab+stubs:ok K4+stubs:ok K1:{[] x1, [-c(1)] x1} K2:ok lab,:ok
+   [+c(0), -c(1)]             union {}                       lab+supp:ok lab+stubs:ok K4+stubs:ok K1:{[-c(1), +c(0)] x1, [+c(0)] x1} K2:{[+c(0)] x1} lab,:ok
+   [-c(1), m] + [-c(Z), m]    union {[m] x1}                 lab+supp:ok lab+stubs:ok K4+stubs:ok K1:{[-c(1), m] x1, [m] x1} K2:ok lab,:ok
+   agreements counting classes, out of 9: {'lab+supp': 9, 'lab+stubs': 9, 'K4+stubs': 9, 'K1 plain': 4, 'K2 plain+stubs': 6, 'lab, no supp': 9}
+   (0 s)
+== F: (Rig_pub) fails for [+b,-b,+e] (b private): T7 counting against [-e,a] + [-e,d]
+   P-classes found (b-cycles up to 4 stars): 4
+   entry [a, d]: union 1, labelled 2 (bound 6 vertices; every class with this entry has 2 + 2 vertices)
+   (0 s)
+== E: T6, a cycle-only public link executed with labels and support, bound 6
+   identity wire [+c,-c] against [+c,m] + [-c,n]: union {[] x6, [m, n] x5} | executed {[] x1, [m, n] x1} | sets equal: True
+   swap wire Psi = [-c(XX,XY), +b(XY,XX)] + [-b(XU,XV), +c(XU,XV)]
+     Ex(Psi) within the bound: {[] x3}
+     against [+c(Z1,Z2), m(Z1,Z2)] + [-c(W1,W2), n(W1,W2)]: union {[] x3, [m(X0,X1), n(X0,X1)] x2, [m(X0,X1), n(X1,X0)] x1}
+     executed with labels and support: {[] x1, [m(X0,X1), n(X0,X1)] x1} | sets equal: False
+   identity wire against [-c,m] + [+c]: union {[] x6, [m] x5} | executed {[] x1, [m] x1}
+   (0 s)
+== D, worked examples, bound 6
+   drop-out: Psi = [-a,+a,+a,+c] + [-c,n], P = {a}, hide c
+     Ex^_a residuals: [-c, n]
+     hide_c with support: (none) | without support: [-c, n] | Ex^_{a,c}(Psi): (none)
+   symmetry: Psi = [+b,-b,+e] + [-e,a] + [-e,d], P = {b}, hide e (b-cycles up to 4 stars)
+     residual [a, d]: hide_e(Ex^_b(Psi)) has 2, Ex^_{b,e}(Psi) has 1
+   (0 s)

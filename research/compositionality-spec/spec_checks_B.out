@@ -1,0 +1,9 @@
+== B: T7 on random unary modules (private a, public c), seed 61, 160 modules x 6 contexts, bound 6
+   (module, context) pairs kept: 381; of them with an instantiated label: 5, with drop-out: 17
+   lab+supp        agrees with the union on sets 381/381, counting 381/381; same entry multiset as lab+supp 381/381
+   lab+stubs       agrees with the union on sets 381/381, counting 381/381; same entry multiset as lab+supp 381/381
+   K4+stubs        agrees with the union on sets 381/381, counting 381/381; same entry multiset as lab+supp 381/381
+   K1 plain        agrees with the union on sets 375/381, counting 375/381; same entry multiset as lab+supp 375/381
+   K2 plain+stubs  agrees with the union on sets 379/381, counting 379/381; same entry multiset as lab+supp 379/381
+   lab, no supp    agrees with the union on sets 377/381, counting 377/381; same entry multiset as lab+supp 377/381
+   (73 s)
