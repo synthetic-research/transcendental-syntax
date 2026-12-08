@@ -1295,6 +1295,500 @@ instantiation example has at most one partner for each ray and still fails,
 so in linear pairs it is presumably locatedness that supplies \Inst.
 % Open item from the coordinator's check, record 7523996610.
 
+% ===========================================================================
+\section{Enriched execution}\label{sec:enriched}
+% ===========================================================================
+% DRAFT, PENDING THE SPECIFICATION. Agent SPEC is writing the exact
+% specification of the enriched object (record 7524947836). This section
+% presents the object abstractly and states the two theorems of agent CMP's
+% note that the coordinator checked; definitions here are provisional.
+
+\emph{This section is a draft, pending the specification of the enriched
+object, which is in progress. Its definitions are provisional.}
+
+Section~\ref{sec:conditions} restricts the bracketings under which ordinary
+execution can be staged. Here we ask instead what an execution must keep to be
+staged against every context. The answer we propose keeps two things that
+ordinary execution discards: the template of each exposed ray, and the set of
+templates a module offers to its contexts.
+
+\subsection{Modules, contexts and criteria}\label{sec:criteria}
+
+A \emph{module} is a constellation $\Psi$ in the objective fragment whose
+colours are split into \emph{private} colours $P$, which no context uses, and
+\emph{public} colours $Q$. A \emph{context} is a constellation whose rays are
+uncoloured or have public colours. We write $\Ex_P(\Psi)$ for the execution of
+$\Psi$ with the selection $P$: it executes the private colours and leaves the
+public rays open. Section~\ref{sec:public-links} shows why public links must
+stay open: no interface that is compositional on sets of entries can execute
+one without keeping the eligibility it consumes, and keeping it is not enough
+when the link is a bridge.
+
+The candidates were judged against four criteria, fixed before any
+construction (record 7523996610). For an enrichment $\Exh$, with a
+composition with contexts and a projection $\pi$ that executes an enriched
+object with no context:
+\begin{description}
+\item[(N1) normal form] no link remains between two private rays of
+  $\Exh(\Psi)$, and $\Exh$ is idempotent up to redundant support;
+\item[(N2) projection] $\pi(\Exh(\Psi))$ agrees with $\Ex(\Psi)$;
+\item[(N3) economy] $\Exh(\Psi)$ depends only on the part of $\Ex(\Psi)$ with no
+  open public port, on the private residuals, and on data indexed by open
+  public ports or public templates, not on internal diagrams;
+\item[(N4) compositionality] executing $\Exh(\Psi)$ against any context $T$
+  agrees with $\Ex(\Psi \uplus T)$ in the reading stated, and enrichments of
+  modules with disjoint private colours compose by union.
+\end{description}
+Criterion~(N3) is informal: a theorem about economy would need a definition of
+it first.
+
+\subsection{Labelled residuals and support}\label{sec:labelled}
+
+\begin{definition}[Enriched object; provisional]\label{def:enriched}
+The \emph{enrichment} of a module $\Psi$ is the pair $\Exh(\Psi) = (R, \Sigma)$
+where
+\begin{itemize}
+\item $R$, the \emph{labelled residuals}, is $\Ex_P(\Psi)$ in which each ray
+  carries a \emph{label}, the template of its port, taken up to renaming;
+\item $\Sigma$, the \emph{support}, is the set of public templates of $\Psi$, each
+  up to renaming.
+\end{itemize}
+Against a context $T$, duality is computed on labels for the rays of $R$ and on
+the rays themselves for $T$, while equations and actualisations use values. A
+diagram over $R \uplus T$ is \emph{saturated relative to $\Sigma$} when none of
+its free ports is dual, in this sense, to a ray of $R \uplus T$ or to an element of
+$\Sigma$. We write $\Exlab((R, \Sigma) \uplus T)$ for the actualisations of its
+correct diagrams that are saturated relative to $\Sigma$.
+\end{definition}
+
+The labels give an exposed ray the linkability of its template, and the
+support keeps a context ray eligible when its partners in $\Psi$ dropped out or
+were consumed in the private stage.
+
+\paragraph{Stubs encode the support.}
+For a public template $r$ and a fresh private colour $z$, the \emph{stub} of $r$
+is the star $[r, +z, +z, -z]$, and $\Stub(\Psi)$ has one stub for each public
+template of $\Psi$. No saturated diagram contains a stub: every $z$-port is
+linkable, and $n$ stubs have $2n$ ports $+z$ and $n$ ports $-z$, as in
+Lemma~\ref{lem:stuck}. A ray is dual to the stub of $r$ exactly when it is dual
+to $r$. So a stub-free diagram over $R \uplus T \uplus \Stub(\Psi)$ is
+saturated exactly when it is saturated relative to $\Sigma$ over $R \uplus T$,
+and the stubs, which occur in no saturated diagram, encode the support inside
+the calculus.
+% status of this encoding: hand result, reported (MS, in this draft; no
+% record), not checked. Record 7524947836 asks agent SPEC to define (R,
+% Sigma) with relative saturation and to prove the stub encoding equivalent.
+
+\paragraph{The criterion (N1), corrected.}
+As first stated, (N1) fails for the stub encoding: the stub $[r, +z, +z, -z]$
+contains linkable private rays. What matters about a stub is that it occurs in
+no saturated diagram, not that its private rays are unlinkable. With the
+support kept as data, (N1) holds for $(R, \Sigma)$: the private rays of $R$
+have labels unlinkable for $P$ in $\Psi$, so no two of them are dual
+(record 7524947836).
+
+\paragraph{Labels and sharing.}
+Labels only decide linkability, and duality renames each ray apart, so taking
+each label up to renaming loses nothing for one execution against a context,
+while the values keep the variables that rays share (record 7524947836). We do
+not claim that this extends to repeated execution; that is part of the open
+question of Section~\ref{sec:hiding}.
+
+\subsection{Contextual adequacy}\label{sec:adequacy}
+
+The two theorems of the note are stated for the stub encoding. The first
+needs no labels, because ground templates are their own values.
+
+\begin{theorem}[Ground stubs]\label{thm:B1}
+Let $\Psi$ be a ground module and $\Exh(\Psi) := \Ex_P(\Psi) \uplus \Stub(\Psi)$.
+For every context $T$,
+\[
+  \Ex(\Exh(\Psi) \uplus T) \eqE \Ex(\Psi \uplus T),
+\]
+and $\eqN$ holds when every class of $\Psi$ for $P$ is a tree, in particular
+when $\Ex_P(\Psi)$ is finite.
+\end{theorem}
+% status: hand proof, checked (record 7523996610)
+
+\begin{theorem}[Labelled stubs]\label{thm:B2}
+Let $\Psi$ be a module, variables allowed, and let $\Exh_{\mathrm{lab}}(\Psi)$ be
+$\Ex_P(\Psi)$ with each ray labelled by its template, together with
+$\Stub(\Psi)$. For every context $T$,
+\[
+  \Exlab(\Exh_{\mathrm{lab}}(\Psi) \uplus T) \eqE \Ex(\Psi \uplus T),
+\]
+and $\eqN$ holds when every class of $\Psi$ for $P$ is a tree.
+\end{theorem}
+% status: hand proof, checked (record 7523996610)
+
+\begin{proof}[Proof sketch]
+Both proofs are those of Section~\ref{sec:conditions}, with the components of
+the private links as blocks, as in Proposition~\ref{prop:colour}, and the
+context added at the second stage. The analogue of \Sep{} is automatic, since
+private rays have only private partners and contexts have no private colour.
+The analogue of \Lone{} holds trivially for ground modules, and by
+construction with labels, since an exposed ray is then exactly as linkable as
+its template; where a partner dropped out in the private stage, the stubs make
+the exposed ray linkable, as its template is in $\Psi$. The stubs replace \Ltwo:
+in the expansion step, a context ray that is unlinkable in the staged
+constellation is dual to no stub, hence to no template of $\Psi$. For counts,
+rigidity follows from Lemma~\ref{lem:rigidity}.
+\end{proof}
+
+Finiteness and rigidity serve only for counting classes, and groundness only
+for \Lone. With $T$ empty, the theorems give (N2). The construction meets (N3)
+as far as that informal criterion goes: closed private classes are classes of
+$\Ex(\Psi)$, open ones are recorded by their residuals only, and the stubs are
+indexed by public templates. For ground stubs, (N4) also holds for the union
+of two modules with disjoint private colours, each serving as part of the
+other's context (record 7523996610); the note claims the same with labels.
+% Status of the last clause: hand result, reported (CMP, record
+% 7523996610); the coordinator checked the union case for ground stubs only.
+
+\begin{remark}[Star bracketing with labels]\label{rem:B2prime}
+If the first stage executes every colour of $\Psi$ and stubs are added for all
+templates of $\Psi$, the labelled staged execution of $\Psi' \uplus \Psi$ agrees
+with $\Ex(\Psi' \uplus \Psi)$ on sets under \Sep{} alone, and on counts under
+\Rig: labels and support remove lost eligibility, and competition remains.
+\end{remark}
+% status: hand result, reported (CMP, record 7523996610); not separately
+% checked by the coordinator.
+
+The price of labels is that $\Exh_{\mathrm{lab}}(\Psi)$ is not a plain
+constellation. Section~\ref{sec:limits} shows that, with variables, a plain
+constellation over the same signature cannot do the same job without keeping
+an internal link, and that counting classes adds a further obstruction.
+
+\subsection{Hiding and repeated composition: the open question}\label{sec:hiding}
+
+Theorems~\ref{thm:B1} and~\ref{thm:B2} establish contextual adequacy: the
+enriched object answers every public context as the module does. They do not
+yet make it a reusable interface. For that, an enriched object must itself be
+composable, and in particular a public colour shared by two modules must be
+hideable, that is, made private and executed, with the result again an
+enriched object of the same kind. We keep three targets apart:
+\begin{enumerate}
+\item the associativity of union itself, which is easy;
+\item the congruence of contextual equivalence under union and under hiding;
+\item the coherence of repeated hiding and execution.
+\end{enumerate}
+The note sketches composition with hiding when the private execution of the
+composite is finite; this is a sketch, not a result. Whether enriched
+execution passes this test decides whether it is a compositional
+reconstruction of stellar execution or only an adequate normal form for one
+round of interaction. The question is being investigated.
+
+\begin{question}\label{q:hiding}
+Is contextual equivalence of modules, for the enriched execution, a
+congruence for union and for hiding, and does repeated hiding and execution of
+enriched objects agree with hiding and executing the module?
+\end{question}
+% status: open
+
+% ===========================================================================
+\section{Limits of reconstruction}\label{sec:limits}
+% ===========================================================================
+
+This section proves three limits. Each is stated for the class of
+representations it covers: interfaces that execute a public link in advance
+(Section~\ref{sec:public-links}), and normal forms made of plain
+constellations over a given signature (Sections~\ref{sec:symmetric}
+and~\ref{sec:variables}). None of them is a lower bound for arbitrary semantic
+interfaces.
+
+\subsection{Public links cannot be executed in advance}\label{sec:public-links}
+
+\begin{definition}[Interfaces and executed links]\label{def:interface}
+An \emph{interface} assigns to each module $\Psi$ an object $I(\Psi)$ that can be
+composed with contexts and projected to a constellation; it is
+\emph{compositional} for a reading $\simeq$ when the projection of $I(\Psi)$
+composed with $T$ is $\simeq$-equivalent to $\Ex(\Psi \uplus T)$, for every
+module $\Psi$ and context $T$.
+
+A \emph{link} of $\Psi$ is a pair $\ell = (r, s)$ of dual rays of $\Psi$; it is
+\emph{public} when its colour is public, and \emph{live} when it is an edge of
+some class of $\Psi$. Let $R_\ell$ be the smallest set of rays of $\Psi$ that
+contains $r$ and $s$ and is closed under partners in $\Psi$, and let
+$\Psi^{\ell}$ be $\Psi$ with the rays of $R_\ell$ recoloured by a fresh private
+colour, polarities kept. Let
+$E_\ell := \Ex(\Psi^{\ell}) \uplus \Stub(\Psi)$, with a stub for each public
+template of $\Psi$. An interface \emph{executes} $\ell$ when
+$I(\Psi) = I(\Psi^{\ell})$, and \emph{executes it with stubs} when
+$I(\Psi) = I(E_\ell)$.
+\end{definition}
+
+Recolouring $R_\ell$ keeps every link, since $R_\ell$ is closed under partners,
+so $\Psi$ and $\Psi^{\ell}$ have the same diagrams and classes; and every ray of
+$R_\ell$ has a partner, hence is never free in a saturated diagram, so
+$\Ex(\Psi^{\ell})$ is $\Ex(\Psi)$. Executing a link thus loses nothing for the
+module alone. If a compositional interface executes $\ell$, then
+$\Ex(\Psi \uplus T) \simeq \Ex(\Psi^{\ell} \uplus T)$ for every context $T$, and
+with stubs $\Ex(\Psi \uplus T) \simeq \Ex(E_\ell \uplus T)$. To show that no
+compositional interface executes $\ell$, it suffices to find a context that
+separates the two sides.
+
+\begin{theorem}[Sealing without stubs loses eligibility]\label{thm:C0}
+Let $\ell = (r, s)$ be a public link of $\Psi$, live or not, and let $p$ be a fresh
+copy of an instance of $s$ dual to $r$, for example $u(s)$ for a unifier $u$ of
+$r$ and $\op(s)$. Then
+\[
+  \Ex(\Psi \uplus [p]) \neqE \Ex(\Psi^{\ell} \uplus [p]).
+\]
+Hence no interface that is compositional on sets of entries executes a public
+link.
+\end{theorem}
+% status: hand proof, checked (record 7523996610)
+
+\begin{proof}
+A ray of $\Psi$ dual to $p$ is dual to $s$ by Fact~\ref{fact:F1}, so it lies in
+$R_\ell$, and is recoloured in $\Psi^{\ell}$. So $p$ is unlinkable in
+$\Psi^{\ell} \uplus [p]$, and $[p]$ is a class there, with entry $[p]$. In
+$\Psi \uplus [p]$, on the other hand, $p$ is dual to $r$, so it is linked in
+every class that contains it. A free ray of a class of $\Psi \uplus [p]$ whose
+value is a renaming of $p$ would have a template $t$ of $\Psi$ with an instance
+dual to $r$, hence $t \dual r$ by Fact~\ref{fact:F1}, and $t$ would be linkable.
+So no entry of $\Ex(\Psi \uplus [p])$ contains the value of $p$, and in
+particular $[p]$ is not one.
+\end{proof}
+
+This is lost eligibility, as in \Ltwo, not competition: the sealed module no
+longer offers the partner that the probe needs. The substantive question is
+whether stubs, which keep that eligibility, allow a link to be executed.
+
+\begin{lemma}[Probes]\label{lem:probes}
+Let $\ell = (r, s)$ be a public link that is an edge of a class $\kappa$ of
+$\Psi$, between ports with templates $r$ and $s$, and let $u$ be the principal
+solution of $\kappa$, so that $u(r) = \op(u(s))$ on these ports. Let the
+\emph{probes} $p_r$ and $p_s$ be fresh copies of $\op(u(r))$ and $\op(u(s))$.
+Then:
+\begin{enumerate}
+\item $p_r \dual p_s$, $p_r \dual r$ and $p_s \dual s$;
+\item every ray of $\Psi$ dual to a probe lies in $R_\ell$, and no ray of
+  $\Psi^{\ell}$, of $\Ex(\Psi^{\ell})$ or of $\Ex(\Psi)$ is dual to a probe;
+\item every class of $\Psi$, and every class of $\Psi^{\ell}$, remains saturated
+  when probes are added.
+\end{enumerate}
+\end{lemma}
+% status: hand proof, checked (record 7523996610), as part of C1
+
+\begin{proof}
+(1) Up to renaming, $p_r$ is $u(s)$ and $p_s$ is $u(r) = \op(u(s))$, so
+$\op(p_r)$ and $p_s$ coincide, and $r$ and $\op(p_r) = u(r)$ have a common
+instance; symmetrically for $p_s$ and $s$. (2) Since $p_r$ is an instance of $s$
+and $p_s$ one of $r$, a ray dual to a probe is dual to $s$ or to $r$ by
+Fact~\ref{fact:F1}, hence lies in $R_\ell$. In $\Psi^{\ell}$ these rays have
+the fresh colour, and the other rays of $\Psi^{\ell}$ are not dual to a probe.
+The rays of $\Ex(\Psi^{\ell})$ and of $\Ex(\Psi)$ are instances of free rays of
+saturated diagrams, which are not in $R_\ell$, and Fact~\ref{fact:F1} applies
+again. (3) A free port of a class has an unlinkable template, which by~(2) is
+dual to no probe either.
+\end{proof}
+
+\begin{theorem}[Counts]\label{thm:C1}
+Let $\ell$ be a public link that is live, in a class $\kappa$, and suppose that
+$\Ex(\Psi)$ is finite. With the probes of Lemma~\ref{lem:probes}, let
+$T := [p_r] + [p_s]$. Then $\Ex(\Psi \uplus T)$ has strictly more classes than
+$\Ex(\Psi^{\ell} \uplus T)$ and than $\Ex(E_\ell \uplus T)$, and the latter two
+are finite. Hence no interface compositional for $\eqN$ executes, with or
+without stubs, a live public link of a module with finitely many classes.
+\end{theorem}
+% status: hand proof, checked (record 7523996610)
+
+\begin{proof}
+Let $N := |\Cl(\Psi)| = |\Cl(\Psi^{\ell})|$.
+\emph{Sealed side.} By Lemma~\ref{lem:probes}, no ray of $\Psi^{\ell}$ is dual to
+a probe, so the classes of $\Psi^{\ell} \uplus T$ are those of $\Psi^{\ell}$ and
+those over $T$ alone. Over $T$, a single probe is linkable to the other, and
+the pair $p_r$--$p_s$ is the only saturated diagram. So there are $N + 1$
+classes. Against $E_\ell$, the stars of $\Ex(\Psi^{\ell})$ are unlinkable: they
+are dual to no probe, to no other exposed value by
+Corollary~\ref{cor:exposed}, and to no stub, since a stub's template $t'$ dual
+to an exposed value would be a partner, in $\Psi$, of a free template of a
+class of $\Psi^{\ell}$, which is impossible whether or not $t' \in R_\ell$. The
+stubs occur in no saturated diagram, and a probe is linkable to the stub of $r$
+or of $s$ but saturated only in the pair. So there are again $N + 1$ classes.
+\emph{Union side.} By Lemma~\ref{lem:probes}(3), the $N$ classes of $\Psi$
+remain classes, and the probe pair is one more. By Fact~\ref{fact:F3},
+$\kappa$ is a tree, so removing the edge $\ell$ splits it into two subtrees;
+let $\kappa_r$ be the one containing the port of $r$. Attaching $p_r$ at that
+port gives a correct diagram, solved by $u$ extended to the variables of $p_r$,
+and a saturated one, since its other free ports are free ports of $\kappa$. It
+is a class distinct from the others, so the union has at least $N + 2$ classes.
+\end{proof}
+
+\begin{theorem}[Entries, with or without stubs]\label{thm:C1prime}
+Let $\ell$ be a public link that is a bridge of some class $\kappa$ containing
+it, which always holds when $\Ex(\Psi)$ is finite. With the probe $p_r$ of
+Lemma~\ref{lem:probes} and a fresh uncoloured constant $m$, let
+$T := [p_r, m]$. Then
+\[
+  \Ex(\Psi \uplus T) \neqE \Ex(\Psi^{\ell} \uplus T)
+  \qquad\text{and}\qquad
+  \Ex(\Psi \uplus T) \neqE \Ex(E_\ell \uplus T).
+\]
+Hence no interface compositional on sets of entries executes, even with stubs,
+a public link that is a bridge of a class containing it.
+\end{theorem}
+% status: hand proof, checked (record 7523996610)
+
+\begin{proof}
+\emph{Union side.} As in Theorem~\ref{thm:C1}, removing the bridge $\ell$
+from $\kappa$ leaves a connected part $\kappa_r$ containing the port of $r$, and
+attaching $[p_r, m]$ there gives a class whose entry contains $m$. No union
+entry contains a free ray with the value of $p_r$: as in the proof of
+Theorem~\ref{thm:C0}, its template would be dual to $r$, hence linkable.
+\emph{Sealed side, without stubs.} No ray of $\Psi^{\ell}$ is dual to $p_r$, so
+$[p_r, m]$ is a class by itself, the only one containing $m$, and its entry
+contains the value of $p_r$. \emph{Sealed side, with stubs.} The only partners
+of $p_r$ in $E_\ell \uplus T$ are rays of stubs, which occur in no saturated
+diagram; so no class contains $[p_r, m]$, and no entry contains $m$. In both
+cases the sets of entries differ from the union's.
+\end{proof}
+
+The source audit's triple $A^* = ([-c, d], [+c] + [-c], G)$ is
+Theorem~\ref{thm:C1prime} in miniature. The union gives $\{[d], [\,], G\}$.
+Sealing $[+c] + [-c]$ with a stub, next to $G$, and testing against $[-c, d]$
+gives $\{[\,], G\}$: keeping eligibility does not repair competition, even on
+sets.
+
+\begin{remark}[One-sided contexts]\label{rem:C2}
+The universal quantifier over contexts matters. If contexts are restricted to
+negative public rays, sealing $[+c] + [-c]$ without stubs preserves the number
+of classes against every such context, though not the entries: in the union
+each $-c$ of the context is capped by the module's $+c$, and in the sealed
+module it stays free. This is particular to the module. Sealing
+$[+c] + [+c] + [-c]$ changes the number of classes already against the
+one-sided context $[-c]$: the union has four classes, one for each pair of a
+$+c$ with a $-c$, while the sealed module has three, its two internal pairs and
+$[-c]$ on its own.
+\end{remark}
+% status: the claim on [+c] + [-c]: hand result, reported (CMP, record
+% 7523996610), computed by bounded enumeration (272 one-sided contexts, all
+% with equal counts, 88 with equal entries), not checked by the
+% coordinator. The note's second example uses the context
+% [-c] + [-e, +x, +x] (computed); the smaller context [-c] is MS's hand
+% computation in this draft (no record), not checked.
+
+\begin{question}\label{q:cycle}
+With stubs, can an interface that is compositional on sets of entries execute
+a public link that lies on a cycle in every class containing it? Such a link
+forces $\Ex(\Psi)$ to have infinitely many classes, by Fact~\ref{fact:F3}.
+\end{question}
+% status: open
+
+So ``no internal link left'' can only mean ``no private link left'', which is
+why the enriched object of Section~\ref{sec:enriched} executes the private
+colours only.
+
+\subsection{Symmetric boundaries need private cycles}\label{sec:symmetric}
+
+When counting classes, the enrichment of Theorem~\ref{thm:B1} needs the
+private classes to be trees. The next result shows that plain constellations
+cannot avoid this in general.
+
+\begin{proposition}[Counting classes, a symmetric boundary]\label{prop:symmetric}
+Let $\Psi_{\mathrm{sym}} := [+b, -b, +e]$, with $b$ private and $e$ public, both
+of arity zero, and let $T := [-e, a] + [-e, d]$ for uncoloured constants $a$
+and $d$. Let $\Xi$ be any constellation whose colours are $b$, $e$ and fresh
+private colours, with $b$ and $e$ of arity zero, and in which $a$ and $d$ do not
+occur. If
+\[
+  \Ex(\Xi) \eqN \Ex(\Psi_{\mathrm{sym}})
+  \qquad\text{and}\qquad
+  \Ex(\Xi \uplus T) \eqN \Ex(\Psi_{\mathrm{sym}} \uplus T),
+\]
+then some class of $\Xi \uplus T$ contains a cycle of links on private colours
+between stars of $\Xi$.
+\end{proposition}
+% status: hand proof, checked (record 7523996610), with the scope
+% restriction moved into the statement as the coordinator's correction 5
+% asks.
+
+\begin{proof}
+\emph{$\Xi$ has no ray $-e$.} $\Ex(\Psi_{\mathrm{sym}})$ has the entry $[+e]$,
+from the class $C_1$ of Example~\ref{ex:symmetry}. So $\Xi$ has a class with one
+free port whose value is $+e$; since $e$ has arity zero, its template is $+e$,
+and it is unlinkable in $\Xi$.
+
+\emph{The target multiplicity is one.} A class of $\Psi_{\mathrm{sym}} \uplus T$
+with entry $[a, d]$ contains one $[-e, a]$ and one $[-e, d]$, so its cycle has
+two copies, and the two ways of capping them are exchanged by the rotation. So
+$[a, d]$ has multiplicity~1 in $\Ex(\Psi_{\mathrm{sym}} \uplus T)$, and
+therefore exactly one class $\delta$ of $\Xi \uplus T$ has entry $[a, d]$.
+
+\emph{The shape of $\delta$.} Since $a$ and $d$ do not occur in $\Xi$, $\delta$ has
+exactly one vertex $A$ labelled $[-e, a]$ and one vertex $D$ labelled
+$[-e, d]$. Their $-e$ ports are linkable, to the $+e$ found above, hence linked,
+and only to ports $+e$ of stars of $\Xi$. Every other edge joins two stars of
+$\Xi$ and is not an $e$-link, as $\Xi$ has no $-e$: it is a link on a private
+colour.
+
+\emph{$\delta$ is not a tree.} Exchanging the labels of $A$ and $D$ maps classes
+with entry $[a, d]$ to classes with entry $[a, d]$, so it fixes $\delta$ up to
+isomorphism. Once $A$ and $D$ are given a common label, an isomorphism from
+$\delta$ to its image becomes an automorphism of $\delta$ that exchanges $A$ and
+$D$. By Lemma~\ref{lem:rigidity}, $\delta$ is not a tree.
+
+\emph{The cycle is private.} $A$ and $D$ have one coloured ray each, so they are
+leaves, and a cycle of $\delta$ lies among stars of $\Xi$, on private links.
+\end{proof}
+
+The argument only needs the multiplicity of $[a, d]$ to be odd. For counting
+classes, then, $\Psi_{\mathrm{sym}}$ has no normal form in the sense of~(N1)
+among plain constellations of this kind. The construction of
+Theorem~\ref{thm:B1} gives $\Ex_P(\Psi_{\mathrm{sym}}) =
+\{[+e^k] : k \ge 1\}$ plus a stub: it agrees with $\Psi_{\mathrm{sym}}$ on entries,
+but yields $[a, d]$ twice against $T$, as in Example~\ref{ex:symmetry}. Keeping
+the symmetry would need data about the automorphisms of the boundary, as in
+earlier boundary-group summaries (record 7417029025); we defer this
+reconstruction.
+
+\subsection{With variables, a plain constellation needs an internal link}\label{sec:variables}
+
+\begin{proposition}\label{prop:variables}
+Let $\Psi_{\mathrm{I}} := [+a(X), +b(X)] + [-b(0)] + [-a(Y), +c(Y)]$, with $a$
+and $b$ private and $c$ public, over a signature with constants $0$ and $1$.
+Then $\Ex(\Psi_{\mathrm{I}}) = \{[+c(0)]\}$ and
+$\Ex(\Psi_{\mathrm{I}} \uplus [-c(1)]) = \emptyset$. Let $\Xi$ be any
+constellation over the same signature and fresh private colours with
+\[
+  \Ex(\Xi) \eqN \{[+c(0)]\}
+  \qquad\text{and}\qquad
+  \Ex(\Xi \uplus [-c(1)]) = \emptyset.
+\]
+Then the unique class of $\Xi$ has an edge: it is not a single star.
+\end{proposition}
+% status: hand proof, checked (record 7523996610)
+
+\begin{proof}
+In $\Psi_{\mathrm{I}}$, the only class links the three stars, with $X = 0$ and
+$Y = X$, and exposes $+c(0)$; against $[-c(1)]$ its template $+c(Y)$ is dual to
+$-c(1)$, so it must be linked, which forces $Y = 1$, and no class remains.
+Now let $\kappa$ be the class of $\Xi$, with its one free port of value $+c(0)$
+and template $q$. In $\Xi \uplus [-c(1)]$, $\kappa$ is still correct but is no
+longer a class, so it is not saturated there: $q$ is dual to $-c(1)$, since it
+is dual to no ray of $\Xi$. So $q = +c(t)$ with $t$ unifiable with $1$, that is,
+$t$ is $1$ or a variable, while $u_\kappa(t) = 0$. Hence $t$ is a variable that
+$u_\kappa$ instantiates, the problem of $\delta_\kappa$ is not empty, and
+$\delta_\kappa$ has an edge.
+\end{proof}
+
+So a plain-constellation normal form of $\Psi_{\mathrm{I}}$ must keep an
+internal link, or carry extra data such as labels. Agent CMP's gadget keeps
+one internal link for each instantiated private class, pairing a star that
+carries the obligations with one that restores the values; this is a sketch,
+not checked, and one link per class is the gadget's cost, not a proved lower
+bound. Stubs alone do not help. A stub that re-obliges the residual $+c(0)$,
+such as $[-c(Z), +z, +z, -z]$, already fails with no context: the residual is
+linkable to the stub, hence never saturated, and the projection is empty
+instead of $\{[+c(0)]\}$. The plain template stub $[+c(Y), +z, +z, -z]$ does not
+re-oblige $+c(0)$, and still gives a class against $[-c(1)]$.
+% status of the two stub variants: hand proof, checked (record 7523996610)
+
+The root cause is that duality is a function of the two ray terms. After
+instantiation, the obligation, fixed by the template, and the value, fixed by
+the solution, diverge, and a constellation records only values.
+
 % @@NEXT@@
 
 \section*{Acknowledgements}
