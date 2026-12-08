@@ -596,4 +596,257 @@ theorem lemma5_2_dropOut_sets :
 
 end DropOut
 
+/-! ## `W`'s loop: `W ⊎ ∅` has infinitely many classes -/
+
+section Loop
+
+open StuckStarCounterexample AssociativityWithoutSharingCounterexample
+
+theorem Wc_starsIn : StarsIn Wc [listW] := starsIn_ofList listW
+
+/-- `W ⊎ ∅`: `W` at `0`. -/
+abbrev WE : RawConstellation σ := Wc.disjointUnion (emptyConstellation σ)
+
+theorem WE_zero : WE 0 = some starW := rfl
+
+theorem WE_starsIn : StarsIn WE ([listW] ++ []) := Wc_starsIn.disjointUnion starsIn_empty
+
+/-- `W`'s `+b` linked to its own `−b`. -/
+def loopLink : DependencyEdge WE S where
+  source := 0
+  target := 0
+  left := rayAt WE_zero ⟨0, by decide⟩
+  right := rayAt WE_zero ⟨1, by decide⟩
+  dual := dual_ray_iff.mpr ⟨rfl, rfl⟩
+
+/-- One vertex with one loop. -/
+def loopGraph : FiniteMultigraph where
+  vertexCount := 1
+  edgeCount := 1
+  source _ := 0
+  target _ := 0
+
+private theorem fin1_eq (u v : Fin 1) : u = v :=
+  Fin.ext (by have := u.isLt; have := v.isLt; omega)
+
+/-- **`W`'s loop**: `W` once, its `+b` linked to its own `−b`. -/
+def loopDiagram : PresentedDiagram WE S where
+  presentation :=
+    { graph := loopGraph
+      map :=
+        { vertex := fun _ => 0
+          vertexDefined := fun _ => rfl
+          edge := fun _ => loopLink
+          preservesSource := fun _ => rfl
+          preservesTarget := fun _ => rfl } }
+  connected := ⟨by decide, fun u v => by
+    rw [fin1_eq u v]
+    exact .refl _⟩
+  rayLinksSimple := ⟨fun _ h => Nat.zero_ne_one (congrArg RayPort.position h),
+    fun e f hef => absurd (fin1_eq e f) hef⟩
+
+/-- The loop. -/
+def loopEdge : Fin loopDiagram.presentation.graph.edgeCount := ⟨0, Nat.zero_lt_one⟩
+
+/-- **The loop lies on a cycle**: its two ends are one vertex. -/
+theorem loop_onCycle : loopDiagram.presentation.graph.OnCycle loopEdge := .refl _
+
+theorem loop_rayInjective : DiagramRayInjective (presentedDiagramOver loopDiagram) :=
+  fun _ e f _ _ => fin1_eq e f
+
+/-- **It is correct**: every constellation over #291's signature is located
+(`StuckStarCounterexample.locatedAt`), so its diagrams are correct. -/
+theorem loop_correct : (presentedDiagramOver loopDiagram).correct2022 :=
+  RawConstellation.RenamingLinked.diagramsCorrect
+    (Locations.LocatedAt.renamingLinked (locatedAt S WE)) loopDiagram
+
+/-- **`−e` has no partner in `W ⊎ ∅`**, so the ends of a link there are at positions below `2`. -/
+theorem WE_link_position (d : DependencyEdge WE S) :
+    d.left.index.val < 2 ∧ d.right.index.val < 2 := by
+  have value : ∀ {i : Nat} (r : IndexedRay WE i), 2 ≤ r.index.val → r.value = ray e false := by
+    intro i r h2
+    obtain ⟨L, hL, hf, -⟩ := WE_starsIn.ray_cases r
+    obtain ⟨hk, hv⟩ := value_of_found hf r
+    rw [hv, (by decide : ∀ L ∈ [listW] ++ [], ∀ n : Fin L.length, 2 ≤ n.val →
+      L.get n = (e, false)) L hL ⟨_, hk⟩ h2]
+  have noPlus : ∀ {i : Nat} (r : IndexedRay WE i), r.value ≠ ray e true := by
+    intro i r h
+    obtain ⟨L, hL, -, hx⟩ := WE_starsIn.label_of_ray r (x := (e, true)) h
+    exact (by decide : ∀ L ∈ [listW] ++ [], (e, true) ∉ L) L hL hx
+  have hd := d.dual
+  constructor
+  · refine Nat.lt_of_not_le fun h2 => noPlus d.right ?_
+    rw [value d.left h2] at hd
+    exact eq_of_dual (.inl hd)
+  · refine Nat.lt_of_not_le fun h2 => noPlus d.left ?_
+    rw [value d.right h2] at hd
+    exact eq_of_dual (.inr hd)
+
+/-- **The loop is saturated** (#185's criterion): `+b` and `−b` are at the loop, and `−e` cannot
+be linked (`WE_link_position`). -/
+theorem loop_saturated :
+    RayInjectiveSaturated (⟨sourceDiagramOf (presentedDiagramOver loopDiagram),
+      loop_rayInjective⟩ : RayInjectiveDiagram (quotientOfRaw WE) S) := by
+  apply rayInjectiveSaturated_of_not_linkable
+  rintro ⟨v, k⟩ hfree ⟨out, d, -, hk⟩
+  apply hfree
+  have hk' : cond out d.left.index.val d.right.index.val = k := hk
+  have hlt : k < 2 := by
+    rw [← hk']
+    cases out
+    · exact (WE_link_position d).2
+    · exact (WE_link_position d).1
+  rw [fin1_eq v ⟨0, Nat.zero_lt_one⟩]
+  rcases (by omega : k = 0 ∨ k = 1) with rfl | rfl
+  · exact ⟨loopEdge, Or.inl rfl⟩
+  · exact ⟨loopEdge, Or.inr rfl⟩
+
+/-- **`−e` is a free port**: the loop uses the positions `0` and `1`. -/
+theorem loop_freePort : FreePort (presentedDiagramOver loopDiagram) ⟨⟨0, Nat.zero_lt_one⟩, 2⟩ := by
+  refine ⟨portAvailable_of_ray _ _ (rayAt WE_zero ⟨2, by decide⟩) rfl, ?_⟩
+  rintro ⟨f, hf | hf⟩
+  · have h : (0 : Nat) = 2 := congrArg RayPort.position hf
+    exact absurd h (by decide)
+  · have h : (1 : Nat) = 2 := congrArg RayPort.position hf
+    exact absurd h (by decide)
+
+/-- **`W` and `∅` are not orthogonal for `⊥^fin` counting classes**: the covers of the loop are
+infinitely many classes (`not_orthogonalFinClasses_of_onCycle`). -/
+theorem not_orthogonalFinClasses_W : ¬ OrthogonalFinClasses S Wc (emptyConstellation σ) :=
+  not_orthogonalFinClasses_of_onCycle (presentedDiagramOver loopDiagram) loop_rayInjective
+    loop_saturated loop_correct loopEdge loop_onCycle
+
+/-- **Nor on sets of entries**: the cover with `k + 1` levels has `k + 1` copies of `−e`
+(`not_orthogonalFin_of_onCycle`). -/
+theorem not_orthogonalFin_W (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists σ (Fin n)) :
+    ¬ OrthogonalFin hMGU S Wc (emptyConstellation σ) :=
+  not_orthogonalFin_of_onCycle hMGU (presentedDiagramOver loopDiagram) loop_rayInjective
+    loop_saturated loop_correct loopEdge loop_onCycle ⟨_, loop_freePort⟩
+
+end Loop
+
+/-! ## 3. The trefoil: an inert or empty third party -/
+
+section Trefoil
+
+open StuckStarCounterexample AssociativityWithoutSharingCounterexample
+
+/-- **`K ⊎ ∅` has no class**: `K` is stuck. -/
+theorem KE_no_class
+    (D : RayInjectiveCorrectSaturatedDiagram
+      (quotientOfRaw (Kc.disjointUnion (emptyConstellation σ))) S) : False := by
+  have hst : StarsIn (Kc.disjointUnion (emptyConstellation σ)) ([listK] ++ []) :=
+    Kc_starsIn.disjointUnion starsIn_empty
+  obtain ⟨L, hL, hf⟩ := hst.vertex_label D.onRaw ⟨0, D.onRaw.connected.1⟩
+  rw [List.mem_singleton.mp hL] at hf
+  exact class_no_K (hst.onlyKHasC (by decide)) D hf
+
+/-- **`W ⊎ K` has no class**, as `[−e] ⊎ K` (`Stuck.Φ12_no_class`): a vertex labelled `K` is
+excluded, and `W`'s `−e` can be linked, to `K`'s `+e`, so it is linked, to a copy of `K`. -/
+theorem WK_no_class
+    (D : RayInjectiveCorrectSaturatedDiagram (quotientOfRaw (Wc.disjointUnion Kc)) S) : False := by
+  have hst : StarsIn (Wc.disjointUnion Kc) ([listW] ++ [listK]) :=
+    Wc_starsIn.disjointUnion Kc_starsIn
+  have hK : OnlyKHasC (Wc.disjointUnion Kc) := hst.onlyKHasC (by decide)
+  have hsat := (rayInjectiveSaturated_iff_not_linkable _ D.onRaw_rayInjective).mp
+    D.onRaw_saturated
+  obtain ⟨L, hL, hf⟩ := hst.vertex_label D.onRaw ⟨0, D.onRaw.connected.1⟩
+  rcases (by decide : ∀ L ∈ [listW] ++ [listK], L = listW ∨ L = listK) L hL with rfl | rfl
+  · obtain ⟨f, hf'⟩ := incident_of_dual D.onRaw hsat (rayAt hf ⟨2, by decide⟩)
+      (rayAt (i := 1) (L := listK) rfl ⟨3, by decide⟩) (dual_ray_iff.mpr ⟨rfl, rfl⟩)
+    obtain ⟨u, s, -, hd⟩ := other_end D.onRaw (rayAt hf ⟨2, by decide⟩) hf'
+    obtain ⟨L', hL', hu, hx⟩ := hst.label_of_ray s (x := (e, true)) (eq_of_dual hd)
+    rw [(by decide : ∀ L ∈ [listW] ++ [listK], (e, true) ∈ L → L = listK) L' hL' hx] at hu
+    exact class_no_K hK D hu
+  · exact class_no_K hK D hf
+
+variable (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists σ (Fin n))
+
+/-- **`[−e] ⊎ Ex(K ⊎ G)` has the entries `[−e]` and `[+b, +b′]`**: it presents `[−e] ⊎ G`
+(`AssociativityWithoutSharingCounterexample.Stuck.execution_23`), with no link. -/
+theorem trefoil_one_left_entries :
+    rayInjectiveExecutionEntries hMGU
+        (Me.disjointUnion (rayInjectiveExecutionRaw hMGU (Kc.disjointUnion Gc) S)) S
+        (Quotient.mk _ starMe) ∧
+      rayInjectiveExecutionEntries hMGU
+        (Me.disjointUnion (rayInjectiveExecutionRaw hMGU (Kc.disjointUnion Gc) S)) S
+        (Quotient.mk _ starG) := by
+  obtain ⟨ε⟩ := Stuck.execution_23 hMGU
+  rw [rayInjectiveExecutionEntries_presentationEquiv hMGU
+    ((RawConstellation.PresentationEquiv.refl Me).disjointUnion ε)]
+  have h : Me.NoLinkAcross Gc S := Stuck.Φ1_starsIn.noLinkAcross Gc_starsIn (by decide)
+  exact ⟨⟨_, (rayInjectiveExecution_inl hMGU h _).trans
+      (rayInjectiveExecution_single hMGU Me_unlinked ⟨0, rfl⟩)⟩,
+    ⟨_, (rayInjectiveExecution_inr hMGU h _).trans
+      (rayInjectiveExecution_single hMGU Gc_unlinked ⟨0, rfl⟩)⟩⟩
+
+/-- **`Ex([−e] ⊎ K) ⊎ G` has one class**: `[−e] ⊎ K` has none, so its execution is empty, and
+`G` alone has one. -/
+theorem trefoil_one_right :
+    OrthogonalOneClasses S (rayInjectiveExecutionRaw hMGU (Me.disjointUnion Kc) S) Gc := by
+  rw [execution_eq_empty hMGU Stuck.Φ12_no_class]
+  exact ⟨_, eq_inr_single (starsIn_empty.noLinkAcross Gc_starsIn (by decide))
+    (no_class_of_starsIn_nil starsIn_empty) Gc_unlinked⟩
+
+/-- **Target 3 holds**: the left union has the two entries `[−e]` and `[+b, +b′]`, of one and two
+rays, so neither one entry nor one class; the right union has one class; `G` is inert. -/
+theorem trefoil_one_fails_holds : trefoil_one_fails := fun hMGU => by
+  have hne : ¬ OrthogonalOne hMGU S Me (rayInjectiveExecutionRaw hMGU (Kc.disjointUnion Gc) S) :=
+    not_singleEntry_of_two (trefoil_one_left_entries hMGU).1 (trefoil_one_left_entries hMGU).2
+      fun h => absurd (congrArg UnorderedAlphaStar.size h) (by decide)
+  exact ⟨⟨fun h => hne (OrthogonalOneClasses.orthogonalOne hMGU S h), trefoil_one_right hMGU⟩,
+    ⟨hne, OrthogonalOneClasses.orthogonalOne hMGU S (trefoil_one_right hMGU)⟩,
+    ⟨Stuck.Φ1_starsIn.noLinkAcross Gc_starsIn (by decide),
+      Kc_starsIn.noLinkAcross Gc_starsIn (by decide)⟩, objective _⟩
+
+/-- **`[−e] ⊎ Ex(K ⊎ [d])` has the entries `[−e]` and `[d]`**: it presents `[−e] ⊎ [d]`
+(`execution_KD`), with no link. -/
+theorem trefoil_roots_left_entries :
+    rayInjectiveExecutionEntries hMGU (Me.disjointUnion (rayInjectiveExecutionRaw hMGU KD S)) S
+        (Quotient.mk _ starMe) ∧
+      rayInjectiveExecutionEntries hMGU (Me.disjointUnion (rayInjectiveExecutionRaw hMGU KD S)) S
+        (Quotient.mk _ starD) := by
+  obtain ⟨ε⟩ := execution_KD hMGU
+  rw [rayInjectiveExecutionEntries_presentationEquiv hMGU
+    ((RawConstellation.PresentationEquiv.refl Me).disjointUnion ε)]
+  exact ⟨⟨_, (rayInjectiveExecution_inl hMGU (noLinkAcross_Dc Me) _).trans
+      (rayInjectiveExecution_single hMGU Me_unlinked ⟨0, rfl⟩)⟩,
+    ⟨_, (rayInjectiveExecution_inr hMGU (noLinkAcross_Dc Me) _).trans
+      (rayInjectiveExecution_single hMGU Dc_unlinked ⟨0, rfl⟩)⟩⟩
+
+/-- **`Ex([−e] ⊎ K) ⊎ [d]` has one class, whose entry `[d]` is its star of uncoloured rays.** -/
+theorem trefoil_roots_right :
+    OrthogonalRootsClasses hMGU S (rayInjectiveExecutionRaw hMGU (Me.disjointUnion Kc) S) Dc := by
+  rw [execution_eq_empty hMGU Stuck.Φ12_no_class]
+  exact ⟨3, supportBelow_empty.disjointUnion (supportBelow_ofList [starD]), _,
+    eq_inr_single (noLinkAcross_Dc _) (no_class_of_starsIn_nil starsIn_empty) Dc_unlinked,
+    (execution_inr_single hMGU (noLinkAcross_Dc _) Dc_unlinked).trans
+      (roots_eq_single (Φ := (emptyConstellation σ).disjointUnion Dc) (N := 3) (t := rayD)
+        rfl).symm⟩
+
+/-- **Target 3′ holds**: the left union has two entries, so not one, and `⊥^R` implies `⊥^1`; the
+right union has one class, with the star of uncoloured rays as its entry; `[d]` is inert. -/
+theorem trefoil_roots_fails_holds : trefoil_roots_fails := fun hMGU => by
+  have hne : ¬ OrthogonalRoots hMGU S Me (rayInjectiveExecutionRaw hMGU (Kc.disjointUnion Dc) S) :=
+    fun h => not_singleEntry_of_two (trefoil_roots_left_entries hMGU).1
+      (trefoil_roots_left_entries hMGU).2 (Ne.symm starD_ne_starMe)
+      (OrthogonalRoots.orthogonalOne hMGU S h)
+  exact ⟨⟨fun h => hne (OrthogonalRootsClasses.orthogonalRoots hMGU S h), trefoil_roots_right hMGU⟩,
+    ⟨hne, OrthogonalRootsClasses.orthogonalRoots hMGU S (trefoil_roots_right hMGU)⟩,
+    ⟨noLinkAcross_Dc Me, noLinkAcross_Dc Kc⟩, objective _⟩
+
+/-- **Target 3″ holds**: `K ⊎ ∅` and `W ⊎ K` have no class, so both executions are empty; then
+`W ⊎ ∅` has infinitely many classes and entries (`not_orthogonalFinClasses_W`,
+`not_orthogonalFin_W`), while `∅ ⊎ ∅` has no class; `∅` is inert. -/
+theorem trefoil_fin_fails_holds : trefoil_fin_fails := fun hMGU => by
+  rw [execution_eq_empty hMGU KE_no_class, execution_eq_empty hMGU WK_no_class]
+  have hright : OrthogonalFinClasses S (emptyConstellation σ) (emptyConstellation σ) :=
+    ⟨[], fun D => (no_class_of_starsIn_nil (starsIn_empty.disjointUnion starsIn_empty) D).elim⟩
+  exact ⟨⟨not_orthogonalFinClasses_W, hright⟩,
+    ⟨not_orthogonalFin_W hMGU, OrthogonalFinClasses.orthogonalFin hMGU S hright⟩,
+    ⟨Wc_starsIn.noLinkAcross starsIn_empty (by decide),
+      Kc_starsIn.noLinkAcross starsIn_empty (by decide)⟩, objective _⟩
+
+end Trefoil
+
 end TranscendentalSyntax.SourceStellar.TrefoilCounterexample
