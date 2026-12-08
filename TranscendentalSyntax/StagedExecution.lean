@@ -81,11 +81,12 @@ which the note's §1.6 shows they are not; anything about enriched execution.
   of a representative.
 - The targets keep the whole setting, even where a proof may not use all of it.
 
-**`Classical.choice`.** The targets mention the execution, which chooses presentations and
-representatives (`rayInjectiveExecution`, `rayInjectiveExecutionRaw`), so the theorems about them
-use it. So do the proofs of (L2) and of (Inst) for ground rays, through the class at an
-occurrence (`execClass`, `RayInjectiveCorrectSaturatedDiagram.aligned`) and the ray at a free port
-(`DiagramOver.freeRay`).
+**`Classical.choice`.** Every definition here except (Sep) depends on it, through the library's
+notions it mentions: the classes and their presentations, and the execution, which chooses
+presentations and representatives (`rayInjectiveExecution`, `rayInjectiveExecutionRaw`). So does
+every theorem about them. The proofs of (L2) and of (Inst) for ground rays also choose, through the
+class at an occurrence (`execClass`, `RayInjectiveCorrectSaturatedDiagram.aligned`) and the ray at
+a free port (`DiagramOver.freeRay`). `Term.Ground.of_rename` uses no axiom.
 
 Scope: the ray-injective reconstruction of ES2022's execution (Def 2.27), with ES2022's correctness
 and saturation as maximality (`rayInjectiveSaturated_iff_freePort_not_linkable`), under `hMGU`. The
