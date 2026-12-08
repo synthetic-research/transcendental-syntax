@@ -104,9 +104,12 @@
 \begin{abstract}
 % Draft. Worded to respect the qualifications of the review's section 5:
 % irredundance, not necessity; "every failure exhibits"; the public-link
-% result unconditional only without stubs, with stubs for bridges, the
-% cycle case open; lower bounds only for the stated classes of plain
-% constellations; enriched execution provisional.
+% result unconditional only without stubs, with stubs or labels on counts
+% (C1*, reported) and on sets for bridges and for cycles of open classes
+% (C1'' reported), the closed cycle-only case open; lower bounds only for
+% the stated classes of plain constellations. Hiding: a theorem on sets and
+% on counts under rigidity, checked by the coordinator (record
+% 7527128604); an adversarial check is running.
 Stellar resolution, the model of computation that Eng and Seiller extracted
 from Girard's transcendental syntax, executes a constellation by keeping the
 actualisations of its correct saturated diagrams. Its compositional laws,
@@ -122,16 +125,23 @@ pre-executing part of a constellation, we give three conditions under which
 expansion of diagrams is an entry-preserving surjection from the classes of
 the staged execution onto those of the execution of the union, and a bijection
 when the contracted parts are rigid. The conditions are irredundant, and every
-failure exhibits one of the mechanisms. We then propose an enriched execution
-that keeps the template of each exposed ray as a label, and a module's
-templates as support, and prove that one round of it answers every public
-context as the module does; that it composes under hiding is stated as a
-conjecture. Finally, we prove limits for plain constellations: a public link
-cannot be executed in advance without stubs, nor with stubs when it is a
-bridge, the case of a cycle being open; and, for the representations we
-specify, counting classes across a symmetric boundary needs a private cycle,
-while variables need an internal link. The positive results are proved by
-hand; those on conditions are being formalised.
+failure exhibits one of the mechanisms. We then define an enriched execution
+that keeps the template of each exposed ray as a label and the templates met
+so far as a support, and whose general operation, hiding, executes a selection
+of colours. Hiding changes nothing that a context free of the hidden colours
+can observe: on sets of entries with no further hypothesis, and on counts when
+the hidden classes are rigid on their public ports. So hiding composes: on
+sets of entries, hiding in stages agrees with hiding at once, in any order,
+and the composition it defines is associative; on counts the same holds under
+rigidity, and without it witness symmetry is the precise obstruction. Finally,
+we give limits. A public link cannot be executed in advance without stubs; with
+stubs, or with labels and support, it cannot on counts, nor on sets when it is
+a bridge or lies on a cycle of a class with a free port, while for links on
+cycles of closed classes only both outcomes occur. For the plain
+constellations we specify, counting classes across a symmetric boundary needs
+a private cycle, and variables need an internal link. The positive results are
+proved by hand, some of them not yet checked; those on conditions are being
+formalised.
 \end{abstract}
 
 \tableofcontents
@@ -223,30 +233,48 @@ constellation records only values, so the obligation is lost.
   execution onto those of the execution of the union, and a bijection under a
   fourth, \Rig. The proof splits by hypothesis: \Lone{} and \Ltwo{} give the
   expansion and \Sep{} the contraction, so an entry that only one side has
-  tells which condition failed. The conditions are irredundant, though not
+  tells which condition failed. On counts, \Sep{} alone bounds the union's
+  classes by the staged ones, and under \Lone{} and \Ltwo{} expansion is
+  injective exactly when every reattachment of a staged class by automorphisms
+  of its blocks is isomorphic to it. The conditions are irredundant, though not
   necessary, and every failure exhibits one of the mechanisms. Corollaries
   give the ground case without any locatedness hypothesis, and colour
   staging.
-\item \emph{Enriched execution} (Section~\ref{sec:enriched}, provisional). We
-  propose an execution that keeps each exposed ray's template as a label and
-  the templates a module offers as support, and prove that one round of it
-  answers every public context as the module does: on
-  sets of entries, with variables, and on counts when its private classes are
-  trees. That it composes under hiding is our proposed principal theorem; it is
-  stated as a conjecture.
+\item \emph{Enriched execution} (Section~\ref{sec:enriched}). We define an
+  execution that keeps each exposed ray's template as a label and the
+  templates met so far as a support; its general operation, hiding, executes a
+  selection of colours. Hiding adequacy, our principal theorem, says that
+  hiding changes nothing that a context free of the hidden colours can
+  observe: on sets of entries, with variables and with no further hypothesis,
+  and on counts when the hidden classes are rigid on their public ports, in
+  particular when they are trees; this rigidity is exactly what injectivity
+  of the comparison needs in every context. Hiding composes: on sets of
+  entries, hiding in stages agrees with hiding at once, in either order, and
+  the composition it defines is associative; on counts the same holds under
+  rigidity, and without it witness symmetry is the precise obstruction.
+  Contextual adequacy for a module, and recovery of ordinary execution, are
+  instances.
 \item \emph{Limits} (Section~\ref{sec:limits}). Without stubs, no interface that
-  is compositional on sets of entries can execute a public link in advance;
-  with stubs, none can when the link is a bridge of a class containing it, and
-  none compositional on counts can when the module has finitely many classes.
-  The case of a link that lies on a cycle in every class containing it is open.
-  For plain constellations of the kinds we specify, counting classes with a
-  symmetric boundary needs a private cycle, and variables need an internal
-  link; these are not lower bounds for arbitrary interfaces.
+  is compositional on sets of entries can execute a public link in advance.
+  With stubs, or with labels and support, none compositional on counts can
+  execute a live public link, and none compositional on sets can when the
+  link is a bridge of a class containing it or lies on a cycle of a class
+  with a free port. For a link that lies on cycles of closed classes only,
+  both outcomes occur, and a criterion is open. For plain constellations of
+  the kinds we specify, counting classes with a symmetric boundary needs a
+  private cycle, and variables need an internal link; these are not lower
+  bounds for arbitrary interfaces.
 \end{enumerate}
-We regard the enriched execution as the paper's principal original
-contribution, with the conditions of Section~\ref{sec:conditions} as its
-foundation; its contextual adequacy is proved, and its compositionality under
-hiding is not yet.
+We regard the enriched execution, with hiding adequacy
+(Theorem~\ref{thm:HA}) as its principal theorem, as the paper's principal
+original contribution. Its proof reuses the expansion and contraction of
+Section~\ref{sec:conditions}, in a calculus where none of the conditions can
+fail.
+% The user's decision of 2026-12-08 makes this the principal contribution
+% provisionally (review.md). Theorems thm:HA and thm:algebra are checked by
+% the coordinator (record 7527128604); an adversarial check is running. The
+% earlier "(provisional)" on item 3 qualified the provisional definitions of
+% the first draft, which SPEC's definitions replace.
 
 \paragraph{Scope and status.}
 All results concern one reconstruction of the calculus, which makes three
@@ -255,9 +283,9 @@ fragment, selections closed under $\op$, and ray-injective diagrams. Each result
 states the reading of execution it covers, sets of entries or counting classes.
 The reconstruction and the witnesses of Section~\ref{sec:obstructions} are
 formalised in Lean; the positive results of Sections~\ref{sec:conditions}
-to~\ref{sec:limits} are proved by hand, and those of
-Section~\ref{sec:conditions} are being formalised. Section~\ref{sec:formal}
-gives the status of each result. When we say that something was not found in
+to~\ref{sec:limits} are proved by hand, most of them checked by a second
+reader and some only reported, and those of Section~\ref{sec:conditions} are
+being formalised. Section~\ref{sec:formal} gives the status of each result. When we say that something was not found in
 the literature, we mean in the sources searched by our survey
 (Section~\ref{sec:related}).
 
