@@ -15,6 +15,9 @@
 % - Lean names are declarations at main 2824cf53, in the namespace
 %   TranscendentalSyntax.SourceStellar unless stated otherwise. Nothing
 %   that is not in Lean at that commit is given a Lean name.
+% - Comments "% TODO(author-walkthrough)" mark places where a worked example
+%   or a proof outline is still missing; "% TODO" in references.bib marks
+%   bibliographic data not yet known.
 % - Quotations are exact, from text extractions of the PDFs. Those
 %   extractions drop subscripts and superscripts, print the symbol \uplus
 %   as "]" (the thesis) and put the "?" of an equation to be solved on a
@@ -789,8 +792,8 @@ $[+e, +e]$, whose two positions are distinct: capping position~1 with $a$ and
 position~2 with $d$, or the converse, gives two classes.
 \end{example}
 
-These examples are checked by hand in record 7523996610 and by bounded
-enumeration in the scripts of agent CMP. In Lean, the triples $A'$ and $B$
+These examples are checked by hand, and by bounded enumeration, in record
+7523996610. In Lean, the triples $A'$ and $B$
 (\lean{AssociativityWithoutSharingCounterexample.competitionClassesNotAssoc\_holds},
 \lean{AssociativityWithoutSharingCounterexample.stuckNotAssoc\_holds}) give
 items~1 of Example~\ref{ex:competition} and~2 of Example~\ref{ex:eligibility} as
@@ -1508,6 +1511,10 @@ Section~\ref{sec:mechanisms}, with $\{b, c\}$ executed first, the template
 $+a(X)$ is dual to $-a(Y)$ while its exposed value $+a(0)$ is dual to no ray of
 the first stage's result: \Lc{} fails by instantiation. The witness-symmetry
 witness fails the rigidity hypothesis.
+% TODO(author-walkthrough): a worked example where (L1c) holds and the two
+% colour stagings agree, drawn in words, and an outline of the colour
+% version of the lifts in the style of Lemmas lem:expansion and
+% lem:contraction. The proof above is a sketch.
 
 \begin{remark}[The library's hypotheses]\label{rem:library-confluence}
 The library proves colour-staged confluence on sets of entries
@@ -1941,6 +1948,9 @@ colours do not occur in $Y$.
 % status: conjecture. Proposed, not yet proved; agent SPEC is working on it
 % (records 7524947836 and 7525354140). The case X = iota(Psi), Y = iota(T)
 % of item 1 is Theorem thm:B2, through the stub encoding.
+% TODO(author-walkthrough): a worked example of hiding twice, such as two
+% modules joined on a shared public colour that is then hidden, computed
+% both ways, once SPEC's specification fixes the definitions.
 
 The conjecture is stated on sets of entries. On counts, a version would need
 rigidity hypotheses on the hidden classes, as in Section~\ref{sec:rigidity}:
@@ -2318,7 +2328,7 @@ $\delta_\kappa$ has an edge.
 \end{proof}
 
 So a plain-constellation normal form of $\Psi_{\mathrm{I}}$ must keep an
-internal link, or carry extra data such as labels. Agent CMP's gadget keeps
+internal link, or carry extra data such as labels. A gadget in the project's notes keeps
 one internal link for each instantiated private class, pairing a star that
 carries the obligations with one that restores the values; this is a sketch,
 not checked, and one link per class is the gadget's cost, not a proved lower
@@ -2357,8 +2367,8 @@ diagnosis, which Section~\ref{sec:audit} quotes: ES2022 and the thesis both
 identify competition and consumption between two parties, and ES2022
 compares the problem with ``the idea of mutual exclusion in concurrent
 programming'' \cite[p.~27]{EngSeiller2022}. The failures they exhibit are
-unrestricted ones, in figures that do not meet their own premises (ES2022
-Figures~20 and~32, and the thesis's Figures~64.1 and~69.2). The thesis is
+unrestricted ones, which motivate their premises (ES2022 Figures~20 and~32, and
+the thesis's Figures~64.1 and~69.2). The thesis is
 also aware that the trefoil property depends on these statements: ``This
 trefoil property is often the consequence of associativity of binary execution
 which itself comes from confluence. Both only hold under some conditions as
