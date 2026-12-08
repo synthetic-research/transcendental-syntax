@@ -115,4 +115,139 @@ def StagedExpansionBijective : Prop :=
         Function.Injective (stagedExpansionClass hMGU hL1 hL2) ∧
         Function.Surjective (stagedExpansionClass hMGU hL1 hL2)
 
+/-! ## Equal entries (T1) -/
+
+/-- **Theorem A1 on sets of entries** (`StagedEntriesAgree`, PR 590's target): from the two lifts
+(`stagedEntriesAgree_of_lifts`, `stagedContractionLift_holds`, `stagedExpansionLift_holds`). -/
+theorem stagedEntriesAgree_holds : StagedEntriesAgree :=
+  stagedEntriesAgree_of_lifts stagedContractionLift_holds stagedExpansionLift_holds
+
+/-! ## Isomorphic diagrams have isomorphic expansions -/
+
+namespace BlockExpansion
+
+variable {σ : Signature} {R Φ : RawConstellation σ} {S : Bool → Nat → Prop}
+  (block : ∀ o : R.Occurrence, StarBlock Φ S (R.starAt o))
+  {δ δ' : PresentedDiagram R S}
+  (iso : DiagramOverIsomorphism (presentedDiagramOver δ) (presentedDiagramOver δ'))
+
+/-- **Corresponding vertices are at one occurrence.** -/
+theorem occ_iso (v : Fin δ.presentation.graph.vertexCount) :
+    occ δ v = occ δ' (iso.vertex.forward v) :=
+  Subtype.ext (iso.starLabel v)
+
+/-- So their blocks are one diagram. -/
+theorem partOver_iso (hi : DiagramRayInjective (presentedDiagramOver δ))
+    (hi' : DiagramRayInjective (presentedDiagramOver δ')) (v : Fin δ.presentation.graph.vertexCount) :
+    (gluing block δ hi).partOver rfl v = (gluing block δ' hi').partOver rfl (iso.vertex.forward v) := by
+  show (⟨Φ, rfl, (block (occ δ v)).diagram⟩ : DiagramOver (quotientOfRaw Φ) S) =
+    ⟨Φ, rfl, (block (occ δ' (iso.vertex.forward v))).diagram⟩
+  rw [occ_iso iso v]
+
+/-- The isomorphisms of the blocks: identities. -/
+noncomputable def partIsoOfIso (hi : DiagramRayInjective (presentedDiagramOver δ))
+    (hi' : DiagramRayInjective (presentedDiagramOver δ')) (v : Fin δ.presentation.graph.vertexCount) :
+    DiagramOverIsomorphism ((gluing block δ hi).partOver rfl v)
+      ((gluing block δ' hi').partOver rfl (iso.vertex.forward v)) :=
+  DiagramOverIsomorphism.ofEq (partOver_iso block iso hi hi' v)
+
+/-- **Equal positions of the stars at equal occurrences are one free port of one block**: the
+same vertex and the same position. -/
+theorem port_congr {o o' : R.Occurrence} (ho : o = o') {k : Fin (R.starAt o).1}
+    {k' : Fin (R.starAt o').1} (hk : k.val = k'.val) :
+    ((block o).port.forward k).val.vertex.val = ((block o').port.forward k').val.vertex.val ∧
+      ((block o).port.forward k).val.position = ((block o').port.forward k').val.position := by
+  subst ho
+  obtain rfl : k = k' := Fin.ext hk
+  exact ⟨rfl, rfl⟩
+
+/-- The port of an edge at an end is at the end's vertex. -/
+theorem edgePort_vertex (δ : PresentedDiagram R S) (g : Fin δ.presentation.graph.edgeCount)
+    (b : Bool) :
+    (cond b (δ.presentation.leftPort g) (δ.presentation.rightPort g)).vertex = endVertex δ g b := by
+  cases b <;> rfl
+
+/-- **Corresponding ends of edges give corresponding ends of links**: one position of one star is
+one free port of its block. -/
+theorem linkEnd_iso (hi : DiagramRayInjective (presentedDiagramOver δ))
+    (hi' : DiagramRayInjective (presentedDiagramOver δ')) (g : Fin δ.presentation.graph.edgeCount)
+    (g' : Fin δ'.presentation.graph.edgeCount) (b b' : Bool)
+    (h : mapRayPort iso.vertex (cond b (δ.presentation.leftPort g) (δ.presentation.rightPort g)) =
+      cond b' (δ'.presentation.leftPort g') (δ'.presentation.rightPort g')) :
+    Gluing.mapEnd iso.vertex (partIsoOfIso block iso hi hi') ((gluing block δ hi).linkEnd g b) =
+      (gluing block δ' hi').linkEnd g' b' := by
+  have hv : iso.vertex.forward (endVertex δ g b) = endVertex δ' g' b' :=
+    (congrArg iso.vertex.forward (edgePort_vertex δ g b).symm).trans
+      ((congrArg RayPort.vertex h).trans (edgePort_vertex δ' g' b'))
+  have hpos := congrArg RayPort.position h
+  have ho : occ δ (endVertex δ g b) = occ δ' (endVertex δ' g' b') :=
+    (occ_iso iso _).trans (congrArg (occ δ') hv)
+  obtain ⟨hvert, hposn⟩ := port_congr block ho (k := (endRay δ g b).position)
+    (k' := (endRay δ' g' b').position)
+    ((endRay_index δ g b).trans (hpos.trans (endRay_index δ' g' b').symm))
+  refine (congrArg (Gluing.mapEnd (G := gluing block δ hi) (G' := gluing block δ' hi') iso.vertex
+    (partIsoOfIso block iso hi hi')) (linkEnd_eq block δ g b)).trans
+      (Eq.trans ?_ (linkEnd_eq block δ' g' b').symm)
+  exact Prod.ext (sigmaFin_ext (n := (gluing block δ' hi').vertexCount) hv
+    ((DiagramOverIsomorphism.ofEq_vertex _ _).trans hvert)) hposn
+
+/-- **The expansions of isomorphic diagrams are isomorphic gluings**: the same blocks at
+corresponding vertices, and the links at corresponding edges. -/
+noncomputable def gluingIsomorphism (hi : DiagramRayInjective (presentedDiagramOver δ))
+    (hi' : DiagramRayInjective (presentedDiagramOver δ')) :
+    GluingIsomorphism (gluing block δ hi) (gluing block δ' hi') where
+  part := iso.vertex
+  partIso := partIsoOfIso block iso hi hi'
+  link := iso.edge
+  linkEnd g := by
+    rcases iso.rayLink g with ⟨h1, h2⟩ | ⟨h1, h2⟩
+    · exact Or.inl ⟨linkEnd_iso block iso hi hi' g _ true true h1,
+        linkEnd_iso block iso hi hi' g _ false false h2⟩
+    · exact Or.inr ⟨linkEnd_iso block iso hi hi' g _ true false h1,
+        linkEnd_iso block iso hi hi' g _ false true h2⟩
+
+/-- **Isomorphic diagrams have isomorphic expansions**, along any blocks
+(`GluingIsomorphism.glued`). -/
+noncomputable def expandedIsomorphism (hi : DiagramRayInjective (presentedDiagramOver δ))
+    (hi' : DiagramRayInjective (presentedDiagramOver δ')) :
+    DiagramOverIsomorphism (presentedDiagramOver (expanded block δ hi))
+      (presentedDiagramOver (expanded block δ' hi')) :=
+  (gluingIsomorphism block iso hi hi').glued rfl
+
+end BlockExpansion
+
+section WellDefined
+
+variable {σ : Signature} (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists σ (Fin n))
+  {Ψ Ψ' : RawConstellation σ} {S : Bool → Nat → Prop}
+
+/-- **Isomorphic diagrams over `Ψ′ ⊎ Ex(Ψ)` have isomorphic staged expansions**, with no
+hypothesis (`BlockExpansion.expandedIsomorphism`): the staged block at a vertex depends only on
+its occurrence. -/
+noncomputable def stagedExpansionIsomorphism
+    {δ δ' : PresentedDiagram (Ψ'.disjointUnion (rayInjectiveExecutionRaw hMGU Ψ S)) S}
+    (iso : DiagramOverIsomorphism (presentedDiagramOver δ) (presentedDiagramOver δ'))
+    (hi : DiagramRayInjective (presentedDiagramOver δ))
+    (hi' : DiagramRayInjective (presentedDiagramOver δ')) :
+    DiagramOverIsomorphism (presentedDiagramOver (stagedExpansion hMGU δ hi))
+      (presentedDiagramOver (stagedExpansion hMGU δ' hi')) :=
+  BlockExpansion.expandedIsomorphism (stagedBlock hMGU) iso hi hi'
+
+/-- **The expansion on classes is well defined**: the staged expansion of a class is the class of
+the staged expansion of any presentation of it on the raw `Ψ′ ⊎ Ex(Ψ)`, not only of the one it is
+defined with (`RayInjectiveCorrectSaturatedDiagram.onRaw`). -/
+theorem stagedExpansionClass_eq (hL1 : Ψ.ExposedLinkable Ψ' S)
+    (hL2 : Ψ.PartnersSurvive hMGU Ψ' S)
+    (e : RayInjectiveCorrectSaturatedDiagram
+      (quotientOfRaw (Ψ'.disjointUnion (rayInjectiveExecutionRaw hMGU Ψ S))) S)
+    (δ : PresentedDiagram (Ψ'.disjointUnion (rayInjectiveExecutionRaw hMGU Ψ S)) S)
+    (hδ : sourceDiagramOf (presentedDiagramOver δ) = e.val.val)
+    (hi : DiagramRayInjective (presentedDiagramOver δ)) :
+    (stagedExpansionClass hMGU hL1 hL2 e).val.val =
+      sourceDiagramOf (presentedDiagramOver (stagedExpansion hMGU δ hi)) := by
+  obtain ⟨iso⟩ := Quotient.exact (e.onRaw_class.trans hδ.symm)
+  exact sourceDiagram_eq_of_iso (stagedExpansionIsomorphism hMGU iso e.onRaw_rayInjective hi)
+
+end WellDefined
+
 end TranscendentalSyntax.SourceStellar
