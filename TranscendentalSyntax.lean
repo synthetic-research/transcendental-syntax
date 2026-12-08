@@ -85,6 +85,7 @@ import TranscendentalSyntax.StagedExecution
 import TranscendentalSyntax.StagedExecutionContraction
 import TranscendentalSyntax.StagedExecutionExpansion
 import TranscendentalSyntax.StagedExecutionClasses
+import TranscendentalSyntax.EnrichedExecution
 import TranscendentalSyntax.ExecutionRecolouring
 import TranscendentalSyntax.ExecutionSplitting
 import TranscendentalSyntax.RayTruncation
