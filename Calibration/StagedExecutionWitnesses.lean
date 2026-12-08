@@ -95,13 +95,14 @@ entries of `δ 0` and `δ 1` are not computed. That the conditions are necessary
 
 **`Classical.choice`.** The four targets depend on it, through the library's execution and
 classes, which choose presentations, representatives and principal solutions. So does every
-theorem here about the execution, a class, or `Ψ′ ⊎ Ex(Ψ)`; every proof of saturation or
-correctness, through the library's (`rayInjectiveSaturated_of_not_linkable`,
-`RawConstellation.RenamingLinked.diagramsCorrect`); (L1) by (Inst)
+theorem here about the execution, a class, or `Ψ′ ⊎ Ex(Ψ)`; every proof of saturation, through
+`rayInjectiveSaturated_of_not_linkable`; row 7's proofs of correctness, through
+`RawConstellation.RenamingLinked.diagramsCorrect`; (L1) by (Inst)
 (`RawConstellation.instancesKeepLinks_of_ground`); and the two presentations chosen here
 (`onRawPresentation`, `L1Fails.presentationKA`). The fixtures, the cases of rays, (Sep), the
-diagrams over `Ψ`, the rotation and the lemmas on terms, rays and the ports of one diagram do
-not; `exists_freePort` decides incidence over the finitely many edges instead.
+diagrams over `Ψ`, row 5's proof of correctness, the rotation, and the lemmas on terms, rays and
+the ports of one diagram do not; `exists_freePort` takes excluded middle for its good stars and
+decides incidence over the finitely many edges.
 
 Scope: the ray-injective reconstruction of ES2022's execution (Def 2.27), with ES2022's
 correctness and saturation as maximality, under any `hMGU`, on sets of entries (rows 2, 5 and 6)
