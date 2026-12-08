@@ -590,4 +590,714 @@ theorem stagedExpansionSurjective_holds : StagedExpansionSurjective := by
   intro _ hMGU _ _ _ hΨ hΨ' _ hsep hL1 hL2
   exact ⟨stagedExpansionClass hMGU hL1 hL2, stagedExpansionClassSurjective_holds hMGU hΨ hΨ' hsep hL1 hL2⟩
 
+/-! ## Injectivity under rigidity (M7) -/
+
+/-! ### The parts of a gluing, read back from the glued diagram -/
+
+namespace Gluing
+
+variable {σ : Signature} {Φ : RawConstellation σ} {S₀ S : Bool → Nat → Prop} (G : Gluing Φ S₀ S)
+
+/-- **The vertex of part `i` at a vertex of the glued diagram in part `i`.** -/
+def localVertexOf (x : Fin G.graph.vertexCount) {i : Fin G.parts} (h : G.vertexPart x = i) :
+    Fin (G.vertexCount i) :=
+  ⟨(G.vertexNumbering.forward x).2.val,
+    Nat.lt_of_lt_of_eq (G.vertexNumbering.forward x).2.isLt (congrArg G.vertexCount h)⟩
+
+theorem embed_localVertexOf (x : Fin G.graph.vertexCount) {i : Fin G.parts}
+    (h : G.vertexPart x = i) : G.embed i (G.localVertexOf x h) = x := by
+  have hx : (⟨i, G.localVertexOf x h⟩ : G.Vertex) = G.vertexNumbering.forward x :=
+    sigmaFin_ext (n := G.vertexCount) (a' := (G.vertexNumbering.forward x).2) h.symm rfl
+  show G.vertexNumbering.backward ⟨i, G.localVertexOf x h⟩ = x
+  rw [hx]
+  exact G.vertexNumbering.leftInv x
+
+/-- **The edge of part `i` at an edge of the glued diagram that is one.** -/
+def localEdgeOf (e : Fin G.graph.edgeCount) {i : Fin G.parts} (h : ∃ f, e = G.embedEdge i f) :
+    Fin (G.edgeCount i) :=
+  ⟨Sum.elim (fun x : Σ k : Fin G.parts, Fin (G.edgeCount k) => x.2.val) (fun _ : Fin G.links => 0)
+      (G.edgeNumbering.forward e), by
+    obtain ⟨f, rfl⟩ := h
+    exact Nat.lt_of_le_of_lt (Nat.le_of_eq (congrArg (Sum.elim
+      (fun x : Σ k : Fin G.parts, Fin (G.edgeCount k) => x.2.val) (fun _ : Fin G.links => 0))
+      (G.edgeNumbering.rightInv (.inl ⟨i, f⟩)))) f.isLt⟩
+
+theorem localEdgeOf_embedEdge (i : Fin G.parts) (f : Fin (G.edgeCount i))
+    (h : ∃ f', G.embedEdge i f = G.embedEdge i f') : G.localEdgeOf (G.embedEdge i f) h = f :=
+  Fin.ext (congrArg (Sum.elim (fun x : Σ k : Fin G.parts, Fin (G.edgeCount k) => x.2.val)
+    (fun _ : Fin G.links => 0)) (G.edgeNumbering.rightInv (.inl ⟨i, f⟩)))
+
+theorem embedEdge_localEdgeOf (e : Fin G.graph.edgeCount) {i : Fin G.parts}
+    (h : ∃ f, e = G.embedEdge i f) : G.embedEdge i (G.localEdgeOf e h) = e := by
+  obtain ⟨f, rfl⟩ := h
+  exact congrArg (G.embedEdge i) (G.localEdgeOf_embedEdge i f _)
+
+/-- **The link at an edge of the glued diagram that is one.** -/
+def linkOf (e : Fin G.graph.edgeCount) (h : ∃ j, e = G.linkEdge j) : Fin G.links :=
+  ⟨Sum.elim (fun _ : Σ k : Fin G.parts, Fin (G.edgeCount k) => 0) (fun j : Fin G.links => j.val)
+      (G.edgeNumbering.forward e), by
+    obtain ⟨j, rfl⟩ := h
+    exact Nat.lt_of_le_of_lt (Nat.le_of_eq (congrArg (Sum.elim
+      (fun _ : Σ k : Fin G.parts, Fin (G.edgeCount k) => 0) (fun j : Fin G.links => j.val))
+      (G.edgeNumbering.rightInv (.inr j)))) j.isLt⟩
+
+theorem linkOf_linkEdge (j : Fin G.links) (h : ∃ j', G.linkEdge j = G.linkEdge j') :
+    G.linkOf (G.linkEdge j) h = j :=
+  Fin.ext (congrArg (Sum.elim (fun _ : Σ k : Fin G.parts, Fin (G.edgeCount k) => 0)
+    (fun j : Fin G.links => j.val)) (G.edgeNumbering.rightInv (.inr j)))
+
+theorem linkEdge_linkOf (e : Fin G.graph.edgeCount) (h : ∃ j, e = G.linkEdge j) :
+    G.linkEdge (G.linkOf e h) = e := by
+  obtain ⟨j, rfl⟩ := h
+  exact congrArg G.linkEdge (G.linkOf_linkEdge j _)
+
+/-- The source end of an edge of a part, in the glued diagram. -/
+theorem leftPort_embedEdge (i : Fin G.parts) (f : Fin (G.edgeCount i)) :
+    G.presentation.leftPort (G.embedEdge i f) =
+      ⟨G.embed i ((G.part i).presentation.leftPort f).vertex,
+        ((G.part i).presentation.leftPort f).position⟩ := by
+  apply G.portOf_injective
+  refine (G.portOf_leftPort _).trans (Eq.trans ?_ (G.portOf_embed i _ _).symm)
+  exact (congrArg (fun E => G.edgeEnd E true) (G.edgeNumbering.rightInv (.inl ⟨i, f⟩))).trans
+    (G.edgeEnd_inl i f true)
+
+/-- The target end of an edge of a part, in the glued diagram. -/
+theorem rightPort_embedEdge (i : Fin G.parts) (f : Fin (G.edgeCount i)) :
+    G.presentation.rightPort (G.embedEdge i f) =
+      ⟨G.embed i ((G.part i).presentation.rightPort f).vertex,
+        ((G.part i).presentation.rightPort f).position⟩ := by
+  apply G.portOf_injective
+  refine (G.portOf_rightPort _).trans (Eq.trans ?_ (G.portOf_embed i _ _).symm)
+  exact (congrArg (fun E => G.edgeEnd E false) (G.edgeNumbering.rightInv (.inl ⟨i, f⟩))).trans
+    (G.edgeEnd_inl i f false)
+
+/-! ### An isomorphism of glued diagrams, part by part -/
+
+section IsoPart
+
+variable {G₁ G₂ : Gluing Φ S₀ S}
+  (F : DiagramOverIsomorphism (presentedDiagramOver G₁.glued) (presentedDiagramOver G₂.glued))
+  {i : Fin G₁.parts} {j : Fin G₂.parts}
+  (hv : ∀ a, G₂.vertexPart (F.vertex.forward (G₁.embed i a)) = j)
+  (hv' : ∀ b, G₁.vertexPart (F.vertex.backward (G₂.embed j b)) = i)
+
+/-- **The isomorphism on the vertices of a part that it sends onto a part.** -/
+def isoPartVertices : IndexBijection (Fin (G₁.vertexCount i)) (Fin (G₂.vertexCount j)) where
+  forward a := G₂.localVertexOf (F.vertex.forward (G₁.embed i a)) (hv a)
+  backward b := G₁.localVertexOf (F.vertex.backward (G₂.embed j b)) (hv' b)
+  leftInv a := by
+    apply G₁.embed_injective i
+    show G₁.embed i (G₁.localVertexOf (F.vertex.backward (G₂.embed j
+      (G₂.localVertexOf (F.vertex.forward (G₁.embed i a)) (hv a)))) (hv' _)) = G₁.embed i a
+    exact (G₁.embed_localVertexOf _ _).trans
+      ((congrArg F.vertex.backward (G₂.embed_localVertexOf _ (hv a))).trans (F.vertex.leftInv _))
+  rightInv b := by
+    apply G₂.embed_injective j
+    show G₂.embed j (G₂.localVertexOf (F.vertex.forward (G₁.embed i
+      (G₁.localVertexOf (F.vertex.backward (G₂.embed j b)) (hv' b)))) (hv _)) = G₂.embed j b
+    exact (G₂.embed_localVertexOf _ _).trans
+      ((congrArg F.vertex.forward (G₁.embed_localVertexOf _ (hv' b))).trans (F.vertex.rightInv _))
+
+variable (he : ∀ f, ∃ f', F.edge.forward (G₁.embedEdge i f) = G₂.embedEdge j f')
+  (he' : ∀ f', ∃ f, F.edge.backward (G₂.embedEdge j f') = G₁.embedEdge i f)
+
+/-- **The isomorphism on the edges of a part whose edges it sends to those of a part.** -/
+def isoPartEdges : IndexBijection (Fin (G₁.edgeCount i)) (Fin (G₂.edgeCount j)) where
+  forward f := G₂.localEdgeOf (F.edge.forward (G₁.embedEdge i f)) (he f)
+  backward f' := G₁.localEdgeOf (F.edge.backward (G₂.embedEdge j f')) (he' f')
+  leftInv f := by
+    apply G₁.embedEdge_injective i
+    show G₁.embedEdge i (G₁.localEdgeOf (F.edge.backward (G₂.embedEdge j
+      (G₂.localEdgeOf (F.edge.forward (G₁.embedEdge i f)) (he f)))) (he' _)) = G₁.embedEdge i f
+    exact (G₁.embedEdge_localEdgeOf _ _).trans
+      ((congrArg F.edge.backward (G₂.embedEdge_localEdgeOf _ (he f))).trans (F.edge.leftInv _))
+  rightInv f' := by
+    apply G₂.embedEdge_injective j
+    show G₂.embedEdge j (G₂.localEdgeOf (F.edge.forward (G₁.embedEdge i
+      (G₁.localEdgeOf (F.edge.backward (G₂.embedEdge j f')) (he' f')))) (he _)) = G₂.embedEdge j f'
+    exact (G₂.embedEdge_localEdgeOf _ _).trans
+      ((congrArg F.edge.forward (G₁.embedEdge_localEdgeOf _ (he' f'))).trans (F.edge.rightInv _))
+
+/-- **An isomorphism of glued diagrams restricts to an isomorphism of the parts** that it sends
+onto each other, vertices and edges: it keeps the labels, and the ends of the part's edges. -/
+def isoPart :
+    DiagramOverIsomorphism (presentedDiagramOver (G₁.part i)) (presentedDiagramOver (G₂.part j)) where
+  vertex := isoPartVertices F hv hv'
+  edge := isoPartEdges F he he'
+  starLabel a := (G₁.label_embed i a).symm.trans ((F.starLabel (G₁.embed i a)).trans
+    ((congrArg G₂.homomorphism.vertex (G₂.embed_localVertexOf _ (hv a))).symm.trans
+      (G₂.label_embed j _)))
+  rayLink f := by
+    have hE := G₂.embedEdge_localEdgeOf (F.edge.forward (G₁.embedEdge i f)) (he f)
+    have hl₂ := G₂.leftPort_embedEdge j (G₂.localEdgeOf (F.edge.forward (G₁.embedEdge i f)) (he f))
+    have hr₂ := G₂.rightPort_embedEdge j (G₂.localEdgeOf (F.edge.forward (G₁.embedEdge i f)) (he f))
+    rw [hE] at hl₂ hr₂
+    have key : ∀ {p : RayPort (G₁.part i).presentation.graph}
+        {q : RayPort (G₂.part j).presentation.graph},
+        mapRayPort F.vertex (⟨G₁.embed i p.vertex, p.position⟩ : RayPort G₁.graph) =
+          ⟨G₂.embed j q.vertex, q.position⟩ →
+        mapRayPort (isoPartVertices F hv hv') p = q := fun {p} {q} h => by
+      have hv0 := congrArg RayPort.vertex h
+      have hp0 := congrArg RayPort.position h
+      exact RayPort.ext (G₂.embed_injective j ((G₂.embed_localVertexOf _ (hv p.vertex)).trans hv0))
+        hp0
+    rcases F.rayLink (G₁.embedEdge i f) with ⟨h1, h2⟩ | ⟨h1, h2⟩
+    · exact Or.inl
+        ⟨key ((congrArg (mapRayPort F.vertex) (G₁.leftPort_embedEdge i f).symm).trans (h1.trans hl₂)),
+          key ((congrArg (mapRayPort F.vertex) (G₁.rightPort_embedEdge i f).symm).trans
+            (h2.trans hr₂))⟩
+    · exact Or.inr
+        ⟨key ((congrArg (mapRayPort F.vertex) (G₁.leftPort_embedEdge i f).symm).trans (h1.trans hr₂)),
+          key ((congrArg (mapRayPort F.vertex) (G₁.rightPort_embedEdge i f).symm).trans
+            (h2.trans hl₂))⟩
+
+/-- It sends each vertex of the part where the isomorphism does. -/
+theorem embed_isoPart (a : Fin (G₁.vertexCount i)) :
+    G₂.embed j ((isoPart F hv hv' he he').vertex.forward a) = F.vertex.forward (G₁.embed i a) :=
+  G₂.embed_localVertexOf _ (hv a)
+
+end IsoPart
+
+/-! ### An isomorphism that maps parts to parts -/
+
+section IsoParts
+
+variable {G₁ G₂ : Gluing Φ S₀ S}
+  (F : DiagramOverIsomorphism (presentedDiagramOver G₁.glued) (presentedDiagramOver G₂.glued))
+  (hF : ∀ x y, G₂.vertexPart (F.vertex.forward x) = G₂.vertexPart (F.vertex.forward y) ↔
+    G₁.vertexPart x = G₁.vertexPart y)
+
+/-- **The parts correspond** along an isomorphism of glued diagrams under which two vertices
+are in one part exactly when their images are. -/
+def isoParts : IndexBijection (Fin G₁.parts) (Fin G₂.parts) where
+  forward i := G₂.vertexPart (F.vertex.forward (G₁.firstVertex i))
+  backward j := G₁.vertexPart (F.vertex.backward (G₂.firstVertex j))
+  leftInv i :=
+    ((hF (F.vertex.backward (G₂.firstVertex (G₂.vertexPart (F.vertex.forward (G₁.firstVertex i)))))
+      (G₁.firstVertex i)).mp ((congrArg G₂.vertexPart (F.vertex.rightInv _)).trans
+        (G₂.vertexPart_embed _ _))).trans (G₁.vertexPart_embed _ _)
+  rightInv j :=
+    ((hF (G₁.firstVertex (G₁.vertexPart (F.vertex.backward (G₂.firstVertex j))))
+      (F.vertex.backward (G₂.firstVertex j))).mpr (G₁.vertexPart_embed _ _)).trans
+      ((congrArg G₂.vertexPart (F.vertex.rightInv _)).trans (G₂.vertexPart_embed _ _))
+
+/-- The isomorphism sends part `i` into its corresponding part. -/
+theorem vertexPart_isoParts (i : Fin G₁.parts) (a : Fin (G₁.vertexCount i)) :
+    G₂.vertexPart (F.vertex.forward (G₁.embed i a)) = (isoParts F hF).forward i :=
+  (hF (G₁.embed i a) (G₁.firstVertex i)).mpr
+    ((G₁.vertexPart_embed i a).trans (G₁.vertexPart_embed i _).symm)
+
+/-- And its inverse sends the corresponding part back into part `i`. -/
+theorem vertexPart_isoParts_symm (i : Fin G₁.parts)
+    (b : Fin (G₂.vertexCount ((isoParts F hF).forward i))) :
+    G₁.vertexPart (F.vertex.backward (G₂.embed ((isoParts F hF).forward i) b)) = i :=
+  ((hF (F.vertex.backward (G₂.embed ((isoParts F hF).forward i) b)) (G₁.firstVertex i)).mp
+    ((congrArg G₂.vertexPart (F.vertex.rightInv _)).trans (G₂.vertexPart_embed _ _))).trans
+    (G₁.vertexPart_embed i _)
+
+end IsoParts
+
+section IsoEdges
+
+variable {G₁ G₂ : Gluing Φ S₀ S}
+  (F : DiagramOverIsomorphism (presentedDiagramOver G₁.glued) (presentedDiagramOver G₂.glued))
+
+/-- **An isomorphism that sends edges of parts to edges of parts sends those of part `i` to
+those of the part that it sends `i`'s vertices into**: an edge and its image have
+corresponding ends. -/
+theorem exists_embedEdge_of_parts
+    (hE : ∀ i f, ∃ j f', F.edge.forward (G₁.embedEdge i f) = G₂.embedEdge j f')
+    {i : Fin G₁.parts} {j : Fin G₂.parts}
+    (hv : ∀ a, G₂.vertexPart (F.vertex.forward (G₁.embed i a)) = j) (f : Fin (G₁.edgeCount i)) :
+    ∃ f', F.edge.forward (G₁.embedEdge i f) = G₂.embedEdge j f' := by
+  obtain ⟨j', f', hf⟩ := hE i f
+  have hsrc : ∃ a, F.vertex.forward (G₁.embed i a) =
+      G₂.graph.source (F.edge.forward (G₁.embedEdge i f)) := by
+    rcases F.rayLink (G₁.embedEdge i f) with ⟨h1, _⟩ | ⟨_, h2⟩
+    · exact ⟨_, (congrArg F.vertex.forward (G₁.source_embedEdge i f).symm).trans
+        (congrArg RayPort.vertex h1)⟩
+    · exact ⟨_, (congrArg F.vertex.forward (G₁.target_embedEdge i f).symm).trans
+        (congrArg RayPort.vertex h2)⟩
+  obtain ⟨a, ha⟩ := hsrc
+  have hj : j' = j :=
+    ((G₂.vertexPart_embed j' _).symm.trans (congrArg G₂.vertexPart
+      ((G₂.source_embedEdge j' f').symm.trans
+        ((congrArg G₂.graph.source hf).symm.trans ha.symm)))).trans (hv a)
+  subst hj
+  exact ⟨f', hf⟩
+
+variable (hL : ∀ g, ∃ g', F.edge.forward (G₁.linkEdge g) = G₂.linkEdge g')
+  (hL' : ∀ g', ∃ g, F.edge.backward (G₂.linkEdge g') = G₁.linkEdge g)
+
+/-- **The links correspond** along an isomorphism of glued diagrams that sends links to
+links. -/
+def isoLinks : IndexBijection (Fin G₁.links) (Fin G₂.links) where
+  forward g := G₂.linkOf (F.edge.forward (G₁.linkEdge g)) (hL g)
+  backward g' := G₁.linkOf (F.edge.backward (G₂.linkEdge g')) (hL' g')
+  leftInv g := by
+    apply linkEdge_injective (G := G₁)
+    show G₁.linkEdge (G₁.linkOf (F.edge.backward (G₂.linkEdge
+      (G₂.linkOf (F.edge.forward (G₁.linkEdge g)) (hL g)))) (hL' _)) = G₁.linkEdge g
+    exact (G₁.linkEdge_linkOf _ _).trans
+      ((congrArg F.edge.backward (G₂.linkEdge_linkOf _ (hL g))).trans (F.edge.leftInv _))
+  rightInv g' := by
+    apply linkEdge_injective (G := G₂)
+    show G₂.linkEdge (G₂.linkOf (F.edge.forward (G₁.linkEdge
+      (G₁.linkOf (F.edge.backward (G₂.linkEdge g')) (hL' g')))) (hL _)) = G₂.linkEdge g'
+    exact (G₂.linkEdge_linkOf _ _).trans
+      ((congrArg F.edge.forward (G₁.linkEdge_linkOf _ (hL' g'))).trans (F.edge.rightInv _))
+
+theorem linkEdge_isoLinks (g : Fin G₁.links) :
+    G₂.linkEdge ((isoLinks F hL hL').forward g) = F.edge.forward (G₁.linkEdge g) :=
+  G₂.linkEdge_linkOf _ (hL g)
+
+end IsoEdges
+
+end Gluing
+
+namespace BlockExpansion
+
+variable {σ : Signature} {R Φ : RawConstellation σ} {S : Bool → Nat → Prop}
+  (block : ∀ o : R.Occurrence, StarBlock Φ S (R.starAt o)) (δ : PresentedDiagram R S)
+
+/-- **The ends of the link at an edge are the free ports of the blocks at the edge's ends**, as
+ports of the expansion (`linkEnd_eq`). -/
+theorem linkPort_eq (hi : DiagramRayInjective (presentedDiagramOver δ))
+    (g : Fin δ.presentation.graph.edgeCount) (b : Bool) :
+    cond b ((gluing block δ hi).presentation.leftPort ((gluing block δ hi).linkEdge g))
+        ((gluing block δ hi).presentation.rightPort ((gluing block δ hi).linkEdge g)) =
+      ⟨(gluing block δ hi).embed (endVertex δ g b) (endPort block δ g b).val.vertex,
+        (endPort block δ g b).val.position⟩ := by
+  apply (gluing block δ hi).portOf_injective
+  refine Eq.trans ?_ ((gluing block δ hi).portOf_embed _ _ _).symm
+  have hE : (gluing block δ hi).edgeNumbering.forward ((gluing block δ hi).linkEdge g) = .inr g :=
+    (gluing block δ hi).edgeNumbering.rightInv _
+  cases b
+  · exact ((gluing block δ hi).portOf_rightPort _).trans
+      ((congrArg (fun E => (gluing block δ hi).edgeEnd E false) hE).trans
+        (((gluing block δ hi).edgeEnd_inr g false).trans (linkEnd_eq block δ g false)))
+  · exact ((gluing block δ hi).portOf_leftPort _).trans
+      ((congrArg (fun E => (gluing block δ hi).edgeEnd E true) hE).trans
+        (((gluing block δ hi).edgeEnd_inr g true).trans (linkEnd_eq block δ g true)))
+
+end BlockExpansion
+
+/-! ### Isomorphic blocks -/
+
+section BlockIsomorphisms
+
+variable {σ : Signature} (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists σ (Fin n))
+  {Ψ Ψ' : RawConstellation σ} {S : Bool → Nat → Prop}
+
+/-- **An isomorphism of two representatives moved into the union is one of the
+representatives**, by the same bijections: both move back (`PresentedDiagram.relabel`,
+`PresentedDiagram.inr_toRight_isomorphism`). -/
+noncomputable def classMapIsoBack {κ₁ κ₂ : RayInjectiveCorrectSaturatedDiagram (quotientOfRaw Ψ) S}
+    (α : DiagramOverIsomorphism
+      (presentedDiagramOver (StagedExpansion.classMap hMGU Ψ' κ₁).diagram)
+      (presentedDiagramOver (StagedExpansion.classMap hMGU Ψ' κ₂).diagram)) :
+    DiagramOverIsomorphism (κ₁.aligned hMGU).diagram (κ₂.aligned hMGU).diagram :=
+  ((κ₁.alignedDiagram hMGU).inr_toRight_isomorphism (Ψ₁ := Ψ')).symm.trans
+    ((DiagramOverIsomorphism.relabel (R' := Ψ) α (fun k => k / 2)
+        (fun v => (RawConstellation.disjointUnion_of_odd Ψ' Ψ
+          ((κ₁.alignedDiagram hMGU).inr_label_odd Ψ' v)).symm)
+        (fun v => (RawConstellation.disjointUnion_of_odd Ψ' Ψ
+          ((κ₂.alignedDiagram hMGU).inr_label_odd Ψ' v)).symm)).trans
+      ((κ₂.alignedDiagram hMGU).inr_toRight_isomorphism (Ψ₁ := Ψ')))
+
+theorem classMapIsoBack_vertex {κ₁ κ₂ : RayInjectiveCorrectSaturatedDiagram (quotientOfRaw Ψ) S}
+    (α : DiagramOverIsomorphism
+      (presentedDiagramOver (StagedExpansion.classMap hMGU Ψ' κ₁).diagram)
+      (presentedDiagramOver (StagedExpansion.classMap hMGU Ψ' κ₂).diagram))
+    (a : Fin (κ₁.aligned hMGU).diagram.graph.vertexCount) :
+    (classMapIsoBack hMGU α).vertex.forward a = α.vertex.forward a :=
+  rfl
+
+/-- **Isomorphic moved representatives are of one class**: moved back, they present one
+class. -/
+theorem classMap_eq_of_iso {κ₁ κ₂ : RayInjectiveCorrectSaturatedDiagram (quotientOfRaw Ψ) S}
+    (α : DiagramOverIsomorphism
+      (presentedDiagramOver (StagedExpansion.classMap hMGU Ψ' κ₁).diagram)
+      (presentedDiagramOver (StagedExpansion.classMap hMGU Ψ' κ₂).diagram)) : κ₁ = κ₂ :=
+  Subtype.ext (Subtype.ext ((κ₁.aligned hMGU).represents.symm.trans
+    ((sourceDiagram_eq_of_iso (classMapIsoBack hMGU α)).trans (κ₂.aligned hMGU).represents)))
+
+/-- **Isomorphic staged blocks are at one occurrence**: corresponding labels have one parity;
+the block of a star of `Ψ′` has that star's label; the blocks of two stars of `Ex(Ψ)` are the
+representatives of their classes, moved into the union, which are isomorphic only for one class
+(`classMap_eq_of_iso`), and `execClass` is a bijection. -/
+theorem stagedBlock_occ_eq
+    {o₁ o₂ : (Ψ'.disjointUnion (rayInjectiveExecutionRaw hMGU Ψ S)).Occurrence}
+    (α : DiagramOverIsomorphism (presentedDiagramOver (stagedBlock hMGU o₁).diagram)
+      (presentedDiagramOver (stagedBlock hMGU o₂).diagram)) : o₁ = o₂ := by
+  have a₀ : Fin (stagedBlock hMGU o₁).diagram.presentation.graph.vertexCount :=
+    ⟨0, (stagedBlock hMGU o₁).diagram.connected.1⟩
+  have hl : (stagedBlock hMGU o₁).diagram.presentation.map.vertex a₀ =
+      (stagedBlock hMGU o₂).diagram.presentation.map.vertex (α.vertex.forward a₀) :=
+    α.starLabel a₀
+  have hpar : o₁.val % 2 = o₂.val % 2 :=
+    (stagedBlock_label hMGU o₁ a₀).symm.trans ((congrArg (· % 2) hl).trans
+      (stagedBlock_label hMGU o₂ _))
+  rcases Nat.mod_two_eq_zero_or_one o₁.val with h₁ | h₁
+  · have h₂ : o₂.val % 2 = 0 := by omega
+    have e₁ : ∀ a, (stagedBlock hMGU o₁).diagram.presentation.map.vertex a = o₁.val := by
+      rw [stagedBlock_even hMGU o₁ h₁]
+      intro _
+      rfl
+    have e₂ : ∀ a, (stagedBlock hMGU o₂).diagram.presentation.map.vertex a = o₂.val := by
+      rw [stagedBlock_even hMGU o₂ h₂]
+      intro _
+      rfl
+    exact Subtype.ext ((e₁ a₀).symm.trans (hl.trans (e₂ _)))
+  · have h₂ : o₂.val % 2 = 1 := by omega
+    clear hl
+    revert α
+    rw [stagedBlock_odd hMGU o₁ h₁, stagedBlock_odd hMGU o₂ h₂]
+    intro α
+    have hocc := (rayInjectiveExecutionRaw_occurrences (Φ := Ψ) (A := S) hMGU).forward_injective
+      (classMap_eq_of_iso hMGU (κ₁ := execClass hMGU (StagedExpansion.execOcc hMGU o₁ h₁))
+        (κ₂ := execClass hMGU (StagedExpansion.execOcc hMGU o₂ h₂)) α)
+    have hv : o₁.val / 2 = o₂.val / 2 := congrArg Subtype.val hocc
+    exact Subtype.ext (by omega)
+
+/-- **Under (Rig), an isomorphism of the blocks at one occurrence keeps the positions of the
+star**: at a star of `Ψ′` the free port at a position is that position of the one vertex; at a
+star of `Ex(Ψ)` the isomorphism, moved back, is an automorphism of the representative of the
+star's class (`classMapIsoBack`), which (Rig) makes fix every free port, and the positions are
+the representative's free ports (`execPort`). The occurrence must label a vertex of a diagram
+that presents a class over `Ψ′ ⊎ Ex(Ψ)`, as (Rig) asks. -/
+theorem stagedBlock_port_rigid (hRig : Ψ.Rigid hMGU Ψ' S)
+    {o₁ o₂ : (Ψ'.disjointUnion (rayInjectiveExecutionRaw hMGU Ψ S)).Occurrence} (ho : o₁ = o₂)
+    (hseen : ∃ (e : RayInjectiveCorrectSaturatedDiagram
+          (quotientOfRaw (Ψ'.disjointUnion (rayInjectiveExecutionRaw hMGU Ψ S))) S)
+        (δ : PresentedDiagram (Ψ'.disjointUnion (rayInjectiveExecutionRaw hMGU Ψ S)) S),
+        sourceDiagramOf (presentedDiagramOver δ) = e.val.val ∧
+          ∃ v, δ.presentation.map.vertex v = o₁.val)
+    (α : DiagramOverIsomorphism (presentedDiagramOver (stagedBlock hMGU o₁).diagram)
+      (presentedDiagramOver (stagedBlock hMGU o₂).diagram))
+    (k₁ : Fin ((Ψ'.disjointUnion (rayInjectiveExecutionRaw hMGU Ψ S)).starAt o₁).1)
+    (k₂ : Fin ((Ψ'.disjointUnion (rayInjectiveExecutionRaw hMGU Ψ S)).starAt o₂).1)
+    (h : mapRayPort α.vertex ((stagedBlock hMGU o₁).port.forward k₁).val =
+      ((stagedBlock hMGU o₂).port.forward k₂).val) :
+    k₁.val = k₂.val := by
+  subst ho
+  rcases Nat.mod_two_eq_zero_or_one o₁.val with hpar | hpar
+  · have hp0 := congrArg RayPort.position h
+    have hp : ((stagedBlock hMGU o₁).port.forward k₁).val.position =
+        ((stagedBlock hMGU o₁).port.forward k₂).val.position :=
+      hp0
+    clear hp0 h α
+    revert hp
+    rw [stagedBlock_even hMGU o₁ hpar]
+    exact id
+  · obtain ⟨e, δ, hδ, v, hv⟩ := hseen
+    have hprem : ∃ (e : RayInjectiveCorrectSaturatedDiagram
+          (quotientOfRaw (Ψ'.disjointUnion (rayInjectiveExecutionRaw hMGU Ψ S))) S)
+        (δ : PresentedDiagram (Ψ'.disjointUnion (rayInjectiveExecutionRaw hMGU Ψ S)) S),
+        sourceDiagramOf (presentedDiagramOver δ) = e.val.val ∧
+          ∃ v, δ.presentation.map.vertex v =
+            2 * ((rayInjectiveExecutionRaw_occurrences hMGU).backward
+              (execClass hMGU (StagedExpansion.execOcc hMGU o₁ hpar))).val + 1 := by
+      refine ⟨e, δ, hδ, v, hv.trans ?_⟩
+      have hb : (rayInjectiveExecutionRaw_occurrences hMGU).backward
+          (execClass hMGU (StagedExpansion.execOcc hMGU o₁ hpar)) =
+            StagedExpansion.execOcc hMGU o₁ hpar :=
+        (rayInjectiveExecutionRaw_occurrences hMGU).leftInv _
+      rw [hb]
+      show o₁.val = 2 * (o₁.val / 2) + 1
+      omega
+    revert h α
+    rw [stagedBlock_odd hMGU o₁ hpar]
+    intro α h
+    have hfix := hRig (execClass hMGU (StagedExpansion.execOcc hMGU o₁ hpar)) hprem
+      (classMapIsoBack hMGU α)
+      ((execPort hMGU (StagedExpansion.execOcc hMGU o₁ hpar)).forward
+        (Fin.cast (congrArg Sigma.fst (StagedExpansion.execOcc_starAt hMGU o₁ hpar)).symm k₁)).val
+      ((execPort hMGU (StagedExpansion.execOcc hMGU o₁ hpar)).forward
+        (Fin.cast (congrArg Sigma.fst (StagedExpansion.execOcc_starAt hMGU o₁ hpar)).symm k₁)).property
+    have hfixv := congrArg RayPort.vertex hfix
+    have hv0 := congrArg RayPort.vertex h
+    have hp0 := congrArg RayPort.position h
+    have heq :((execPort hMGU (StagedExpansion.execOcc hMGU o₁ hpar)).forward
+          (Fin.cast (congrArg Sigma.fst (StagedExpansion.execOcc_starAt hMGU o₁ hpar)).symm k₁)).val =
+        ((execPort hMGU (StagedExpansion.execOcc hMGU o₁ hpar)).forward
+          (Fin.cast (congrArg Sigma.fst (StagedExpansion.execOcc_starAt hMGU o₁ hpar)).symm k₂)).val :=
+      RayPort.ext (hfixv.symm.trans ((classMapIsoBack_vertex hMGU α _).trans hv0)) hp0
+    have hk := (execPort hMGU (StagedExpansion.execOcc hMGU o₁ hpar)).forward_injective
+      (Subtype.ext heq)
+    have hk' := congrArg Fin.val hk
+    exact hk'
+
+end BlockIsomorphisms
+
+/-! ### Isomorphic staged expansions come from isomorphic diagrams, under (Rig) -/
+
+section StagedIsomorphisms
+
+variable {σ : Signature} (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists σ (Fin n))
+  {Ψ Ψ' : RawConstellation σ} {S : Bool → Nat → Prop}
+
+/-- The staged expansion of a diagram, as a gluing. -/
+noncomputable abbrev stagedGluing
+    (δ : PresentedDiagram (Ψ'.disjointUnion (rayInjectiveExecutionRaw hMGU Ψ S)) S)
+    (hi : DiagramRayInjective (presentedDiagramOver δ)) : Gluing (Ψ'.disjointUnion Ψ) S S :=
+  BlockExpansion.gluing (stagedBlock hMGU) δ hi
+
+/-- **Two vertices of a staged expansion are in one part of the odd predicate exactly when they
+are in one block** (`stagedExpansion_component_eq_iff`). -/
+theorem stagedExpansion_partOf_iff
+    (δ : PresentedDiagram (Ψ'.disjointUnion (rayInjectiveExecutionRaw hMGU Ψ S)) S)
+    (hi : DiagramRayInjective (presentedDiagramOver δ))
+    (x y : Fin (stagedGluing hMGU δ hi).graph.vertexCount) :
+    (presentedDiagramOver (stagedExpansion hMGU δ hi)).oddPredicate.partOf x =
+        (presentedDiagramOver (stagedExpansion hMGU δ hi)).oddPredicate.partOf y ↔
+      (stagedGluing hMGU δ hi).vertexPart x = (stagedGluing hMGU δ hi).vertexPart y := by
+  obtain ⟨v, a, rfl⟩ := (stagedGluing hMGU δ hi).vertex_cases x
+  obtain ⟨v', a', rfl⟩ := (stagedGluing hMGU δ hi).vertex_cases y
+  rw [Gluing.vertexPart_embed, Gluing.vertexPart_embed]
+  exact stagedExpansion_component_eq_iff hMGU δ hi v v' a a'
+
+variable {δ₁ δ₂ : PresentedDiagram (Ψ'.disjointUnion (rayInjectiveExecutionRaw hMGU Ψ S)) S}
+  {hi₁ : DiagramRayInjective (presentedDiagramOver δ₁)}
+  {hi₂ : DiagramRayInjective (presentedDiagramOver δ₂)}
+  (F : DiagramOverIsomorphism (presentedDiagramOver (stagedExpansion hMGU δ₁ hi₁))
+    (presentedDiagramOver (stagedExpansion hMGU δ₂ hi₂)))
+
+/-- **An isomorphism of staged expansions maps blocks to blocks**: it keeps the odd predicate
+(`DiagramOver.oddPredicate_iso`), whose parts are the blocks (`stagedExpansion_partOf_iff`). -/
+theorem stagedVertexPart_iso_iff (x y : Fin (stagedGluing hMGU δ₁ hi₁).graph.vertexCount) :
+    (stagedGluing hMGU δ₂ hi₂).vertexPart (F.vertex.forward x) =
+        (stagedGluing hMGU δ₂ hi₂).vertexPart (F.vertex.forward y) ↔
+      (stagedGluing hMGU δ₁ hi₁).vertexPart x = (stagedGluing hMGU δ₁ hi₁).vertexPart y :=
+  (stagedExpansion_partOf_iff hMGU δ₂ hi₂ (F.vertex.forward x) (F.vertex.forward y)).symm.trans
+    (((presentedDiagramOver (stagedExpansion hMGU δ₁ hi₁)).oddPredicate.partOf_iso_iff F
+      (presentedDiagramOver (stagedExpansion hMGU δ₂ hi₂)).oddPredicate
+      (DiagramOver.oddPredicate_iso F) x y).trans
+      (stagedExpansion_partOf_iff hMGU δ₁ hi₁ x y))
+
+/-- **It sends the edges of the blocks to edges of blocks**: these are the edges between two
+stars of `Ψ` (`stagedExpansion_innerEdge_embedEdge`), which it keeps, and no link is one
+(`stagedExpansion_not_innerEdge_linkEdge`). -/
+theorem stagedEmbedEdge_iso (v : Fin δ₁.presentation.graph.vertexCount)
+    (f : Fin ((stagedGluing hMGU δ₁ hi₁).edgeCount v)) :
+    ∃ w f', F.edge.forward ((stagedGluing hMGU δ₁ hi₁).embedEdge v f) =
+      (stagedGluing hMGU δ₂ hi₂).embedEdge w f' := by
+  rcases (stagedGluing hMGU δ₂ hi₂).edge_cases
+      (F.edge.forward ((stagedGluing hMGU δ₁ hi₁).embedEdge v f)) with ⟨w, f', h⟩ | ⟨g, h⟩
+  · exact ⟨w, f', h⟩
+  · exfalso
+    have hin := (DiagramOver.oddPredicate_iso F ((stagedGluing hMGU δ₁ hi₁).embedEdge v f)).mp
+      (stagedExpansion_innerEdge_embedEdge hMGU δ₁ hi₁ v f)
+    rw [h] at hin
+    exact stagedExpansion_not_innerEdge_linkEdge hMGU δ₂ hi₂ g hin
+
+/-- **And the links to links.** -/
+theorem stagedLinkEdge_iso (g : Fin δ₁.presentation.graph.edgeCount) :
+    ∃ g', F.edge.forward ((stagedGluing hMGU δ₁ hi₁).linkEdge g) =
+      (stagedGluing hMGU δ₂ hi₂).linkEdge g' := by
+  rcases (stagedGluing hMGU δ₂ hi₂).edge_cases
+      (F.edge.forward ((stagedGluing hMGU δ₁ hi₁).linkEdge g)) with ⟨w, f, h⟩ | ⟨g', h⟩
+  · exfalso
+    have hin : (presentedDiagramOver (stagedExpansion hMGU δ₂ hi₂)).oddPredicate.inPart
+        (F.edge.forward ((stagedGluing hMGU δ₁ hi₁).linkEdge g)) := by
+      rw [h]
+      exact stagedExpansion_innerEdge_embedEdge hMGU δ₂ hi₂ w f
+    exact stagedExpansion_not_innerEdge_linkEdge hMGU δ₁ hi₁ g
+      ((DiagramOver.oddPredicate_iso F _).mpr hin)
+  · exact ⟨g', h⟩
+
+/-- **The vertices of the two diagrams correspond**: the block at a vertex of the first goes onto
+the block at a vertex of the second (`Gluing.isoParts`). -/
+noncomputable abbrev stagedVertexMap :
+    IndexBijection (Fin δ₁.presentation.graph.vertexCount) (Fin δ₂.presentation.graph.vertexCount) :=
+  Gluing.isoParts (G₁ := stagedGluing hMGU δ₁ hi₁) (G₂ := stagedGluing hMGU δ₂ hi₂) F
+    (stagedVertexPart_iso_iff hMGU F)
+
+/-- **The edges correspond**: they are the links (`Gluing.isoLinks`). -/
+noncomputable abbrev stagedEdgeMap :
+    IndexBijection (Fin δ₁.presentation.graph.edgeCount) (Fin δ₂.presentation.graph.edgeCount) :=
+  Gluing.isoLinks (G₁ := stagedGluing hMGU δ₁ hi₁) (G₂ := stagedGluing hMGU δ₂ hi₂) F
+    (stagedLinkEdge_iso hMGU F) (stagedLinkEdge_iso hMGU F.symm)
+
+/-- **The isomorphism, on the block at a vertex**: an isomorphism of the blocks at corresponding
+vertices (`Gluing.isoPart`). -/
+noncomputable def stagedBlockIso (v : Fin δ₁.presentation.graph.vertexCount) :
+    DiagramOverIsomorphism
+      (presentedDiagramOver (stagedBlock hMGU (BlockExpansion.occ δ₁ v)).diagram)
+      (presentedDiagramOver
+        (stagedBlock hMGU (BlockExpansion.occ δ₂ ((stagedVertexMap hMGU F).forward v))).diagram) :=
+  Gluing.isoPart (G₁ := stagedGluing hMGU δ₁ hi₁) (G₂ := stagedGluing hMGU δ₂ hi₂) F
+    (Gluing.vertexPart_isoParts F (stagedVertexPart_iso_iff hMGU F) v)
+    (Gluing.vertexPart_isoParts_symm F (stagedVertexPart_iso_iff hMGU F) v)
+    (Gluing.exists_embedEdge_of_parts F (stagedEmbedEdge_iso hMGU F)
+      (Gluing.vertexPart_isoParts F (stagedVertexPart_iso_iff hMGU F) v))
+    (Gluing.exists_embedEdge_of_parts F.symm (stagedEmbedEdge_iso hMGU F.symm)
+      (Gluing.vertexPart_isoParts_symm F (stagedVertexPart_iso_iff hMGU F) v))
+
+theorem embed_stagedBlockIso (v : Fin δ₁.presentation.graph.vertexCount)
+    (a : Fin ((stagedGluing hMGU δ₁ hi₁).vertexCount v)) :
+    (stagedGluing hMGU δ₂ hi₂).embed ((stagedVertexMap hMGU F).forward v)
+        ((stagedBlockIso hMGU F v).vertex.forward a) =
+      F.vertex.forward ((stagedGluing hMGU δ₁ hi₁).embed v a) :=
+  (stagedGluing hMGU δ₂ hi₂).embed_localVertexOf _
+    (Gluing.vertexPart_isoParts F (stagedVertexPart_iso_iff hMGU F) v a)
+
+/-- **Corresponding vertices are at one star** (`stagedBlock_occ_eq`). -/
+theorem stagedOcc_eq (v : Fin δ₁.presentation.graph.vertexCount) :
+    BlockExpansion.occ δ₁ v = BlockExpansion.occ δ₂ ((stagedVertexMap hMGU F).forward v) :=
+  stagedBlock_occ_eq hMGU (stagedBlockIso hMGU F v)
+
+/-- **Under (Rig), corresponding free ports of corresponding blocks are at one position**
+(`stagedBlock_port_rigid`): the first diagram must present a class. -/
+theorem stagedPosition_eq (hRig : Ψ.Rigid hMGU Ψ' S)
+    (e₁ : RayInjectiveCorrectSaturatedDiagram
+      (quotientOfRaw (Ψ'.disjointUnion (rayInjectiveExecutionRaw hMGU Ψ S))) S)
+    (hδ₁ : sourceDiagramOf (presentedDiagramOver δ₁) = e₁.val.val)
+    {v : Fin δ₁.presentation.graph.vertexCount} {w : Fin δ₂.presentation.graph.vertexCount}
+    (hw : (stagedVertexMap hMGU F).forward v = w)
+    (k : Fin ((Ψ'.disjointUnion (rayInjectiveExecutionRaw hMGU Ψ S)).starAt
+      (BlockExpansion.occ δ₁ v)).1)
+    (k' : Fin ((Ψ'.disjointUnion (rayInjectiveExecutionRaw hMGU Ψ S)).starAt
+      (BlockExpansion.occ δ₂ w)).1)
+    (hv : F.vertex.forward ((stagedGluing hMGU δ₁ hi₁).embed v
+        ((stagedBlock hMGU (BlockExpansion.occ δ₁ v)).port.forward k).val.vertex) =
+      (stagedGluing hMGU δ₂ hi₂).embed w
+        ((stagedBlock hMGU (BlockExpansion.occ δ₂ w)).port.forward k').val.vertex)
+    (hp : ((stagedBlock hMGU (BlockExpansion.occ δ₁ v)).port.forward k).val.position =
+      ((stagedBlock hMGU (BlockExpansion.occ δ₂ w)).port.forward k').val.position) :
+    k.val = k'.val := by
+  subst hw
+  refine stagedBlock_port_rigid hMGU hRig (stagedOcc_eq hMGU F v) ⟨e₁, δ₁, hδ₁, v, rfl⟩
+    (stagedBlockIso hMGU F v) k k' (RayPort.ext ?_ hp)
+  exact (stagedGluing hMGU δ₂ hi₂).embed_injective _ ((embed_stagedBlockIso hMGU F v _).trans hv)
+
+/-- **Under (Rig), corresponding ends of links come from corresponding ends of edges**: the
+blocks are at corresponding vertices, and the free ports at one position
+(`stagedPosition_eq`). -/
+theorem stagedPort_iso (hRig : Ψ.Rigid hMGU Ψ' S)
+    (e₁ : RayInjectiveCorrectSaturatedDiagram
+      (quotientOfRaw (Ψ'.disjointUnion (rayInjectiveExecutionRaw hMGU Ψ S))) S)
+    (hδ₁ : sourceDiagramOf (presentedDiagramOver δ₁) = e₁.val.val)
+    {g : Fin δ₁.presentation.graph.edgeCount} {b : Bool}
+    {g' : Fin δ₂.presentation.graph.edgeCount} {b' : Bool}
+    (h : mapRayPort F.vertex
+        (cond b ((stagedGluing hMGU δ₁ hi₁).presentation.leftPort
+            ((stagedGluing hMGU δ₁ hi₁).linkEdge g))
+          ((stagedGluing hMGU δ₁ hi₁).presentation.rightPort
+            ((stagedGluing hMGU δ₁ hi₁).linkEdge g))) =
+      cond b' ((stagedGluing hMGU δ₂ hi₂).presentation.leftPort
+          ((stagedGluing hMGU δ₂ hi₂).linkEdge g'))
+        ((stagedGluing hMGU δ₂ hi₂).presentation.rightPort
+          ((stagedGluing hMGU δ₂ hi₂).linkEdge g'))) :
+    mapRayPort (stagedVertexMap hMGU F)
+        (cond b (δ₁.presentation.leftPort g) (δ₁.presentation.rightPort g)) =
+      cond b' (δ₂.presentation.leftPort g') (δ₂.presentation.rightPort g') := by
+  have h' := (congrArg (mapRayPort F.vertex)
+    (BlockExpansion.linkPort_eq (stagedBlock hMGU) δ₁ hi₁ g b).symm).trans
+      (h.trans (BlockExpansion.linkPort_eq (stagedBlock hMGU) δ₂ hi₂ g' b'))
+  have hv : F.vertex.forward ((stagedGluing hMGU δ₁ hi₁).embed (BlockExpansion.endVertex δ₁ g b)
+        (BlockExpansion.endPort (stagedBlock hMGU) δ₁ g b).val.vertex) =
+      (stagedGluing hMGU δ₂ hi₂).embed (BlockExpansion.endVertex δ₂ g' b')
+        (BlockExpansion.endPort (stagedBlock hMGU) δ₂ g' b').val.vertex :=
+    congrArg RayPort.vertex h'
+  have hp : (BlockExpansion.endPort (stagedBlock hMGU) δ₁ g b).val.position =
+      (BlockExpansion.endPort (stagedBlock hMGU) δ₂ g' b').val.position :=
+    congrArg RayPort.position h'
+  have hw : (stagedVertexMap hMGU F).forward (BlockExpansion.endVertex δ₁ g b) =
+      BlockExpansion.endVertex δ₂ g' b' :=
+    (Gluing.vertexPart_isoParts F (stagedVertexPart_iso_iff hMGU F) _ _).symm.trans
+      ((congrArg (stagedGluing hMGU δ₂ hi₂).vertexPart hv).trans
+        ((stagedGluing hMGU δ₂ hi₂).vertexPart_embed _ _))
+  have hk := stagedPosition_eq hMGU F hRig e₁ hδ₁ hw (BlockExpansion.endRay δ₁ g b).position
+    (BlockExpansion.endRay δ₂ g' b').position hv hp
+  refine RayPort.ext ?_ ?_
+  · exact (congrArg (stagedVertexMap hMGU F).forward (BlockExpansion.edgePort_vertex δ₁ g b)).trans
+      (hw.trans (BlockExpansion.edgePort_vertex δ₂ g' b').symm)
+  · exact (BlockExpansion.endRay_index δ₁ g b).symm.trans
+      (hk.trans (BlockExpansion.endRay_index δ₂ g' b'))
+
+/-- **Under (Rig), isomorphic staged expansions come from isomorphic diagrams** (the paper's proof
+of `thm:surjection`, second half), when the first presents a class: the isomorphism sends
+blocks onto blocks (`stagedVertexMap`), at one star (`stagedOcc_eq`), and links onto links
+(`stagedEdgeMap`), at corresponding ends (`stagedPort_iso`). -/
+noncomputable def stagedIsoOfExpansions (hRig : Ψ.Rigid hMGU Ψ' S)
+    (e₁ : RayInjectiveCorrectSaturatedDiagram
+      (quotientOfRaw (Ψ'.disjointUnion (rayInjectiveExecutionRaw hMGU Ψ S))) S)
+    (hδ₁ : sourceDiagramOf (presentedDiagramOver δ₁) = e₁.val.val) :
+    DiagramOverIsomorphism (presentedDiagramOver δ₁) (presentedDiagramOver δ₂) where
+  vertex := stagedVertexMap hMGU F
+  edge := stagedEdgeMap hMGU F
+  starLabel v := congrArg Subtype.val (stagedOcc_eq hMGU F v)
+  rayLink g := by
+    have hl := Gluing.linkEdge_isoLinks (G₁ := stagedGluing hMGU δ₁ hi₁)
+      (G₂ := stagedGluing hMGU δ₂ hi₂) F (stagedLinkEdge_iso hMGU F)
+      (stagedLinkEdge_iso hMGU F.symm) g
+    rcases F.rayLink ((stagedGluing hMGU δ₁ hi₁).linkEdge g) with ⟨h1, h2⟩ | ⟨h1, h2⟩
+    · exact Or.inl
+        ⟨stagedPort_iso hMGU F hRig e₁ hδ₁ (b := true) (b' := true)
+            (h1.trans (congrArg (stagedGluing hMGU δ₂ hi₂).presentation.leftPort hl.symm)),
+          stagedPort_iso hMGU F hRig e₁ hδ₁ (b := false) (b' := false)
+            (h2.trans (congrArg (stagedGluing hMGU δ₂ hi₂).presentation.rightPort hl.symm))⟩
+    · exact Or.inr
+        ⟨stagedPort_iso hMGU F hRig e₁ hδ₁ (b := true) (b' := false)
+            (h1.trans (congrArg (stagedGluing hMGU δ₂ hi₂).presentation.rightPort hl.symm)),
+          stagedPort_iso hMGU F hRig e₁ hδ₁ (b := false) (b' := true)
+            (h2.trans (congrArg (stagedGluing hMGU δ₂ hi₂).presentation.leftPort hl.symm))⟩
+
+end StagedIsomorphisms
+
+/-! ### The expansion on classes is injective under (Rig), so a bijection -/
+
+section Injective
+
+variable {σ : Signature} (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists σ (Fin n))
+  {Ψ Ψ' : RawConstellation σ} {S : Bool → Nat → Prop}
+
+/-- **Under (Rig), the expansion on classes is injective** (M7): two classes with one expansion
+have isomorphic presentations on the raw `Ψ′ ⊎ Ex(Ψ)` (`stagedIsoOfExpansions`). (L1) and (L2)
+are used only for the expansion on classes to be defined; (Sep), objectivity and `OpClosed S`
+are not used. -/
+theorem stagedExpansionClass_injective (hL1 : Ψ.ExposedLinkable Ψ' S)
+    (hL2 : Ψ.PartnersSurvive hMGU Ψ' S) (hRig : Ψ.Rigid hMGU Ψ' S) :
+    Function.Injective (stagedExpansionClass hMGU hL1 hL2) := by
+  intro e₁ e₂ h
+  have h' : sourceDiagramOf (presentedDiagramOver
+        (stagedExpansion hMGU e₁.onRaw e₁.onRaw_rayInjective)) =
+      sourceDiagramOf (presentedDiagramOver
+        (stagedExpansion hMGU e₂.onRaw e₂.onRaw_rayInjective)) :=
+    (stagedExpansionClass_eq hMGU hL1 hL2 e₁ e₁.onRaw e₁.onRaw_class e₁.onRaw_rayInjective).symm.trans
+      ((congrArg (fun c => c.val.val) h).trans
+        (stagedExpansionClass_eq hMGU hL1 hL2 e₂ e₂.onRaw e₂.onRaw_class e₂.onRaw_rayInjective))
+  obtain ⟨F⟩ := Quotient.exact h'
+  exact Subtype.ext (Subtype.ext (e₁.onRaw_class.symm.trans
+    ((sourceDiagram_eq_of_iso (stagedIsoOfExpansions hMGU F hRig e₁ e₁.onRaw_class)).trans
+      e₂.onRaw_class)))
+
+/-- **Under (Sep), (L1), (L2) and (Rig), with `Ψ` and `Ψ′` objective, the expansion on classes
+is an entry-preserving bijection** (`thm:surjection` in full). -/
+theorem stagedExpansionClass_bijective (hΨ : Ψ.Objective) (hΨ' : Ψ'.Objective)
+    (hsep : Ψ.SeparatedFrom Ψ' S) (hL1 : Ψ.ExposedLinkable Ψ' S)
+    (hL2 : Ψ.PartnersSurvive hMGU Ψ' S) (hRig : Ψ.Rigid hMGU Ψ' S) :
+    Function.Injective (stagedExpansionClass hMGU hL1 hL2) ∧
+      Function.Surjective (stagedExpansionClass hMGU hL1 hL2) :=
+  ⟨stagedExpansionClass_injective hMGU hL1 hL2 hRig,
+    stagedExpansionClass_surjective hMGU hΨ hΨ' hsep hL1 hL2⟩
+
+end Injective
+
+/-- **Injectivity under rigidity holds** (`StagedExpansionInjective`), by
+`stagedExpansionClass_injective`. -/
+theorem stagedExpansionInjective_holds : StagedExpansionInjective := by
+  intro _ hMGU _ _ _ hL1 hL2 hRig
+  exact stagedExpansionClass_injective hMGU hL1 hL2 hRig
+
+/-- **The bijection holds** (`StagedExpansionBijective`): entries
+(`rayInjectiveExecution_stagedExpansionClass`), injectivity
+(`stagedExpansionClass_injective`) and surjectivity (`stagedExpansionClass_surjective`). -/
+theorem stagedExpansionBijective_holds : StagedExpansionBijective := by
+  intro _ hMGU _ _ _ hΨ hΨ' hsep hL1 hL2 hRig
+  exact ⟨rayInjectiveExecution_stagedExpansionClass hMGU hL1 hL2,
+    stagedExpansionClass_injective hMGU hL1 hL2 hRig,
+    stagedExpansionClass_surjective hMGU hΨ hΨ' hsep hL1 hL2⟩
+
 end TranscendentalSyntax.SourceStellar
