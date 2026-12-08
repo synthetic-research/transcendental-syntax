@@ -2,7 +2,7 @@
 
 This is the contract for organising the Lean libraries by mathematical theory. It was adopted at step S0, on 8 December 2026, from agent PAR's draft ([#58, record 7522825138](https://github.com/synthetic-research/transcendental-syntax/issues/58#issuecomment-7522825138)) as the user's review corrected it; the decisions are recorded on #58 ([record 7523049666](https://github.com/synthetic-research/transcendental-syntax/issues/58#issuecomment-7523049666)). S0 moves no module. It states the target, records every module's place in [`module-units.tsv`](module-units.tsv), and has CI check every import against the target from now on. Counts are for `main` at `2824cf53`.
 
-Three points await the user's confirmation and are marked *(proposed)*: the dependency table of §3, which is the coordinator's reading of a figure lost from the review; scoped equations staying in Unification (§5); and moves rewriting blueprint references (§7).
+On 8 December 2026 the user approved the three points this contract first proposed ([#58, record 7525354140](https://github.com/synthetic-research/transcendental-syntax/issues/58#issuecomment-7525354140)): the dependency table of §3; scoped terms and equations, with the hypothesis `hMGU`, staying in Unification, provided genuinely diagram-specific constructions remain in Stellar (§5); and moves rewriting references and docstrings by script (§7).
 
 ## 1. Three dimensions
 
@@ -26,7 +26,7 @@ More generic content sits in other units' modules, such as finite multigraphs an
 
 **Unification** (36). First-order terms with polarised colours, and their unification.
 - Terms: the term part of `Syntax` (ES2022 Defs 2.1–2.2), term variables and free-term lifts.
-- Occurrence-scoped terms and equations *(proposed, §5)*.
+- Occurrence-scoped terms and equations (§5).
 - Principal unifiers and their composition (App. A), equation reduction, and the scoped unification modules.
 - MGU existence for nullary signatures, and for finite families from single-equation MGUs, the hypothesis `hMGU`.
 - Order independence (Thm A.6).
@@ -69,7 +69,7 @@ Sub-directories inside a unit are for navigation only, and their order is not ch
 | `Logic` | `Behaviours`, `ProofTheory` |
 | `Models` | `Logic` |
 
-A module may import the modules of its own unit, and of every unit reached from it through the table. Unification and ProofTheory are independent: neither reaches the other, neither Stellar nor Behaviours reaches ProofTheory, and the two meet in Logic. The table is `UNIT_PREREQUISITES` in [`check_import_boundary.py`](../.github/scripts/check_import_boundary.py), and CI checks that the two agree. *(Proposed: the table is the coordinator's reading of the review's figure, which was lost.)*
+A module may import the modules of its own unit, and of every unit reached from it through the table. Unification and ProofTheory are independent: neither reaches the other, neither Stellar nor Behaviours reaches ProofTheory, and the two meet in Logic. The table is `UNIT_PREREQUISITES` in [`check_import_boundary.py`](../.github/scripts/check_import_boundary.py), and CI checks that the two agree. The table is the coordinator's reading of the review's figure, which was lost; the user approved it on 8 December 2026 ([#58, record 7525354140](https://github.com/synthetic-research/transcendental-syntax/issues/58#issuecomment-7525354140)).
 
 The libraries:
 - **`TranscendentalSyntax`** follows the table.
@@ -92,7 +92,7 @@ The libraries:
 The certified binary unifier and its bridge are unification by content.
 - **The generic part** goes to `Unification/Certified/`: the bridge's five `BinaryUnifier*` modules, with FiniteModel's 18 modules in `Unification/Certified/FiniteModel/`. `FiniteModel` is a temporary name, kept during the migration to avoid churn. It describes the history of the implementation, not its role, and is not part of the architecture.
 - **The stellar corollaries** go to Stellar. They discharge the unification hypotheses of stellar theorems. `BinaryUnifierCorrespondence` imports `ContractionStep`, `ContractionSequence` and `Execution` for them, three of the 29 exceptions. By PAR's measurement, once the nine Unification exceptions are gone, the family depends on Unification and Mathematics only, instead of 73 modules, 41 of them stellar.
-- **Scoped equations** *(proposed)*. `ScopedTerm σ ι`, `ScopedEquation σ V` and the hypothesis `hMGU` are parametric in the scope type: they are unification after renaming apart, so they stay in Unification. What is stellar is their instantiation at diagram occurrences, `DiagramOver.underlyingEquation` and `DiagramOver.equationsSolvable`, which move to Stellar.
+- **Scoped equations.** `ScopedTerm σ ι`, `ScopedEquation σ V` and the hypothesis `hMGU` are parametric in the scope type: they are unification after renaming apart, so they stay in Unification. What is stellar is their instantiation at diagram occurrences, `DiagramOver.underlyingEquation` and `DiagramOver.equationsSolvable`, which move to Stellar. The user approved this placement on one condition: genuinely diagram-specific constructions, such as these two, remain in Stellar ([#58, record 7525354140](https://github.com/synthetic-research/transcendental-syntax/issues/58#issuecomment-7525354140)).
 - **The quarantine** stays during the migration. FiniteModel imports only FiniteModel, only the bridge imports both it and the rest of the main library, and CI builds the bridge separately. Step M2 rewrites the checker's paths for it. Whether the quarantine is still needed is reconsidered separately.
 
 ## 6. The models
@@ -104,7 +104,7 @@ When a model theory is established, it moves whole into `TranscendentalSyntax/Mo
 ## 7. References
 
 - **Exact resolution, as now.** A module token in the blueprint's §2 names a module exactly: [`check_blueprint_ledger.py`](../.github/scripts/check_blueprint_ledger.py) reads it as a module name, or as one after a library prefix (`TranscendentalSyntax.`, `Calibration.`, `Experiments.`). There is no suffix matching. A token that names modules in two libraries fails the check, so an ambiguous reference is never resolved by preferring one library to another. No token names two modules at S0.
-- **Moves rewrite references** *(proposed)*. Each move PR rewrites, by script, the §2 tokens and the docstring mentions of the modules it moves: `Syntax` becomes `Unification.Syntax`. This costs about 270 lines of §2 across the steps, and keeps ambiguity impossible.
+- **Moves rewrite references.** Each move PR rewrites, by script, the §2 tokens and the docstring mentions of the modules it moves: `Syntax` becomes `Unification.Syntax`. This costs about 270 lines of §2 across the steps, and keeps ambiguity impossible.
 - **Dated records** keep the names they were written with, as for renames: the blueprint's §5 batch records, and dated notes elsewhere.
 
 ## 8. The migration invariant
