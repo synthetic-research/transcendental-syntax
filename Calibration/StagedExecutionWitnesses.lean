@@ -221,6 +221,41 @@ section General
 
 variable {σ : Signature}
 
+/-- The head of a term, if any. -/
+def headOf : Term σ → Option (Head σ)
+  | .var _ => none
+  | .app h _ => some h
+
+/-- **Dual terms have opposite heads.** -/
+theorem head_eq_of_dual {A : Bool → Nat → Prop} {h h' : Head σ} {args : Fin h.arity → Term σ}
+    {args' : Fin h'.arity → Term σ} (hd : Dual A (.app h args) (.app h' args')) :
+    h = h'.opposite := by
+  obtain ⟨-, -, θ, hθ⟩ := hd
+  have hh := congrArg headOf hθ
+  change some h = some h'.opposite at hh
+  exact Option.some.inj hh
+
+/-- **Renaming the left side keeps duality** (`dual_rename_iff`). -/
+theorem dual_left_of_rename {A : Bool → Nat → Prop} {x x' : Term σ} (ρ : VariablePermutation)
+    (h : Term.rename ρ.forward x = x') (y : Term σ) : Dual A x y ↔ Dual A x' y := by
+  have e := dual_rename_iff A x y ρ VariablePermutation.identity
+  rw [h, show VariablePermutation.identity.forward = id from rfl, Term.rename_id] at e
+  exact e.symm
+
+/-- **Renaming the right side keeps duality** (`dual_rename_iff`). -/
+theorem dual_right_of_rename {A : Bool → Nat → Prop} {x x' : Term σ} (ρ : VariablePermutation)
+    (h : Term.rename ρ.forward x = x') (y : Term σ) : Dual A y x ↔ Dual A y x' := by
+  have e := dual_rename_iff A y x VariablePermutation.identity ρ
+  rw [h, show VariablePermutation.identity.forward = id from rfl, Term.rename_id] at e
+  exact e.symm
+
+/-- An element of `Fin 2` is `0` or `1`. -/
+theorem fin_two (w : Fin 2) : w = 0 ∨ w = 1 := by
+  obtain ⟨k, hk⟩ := w
+  rcases (by omega : k = 0 ∨ k = 1) with rfl | rfl
+  · exact .inl rfl
+  · exact .inr rfl
+
 /-- **A ray at a known star is one of its rays, at its position.** -/
 theorem ray_of_found {Φ : RawConstellation σ} {i : Nat} {s : RawStar σ} (hs : Φ i = some s)
     (r : IndexedRay Φ i) : ∃ h : r.index.val < s.1, r.value = s.2 ⟨r.index.val, h⟩ := by
@@ -316,7 +351,68 @@ theorem exists_freePort (Good : Nat → Prop)
       exact free_of_good w (hr s hd)
     · exact ⟨⟨v₀, r.index.val⟩, portAvailable_of_ray (presentedDiagramOver δ) _ r rfl, hinc⟩
 
+/-- **A port whose rays are dual to no ray, in either order, cannot be linked.** -/
+theorem not_linkable_of_unlinkable (p : RayPort δ.presentation.graph)
+    (h : ∀ r : IndexedRay Φ (δ.presentation.map.vertex p.vertex), r.index.val = p.position →
+      ∀ {j : Nat} (s : IndexedRay Φ j), ¬ Dual A r.value s.value ∧ ¬ Dual A s.value r.value) :
+    ¬ (presentedDiagramOver δ).Linkable p := by
+  rintro ⟨out, e, hv, hk⟩
+  cases out
+  · exact (h (e.right.castOcc hv) hk e.left).2 e.dual
+  · exact (h (e.left.castOcc hv) hk e.right).1 e.dual
+
 end Diagrams
+
+section Edge
+
+variable {Φ : RawConstellation σ} {A : Bool → Nat → Prop}
+
+/-- **The diagram of one link**: the link's two stars, at the vertices `0` and `1`, joined by the
+link. -/
+def edgePresented (e : DependencyEdge Φ A) : PresentedDiagram Φ A where
+  presentation :=
+    { graph := ⟨2, 1, fun _ => 0, fun _ => 1⟩
+      map :=
+        { vertex := fun v => if v.val = 0 then e.source else e.target
+          vertexDefined := fun v => by
+            rcases fin_two v with rfl | rfl
+            · show (Φ e.source).isSome
+              rw [e.left.found]
+              rfl
+            · show (Φ e.target).isSome
+              rw [e.right.found]
+              rfl
+          edge := fun _ => e
+          preservesSource := fun _ => rfl
+          preservesTarget := fun _ => rfl } }
+  connected := ⟨Nat.zero_lt_two, fun u v => by
+    rcases fin_two u with rfl | rfl <;> rcases fin_two v with rfl | rfl
+    · exact .refl _
+    · exact .step (0 : Fin 1) (Or.inl ⟨rfl, rfl⟩) (.refl _)
+    · exact .step (0 : Fin 1) (Or.inr ⟨rfl, rfl⟩) (.refl _)
+    · exact .refl _⟩
+  rayLinksSimple := by
+    refine ⟨fun f h => ?_, fun f g hne => ?_⟩
+    · have hv := congrArg (fun p => p.vertex.val) h
+      change (0 : Nat) = 1 at hv
+      exact absurd hv (by decide)
+    · have hf := f.isLt
+      have hg := g.isLt
+      change f.val < 1 at hf
+      change g.val < 1 at hg
+      exact absurd (Fin.ext (by omega)) hne
+
+/-- **It is ray-injective**: it has one edge. -/
+theorem edgePresented_rayInjective (e : DependencyEdge Φ A) :
+    DiagramRayInjective (presentedDiagramOver (edgePresented e)) :=
+  fun _ f g _ _ => Fin.ext (by
+    have hf := f.isLt
+    have hg := g.isLt
+    change f.val < 1 at hf
+    change g.val < 1 at hg
+    omega)
+
+end Edge
 
 section Classes
 
@@ -398,6 +494,21 @@ theorem execution_ray_of_entry (d : RayInjectiveCorrectSaturatedDiagram (quotien
     exact ha
   obtain ⟨π, ρ, hρ⟩ := Quotient.exact hq
   exact ⟨rayAtOccurrence o (π.backward k), ρ, (hρ _).trans (congrArg a.2 (π.rightInv k))⟩
+
+/-- **Each ray of `Ex(Φ)` at a class's occurrence is, renamed, a ray of the class's entry.** -/
+theorem execution_ray_of_class (d : RayInjectiveCorrectSaturatedDiagram (quotientOfRaw Φ) A)
+    {a : RawStar σ} (ha : rayInjectiveExecution hMGU d = Quotient.mk _ a)
+    (r : IndexedRay (rayInjectiveExecutionRaw hMGU Φ A)
+      ((rayInjectiveExecutionRaw_occurrences hMGU).backward d).val) :
+    ∃ (ρ : VariablePermutation) (k : Fin a.1), Term.rename ρ.forward r.value = a.2 k := by
+  let o := (rayInjectiveExecutionRaw_occurrences hMGU).backward d
+  have hq : (Quotient.mk _ ((rayInjectiveExecutionRaw hMGU Φ A).starAt o) : UnorderedAlphaStar σ) =
+      Quotient.mk _ a := by
+    rw [rayInjectiveExecutionRaw_starAt, (rayInjectiveExecutionRaw_occurrences hMGU).rightInv]
+    exact ha
+  obtain ⟨π, ρ, hρ⟩ := Quotient.exact hq
+  obtain ⟨h, hv⟩ := ray_of_found (Option.some_get o.property).symm r
+  exact ⟨ρ, π.forward ⟨r.index.val, h⟩, by rw [hv]; exact hρ _⟩
 
 /-- **(L1) holds when every ray of `Ex(Ψ)` is dual to a ray of `Ψ′`**: the output at a free port
 of a presentation of a class is, renamed, a ray of `Ex(Ψ)` at the class's occurrence, and `Dual`
@@ -649,5 +760,377 @@ theorem separationIrredundant_holds : SeparationIrredundant := fun hMGU =>
     AssociativityWithoutSharingCounterexample.objective Ψ', fun _ _ _ => trivial,
     not_separatedFrom, exposedLinkable, partnersSurvive hMGU, union_entry_empty hMGU,
     not_staged_entry_empty hMGU⟩
+
+/-! ## Rays over the signature of PR 290 -/
+
+namespace LocatedRays
+
+open LocatedBehavioursExamples
+
+/-- The arguments of coloured rays are plain. -/
+theorem plainTerm_arg (t : Arg) : PlainTerm t.term := by
+  cases t
+  · exact .var 0
+  · exact PlainTerm.app (σ := σ) 2 Fin.elim0 fun i => Fin.elim0 i
+  · exact PlainTerm.app (σ := σ) 3 Fin.elim0 fun i => Fin.elim0 i
+
+/-- `±k(t)` is objective: a colour applied to a plain argument. -/
+theorem objectiveRay_col (p : Bool) (f : Fin 2) (t : Arg) : ObjectiveRay (col p f t) :=
+  .inr ⟨p, f.val, f.isLt, fun _ => t.term, rfl, fun _ => plainTerm_arg t⟩
+
+/-- `d` is objective: it is plain. -/
+theorem objectiveRay_dRay : ObjectiveRay dRay :=
+  .inl (PlainTerm.app (σ := σ) 4 Fin.elim0 fun i => Fin.elim0 i)
+
+/-- The argument of a coloured ray (PR 290's private `argOf`). -/
+def argOf : Term σ → Term σ
+  | .app (.colour _ f hf) args =>
+      args ⟨0, by
+        have hf' : f < 2 := hf
+        show 0 < (if f < 2 then 1 else 0)
+        split <;> omega⟩
+  | t => t
+
+/-- **A renamed `±k(t)`, for a constant `t`, that is an instance of `±k′(u)` has its polarity and
+colour, and `u` is `X` or `t`.** -/
+theorem eq_of_rename_eq_subst {ρ : Nat → Nat} {p q : Bool} {f g : Fin 2} {t u : Arg}
+    {μ : Nat → Term σ} (h : Term.rename ρ (col p f t) = Term.subst μ (col q g u))
+    (ht : t ≠ .var) : p = q ∧ f = g ∧ (u = .var ∨ u = t) := by
+  have hh := congrArg headOf h
+  change some (Head.colour p f.val f.isLt) = some (Head.colour q g.val g.isLt) at hh
+  injection hh with hh
+  injection hh with hp hf
+  refine ⟨hp, Fin.ext hf, ?_⟩
+  have ha := congrArg headOf (congrArg argOf h)
+  cases t <;> cases u
+  all_goals first
+    | exact .inl rfl
+    | exact .inr rfl
+    | exact absurd rfl ht
+    | (exfalso
+       change some (Head.plain _) = some (Head.plain _) at ha
+       injection ha with ha
+       injection ha with ha
+       omega)
+
+/-- **A coloured ray is not an instance of `d`.** -/
+theorem rename_col_ne_subst_dRay {ρ : Nat → Nat} {p : Bool} {f : Fin 2} {t : Arg}
+    {μ : Nat → Term σ} : Term.rename ρ (col p f t) ≠ Term.subst μ dRay := fun h => by
+  have hh := congrArg headOf h
+  change some (Head.colour p f.val f.isLt) = some (Head.plain 4) at hh
+  injection hh with hh
+  cases hh
+
+/-- **Two rays positive in one colour are not dual.** -/
+theorem not_dual_pos_pos {f : Fin 2} {args args' : Fin (σ.arity f.val) → Term σ} :
+    ¬ Dual S (.app (.colour true f.val f.isLt) args) (.app (.colour true f.val f.isLt) args') :=
+  fun hd => by
+    have h := head_eq_of_dual hd
+    injection h with hp
+    exact absurd hp (by decide)
+
+end LocatedRays
+
+/-! ## Row 5: without (L1) -/
+
+namespace L1Fails
+
+open LocatedBehavioursExamples LocatedRays
+
+/-- **The rays of `Ψ`**: `−c(X)` and `+e(X)` at `[−c(X), +e(X)]`, `+c(a)` and `+e(b)`. -/
+theorem Ψ_ray_cases {i : Nat} (r : IndexedRay Ψ i) :
+    (i = 0 ∧ r.index.val = 0 ∧ r.value = col false 0 .var) ∨
+      (i = 0 ∧ r.index.val = 1 ∧ r.value = col true 1 .var) ∨
+      (i = 1 ∧ r.value = col true 0 .a) ∨ (i = 2 ∧ r.value = col true 1 .b) := by
+  rcases (by omega : i = 0 ∨ i = 1 ∨ i = 2 ∨ 3 ≤ i) with rfl | rfl | rfl | hi
+  · obtain ⟨h, hv⟩ := ray_of_found (rfl : Ψ 0 = some starCE) r
+    have h2 : r.index.val < 2 := h
+    rcases (by omega : r.index.val = 0 ∨ r.index.val = 1) with h0 | h1
+    · exact .inl ⟨rfl, h0, hv.trans (by show rayCE r.index.val = _; rw [h0]; rfl)⟩
+    · exact .inr (.inl ⟨rfl, h1, hv.trans (by show rayCE r.index.val = _; rw [h1]; rfl)⟩)
+  · exact .inr (.inr (.inl ⟨rfl, (ray_of_found (rfl : Ψ 1 = some starCA) r).2⟩))
+  · exact .inr (.inr (.inr ⟨rfl, (ray_of_found (rfl : Ψ 2 = some starPlusEB) r).2⟩))
+  · have hf := r.found
+    rw [show Ψ i = none from List.getElem?_eq_none (by simp; omega)] at hf
+    cases hf
+
+theorem Ψ_objective : Ψ.Objective := fun r => by
+  rcases Ψ_ray_cases r with ⟨-, -, h⟩ | ⟨-, -, h⟩ | ⟨-, h⟩ | ⟨-, h⟩ <;> rw [h] <;>
+    exact objectiveRay_col _ _ _
+
+theorem Ψ'_objective : Ψ'.Objective := fun r => by
+  rcases R_ray_cases r with ⟨-, h⟩ | ⟨-, h⟩ <;> rw [h]
+  · exact objectiveRay_col _ _ _
+  · exact objectiveRay_dRay
+
+/-- **(Sep) holds**: `−c(X)` and `+c(a)` have no partner in `Ψ′`, and `+e(X)` and `+e(b)` none
+in `Ψ`. -/
+theorem separatedFrom : Ψ.SeparatedFrom Ψ' S := by
+  intro i j k r s t hrs hrt
+  rcases Ψ_ray_cases r with ⟨-, -, hr⟩ | ⟨-, -, hr⟩ | ⟨-, hr⟩ | ⟨-, hr⟩ <;>
+    rcases Ψ_ray_cases s with ⟨-, -, hs⟩ | ⟨-, -, hs⟩ | ⟨-, hs⟩ | ⟨-, hs⟩ <;>
+    rcases R_ray_cases t with ⟨-, ht⟩ | ⟨-, ht⟩ <;> rw [hr, hs] at hrs <;> rw [hr, ht] at hrt <;>
+    first
+      | exact absurd (dual_col_iff.mp hrs) (by decide)
+      | exact absurd (dual_col_iff.mp hrt) (by decide)
+      | exact (not_dual_dRay _).2 hrt
+
+/-- `+e(X)` is dual to no ray of `Ψ`, in either order. -/
+theorem plusEX_unlinkable {j : Nat} (s : IndexedRay Ψ j) :
+    ¬ Dual S (col true 1 .var) s.value ∧ ¬ Dual S s.value (col true 1 .var) := by
+  rcases Ψ_ray_cases s with ⟨-, -, hs⟩ | ⟨-, -, hs⟩ | ⟨-, hs⟩ | ⟨-, hs⟩ <;> rw [hs] <;>
+    exact ⟨fun h => absurd (dual_col_iff.mp h) (by decide),
+      fun h => absurd (dual_col_iff.mp h) (by decide)⟩
+
+/-- `+e(b)` is dual to no ray of `Ψ`, in either order. -/
+theorem plusEB_unlinkable (r : IndexedRay Ψ 2) {j : Nat} (s : IndexedRay Ψ j) :
+    ¬ Dual S r.value s.value ∧ ¬ Dual S s.value r.value := by
+  have hr : r.value = col true 1 .b := (ray_of_found (rfl : Ψ 2 = some starPlusEB) r).2
+  rw [hr]
+  rcases Ψ_ray_cases s with ⟨-, -, hs⟩ | ⟨-, -, hs⟩ | ⟨-, hs⟩ | ⟨-, hs⟩ <;> rw [hs] <;>
+    exact ⟨fun h => absurd (dual_col_iff.mp h) (by decide),
+      fun h => absurd (dual_col_iff.mp h) (by decide)⟩
+
+/-- `−c(X)` in `Ψ`. -/
+def minusCX : IndexedRay Ψ 0 := ⟨2, starCE.2, rfl, 0⟩
+
+/-- `+c(a)` in `Ψ`. -/
+def plusCA : IndexedRay Ψ 1 := ⟨1, starCA.2, rfl, 0⟩
+
+/-- The link from `[−c(X), +e(X)]`'s `−c(X)` to `[+c(a)]`. -/
+def linkKA : DependencyEdge Ψ S :=
+  ⟨0, 1, minusCX, plusCA, dual_col_iff.mpr ⟨rfl, rfl, rfl⟩⟩
+
+/-- **The diagram `[−c(X), +e(X)]` linked to `[+c(a)]`.** -/
+def diagramKA : PresentedDiagram Ψ S := edgePresented linkKA
+
+/-- **It is saturated**: its one free ray `+e(X)` is dual to no ray of `Ψ`. -/
+theorem diagramKA_saturated :
+    RayInjectiveSaturated (⟨sourceDiagramOf (presentedDiagramOver diagramKA),
+      edgePresented_rayInjective linkKA⟩ : RayInjectiveDiagram (quotientOfRaw Ψ) S) := by
+  refine rayInjectiveSaturated_of_not_linkable _ _ fun q hq =>
+    not_linkable_of_unlinkable diagramKA q fun r hr {j} s => ?_
+  obtain ⟨v, k⟩ := q
+  change r.index.val = k at hr
+  rcases fin_two v with rfl | rfl
+  · obtain ⟨h, hv⟩ := ray_of_found (rfl : Ψ 0 = some starCE) r
+    have h2 : r.index.val < 2 := h
+    rcases (by omega : r.index.val = 0 ∨ r.index.val = 1) with h0 | h1
+    · have hk : k = 0 := hr ▸ h0
+      subst hk
+      exact absurd ⟨⟨0, Nat.zero_lt_one⟩, .inl rfl⟩ hq
+    · have hrv : r.value = col true 1 .var :=
+        hv.trans (by show rayCE r.index.val = _; rw [h1]; rfl)
+      rw [hrv]
+      exact plusEX_unlinkable s
+  · obtain ⟨h, -⟩ := ray_of_found (rfl : Ψ 1 = some starCA) r
+    have h1 : r.index.val < 1 := h
+    have hk : k = 0 := by omega
+    subst hk
+    exact absurd ⟨⟨0, Nat.zero_lt_one⟩, .inr rfl⟩ hq
+
+/-- **It is correct**: `a` for `X` solves its equation. -/
+theorem diagramKA_correct : (presentedDiagramOver diagramKA).correct2022 :=
+  ⟨fun _ _ => scopedA, fun _ => congrArg (ScopedTerm.app _) (funext fun _ =>
+    congrArg (ScopedTerm.app (.plain 2)) (funext fun i => Fin.elim0 i))⟩
+
+/-- **Its class.** -/
+def classKA : RayInjectiveCorrectSaturatedDiagram (quotientOfRaw Ψ) S :=
+  RayInjectiveCorrectSaturatedDiagram.ofPresented diagramKA (edgePresented_rayInjective linkKA)
+    diagramKA_saturated diagramKA_correct
+
+/-- The argument of a unary term, in any scope (PR 290's private `scopedArg`). -/
+def scopedArg {V : Type} : ScopedTerm σ V → ScopedTerm σ V
+  | .app h args => if hh : 0 < h.arity then args ⟨0, hh⟩ else .app h args
+  | t => t
+
+/-- **A solution of its equation puts `a` for `X`.** -/
+theorem solution_value {θ : Fin 2 → Nat → ScopedTerm σ (Fin 2)}
+    (hθ : ∀ e, ScopedEquation.Satisfied θ ((presentedDiagramOver diagramKA).underlyingEquation e)) :
+    θ 0 0 = scopedA :=
+  (congrArg scopedArg (hθ ⟨0, Nat.zero_lt_one⟩)).trans
+    (congrArg (ScopedTerm.app (.plain 2)) (funext fun i => Fin.elim0 i))
+
+variable (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists σ (Fin n))
+
+/-- **A presentation of the class on `diagramKA`**, with a chosen principal solution. -/
+noncomputable def presentationKA : classKA.Presentation where
+  diagram := presentedDiagramOver diagramKA
+  represents := rfl
+  solution := Classical.choice
+    ((presentedDiagramOver diagramKA).principalProblemSolution_exists_of_singleMGU
+      diagramKA_correct (hMGU _))
+
+/-- The port of `+e(X)`. -/
+def portEX : RayPort (presentedDiagramOver diagramKA).graph := ⟨⟨0, Nat.zero_lt_two⟩, 1⟩
+
+/-- `+e(X)` at `[−c(X), +e(X)]`. -/
+def rayEX : IndexedRay Ψ ((presentedDiagramOver diagramKA).diagram.presentation.map.vertex
+    portEX.vertex) := ⟨2, starCE.2, rfl, 1⟩
+
+/-- **The port of `+e(X)` is free.** -/
+theorem portEX_free : FreePort (presentedDiagramOver diagramKA) portEX :=
+  ⟨portAvailable_of_ray _ _ rayEX rfl, fun ⟨_, he⟩ => by
+    rcases he with he | he
+    · have h := congrArg RayPort.position he
+      change (0 : Nat) = 1 at h
+      exact absurd h (by decide)
+    · have h := congrArg (fun p => p.vertex.val) he
+      change (1 : Nat) = 0 at h
+      exact absurd h (by decide)⟩
+
+/-- **It is the only free port.** -/
+theorem eq_portEX {q : RayPort (presentedDiagramOver diagramKA).graph}
+    (hq : FreePort (presentedDiagramOver diagramKA) q) : q = portEX := by
+  obtain ⟨hav, hinc⟩ := hq
+  obtain ⟨r, hr⟩ := (presentedDiagramOver diagramKA).rawRayAtAvailablePort q hav
+  obtain ⟨v, k⟩ := q
+  change r.index.val = k at hr
+  rcases fin_two v with rfl | rfl
+  · obtain ⟨h, -⟩ := ray_of_found (rfl : Ψ 0 = some starCE) r
+    have h2 : r.index.val < 2 := h
+    rcases (by omega : k = 0 ∨ k = 1) with rfl | rfl
+    · exact absurd ⟨⟨0, Nat.zero_lt_one⟩, .inl rfl⟩ hinc
+    · rfl
+  · obtain ⟨h, -⟩ := ray_of_found (rfl : Ψ 1 = some starCA) r
+    have h1 : r.index.val < 1 := h
+    have hk : k = 0 := by omega
+    subst hk
+    exact absurd ⟨⟨0, Nat.zero_lt_one⟩, .inr rfl⟩ hinc
+
+/-- **The output at `+e(X)` is `+e(a)`.** -/
+theorem output_portEX :
+    ((presentationKA hMGU).output ⟨portEX, portEX_free⟩).toSource (ScopeCode.forFin _) =
+      col true 1 .a := by
+  have ho : (presentationKA hMGU).output ⟨portEX, portEX_free⟩ = scopedEA := by
+    refine ((presentationKA hMGU).solution.actualisation_witness ⟨portEX, rayEX, rfl,
+      portEX_free⟩).trans ?_
+    exact congrArg (ScopedTerm.app (.colour true (1 : Fin 2).val (1 : Fin 2).isLt))
+      (funext fun _ => solution_value (presentationKA hMGU).solution.solves)
+  rw [ho]
+  exact congrArg (Term.app (.colour true (1 : Fin 2).val (1 : Fin 2).isLt)) (funext fun _ =>
+    congrArg (Term.app (.plain 2)) (funext fun i => Fin.elim0 i))
+
+/-- **The entry of the class is `[+e(a)]`**: its one free port has the output `+e(a)`. -/
+theorem classKA_entry : rayInjectiveExecution hMGU classKA = Quotient.mk _ starPlusEA := by
+  let P := presentationKA hMGU
+  rw [rayInjectiveExecution_eq hMGU P]
+  have hfwd : ∀ i, P.diagram.freePortOrder.forward i = ⟨portEX, portEX_free⟩ :=
+    fun i => Subtype.ext (eq_portEX (P.diagram.freePortOrder.forward i).property)
+  refine Quotient.sound ⟨⟨fun _ => ⟨0, Nat.zero_lt_one⟩,
+    fun _ => P.diagram.freePortOrder.backward ⟨portEX, portEX_free⟩, fun i => ?_, fun j => ?_⟩,
+    VariablePermutation.identity, fun i => ?_⟩
+  · show P.diagram.freePortOrder.backward ⟨portEX, portEX_free⟩ = i
+    rw [← hfwd i]
+    exact P.diagram.freePortOrder.leftInv i
+  · exact Fin.ext (by have := j.isLt; change j.val < 1 at this; change 0 = j.val; omega)
+  · change Term.rename id ((P.output (P.diagram.freePortOrder.forward i)).toSource
+      (ScopeCode.forFin _)) = col true 1 .a
+    rw [Term.rename_id, hfwd i]
+    exact output_portEX hMGU
+
+include hMGU in
+/-- **(L1) fails**: at `+e(X)`, the template is dual to `Ψ′`'s `−e(b)`, and the exposed value
+`+e(a)` to no ray of `Ψ′`. -/
+theorem not_exposedLinkable : ¬ Ψ.ExposedLinkable Ψ' S := fun h => by
+  obtain ⟨_, t, hd⟩ := h (presentationKA hMGU) ⟨portEX, portEX_free⟩ rayEX rfl
+    ⟨0, (⟨1, starEB.2, rfl, 0⟩ : IndexedRay R 0), dual_col_iff.mpr ⟨rfl, rfl, rfl⟩⟩
+  rw [output_portEX hMGU] at hd
+  rcases R_ray_cases t with ⟨-, ht⟩ | ⟨-, ht⟩ <;> rw [ht] at hd
+  · exact absurd (dual_col_iff.mp hd) (by decide)
+  · exact (not_dual_dRay _).2 hd
+
+/-- The one-vertex class on `[+e(b)]`. -/
+noncomputable def classB : RayInjectiveCorrectSaturatedDiagram (quotientOfRaw Ψ) S :=
+  singleClass ⟨2, rfl⟩ fun r _ s => plusEB_unlinkable r s
+
+/-- **(L2) holds**: `−e(b)`'s partner `+e(b)` survives, as the entry of the one-vertex class on
+`[+e(b)]`, and `d` has no partner. -/
+theorem partnersSurvive : Ψ.PartnersSurvive hMGU Ψ' S := by
+  rintro k s - ⟨_, r, hd⟩
+  rcases R_ray_cases s with ⟨-, hs⟩ | ⟨-, hs⟩
+  · obtain ⟨r', ρ, hr'⟩ :=
+      execution_ray_of_entry hMGU classB (singleClass_entry hMGU _ _) ⟨0, Nat.zero_lt_one⟩
+    refine ⟨_, r', ?_⟩
+    rw [hs, dual_right_of_rename ρ hr']
+    exact dual_col_iff.mpr ⟨rfl, rfl, rfl⟩
+  · rw [hs] at hd
+    exact absurd hd (not_dual_dRay _).1
+
+/-- **Each ray of `Ex(Ψ)` is, renamed, an instance of `+e(X)` or of `+e(b)`**, the rays of `Ψ`
+dual to no ray of `Ψ` (`execution_ray_template`). -/
+theorem execution_ray_positive {j : Nat} (r : IndexedRay (rayInjectiveExecutionRaw hMGU Ψ S) j) :
+    ∃ (ρ : VariablePermutation) (μ : Nat → Term σ) (u : Arg),
+      Term.rename ρ.forward r.value = Term.subst μ (col true 1 u) := by
+  obtain ⟨_, t, ρ, μ, -, heq, ht⟩ := execution_ray_template hMGU r
+  rcases Ψ_ray_cases t with ⟨-, -, h⟩ | ⟨-, -, h⟩ | ⟨-, h⟩ | ⟨-, h⟩
+  · exact absurd (by rw [h]; exact dual_col_iff.mpr ⟨rfl, rfl, rfl⟩) (ht plusCA)
+  · exact ⟨ρ, μ, .var, heq.trans (by rw [h])⟩
+  · exact absurd (by rw [h]; exact dual_col_iff.mpr ⟨rfl, rfl, rfl⟩) (ht minusCX)
+  · exact ⟨ρ, μ, .b, heq.trans (by rw [h])⟩
+
+/-- **`[+e(a)]` is an entry of `Ex(Ψ′ ⊎ Ex(Ψ))`**: it is the star of `Ex(Ψ)` at the class of
+`diagramKA`, and `+e(a)` is dual to no ray of `Ψ′ ⊎ Ex(Ψ)`, whose other rays are `−e(b)`, `d`
+and rays positive in `e`, so it is a one-vertex class there. -/
+theorem staged_entry :
+    rayInjectiveExecutionEntries hMGU (Ψ'.disjointUnion (rayInjectiveExecutionRaw hMGU Ψ S)) S
+      (Quotient.mk _ starPlusEA) := by
+  let E := rayInjectiveExecutionRaw hMGU Ψ S
+  let o := (rayInjectiveExecutionRaw_occurrences hMGU).backward classKA
+  have hO : (Ψ'.disjointUnion E) (2 * o.val + 1) = some (E.starAt o) :=
+    (RawConstellation.disjointUnion_odd Ψ' E o.val).trans (Option.some_get o.property).symm
+  let O : (Ψ'.disjointUnion E).Occurrence := ⟨2 * o.val + 1, by rw [hO]; rfl⟩
+  have hfree : ∀ (r : IndexedRay (Ψ'.disjointUnion E) O.val) {j : Nat}
+      (s : IndexedRay (Ψ'.disjointUnion E) j),
+      ¬ Dual S r.value s.value ∧ ¬ Dual S s.value r.value := by
+    intro r j s
+    obtain ⟨ρ, k, hρ⟩ := execution_ray_of_class hMGU classKA (classKA_entry hMGU)
+      (r.relabel (RawConstellation.disjointUnion_odd Ψ' E o.val).symm)
+    change Term.rename ρ.forward r.value = col true 1 .a at hρ
+    rw [dual_left_of_rename ρ hρ, dual_right_of_rename ρ hρ]
+    rcases ray_disjointUnion s with ⟨-, s₁, -, hs⟩ | ⟨-, s₂, -, hs⟩ <;> rw [← hs]
+    · rcases R_ray_cases s₁ with ⟨-, h⟩ | ⟨-, h⟩ <;> rw [h]
+      · exact ⟨fun h => absurd (dual_col_iff.mp h) (by decide),
+          fun h => absurd (dual_col_iff.mp h) (by decide)⟩
+      · exact ⟨(not_dual_dRay _).2, (not_dual_dRay _).1⟩
+    · obtain ⟨τ, μ, u, hτ⟩ := execution_ray_positive hMGU s₂
+      rw [dual_right_of_rename τ hτ, dual_left_of_rename τ hτ]
+      exact ⟨not_dual_pos_pos (f := 1), not_dual_pos_pos (f := 1)⟩
+  refine ⟨singleClass O hfree, ?_⟩
+  rw [singleClass_entry, show (Ψ'.disjointUnion E).starAt O = E.starAt o from
+    Option.get_of_eq_some _ hO, rayInjectiveExecutionRaw_starAt,
+    (rayInjectiveExecutionRaw_occurrences hMGU).rightInv]
+  exact classKA_entry hMGU
+
+/-- **`[+e(a)]` is not an entry of `Ex(Ψ′ ⊎ Ψ)`**: its ray would be an instance of a ray of
+`Ψ′ ⊎ Ψ` dual to no ray there (`template_of_entry`); the only ray of which `+e(a)` is an instance
+is `+e(X)`, which is dual to `Ψ′`'s `−e(b)`. -/
+theorem not_union_entry :
+    ¬ rayInjectiveExecutionEntries hMGU (Ψ'.disjointUnion Ψ) S (Quotient.mk _ starPlusEA) := by
+  rintro ⟨d, hd⟩
+  obtain ⟨_, t, ρ, μ, -, heq, ht⟩ := template_of_entry hMGU d hd ⟨0, Nat.zero_lt_one⟩
+  change Term.rename ρ.forward (col true 1 .a) = Term.subst μ t.value at heq
+  have hne : Arg.a ≠ .var := fun h => by cases h
+  rcases ray_disjointUnion t with ⟨-, t₁, -, hv⟩ | ⟨-, t₂, -, hv⟩ <;> rw [← hv] at heq
+  · rcases R_ray_cases t₁ with ⟨-, h⟩ | ⟨-, h⟩ <;> rw [h] at heq
+    · exact absurd (eq_of_rename_eq_subst heq hne).1 (by decide)
+    · exact rename_col_ne_subst_dRay heq
+  · rcases Ψ_ray_cases t₂ with ⟨-, -, h⟩ | ⟨-, -, h⟩ | ⟨-, h⟩ | ⟨-, h⟩ <;> rw [h] at heq
+    · exact absurd (eq_of_rename_eq_subst heq hne).1 (by decide)
+    · refine ht (⟨1, starEB.2, rfl, 0⟩ : IndexedRay (Ψ'.disjointUnion Ψ) 0) ?_
+      rw [← hv, h]
+      exact dual_col_iff.mpr ⟨rfl, rfl, rfl⟩
+    · exact absurd (eq_of_rename_eq_subst heq hne).2.1 (by decide)
+    · obtain ⟨-, -, hu⟩ := eq_of_rename_eq_subst heq hne
+      exact hu.elim (fun h => by cases h) (fun h => by cases h)
+
+end L1Fails
+
+open LocatedBehavioursExamples L1Fails in
+/-- **Row 5 of Table `tab:irredundance` holds**: without (L1), `[+e(a)]` is an entry of the staged
+side and not of the union. -/
+theorem exposedLinkableIrredundant_holds : ExposedLinkableIrredundant := fun hMGU =>
+  ⟨Ψ_objective, Ψ'_objective, fun _ _ _ => trivial, separatedFrom, not_exposedLinkable hMGU,
+    partnersSurvive hMGU, staged_entry hMGU, not_union_entry hMGU⟩
 
 end TranscendentalSyntax.SourceStellar.StagedExecutionWitnesses
