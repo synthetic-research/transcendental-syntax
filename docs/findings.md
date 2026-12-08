@@ -73,7 +73,7 @@ For each question: what is established, what is obstructed, and what is unknown.
   - K1 in its natural reading: natural witnesses between constellations are exactly presentation equivalences, under entries for all constellations and under class multiplicity when every ray is coloured; where they are more, supplied structure makes them so. So W2 is retired as a source of identifications, and W5 (#581) is the remaining candidate (IV.15) [checked by hand by the coordinator, with reported script checks].
 - **Obstructed:**
   - in the inhabited case-defined quotient, the distinct-point diagonal is not an admitted display map, since no admitted family there has an empty fibre (IV.5) [Lean];
-  - adding the empty type meets a trilemma: at the empty arrow, with the pole unchanged, the located arrow `∅` out of `0`, the identity law at it up to `≃_c` and the closure principle (B2) cannot all hold (IV.6) [Lean]; for every located arrow out of 0 that passes some test, by VET's extension (IV.6) [reported hand proof];
+  - adding the empty type meets a trilemma: at the specified wired cut, with the pole unchanged, the located arrow `∅` out of `0`, the identity law at it up to `≃_c` and the closure principle (B2) cannot all hold (IV.6) [Lean]; for every located arrow out of 0 that passes some test, by VET's extension (IV.6) [reported hand proof]. It is not a no-go theorem for empty fibres;
   - in R00, only constant families have comprehension (IV.3) [Lean];
   - R_c⁺ is set-level by construction, and for the specified cube action substituting a dimension does not commute with execution (IV.8) [reported hand proof].
 - **Unknown:**
