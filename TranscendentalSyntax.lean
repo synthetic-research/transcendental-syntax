@@ -82,6 +82,7 @@ import TranscendentalSyntax.PartialExecutionAbsorption
 import TranscendentalSyntax.PartialExecutionTreeComponents
 import TranscendentalSyntax.PartialExecutionTrees
 import TranscendentalSyntax.StagedExecution
+import TranscendentalSyntax.StagedExecutionContraction
 import TranscendentalSyntax.ExecutionRecolouring
 import TranscendentalSyntax.ExecutionSplitting
 import TranscendentalSyntax.RayTruncation

@@ -9,7 +9,115 @@ import TranscendentalSyntax.StagedExecution
 /-!
 # Staged execution: the contraction lift
 
-Work in progress (porter T1C): the generic decomposition of M1.
+`StagedExecution` states the contraction lift (`StagedContractionLift`), half of agent CMP's
+Theorem A1 (#58 record 7523996610, §1, as #58 records 7524947836 and 7525354140 correct and set
+it): with `Ψ` and `Ψ′` objective and (Sep), every correct saturated class over `Ψ′ ⊎ Ψ` has one
+over `Ψ′ ⊎ Ex(Ψ)` with the same entry. This module proves it (`stagedContractionLift_holds`), with
+the contraction as data: each **block** of a diagram over `Ψ′ ⊎ Ψ`, a component of its edges
+inside `Ψ`, is replaced by the star of `Ex(Ψ)` at the block's class.
+
+- **Parts along an edge predicate.** A predicate on the edges of a diagram, each dual for a
+  selection `S₀` (`DiagramOver.PartPredicate`), cuts it into **parts**, the components along those
+  edges, and **links**, the other edges; each vertex lies in one part, at a local vertex
+  (`PartPredicate.partOf`, `PartPredicate.localVertex`, `PartPredicate.partVertex`). Each part is a
+  diagram for `S₀` (`PartPredicate.decompositionPartOver`), ray-injective and correct when the
+  diagram is (`PartPredicate.decompositionPart_rayInjective`,
+  `PartPredicate.decompositionPart_correct`). Its free ports are the diagram's available ports at
+  its vertices that no edge in a part uses (`PartPredicate.decompositionPart_freePort_iff`). Parts
+  and links form gluing data (`PartPredicate.decompose`) whose gluing is isomorphic to the diagram
+  (`PartPredicate.decompose_isomorphism`, `PartPredicate.sourceDiagramOf_decompose`). This is
+  `DiagramDecomposition`'s construction for any predicate; `DiagramDecomposition` is the case of
+  the edges dual for `S₀`. An isomorphism that matches the predicates maps parts to parts
+  (`PartPredicate.partOf_iso_iff`, `PartPredicate.partIso`, `PartPredicate.partOf_iso`).
+- **Blocks.** On `Ψ′ ⊎ Ψ`, with `Ψ′` at the even labels and `Ψ` at the odd ones, the **odd
+  predicate** takes the edges between two odd labels (`DiagramOver.oddPredicate`,
+  `stagedParts`). Its parts are the blocks, at odd labels (`DiagramOver.IsBlock`,
+  `DiagramOver.block_label_odd`), and the vertices at stars of `Ψ′`, one by one, with no edge
+  (`DiagramOver.not_block_vertexCount`, `DiagramOver.not_block_edgeCount`). Isomorphisms keep the
+  odd predicate (`DiagramOver.oddPredicate_iso`), so they map blocks to blocks. A block, relabelled
+  onto `Ψ` (`blockDiagram`), is ray-injective and correct when the diagram is, and saturated under
+  (Sep) (`blockDiagram_saturated`): a link of `Ψ` at a free port of the block is one of `Ψ′ ⊎ Ψ`,
+  which the diagram's saturation forbids where none of its edges ends, and (Sep) where a link to
+  `Ψ′` ends. So each block has a class (`blockClass`).
+- **Contracted stars.** Each part contracts to a star of `Ψ′ ⊎ Ex(Ψ)` that is a variant of the
+  part's output star (`ContractedStar`, `StagedContraction.contractedStar`): a block to the star of
+  `Ex(Ψ)` at its class (`StagedContraction.blockContracted`), along a chosen isomorphism from its
+  class's aligned diagram onto it (`StagedContraction.blockIso`); a vertex at a star of `Ψ′` to that
+  star (`StagedContraction.singletonContracted`). The rays of a contracted star are the free ports
+  of its part (`StagedContraction.contractedPort`, `StagedContraction.contractedPort_value`,
+  `StagedContraction.blockContracted_port`).
+- **The contraction**, on `Ψ′ ⊎ Ex(Ψ)` (`StagedContraction.contraction`): one vertex per part, at
+  its contracted star, and one edge per link, between the positions of the link's ends. It is
+  ray-injective (`StagedContraction.contraction_rayInjective`). Its edges are dual, as `Ψ′ ⊎ Ψ` is
+  objective (`StagedContraction.contractionEdge_dual`). It is correct: a solution of the diagram,
+  carried to the contracted stars, solves every link (`StagedContraction.exists_contractedSolution`,
+  `StagedContraction.contractedSolution_solves`, `StagedContraction.contraction_correct`). It is
+  saturated: a ray of `Ψ′ ⊎ Ex(Ψ)` is a renamed plain instance of a ray of `Ψ′ ⊎ Ψ`
+  (`StagedContraction.stagedRay_instance`), so a link at a free port of the contraction gives one at
+  a free port of the diagram (`StagedContraction.contraction_saturated`).
+- **The entry.** The free ports of the contraction are those of the diagram
+  (`StagedContraction.contractionFreePorts`), and the two outputs are equivalent along them
+  (`StagedContraction.contraction_outputEquivalent`): a principal solution of either, carried to
+  the other, solves it (`StagedContraction.contraction_output_instance`,
+  `StagedContraction.union_output_instance`). So the contraction's class
+  (`StagedContraction.contractionClass`) has the entry of the class the diagram represents
+  (`StagedContraction.rayInjectiveExecution_contraction`), which proves the lift.
+
+**For the round trip (M6).** The round trip, that expanding the contraction gives the diagram back
+up to isomorphism, and the injectivity of the expansion on classes when the classes of `Ψ` are
+rigid, are to use: the decomposition, which applies to any diagram over `Ψ′ ⊎ Ψ`, expansions
+included (`PartPredicate.partOf`, `PartPredicate.partVertex`, `PartPredicate.localVertex`,
+`PartPredicate.decompose_isomorphism`), and its invariance (`PartPredicate.partIso`,
+`PartPredicate.partOf_iso`, `DiagramOver.oddPredicate_iso`); the blocks, their classes, occurrences
+and chosen isomorphisms (`DiagramOver.IsBlock`, `blockDiagram`, `blockClass`,
+`StagedContraction.blockOcc`, `StagedContraction.blockIso`); the rays of the contracted stars
+(`StagedContraction.contractedStar`, `StagedContraction.contractedPort`,
+`StagedContraction.contractedPort_value`, `StagedContraction.contractedStar_value`,
+`StagedContraction.blockContracted_port`, `StagedContraction.singletonPorts`); and the ports of the
+contraction (`StagedContraction.linkEndPos`, `StagedContraction.contraction_port`,
+`StagedContraction.portOrigin`, `StagedContraction.portOrigin_linkEnd`,
+`StagedContraction.portOrigin_injective`, `StagedContraction.contractionPortOf`,
+`StagedContraction.contractionFreePorts`). Their docstrings say "For M6".
+
+**Hypotheses.** Objectivity of `Ψ` and `Ψ′`, as that of `Ψ′ ⊎ Ψ`, is used only for the duality of
+the contraction's edges, and (Sep) only for the saturation of the blocks. `OpClosed S` is not used:
+`stagedContractionLift_holds` takes it because the target does.
+
+**Not claimed.** The expansion lift (`StagedExpansionLift`), the round trip and the surjection
+(`StagedExpansionSurjective`); that the blocks of an expansion are the classes it expands; anything
+about multiplicities.
+
+**Choices.**
+- The contraction is a `PresentedDiagram`, built from a presentation on `Ψ′ ⊎ Ψ` that satisfies
+  `StagedHypotheses`, not only an existential. The lift applies it to the class's representative on
+  the raw constellation (`RayInjectiveCorrectSaturatedDiagram.onRaw`).
+- A block is a part at an odd label (`DiagramOver.IsBlock`), so a vertex at a star of `Ψ` with no
+  edge inside `Ψ` is a block of its own, contracted to the star of `Ex(Ψ)` at its class.
+- Each block's isomorphism is chosen from its class's aligned diagram
+  (`RayInjectiveCorrectSaturatedDiagram.aligned`), the diagram whose free ports number the rays of
+  `Ex(Ψ)` (`execPort`), so that the round trip can invert it block by block.
+- `StagedContraction.portOrigin` is total in the position: outside the positions of the contracted
+  star, it gives a dummy port, at the part's first vertex.
+- The decomposition is generic in the predicate, so it restates `DiagramDecomposition`'s
+  construction instead of reusing it.
+
+**`Classical.choice`.** The parts depend on it, through the library's components of a graph
+(`FiniteMultigraph.component`), and so does every declaration about parts; so do the classes and
+the execution (`rayInjectiveExecutionRaw`, `execClass`,
+`RayInjectiveCorrectSaturatedDiagram.aligned`) and free rays (`DiagramOver.freeRay`). Here,
+`StagedContraction.blockIso` chooses an isomorphism,
+`PartPredicate.partEdgeBijection` decides the predicate classically, and
+`StagedContraction.exists_contractedSolution` chooses factors of a solution through the parts'
+principal solutions. Only the predicates and the hypotheses avoid it (`DiagramOver.PartPredicate`,
+`PartPredicate.restrictEdge`, `DiagramOver.oddPredicate`, `DiagramOver.oddPredicate_inPart`,
+`DiagramOver.oddPredicate_walk`, `DiagramOver.oddPredicate_iso`, `stagedParts`,
+`StagedHypotheses`), with two helpers (`PresentedDiagram.PortMap.principalProblemSolutionBack`,
+`RawStar.VariantMap.ofEq_rays_val`).
+
+Scope: the ray-injective reconstruction of ES2022's execution (Def 2.27), with ES2022's correctness
+and saturation as maximality (`rayInjectiveSaturated_iff_freePort_not_linkable`), under `hMGU`.
+The union is #174's `RawConstellation.disjointUnion`, and entries are α-classes of stars up to
+reindexing. The result is original, not a source's claim (#58 record 7523996610).
 -/
 
 namespace TranscendentalSyntax.SourceStellar
@@ -42,7 +150,7 @@ variable {δ : DiagramOver Ψ S} {S₀ : Bool → Nat → Prop} (B : δ.PartPred
 noncomputable abbrev partCount : Nat :=
   δ.graph.componentCount B.inPart
 
-/-- The part of a vertex. -/
+/-- The part of a vertex. For M6. -/
 noncomputable abbrev partOf (v : Fin δ.graph.vertexCount) :
     Fin B.partCount :=
   δ.graph.component B.inPart v
@@ -76,7 +184,7 @@ noncomputable def linkNumbering :
     IndexBijection (Fin B.links.length) {e // e ∈ B.links} :=
   IndexBijection.ofNodup _ FiniteMultigraph.linkList_nodup
 
-/-- Vertex `a` of part `k`, in the diagram. -/
+/-- Vertex `a` of part `k`, in the diagram. For M6. -/
 noncomputable def partVertex (k : Fin B.partCount) (a : Fin (B.partVertices k).length) :
     Fin δ.graph.vertexCount :=
   ((B.partVertexNumbering k).forward a).val
@@ -96,7 +204,7 @@ noncomputable def localIn (k : Fin B.partCount) (v : Fin δ.graph.vertexCount)
     (hv : v ∈ B.partVertices k) : Fin (B.partVertices k).length :=
   (B.partVertexNumbering k).backward ⟨v, hv⟩
 
-/-- A vertex, as a vertex of its part. -/
+/-- A vertex, as a vertex of its part. For M6. -/
 noncomputable def localVertex (v : Fin δ.graph.vertexCount) :
     Fin (B.partVertices (B.partOf v)).length :=
   B.localIn (B.partOf v) v (FiniteMultigraph.mem_componentVertices.mpr rfl)
@@ -255,7 +363,8 @@ theorem partGraph_connected (k : Fin B.partCount) : (B.partGraph k).Connected :=
   have hb := ((B.partVertexNumbering k).forward b).property
   have hab : δ.graph.PWalk B.inPart (B.partVertex k a)
       (B.partVertex k b) :=
-    FiniteMultigraph.component_eq_iff.mp ((B.partOf_partVertex k a).trans (B.partOf_partVertex k b).symm)
+    FiniteMultigraph.component_eq_iff.mp
+      ((B.partOf_partVertex k a).trans (B.partOf_partVertex k b).symm)
   have hw := B.partWalk hab ha hb
   rwa [B.localIn_partVertex k a ha, B.localIn_partVertex k b hb] at hw
 
@@ -418,7 +527,8 @@ theorem liftEnd_linkEnd (mono : ∀ p f, S₀ p f → S p f) (j : Fin B.links.le
   · exact RayPort.ext (B.partVertex_localVertex _) rfl
 
 private theorem usedBy_cond (e : Fin δ.graph.edgeCount) (b : Bool) :
-    PortUsedBy δ (cond b (δ.diagram.presentation.leftPort e) (δ.diagram.presentation.rightPort e)) e := by
+    PortUsedBy δ
+      (cond b (δ.diagram.presentation.leftPort e) (δ.diagram.presentation.rightPort e)) e := by
   cases b
   · exact Or.inr rfl
   · exact Or.inl rfl
@@ -577,15 +687,18 @@ private theorem edgeEnd_eq (mono : ∀ p f, S₀ p f → S p f) (E : (B.decompos
   · exact RayPort.ext (B.partVertex_localVertex _) rfl
 
 
-/-- **Gluing the parts gives the diagram back**, up to isomorphism. -/
-noncomputable def decompose_isomorphism (mono : ∀ p f, S₀ p f → S p f) (hi : DiagramRayInjective δ) :
+/-- **Gluing the parts gives the diagram back**, up to isomorphism. For M6. -/
+noncomputable def decompose_isomorphism (mono : ∀ p f, S₀ p f → S p f)
+    (hi : DiagramRayInjective δ) :
     DiagramOverIsomorphism ((B.decompose mono hi).diagramOver δ.identifies) δ where
   vertex := (B.decompositionData mono).vertexNumbering.trans (B.partVertexBijection mono)
   edge := (B.decompositionData mono).edgeNumbering.trans (B.partEdgeBijection mono)
   starLabel v := by
-    show (B.decompositionData mono).vertexLabel ((B.decompositionData mono).vertexNumbering.forward v) =
+    show (B.decompositionData mono).vertexLabel
+        ((B.decompositionData mono).vertexNumbering.forward v) =
       δ.diagram.presentation.map.vertex
-        ((B.partVertexBijection mono).forward ((B.decompositionData mono).vertexNumbering.forward v))
+        ((B.partVertexBijection mono).forward
+          ((B.decompositionData mono).vertexNumbering.forward v))
     generalize (B.decompositionData mono).vertexNumbering.forward v = x
     obtain ⟨k, a⟩ := x
     rfl
@@ -637,7 +750,8 @@ theorem decompositionPart_correct (hc : δ.correct2022) (k : Fin B.partCount) :
         (B.partVertex_source k f'))).trans
       ((congrArg (ScopedTerm.substAcross κ) (hθ e)).trans
         ((ScopedTerm.subst_fromTerm_of_eq θk _ θ _ κ (fun _ => rfl) R).trans
-          (congrArg (fun v => ScopedTerm.substAcross κ (ScopedTerm.subst θ (ScopedTerm.fromTerm v R)))
+          (congrArg
+            (fun v => ScopedTerm.substAcross κ (ScopedTerm.subst θ (ScopedTerm.fromTerm v R)))
             (B.partVertex_target k f'))).symm)
   exact key f
 
@@ -696,7 +810,7 @@ theorem partOf_iso_iff (h : DiagramOverIsomorphism δ ε) (B' : ε.PartPredicate
       (walk_iso B h B' (fun e => (hB e).mp) (FiniteMultigraph.component_eq_iff.mp hvw))
 
 /-- **The parts correspond along an isomorphism**: a part of `B` goes to the part of `B'`
-of the image of any of its vertices (`partOf_iso`). -/
+of the image of any of its vertices (`partOf_iso`). For M6. -/
 noncomputable def partIso (h : DiagramOverIsomorphism δ ε) (B' : ε.PartPredicate S₀')
     (hB : ∀ e, B.inPart e ↔ B'.inPart (h.edge.forward e)) :
     IndexBijection (Fin B.partCount) (Fin B'.partCount) where
@@ -705,7 +819,8 @@ noncomputable def partIso (h : DiagramOverIsomorphism δ ε) (B' : ε.PartPredic
   leftInv k := by
     let k' := B'.partOf (h.vertex.forward (B.partVertex k (B.firstLocal k)))
     show B.partOf (h.vertex.backward (B'.partVertex k' (B'.firstLocal k'))) = k
-    have hb : B'.partOf (h.vertex.forward (h.vertex.backward (B'.partVertex k' (B'.firstLocal k')))) =
+    have hb : B'.partOf
+        (h.vertex.forward (h.vertex.backward (B'.partVertex k' (B'.firstLocal k')))) =
         B'.partOf (h.vertex.forward (B.partVertex k (B.firstLocal k))) := by
       rw [h.vertex.rightInv]
       exact B'.partOf_partVertex k' _
@@ -720,7 +835,7 @@ noncomputable def partIso (h : DiagramOverIsomorphism δ ε) (B' : ε.PartPredic
     rw [h.vertex.rightInv] at h'
     exact h'.trans (B'.partOf_partVertex k _)
 
-/-- The part of the image of a vertex is the image of its part. -/
+/-- The part of the image of a vertex is the image of its part. For M6. -/
 theorem partOf_iso (h : DiagramOverIsomorphism δ ε) (B' : ε.PartPredicate S₀')
     (hB : ∀ e, B.inPart e ↔ B'.inPart (h.edge.forward e)) (v : Fin δ.graph.vertexCount) :
     B'.partOf (h.vertex.forward v) = (B.partIso h B' hB).forward (B.partOf v) :=
@@ -748,7 +863,7 @@ theorem oddPredicate_inPart {e : Fin δ.graph.edgeCount} :
 
 /-- **An isomorphism matches the odd predicates**: it keeps the labels, and sends the ends
 of an edge to the ends of its image. So it maps blocks to blocks
-(`PartPredicate.partOf_iso`). -/
+(`PartPredicate.partOf_iso`). For M6. -/
 theorem oddPredicate_iso {ε : DiagramOver Ψ S} (h : DiagramOverIsomorphism δ ε)
     (e : Fin δ.graph.edgeCount) :
     δ.oddPredicate.inPart e ↔ ε.oddPredicate.inPart (h.edge.forward e) := by
@@ -798,7 +913,7 @@ theorem oddPredicate_partOf {v w : Fin δ.graph.vertexCount}
 /-- A **block**: a part of the odd predicate whose first vertex is at an odd label. Then all
 its labels are odd (`block_label_odd`). Any other part is one vertex at an even label
 (`not_block_vertex`, `not_block_label`, `not_block_vertexCount`) with no edge
-(`not_block_edgeCount`). -/
+(`not_block_edgeCount`). For M6. -/
 abbrev IsBlock (k : Fin δ.oddPredicate.partCount) : Prop :=
   δ.diagram.presentation.map.vertex (δ.oddPredicate.partVertex k (δ.oddPredicate.firstLocal k))
     % 2 = 1
@@ -874,12 +989,13 @@ noncomputable abbrev stagedPart (k : Fin (stagedParts δ).partCount) :
   (stagedParts δ).decompositionPartOver k
 
 /-- The map that takes block `k` to `Ψ`: each label `i`, odd, to `i / 2`. -/
-noncomputable def blockMap (k : Fin (stagedParts δ).partCount) (hk : (presentedDiagramOver δ).IsBlock k) :
+noncomputable def blockMap (k : Fin (stagedParts δ).partCount)
+    (hk : (presentedDiagramOver δ).IsBlock k) :
     ((stagedParts δ).decompositionPart k).PortMap Ψ S :=
   ((stagedParts δ).decompositionPart k).relabelMap (fun i => i / 2) fun a =>
     (RawConstellation.disjointUnion_of_odd Ψ' Ψ (DiagramOver.block_label_odd hk a)).symm
 
-/-- **Block `k`, over `Ψ`**: the part, relabelled by `blockMap`. -/
+/-- **Block `k`, over `Ψ`**: the part, relabelled by `blockMap`. For M6. -/
 noncomputable def blockDiagram (k : Fin (stagedParts δ).partCount)
     (hk : (presentedDiagramOver δ).IsBlock k) : PresentedDiagram Ψ S :=
   (blockMap δ k hk).diagram
@@ -927,7 +1043,8 @@ private theorem block_not_linkable (hi : DiagramRayInjective (presentedDiagramOv
     rcases he with he | he
     · have hsrc : (δ.presentation.map.edge e).source = δ.presentation.map.vertex P.vertex := by
         rw [δ.presentation.map.preservesSource e]
-        exact congrArg (fun q : RayPort δ.presentation.graph => δ.presentation.map.vertex q.vertex) he
+        exact congrArg
+          (fun q : RayPort δ.presentation.graph => δ.presentation.map.vertex q.vertex) he
       have hval : (δ.presentation.map.edge e).left.value = s.value :=
         IndexedRay.value_eq_of_position ((δ.presentation.map.edge e).left.castOcc hsrc) s'
           ((congrArg RayPort.position he).trans hs.symm)
@@ -946,7 +1063,8 @@ private theorem block_not_linkable (hi : DiagramRayInjective (presentedDiagramOv
       exact hsep s t t' hst (by rw [← hval]; exact (δ.presentation.map.edge e).dual)
     · have htgt : (δ.presentation.map.edge e).target = δ.presentation.map.vertex P.vertex := by
         rw [δ.presentation.map.preservesTarget e]
-        exact congrArg (fun q : RayPort δ.presentation.graph => δ.presentation.map.vertex q.vertex) he
+        exact congrArg
+          (fun q : RayPort δ.presentation.graph => δ.presentation.map.vertex q.vertex) he
       have hval : (δ.presentation.map.edge e).right.value = s.value :=
         IndexedRay.value_eq_of_position ((δ.presentation.map.edge e).right.castOcc htgt) s'
           ((congrArg RayPort.position he).trans hs.symm)
@@ -993,7 +1111,8 @@ theorem blockDiagram_saturated (hi : DiagramRayInjective (presentedDiagramOver �
     cases out <;> simp only [cond] at hd' ⊢ <;> omega
   cases out with
   | true =>
-      exact block_not_linkable δ hi hsat hsep k hk p hp (d.left.castOcc hd) hpos d.right d.dual hlink
+      exact block_not_linkable δ hi hsat hsep k hk p hp (d.left.castOcc hd) hpos d.right d.dual
+        hlink
   | false =>
       exact block_not_linkable δ hi hsat hsep k hk p hp (d.right.castOcc hd) hpos d.left
         d.dual.symm hlink
@@ -1063,7 +1182,7 @@ variable {σ : Signature} (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUE
   {Ψ Ψ' : RawConstellation σ} {S : Bool → Nat → Prop}
   {δ : PresentedDiagram (Ψ'.disjointUnion Ψ) S} (h : StagedHypotheses δ)
 
-/-- The occurrence of `Ex(Ψ)` at the class of a block. -/
+/-- The occurrence of `Ex(Ψ)` at the class of a block. For M6. -/
 noncomputable def blockOcc (k : Fin (stagedParts δ).partCount)
     (hk : (presentedDiagramOver δ).IsBlock k) : (rayInjectiveExecutionRaw hMGU Ψ S).Occurrence :=
   (rayInjectiveExecutionRaw_occurrences hMGU).backward (blockClass h k hk)
@@ -1160,9 +1279,10 @@ theorem blockContracted_port (k : Fin (stagedParts δ).partCount)
       (blockContracted hMGU h k hk).occurrence).1) :
     (((blockContracted hMGU h k hk).variant.rays.trans
         (stagedPart δ k).freePortOrder).forward z).val =
-      ((blockIso hMGU h k hk).freePortBijection.forward ((execPort hMGU (blockOcc hMGU h k hk)).forward
-        ((RawStar.VariantMap.ofEq (RawConstellation.disjointUnion_starAt_inr Ψ' _ _)).rays.forward
-          z))).val := by
+      ((blockIso hMGU h k hk).freePortBijection.forward
+        ((execPort hMGU (blockOcc hMGU h k hk)).forward
+          ((RawStar.VariantMap.ofEq (RawConstellation.disjointUnion_starAt_inr Ψ' _ _)).rays.forward
+            z))).val := by
   let W := (blockIso hMGU h k hk).freePortBijection.forward
     ((execPort hMGU (blockOcc hMGU h k hk)).forward
       ((RawStar.VariantMap.ofEq (RawConstellation.disjointUnion_starAt_inr Ψ' _ _)).rays.forward z))
@@ -1198,20 +1318,23 @@ theorem singleton_local {k : Fin (stagedParts δ).partCount}
   Fin.ext (Nat.lt_one_iff.mp (Nat.lt_of_lt_of_eq a.isLt (DiagramOver.not_block_vertexCount hk)))
 
 /-- The occurrence of `Ψ′` at a part that is not a block: the star of its vertex. -/
-noncomputable def singletonOcc {k : Fin (stagedParts δ).partCount} (hk : ¬ (presentedDiagramOver δ).IsBlock k) :
+noncomputable def singletonOcc {k : Fin (stagedParts δ).partCount}
+    (hk : ¬ (presentedDiagramOver δ).IsBlock k) :
     Ψ'.Occurrence :=
   ⟨firstLabel δ k / 2, by
     have hd : (Ψ'.disjointUnion Ψ (firstLabel δ k)).isSome := δ.presentation.map.vertexDefined _
     rwa [RawConstellation.disjointUnion_of_even Ψ' Ψ (firstLabel_even hk)] at hd⟩
 
 /-- The ray at a position of that star, as a ray of `Ψ′ ⊎ Ψ` at the part's vertex. -/
-noncomputable def singletonRay {k : Fin (stagedParts δ).partCount} (hk : ¬ (presentedDiagramOver δ).IsBlock k)
-    (z : Fin (Ψ'.starAt (singletonOcc δ hk)).1) : IndexedRay (Ψ'.disjointUnion Ψ) (firstLabel δ k) :=
+noncomputable def singletonRay {k : Fin (stagedParts δ).partCount}
+    (hk : ¬ (presentedDiagramOver δ).IsBlock k) (z : Fin (Ψ'.starAt (singletonOcc δ hk)).1) :
+    IndexedRay (Ψ'.disjointUnion Ψ) (firstLabel δ k) :=
   (Ψ'.rayAt (singletonOcc δ hk) z).relabel
     (RawConstellation.disjointUnion_of_even Ψ' Ψ (firstLabel_even hk))
 
 /-- Every position of that star is a free port of the part, which has no edge. -/
-theorem singleton_free {k : Fin (stagedParts δ).partCount} (hk : ¬ (presentedDiagramOver δ).IsBlock k)
+theorem singleton_free {k : Fin (stagedParts δ).partCount}
+    (hk : ¬ (presentedDiagramOver δ).IsBlock k)
     (z : Fin (Ψ'.starAt (singletonOcc δ hk)).1) :
     FreePort (stagedPart δ k) ⟨(stagedParts δ).firstLocal k, z.val⟩ :=
   ⟨portAvailable_of_ray _ _ (singletonRay δ hk z) rfl, fun ⟨e, _⟩ =>
@@ -1231,8 +1354,9 @@ private theorem singleton_position_lt {k : Fin (stagedParts δ).partCount}
   rw [← hr]
   exact r.index.isLt
 
-/-- **The ray positions of that star are the part's free ports.** -/
-noncomputable def singletonPorts {k : Fin (stagedParts δ).partCount} (hk : ¬ (presentedDiagramOver δ).IsBlock k) :
+/-- **The ray positions of that star are the part's free ports.** For M6. -/
+noncomputable def singletonPorts {k : Fin (stagedParts δ).partCount}
+    (hk : ¬ (presentedDiagramOver δ).IsBlock k) :
     IndexBijection (Fin (Ψ'.starAt (singletonOcc δ hk)).1) {p // FreePort (stagedPart δ k) p} where
   forward z := ⟨⟨(stagedParts δ).firstLocal k, z.val⟩, singleton_free δ hk z⟩
   backward p := ⟨p.val.position, singleton_position_lt δ hk p⟩
@@ -1251,8 +1375,9 @@ noncomputable def singletonVariant {k : Fin (stagedParts δ).partCount}
   rays := (singletonPorts δ hk).trans (stagedPart δ k).freePortOrder.symm
   permutation := VariablePermutation.identity
   maps z := by
-    have hcode : ∀ t : Term σ, Term.rename ((ScopeCode.forFin (stagedPart δ k).graph.vertexCount).encode
-        ((stagedParts δ).firstLocal k)) t = t := by
+    have hcode : ∀ t : Term σ,
+        Term.rename ((ScopeCode.forFin (stagedPart δ k).graph.vertexCount).encode
+          ((stagedParts δ).firstLocal k)) t = t := by
       intro t
       have h1 : (ScopeCode.forFin (stagedPart δ k).graph.vertexCount).encode
           ((stagedParts δ).firstLocal k) = id := funext fun x => by
@@ -1279,7 +1404,8 @@ noncomputable def singletonVariant {k : Fin (stagedParts δ).partCount}
 
 /-- **The contracted star of a part that is not a block**: its own star of `Ψ′`, at the
 occurrence `2i` of `Ψ′ ⊎ Ex(Ψ)`. -/
-noncomputable def singletonContracted (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists σ (Fin n))
+noncomputable def singletonContracted
+    (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists σ (Fin n))
     {k : Fin (stagedParts δ).partCount} (hk : ¬ (presentedDiagramOver δ).IsBlock k) :
     ContractedStar (stagedPart δ k) (Ψ'.disjointUnion (rayInjectiveExecutionRaw hMGU Ψ S)) where
   occurrence := (RawConstellation.disjointUnionOccurrences Ψ' _).backward (.inl (singletonOcc δ hk))
@@ -1332,7 +1458,8 @@ theorem contractedPort_value (k : Fin (stagedParts δ).partCount)
       Term.subst (fun x => ((contractedStar hMGU h k).solution.substitution
           ((contractedPort hMGU h k).forward z).val.vertex x).toSource (ScopeCode.forFin _))
         ((stagedPart δ k).freeRay ((contractedPort hMGU h k).forward z)).value :=
-  ((contractedStar hMGU h k).variant.maps z).trans (SourceDualDescent.toSource_subst_fromTerm _ _ _ _)
+  ((contractedStar hMGU h k).variant.maps z).trans
+    (SourceDualDescent.toSource_subst_fromTerm _ _ _ _)
 
 end Stars
 
@@ -1414,7 +1541,7 @@ noncomputable abbrev linkEndFree (j : Fin (stagedParts δ).links.length) (b : Bo
     {p // FreePort (stagedPart δ (linkEndPart j b)) p} :=
   ⟨linkEndLocal j b, linkEndLocal_free h j b⟩
 
-/-- The position of an end of a link in the contracted star of its part. -/
+/-- The position of an end of a link in the contracted star of its part. For M6. -/
 noncomputable def linkEndPos (j : Fin (stagedParts δ).links.length) (b : Bool) :
     Fin ((Ψ'.disjointUnion (rayInjectiveExecutionRaw hMGU Ψ S)).starAt
       (contractedStar hMGU h (linkEndPart j b)).occurrence).1 :=
@@ -1423,7 +1550,8 @@ noncomputable def linkEndPos (j : Fin (stagedParts δ).links.length) (b : Bool) 
 /-- The ray of `δ` at an end of a link, at its part's vertex. -/
 noncomputable def linkEndSource (j : Fin (stagedParts δ).links.length) (b : Bool) :
     IndexedRay (Ψ'.disjointUnion Ψ)
-      ((stagedPart δ (linkEndPart j b)).diagram.presentation.map.vertex (linkEndLocal j b).vertex) :=
+      ((stagedPart δ (linkEndPart j b)).diagram.presentation.map.vertex
+        (linkEndLocal j b).vertex) :=
   (linkEndRay j b).castOcc
     (congrArg δ.presentation.map.vertex ((stagedParts δ).partVertex_localVertex _).symm)
 
@@ -1469,7 +1597,8 @@ theorem linkEnd_underlying (j : Fin (stagedParts δ).links.length) (b : Bool) :
     (congrArg (Term.rename _) ((ScopedTerm.toSource_underlying c _).trans
       (congrArg (ScopedTerm.toSource c)
         ((ScopedTerm.underlying_subst_plain _ u.plain_substitution _).trans
-          (congrArg (ScopedTerm.subst u.substitution) (ScopedTerm.fromTerm_underlying a r).symm))))))
+          (congrArg (ScopedTerm.subst u.substitution)
+            (ScopedTerm.fromTerm_underlying a r).symm))))))
 
 /-- The rays of `δ` at the two ends of a link are dual. -/
 theorem linkEnd_dual (j : Fin (stagedParts δ).links.length) :
@@ -1524,11 +1653,13 @@ theorem exists_contractedSolution
         ((stagedParts δ).partVertex_source k f))).trans
       ((congrArg (ScopedTerm.substAcross κ) (hθ e)).trans
         ((ScopedTerm.substAcross_fromTerm_of_eq (ζ k) _ θ _ κ (fun _ => rfl) R).trans
-          (congrArg (fun v => ScopedTerm.substAcross κ (ScopedTerm.subst θ (ScopedTerm.fromTerm v R)))
+          (congrArg
+            (fun v => ScopedTerm.substAcross κ (ScopedTerm.subst θ (ScopedTerm.fromTerm v R)))
             ((stagedParts δ).partVertex_target k f))).symm)
   -- It factors through the part's principal solution.
   have hfactor : ∀ k, ∃ ρ : Fin (stagedPart δ k).graph.vertexCount → Nat → ScopedTerm σ (Fin n),
-      ∀ v x, ζ k v x = ScopedTerm.substAcross ρ ((contractedStar hMGU h k).solution.substitution v x) :=
+      ∀ v x, ζ k v x =
+        ScopedTerm.substAcross ρ ((contractedStar hMGU h k).solution.substitution v x) :=
     fun k => (contractedStar hMGU h k).solution.factor_substAcross ((stagedParts δ).firstLocal k)
       (ζ k) (hζ k)
   let ρ := fun k => Classical.choose (hfactor k)
@@ -1537,7 +1668,8 @@ theorem exists_contractedSolution
     fun k => Classical.choose_spec (hfactor k)
   -- The factors, read through the variants.
   let dec := fun k (z : Nat) => ScopeCode.forFinDecode (stagedPart δ k).graph.vertexCount
-    ((stagedParts δ).partVertices_length_pos k) ((contractedStar hMGU h k).variant.permutation.forward z)
+    ((stagedParts δ).partVertices_length_pos k)
+    ((contractedStar hMGU h k).variant.permutation.forward z)
   let τ : Fin (stagedParts δ).partCount → Nat → ScopedTerm σ (Fin n) := fun k z =>
     ρ k (dec k z).1 (dec k z).2
   refine ⟨τ, fun k a t => ?_⟩
@@ -1599,7 +1731,8 @@ theorem contractedSolution_solves
           (Term.underlying (linkEndRay j b).value))) := fun b =>
     (congrArg (fun T => ScopedTerm.substAcross τ (ScopedTerm.fromTerm (linkEndPart j b) T))
       (linkEnd_underlying hMGU h j b)).trans
-      ((hτ (linkEndPart j b) (linkEndLocal j b).vertex (Term.underlying (linkEndRay j b).value)).trans
+      ((hτ (linkEndPart j b) (linkEndLocal j b).vertex
+        (Term.underlying (linkEndRay j b).value)).trans
         (congrArg (fun v => ScopedTerm.substAcross κ (ScopedTerm.subst θ
           (ScopedTerm.fromTerm v (Term.underlying (linkEndRay j b).value))))
           ((stagedParts δ).partVertex_localVertex _)))
@@ -1648,9 +1781,11 @@ theorem contractionEdge_dual (hobj : (Ψ'.disjointUnion Ψ).Objective)
   rw [linkEnd_value_subst hMGU h j true, linkEnd_value_subst hMGU h j false, hu, hv]
   refine dual_prefix_of_erased_instances S pol f hf _ _ ?_ ?_ hp hn _ _ hlink
   · exact fun i => ((hpu i).subst_closed _ fun x =>
-      PlainScopedTerm.toSource _ ((contractedStar hMGU h _).solution.plain_substitution _ x)).rename _
+      PlainScopedTerm.toSource _
+        ((contractedStar hMGU h _).solution.plain_substitution _ x)).rename _
   · exact fun i => ((hpv i).subst_closed _ fun x =>
-      PlainScopedTerm.toSource _ ((contractedStar hMGU h _).solution.plain_substitution _ x)).rename _
+      PlainScopedTerm.toSource _
+        ((contractedStar hMGU h _).solution.plain_substitution _ x)).rename _
 
 end Solutions
 
@@ -1669,7 +1804,8 @@ noncomputable def contractionEdge (j : Fin (stagedParts δ).links.length) :
   source := (contractedStar hMGU h (linkEndPart j true)).occurrence.val
   target := (contractedStar hMGU h (linkEndPart j false)).occurrence.val
   left := (Ψ'.disjointUnion (rayInjectiveExecutionRaw hMGU Ψ S)).rayAt _ (linkEndPos hMGU h j true)
-  right := (Ψ'.disjointUnion (rayInjectiveExecutionRaw hMGU Ψ S)).rayAt _ (linkEndPos hMGU h j false)
+  right := (Ψ'.disjointUnion (rayInjectiveExecutionRaw hMGU Ψ S)).rayAt _
+    (linkEndPos hMGU h j false)
   dual := contractionEdge_dual hMGU h hobj j
 
 /-- The skeleton of the decomposition: one vertex per part, one edge per link. -/
@@ -1693,7 +1829,7 @@ noncomputable def contractionDiagramPresentation :
   ⟨contractionGraph (δ := δ), contractionHomomorphism hMGU h hobj⟩
 
 /-- The ports of the contraction at the ends of a link: the positions of the link's ends in
-the contracted stars of their parts. -/
+the contracted stars of their parts. For M6. -/
 theorem contraction_port (j : Fin (stagedParts δ).links.length) (b : Bool) :
     cond b ((contractionDiagramPresentation hMGU h hobj).leftPort j)
         ((contractionDiagramPresentation hMGU h hobj).rightPort j) =
@@ -1726,7 +1862,8 @@ theorem portOrigin_of_lt (k : Fin (stagedParts δ).partCount) {z : Nat}
   unfold portOrigin
   exact dite_eq_left hz
 
-/-- The port of `δ` an end of a link of the contraction comes from is the link's end. -/
+/-- The port of `δ` an end of a link of the contraction comes from is the link's end. For
+M6. -/
 theorem portOrigin_linkEnd (j : Fin (stagedParts δ).links.length) (b : Bool) :
     portOrigin hMGU h (linkEndPart j b) (linkEndPos hMGU h j b).val =
       cond b (δ.presentation.leftPort ((stagedParts δ).linkAt j))
@@ -1839,8 +1976,9 @@ theorem stagedRay_instance {j : Nat}
     have hlab : (Ψ'.disjointUnion Ψ) (2 * i + 1) = Ψ i :=
       (RawConstellation.disjointUnion_of_odd Ψ' Ψ (by omega)).trans (congrArg Ψ (by omega))
     refine ⟨2 * i + 1, r'.relabel hlab, ρ₂, fun x => μ₂ ((ρ i).backward x), fun x => hμ₂ _, ?_⟩
-    exact h₂.trans ((congrArg (Term.subst μ₂) (Term.rename_backward_forward (ρ i) r₂.value).symm).trans
-      (Term.subst_rename _ (ρ i).backward μ₂))
+    exact h₂.trans
+      ((congrArg (Term.subst μ₂) (Term.rename_backward_forward (ρ i) r₂.value).symm).trans
+        (Term.subst_rename _ (ρ i).backward μ₂))
 
 variable {δ : PresentedDiagram (Ψ'.disjointUnion Ψ) S} (h : StagedHypotheses δ)
   (hobj : (Ψ'.disjointUnion Ψ).Objective)
@@ -1856,7 +1994,8 @@ theorem portOrigin_injective {k k' : Fin (stagedParts δ).partCount} {z z' : Nat
   unfold portOrigin at heq
   rw [dite_eq_left hz, dite_eq_left hz'] at heq
   have hk : k = k' := by
-    have hv := congrArg (fun P : RayPort δ.presentation.graph => (stagedParts δ).partOf P.vertex) heq
+    have hv :=
+      congrArg (fun P : RayPort δ.presentation.graph => (stagedParts δ).partOf P.vertex) heq
     exact ((stagedParts δ).partOf_partVertex k _).symm.trans
       (hv.trans ((stagedParts δ).partOf_partVertex k' _))
   subst hk
@@ -1914,12 +2053,15 @@ private theorem contraction_not_linkable (k : Fin (stagedParts δ).partCount)
   have hzz : zz.val = z := hnear
   let fp := (contractedPort hMGU h k).forward zz
   have hnearval : Term.rename (contractedStar hMGU h k).variant.permutation.forward near.value =
-      Term.subst (fun x => ((contractedStar hMGU h k).solution.substitution fp.val.vertex x).toSource
-        (ScopeCode.forFin _)) ((stagedPart δ k).freeRay fp).value := by
+      Term.subst (fun x =>
+          ((contractedStar hMGU h k).solution.substitution fp.val.vertex x).toSource
+            (ScopeCode.forFin _))
+        ((stagedPart δ k).freeRay fp).value := by
     rw [IndexedRay.value_eq near]
     exact contractedPort_value hMGU h k zz
-  have hμ : ∀ x, PlainTerm (((contractedStar hMGU h k).solution.substitution fp.val.vertex x).toSource
-      (ScopeCode.forFin (stagedPart δ k).graph.vertexCount)) :=
+  have hμ : ∀ x, PlainTerm
+      (((contractedStar hMGU h k).solution.substitution fp.val.vertex x).toSource
+        (ScopeCode.forFin (stagedPart δ k).graph.vertexCount)) :=
     fun x => PlainScopedTerm.toSource _ ((contractedStar hMGU h k).solution.plain_substitution _ x)
   obtain ⟨j₃, far', ρ₂, μ₂, hμ₂, h₂⟩ := stagedRay_instance hMGU far
   -- The port of `δ`, free since no link of the contraction ends here.
@@ -1933,7 +2075,8 @@ private theorem contraction_not_linkable (k : Fin (stagedParts δ).partCount)
       have hd1 := dual_rename S _ _ (contractedStar hMGU h k).variant.permutation ρ₂ hdual
       rw [hnearval, h₂] at hd1
       have hd2 := SourceDualDescent.dual_of_subst S _ _ _ _
-        (HasSelectedColour.of_subst_plain hμ hd1.1) (HasSelectedColour.of_subst_plain hμ₂ hd1.2.1) hd1
+        (HasSelectedColour.of_subst_plain hμ hd1.1) (HasSelectedColour.of_subst_plain hμ₂ hd1.2.1)
+        hd1
       exact ⟨true,
         { source := δ.presentation.map.vertex Pt.vertex, target := j₃,
           left := (stagedPart δ k).freeRay fp, right := far', dual := hd2 },
@@ -1942,7 +2085,8 @@ private theorem contraction_not_linkable (k : Fin (stagedParts δ).partCount)
       have hd1 := dual_rename S _ _ ρ₂ (contractedStar hMGU h k).variant.permutation hdual
       rw [hnearval, h₂] at hd1
       have hd2 := SourceDualDescent.dual_of_subst S _ _ _ _
-        (HasSelectedColour.of_subst_plain hμ₂ hd1.1) (HasSelectedColour.of_subst_plain hμ hd1.2.1) hd1
+        (HasSelectedColour.of_subst_plain hμ₂ hd1.1) (HasSelectedColour.of_subst_plain hμ hd1.2.1)
+        hd1
       exact ⟨false,
         { source := j₃, target := δ.presentation.map.vertex Pt.vertex,
           left := far', right := (stagedPart δ k).freeRay fp, dual := hd2 },
@@ -2055,8 +2199,8 @@ theorem contractionPortOf_free (p : {p // FreePort (presentedDiagramOver δ) p})
     · exact ⟨true, hj⟩
     · exact ⟨false, hj⟩
   obtain ⟨b, hb⟩ := hend
-  have hb' : (⟨linkEndPart j b, (linkEndPos hMGU h j b).val⟩ : RayPort (contractionGraph (δ := δ))) =
-      contractionPortOf hMGU h p :=
+  have hb' : (⟨linkEndPart j b, (linkEndPos hMGU h j b).val⟩ :
+      RayPort (contractionGraph (δ := δ))) = contractionPortOf hMGU h p :=
     (contraction_port hMGU h hobj j b).symm.trans hb
   have ho : cond b (δ.presentation.leftPort ((stagedParts δ).linkAt j))
       (δ.presentation.rightPort ((stagedParts δ).linkAt j)) = p.val :=
@@ -2074,7 +2218,8 @@ backwards through `contractionPortOf`. For M6. -/
 noncomputable def contractionFreePorts :
     IndexBijection {q // FreePort (presentedDiagramOver (contraction hMGU h hobj)) q}
       {p // FreePort (presentedDiagramOver δ) p} where
-  forward q := ⟨portOrigin (δ := δ) hMGU h q.val.vertex q.val.position, portOrigin_free hMGU h hobj q⟩
+  forward q :=
+    ⟨portOrigin (δ := δ) hMGU h q.val.vertex q.val.position, portOrigin_free hMGU h hobj q⟩
   backward p := ⟨contractionPortOf hMGU h p, contractionPortOf_free hMGU h hobj p⟩
   leftInv q := by
     apply Subtype.ext
@@ -2091,7 +2236,7 @@ noncomputable def contractionFreePorts :
   rightInv p := Subtype.ext (portOrigin_contractionPortOf hMGU h p)
 
 /-- **The ray of a contracted star at a position**: the free ray of the part there, under the
-part's principal solution, reified and renamed back by the variant. -/
+part's principal solution, reified and renamed back by the variant. For M6. -/
 theorem contractedStar_value (k : Fin (stagedParts δ).partCount)
     (z : Fin ((Ψ'.disjointUnion (rayInjectiveExecutionRaw hMGU Ψ S)).starAt
       (contractedStar hMGU h k).occurrence).1) :
@@ -2105,7 +2250,8 @@ theorem contractedStar_value (k : Fin (stagedParts δ).partCount)
   (Term.rename_backward_forward _ _).symm.trans (congrArg (Term.rename _)
     ((contractedPort_value hMGU h k z).trans (SourceDualDescent.toSource_subst_fromTerm
       (ScopeCode.forFin (stagedPart δ k).graph.vertexCount)
-      (contractedStar hMGU h k).solution.substitution ((contractedPort hMGU h k).forward z).val.vertex
+      (contractedStar hMGU h k).solution.substitution
+      ((contractedPort hMGU h k).forward z).val.vertex
       ((stagedPart δ k).freeRay ((contractedPort hMGU h k).forward z)).value).symm))
 
 /-- The free ray term of the contraction at a free port: the ray of the contracted star at
