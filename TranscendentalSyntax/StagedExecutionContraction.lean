@@ -1329,6 +1329,295 @@ theorem contractedPort_value (k : Fin (stagedParts δ).partCount)
 
 end Stars
 
+/-! ### The ends of the links -/
+
+section Links
+
+variable {σ : Signature} (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists σ (Fin n))
+  {Ψ Ψ' : RawConstellation σ} {S : Bool → Nat → Prop}
+  {δ : PresentedDiagram (Ψ'.disjointUnion Ψ) S} (h : StagedHypotheses δ)
+
+/-- The vertex of `δ` at an end of link `j`: its source end (`true`) or its target end
+(`false`). -/
+noncomputable abbrev linkEndVertex (j : Fin (stagedParts δ).links.length) (b : Bool) :
+    Fin δ.presentation.graph.vertexCount :=
+  cond b (δ.presentation.graph.source ((stagedParts δ).linkAt j))
+    (δ.presentation.graph.target ((stagedParts δ).linkAt j))
+
+/-- The ray of `δ` at an end of a link, at its vertex. -/
+noncomputable def linkEndRay (j : Fin (stagedParts δ).links.length) :
+    (b : Bool) → IndexedRay (Ψ'.disjointUnion Ψ) (δ.presentation.map.vertex (linkEndVertex j b))
+  | true => (δ.presentation.map.edge ((stagedParts δ).linkAt j)).left.castOcc
+      (δ.presentation.map.preservesSource _)
+  | false => (δ.presentation.map.edge ((stagedParts δ).linkAt j)).right.castOcc
+      (δ.presentation.map.preservesTarget _)
+
+/-- The port of `δ` at an end of a link. -/
+theorem linkEndPort (j : Fin (stagedParts δ).links.length) (b : Bool) :
+    cond b (δ.presentation.leftPort ((stagedParts δ).linkAt j))
+        (δ.presentation.rightPort ((stagedParts δ).linkAt j)) =
+      ⟨linkEndVertex j b, (linkEndRay j b).index.val⟩ := by
+  cases b <;> rfl
+
+/-- The part at an end of a link. -/
+noncomputable abbrev linkEndPart (j : Fin (stagedParts δ).links.length) (b : Bool) :
+    Fin (stagedParts δ).partCount :=
+  (stagedParts δ).partOf (linkEndVertex j b)
+
+/-- The port of a part at an end of a link. -/
+noncomputable def linkEndLocal (j : Fin (stagedParts δ).links.length) (b : Bool) :
+    RayPort ((stagedParts δ).partGraph (linkEndPart j b)) :=
+  ⟨(stagedParts δ).localVertex (linkEndVertex j b), (linkEndRay j b).index.val⟩
+
+/-- Lifted to `δ`, it is the end's port. -/
+theorem liftPort_linkEndLocal (j : Fin (stagedParts δ).links.length) (b : Bool) :
+    (stagedParts δ).liftPort (linkEndPart j b) (linkEndLocal j b) =
+      cond b (δ.presentation.leftPort ((stagedParts δ).linkAt j))
+        (δ.presentation.rightPort ((stagedParts δ).linkAt j)) :=
+  (show (stagedParts δ).liftPort (linkEndPart j b) (linkEndLocal j b) =
+      ⟨linkEndVertex j b, (linkEndRay j b).index.val⟩ from
+    RayPort.ext ((stagedParts δ).partVertex_localVertex _) rfl).trans (linkEndPort j b).symm
+
+/-- The link uses the end's port. -/
+theorem linkAt_usedBy (j : Fin (stagedParts δ).links.length) (b : Bool) :
+    PortUsedBy (presentedDiagramOver δ)
+      (cond b (δ.presentation.leftPort ((stagedParts δ).linkAt j))
+        (δ.presentation.rightPort ((stagedParts δ).linkAt j)))
+      ((stagedParts δ).linkAt j) := by
+  cases b
+  · exact Or.inr rfl
+  · exact Or.inl rfl
+
+include h in
+/-- **An end of a link is a free port of its part**: it is available, and only the link
+uses it, by ray-injectivity, and the link is not an edge of a part. -/
+theorem linkEndLocal_free (j : Fin (stagedParts δ).links.length) (b : Bool) :
+    FreePort (stagedPart δ (linkEndPart j b)) (linkEndLocal j b) := by
+  refine ((stagedParts δ).decompositionPart_freePort_iff _ _).mpr ⟨?_, ?_⟩
+  · rw [liftPort_linkEndLocal, linkEndPort]
+    exact portAvailable_of_ray _ _ (linkEndRay j b) rfl
+  · intro e he
+    rw [liftPort_linkEndLocal] at he
+    have heq : e = (stagedParts δ).linkAt j := h.rayInjective _ e _ he (linkAt_usedBy j b)
+    rw [heq]
+    exact (stagedParts δ).not_partEdge_linkAt j
+
+/-- The free port of a part at an end of a link. -/
+noncomputable abbrev linkEndFree (j : Fin (stagedParts δ).links.length) (b : Bool) :
+    {p // FreePort (stagedPart δ (linkEndPart j b)) p} :=
+  ⟨linkEndLocal j b, linkEndLocal_free h j b⟩
+
+/-- The position of an end of a link in the contracted star of its part. -/
+noncomputable def linkEndPos (j : Fin (stagedParts δ).links.length) (b : Bool) :
+    Fin ((Ψ'.disjointUnion (rayInjectiveExecutionRaw hMGU Ψ S)).starAt
+      (contractedStar hMGU h (linkEndPart j b)).occurrence).1 :=
+  (contractedPort hMGU h (linkEndPart j b)).backward (linkEndFree h j b)
+
+/-- The ray of `δ` at an end of a link, at its part's vertex. -/
+noncomputable def linkEndSource (j : Fin (stagedParts δ).links.length) (b : Bool) :
+    IndexedRay (Ψ'.disjointUnion Ψ)
+      ((stagedPart δ (linkEndPart j b)).diagram.presentation.map.vertex (linkEndLocal j b).vertex) :=
+  (linkEndRay j b).castOcc
+    (congrArg δ.presentation.map.vertex ((stagedParts δ).partVertex_localVertex _).symm)
+
+/-- The free ray at an end of a link is the link's ray there. -/
+theorem freeRay_linkEnd (j : Fin (stagedParts δ).links.length) (b : Bool) :
+    ((stagedPart δ (linkEndPart j b)).freeRay (linkEndFree h j b)).value =
+      (linkEndRay j b).value :=
+  IndexedRay.value_eq_of_position _ (linkEndSource j b)
+    (((stagedPart δ (linkEndPart j b)).freeRay_index (linkEndFree h j b)).trans rfl)
+
+/-- **The ray of `Ψ′ ⊎ Ex(Ψ)` at an end of a link is the link's ray there**, with the part's
+principal solution substituted, as plain terms, and renamed back by the variant. -/
+theorem linkEnd_value_subst (j : Fin (stagedParts δ).links.length) (b : Bool) :
+    ((Ψ'.disjointUnion (rayInjectiveExecutionRaw hMGU Ψ S)).rayAt _ (linkEndPos hMGU h j b)).value =
+      Term.rename (contractedStar hMGU h (linkEndPart j b)).variant.permutation.backward
+        (Term.subst (fun x => ((contractedStar hMGU h (linkEndPart j b)).solution.substitution
+          (linkEndLocal j b).vertex x).toSource (ScopeCode.forFin _)) (linkEndRay j b).value) := by
+  have hv := contractedPort_value hMGU h (linkEndPart j b) (linkEndPos hMGU h j b)
+  have hp : (contractedPort hMGU h (linkEndPart j b)).forward (linkEndPos hMGU h j b) =
+      linkEndFree h j b :=
+    (contractedPort hMGU h (linkEndPart j b)).rightInv _
+  rw [hp, freeRay_linkEnd] at hv
+  exact (Term.rename_backward_forward _ _).symm.trans (congrArg (Term.rename _) hv)
+
+/-- Without colours, the same: the link's ray without colours, tagged at its part's vertex,
+under the part's principal solution, reified and renamed back. -/
+theorem linkEnd_underlying (j : Fin (stagedParts δ).links.length) (b : Bool) :
+    Term.underlying ((Ψ'.disjointUnion (rayInjectiveExecutionRaw hMGU Ψ S)).rayAt _
+        (linkEndPos hMGU h j b)).value =
+      Term.rename (contractedStar hMGU h (linkEndPart j b)).variant.permutation.backward
+        ((ScopedTerm.subst (contractedStar hMGU h (linkEndPart j b)).solution.substitution
+          (ScopedTerm.fromTerm (ι := Fin (stagedPart δ (linkEndPart j b)).graph.vertexCount)
+            (linkEndLocal j b).vertex (Term.underlying (linkEndRay j b).value))).toSource
+          (ScopeCode.forFin _)) := by
+  let u := (contractedStar hMGU h (linkEndPart j b)).solution
+  let c := ScopeCode.forFin (stagedPart δ (linkEndPart j b)).graph.vertexCount
+  let a : Fin (stagedPart δ (linkEndPart j b)).graph.vertexCount := (linkEndLocal j b).vertex
+  let r := (linkEndRay j b).value
+  have hray := (linkEnd_value_subst hMGU h j b).trans (congrArg
+    (Term.rename (contractedStar hMGU h (linkEndPart j b)).variant.permutation.backward)
+    (SourceDualDescent.toSource_subst_fromTerm c u.substitution a r).symm)
+  exact (congrArg Term.underlying hray).trans ((Term.underlying_rename _ _).trans
+    (congrArg (Term.rename _) ((ScopedTerm.toSource_underlying c _).trans
+      (congrArg (ScopedTerm.toSource c)
+        ((ScopedTerm.underlying_subst_plain _ u.plain_substitution _).trans
+          (congrArg (ScopedTerm.subst u.substitution) (ScopedTerm.fromTerm_underlying a r).symm))))))
+
+/-- The rays of `δ` at the two ends of a link are dual. -/
+theorem linkEnd_dual (j : Fin (stagedParts δ).links.length) :
+    Dual S (linkEndRay j true).value (linkEndRay j false).value :=
+  (δ.presentation.map.edge ((stagedParts δ).linkAt j)).dual
+
+end Links
+
+/-! ### One solution at every link -/
+
+section Solutions
+
+variable {σ : Signature} (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists σ (Fin n))
+  {Ψ Ψ' : RawConstellation σ} {S : Bool → Nat → Prop}
+  {δ : PresentedDiagram (Ψ'.disjointUnion Ψ) S} (h : StagedHypotheses δ)
+
+/-- **A solution of `δ`, carried to the contracted stars.** A solution `θ` of `δ`, followed by
+`κ` into a finite scope and moved to a part, solves the part's equations, so it factors
+through the part's principal solution
+(`ScopedEquation.PrincipalFamilySolution.factor_substAcross`); the factors, read through the
+variants of the contracted stars, give `τ`. A term `t` at vertex `a` of part `k`, under the
+part's principal solution, reified, renamed back by the variant and tagged at `k`, goes under
+`τ` to `t` at the vertex of `δ`, under `θ` and `κ`. -/
+theorem exists_contractedSolution
+    (θ : Fin δ.presentation.graph.vertexCount → Nat →
+      ScopedTerm σ (Fin δ.presentation.graph.vertexCount))
+    (hθ : ∀ e, ScopedEquation.Satisfied θ ((presentedDiagramOver δ).underlyingEquation e))
+    {n : Nat} (κ : Fin δ.presentation.graph.vertexCount → Nat → ScopedTerm σ (Fin n)) :
+    ∃ τ : Fin (stagedParts δ).partCount → Nat → ScopedTerm σ (Fin n),
+      ∀ (k : Fin (stagedParts δ).partCount) (a : Fin (stagedPart δ k).graph.vertexCount)
+        (t : Term σ),
+        ScopedTerm.substAcross τ (ScopedTerm.fromTerm k
+          (Term.rename (contractedStar hMGU h k).variant.permutation.backward
+            ((ScopedTerm.subst (contractedStar hMGU h k).solution.substitution
+              (ScopedTerm.fromTerm a t)).toSource
+              (ScopeCode.forFin (stagedPart δ k).graph.vertexCount)))) =
+          ScopedTerm.substAcross κ (ScopedTerm.subst θ
+            (ScopedTerm.fromTerm ((stagedParts δ).partVertex k a) t)) := by
+  let ζ : (k : Fin (stagedParts δ).partCount) → Fin (stagedPart δ k).graph.vertexCount →
+      Nat → ScopedTerm σ (Fin n) :=
+    fun k a x => ScopedTerm.substAcross κ (θ ((stagedParts δ).partVertex k a) x)
+  -- `ζ k` solves part `k`'s equations.
+  have hζ : ∀ k (f : Fin (stagedPart δ k).graph.edgeCount),
+      ScopedTerm.substAcross (ζ k) ((stagedPart δ k).underlyingEquation f).lhs =
+        ScopedTerm.substAcross (ζ k) ((stagedPart δ k).underlyingEquation f).rhs := by
+    intro k f
+    let e := (stagedParts δ).partEdgeAt k f
+    let L := Term.underlying (δ.presentation.map.edge e).left.value
+    let R := Term.underlying (δ.presentation.map.edge e).right.value
+    exact ((ScopedTerm.substAcross_fromTerm_of_eq (ζ k) _ θ _ κ (fun _ => rfl) L).trans
+      (congrArg (fun v => ScopedTerm.substAcross κ (ScopedTerm.subst θ (ScopedTerm.fromTerm v L)))
+        ((stagedParts δ).partVertex_source k f))).trans
+      ((congrArg (ScopedTerm.substAcross κ) (hθ e)).trans
+        ((ScopedTerm.substAcross_fromTerm_of_eq (ζ k) _ θ _ κ (fun _ => rfl) R).trans
+          (congrArg (fun v => ScopedTerm.substAcross κ (ScopedTerm.subst θ (ScopedTerm.fromTerm v R)))
+            ((stagedParts δ).partVertex_target k f))).symm)
+  -- It factors through the part's principal solution.
+  have hfactor : ∀ k, ∃ ρ : Fin (stagedPart δ k).graph.vertexCount → Nat → ScopedTerm σ (Fin n),
+      ∀ v x, ζ k v x = ScopedTerm.substAcross ρ ((contractedStar hMGU h k).solution.substitution v x) :=
+    fun k => (contractedStar hMGU h k).solution.factor_substAcross ((stagedParts δ).firstLocal k)
+      (ζ k) (hζ k)
+  let ρ := fun k => Classical.choose (hfactor k)
+  have hρ : ∀ k v x, ζ k v x =
+      ScopedTerm.substAcross (ρ k) ((contractedStar hMGU h k).solution.substitution v x) :=
+    fun k => Classical.choose_spec (hfactor k)
+  -- The factors, read through the variants.
+  let dec := fun k (z : Nat) => ScopeCode.forFinDecode (stagedPart δ k).graph.vertexCount
+    ((stagedParts δ).partVertices_length_pos k) ((contractedStar hMGU h k).variant.permutation.forward z)
+  let τ : Fin (stagedParts δ).partCount → Nat → ScopedTerm σ (Fin n) := fun k z =>
+    ρ k (dec k z).1 (dec k z).2
+  refine ⟨τ, fun k a t => ?_⟩
+  have hfun : (fun (b : Fin (stagedPart δ k).graph.vertexCount) y =>
+      τ k ((contractedStar hMGU h k).variant.permutation.backward
+        ((ScopeCode.forFin (stagedPart δ k).graph.vertexCount).encode b y))) = ρ k := by
+    funext b y
+    show ρ k (ScopeCode.forFinDecode (stagedPart δ k).graph.vertexCount
+          ((stagedParts δ).partVertices_length_pos k)
+          ((contractedStar hMGU h k).variant.permutation.forward
+            ((contractedStar hMGU h k).variant.permutation.backward
+              ((ScopeCode.forFin (stagedPart δ k).graph.vertexCount).encode b y)))).1
+        (ScopeCode.forFinDecode (stagedPart δ k).graph.vertexCount
+          ((stagedParts δ).partVertices_length_pos k)
+          ((contractedStar hMGU h k).variant.permutation.forward
+            ((contractedStar hMGU h k).variant.permutation.backward
+              ((ScopeCode.forFin (stagedPart δ k).graph.vertexCount).encode b y)))).2 = ρ k b y
+    rw [(contractedStar hMGU h k).variant.permutation.rightInv,
+      ScopeCode.forFinDecode_encode (stagedPart δ k).graph.vertexCount
+        ((stagedParts δ).partVertices_length_pos k)]
+  have hfun' : (fun v x => ScopedTerm.substAcross (ρ k)
+      ((contractedStar hMGU h k).solution.substitution v x)) = ζ k := by
+    funext v x
+    exact (hρ k v x).symm
+  rw [ScopedTerm.substAcross_fromTerm_rename_toSource, hfun, ScopedTerm.substAcross_comp, hfun']
+  exact ScopedTerm.substAcross_fromTerm_of_eq (ζ k) a θ ((stagedParts δ).partVertex k a) κ
+    (fun _ => rfl) t
+
+/-- **One solution at every link**: a solution of `δ`, carried to the contracted stars
+(`exists_contractedSolution`), unifies the underlying rays at the two ends of every link. -/
+theorem exists_linkSolution :
+    ∃ τ : Fin (stagedParts δ).partCount → Nat → ScopedTerm σ (Fin (stagedParts δ).partCount),
+      ∀ j : Fin (stagedParts δ).links.length,
+        ScopedTerm.subst τ (ScopedTerm.fromTerm (linkEndPart j true) (Term.underlying
+            ((Ψ'.disjointUnion (rayInjectiveExecutionRaw hMGU Ψ S)).rayAt _
+              (linkEndPos hMGU h j true)).value)) =
+          ScopedTerm.subst τ (ScopedTerm.fromTerm (linkEndPart j false) (Term.underlying
+            ((Ψ'.disjointUnion (rayInjectiveExecutionRaw hMGU Ψ S)).rayAt _
+              (linkEndPos hMGU h j false)).value)) := by
+  obtain ⟨θ, hθ⟩ := h.correct
+  have hm : 0 < (stagedParts δ).partCount :=
+    ((stagedParts δ).decompositionData_skeleton_connected fun _ _ hs => hs).1
+  let κ : Fin δ.presentation.graph.vertexCount → Nat →
+      ScopedTerm σ (Fin (stagedParts δ).partCount) := fun _ y => .var ⟨0, hm⟩ y
+  obtain ⟨τ, hτ⟩ := exists_contractedSolution hMGU h θ hθ κ
+  have side : ∀ (j : Fin (stagedParts δ).links.length) (b : Bool),
+      ScopedTerm.subst τ (ScopedTerm.fromTerm (linkEndPart j b) (Term.underlying
+        ((Ψ'.disjointUnion (rayInjectiveExecutionRaw hMGU Ψ S)).rayAt _
+          (linkEndPos hMGU h j b)).value)) =
+        ScopedTerm.substAcross κ (ScopedTerm.subst θ (ScopedTerm.fromTerm (linkEndVertex j b)
+          (Term.underlying (linkEndRay j b).value))) := fun j b =>
+    (ScopedTerm.substAcross_sameScope τ _).symm.trans
+      ((congrArg (fun T => ScopedTerm.substAcross τ (ScopedTerm.fromTerm (linkEndPart j b) T))
+        (linkEnd_underlying hMGU h j b)).trans
+        ((hτ (linkEndPart j b) (linkEndLocal j b).vertex (Term.underlying (linkEndRay j b).value)).trans
+          (congrArg (fun v => ScopedTerm.substAcross κ (ScopedTerm.subst θ
+            (ScopedTerm.fromTerm v (Term.underlying (linkEndRay j b).value))))
+            ((stagedParts δ).partVertex_localVertex _))))
+  exact ⟨τ, fun j => (side j true).trans ((congrArg (ScopedTerm.substAcross κ)
+    (hθ ((stagedParts δ).linkAt j))).trans (side j false).symm)⟩
+
+/-- **The rays of `Ψ′ ⊎ Ex(Ψ)` at the two ends of a link are dual**, with `Ψ′ ⊎ Ψ` objective:
+they are plain instances of the link's rays, renamed (`linkEnd_value_subst`), which are a
+colour and its opposite applied to plain arguments (`ObjectiveRay.dual_prefix`), and one
+solution unifies their underlying terms (`exists_linkSolution`,
+`dual_prefix_of_erased_instances`). -/
+theorem contractionEdge_dual (hobj : (Ψ'.disjointUnion Ψ).Objective)
+    (j : Fin (stagedParts δ).links.length) :
+    Dual S ((Ψ'.disjointUnion (rayInjectiveExecutionRaw hMGU Ψ S)).rayAt _
+        (linkEndPos hMGU h j true)).value
+      ((Ψ'.disjointUnion (rayInjectiveExecutionRaw hMGU Ψ S)).rayAt _
+        (linkEndPos hMGU h j false)).value := by
+  obtain ⟨τ, hτ⟩ := exists_linkSolution hMGU h
+  obtain ⟨pol, f, hf, u, v, hu, hv, hpu, hpv, hp, hn⟩ :=
+    ObjectiveRay.dual_prefix (hobj (linkEndRay j true)) (hobj (linkEndRay j false)) (linkEnd_dual j)
+  have hlink := congrArg (ScopedTerm.toSource (ScopeCode.forFin _)) (hτ j)
+  rw [SourceDualDescent.toSource_subst_fromTerm, SourceDualDescent.toSource_subst_fromTerm,
+    linkEnd_value_subst hMGU h j true, linkEnd_value_subst hMGU h j false, hu, hv] at hlink
+  rw [linkEnd_value_subst hMGU h j true, linkEnd_value_subst hMGU h j false, hu, hv]
+  refine dual_prefix_of_erased_instances S pol f hf _ _ ?_ ?_ hp hn _ _ hlink
+  · exact fun i => ((hpu i).subst_closed _ fun x =>
+      PlainScopedTerm.toSource _ ((contractedStar hMGU h _).solution.plain_substitution _ x)).rename _
+  · exact fun i => ((hpv i).subst_closed _ fun x =>
+      PlainScopedTerm.toSource _ ((contractedStar hMGU h _).solution.plain_substitution _ x)).rename _
+
+end Solutions
+
 end StagedContraction
 
 end TranscendentalSyntax.SourceStellar
