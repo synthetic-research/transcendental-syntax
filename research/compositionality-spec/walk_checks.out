@@ -1,0 +1,234 @@
+
+######## PART 1: failures
+== P1.1 #194: competition and consumption
+   Psi  = [+c] + [-c]
+   Psi' = [-c]
+   conditions: {'Sep': False, 'L1': True, 'L2': False, "H2'": True}
+   finite (heuristic, bound 6): Ex(Psi) True, union True, staged True
+   Ex(Psi)            = {[] x1}
+   U = Ex(Psi' + Psi)     = {[] x2}
+   S = Ex(Psi' + Ex(Psi)) = {[] x1, [-c] x1}
+   E_U \ E_S = [] ; E_S \ E_U = ['[-c]']
+   same counts: False ; same sets: False
+     Ex(Psi) class: v0=[+c], v1=[-c] | links: v0.0 +c -- v1.0 -c | solution: {} | entry []
+     union class: v0=[-c], v1=[+c] | links: v0.0 -c -- v1.0 +c | solution: {} | entry []
+     union class: v0=[+c], v1=[-c] | links: v0.0 +c -- v1.0 -c | solution: {} | entry []
+     staged class: v0=[-c] | links: none | solution: {} | entry [-c]
+     staged class: v0=[] | links: none | solution: {} | entry []
+== P1.2 W1 = (Sep) sets row: competition only
+   Psi  = [+c, d] + [-c]
+   Psi' = [-c, e] + [+c]
+   conditions: {'Sep': False, 'L1': True, 'L2': True, "H2'": True}
+   finite (heuristic, bound 6): Ex(Psi) True, union True, staged True
+   Ex(Psi)            = {[d] x1}
+   U = Ex(Psi' + Psi)     = {[] x1, [d] x1, [d, e] x1, [e] x1}
+   S = Ex(Psi' + Ex(Psi)) = {[d] x1, [e] x1}
+   E_U \ E_S = ['[]', '[d, e]'] ; E_S \ E_U = []
+   same counts: False ; same sets: False
+     Ex(Psi) class: v0=[+c, d], v1=[-c] | links: v0.0 +c -- v1.0 -c | solution: {} | entry [d]
+     union class: v0=[-c, e], v1=[+c] | links: v0.0 -c -- v1.0 +c | solution: {} | entry [e]
+     union class: v0=[-c, e], v1=[+c, d] | links: v0.0 -c -- v1.0 +c | solution: {} | entry [d, e]
+     union class: v0=[+c], v1=[-c] | links: v0.0 +c -- v1.0 -c | solution: {} | entry []
+     union class: v0=[+c, d], v1=[-c] | links: v0.0 +c -- v1.0 -c | solution: {} | entry [d]
+     staged class: v0=[d] | links: none | solution: {} | entry [d]
+     staged class: v0=[-c, e], v1=[+c] | links: v0.0 -c -- v1.0 +c | solution: {} | entry [e]
+== P1.3a K = [-c, +c, +c, +e] alone: classes up to 6 vertices: 0 ; Ex(K) = {}
+== P1.3b drop-out: Psi = K, Psi' = [-e]
+   Psi  = [-c, +c, +c, +e]
+   Psi' = [-e]
+   conditions: {'Sep': True, 'L1': True, 'L2': False, "H2'": False}
+   finite (heuristic, bound 6): Ex(Psi) True, union True, staged True
+   Ex(Psi)            = {}
+   U = Ex(Psi' + Psi)     = {}
+   S = Ex(Psi' + Ex(Psi)) = {[-e] x1}
+   E_U \ E_S = [] ; E_S \ E_U = ['[-e]']
+   same counts: False ; same sets: False
+== P1.3c drop-out: triple B's right bracketing, Psi = K + G, Psi' = [-e]
+   Psi  = [-c, +c, +c, +e] + [+b, +b']
+   Psi' = [-e]
+   conditions: {'Sep': True, 'L1': True, 'L2': False, "H2'": False}
+   finite (heuristic, bound 6): Ex(Psi) True, union True, staged True
+   Ex(Psi)            = {[+b, +b'] x1}
+   U = Ex(Psi' + Psi)     = {[+b, +b'] x1}
+   S = Ex(Psi' + Ex(Psi)) = {[-e] x1, [+b, +b'] x1}
+   E_U \ E_S = [] ; E_S \ E_U = ['[-e]']
+   same counts: False ; same sets: False
+== P1.4 #290's pair: instantiation
+   Psi  = [-c(XX), +e(XX)] + [+c(a)]
+   Psi' = [-e(b)] + [d]
+   conditions: {'Sep': True, 'L1': False, 'L2': False, "H2'": True}
+   finite (heuristic, bound 6): Ex(Psi) True, union True, staged True
+   Ex(Psi)            = {[+e(a)] x1}
+   U = Ex(Psi' + Psi)     = {[d] x1}
+   S = Ex(Psi' + Ex(Psi)) = {[-e(b)] x1, [+e(a)] x1, [d] x1}
+   E_U \ E_S = [] ; E_S \ E_U = ['[-e(b)]', '[+e(a)]']
+   same counts: False ; same sets: False
+     Ex(Psi) class: v0=[-c(XX), +e(XX)], v1=[+c(a)] | links: v0.0 -c(XX) -- v1.0 +c(a) | solution: {X_v0 := a} | entry [+e(a)]
+     union class: v0=[d] | links: none | solution: {} | entry [d]
+     staged class: v0=[-e(b)] | links: none | solution: {} | entry [-e(b)]
+     staged class: v0=[d] | links: none | solution: {} | entry [d]
+     staged class: v0=[+e(a)] | links: none | solution: {} | entry [+e(a)]
+== P1.5 A' = [+c] + [-c] against [-c] + [+c]: counts
+   Psi  = [+c] + [-c]
+   Psi' = [-c] + [+c]
+   conditions: {'Sep': False, 'L1': True, 'L2': True, "H2'": True}
+   finite (heuristic, bound 6): Ex(Psi) True, union True, staged True
+   Ex(Psi)            = {[] x1}
+   U = Ex(Psi' + Psi)     = {[] x4}
+   S = Ex(Psi' + Ex(Psi)) = {[] x2}
+   E_U \ E_S = [] ; E_S \ E_U = []
+   same counts: False ; same sets: True
+
+######## PART 2: the conditions
+== P2.1 repaired #290 pair: Psi = [-c(X), +e(Y)] + [+c(a)]
+   Psi  = [-c(XX), +e(XY)] + [+c(a)]
+   Psi' = [-e(b)] + [d]
+   conditions: {'Sep': True, 'L1': True, 'L2': True, "H2'": True}
+   finite (heuristic, bound 6): Ex(Psi) True, union True, staged True
+   Ex(Psi)            = {[+e(X0)] x1}
+   U = Ex(Psi' + Psi)     = {[] x1, [d] x1}
+   S = Ex(Psi' + Ex(Psi)) = {[] x1, [d] x1}
+   E_U \ E_S = [] ; E_S \ E_U = []
+   same counts: True ; same sets: True
+     Ex(Psi) class: v0=[-c(XX), +e(XY)], v1=[+c(a)] | links: v0.0 -c(XX) -- v1.0 +c(a) | solution: {X_v0 := a} | entry [+e(X0)]
+     union class: v0=[d] | links: none | solution: {} | entry [d]
+     union class: v0=[-e(b)], v1=[-c(XX), +e(XY)], v2=[+c(a)] | links: v0.0 -e(b) -- v1.1 +e(XY); v1.0 -c(XX) -- v2.0 +c(a) | solution: {X_v1 := a, Y_v1 := b} | entry []
+     staged class: v0=[d] | links: none | solution: {} | entry [d]
+     staged class: v0=[-e(b)], v1=[+e(Xx0)] | links: v0.0 -e(b) -- v1.0 +e(Xx0) | solution: {x0_v1 := b} | entry []
+== P2.2 (L1) only: #290's Psi + [+e(b)] against [-e(b)] + [d]
+   Psi  = [-c(XX), +e(XX)] + [+c(a)] + [+e(b)]
+   Psi' = [-e(b)] + [d]
+   conditions: {'Sep': True, 'L1': False, 'L2': True, "H2'": True}
+   finite (heuristic, bound 6): Ex(Psi) True, union True, staged True
+   Ex(Psi)            = {[+e(a)] x1, [+e(b)] x1}
+   U = Ex(Psi' + Psi)     = {[] x1, [d] x1}
+   S = Ex(Psi' + Ex(Psi)) = {[] x1, [+e(a)] x1, [d] x1}
+   E_U \ E_S = [] ; E_S \ E_U = ['[+e(a)]']
+   same counts: False ; same sets: False
+     Ex(Psi) class: v0=[+e(b)] | links: none | solution: {} | entry [+e(b)]
+     Ex(Psi) class: v0=[-c(XX), +e(XX)], v1=[+c(a)] | links: v0.0 -c(XX) -- v1.0 +c(a) | solution: {X_v0 := a} | entry [+e(a)]
+     union class: v0=[d] | links: none | solution: {} | entry [d]
+     union class: v0=[-e(b)], v1=[+e(b)] | links: v0.0 -e(b) -- v1.0 +e(b) | solution: {} | entry []
+     staged class: v0=[d] | links: none | solution: {} | entry [d]
+     staged class: v0=[+e(a)] | links: none | solution: {} | entry [+e(a)]
+     staged class: v0=[-e(b)], v1=[+e(b)] | links: v0.0 -e(b) -- v1.0 +e(b) | solution: {} | entry []
+== P2.3 (L2) only: #290's Psi against [-e(b)] + [-e(a)] + [d]
+   Psi  = [-c(XX), +e(XX)] + [+c(a)]
+   Psi' = [-e(b)] + [-e(a)] + [d]
+   conditions: {'Sep': True, 'L1': True, 'L2': False, "H2'": True}
+   finite (heuristic, bound 6): Ex(Psi) True, union True, staged True
+   Ex(Psi)            = {[+e(a)] x1}
+   U = Ex(Psi' + Psi)     = {[] x1, [d] x1}
+   S = Ex(Psi' + Ex(Psi)) = {[] x1, [-e(b)] x1, [d] x1}
+   E_U \ E_S = [] ; E_S \ E_U = ['[-e(b)]']
+   same counts: False ; same sets: False
+     Ex(Psi) class: v0=[-c(XX), +e(XX)], v1=[+c(a)] | links: v0.0 -c(XX) -- v1.0 +c(a) | solution: {X_v0 := a} | entry [+e(a)]
+     union class: v0=[d] | links: none | solution: {} | entry [d]
+     union class: v0=[-e(a)], v1=[-c(XX), +e(XX)], v2=[+c(a)] | links: v0.0 -e(a) -- v1.1 +e(XX); v1.0 -c(XX) -- v2.0 +c(a) | solution: {X_v1 := a} | entry []
+     staged class: v0=[-e(b)] | links: none | solution: {} | entry [-e(b)]
+     staged class: v0=[d] | links: none | solution: {} | entry [d]
+     staged class: v0=[-e(a)], v1=[+e(a)] | links: v0.0 -e(a) -- v1.0 +e(a) | solution: {} | entry []
+== P2.4 coincidence: Psi = [-c,+c,+c,+e], Psi' = [-e,+q,+q,-q]
+   Psi  = [-c, +c, +c, +e]
+   Psi' = [-e, +q, +q, -q]
+   conditions: {'Sep': True, 'L1': True, 'L2': False, "H2'": False}
+   finite (heuristic, bound 6): Ex(Psi) True, union True, staged True
+   Ex(Psi)            = {}
+   U = Ex(Psi' + Psi)     = {}
+   S = Ex(Psi' + Ex(Psi)) = {}
+   E_U \ E_S = [] ; E_S \ E_U = []
+   same counts: True ; same sets: True
+== P2.5 (H2') fails, identity holds: [-d,+d,+d,+c] + [+c] against [-c]
+   Psi  = [-d, +d, +d, +c] + [+c]
+   Psi' = [-c]
+   conditions: {'Sep': True, 'L1': True, 'L2': True, "H2'": False}
+   finite (heuristic, bound 6): Ex(Psi) True, union True, staged True
+   Ex(Psi)            = {[+c] x1}
+   U = Ex(Psi' + Psi)     = {[] x1}
+   S = Ex(Psi' + Ex(Psi)) = {[] x1}
+   E_U \ E_S = [] ; E_S \ E_U = []
+   same counts: True ; same sets: True
+== P2.6 automorphisms of every class in the finite executions of P1-P2
+   [+c] + [-c] + [-c]: 2 classes, automorphism counts [1, 1]
+   [+c, d] + [-c] + [-c, e] + [+c]: 4 classes, automorphism counts [1, 1, 1, 1]
+   [-c(XX), +e(XY)] + [+c(a)] + [-e(b)] + [d]: 2 classes, automorphism counts [1, 1]
+
+######## PART 3: witness symmetry
+== P3.1 the loop [+b(X), -b(X)], bound 5 vertices
+   k=1 vertices: entry [], automorphisms 1, links [((0, 0), (0, 1))]
+   k=2 vertices: entry [], automorphisms 2, links [((0, 0), (1, 1)), ((0, 1), (1, 0))]
+   k=3 vertices: entry [], automorphisms 3, links [((0, 0), (1, 1)), ((0, 1), (2, 0)), ((1, 0), (2, 1))]
+   k=4 vertices: entry [], automorphisms 4, links [((0, 0), (1, 1)), ((0, 1), (2, 0)), ((1, 0), (3, 1)), ((2, 1), (3, 0))]
+   k=5 vertices: entry [], automorphisms 5, links [((0, 0), (1, 1)), ((0, 1), (2, 0)), ((1, 0), (3, 1)), ((2, 1), (4, 0)), ((3, 0), (4, 1))]
+== P3.2 L = [+b, -b, +e]: classes of L up to 4 vertices (k-cycles C_k)
+   C_1: entry [+e], automorphisms 1
+   C_2: entry [+e, +e], automorphisms 2
+   C_3: entry [+e, +e, +e], automorphisms 3
+   C_4: entry [+e, +e, +e, +e], automorphisms 4
+   conditions against [-e, a] + [-e, d]: {'Sep': True, 'L1': True, 'L2': True, "H2'": True}
+   staged (bound 5, captures every class with <= 4 leaves): {[a] x1, [a, a] x1, [a, a, a] x1, [a, a, a, a] x1, [a, a, a, d] x4, [a, a, d] x3, [a, a, d, d] x6, [a, d] x2, [a, d, d] x3, [a, d, d, d] x4, [d] x1, [d, d] x1, [d, d, d] x1, [d, d, d, d] x1}
+   union  (bound 8, captures every class with <= 4 leaves): {[a] x1, [a, a] x1, [a, a, a] x1, [a, a, a, a] x1, [a, a, a, d] x1, [a, a, d] x1, [a, a, d, d] x2, [a, d] x1, [a, d, d] x1, [a, d, d, d] x1, [d] x1, [d, d] x1, [d, d, d] x1, [d, d, d, d] x1}
+   truncated: staged False, union False
+   prediction (words C(k,i); necklaces by Burnside):
+     k=1, [a^1 d^0]: staged 1, union 1
+     k=1, [a^0 d^1]: staged 1, union 1
+     k=2, [a^2 d^0]: staged 1, union 1
+     k=2, [a^1 d^1]: staged 2, union 1
+     k=2, [a^0 d^2]: staged 1, union 1
+     k=3, [a^3 d^0]: staged 1, union 1
+     k=3, [a^2 d^1]: staged 3, union 1
+     k=3, [a^1 d^2]: staged 3, union 1
+     k=3, [a^0 d^3]: staged 1, union 1
+     k=4, [a^4 d^0]: staged 1, union 1
+     k=4, [a^3 d^1]: staged 4, union 1
+     k=4, [a^2 d^2]: staged 6, union 2
+     k=4, [a^1 d^3]: staged 4, union 1
+     k=4, [a^0 d^4]: staged 1, union 1
+   automorphisms of union classes (by entry, k <= 3):
+     [a]: 1 copies of L, automorphisms 1
+     [d]: 1 copies of L, automorphisms 1
+     [a, a]: 2 copies of L, automorphisms 2
+     [a, d]: 2 copies of L, automorphisms 1
+     [d, d]: 2 copies of L, automorphisms 2
+     [a, a, a]: 3 copies of L, automorphisms 3
+     [a, a, d]: 3 copies of L, automorphisms 1
+     [a, d, d]: 3 copies of L, automorphisms 1
+     [d, d, d]: 3 copies of L, automorphisms 3
+
+######## PART 4: templates and values
+== P4.1 #290's pair as a module, c private, e public
+   Ex_P(Psi) = {[+e(a)] x1}
+     class: v0=[-c(XX), +e(XX)], v1=[+c(a)] | links: v0.0 -c(XX) -- v1.0 +c(a) | solution: {X_v0 := a} | entry [+e(a)]
+   plain residual:                 [+e(a)]
+   plain + template stub:          [+e(a)] + [+e(XX), +z, +z, -z]
+   plain + re-obliging stub:       [+e(a)] + [-e(XZ), +z, +z, -z]
+   labelled + template stub (K3):  [+e(a)]{labels [+e(X('l', (0, 1), 'X'))]} + [+e(XX), +z, +z, -z]
+   T = {}             union {[+e(a)] x1}             | plain: ok | plain+st: ok | plain+re: {} | labelled+st: ok
+   T = [-e(b)] + [d]  union {[d] x1}                 | plain: {[-e(b)] x1, [+e(a)] x1, [d] x1} | plain+st: {[+e(a)] x1, [d] x1} | plain+re: {[-e(b)] x1, [d] x1} | labelled+st: ok
+   T = [-e(b)]        union {}                       | plain: {[-e(b)] x1, [+e(a)] x1} | plain+st: {[+e(a)] x1} | plain+re: {[-e(b)] x1} | labelled+st: ok
+   T = [-e(a)]        union {[] x1}                  | plain: ok | plain+st: ok | plain+re: ok | labelled+st: ok
+   T = [-e(Z)]        union {[] x1}                  | plain: ok | plain+st: ok | plain+re: ok | labelled+st: ok
+   T = [+e(a)]        union {[+e(a)] x2}             | plain: ok | plain+st: ok | plain+re: {} | labelled+st: ok
+== P4.2 K = [-c,+c,+c,+e] as a module, c private, e public
+   Ex_P(K) = {} (classes up to 6 vertices: 0)
+   T = {}       union {}         without support {}             with stub {}
+   T = [-e]     union {}         without support {[-e] x1}      with stub {}
+   T = [-e, m]  union {}         without support {[-e, m] x1}   with stub {}
+== P4.3 sharing: Psi = [-c(X), +e(X), +f(X)] + [+c(Y)], c private
+   Ex_P(Psi) = {[+e(X0), +f(X0)] x1}
+   labelled residual: [+e(Xx0), +f(Xx0)]{labels [+e(X('l', (0, 1), 'X')), +f(X('l', (0, 2), 'X'))]}
+   split residual   : [+e(X('s', 0, 'x0')), +f(X('s', 1, 'x0'))]{labels [+e(X('l', (0, 1), 'X')), +f(X('l', (0, 2), 'X'))]}
+   T = [-e(a)] + [-f(b)]  union {}             labelled {}             split values {[] x1}
+   T = [-e(a)] + [-f(a)]  union {[] x1}        labelled {[] x1}        split values {[] x1}
+   T = [-e(a), -f(b)]     union {}             labelled {}             split values {[] x3}
+== P4.4 I.2's module, a and b private, c public
+   Ex_P = {[+c(0)] x1} ; Ex (all colours) = {[+c(0)] x1}
+   T = {}       union {[+c(0)] x1}   plain {[+c(0)] x1}             +template stub {[+c(0)] x1}   +re-obliging stub {}         labelled+stub {[+c(0)] x1}
+   T = [-c(1)]  union {}             plain {[-c(1)] x1, [+c(0)] x1} +template stub {[+c(0)] x1}   +re-obliging stub {[-c(1)] x1} labelled+stub {}
+   T = [+c(0)]  union {[+c(0)] x2}   plain {[+c(0)] x2}             +template stub {[+c(0)] x2}   +re-obliging stub {}         labelled+stub {[+c(0)] x2}
+== P4.5 Psi = [+e] + [-e, -c, +c, +c], c private, e public
+   Ex(Psi) (all colours) = {} ; Ex_P(Psi) = {[+e] x1}
+   stubs: [+e, +z, +z, -z] + [-e, +z, +z, -z]
+   T = {}     union {}           labelled residual alone {[+e] x1}      with stubs {}
+   T = [-e]   union {[] x1}      labelled residual alone {[] x1}        with stubs {[] x1}
+   T = [+e]   union {}           labelled residual alone {[+e] x2}      with stubs {}

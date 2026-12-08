@@ -1,4 +1,4 @@
-# Agent SPEC's specification of enriched execution and hiding, with its scripts
+# Agent SPEC's specification of enriched execution and hiding, and the author's walkthrough
 
 This folder keeps research evidence; it is not part of the Lean library. The coordinator's check of the note is posted on #58.
 
@@ -7,3 +7,8 @@ This folder keeps research evidence; it is not part of the Lean library. The coo
 - `spec_checks.py` runs the note's bounded checks by section (A, B, C, D, D_examples, E, F); `spec_checks_c2.py` reruns section C with a cap on matchings. Each `.out` file holds the output the agent got: `spec_checks_AFED.out` for sections A, F, E and D_examples, and `spec_checks_C2.out` for the capped run. The uncapped run of section C was stopped with no output and is superseded.
 
 Run a script with `python3 -I <script> [sections]` from inside this folder; none of them uses temporary files. §11 of the note gives each section's bounds and seeds.
+
+## The author's walkthrough
+
+- `walkthrough.md` is agent WALK's walkthrough of the paper's results for its author: five parts, each with definitions, a worked example, the argument in steps and exercises, then the answers. The coordinator checked it and made three changes, listed in the record on #58 that announces it.
+- Its label (stellar.py: Pn.m) points to a check in `walk_checks.py`, and (spec_lib.py: Sn) to one in `walk_spec_checks.py`. `walk_checks.out` and `walk_spec_checks.out` hold their outputs; the coordinator reran both scripts and got the same bytes. They take no arguments.

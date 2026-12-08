@@ -1,0 +1,39 @@
+== S1. Drop-out inside a hiding: Psi = [-a, +a, +a, +c] + [-c, n], a private, then c hidden. Bound 6 at every stage (each class involved has at most 2 vertices; the first star is in no class at any size, by its a-count).
+Ex(Psi), all colours: {}
+Ex^_a(Psi) = (R, Sigma): R = [-c, n] ; Sigma = {-a, +a, +c, -c, n}
+hide_c(Ex^_a(Psi)), with the support: residuals (none) ; new support {-a, +a, +c, -c, n}
+hide_c(R, no support): residuals [-c, n] ; new support {-c, n}
+Ex^_{a,c}(Psi) directly: residuals (none)
+-- final executions (all colours) against contexts admissible after hiding c
+  T = {}   union {} | hidden with support {} | hidden without support {[-c, n] x1}
+  T = [m]  union {[m] x1} | hidden with support {[m] x1} | hidden without support {[-c, n] x1, [m] x1}
+-- the first stage alone (c still public), against contexts admissible for P = {a}
+  T = {}       union {} | (R, Sigma) {} | (R, no support) {[-c, n] x1}
+  T = [+c, m]  union {[m, n] x1} | (R, Sigma) {[m, n] x1} | (R, no support) {[m, n] x1}
+== S2. Witness symmetry under hiding: X = iota([+b, -b, +e] + [-e, a] + [-e, d]).
+hide_b(X), bound 4 (the b-cycles C_1..C_4 and the two leaves): {[+e] x1, [+e, +e] x1, [-e, a] x1, [-e, d] x1, [+e, +e, +e] x1, [+e, +e, +e, +e] x1}
+  support after hide_b: {+b, -b, +e, -e, a, d}
+hide_e(hide_b(X)), bound 5 (a centre with up to 4 leaves): {[a] x1, [d] x1, [a, a] x1, [a, d] x2, [d, d] x1, [a, a, a] x1, [a, a, d] x3, [a, d, d] x3, [d, d, d] x1, [a, a, a, a] x1, [a, a, a, d] x4, [a, a, d, d] x6, [a, d, d, d] x4, [d, d, d, d] x1}
+hide_{b,e}(X), bound 6 (cycles with up to 3 leaves): {[a] x1, [d] x1, [a, a] x1, [a, d] x1, [d, d] x1, [a, a, a] x1, [a, a, d] x1, [a, d, d] x1, [d, d, d] x1}
+hide_e(X), bound 4: {[+b, -b, a] x1, [+b, -b, d] x1}
+hide_b(hide_e(X)), bound 4 (cycles of up to 4 stars): {[a] x1, [d] x1, [a, a] x1, [a, d] x1, [d, d] x1, [a, a, a] x1, [a, a, d] x1, [a, d, d] x1, [d, d, d] x1, [a, a, a, a] x1, [a, a, a, d] x1, [a, a, d, d] x2, [a, d, d, d] x1, [d, d, d, d] x1}
+-- the labelled residual [a, d]:
+  hide_e(hide_b(X)): 2 | hide_{b,e}(X): 1 | hide_b(hide_e(X)): 1
+-- residuals with at most 3 rays (complete at these bounds on all three sides):
+  same sets: True, True | same multisets: e.b vs b,e False; b.e vs b,e True
+  supports: hide_e.hide_b {+b, -b, +e, -e, a, d} | hide_{b,e} {+b, -b, +e, -e, a, d} | hide_b.hide_e {+b, -b, +e, -e, a, d}
+  same obligations (as sets of templates): True
+-- HA at A = {b}, B = all colours, W = empty: the final executions
+  entry [a, d]: union Ex(X) 1 (bound 6) | hidden Ex(hide_b(X)) 2 (bound 5)
+  entry [a, a, d]: union 1 | hidden 3
+  same entry sets, entries with at most 3 rays: True
+-- idempotence: hide_b(hide_b(X)) = hide_b(X)
+  same labelled stars (multiset): True | same support (set): True
+== S3. #290's pair as a module, c private, in the form (R, Sigma) (no stubs). Bound 6.
+Ex^_c(Psi) = (R, Sigma): R = [+e(a){+e(Y0)}] ; Sigma = {-c(Y0), +e(Y0), +c(a)}
+  T = {}             union {[+e(a)] x1} | (R, Sigma) {[+e(a)] x1} | equal counts: True
+  T = [-e(b)] + [d]  union {[d] x1} | (R, Sigma) {[d] x1} | equal counts: True
+  T = [-e(b)]        union {} | (R, Sigma) {} | equal counts: True
+  T = [-e(a)]        union {[] x1} | (R, Sigma) {[] x1} | equal counts: True
+  T = [-e(Z)]        union {[] x1} | (R, Sigma) {[] x1} | equal counts: True
+  T = [+e(a)]        union {[+e(a)] x2} | (R, Sigma) {[+e(a)] x2} | equal counts: True
