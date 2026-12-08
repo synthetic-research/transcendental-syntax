@@ -1,0 +1,51 @@
+== HA on random enriched X and W, hidden colour b, weight bound K = 5, seed 101, 600 trials, per-trial limit 60 s
+   ... trial 0, 0 s
+   ... trial 25, 1 s
+   ... trial 50, 16 s
+   ... trial 75, 32 s
+   ... trial 100, 62 s
+   ... trial 125, 68 s
+   ... trial 150, 81 s
+   ... trial 175, 93 s
+   ... trial 200, 99 s
+   ... trial 225, 126 s
+   ... trial 250, 158 s
+   ... trial 275, 234 s
+   ... trial 300, 310 s
+   ... trial 325, 323 s
+   ... trial 350, 345 s
+   ... trial 375, 348 s
+   ... trial 400, 363 s
+   ... trial 425, 365 s
+   ... trial 450, 368 s
+   ... trial 475, 371 s
+   ... trial 500, 379 s
+   ... trial 550, 442 s
+   ... trial 575, 454 s
+     ... with a cyclic b-class within the bound               513
+     ... with counts different                                104
+   HA sets: same entries                                      598
+   HA sets: same labelled entries                             598
+   Lemma 2.2-2.3 (con is a class, exp o con = id) holds       598
+   Lemma 2.4 (exp is a class, same labelled entry) holds      598
+   Rig_pub => injective                                       598
+   Rig_pub within bound                                       157
+   S has an A-edge (should be 0)                              0
+   a non-Rig_pub class occurs in a hidden class               306
+   counts equal                                               494
+   exp injective                                              494
+   exp onto                                                   598
+   fibres = reattachment sets                                 598
+   pairs                                                      598
+   per-entry criterion and |S_e| >= |U_e|                     598
+   skipped: per-trial time limit                              2
+   example with different counts: trial 5
+     X = [-c, -b, n(XY), -c, +b] + [n, -e, +c, -b, +b] + [+e, n]  | Sig = [+c, +c]
+     W = [+e, m1] + [-e, m1]  | Sig = []
+   example with different counts: trial 15
+     X = [-e, n(XY)] + [-b, n(XY), +b, -e]  | Sig = [-b, -e]
+     W = [+e, m1(XZ)] + [-e, +e, m1]  | Sig = [+e]
+   example with different counts: trial 21
+     X = [n(XX), -b, +b, -c] + [+b, -e, n] + [+e, n, -b, +b]  | Sig = []
+     W = [+c, +c, m2]  | Sig = [+c]
+   prediction failures: 0  (465 s)

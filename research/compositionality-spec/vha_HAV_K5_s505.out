@@ -1,0 +1,33 @@
+== HAV: HA variants (A, B) cycled by trial: [(['b'], ['b', 'e']), (['b', 'c'], 'all'), (['b', 'e'], ['b', 'c', 'e'])]; weight bound K = 5, seed 505, 300 trials, per-trial limit 60 s
+   ... trial 0, 0 s
+   ... trial 25, 16 s
+   ... trial 50, 19 s
+   ... trial 75, 27 s
+   ... trial 100, 30 s
+   ... trial 125, 38 s
+   ... trial 150, 100 s
+   ... trial 175, 115 s
+   ... trial 200, 120 s
+   ... trial 225, 183 s
+   ... trial 250, 186 s
+   ... trial 275, 212 s
+     ... variant 0                                            99
+     ... variant 1                                            100
+     ... variant 2                                            99
+     ... with counts different                                36
+   HA sets: same entries                                      298
+   HA sets: same labelled entries                             298
+   Lemma 2.2-2.3 (con is a class, exp o con = id) holds       298
+   Lemma 2.4 (exp is a class, same labelled entry) holds      298
+   Rig_pub => injective                                       298
+   Rig_pub within bound                                       150
+   S has an A-edge (should be 0)                              0
+   a non-Rig_pub class occurs in a hidden class               91
+   counts equal                                               262
+   exp injective                                              262
+   exp onto                                                   298
+   fibres = reattachment sets                                 298
+   pairs                                                      298
+   per-entry criterion and |S_e| >= |U_e|                     298
+   skipped: per-trial time limit                              2
+   prediction failures: 0  (245 s)

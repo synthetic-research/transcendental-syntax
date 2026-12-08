@@ -1,0 +1,7 @@
+== PRS: probe diagrams, structurally: for every b-class kappa of weight <= 5 violating Rig_pub(b, all), the reattachments of the probe diagram by Aut(kappa) are pairwise non-isomorphic hidden classes with one common expansion; seed 404, 300 trials
+   exactly one expansion class                                1347
+   non-Rig_pub b-classes                                      1347
+   probe diagram correct                                      1347
+   reattachment classes > 1                                   1347
+   skipped: per-trial time limit                              1
+   prediction failures: 0  (57 s)

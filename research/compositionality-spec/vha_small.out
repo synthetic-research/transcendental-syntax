@@ -1,0 +1,58 @@
+--- vertex bound 4
+(a) Psi = [+a(0), +c], P = {a}
+    literal Ex^_a(Psi) = (['[+a(0), +c]'], ['+c']); hide_a of it = (['[+a(0), +c]'], ['+a(0)', '+c']); same list True; supports literally equal: False
+    literal Ex^_a o Ex^_a vs Ex^_a: same set of labelled stars True; obligations differ by ['+a(0)']; not inert: [] -> holds
+    R1      Ex^_a o Ex^_a vs Ex^_a: same set of labelled stars True; obligations differ by ['+a(0)']; not inert: [] -> holds
+    R2      Ex^_a(Psi) = (['[+a(0), +c]'], ['+c']); hide_a of it = (['[+a(0), +c]'], ['+a(0)', '+c']); same list True; supports literally equal: False
+    R2      Ex^_a o Ex^_a vs Ex^_a: same set of labelled stars True; obligations differ by ['+a(0)']; not inert: [] -> holds
+(b) Lemma 1.4: X = ([+c, n], {+c}), P = {a}: (WF1) and (WF2) hold; hide_c(X)
+    hide_c(X) = (['[+c, n]'], ['+c', 'n']); Sigma minus its c-templates = []
+    literal Sigma' vs Sigma minus c-templates: same set of labelled stars True; obligations differ by ['+c', 'n']; not inert: ['n'] -> FAILS
+    R1      Sigma' vs Sigma minus c-templates: same set of labelled stars True; obligations differ by ['+c', 'n']; not inert: [] -> holds
+(c) Prop 1.3: Psi = [+c, -c, +c, n], P = {c}
+    hide_c(iota(Psi)) = ([], ['+c', '-c', 'n'])
+    literal Ex^_c(Psi) = ([], [])
+    literal Ex^_c(Psi) vs hide_c(iota(Psi)): same set of labelled stars True; obligations differ by ['+c', '-c', 'n']; not inert: ['n'] -> FAILS
+    R1      Ex^_c(Psi) = ([], [])
+    R1      Ex^_c(Psi) vs hide_c(iota(Psi)): same set of labelled stars True; obligations differ by ['+c', '-c', 'n']; not inert: [] -> holds
+    R2      Ex^_c(Psi) = ([], ['n'])
+    R2      Ex^_c(Psi) vs hide_c(iota(Psi)): same set of labelled stars True; obligations differ by ['+c', '-c']; not inert: [] -> holds
+(d) Cor 5.5: Psi = [-a, +a, +a, +c] + [-c, n], P = {a}, c public: hide_c(Ex^_a(Psi)) vs Ex^_{a,c}(Psi)
+    literal Ex^_a(Psi) = (['[-c, n]'], ['+c', '-c']); hide_c of it = ([], ['+c', '-c', 'n']); Ex^_{a,c}(Psi) = ([], [])
+    literal hide_c(Ex^_a) vs Ex^_{a,c}: same set of labelled stars True; obligations differ by ['+c', '-c', 'n']; not inert: ['n'] -> FAILS
+    R1      Ex^_a(Psi) = (['[-c, n]'], ['+c', '-c']); hide_c of it = ([], ['+c', '-c', 'n']); Ex^_{a,c}(Psi) = ([], [])
+    R1      hide_c(Ex^_a) vs Ex^_{a,c}: same set of labelled stars True; obligations differ by ['+c', '-c', 'n']; not inert: [] -> holds
+    R2      Ex^_a(Psi) = (['[-c, n]'], ['+c', '-c', 'n']); hide_c of it = ([], ['+c', '-c', 'n']); Ex^_{a,c}(Psi) = ([], ['n'])
+    R2      hide_c(Ex^_a) vs Ex^_{a,c}: same set of labelled stars True; obligations differ by ['+c', '-c']; not inert: [] -> holds
+(e) ES2022 Lemma 3.17 as printed: Phi = [+b] + [-b], Phi' = [-b, d], A = {}, B = {b}, ground
+    Ex_B(Phi) = ['[]']; Ex_{AuB}(Ex_B(Phi) + Phi') = ['[-b, d]', '[]']; Ex_{AuB}(Phi + Phi') = ['[]', '[d]']; equal: False
+    enriched: Ex_{AuB}(hide_B(iota(Phi)) + iota(Phi')) = ['[]'] (note 9.2: {[]}, competition)
+--- vertex bound 6
+(a) Psi = [+a(0), +c], P = {a}
+    literal Ex^_a(Psi) = (['[+a(0), +c]'], ['+c']); hide_a of it = (['[+a(0), +c]'], ['+a(0)', '+c']); same list True; supports literally equal: False
+    literal Ex^_a o Ex^_a vs Ex^_a: same set of labelled stars True; obligations differ by ['+a(0)']; not inert: [] -> holds
+    R1      Ex^_a o Ex^_a vs Ex^_a: same set of labelled stars True; obligations differ by ['+a(0)']; not inert: [] -> holds
+    R2      Ex^_a(Psi) = (['[+a(0), +c]'], ['+c']); hide_a of it = (['[+a(0), +c]'], ['+a(0)', '+c']); same list True; supports literally equal: False
+    R2      Ex^_a o Ex^_a vs Ex^_a: same set of labelled stars True; obligations differ by ['+a(0)']; not inert: [] -> holds
+(b) Lemma 1.4: X = ([+c, n], {+c}), P = {a}: (WF1) and (WF2) hold; hide_c(X)
+    hide_c(X) = (['[+c, n]'], ['+c', 'n']); Sigma minus its c-templates = []
+    literal Sigma' vs Sigma minus c-templates: same set of labelled stars True; obligations differ by ['+c', 'n']; not inert: ['n'] -> FAILS
+    R1      Sigma' vs Sigma minus c-templates: same set of labelled stars True; obligations differ by ['+c', 'n']; not inert: [] -> holds
+(c) Prop 1.3: Psi = [+c, -c, +c, n], P = {c}
+    hide_c(iota(Psi)) = ([], ['+c', '-c', 'n'])
+    literal Ex^_c(Psi) = ([], [])
+    literal Ex^_c(Psi) vs hide_c(iota(Psi)): same set of labelled stars True; obligations differ by ['+c', '-c', 'n']; not inert: ['n'] -> FAILS
+    R1      Ex^_c(Psi) = ([], [])
+    R1      Ex^_c(Psi) vs hide_c(iota(Psi)): same set of labelled stars True; obligations differ by ['+c', '-c', 'n']; not inert: [] -> holds
+    R2      Ex^_c(Psi) = ([], ['n'])
+    R2      Ex^_c(Psi) vs hide_c(iota(Psi)): same set of labelled stars True; obligations differ by ['+c', '-c']; not inert: [] -> holds
+(d) Cor 5.5: Psi = [-a, +a, +a, +c] + [-c, n], P = {a}, c public: hide_c(Ex^_a(Psi)) vs Ex^_{a,c}(Psi)
+    literal Ex^_a(Psi) = (['[-c, n]'], ['+c', '-c']); hide_c of it = ([], ['+c', '-c', 'n']); Ex^_{a,c}(Psi) = ([], [])
+    literal hide_c(Ex^_a) vs Ex^_{a,c}: same set of labelled stars True; obligations differ by ['+c', '-c', 'n']; not inert: ['n'] -> FAILS
+    R1      Ex^_a(Psi) = (['[-c, n]'], ['+c', '-c']); hide_c of it = ([], ['+c', '-c', 'n']); Ex^_{a,c}(Psi) = ([], [])
+    R1      hide_c(Ex^_a) vs Ex^_{a,c}: same set of labelled stars True; obligations differ by ['+c', '-c', 'n']; not inert: [] -> holds
+    R2      Ex^_a(Psi) = (['[-c, n]'], ['+c', '-c', 'n']); hide_c of it = ([], ['+c', '-c', 'n']); Ex^_{a,c}(Psi) = ([], ['n'])
+    R2      hide_c(Ex^_a) vs Ex^_{a,c}: same set of labelled stars True; obligations differ by ['+c', '-c']; not inert: [] -> holds
+(e) ES2022 Lemma 3.17 as printed: Phi = [+b] + [-b], Phi' = [-b, d], A = {}, B = {b}, ground
+    Ex_B(Phi) = ['[]']; Ex_{AuB}(Ex_B(Phi) + Phi') = ['[-b, d]', '[]']; Ex_{AuB}(Phi + Phi') = ['[]', '[d]']; equal: False
+    enriched: Ex_{AuB}(hide_B(iota(Phi)) + iota(Phi')) = ['[]'] (note 9.2: {[]}, competition)

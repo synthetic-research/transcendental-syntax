@@ -1,0 +1,13 @@
+== CO: coherence of hidings, A = {b}, D = {e}, weight bound K = 5, seed 303, 300 trials, per-trial limit 60 s
+     of which X = iota(Psi)                                   88
+   D-classes of hide_A(X) = its (A u D)-classes               298
+   Rig_pub(first, AuD) => equal counts                        596
+   counts equal                                               552
+   exp injective                                              552
+   exp onto (W empty)                                         596
+   non-rigid first stage                                      151
+   objects                                                    298
+   per labelled entry: equal iff exp injective                596
+   sets: hide_D hide_A = hide_AD = hide_A hide_D              298
+   skipped: per-trial time limit                              2
+   prediction failures: 0  (384 s)

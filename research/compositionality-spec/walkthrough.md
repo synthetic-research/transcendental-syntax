@@ -1,6 +1,6 @@
 # Walkthrough: compositionality and information loss in stellar resolution
 
-*For the paper's author. Agent WALK, 2026-12-08. Sources: the #58 records up to 7527128604 and the findings index at main 30a17c6e. Part 5 gives agent SPEC's answer on hiding, as checked by the coordinator (7527128604). It is on paper only, and an adversarial check of it is running.*
+*For the paper's author. Agent WALK, 2026-12-08. Sources: the #58 records up to 7527128604 and the findings index at main 30a17c6e. Part 5 gives agent SPEC's answer on hiding, as checked by the coordinator (7527128604). It is on paper only. *Update, 2026-12-08:* an adversarial check confirmed it (record 7529192664), with three corrections, which Part 5 now carries.*
 
 ## How to use this
 
@@ -713,7 +713,7 @@ SPEC extends the argument to every class whose entry a context witnesses in this
 
 **Status.**
 - For one stage: [hand, reported (coordinator, 7524947836)].
-- **For any number of hidings and compositions:** SPEC's Proposition 4.1 [hand, SPEC; checked by the coordinator (7527128604)], except its row for the gadget K4, which is reported. It checks that every definition reads a label only through Dual of two labels renamed apart, through its colour, or by copying it.
+- **For any number of hidings and compositions:** SPEC's Proposition 4.1 [hand, SPEC; checked by the coordinator (7527128604)], except its row for the gadget K4, which is reported, and confirmed by the adversarial check (7529192664). It checks that every definition reads a label only through Dual of two labels renamed apart, through its colour, or by copying it. The adversarial check found two more reads, both of a label up to α on its own, so the conclusion stands: condition (W1), that the value is an instance of the label, and labelled entries.
 - The user ruled that the argument "is not to be extended to repeated execution until it is proved" (7525354140). Proposition 4.1 is that proof. Part 5's theorems use only the basic fact: Dual renames its two arguments apart.
 
 ### 4.8 What enrichment cannot do
@@ -770,7 +770,7 @@ SPEC extends the argument to every class whose entry a context witnesses in this
 
 Coherence, staging, associativity and congruence for hiding then follow from HA, on sets (Theorem B, §5.8).
 
-**Where it stands.** Everything in Part 5 is on paper, and none of it is in Lean; the coordinator has drafted no Lean plan for it. **An adversarial check of HA and Theorem B is running** (7527128604).
+**Where it stands.** Everything in Part 5 is on paper, and none of it is in Lean; the coordinator has drafted no Lean plan for it. **The adversarial check confirmed HA and Theorem B** (record 7529192664). It found three side statements false as SPEC states them, and this part states them corrected: uncoloured templates are inert (§5.2), the counting clause of (iii), and (vi).
 
 ### 5.2 Definitions
 
@@ -799,7 +799,7 @@ Coherence, staging, associativity and congruence for hiding then follow from HA,
   - L′ has one residual for each class of the A-execution of L, saturated relative to O(X). Labels are kept and values updated.
   - So hiding executes A, and keeps as obligations every label the object had, including those of stars that drop out.
 - **Enrichment is the first hiding.** Êx_P(Ψ) = hide_P(ι(Ψ)), up to *inert* templates: uncoloured templates, and templates of a private colour to which no label is Dual. Removing them never changes a class.
-  - *Correction, 2026-12-08.* SPEC's note counts only the second kind as inert. But hiding puts every label into the support, uncoloured ones included, while Σ_Ψ holds only the public templates. So with SPEC's wording, Proposition 1.3 fails as soon as Ψ has an uncoloured ray, and so do Lemma 1.4 and the clauses "up to inert templates". The manuscript agent found it; the coordinator's check had missed it. An uncoloured template is Dual to nothing, so counting it as inert repairs all of them, and nothing else changes. The adversarial check is asked to confirm. These are SPEC's Proposition 1.3 and Lemma 1.2 [hand, SPEC; checked by the coordinator (7527128604)].
+  - *Correction, 2026-12-08.* SPEC's note counts only the second kind as inert. But hiding puts every label into the support, uncoloured ones included, while Σ_Ψ holds only the public templates. So with SPEC's wording, Proposition 1.3 fails as soon as Ψ has an uncoloured ray, and so do Lemma 1.4 and the clauses "up to inert templates". The manuscript agent found it; the coordinator's check had missed it. An uncoloured template is Dual to nothing, so counting it as inert repairs all of them, and nothing else changes. The adversarial check confirmed the gap and the repair (record 7529192664). It also found that the other repair, adding the uncoloured templates to Σ_Ψ, would not restore Lemma 1.4: take X = ([+c, n], {+c}) with P = {a}. These are SPEC's Proposition 1.3 and Lemma 1.2 [hand, SPEC; checked by the coordinator (7527128604)].
 - **Composition.** X ;_C Y := hide_C(X ⊎ Y).
 
 **Contexts and equivalences.**
@@ -955,7 +955,7 @@ The table is (spec_lib.py: S2). The coordinator reran SPEC's computation of it a
 
 ### 5.8 Theorem B: the algebra of hiding, from HA
 
-**Status.** [hand, SPEC; checked by the coordinator (7527128604)], with the coordinator's correction to (iii). Throughout, A and D are disjoint selections closed under `op`.
+**Status.** [hand, SPEC; checked by the coordinator (7527128604) and by the adversarial check (7529192664)], with corrections to (iii) and (vi). Throughout, A and D are disjoint selections closed under `op`.
 
 1. **(i) Union.**
    - ⊎ is associative and commutative with unit (∅, ∅), literally: lists are concatenated and supports united.
@@ -969,7 +969,7 @@ The table is (spec_lib.py: S2). The coordinator reran SPEC's computation of it a
    - The D-classes of Y := hide_A(X) are its (A ∪ D)-classes. A diagram over L′ has no A-edge (H5), and O(Y) = O(X) (H1), so the two saturation conditions coincide.
    - HA with B = A ∪ D and W = ∅: expansion maps the (A ∪ D)-classes of Y onto those of X, keeping residuals.
    - hide_D(Y) lists the residuals of the former, and hide_{A∪D}(X) those of the latter. The supports are O(Y) = O(X).
-   - **Counts.** The two are ≈ if expansion is injective there, in particular when every automorphism of every A-class fixes its free D-ports. They are ≈ *only if* expansion is injective over every labelled entry with finitely many classes. The coordinator added this qualifier: on an entry with infinitely many classes, non-injectivity is invisible.
+   - **Counts.** The two are ≈ if expansion is injective there, in particular when every automorphism of every A-class fixes its free D-ports. They are ≈ *only if* expansion is injective over every labelled entry with finitely many classes. The coordinator added this qualifier: on an entry with infinitely many classes, non-injectivity is invisible. The adversarial check showed that the qualifier is needed. Add the star [+b, −b] to §5.7's object: every labelled entry then has infinitely many classes on both sides, so the two hidings are ≈, while expansion is still not injective (record 7529192664).
    - The same holds for hide_A ∘ hide_D, by symmetry. §5.7 is the counterexample on counts.
 4. **(iv) Staging.** hide_c(Êx_P(Ψ)) ≈_set Êx_{P∪{c}}(Ψ), hence ≡_E.
    - **Proof:** enrichment is the first hiding (§5.2). Apply (iii) with A = P and D = {c}, and prune inert templates.
@@ -980,12 +980,14 @@ The table is (spec_lib.py: S2). The coordinator reran SPEC's computation of it a
    - Hiding C commutes with union with an object that avoids C (SPEC's Lemma 5.6). So the left side is ≈ hide_D(hide_C(X ⊎ Y ⊎ Z)), and the right side is ≈ hide_C(hide_D(X ⊎ Y ⊎ Z)).
    - Both are ≈_set hide_{C∪D}(X ⊎ Y ⊎ Z), by (iii).
    - They are ≈ under the rigidity of (iii), both ways.
-6. **(vi) Idempotence.** hide_A(hide_A(X)) = hide_A(X), literally. Hence Êx_P ∘ Êx_P = Êx_P (spec_lib.py: S2, for hide_b). Exercise 5.3 asks for the proof.
+6. **(vi) Idempotence.** hide_A(hide_A(X)) = hide_A(X), literally (spec_lib.py: S2, for hide_b). Exercise 5.3 asks for the proof.
+   - For a module, hide_P(Êx_P(Ψ)) ≈ Êx_P(Ψ), with the same obligations, but not literally: the support gains the labels of R that are uncoloured or have a colour in P, and these are inert.
+   - *Correction, 2026-12-08.* SPEC's note says "Êx_P ∘ Êx_P = Êx_P literally". The adversarial check refuted it with Ψ = [+a(0), +c] and P = {a}: the support gains +a(0) (record 7529192664).
 
 ### 5.9 What is reported, and what is open
 
 **Reported by SPEC, not checked by the coordinator** [hand, reported (SPEC, 7527128604)]:
-- Proposition 5.3: if plain contexts may use colours outside P, fresh ones included, then ≡ over plain contexts coincides with ≡ over enriched ones;
+- Proposition 5.3: if plain contexts may use colours outside P, fresh ones included, then ≡ over plain contexts coincides with ≡ over enriched ones (the adversarial check confirmed it, given Theorems 3.1 and 7.1);
 - the stub encoding (Theorem 3.1) and the gadget K4 (Theorem 7.1);
 - the lower bounds for plain representations (Theorem D);
 - the public-link results C1* and C1″ (§4.8);
@@ -1010,7 +1012,7 @@ The table is (spec_lib.py: S2). The coordinator reran SPEC's computation of it a
   - item 3, enriched contextual adequacy, with T7 as the instance X = ι(Ψ);
   - item 4, hiding resolved.
 
-  Both wait for the adversarial check, and neither is in Lean (7527128604).
+  The adversarial check confirmed both (record 7529192664). Neither is in Lean.
 
 ### Check yourself 5
 

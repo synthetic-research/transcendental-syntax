@@ -1,0 +1,14 @@
+== PR: the probe W_kappa for every b-class violating Rig_pub(b, all), seed 202, 81 trials, classes of weight <= 4, probe contexts with weight(kappa) + #probes <= 6, per-probe limit 30 s
+   ... trial 0, 2 s, {'non-Rig_pub b-classes': 4, 'probes run': 2, 'probe entry found on both sides': 2, 'counts separated at the probe entry (|S_e| > |U_e|)': 2, 'entry sets still equal at the probe context (HA sets)': 2, 'skipped: probe context above the weight bound': 2}
+   ... trial 20, 134 s, {'non-Rig_pub b-classes': 73, 'probes run': 36, 'probe entry found on both sides': 36, 'counts separated at the probe entry (|S_e| > |U_e|)': 36, 'entry sets still equal at the probe context (HA sets)': 36, 'skipped: probe context above the weight bound': 34, 'skipped: per-probe time limit': 3}
+   ... trial 40, 278 s, {'non-Rig_pub b-classes': 137, 'probes run': 77, 'probe entry found on both sides': 77, 'counts separated at the probe entry (|S_e| > |U_e|)': 77, 'entry sets still equal at the probe context (HA sets)': 77, 'skipped: probe context above the weight bound': 55, 'skipped: per-probe time limit': 5}
+   ... trial 60, 303 s, {'non-Rig_pub b-classes': 202, 'probes run': 114, 'probe entry found on both sides': 114, 'counts separated at the probe entry (|S_e| > |U_e|)': 114, 'entry sets still equal at the probe context (HA sets)': 114, 'skipped: probe context above the weight bound': 83, 'skipped: per-probe time limit': 5}
+   ... trial 80, 349 s, {'non-Rig_pub b-classes': 260, 'probes run': 146, 'probe entry found on both sides': 146, 'counts separated at the probe entry (|S_e| > |U_e|)': 146, 'entry sets still equal at the probe context (HA sets)': 146, 'skipped: probe context above the weight bound': 108, 'skipped: per-probe time limit': 6}
+   counts separated at the probe entry (|S_e| > |U_e|)        146
+   entry sets still equal at the probe context (HA sets)      146
+   non-Rig_pub b-classes                                      260
+   probe entry found on both sides                            146
+   probes run                                                 146
+   skipped: per-probe time limit                              6
+   skipped: probe context above the weight bound              108
+   prediction failures: 0  (349 s)

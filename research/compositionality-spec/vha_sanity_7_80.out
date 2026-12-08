@@ -1,0 +1,8 @@
+F witness with a neutral n per module star, K = 4: b-classes 4; entry [n,n,a,d]: union 1, hidden 2
+   b-class with 1 vertices, 1 automorphisms, Rig_pub: True
+   b-class with 2 vertices, 2 automorphisms, Rig_pub: False
+   b-class with 3 vertices, 3 automorphisms, Rig_pub: False
+   b-class with 4 vertices, 4 automorphisms, Rig_pub: False
+cross-check WExec vs stellar.Execution (entry multisets, two canonical forms), seed 7: 80/80 agree
+canonical labelled stars invariant under renaming and permutation: 300/300
+equivalence of random labelled stars: vha_lib agrees with spec_lib brute force on 79800/79800 pairs (37 equivalent pairs)

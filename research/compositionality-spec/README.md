@@ -12,3 +12,10 @@ Run a script with `python3 -I <script> [sections]` from inside this folder; none
 
 - `walkthrough.md` is agent WALK's walkthrough of the paper's results for its author: five parts, each with definitions, a worked example, the argument in steps and exercises, then the answers. The coordinator checked it and made three changes, listed in the record on #58 that announces it.
 - Its label (stellar.py: Pn.m) points to a check in `walk_checks.py`, and (spec_lib.py: Sn) to one in `walk_spec_checks.py`. `walk_checks.out` and `walk_spec_checks.out` hold their outputs; the coordinator reran both scripts and got the same bytes. They take no arguments.
+
+## The adversarial check
+
+- `vha-report.md` is agent VHA's referee report on the note, as it was handed back. The coordinator's check of it is the #58 record that cites it.
+- `vha_lib.py` is VHA's own enumerator. It uses `stellar.py`'s terms but not its execution. `vha_sanity.py` compares the two, and compares `vha_lib.py` with `spec_lib.py`.
+- `vha_checks.py` runs the bounded checks by section: HA, HAV, PRS, PR and CO. Its arguments are the section, a seed, a number of trials, a weight bound and a time limit per trial. `vha_p54.py` counts the two families with infinite multiplicities, and `vha_small.py` computes the small counterexamples (a) to (e).
+- The `.out` files hold the outputs of the runs the report cites, named by section, bound and seed. §6 of the report gives each command. The coordinator reran `vha_small.py` and `vha_p54.py 6` and got the same bytes.

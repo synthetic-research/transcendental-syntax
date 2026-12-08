@@ -1,0 +1,20 @@
+(1) N = 2 (b-cycles of at most N stars): words with two s1: 1
+    labelled entry [a, d]: hide_e(hide_b(X)) has 2, hide_{b,e}(X) has 1; by hand 2 and 1
+    exp over [a, d]: onto True, fibre sizes {2: 1}, images outside the enumeration 0; fibre 2 exactly when a rotation swaps the two s1: True
+(1) N = 3 (b-cycles of at most N stars): words with two s1: 2
+    labelled entry [a, d]: hide_e(hide_b(X)) has 4, hide_{b,e}(X) has 3; by hand 4 and 3
+    exp over [a, d]: onto True, fibre sizes {1: 2, 2: 1}, images outside the enumeration 0; fibre 2 exactly when a rotation swaps the two s1: True
+(1) N = 4 (b-cycles of at most N stars): words with two s1: 4
+    labelled entry [a, d]: hide_e(hide_b(X)) has 8, hide_{b,e}(X) has 6; by hand 8 and 6
+    exp over [a, d]: onto True, fibre sizes {1: 4, 2: 2}, images outside the enumeration 0; fibre 2 exactly when a rotation swaps the two s1: True
+(1) N = 5 (b-cycles of at most N stars): words with two s1: 6
+    labelled entry [a, d]: hide_e(hide_b(X)) has 12, hide_{b,e}(X) has 10; by hand 12 and 10
+    exp over [a, d]: onto True, fibre sizes {1: 8, 2: 2}, images outside the enumeration 0; fibre 2 exactly when a rotation swaps the two s1: True
+(1) N = 6 (b-cycles of at most N stars): words with two s1: 9
+    labelled entry [a, d]: hide_e(hide_b(X)) has 18, hide_{b,e}(X) has 15; by hand 18 and 15
+    exp over [a, d]: onto True, fibre sizes {1: 12, 2: 3}, images outside the enumeration 0; fibre 2 exactly when a rotation swaps the two s1: True
+(2) N = 2: probe entry [m0, m1]: hidden 2, union 1; by hand 2 and 1; fibre sizes {2: 1}, images outside the enumeration 0
+(2) N = 3: probe entry [m0, m1]: hidden 4, union 3; by hand 4 and 3; fibre sizes {1: 2, 2: 1}, images outside the enumeration 0
+(2) N = 4: probe entry [m0, m1]: hidden 8, union 6; by hand 8 and 6; fibre sizes {1: 4, 2: 2}, images outside the enumeration 0
+(2) N = 5: probe entry [m0, m1]: hidden 12, union 10; by hand 12 and 10; fibre sizes {1: 8, 2: 2}, images outside the enumeration 0
+(2) N = 6: probe entry [m0, m1]: hidden 18, union 15; by hand 18 and 15; fibre sizes {1: 12, 2: 3}, images outside the enumeration 0
