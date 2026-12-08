@@ -95,28 +95,36 @@
 \maketitle
 
 \begin{abstract}
-% Draft.
-Stellar resolution, the computational model of Girard's transcendental syntax
-as formalised by Eng and Seiller, executes a constellation by keeping the
-actualisations of its correct saturated diagrams. Compositional reasoning
-about it rests on a partial pre-execution lemma, a confluence theorem and the
-associativity of execution, all stated in the sources under premises that
-restrict shared variables or shared rays. We show that these premises do not
-exclude three kinds of information loss: execution forgets which partners a
+% Draft. Worded to respect the qualifications of the review's section 5:
+% irredundance, not necessity; "every failure exhibits"; the public-link
+% result unconditional only without stubs, with stubs for bridges, the
+% cycle case open; lower bounds only for the stated classes of plain
+% constellations; enriched execution provisional.
+Stellar resolution, the model of computation that Eng and Seiller extracted
+from Girard's transcendental syntax, executes a constellation by keeping the
+actualisations of its correct saturated diagrams. Its compositional laws,
+partial pre-execution, confluence and associativity, are stated in the sources
+under premises that restrict what constellations share. On a ray-injective
+reconstruction of the calculus, formalised in Lean, we show that these laws
+fail as printed, with witnesses that meet their premises, and that the failures
+come from three kinds of information that execution discards: which partners a
 ray could have had (competition), which templates were present and what they
 obliged (lost eligibility, by consumption, drop-out or instantiation), and the
-symmetries of the diagrams that produced an output (witness symmetry). On a
-ray-injective reconstruction of the calculus, we give three conditions on a
-bracketing under which pre-executing part of a constellation is faithful:
-expansion of diagrams is then an entry-preserving surjection from the classes
-of the staged execution onto those of the execution of the union, and a
-bijection when the contracted parts are rigid. The conditions are irredundant,
-every failure exhibits one of the mechanisms, and plain constellations cannot
-do better in general: we prove limits on what any reconstruction by plain
-constellations can execute in advance. We then sketch an enriched execution
-that keeps labelled residuals together with their support, and which is
-compositional against every public context; its full specification, and its
-behaviour under hiding, are work in progress.
+symmetries of the diagrams behind an output (witness symmetry). For
+pre-executing part of a constellation, we give three conditions under which
+expansion of diagrams is an entry-preserving surjection from the classes of
+the staged execution onto those of the execution of the union, and a bijection
+when the contracted parts are rigid. The conditions are irredundant, and every
+failure exhibits one of the mechanisms. We then propose an enriched execution
+that keeps the template of each exposed ray as a label, and a module's
+templates as support, and prove that one round of it answers every public
+context as the module does; that it composes under hiding is stated as a
+conjecture. Finally, we prove limits for plain constellations: a public link
+cannot be executed in advance without stubs, nor with stubs when it is a
+bridge, the case of a cycle being open; and, for the representations we
+specify, counting classes across a symmetric boundary needs a private cycle,
+while variables need an internal link. The positive results are proved by
+hand; those on conditions are being formalised.
 \end{abstract}
 
 \tableofcontents
@@ -124,7 +132,135 @@ behaviour under hiding, are work in progress.
 % ===========================================================================
 \section{Introduction}\label{sec:intro}
 % ===========================================================================
-% @@INTRO@@
+% DRAFT. The user's decision of 2026-12-08 (review.md) makes enriched
+% execution the paper's principal original contribution, provisionally;
+% record 7525354140 makes the surjection the principal theorem of the
+% conditions part. The introduction follows both.
+
+Girard's transcendental syntax proposes that logic should emerge from the
+interaction of computational objects rather than be supplied in advance
+\cite{Girard2017TS1,Girard2016TS2}. Stellar resolution, the model of
+computation that Eng and Seiller extracted from it
+\cite{EngSeiller2020,EngSeiller2022,Eng2023}, takes these objects to be
+\emph{constellations}, families of \emph{stars} made of \emph{rays}, and
+executes a constellation by keeping the actualisations of its correct
+saturated diagrams. Types then arise from testing: ``Generalising the
+correctness criterion of proof-nets actually gives rise to a notion of type
+(or formula)'' \cite[p.~44]{EngSeiller2022}. For such types to form a logic,
+composition must behave well. Girard puts it as a requirement: ``the
+associativity of composition requires a Church-Rosser property, which belongs
+in the performative block'' \cite[p.~4]{Girard2017TS1}. ES2022 says what rests
+on it: ``The associativity of execution (Theorem 5.20) is essential for the
+associativity of the composition and the property of adjunction (Corollary
+5.22) ensures a monoidal closure'' \cite[p.~58]{EngSeiller2022}. Execution must
+therefore support compositional reasoning: executing part of a constellation
+first must not change what the rest can observe.
+
+The sources prove a partial pre-execution lemma, a confluence theorem,
+associativity, the trefoil property and an adjunction, under premises that
+restrict the variables or the rays that constellations share. They also know
+that some restriction is needed: ES2022 shows ``that associativity fails when
+execution is treated as a binary operator on constellations''
+\cite[p.~50]{EngSeiller2022}. We show that the printed premises do not
+suffice. On a ray-injective reconstruction of the calculus, each of these
+statements fails with witnesses that meet its premise, and most of these
+failures are proved in Lean (Section~\ref{sec:obstructions}).
+
+\paragraph{Three kinds of lost information.}
+The failures have a common source: execution discards information that the
+rest of a constellation may still need. Table~\ref{tab:intro} lists the three
+kinds we find, each with its smallest witness, in the notation of
+Section~\ref{sec:calculus}: $\Psi$ is executed first, against the rest
+$\Psi'$, all colours are nullary unless arguments are shown,
+$K := [-c, +c, +c, +e]$ is a star that can never be saturated, and
+$G := [+b, +b']$.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{p{0.21\textwidth}p{0.25\textwidth}p{0.24\textwidth}p{0.20\textwidth}}
+\toprule
+Information discarded & Mechanism & Smallest witness ($\Psi$; $\Psi'$) &
+  Response \\
+\midrule
+alternative partners of a ray & competition & $[+c] + [-c]$; $[-c] + [+c]$ &
+  \Sep; keep public links open \\
+templates, and what they obliged & lost eligibility: consumption, drop-out,
+  instantiation & $[+c] + [-c]$; $[-c]$ \newline $K + G$; $[-e]$ \newline
+  $[-c(X), +e(X)] + [+c(a)]$; $[-e(b)] + [d]$ & \Lone, \Ltwo; labels and
+  support \\
+automorphisms of diagrams & witness symmetry: wrong multiplicities &
+  $[+b, -b, +e]$; $[-e, a] + [-e, d]$ & \Rig; symmetry data (deferred) \\
+\bottomrule
+\end{tabular}
+\caption{What execution discards, and what this paper does about it.}
+\label{tab:intro}
+\end{table}
+
+Instantiation shows the phenomenon most sharply. A ray plays two roles: its
+template decides what it may be linked to, and its value is what execution
+outputs. In the last witness of lost eligibility, the template $+e(X)$ may be
+linked to $-e(b)$, but execution outputs the value $+e(a)$, which may not; a
+constellation records only values, so the obligation is lost.
+
+\paragraph{Contributions.}
+\begin{enumerate}
+\item \emph{Obstructions} (Section~\ref{sec:obstructions}). We name the
+  mechanisms, give a minimal witness for each, and list the published
+  statements that fail as printed, with witnesses that meet their premises and
+  the Lean declarations that prove the failures.
+\item \emph{Conditions} (Section~\ref{sec:conditions}). For a bracketing, we
+  give three conditions, \Sep, \Lone{} and \Ltwo, under which expansion of
+  diagrams is an entry-preserving surjection from the classes of the staged
+  execution onto those of the execution of the union, and a bijection under a
+  fourth, \Rig. The proof splits by hypothesis: \Lone{} and \Ltwo{} give the
+  expansion and \Sep{} the contraction, so an entry that only one side has
+  tells which condition failed. The conditions are irredundant, though not
+  necessary, and every failure exhibits one of the mechanisms. Corollaries
+  give the ground case without any locatedness hypothesis, and colour
+  staging.
+\item \emph{Enriched execution} (Section~\ref{sec:enriched}, provisional). We
+  propose an execution that keeps each exposed ray's template as a label and
+  the templates a module offers as support, and prove that one round of it
+  answers every public context as the module does: on
+  sets of entries, with variables, and on counts when its private classes are
+  trees. That it composes under hiding is our proposed principal theorem; it is
+  stated as a conjecture.
+\item \emph{Limits} (Section~\ref{sec:limits}). Without stubs, no interface that
+  is compositional on sets of entries can execute a public link in advance;
+  with stubs, none can when the link is a bridge of a class containing it, and
+  none compositional on counts can when the module has finitely many classes.
+  The case of a link that lies on a cycle in every class containing it is open.
+  For plain constellations of the kinds we specify, counting classes with a
+  symmetric boundary needs a private cycle, and variables need an internal
+  link; these are not lower bounds for arbitrary interfaces.
+\end{enumerate}
+We regard the enriched execution as the paper's principal original
+contribution, with the conditions of Section~\ref{sec:conditions} as its
+foundation; its contextual adequacy is proved, and its compositionality under
+hiding is not yet.
+
+\paragraph{Scope and status.}
+All results concern one reconstruction of the calculus, which makes three
+choices where the sources leave room (Section~\ref{sec:calculus}): the objective
+fragment, selections closed under $\op$, and ray-injective diagrams. Each result
+states the reading of execution it covers, sets of entries or counting classes.
+The reconstruction and the witnesses of Section~\ref{sec:obstructions} are
+formalised in Lean; the positive results of Sections~\ref{sec:conditions}
+to~\ref{sec:limits} are proved by hand, and those of
+Section~\ref{sec:conditions} are being formalised. Section~\ref{sec:formal}
+gives the status of each result. When we say that something was not found in
+the literature, we mean in the sources searched by our survey
+(Section~\ref{sec:related}).
+
+\paragraph{Outline.}
+Section~\ref{sec:calculus} presents the calculus and the reconstruction's
+choices. Section~\ref{sec:obstructions} presents the mechanisms and the
+published statements that fail. Section~\ref{sec:conditions} proves the
+conditions for compositionality, Section~\ref{sec:enriched} presents enriched
+execution, and Section~\ref{sec:limits} proves the limits of reconstruction by
+plain constellations. Section~\ref{sec:related} discusses related work, and
+Section~\ref{sec:formal} the formal verification and open problems.
 
 % ===========================================================================
 \section{The calculus}\label{sec:calculus}
