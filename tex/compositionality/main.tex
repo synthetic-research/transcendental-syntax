@@ -109,7 +109,7 @@
 % (C1'' reported), the closed cycle-only case open; lower bounds only for
 % the stated classes of plain constellations. Hiding: a theorem on sets and
 % on counts under rigidity, checked by the coordinator (record
-% 7527128604); an adversarial check is running.
+% 7527128604) and confirmed by an adversarial check (record 7529192664).
 Stellar resolution, the model of computation that Eng and Seiller extracted
 from Girard's transcendental syntax, executes a constellation by keeping the
 actualisations of its correct saturated diagrams. Its compositional laws,
@@ -276,7 +276,8 @@ fail.
 % as its principal theorem is the coordinator's proposal (record
 % 7527128604), which awaits the user's decision; until then the draft says
 % "propose". Theorems thm:HA and thm:algebra are checked by the coordinator
-% (record 7527128604); an adversarial check is running.
+% (record 7527128604) and confirmed by an adversarial check (record
+% 7529192664), which corrected three side statements.
 
 \paragraph{Scope and status.}
 All results concern one reconstruction of the calculus, which makes three
@@ -1842,9 +1843,12 @@ partner for each ray and still fails, because it is not located.
 %   Proposition prop:union, Theorem thm:algebra and the lemmas they use.
 % - "hand, reported (SPEC, record 7527128604)": what the coordinator's
 %   check lists as reported but not checked, and what it does not mention.
-% An adversarial check of Theorem thm:HA and Theorem thm:algebra is running
-% (record 7527128604, "Next"), on paper, with bounded checks on non-rigid
-% modules. Nothing in this section is in Lean.
+% An adversarial check of Theorem thm:HA and Theorem thm:algebra (agent VHA,
+% record 7529192664), on paper and by bounded checks on non-rigid modules,
+% confirmed both. It found three side statements of the note false as
+% stated, and this draft states them corrected: uncoloured templates are
+% inert, the counting clause of Proposition prop:coherence, and idempotence
+% in Theorem thm:algebra(vi). Nothing in this section is in Lean.
 
 \emph{This section is a draft. Its results are proved by hand; none is
 formalised.}
@@ -1962,7 +1966,8 @@ $\iota(\Phi \uplus \Phi') = \iota(\Phi) \uplus \iota(\Phi')$, also
 $\Ex(\iota(\Psi) \uplus \iota(T)) = \Ex(\Psi \uplus T)$.
 \end{proposition}
 % status: hand proof (SPEC), checked by the coordinator (record 7527128604);
-% the note's Proposition 1.1. An adversarial check is running.
+% the note's Proposition 1.1. Confirmed by an adversarial check (record
+% 7529192664).
 
 \begin{proof}
 Edges compare labels, which are the rays; equations compare values, which are
@@ -2001,14 +2006,18 @@ and they still oblige the rays of $L$ (Example~\ref{ex:enriched}(3)).
 The two operations agree up to templates that can never be used. A template
 $t \in \Sigma$ is \emph{inert} in $X$, for a selection $P'$, when it is
 uncoloured, or when its colour is in $P'$ and no label of $L$ is dual to $t$.
-% The uncoloured case is MS's addition (no record): SPEC's note (Section
+% The uncoloured case is MS's addition (record 7528663930): SPEC's note (Section
 % 1.4) defines inertness for templates with a colour in P' only, but
 % supports also collect uncoloured labels, through Sigma union labels(L),
 % and those are dual to nothing. Without the addition, Lemma
 % lem:support-after-hiding and the clauses "the same obligations up to
 % inert templates" can fail by an uncoloured template, for instance for
-% Psi = [+c, -c, +c, n] with P empty, where hiding c keeps n in the
-% obligations and Exh_{c}(Psi) does not. Reported to the coordinator.
+% Psi = [+c, -c, +c, n] with P = {c}: the star never saturates, so
+% Exh_c(Psi) = (empty, empty), while Hide_c(iota(Psi)) keeps n among its
+% obligations. The adversarial check (record 7529192664) confirmed the gap and
+% this repair, and found that the other repair, adding the uncoloured
+% templates to Sigma_Psi, does not restore Lemma lem:support-after-hiding:
+% X = ([+c, n], {+c}) with P = {a}.
 
 \begin{lemma}[Pruning]\label{lem:pruning}
 Removing templates that are inert for $P'$ from $X$ changes no execution
@@ -2016,8 +2025,8 @@ $\Ex(X \uplus W)$ with $W$ free of the colours of $P'$, nor any object obtained
 from $X$ by unions with such objects and by hidings, up to the same removal.
 \end{lemma}
 % status: hand proof (SPEC), checked by the coordinator (record 7527128604);
-% the note's Lemma 1.2. An adversarial check is running. The uncoloured
-% case of inertness is MS's (no record).
+% the note's Lemma 1.2. Confirmed by an adversarial check (record 7529192664),
+% with the uncoloured case of inertness, which is MS's (record 7528663930).
 
 \begin{proof}
 Obligations act only through duality with the label of a port. Labels never
@@ -2033,8 +2042,11 @@ $\Hide_P(\iota(\Psi))$ have the same labelled stars, and their supports differ
 by the templates of $\Psi$ that are uncoloured or have a colour in $P$, which
 are inert in $\Hide_P(\iota(\Psi))$.
 \end{proposition}
-% status: hand proof (SPEC), checked by the coordinator (record 7527128604);
-% the note's Proposition 1.3. An adversarial check is running.
+% status: hand proof (SPEC), checked by the coordinator (record 7527128604),
+% whose check missed the uncoloured templates (record 7528663930); the
+% note's Proposition 1.3, which fails as the note states it when Psi has an
+% uncoloured ray, and holds as stated here. Confirmed by an adversarial
+% check (record 7529192664).
 
 \begin{proof}
 $\Hide_P(\iota(\Psi))$ executes $\Psi$ for $P$, saturated relative to the rays
@@ -2062,8 +2074,11 @@ well formed for $P \cup \{c\}$, and its support $\Sigma \cup \labels(L)$ is
 $\Sigma$ without its templates of colour $c$, up to templates that are inert
 for $P \cup \{c\}$.
 \end{lemma}
-% status: hand proof (SPEC), checked by the coordinator (record 7527128604);
-% the note's Lemma 1.4. An adversarial check is running.
+% status: hand proof (SPEC), checked by the coordinator (record 7527128604),
+% whose check missed the uncoloured templates (record 7528663930); the
+% note's Lemma 1.4, which fails as the note states it, for
+% X = ([+c, n], {+c}) with P = {a}, and holds as stated here. Confirmed by an
+% adversarial check (record 7529192664).
 
 \begin{proof}
 Hiding keeps obligations. A label of $\Hide_c(X)$ with a public colour other
@@ -2205,9 +2220,10 @@ The proof uses none of \Sep, \Lone, \Ltwo{} and Fact~\ref{fact:F1}, and, for
 sets, no finiteness.
 \end{theorem}
 % status: hand proof (SPEC), checked by the coordinator (record 7527128604);
-% the note's Theorem HA, Theorem A of its "For the paper". An adversarial
-% check of it is running (record 7527128604, "Next"), on paper, with
-% bounded checks on non-rigid modules. Not in Lean.
+% the note's Theorem HA, Theorem A of its "For the paper". Confirmed by an
+% adversarial check (record 7529192664), on paper and by bounded checks on
+% non-rigid modules: 598 random objects and contexts, and probes on 1,347
+% non-rigid classes. Not in Lean.
 
 \begin{proof}
 \emph{Outline.} This is the expansion and contraction of
@@ -2249,8 +2265,8 @@ saturated. This is where the support $\Sigma \cup \labels(L)$ matters: it keeps
 the templates of the stars that dropped out. Moreover $\delta'$ has no
 $A$-edge: two residual ports with colours in $A$ have labels dual for $A$ to
 nothing in $O(X)$, by the saturation of the $A$-classes, and $W$ has no colour
-of $A$. So the $A$-components of $\exp(\delta')$ are exactly the inserted
-copies. An isomorphism of diagrams over $\Hide_A(X) \uplus W$ preserves the
+of $A$. So the $A$-components of $\exp(\delta')$ are the inserted copies
+and the single vertices at stars of $W$. An isomorphism of diagrams over $\Hide_A(X) \uplus W$ preserves the
 indices of stars, so it extends by the identity on the copies, and $\exp$ is
 well defined on classes. It is onto, since
 $\exp(\mathrm{con}(\delta)) \cong \delta$ through the inverses of the
@@ -2310,7 +2326,8 @@ Theorem~\ref{thm:HA}(2) applies.
 % "the counterexample to necessity, by subdividing a b-edge"). The note's
 % Section 2.5 argues against plain contexts; the same argument covers
 % enriched admissible ones, since they have no colour b anywhere (MS, no
-% record). An adversarial check is running.
+% record). Confirmed by an adversarial check, by hand and computed, for
+% enriched contexts too (record 7529192664).
 
 The instances that the criteria of Section~\ref{sec:criteria} ask for are
 one-line applications.
@@ -2331,7 +2348,8 @@ the entries with finitely many union classes; otherwise the enriched side has
 more classes.
 \end{corollary}
 % status: hand proof (SPEC), checked by the coordinator (record 7527128604);
-% the note's Corollary A.1 (T7). An adversarial check is running.
+% the note's Corollary A.1 (T7). An instance of Theorem thm:HA, which an
+% adversarial check confirmed (record 7529192664).
 
 \begin{proof}
 Theorem~\ref{thm:HA} with $X = \iota(\Psi)$, $A = P$, $B$ the set of all colours
@@ -2347,7 +2365,8 @@ correct saturated diagram over $\Exh_P(\Psi)$ alone, all colours being
 selected.
 \end{corollary}
 % status: hand proof (SPEC), checked by the coordinator (record 7527128604);
-% the note's Corollary A.2 (N2). An adversarial check is running.
+% the note's Corollary A.2 (N2). An instance of Theorem thm:HA, which an
+% adversarial check confirmed (record 7529192664).
 
 \begin{proof}
 Theorem~\ref{thm:HA} with $X = \iota(\Psi)$, $A = P$, $B$ the set of all
@@ -2491,8 +2510,9 @@ whose private links are executed again, and for the gadget below.
 Each label is taken up to renaming on its own, so two rays of a star whose
 templates shared a variable no longer share it in their labels. This loses
 nothing. Every operation of the calculus reads a label only through duality
-with a label or template renamed apart, through its colour and polarity, or by
-copying it; so labels taken independently up to renaming suffice for every
+with a label or template renamed apart, through its colour and polarity, by
+copying it, or up to its own renaming, as condition \textup{(W1)} and labelled
+entries do; so labels taken independently up to renaming suffice for every
 operation, repeated hiding and composition included. The sharing between the
 rays of a star lives in its values, which every principal solution updates.
 Conditions that inspect the variables shared inside a star, such as \Hbr, do
@@ -2501,7 +2521,9 @@ not survive this, and must be read on values.
 % each definition (record 7527128604, as edited on 2026-12-08); the note's
 % Proposition 4.1. Its row for the gadget K4 is reported, not checked. This
 % meets the user's condition (record 7525354140) that the labels argument
-% not be extended to repeated execution until it is proved.
+% not be extended to repeated execution until it is proved. Confirmed by an
+% adversarial check, which found the two reads up to a label's own renaming
+% that the note's text omits, now in the text (record 7529192664).
 
 \paragraph{Plain constellations with private links.}
 For instantiated labels a plain constellation can do the same job at the price
@@ -2543,11 +2565,12 @@ in $B$. Then
 \]
 with no hypothesis on $\Phi$, and $\eqN$ holds under \RigP{B}{A \cup B}.
 \end{proposition}
-% status: hand, reported (SPEC, record 7527128604); the note's Proposition
-% 9.2, Proposition H of its "For the paper". It is the instance
-% X = iota(Phi), hidden selection B, final selection A union B and
-% W = iota(Phi') of Theorem thm:HA. It replaces this draft's earlier remark
-% (MS, no record).
+% status: an instance of Theorem thm:HA, with X = iota(Phi), hidden
+% selection B, final selection A union B and W = iota(Phi'), and of
+% Proposition prop:embedding; checked as such by the coordinator, and
+% confirmed by an adversarial check (record 7529192664). The note's Proposition
+% 9.2, Proposition H of its "For the paper". It replaces this draft's
+% earlier remark (MS, no record).
 
 This is an analogue, in the enriched calculus, of ES2022's Lemma~3.17. It shows
 that the law can be recovered by changing how execution is represented, not by
@@ -2563,7 +2586,10 @@ plain and enriched execution agree: semantic separation guards against
 instantiation, and normalisation against drop-out. This explains the library's
 theorem (\lean{rayInjectiveExecutionEntries\_expansion\_disjointUnion}).
 % status: the counterexample: hand, reported (SPEC, record 7527128604, the
-% note's Section 9.2), recomputed by hand by MS (no record). The
+% note's Section 9.2), recomputed by hand by MS (no record), and computed
+% by the adversarial check (record 7529192664), which also checked that it
+% meets the printed premise of ES2022's Lemma 3.17 (Def. 3.15, no shared
+% variables, which holds for ground constellations). The
 % redundancy under the library's hypotheses: hand, reported (SPEC, record
 % 7527128604), the note's Proposition 9.3.
 
@@ -2599,8 +2625,10 @@ $A$ and $D$ exchanged.
 % with the coordinator's correction: the note's "they are approx iff
 % expansion is injective" holds only over the labelled entries with
 % finitely many classes, as stated here; the "if" direction stands as the
-% note states it. The note's Proposition 5.4. An adversarial check is
-% running.
+% note states it. The note's Proposition 5.4. An adversarial check
+% (record 7529192664) confirmed the corrected statement, and showed that the
+% note's unrestricted form fails when every multiplicity is infinite
+% (Example ex:hiding-twice, last paragraph).
 
 \begin{proof}
 The $D$-classes of $Y := \Hide_A(X)$ are its $(A \cup D)$-classes: a diagram over
@@ -2649,17 +2677,20 @@ under $\op$.
   $\approx$ when the classes of $X \uplus Y \uplus Z$ for $C$ are rigid on their
   free ports with a colour in $D$, and those for $D$ on their free ports with a
   colour in $C$.
-\item[(vi)] \emph{Idempotence.} $\Hide_A(\Hide_A(X)) = \Hide_A(X)$, so the
-  enriched execution, extended to enriched objects as $\Hide_P$, is
-  idempotent.
+\item[(vi)] \emph{Idempotence.} $\Hide_A(\Hide_A(X)) = \Hide_A(X)$. For a
+  module, $\Hide_P(\Exh_P(\Psi)) \approx \Exh_P(\Psi)$, with the same
+  obligations: hiding the private colours again adds only inert templates to
+  the support.
 \end{enumerate}
 Without the rigidity hypotheses, the relations of (iii) to (v) need not be
 $\approx$ (Example~\ref{ex:hiding-twice}). Whether $\equivN$ is a congruence
 for hiding without rigidity is open.
 \end{theorem}
 % status: hand proof (SPEC), checked by the coordinator (record 7527128604);
-% Theorem B of the note's "For the paper", Sections 1.4 and 5. An
-% adversarial check of it is running (record 7527128604, "Next").
+% Theorem B of the note's "For the paper", Sections 1.4 and 5. Confirmed
+% by an adversarial check (record 7529192664), which found the note's
+% "Exh_P o Exh_P = Exh_P literally" false; (vi) is stated here up to inert
+% templates.
 
 \begin{proof}[Proof sketch]
 (i) is immediate from Definition~\ref{def:enriched}. (ii) If $X \equiv Y$ for $P$
@@ -2687,7 +2718,12 @@ Z))$, since hiding and union preserve $\approx$ and $\approx_{\mathrm{set}}$;
 (iii) relates the two. (vi) The labels of $\Hide_A(X)$ with a colour in $A$ are
 dual for $A$ to nothing in $O(X) = O(\Hide_A(X))$, so the classes of
 $\Hide_A(X)$ for $A$ are its single stars, each its own residual, and the
-support becomes $O(X)$ again.
+support becomes $O(X)$ again. For a module, $\Exh_P(\Psi)$ satisfies
+\textup{(WF2)}, so in the same way its classes for $P$ are its single stars,
+and the support gains the labels of $R$. Those with a public colour are in
+$\Sigma_\Psi$ already, and the others, uncoloured or with a colour in $P$, are
+inert. The equality holds only up to these templates: for
+$\Psi = [+a(0), +c]$ and $P = \{a\}$, the support gains $+a(0)$.
 \end{proof}
 
 \begin{example}[Hiding twice: the order matters on counts]\label{ex:hiding-twice}
@@ -2723,10 +2759,22 @@ Proposition~\ref{prop:coherence} fails for $A = \{b\}$ and $D = \{e\}$. The
 classes for $e$ are trees, hence rigid, and hiding $e$ first agrees with hiding
 both. The same count gives $[a, a, d]$ three times after hiding $b$ first, and
 once otherwise.
+
+Adding the star $[+b, -b]$ to $X$ makes every multiplicity infinite, since a
+cycle can take any number of copies of it. Then $\Hide_e(\Hide_b(X))$ and
+$\Hide_{\{b, e\}}(X)$ have the same labelled stars, each infinitely often, so
+they are $\approx$; yet expansion is still not injective, since the two
+cappings of a cycle in which a rotation exchanges the two copies of
+$[+b, -b, +e]$ give one class. This is why Proposition~\ref{prop:coherence}
+restricts its criterion to the labelled entries with finitely many classes.
 \end{example}
 % Computed by agent SPEC (note, Sections 11 D and F) and rerun by the
 % coordinator, who checked it by hand (record 7527128604). The walkthrough
-% in words and the count for [a, a, d] are MS's (no record).
+% in words and the count for [a, a, d] are MS's (no record). The last
+% paragraph is the adversarial check's counterexample (record 7529192664),
+% checked by hand by the coordinator: with k copies of [+b, -b], the entry
+% [a, d] has 2(floor(k/2) + 1) classes after hiding b first and k + 1 after
+% hiding both at once.
 
 \begin{remark}[The counting obstruction]\label{rem:counting-obstruction}
 In Example~\ref{ex:hiding-twice}, the two classes of $\Hide_e(\Hide_b(X))$ with
@@ -2766,7 +2814,9 @@ stubs. If contexts are confined to narrow ones, this is open.
 Theorem~\ref{thm:HA} does not depend on it, since it is proved for enriched
 contexts directly.
 % status: hand, reported (SPEC, record 7527128604); the note's Proposition
-% 5.3, not checked by the coordinator.
+% 5.3, not checked by the coordinator. An adversarial check confirmed it,
+% given the stub encoding and the gadget (the note's Theorems 3.1 and 7.1),
+% which remain reported (record 7529192664).
 
 \paragraph{What hiding gives.}
 Enriched objects are reusable interfaces on sets of entries: hiding can be
@@ -3467,9 +3517,9 @@ experimental proof of concept.
 % ===========================================================================
 \section{Formal verification and discussion}\label{sec:formal}
 % ===========================================================================
-% DRAFT. Statuses as at main e947a025 and record 7527128604; to be updated
-% as the formalisation of Section 4 (record 7524947836) and the adversarial
-% check of Section 5 (record 7527128604) progress.
+% DRAFT. Statuses as at main e947a025 and records 7527128604 and 7529192664,
+% the adversarial check of Section 5; to be updated as the formalisation of
+% Section 4 (record 7524947836) progresses.
 
 \emph{This section is a draft.}
 
@@ -3572,24 +3622,30 @@ Result & Status & Lean declaration \\
 \midrule
 Propositions~\ref{prop:embedding} and~\ref{prop:enrichment-hiding},
   Lemmas~\ref{lem:pruning} and~\ref{lem:support-after-hiding} & hand proof,
-  checked by the coordinator & --- \\
-Theorem~\ref{thm:HA}, Remark~\ref{rem:rig-not-necessary},
-  Corollaries~\ref{cor:T7} and~\ref{cor:N2}, Proposition~\ref{prop:union} &
-  hand proof, checked by the coordinator; an adversarial check is running &
-  --- \\
+  checked by the coordinator and by an adversarial check, with uncoloured
+  templates inert & --- \\
+Theorem~\ref{thm:HA}, Remark~\ref{rem:rig-not-necessary} & hand proof,
+  checked by the coordinator and by an adversarial check & --- \\
+Corollaries~\ref{cor:T7} and~\ref{cor:N2} & instances of
+  Theorem~\ref{thm:HA} & --- \\
+Proposition~\ref{prop:union} & hand proof, checked by the coordinator & --- \\
 Proposition~\ref{prop:coherence}, Theorem~\ref{thm:algebra},
   Remark~\ref{rem:counting-obstruction} & hand proof, checked by the
-  coordinator, who corrected the counting clause of
-  Proposition~\ref{prop:coherence}; an adversarial check is running & --- \\
+  coordinator and by an adversarial check, which corrected the counting
+  clause of Proposition~\ref{prop:coherence} and idempotence in
+  Theorem~\ref{thm:algebra}(vi) & --- \\
 Example~\ref{ex:enriched}(3), Example~\ref{ex:hiding-twice} & computed, and
   checked by hand by the coordinator & --- \\
 Example~\ref{ex:enriched}(1) and~(2) & hand, checked by the coordinator & --- \\
 Remark~\ref{rem:adequacy-gives} & immediate from Theorem~\ref{thm:HA} & --- \\
 Labels and sharing (Section~\ref{sec:representations}) & hand proof, checked by
-  the coordinator, except its case for the gadget & --- \\
-Theorem~\ref{thm:stubs}, Proposition~\ref{prop:H}; the gadget, and plain
-  against enriched contexts (Sections~\ref{sec:representations}
-  and~\ref{sec:algebra}) & hand, reported, not checked & --- \\
+  the coordinator, except its case for the gadget, and by an adversarial
+  check & --- \\
+Proposition~\ref{prop:H} & an instance of Theorem~\ref{thm:HA} & --- \\
+Plain against enriched contexts (Section~\ref{sec:algebra}) & hand, confirmed
+  by an adversarial check given Theorem~\ref{thm:stubs} and the gadget & --- \\
+Theorem~\ref{thm:stubs}; the gadget (Section~\ref{sec:representations}) &
+  hand, reported, not checked & --- \\
 Theorems~\ref{thm:B1} and~\ref{thm:B2} & hand proof, checked by the coordinator
   & --- \\
 Remark~\ref{rem:B2prime} & hand, reported, not checked & --- \\
