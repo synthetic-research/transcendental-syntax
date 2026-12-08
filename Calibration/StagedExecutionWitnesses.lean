@@ -1133,4 +1133,142 @@ theorem exposedLinkableIrredundant_holds : ExposedLinkableIrredundant := fun hMG
   ⟨Ψ_objective, Ψ'_objective, fun _ _ _ => trivial, separatedFrom, not_exposedLinkable hMGU,
     partnersSurvive hMGU, staged_entry hMGU, not_union_entry hMGU⟩
 
+/-! ## Row 6: without (L2) -/
+
+namespace L2Fails
+
+open LocatedBehavioursExamples LocatedRays
+
+/-- **The rays of `Ψ = P`**: `−c(X)` and `+e(X)` at `[−c(X), +e(X)]`, and `+c(a)`. -/
+theorem Ψ_ray_cases {i : Nat} (r : IndexedRay Ψ i) :
+    (i = 0 ∧ r.value = col false 0 .var) ∨ (i = 0 ∧ r.value = col true 1 .var) ∨
+      (i = 1 ∧ r.value = col true 0 .a) := by
+  rcases (by omega : i = 0 ∨ i = 1 ∨ 2 ≤ i) with rfl | rfl | hi
+  · obtain ⟨h, hv⟩ := ray_of_found (rfl : Ψ 0 = some starCE) r
+    have h2 : r.index.val < 2 := h
+    rcases (by omega : r.index.val = 0 ∨ r.index.val = 1) with h0 | h1
+    · exact .inl ⟨rfl, hv.trans (by show rayCE r.index.val = _; rw [h0]; rfl)⟩
+    · exact .inr (.inl ⟨rfl, hv.trans (by show rayCE r.index.val = _; rw [h1]; rfl)⟩)
+  · exact .inr (.inr ⟨rfl, (ray_of_found (rfl : Ψ 1 = some starCA) r).2⟩)
+  · have hf := r.found
+    rw [show Ψ i = none from List.getElem?_eq_none (by simp; omega)] at hf
+    cases hf
+
+/-- **The rays of `Ψ′`**: `−e(b)`, `−e(a)` and `d`. -/
+theorem Ψ'_ray_cases {k : Nat} (t : IndexedRay Ψ' k) :
+    (k = 0 ∧ t.value = col false 1 .b) ∨ (k = 1 ∧ t.value = col false 1 .a) ∨
+      (k = 2 ∧ t.value = dRay) := by
+  rcases (by omega : k = 0 ∨ k = 1 ∨ k = 2 ∨ 3 ≤ k) with rfl | rfl | rfl | hk
+  · exact .inl ⟨rfl, (ray_of_found (rfl : Ψ' 0 = some starEB) t).2⟩
+  · exact .inr (.inl ⟨rfl, (ray_of_found (rfl : Ψ' 1 = some starMinusEA) t).2⟩)
+  · exact .inr (.inr ⟨rfl, (ray_of_found (rfl : Ψ' 2 = some starD) t).2⟩)
+  · have hf := t.found
+    rw [show Ψ' k = none from List.getElem?_eq_none (by simp; omega)] at hf
+    cases hf
+
+theorem Ψ_objective : Ψ.Objective := fun r => by
+  rcases Ψ_ray_cases r with ⟨-, h⟩ | ⟨-, h⟩ | ⟨-, h⟩ <;> rw [h] <;> exact objectiveRay_col _ _ _
+
+theorem Ψ'_objective : Ψ'.Objective := fun r => by
+  rcases Ψ'_ray_cases r with ⟨-, h⟩ | ⟨-, h⟩ | ⟨-, h⟩ <;> rw [h]
+  · exact objectiveRay_col _ _ _
+  · exact objectiveRay_col _ _ _
+  · exact objectiveRay_dRay
+
+/-- **(Sep) holds**: `−c(X)` and `+c(a)` have no partner in `Ψ′`, and `+e(X)` none in `Ψ`. -/
+theorem separatedFrom : Ψ.SeparatedFrom Ψ' S := by
+  intro i j k r s t hrs hrt
+  rcases Ψ_ray_cases r with ⟨-, hr⟩ | ⟨-, hr⟩ | ⟨-, hr⟩ <;>
+    rcases Ψ_ray_cases s with ⟨-, hs⟩ | ⟨-, hs⟩ | ⟨-, hs⟩ <;>
+    rcases Ψ'_ray_cases t with ⟨-, ht⟩ | ⟨-, ht⟩ | ⟨-, ht⟩ <;> rw [hr, hs] at hrs <;>
+    rw [hr, ht] at hrt <;>
+    first
+      | exact absurd (dual_col_iff.mp hrs) (by decide)
+      | exact absurd (dual_col_iff.mp hrt) (by decide)
+      | exact (not_dual_dRay _).2 hrt
+
+variable (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists σ (Fin n))
+
+include hMGU in
+/-- **(L1) holds**: each ray of `Ex(P)` is `+e(a)` up to renaming (`executionP_ray`), dual to
+`Ψ′`'s `−e(a)`. -/
+theorem exposedLinkable : Ψ.ExposedLinkable Ψ' S :=
+  exposedLinkable_of_execution hMGU fun r => by
+    obtain ⟨ρ, hρ⟩ := executionP_ray hMGU r
+    exact ⟨1, (⟨1, starMinusEA.2, rfl, 0⟩ : IndexedRay Ψ' 1),
+      (dual_left_of_rename ρ hρ _).mpr (dual_col_iff.mpr ⟨rfl, rfl, rfl⟩)⟩
+
+/-- **(L2) fails**: `Ψ′`'s `−e(b)` has no partner in `Ψ′`, has the partner `+e(X)` in `P`, and
+has none in `Ex(P)`, whose rays are `+e(a)` up to renaming. -/
+theorem not_partnersSurvive : ¬ Ψ.PartnersSurvive hMGU Ψ' S := fun h => by
+  obtain ⟨_, r, hd⟩ := h (⟨1, starEB.2, rfl, 0⟩ : IndexedRay Ψ' 0)
+    (fun t => by
+      rcases Ψ'_ray_cases t with ⟨-, ht⟩ | ⟨-, ht⟩ | ⟨-, ht⟩ <;> rw [ht]
+      · exact fun h => absurd (dual_col_iff.mp h) (by decide)
+      · exact fun h => absurd (dual_col_iff.mp h) (by decide)
+      · exact (not_dual_dRay _).2)
+    ⟨0, (⟨2, starCE.2, rfl, 1⟩ : IndexedRay P 0), dual_col_iff.mpr ⟨rfl, rfl, rfl⟩⟩
+  obtain ⟨ρ, hρ⟩ := executionP_ray hMGU r
+  rw [dual_right_of_rename ρ hρ] at hd
+  exact absurd (dual_col_iff.mp hd) (by decide)
+
+/-- **`[−e(b)]` is an entry of `Ex(Ψ′ ⊎ Ex(P))`**: `−e(b)` is dual to no ray of `Ψ′ ⊎ Ex(P)`,
+whose other rays are `−e(a)`, `d` and `+e(a)` up to renaming, so `[−e(b)]` is a one-vertex class
+there. -/
+theorem staged_entry :
+    rayInjectiveExecutionEntries hMGU (Ψ'.disjointUnion (rayInjectiveExecutionRaw hMGU Ψ S)) S
+      (Quotient.mk _ starEB) := by
+  have hfree : ∀ (r : IndexedRay (Ψ'.disjointUnion (rayInjectiveExecutionRaw hMGU Ψ S)) 0)
+      {j : Nat} (s : IndexedRay (Ψ'.disjointUnion (rayInjectiveExecutionRaw hMGU Ψ S)) j),
+      ¬ Dual S r.value s.value ∧ ¬ Dual S s.value r.value := by
+    intro r j s
+    have hr : r.value = col false 1 .b := (ray_of_found
+      (rfl : (Ψ'.disjointUnion (rayInjectiveExecutionRaw hMGU Ψ S)) 0 = some starEB) r).2
+    rw [hr]
+    rcases ray_disjointUnion s with ⟨-, s₁, -, hs⟩ | ⟨-, s₂, -, hs⟩ <;> rw [← hs]
+    · rcases Ψ'_ray_cases s₁ with ⟨-, h⟩ | ⟨-, h⟩ | ⟨-, h⟩ <;> rw [h]
+      · exact ⟨fun h => absurd (dual_col_iff.mp h) (by decide),
+          fun h => absurd (dual_col_iff.mp h) (by decide)⟩
+      · exact ⟨fun h => absurd (dual_col_iff.mp h) (by decide),
+          fun h => absurd (dual_col_iff.mp h) (by decide)⟩
+      · exact ⟨(not_dual_dRay _).2, (not_dual_dRay _).1⟩
+    · obtain ⟨ρ, hρ⟩ := executionP_ray hMGU s₂
+      rw [dual_right_of_rename ρ hρ, dual_left_of_rename ρ hρ]
+      exact ⟨fun h => absurd (dual_col_iff.mp h) (by decide),
+        fun h => absurd (dual_col_iff.mp h) (by decide)⟩
+  exact ⟨singleClass ⟨0, rfl⟩ hfree, (singleClass_entry hMGU _ hfree).trans
+    (congrArg (Quotient.mk _) (Option.get_of_eq_some _
+      (rfl : (Ψ'.disjointUnion (rayInjectiveExecutionRaw hMGU Ψ S)) 0 = some starEB)))⟩
+
+/-- **`[−e(b)]` is not an entry of `Ex(Ψ′ ⊎ P)`**: its ray would be an instance of a ray of
+`Ψ′ ⊎ P` dual to no ray there (`template_of_entry`); the only ray of which `−e(b)` is an instance
+is `−e(b)` itself, which is dual to `P`'s `+e(X)`. -/
+theorem not_union_entry :
+    ¬ rayInjectiveExecutionEntries hMGU (Ψ'.disjointUnion Ψ) S (Quotient.mk _ starEB) := by
+  rintro ⟨d, hd⟩
+  obtain ⟨_, t, ρ, μ, -, heq, ht⟩ := template_of_entry hMGU d hd ⟨0, Nat.zero_lt_one⟩
+  change Term.rename ρ.forward (col false 1 .b) = Term.subst μ t.value at heq
+  have hne : Arg.b ≠ .var := fun h => by cases h
+  rcases ray_disjointUnion t with ⟨-, t₁, -, hv⟩ | ⟨-, t₂, -, hv⟩ <;> rw [← hv] at heq
+  · rcases Ψ'_ray_cases t₁ with ⟨-, h⟩ | ⟨-, h⟩ | ⟨-, h⟩ <;> rw [h] at heq
+    · refine ht (⟨2, starCE.2, rfl, 1⟩ : IndexedRay (Ψ'.disjointUnion Ψ) 1) ?_
+      rw [← hv, h]
+      exact dual_col_iff.mpr ⟨rfl, rfl, rfl⟩
+    · obtain ⟨-, -, hu⟩ := eq_of_rename_eq_subst heq hne
+      exact hu.elim (fun h => by cases h) (fun h => by cases h)
+    · exact rename_col_ne_subst_dRay heq
+  · rcases Ψ_ray_cases t₂ with ⟨-, h⟩ | ⟨-, h⟩ | ⟨-, h⟩ <;> rw [h] at heq
+    · exact absurd (eq_of_rename_eq_subst heq hne).2.1 (by decide)
+    · exact absurd (eq_of_rename_eq_subst heq hne).1 (by decide)
+    · exact absurd (eq_of_rename_eq_subst heq hne).1 (by decide)
+
+end L2Fails
+
+open LocatedBehavioursExamples L2Fails in
+/-- **Row 6 of Table `tab:irredundance` holds**: without (L2), `[−e(b)]` is an entry of the staged
+side and not of the union. -/
+theorem partnersSurviveIrredundant_holds : PartnersSurviveIrredundant := fun hMGU =>
+  ⟨Ψ_objective, Ψ'_objective, fun _ _ _ => trivial, separatedFrom, exposedLinkable hMGU,
+    not_partnersSurvive hMGU, staged_entry hMGU, not_union_entry hMGU⟩
+
 end TranscendentalSyntax.SourceStellar.StagedExecutionWitnesses
