@@ -849,4 +849,18 @@ theorem trefoil_fin_fails_holds : trefoil_fin_fails := fun hMGU => by
 
 end Trefoil
 
+/-! ## 4. Thesis §69.46: the adjunction -/
+
+/-- **Target 4 holds**: in each triple nothing links in `Φa ⊎ Φb`
+(`AssociativityCounterexample.no_link`, `AdjunctionCounterexample.Classes.no_link_between`), so
+nothing links across them (`noLinkAcross_of_unlinked`), and the triple fails the adjunction
+(`AdjunctionCounterexample.Sets.adjunction_fails`, `AdjunctionCounterexample.Classes.adjunction_fails_fin`,
+`AdjunctionCounterexample.Classes.adjunction_fails_one`). -/
+theorem adjunction69_46_fails_holds : adjunction69_46_fails :=
+  ⟨fun hMGU => ⟨noLinkAcross_of_unlinked AssociativityCounterexample.no_link,
+      AdjunctionCounterexample.Sets.adjunction_fails hMGU⟩,
+    fun hMGU => ⟨noLinkAcross_of_unlinked AdjunctionCounterexample.Classes.no_link_between,
+      AdjunctionCounterexample.Classes.adjunction_fails_fin hMGU,
+      AdjunctionCounterexample.Classes.adjunction_fails_one hMGU⟩⟩
+
 end TranscendentalSyntax.SourceStellar.TrefoilCounterexample
