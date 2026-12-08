@@ -1618,6 +1618,304 @@ theorem contractionEdge_dual (hobj : (Ψ'.disjointUnion Ψ).Objective)
 
 end Solutions
 
+/-! ### The contraction -/
+
+section Contraction
+
+variable {σ : Signature} (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists σ (Fin n))
+  {Ψ Ψ' : RawConstellation σ} {S : Bool → Nat → Prop}
+  {δ : PresentedDiagram (Ψ'.disjointUnion Ψ) S} (h : StagedHypotheses δ)
+  (hobj : (Ψ'.disjointUnion Ψ).Objective)
+
+/-- The edge of the contraction at a link. -/
+noncomputable def contractionEdge (j : Fin (stagedParts δ).links.length) :
+    DependencyEdge (Ψ'.disjointUnion (rayInjectiveExecutionRaw hMGU Ψ S)) S where
+  source := (contractedStar hMGU h (linkEndPart j true)).occurrence.val
+  target := (contractedStar hMGU h (linkEndPart j false)).occurrence.val
+  left := (Ψ'.disjointUnion (rayInjectiveExecutionRaw hMGU Ψ S)).rayAt _ (linkEndPos hMGU h j true)
+  right := (Ψ'.disjointUnion (rayInjectiveExecutionRaw hMGU Ψ S)).rayAt _ (linkEndPos hMGU h j false)
+  dual := contractionEdge_dual hMGU h hobj j
+
+/-- The skeleton of the decomposition: one vertex per part, one edge per link. -/
+noncomputable abbrev contractionGraph : FiniteMultigraph :=
+  ((stagedParts δ).decompositionData fun _ _ hs => hs).skeleton
+
+/-- **The contraction's map into `Ψ′ ⊎ Ex(Ψ)`**: each part to the occurrence of its
+contracted star, each link to its edge. -/
+noncomputable def contractionHomomorphism :
+    GraphHomomorphism (Ψ'.disjointUnion (rayInjectiveExecutionRaw hMGU Ψ S)) S
+      (contractionGraph (δ := δ)) where
+  vertex k := (contractedStar hMGU h k).occurrence.val
+  vertexDefined k := (contractedStar hMGU h k).occurrence.property
+  edge j := contractionEdge hMGU h hobj j
+  preservesSource _ := rfl
+  preservesTarget _ := rfl
+
+/-- The contraction's presentation. -/
+noncomputable def contractionDiagramPresentation :
+    DiagramPresentation (Ψ'.disjointUnion (rayInjectiveExecutionRaw hMGU Ψ S)) S :=
+  ⟨contractionGraph (δ := δ), contractionHomomorphism hMGU h hobj⟩
+
+/-- The ports of the contraction at the ends of a link: the positions of the link's ends in
+the contracted stars of their parts. -/
+theorem contraction_port (j : Fin (stagedParts δ).links.length) (b : Bool) :
+    cond b ((contractionDiagramPresentation hMGU h hobj).leftPort j)
+        ((contractionDiagramPresentation hMGU h hobj).rightPort j) =
+      ⟨linkEndPart j b, (linkEndPos hMGU h j b).val⟩ := by
+  cases b <;> rfl
+
+/-- The port of `δ` at a position of a contracted star: the free port of the part that the
+position corresponds to (`contractedPort`), lifted to `δ`. -/
+noncomputable def positionOrigin (k : Fin (stagedParts δ).partCount)
+    (z : Fin ((Ψ'.disjointUnion (rayInjectiveExecutionRaw hMGU Ψ S)).starAt
+      (contractedStar hMGU h k).occurrence).1) :
+    RayPort δ.presentation.graph :=
+  (stagedParts δ).liftPort k ((contractedPort hMGU h k).forward z).val
+
+/-- **The port of `δ` a port of the contraction comes from**: `positionOrigin` at the
+positions of the contracted star, and a dummy port at the first vertex of the part
+elsewhere. For M6. -/
+noncomputable def portOrigin (k : Fin (stagedParts δ).partCount) (z : Nat) :
+    RayPort δ.presentation.graph :=
+  if hz : z < ((Ψ'.disjointUnion (rayInjectiveExecutionRaw hMGU Ψ S)).starAt
+      (contractedStar hMGU h k).occurrence).1 then
+    positionOrigin hMGU h k ⟨z, hz⟩
+  else ⟨(stagedParts δ).partVertex k ((stagedParts δ).firstLocal k), z⟩
+
+/-- The port of `δ` an end of a link of the contraction comes from is the link's end. -/
+theorem portOrigin_linkEnd (j : Fin (stagedParts δ).links.length) (b : Bool) :
+    portOrigin hMGU h (linkEndPart j b) (linkEndPos hMGU h j b).val =
+      cond b (δ.presentation.leftPort ((stagedParts δ).linkAt j))
+        (δ.presentation.rightPort ((stagedParts δ).linkAt j)) := by
+  unfold portOrigin
+  rw [dite_eq_left (linkEndPos hMGU h j b).isLt]
+  exact (congrArg (fun q : {p // FreePort (stagedPart δ (linkEndPart j b)) p} =>
+      (stagedParts δ).liftPort (linkEndPart j b) q.val)
+    ((contractedPort hMGU h (linkEndPart j b)).rightInv (linkEndFree h j b))).trans
+    (liftPort_linkEndLocal j b)
+
+/-- **No two ends of links of the contraction are at one port**, as `δ` is ray-injective. -/
+theorem contraction_ends_distinct (j : Fin (stagedParts δ).links.length) (b : Bool)
+    (j' : Fin (stagedParts δ).links.length) (b' : Bool)
+    (heq : cond b ((contractionDiagramPresentation hMGU h hobj).leftPort j)
+        ((contractionDiagramPresentation hMGU h hobj).rightPort j) =
+      cond b' ((contractionDiagramPresentation hMGU h hobj).leftPort j')
+        ((contractionDiagramPresentation hMGU h hobj).rightPort j')) :
+    j = j' ∧ b = b' := by
+  rw [contraction_port, contraction_port] at heq
+  have ho := congrArg (fun q : RayPort (contractionGraph (δ := δ)) =>
+    portOrigin hMGU h q.vertex q.position) heq
+  simp only at ho
+  rw [portOrigin_linkEnd, portOrigin_linkEnd] at ho
+  have hj : (stagedParts δ).linkAt j = (stagedParts δ).linkAt j' :=
+    h.rayInjective _ _ _ (linkAt_usedBy j b) (ho ▸ linkAt_usedBy j' b')
+  have hj' := (stagedParts δ).linkAt_injective hj
+  subst hj'
+  refine ⟨rfl, ?_⟩
+  cases b <;> cases b'
+  · rfl
+  · exact absurd ho.symm (δ.rayLinksSimple.1 _)
+  · exact absurd ho (δ.rayLinksSimple.1 _)
+  · rfl
+
+/-- **The contraction's ray links are simple**: no two ends of links share a port. -/
+theorem contraction_simple : SimpleRayLinks (contractionDiagramPresentation hMGU h hobj) := by
+  constructor
+  · intro j hj
+    exact absurd (contraction_ends_distinct hMGU h hobj j true j false hj).2 (by decide)
+  · intro j j' hne hlink
+    rcases hlink with ⟨h1, _⟩ | ⟨h1, _⟩
+    · exact hne (contraction_ends_distinct hMGU h hobj j true j' true h1).1
+    · exact hne (contraction_ends_distinct hMGU h hobj j true j' false h1).1
+
+/-- **The contraction**, presented on `Ψ′ ⊎ Ex(Ψ)`: one vertex per part, at the occurrence
+of its contracted star (`contractedStar`), and one edge per link, between the positions of
+the link's ends (`linkEndPos`). For M6: its graph is the skeleton of the decomposition. -/
+noncomputable def contraction :
+    PresentedDiagram (Ψ'.disjointUnion (rayInjectiveExecutionRaw hMGU Ψ S)) S where
+  presentation := contractionDiagramPresentation hMGU h hobj
+  connected := (stagedParts δ).decompositionData_skeleton_connected _
+  rayLinksSimple := contraction_simple hMGU h hobj
+
+/-- **The contraction is ray-injective.** -/
+theorem contraction_rayInjective :
+    DiagramRayInjective (presentedDiagramOver (contraction hMGU h hobj)) := by
+  intro p e f he hf
+  have key : ∀ e' : Fin (stagedParts δ).links.length,
+      PortUsedBy (presentedDiagramOver (contraction hMGU h hobj)) p e' →
+        ∃ b, cond b ((contractionDiagramPresentation hMGU h hobj).leftPort e')
+          ((contractionDiagramPresentation hMGU h hobj).rightPort e') = p := by
+    intro e' he'
+    rcases he' with he' | he'
+    · exact ⟨true, he'⟩
+    · exact ⟨false, he'⟩
+  obtain ⟨b, hb⟩ := key e he
+  obtain ⟨b', hb'⟩ := key f hf
+  exact (contraction_ends_distinct hMGU h hobj e b f b' (hb.trans hb'.symm)).1
+
+/-- **The contraction is correct**: the substitution of `exists_linkSolution` solves its
+equations, one at each link. -/
+theorem contraction_correct : (presentedDiagramOver (contraction hMGU h hobj)).correct2022 := by
+  obtain ⟨τ, hτ⟩ := exists_linkSolution hMGU h
+  exact ⟨τ, hτ⟩
+
+end Contraction
+
+/-! ### Saturation -/
+
+section Saturation
+
+variable {σ : Signature} (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists σ (Fin n))
+  {Ψ Ψ' : RawConstellation σ} {S : Bool → Nat → Prop}
+
+/-- **A ray of `Ψ′ ⊎ Ex(Ψ)` is a renamed plain instance of a ray of `Ψ′ ⊎ Ψ`**: a ray of
+`Ψ′` is a ray of `Ψ′ ⊎ Ψ` at the same label; a ray of `Ex(Ψ)` is a renamed plain instance
+of a free ray of a class of `Ψ` (`rayInjectiveExecutionRaw_ray`), a ray of `Ψ` renamed,
+at an odd label of `Ψ′ ⊎ Ψ`. -/
+theorem stagedRay_instance {j : Nat}
+    (r : IndexedRay (Ψ'.disjointUnion (rayInjectiveExecutionRaw hMGU Ψ S)) j) :
+    ∃ (j' : Nat) (r' : IndexedRay (Ψ'.disjointUnion Ψ) j') (ρ : VariablePermutation)
+      (μ : Nat → Term σ), (∀ x, PlainTerm (μ x)) ∧
+        Term.rename ρ.forward r.value = Term.subst μ r'.value := by
+  rcases Nat.mod_two_eq_zero_or_one j with he | ho
+  · refine ⟨j, r.relabel ((RawConstellation.disjointUnion_of_even Ψ' Ψ he).trans
+      (RawConstellation.disjointUnion_of_even Ψ' (rayInjectiveExecutionRaw hMGU Ψ S) he).symm),
+      VariablePermutation.identity, fun x => .var x, fun x => PlainTerm.var x, ?_⟩
+    exact (Term.rename_id _).trans (Term.subst_var _).symm
+  · obtain ⟨_, P₂, p₂, r₂, _, ρ₂, μ₂, hμ₂, h₂⟩ := rayInjectiveExecutionRaw_ray hMGU
+      (r.relabel (RawConstellation.disjointUnion_of_odd Ψ'
+        (rayInjectiveExecutionRaw hMGU Ψ S) ho).symm)
+    obtain ⟨ρ, hρ⟩ := (quotientOfRaw_eq_iff_renaming P₂.diagram.raw Ψ).mp P₂.diagram.identifies
+    let i := P₂.diagram.diagram.presentation.map.vertex p₂.val.vertex
+    let r' : IndexedRay Ψ i :=
+      { count := r₂.count
+        star := renameStar (ρ i).forward r₂.star
+        found := (congrFun hρ i).symm.trans (r₂.rename P₂.diagram.raw ρ).found
+        index := r₂.index }
+    have hlab : (Ψ'.disjointUnion Ψ) (2 * i + 1) = Ψ i :=
+      (RawConstellation.disjointUnion_of_odd Ψ' Ψ (by omega)).trans (congrArg Ψ (by omega))
+    refine ⟨2 * i + 1, r'.relabel hlab, ρ₂, fun x => μ₂ ((ρ i).backward x), fun x => hμ₂ _, ?_⟩
+    exact h₂.trans ((congrArg (Term.subst μ₂) (Term.rename_backward_forward (ρ i) r₂.value).symm).trans
+      (Term.subst_rename _ (ρ i).backward μ₂))
+
+variable {δ : PresentedDiagram (Ψ'.disjointUnion Ψ) S} (h : StagedHypotheses δ)
+  (hobj : (Ψ'.disjointUnion Ψ).Objective)
+
+/-- **`portOrigin` tells the ports of the contraction apart**: positions of the contracted
+stars go to distinct ports of `δ`. For M6. -/
+theorem portOrigin_injective {k k' : Fin (stagedParts δ).partCount} {z z' : Nat}
+    (hz : z < ((Ψ'.disjointUnion (rayInjectiveExecutionRaw hMGU Ψ S)).starAt
+      (contractedStar hMGU h k).occurrence).1)
+    (hz' : z' < ((Ψ'.disjointUnion (rayInjectiveExecutionRaw hMGU Ψ S)).starAt
+      (contractedStar hMGU h k').occurrence).1)
+    (heq : portOrigin hMGU h k z = portOrigin hMGU h k' z') : k = k' ∧ z = z' := by
+  unfold portOrigin at heq
+  rw [dite_eq_left hz, dite_eq_left hz'] at heq
+  have hk : k = k' := by
+    have hv := congrArg (fun P : RayPort δ.presentation.graph => (stagedParts δ).partOf P.vertex) heq
+    exact ((stagedParts δ).partOf_partVertex k _).symm.trans
+      (hv.trans ((stagedParts δ).partOf_partVertex k' _))
+  subst hk
+  have hq := (stagedParts δ).liftPort_injective k heq
+  have hq' := (contractedPort hMGU h k).forward_injective (Subtype.ext hq)
+  exact ⟨rfl, congrArg Fin.val hq'⟩
+
+/-- A ray of `Ψ′ ⊎ Ex(Ψ)` at a port of the contraction where no link ends, linked to some
+ray, contradicts the saturation of `δ`: the free ray of the part it actualises is linked, in
+`Ψ′ ⊎ Ψ`, to the ray of which the other one is an instance (`stagedRay_instance`). -/
+private theorem contraction_not_linkable (k : Fin (stagedParts δ).partCount)
+    (z : Nat) (hnotinc : ¬ PortIncident (presentedDiagramOver (contraction hMGU h hobj)) ⟨k, z⟩)
+    (near : IndexedRay (Ψ'.disjointUnion (rayInjectiveExecutionRaw hMGU Ψ S))
+      (contractedStar hMGU h k).occurrence.val)
+    (hnear : near.index.val = z) {j₂ : Nat}
+    (far : IndexedRay (Ψ'.disjointUnion (rayInjectiveExecutionRaw hMGU Ψ S)) j₂) (out : Bool)
+    (hdual : cond out (Dual S near.value far.value) (Dual S far.value near.value)) : False := by
+  let zz : Fin ((Ψ'.disjointUnion (rayInjectiveExecutionRaw hMGU Ψ S)).starAt
+      (contractedStar hMGU h k).occurrence).1 := near.position
+  have hzz : zz.val = z := hnear
+  let fp := (contractedPort hMGU h k).forward zz
+  have hnearval : Term.rename (contractedStar hMGU h k).variant.permutation.forward near.value =
+      Term.subst (fun x => ((contractedStar hMGU h k).solution.substitution fp.val.vertex x).toSource
+        (ScopeCode.forFin _)) ((stagedPart δ k).freeRay fp).value := by
+    rw [IndexedRay.value_eq near]
+    exact contractedPort_value hMGU h k zz
+  have hμ : ∀ x, PlainTerm (((contractedStar hMGU h k).solution.substitution fp.val.vertex x).toSource
+      (ScopeCode.forFin (stagedPart δ k).graph.vertexCount)) :=
+    fun x => PlainScopedTerm.toSource _ ((contractedStar hMGU h k).solution.plain_substitution _ x)
+  obtain ⟨j₃, far', ρ₂, μ₂, hμ₂, h₂⟩ := stagedRay_instance hMGU far
+  -- The port of `δ`, free since no link of the contraction ends here.
+  let Pt := (stagedParts δ).liftPort k fp.val
+  have hnopart := (((stagedParts δ).decompositionPart_freePort_iff k fp.val).mp fp.property).2
+  have hzlt : z < ((Ψ'.disjointUnion (rayInjectiveExecutionRaw hMGU Ψ S)).starAt
+      (contractedStar hMGU h k).occurrence).1 := hzz ▸ zz.isLt
+  have horigin : portOrigin hMGU h k z = Pt := by
+    unfold portOrigin
+    rw [dite_eq_left hzlt]
+    show (stagedParts δ).liftPort k ((contractedPort hMGU h k).forward ⟨z, hzlt⟩).val = _
+    rw [show (⟨z, hzlt⟩ : Fin _) = zz from Fin.ext hzz.symm]
+  have hfree : FreePort (presentedDiagramOver δ) Pt := by
+    refine ⟨portAvailable_of_ray _ Pt ((stagedPart δ k).freeRay fp)
+      ((stagedPart δ k).freeRay_index fp), ?_⟩
+    rintro ⟨e', he'⟩
+    have hmem : e' ∈ (stagedParts δ).links := (stagedParts δ).mem_links.mpr (hnopart e' he')
+    let j' := (stagedParts δ).linkNumbering.backward ⟨e', hmem⟩
+    have hj' : (stagedParts δ).linkAt j' = e' := (stagedParts δ).linkAt_backward e' hmem
+    have hend : ∃ b', cond b' (δ.presentation.leftPort ((stagedParts δ).linkAt j'))
+        (δ.presentation.rightPort ((stagedParts δ).linkAt j')) = Pt := by
+      rw [hj']
+      rcases he' with he' | he'
+      · exact ⟨true, he'⟩
+      · exact ⟨false, he'⟩
+    obtain ⟨b', hb'⟩ := hend
+    have ho := (portOrigin_linkEnd hMGU h j' b').trans (hb'.trans horigin.symm)
+    obtain ⟨hk', hz'⟩ := portOrigin_injective hMGU h (linkEndPos hMGU h j' b').isLt hzlt ho
+    apply hnotinc
+    refine ⟨j', ?_⟩
+    have hport := contraction_port hMGU h hobj j' b'
+    cases b'
+    · exact Or.inr (hport.trans (RayPort.ext hk' hz'))
+    · exact Or.inl (hport.trans (RayPort.ext hk' hz'))
+  -- The free ray there is linked to the ray `far'`, in `Ψ′ ⊎ Ψ`.
+  apply (rayInjectiveSaturated_iff_freePort_not_linkable _ h.rayInjective).mp h.saturated Pt hfree
+  cases out with
+  | true =>
+      have hd1 := dual_rename S _ _ (contractedStar hMGU h k).variant.permutation ρ₂ hdual
+      rw [hnearval, h₂] at hd1
+      have hd2 := SourceDualDescent.dual_of_subst S _ _ _ _
+        (HasSelectedColour.of_subst_plain hμ hd1.1) (HasSelectedColour.of_subst_plain hμ₂ hd1.2.1) hd1
+      exact ⟨true,
+        { source := δ.presentation.map.vertex Pt.vertex, target := j₃,
+          left := (stagedPart δ k).freeRay fp, right := far', dual := hd2 },
+        rfl, (stagedPart δ k).freeRay_index fp⟩
+  | false =>
+      have hd1 := dual_rename S _ _ ρ₂ (contractedStar hMGU h k).variant.permutation hdual
+      rw [hnearval, h₂] at hd1
+      have hd2 := SourceDualDescent.dual_of_subst S _ _ _ _
+        (HasSelectedColour.of_subst_plain hμ₂ hd1.1) (HasSelectedColour.of_subst_plain hμ hd1.2.1) hd1
+      exact ⟨false,
+        { source := j₃, target := δ.presentation.map.vertex Pt.vertex,
+          left := far', right := (stagedPart δ k).freeRay fp, dual := hd2 },
+        rfl, (stagedPart δ k).freeRay_index fp⟩
+
+/-- **The contraction is saturated**: no free port of it can be linked
+(`rayInjectiveSaturated_of_not_linkable`), since a link there gives one at a free port of
+`δ` (`contraction_not_linkable`). (Sep) is not needed here: it enters through the blocks'
+saturation (`blockDiagram_saturated`). -/
+theorem contraction_saturated :
+    RayInjectiveSaturated (⟨sourceDiagramOf (presentedDiagramOver (contraction hMGU h hobj)),
+      contraction_rayInjective hMGU h hobj⟩ : RayInjectiveDiagram _ S) := by
+  apply rayInjectiveSaturated_of_not_linkable
+  rintro ⟨k, z⟩ hnotinc ⟨out, e, he, hpos⟩
+  cases out with
+  | true =>
+      exact contraction_not_linkable hMGU h hobj k z hnotinc (e.left.castOcc he) hpos e.right true
+        e.dual
+  | false =>
+      exact contraction_not_linkable hMGU h hobj k z hnotinc (e.right.castOcc he) hpos e.left false
+        e.dual
+
+end Saturation
+
 end StagedContraction
 
 end TranscendentalSyntax.SourceStellar
