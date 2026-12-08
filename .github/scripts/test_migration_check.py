@@ -168,6 +168,17 @@ class UniquenessTest(TreesTest):
         self.assertEqual(scores[-1], 100)
         self.assertTrue(all(score >= MINIMUM_SCORE for score in found.values()))
 
+    def test_identical_files_are_paired_at_100(self):
+        # Git pairs byte-identical files before it estimates, at 100%: an empty file, and a
+        # file with CRLF line ends, whose CRs git's estimate does not count.
+        base = {**BASE, "Calibration/Empty.lean": "",
+                "Calibration/Crlf.lean": module(lines=body("crlf")).replace("\n", "\r\n")}
+        moved = {"Calibration/Empty.lean": None, "Calibration/Logic/Empty.lean": "",
+                 "Calibration/Crlf.lean": None, "Calibration/Logic/Crlf.lean": base["Calibration/Crlf.lean"]}
+        self.assertEqual(self.run_check(moved, base),
+                         ("migration", {"Calibration.Empty": "Calibration.Logic.Empty",
+                                        "Calibration.Crlf": "Calibration.Logic.Crlf"}, []))
+
 
 class PermittedChangesTest(TreesTest):
     """3. Every changed `.lean` file equals its base version or rename source once imports are
@@ -216,6 +227,17 @@ class PermittedChangesTest(TreesTest):
         self.assertIsNone(source_difference(old, new, {}))
         self.assertIsNotNone(source_difference(old, new.replace("module\n", ""), {}))
 
+    def test_only_the_header_imports_are_dropped(self):
+        # Lines that start with `import` in a comment, or after the header, are text.
+        old = ("/- Copyright.\nimport in a comment -/\nimport A /- a comment that\ngoes on -/\nimport B\n\n"
+               "/-! # A module\nimport closure of a set\n-/\ndef x := 1\n")
+        for new, ok in ((old.replace("import A", "import A2").replace("import B\n", ""), True),
+                        (old.replace("import closure of a set", "import closure of a family"), False),
+                        (old.replace("import in a comment", "import in a remark"), False),
+                        (old.replace("goes on", "went on"), False)):
+            with self.subTest(new=new):
+                self.assertEqual(source_difference(old, new, {}) is None, ok)
+
 
 class EvidenceTest(TreesTest):
     """4. Only a validated map is written, for the inventory and the ratchet."""
@@ -260,6 +282,21 @@ class EvidenceTest(TreesTest):
     def test_usage(self):
         with contextlib.redirect_stderr(io.StringIO()):
             self.assertEqual(main(["migration_check.py", "base"]), 2)
+
+    def test_missing_tree_is_an_error_and_removes_the_earlier_map(self):
+        # A mistyped BASE or HEAD would otherwise read as an empty tree, and pass.
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        out = Path(tmp.name, "evidence")
+        base, head = self.trees(MOVE)
+        missing = str(Path(tmp.name, "no-such-tree"))
+        for argv in ([missing, str(head)], [str(base), missing]):
+            with self.subTest(argv=argv):
+                self.assertEqual(self.run_main(MOVE, out), 0)
+                self.assertTrue((out / "module-map.tsv").exists())
+                with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+                    self.assertEqual(main(["migration_check.py", *argv, str(out)]), 2)
+                self.assertFalse((out / "module-map.tsv").exists())
 
 
 if __name__ == "__main__":

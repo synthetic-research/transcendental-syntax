@@ -28,8 +28,11 @@ The module map pairs each renamed library module with its new name. It is
 written only if all three checks pass, so only a validated map reaches
 `DeclarationInventory.lean --map` and `check_import_boundary.py --map`.
 
-The source check drops every line that starts with `import`, `public import`,
-`meta import` or `public meta import`, and splits the rest into words (letters,
+The source check drops the import lines of each file's header: the lines before its
+first command, which hold only blank lines, comments, `module`, `prelude` and lines
+that start with `import`, `public import`, `meta import` or `public meta import`. A
+line after the header that merely starts with `import`, such as a line of a docstring,
+is kept. The check splits the rest into words (letters,
 digits, `_`, `'`, `!` and `?`, joined by `.` or `/`) and what lies between them.
 What lies between must be equal, and so must each word, unless the old word names
 a renamed module and the new word names its image: in full
@@ -47,7 +50,10 @@ Writes to the directory OUT:
 
 With `--github-output FILE`, appends `mode=migration` or `mode=ordinary`, and
 `map=valid` or `map=invalid`, to FILE. Exits with 0 if the checks pass, 1 if one
-fails, and 2 on a usage or git error.
+fails, and 2 on a usage or git error, including a BASE or HEAD that is not a
+directory and a directory under them that cannot be read. Before checking, it
+removes the map an earlier run left in OUT, so a later step never reads a map that
+this run did not validate.
 """
 import os
 import re
@@ -72,11 +78,16 @@ class GitError(Exception):
     """Git failed, or printed what the script cannot read."""
 
 
+def raise_error(error):
+    """Raise `error`: `os.walk` would otherwise skip a directory it cannot read."""
+    raise error
+
+
 def lean_files(tree):
     """The `.lean` files under `tree`, outside `.git` and `.lake`, as {POSIX path relative
-    to `tree`: absolute path}."""
+    to `tree`: absolute path}. A directory that cannot be read raises `OSError`."""
     found = {}
-    for directory, subdirectories, files in os.walk(tree):
+    for directory, subdirectories, files in os.walk(tree, onerror=raise_error):
         subdirectories[:] = sorted(d for d in subdirectories if d not in SKIPPED_DIRECTORIES)
         for name in files:
             if name.endswith(".lean"):
@@ -183,24 +194,58 @@ def percent(score):
 
 
 def candidates(base_files, head_files, deleted, added):
-    """Every (deleted, added) pair whose similarity reaches the threshold, with its score."""
+    """Every (deleted, added) pair whose similarity reaches the threshold, with its score. Git
+    pairs byte-identical files before it estimates anything, at 100%, empty files included, so
+    such a pair scores `MAX_SCORE`; every other pair is still estimated, so that an exact match
+    hides no ambiguity."""
     def estimate(files, path):
         data = files[path].read_bytes()
-        return len(data), spans(data)
+        return data, (len(data), spans(data))
     sources = {path: estimate(base_files, path) for path in deleted}
     destinations = {path: estimate(head_files, path) for path in added}
     found = {}
-    for old, source in sources.items():
-        for new, destination in destinations.items():
-            score = similarity(source, destination)
+    for old, (old_data, source) in sources.items():
+        for new, (new_data, destination) in destinations.items():
+            score = MAX_SCORE if old_data == new_data else similarity(source, destination)
             if score >= MINIMUM_SCORE:
                 found[(old, new)] = score
     return found
 
 
+def outside_comments(line, depth):
+    """The text of `line` outside comments, for a line that starts inside `depth` nested block
+    comments, and the depth at its end. A doc comment (`/--` or `/-!`) opens a command, so it
+    counts as text."""
+    text, i = [], 0
+    while i < len(line):
+        if depth == 0 and line.startswith("--", i):
+            break
+        if line.startswith("/-", i) and (depth > 0 or not line.startswith(("/--", "/-!"), i)):
+            depth, i = depth + 1, i + 2
+        elif depth > 0 and line.startswith("-/", i):
+            depth, i = depth - 1, i + 2
+        else:
+            if depth == 0:
+                text.append(line[i])
+            i += 1
+    return "".join(text), depth
+
+
 def without_imports(text):
-    """`text` without its import lines."""
-    return "".join(line for line in text.splitlines(keepends=True) if not IMPORT_LINE.match(line))
+    """`text` without the import lines of its header. The header ends at the first line with
+    text outside comments other than `module` or `prelude`; a line that starts with `import`
+    inside a comment, or after the header, is kept."""
+    kept, depth, header = [], 0, True
+    for line in text.splitlines(keepends=True):
+        if header:
+            rest, after = outside_comments(line, depth)
+            is_import = depth == 0 and IMPORT_LINE.match(line)
+            depth = after  # an import line may open a block comment
+            if is_import:
+                continue
+            header = rest.strip() in ("", "module", "prelude")
+        kept.append(line)
+    return "".join(kept)
 
 
 def module_forms(module_map):
@@ -328,7 +373,12 @@ def main(argv):
         print(USAGE, file=sys.stderr)
         return 2
     base, head, out = (Path(a).resolve() for a in args)
+    map_file = out / "module-map.tsv"
     try:
+        map_file.unlink(missing_ok=True)  # never leave an earlier run's map behind
+        for tree in (base, head):
+            if not tree.is_dir():
+                raise NotADirectoryError(f"{tree} is not a directory")
         mode, lines, renames, module_map, failures = check(base, head)
     except (GitError, OSError, UnicodeDecodeError) as err:
         print(f"migration_check.py: {err}", file=sys.stderr)
@@ -340,11 +390,8 @@ def main(argv):
     lines.append("The module map is valid." if valid else "The module map is not valid, so it is not written.")
     (out / "migration-check.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
     (out / "renames.tsv").write_text("".join(f"{s}\t{o}\t{n}\n" for s, o, n in renames), encoding="utf-8")
-    map_file = out / "module-map.tsv"
     if valid:
         map_file.write_text("".join(f"{o}\t{n}\n" for o, n in sorted(module_map.items())), encoding="utf-8")
-    else:
-        map_file.unlink(missing_ok=True)  # never leave an earlier run's map behind
     if github_output:
         with open(github_output, "a", encoding="utf-8") as stream:
             stream.write(f"mode={mode}\nmap={'valid' if valid else 'invalid'}\n")

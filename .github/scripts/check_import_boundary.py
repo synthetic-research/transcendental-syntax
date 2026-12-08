@@ -58,7 +58,9 @@ swapping one exception for another. The map is the file `--map MAP_FILE`, with
 lines `<old module><TAB><new module>` as `migration_check.py` writes them after
 validating a migration; without it, the map is the identity. A base without any
 S0 metadata (unit map, exceptions file and contract) predates the ratchet, and is
-reported and skipped; a base with only some of them fails.
+reported and skipped; a base with only some of them fails. A BASE_ROOT that is not
+a directory is a usage error, so that a mistyped path is never read as a base that
+predates S0.
 
 Usage: check_import_boundary.py [REPO_ROOT] [--base BASE_ROOT [--map MAP_FILE]]
 """
@@ -553,6 +555,9 @@ def main(argv):
     if len(args) > 1 or (map_file is not None and base is None):
         print("usage: check_import_boundary.py [REPO_ROOT] [--base BASE_ROOT [--map MAP_FILE]]",
               file=sys.stderr)
+        return 2
+    if base is not None and not base.is_dir():
+        print(f"check_import_boundary.py: the base {base} is not a directory", file=sys.stderr)
         return 2
     repo = Path(args[0]) if args else Path.cwd()
     violations = check(repo)

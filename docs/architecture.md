@@ -8,7 +8,7 @@ On 8 December 2026 the user approved the three points this contract first propos
 
 Each module has three properties. They are independent, and each is recorded in one place.
 
-- **Unit: what the module is about.** Its mathematical theory, judged by content. The path records it: `TranscendentalSyntax/<Unit>/…` or `Calibration/<Unit>/…`. Until a module moves, [`module-units.tsv`](module-units.tsv) records its target directory. The map is retired once the paths express every unit.
+- **Unit: what the module is about.** Its mathematical theory, judged by content. The path records it: `TranscendentalSyntax/<Unit>/…` or `Calibration/<Unit>/…`. Until a module moves, [`module-units.tsv`](module-units.tsv) records its target directory; after the move, its row stays and must agree with the path. The map is retired once the paths express every unit.
 - **Maturity: how settled it is.** The library records it. `TranscendentalSyntax` and `Calibration` are established: the first holds coherent definitions and established results, the second the tests of the sources' definitions and claims. `Experiments` is experimental: provisional definitions and hypotheses under investigation. The roles of [`module-roles.tsv`](module-roles.tsv) follow the library, as defined below.
 - **Provenance: where the mathematics comes from.** Published, reconstructed, repaired or original. §2 of the [blueprint](module-ownership-blueprint.md) records it, row by row, for published, reconstructed and repaired claims; original mathematics is the rest. Whether to add a provenance column, to the map or elsewhere, is a question left for the user.
 

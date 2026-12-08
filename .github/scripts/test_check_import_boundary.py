@@ -604,6 +604,11 @@ class RatchetTest(unittest.TestCase):
         self.assertEqual(quiet_main(["check", ".", "--map", "module-map.tsv"]), 2)
         self.assertEqual(quiet_main(["check", "a", "b"]), 2)
 
+    def test_missing_base_is_a_usage_error(self):
+        # A mistyped base would otherwise have no S0 metadata, and pass as a base before S0.
+        repo = complete_tree(self)
+        self.assertEqual(quiet_main(["check", str(repo), "--base", str(Path(repo, "no-such-base"))]), 2)
+
 
 if __name__ == "__main__":
     unittest.main()
