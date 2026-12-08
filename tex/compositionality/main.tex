@@ -1,5 +1,5 @@
 % Compositionality and Information Loss in Stellar Resolution.
-% First draft, written on branch paper/compositionality (main 2824cf53).
+% Draft, written on branch paper/compositionality, at main e947a025.
 %
 % Conventions of this draft.
 % - No LaTeX compiler was available when it was written, so the preamble
@@ -12,7 +12,7 @@
 %     % status: hand, coordinator, to be checked (record <id>)
 %     % status: conjecture | in formalisation | open
 %   Record numbers are comments on issue #58 of the repository.
-% - Lean names are declarations at main 2824cf53, in the namespace
+% - Lean names are declarations at main e947a025, in the namespace
 %   TranscendentalSyntax.SourceStellar unless stated otherwise. Nothing
 %   that is not in Lean at that commit is given a Lean name.
 % - Comments "% TODO(author-walkthrough)" mark places where a worked example
@@ -166,8 +166,9 @@ that some restriction is needed: ES2022 shows ``that associativity fails when
 execution is treated as a binary operator on constellations''
 \cite[p.~50]{EngSeiller2022}. We show that the printed premises do not
 suffice. On a ray-injective reconstruction of the calculus, each of these
-statements fails with witnesses that meet its premise, and most of these
-failures are proved in Lean (Section~\ref{sec:obstructions}).
+statements fails with witnesses that meet its premise, and these failures
+are proved in Lean, with the premises read by hand where the sources'
+definitions are not formalised (Section~\ref{sec:obstructions}).
 
 \paragraph{Three kinds of lost information.}
 The failures have a common source: execution discards information that the
@@ -415,10 +416,11 @@ vertices)'' \cite[p.~13]{EngSeiller2022}, whose vertices are the rays of the
 diagram tagged with their stars. Read with occurrences of rays as vertices,
 this leaves no saturated diagram with an edge
 (\lean{not\_structurallySaturated\_of\_edge}); the other literal readings are
-analysed in the source audit (PSR record) and contradict the paper's own
+analysed in the source audit (record 7522064441) and contradict the paper's own
 examples of infinite executions. All diagrams in this paper are
 ray-injective.
-% The PSR record's analysis of the other literal readings of Def 2.16 is a
+% The source audit's analysis (record 7522064441) of the other literal
+% readings of Def 2.16 is a
 % hand analysis that the coordinator did not check.
 
 \begin{definition}[Correctness and actualisation]\label{def:correct}
@@ -674,7 +676,7 @@ $[-c]_1$ with no partner, so $[-c]_1$ becomes a class of its own. The left
 bracketing is faithful even on counts, the right one not even on sets, and
 associativity fails. Section~\ref{sec:mechanisms} calls this consumption.
 \end{example}
-% Triple A is from the source audit (PSR record) and record 7523996610;
+% Triple A is from the source audit (record 7522064441) and record 7523996610;
 % the table is computed by hand in this draft.
 
 The sources' premises restrict sharing. ES2022's Definition~3.15
@@ -763,7 +765,7 @@ no longer has. This happens in three ways.
   $[-e(b)]$ is never saturated, and $U = \{[d]\}$.
 \end{enumerate}
 \end{example}
-% Item 3 is the pair of PR 290 (the PSR record's "#290").
+% Item 3 is the pair of PR 290 (the source audit's "#290", record 7522064441).
 
 \paragraph{Witness symmetry.}
 The last mechanism concerns multiplicities only. When a class of $\Psi$ has
@@ -808,7 +810,7 @@ experiments). Example~\ref{ex:competition}(2) and the two separations of
 Section~\ref{sec:irredundance} are being formalised together with the
 theorems of Section~\ref{sec:conditions} (record 7524947836);
 Example~\ref{ex:symmetry} is checked by hand and by bounded enumeration only.
-% Not in Lean at main 2824cf53: Example competition (2), the two #290
+% Not in Lean at main e947a025: Example competition (2), the two #290
 % separations and the witness-symmetry example. Record 7524947836 names
 % "the witnesses W1-W3 for (Sep), (L1) and (L2)" on the Lean track; that W1
 % is Example competition (2) is MS's reading.
@@ -837,7 +839,7 @@ of $\Psi'$ is itself stuck, as in Lemma~\ref{lem:stuck}.
 Table~\ref{tab:audit} lists the compositional statements of ES2022 and of the
 thesis that fail as printed, on the reconstruction of
 Section~\ref{sec:calculus}, with witnesses that meet their premises. It is
-drawn from the source audit (the PSR record on issue \#58) and the
+drawn from the source audit (record 7522064441) and the
 repository's index of findings. A dagger marks the premises whose satisfaction
 we check by hand: neither Definition~3.15 of ES2022 nor \S64.7 of the thesis is
 formalised as such.
@@ -847,7 +849,7 @@ formalised as such.
 \small
 \begin{tabular}{p{0.16\textwidth}p{0.13\textwidth}p{0.25\textwidth}p{0.33\textwidth}}
 \toprule
-Statement & Premise & Witness and mechanism & Lean (main 2824cf53) \\
+Statement & Premise & Witness and mechanism & Lean (main e947a025) \\
 \midrule
 ES2022 Lemma~3.17 (p.~28) & Def.~3.15$^\dagger$ &
   $[+c] + [-c]$ against $[-c]$: consumption; the colour-bracketing
@@ -863,9 +865,17 @@ Thesis Lemma~64.9 (p.~302), Thm.~64.10 (p.~304) & \S64.7$^\dagger$ at
   $\Phi' = \emptyset$; none &
   as for Thm.~3.18 & as for Thm.~3.18 \\
 ES2022 Lemma~5.2 (p.~45) & Def.~3.15$^\dagger$ &
-  $[+c] + [-c]$ against $[-c]$: consumption; $G + K$ against
-  $[-b, -b', -e]$: drop-out &
+  $[+c] + [-c]$ against $[-c]$: consumption, for $\perp^1$ and $\perp^R$ on
+  sets; $[+c, +d] + [-c]$ against $[-c, -d]$: consumption, separated by
+  $\perp^R$ alone, on sets; $K + [d]$ against $[-e]$: drop-out, for $\perp^1$
+  and $\perp^R$ in both counts; $G + K$ against $[-b, -b', -e]$: drop-out, for
+  $\perp^{\mathrm{fin}}$ in both counts &
   \lean{SharedRayCounterexample.lemma5\_2\_fails},
+  \lean{TrefoilCounterexample.lemma5\_2\_roots\_fails\_holds};
+  \lean{TrefoilCounterexample.lemma5\_2\_roots\_fails\_twoColour\_holds};
+  \lean{TrefoilCounterexample.lemma5\_2\_oneClasses\_fails\_holds},
+  \lean{TrefoilCounterexample.lemma5\_2\_rootsClasses\_fails\_holds},
+  \lean{TrefoilCounterexample.lemma5\_2\_dropOut\_sets};
   \lean{StuckStarCounterexample.lemma5\_2\_fails},
   \lean{StuckStarCounterexample.lemma5\_2\_fails\_classes} \\
 ES2022 Lemma~5.12 (p.~48) & none &
@@ -883,9 +893,14 @@ ES2022 Thm.~5.20 (p.~50) & Def.~3.15$^\dagger$ &
   \lean{AssociativityWithoutSharingCounterexample.competitionClassesNotAssoc\_holds},
   \lean{AssociativityWithoutSharingCounterexample.stuckNotAssoc\_holds} \\
 ES2022 Thm.~5.21 (p.~50) & Def.~3.15$^\dagger$ &
-  $([+c], [-c], [-c])$ for $\perp^1$; counting classes, for each of the three
-  orthogonalities, triples built on $K$ (by hand, PSR record) &
-  \lean{AssociativityCounterexample.trefoil\_fails} \\
+  $([+c], [-c], [-c])$: consumption, for $\perp^1$ on sets; $([-e], K, G)$ for
+  $\perp^1$, $([-e], K, [d])$ for $\perp^R$ and $([+f, -f, -e], K, \emptyset)$
+  for $\perp^{\mathrm{fin}}$: drop-out, in both counts, with an inert third
+  party &
+  \lean{AssociativityCounterexample.trefoil\_fails};
+  \lean{TrefoilCounterexample.trefoil\_one\_fails\_holds},
+  \lean{TrefoilCounterexample.trefoil\_roots\_fails\_holds},
+  \lean{TrefoilCounterexample.trefoil\_fin\_fails\_holds} \\
 ES2022 Cor.~5.22 (p.~51) & Def.~3.15$^\dagger$ &
   $([+c], [-c], [-c])$ and $([+c, +d], [-c], [-c, -d])$: consumption; the
   instantiation example: instantiation &
@@ -897,18 +912,37 @@ Thesis \S69.43 (p.~330) & \S64.7$^\dagger$ &
   $A$, $A'$, $B$ & as for Thm.~5.20, the last three \\
 Thesis \S69.44 (p.~331) & \S64.7$^\dagger$ &
   $([-e], K, G)$ for $\perp^1$, $([-e], K, [d])$ for $\perp^R$ and
-  $([+f, -f, -e], K, \emptyset)$ for $\perp^{\mathrm{fin}}$: drop-out &
-  none; by hand (PSR record) \\
+  $([+f, -f, -e], K, \emptyset)$ for $\perp^{\mathrm{fin}}$: drop-out, in both
+  counts, with an inert third party &
+  as for Thm.~5.21, the last three \\
 Thesis \S69.46 (p.~331) & \S64.7$^\dagger$, read over
-  $\Phi_a \uplus \Phi_b$ & as for Cor.~5.22 & as for Cor.~5.22 \\
+  $\Phi_a \uplus \Phi_b$ & as for Cor.~5.22 &
+  \lean{TrefoilCounterexample.adjunction69\_46\_fails\_holds}, for the two
+  consumption triples, with no link across $\Phi_a$ and $\Phi_b$ as a
+  surrogate for the premise; for the instantiation example, as for
+  Cor.~5.22 \\
 \bottomrule
 \end{tabular}
 \caption{Compositional statements that fail as printed. All witnesses are
 ground except the instantiation witnesses. Mechanisms as in
 Section~\ref{sec:mechanisms}; $\perp^1$, $\perp^R$ and $\perp^{\mathrm{fin}}$ are
-the orthogonalities of ES2022's Definition~5.1.}
+the orthogonalities of ES2022's Definition~5.1, read on sets of entries or
+counting classes, and ``both counts'' means both readings. In $[d]$, the ray
+$d$ is uncoloured; in $\pm d$, $d$ is a colour.}
 \label{tab:audit}
 \end{table}
+% Lean's W (TrefoilCounterexample.starW) is [+b, -b, -e], over the signature
+% of StuckStarCounterexample, where G is not part of that triple; we keep the
+% source audit's [+f, -f, -e]. The two differ by a renaming of colours.
+% Scope of the TrefoilCounterexample theorems, from their docstrings: the
+% library's ray-injective execution, with ES2022's correctness and structural
+% saturation, every colour selected, for every hMGU; entries are stars up to
+% alpha-renaming and reindexing, and classes are counted up to diagram
+% isomorphism. Each trefoil theorem also proves that the third party is inert
+% (AssociativityWithoutSharingCounterexample.ThirdInert) and that the union is
+% objective. The adjunction theorem uses RawConstellation.NoLinkAcross as the
+% surrogate of the premise of thesis Section 69.46, since Section 64.7 is not
+% formalised; it does not cover the instantiation example.
 
 \paragraph{Two witnesses in words.}
 In the triple $B = ([-e], K, G)$, the right bracketing executes $K + G$ first:
@@ -928,6 +962,8 @@ Theorem~5.21 differ. The definition reads ``$\Phi_1 \perp^{\mathrm{fin}}_A
 \cite[Def.~5.1, p.~44]{EngSeiller2022}.
 % The text extraction drops the superscript "fin" and the subscripts, and
 % breaks the line after "fin"; restored.
+Lean proves both failures, and that of $([-e], K, [d])$ for $\perp^R$, on sets
+of entries and counting classes (Table~\ref{tab:audit}).
 
 \paragraph{Premises read by hand.}
 \emph{ES2022 Definition~3.15.} The set of shared variables is empty for
@@ -938,18 +974,25 @@ read as the adjunction triple $(\Phi_f, \Phi_a, \Phi_b) =
 ([-c(X), +e(X)], [+c(a)], [-e(b)] + [d])$, Lean proves that $\Phi_a$ and
 $\Phi_b$ have no variable; that this meets the premise
 $\Phi_a \Cap_A \Phi_b = \emptyset$ is again our reading of Definition~3.15.
-\emph{Thesis \S64.7.} In the triples $A$, $A'$ and $B$, the third constellation
-links nothing outside itself or is empty, so no ray is reachable from all
-three, whether reachability is read with walks, paths or single links. The
-two-party premise of \S69.46, $\Cap_C(\Phi_a, \Phi_b) = \emptyset$, read over
-$\Phi_a \uplus \Phi_b$ as its notation suggests, holds for the witnesses of
-Corollary~5.22 under every reading, since their $\Phi_a$ and $\Phi_b$ do not
-link to each other (PSR record). Two-party premises are delicate in general:
-read with walks, a single link between $\Phi$ and $\Phi'$ makes both of its rays
-shared, so the premise forbids all interaction between the parties.
-% The PSR record notes that, under walks, Sections 69.8 and 69.31 hold but
-% are idle, and that Section 69.46's premise, evaluated over
-% Phi_f + Phi_a + Phi_b with walks, would exclude its witnesses.
+\emph{Thesis \S64.7.} In the triples $A$, $A'$ and $B$, and in the trefoil
+triples of Table~\ref{tab:audit}, the third constellation links nothing
+outside itself or is empty, so no ray is reachable from all three, whether
+reachability is read with walks, paths or single links. Lean proves that the
+third constellation is inert
+(\lean{AssociativityWithoutSharingCounterexample.ThirdInert}); that this
+empties the set of \S64.7 is our reading. The two-party premise of \S69.46,
+$\Cap_C(\Phi_a, \Phi_b) = \emptyset$, read over $\Phi_a \uplus \Phi_b$ as its
+notation suggests, holds for the witnesses of Corollary~5.22 under every
+reading, since their $\Phi_a$ and $\Phi_b$ do not link to each other (record
+7522064441). For the two consumption triples Lean proves that no ray of
+$\Phi_a$ is dual to a ray of $\Phi_b$ (\lean{RawConstellation.NoLinkAcross}),
+again as a surrogate for the premise. Two-party premises are delicate in
+general: read with walks, a single link between $\Phi$ and $\Phi'$ makes both of
+its rays shared, so the premise forbids all interaction between the parties.
+% The source audit (record 7522064441) notes that, under walks, Sections
+% 69.8 and 69.31 hold but are idle, and that Section 69.46's premise,
+% evaluated over Phi_f + Phi_a + Phi_b with walks, would exclude its
+% witnesses.
 
 \begin{remark}[An inert third party]\label{rem:inert}
 A premise that restricts only what all three constellations share holds as
@@ -959,7 +1002,7 @@ $\Ex(\Ex(\Phi_1 \uplus \Phi_2))$, which is Lemma~3.17 without a premise; the
 triples $A$, $A'$ and $B$ are of this form. So no premise of the three-way kind
 can make associativity hold.
 \end{remark}
-% status: hand result, reported (PSR, PSR record); immediate
+% status: hand result, reported (PSR, record 7522064441); immediate
 
 \paragraph{What the sources diagnose.}
 Both sources identify competition between two parties. ES2022 writes that
@@ -973,17 +1016,17 @@ associativity, ES2022 notes: ``We need a restriction on the interaction between
 constellations as in Seiller's works [98, Proposition 12][99, Theorem 24] where
 the same problem exists'' \cite[p.~50]{EngSeiller2022}, where [98] and [99] are
 \cite{Seiller2012IGM} and \cite{Seiller2016IGA}. In the sources searched by the
-related-work survey (the PLW record), we did not find drop-out or
+related-work survey (record 7522065264), we did not find drop-out or
 instantiation as separate routes, the failure of confluence at
 $\Phi' = \emptyset$, the effect on multiplicities, or the observation that
 three-way premises are vacuous when one party is inert.
-% PLW's caveat applies: this is a statement about the sources searched,
+% The survey's caveat (record 7522065264) applies: this is a statement about the sources searched,
 % not a proof that these observations are new.
 
 Some further statements fail only under particular readings (thesis
 \S\S69.8 and~69.31 under the narrow reading of \S64.7, a signed-selection
 instance of Theorem~3.18) or for reasons unrelated to composition (ES2022's
-Lemmas~6.5 and~6.6, which concern divergent tests). The PSR record lists them;
+Lemmas~6.5 and~6.6, which concern divergent tests). The source audit lists them;
 we do not discuss them here.
 
 % ===========================================================================
@@ -1319,8 +1362,8 @@ Let $E_U$ and $E_S$ be the sets of entries of $U$ and of $S$.
 \end{corollary}
 % status: hand, coordinator, to be checked (record 7525354140). In Lean,
 % the statements and Proposition prop:instantiation are in the open pull
-% request 590 (not on main 2824cf53, so no Lean names are given); the two
-% lifts are in formalisation.
+% request 590 (not on main e947a025, so no Lean names are given); the two
+% lifts are stacked on it.
 
 \begin{proof}
 By Lemma~\ref{lem:expansion}, \Lone{} and \Ltwo{} give $E_S \subseteq E_U$; by
@@ -1425,7 +1468,7 @@ stars form a correct diagram with a $2$-cycle of $a$- and $b$-edges.
 \end{proposition}
 % status: hand proof, checked (record 7523996610). This is the note's
 % Proposition 1.4. In Lean it is in the open pull request 590, not on main
-% 2824cf53.
+% e947a025.
 
 \begin{proof}
 \Lone{} is a special case of \Inst. For \Ltwo, let $s$ be a ray of $\Psi'$ with
@@ -2346,7 +2389,7 @@ the solution, diverge, and a constellation records only values.
 % ===========================================================================
 \section{Related work}\label{sec:related}
 % ===========================================================================
-% Drawn from the related-work survey (agent PLW's record on issue #58).
+% Drawn from the related-work survey (record 7522065264 on issue #58).
 % Quotations are taken from the text files of the sources where we have
 % them (ES2022, the thesis, Girard's TS I and II, Maestracci--Seiller
 % 2026); other sources are paraphrased from the survey, which marks what it
@@ -2540,7 +2583,7 @@ experimental proof of concept.
 % ===========================================================================
 \section{Formal verification and discussion}\label{sec:formal}
 % ===========================================================================
-% DRAFT. Statuses as at main 2824cf53; to be updated as the formalisation
+% DRAFT. Statuses as at main e947a025; to be updated as the formalisation
 % of Section 4 (record 7524947836) and the specification of Section 5
 % progress.
 
@@ -2565,15 +2608,17 @@ associativity and the trefoil property for colour-separated linear pairs
 
 Tables~\ref{tab:corr-a} and~\ref{tab:corr-b} give the status of each result.
 ``Lean'' names a declaration on the library's main branch at commit
-\texttt{2824cf53}. ``Hand proof, checked by the coordinator'' means a proof on
+\texttt{e947a025}. ``Hand proof, checked by the coordinator'' means a proof on
 paper by one of the project's agents, checked by hand by the project's
 coordinator; ``hand'' alone means a proof on paper not yet checked. ``In
 formalisation'' means that a Lean proof is in progress; the expansion and
 contraction lemmas and the principal theorem of Section~\ref{sec:conditions}
-are being formalised now. The statements of Section~\ref{sec:principal} and
-Proposition~\ref{prop:instantiation} are in an open pull request (PR~590), and
-new counterexamples in another (PR~588); neither is on the main branch, and we
-give no Lean names for them.
+are being formalised now. The counterexamples added by PR~588 are on the main
+branch and are cited in Table~\ref{tab:audit}. Of the pull requests that concern
+this paper, one is open:
+PR~590, with the statements of Section~\ref{sec:principal} and
+Proposition~\ref{prop:instantiation}, and the lifts stacked on it. It is not on
+the main branch, and we give no Lean names for its contents.
 
 \begin{table}[p]
 \centering
@@ -2599,8 +2644,8 @@ Example~\ref{ex:competition}(2) & in formalisation & --- \\
 Example~\ref{ex:symmetry} & hand proof, checked by the coordinator; bounded
   enumeration & cyclic automorphisms of the loop's covers:
   \lean{WitnessSymmetry.loopCoverAutCyclic\_holds} \\
-Table~\ref{tab:audit} & Lean, except thesis \S69.44 and the counting-classes
-  witnesses of Theorem~5.21 (hand) & as listed in the table \\
+Table~\ref{tab:audit} & Lean; premises marked with a dagger read by hand,
+  with Lean surrogates for \S64.7 & as listed in the table \\
 Lemmas~\ref{lem:expansion} and~\ref{lem:contraction} & hand, to be checked;
   in formalisation & --- \\
 Theorem~\ref{thm:surjection} & hand proof, checked by the coordinator; in
