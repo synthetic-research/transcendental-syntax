@@ -1645,10 +1645,17 @@ first selection only renames the free rays coloured in the second, and
 selection. These imply \Lc: if $r \dual_B s$ with $s$ a ray of $\Phi$, the star
 of $s$ lies in some $A$-class $\kappa'$, where the port of $s$ is free because
 $s$ has no partner for $A$, and both $u_\kappa(r)$ and $u_{\kappa'}(s)$ are
-renamings of $r$ and $s$, hence dual for $B$.
+renamings of $r$ and $s$, hence dual for $B$. The converse fails:
+$\Phi = [+b(X), +a(X)] + [-b(0)] + [-a(0)]$, with $A = \{b\}$ executed first and
+$B = \{a\}$, satisfies \Lc, since the $A$-class
+$[+b(X), +a(X)] \lk{b} [-b(0)]$ exposes $+a(0)$ and the single star $[-a(0)]$
+exposes $-a(0)$, but executing $A$ instantiates the free ray $+a(X)$ to
+$+a(0)$, so semantic separation fails.
 \end{remark}
-% status: hand result, reported (MS, in this draft; no record), not checked.
-% Record 7524947836 asks agent SPEC to check the relations to the library.
+% status: hand, reported (SPEC, record 7527128604): the note's Proposition
+% 9.1 and its counterexample, there in the library's order of stages and
+% here with A executed first. This draft's earlier argument for the
+% implication (MS, no record) is the same.
 
 \subsection{Irredundance}\label{sec:irredundance}
 
@@ -1774,16 +1781,24 @@ star bracketing on sets. Theorem~\ref{thm:surjection} adds the case where one
 colour links both inside $\Psi$ and across, and replaces the library's
 hypotheses by semantic conditions that are irredundant
 (Proposition~\ref{prop:irredundance}).
-% status: hand result, reported (coordinator, record 7524947836); being
-% checked by agent SPEC.
+% status: hand result, reported (coordinator, record 7524947836); agent
+% SPEC's relation to the library (record 7527128604, the note's Section 9)
+% is reported, not checked by the coordinator.
 The library also proves associativity, the trefoil property and the
 adjunction on colour-separated linear pairs, where each ray has at most one
 partner (\lean{Locations.LinearPair.executionAssoc\_entries},
-\lean{Locations.LinearPair.trefoil\_orthogonalFin}). Whether
-Theorem~\ref{thm:surjection} subsumes these is still to be checked: the
-instantiation example has at most one partner for each ray and still fails,
-so in linear pairs it is presumably locatedness that supplies \Inst.
-% Open item from the coordinator's check, record 7523996610.
+\lean{Locations.LinearPair.trefoil\_orthogonalFin}). Agent SPEC reports that
+Theorem~\ref{thm:surjection} and Proposition~\ref{prop:split} subsume the
+results on entries and on counts for linear pairs. Colour separation with at
+most one partner supplies \Sep; locatedness supplies \Inst, hence \Lone; with
+at most one partner and finite support, its renaming links give
+normalisation, hence \Ltwo{} by Proposition~\ref{prop:instantiation}; and
+finitely many classes supply \Rig. The instantiation example has at most one
+partner for each ray and still fails, because it is not located.
+% status: hand, reported (SPEC, record 7527128604), the note's Section 9.1,
+% "modulo my reading of the Lean statements"; not checked by the
+% coordinator. The question was an open item of the coordinator's check,
+% record 7523996610.
 
 % ===========================================================================
 \section{Enriched execution}\label{sec:enriched}
@@ -3471,8 +3486,9 @@ plain contexts confined to narrow ones are as strong as enriched ones
 (Section~\ref{sec:algebra}), and a bound on the number of links that a plain
 representation needs, beyond the bound class by class of
 Section~\ref{sec:variables}. For the formalisation, Theorems~\ref{thm:HA}
-and~\ref{thm:algebra}, and whether Theorem~\ref{thm:surjection} subsumes the
-library's results on linear pairs (Section~\ref{sec:library-relation}).
+and~\ref{thm:algebra}, and a check of the report that
+Theorem~\ref{thm:surjection} subsumes the library's results on linear pairs
+(Section~\ref{sec:library-relation}).
 
 \paragraph{Beyond this paper.}
 (\emph{Interpretation.}) If types are to emerge from interaction, as
