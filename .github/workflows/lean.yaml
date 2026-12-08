@@ -13,10 +13,12 @@ jobs:
         run: |
           python3 .github/scripts/test_check_import_boundary.py
           python3 .github/scripts/check_import_boundary.py
-      # The inventory itself is run by hand before and after each move
-      # (docs/architecture.md), not here.
-      - name: Test the declaration-inventory comparison
-        run: python3 .github/scripts/test_compare_declaration_inventories.py
+      # The migration workflow (migration.yaml) applies these checks to each pull
+      # request; here they test themselves.
+      - name: Test the migration check and the declaration-inventory comparison
+        run: |
+          python3 .github/scripts/test_migration_check.py
+          python3 .github/scripts/test_compare_declaration_inventories.py
       - uses: leanprover/lean-action@v1
         with:
           test: false
@@ -28,6 +30,8 @@ jobs:
           lint: false
       - name: Explicitly typecheck permitted source–finite-model bridge
         run: lake build --wfail TranscendentalSyntax.BinaryUnifierCorrespondence
+      - name: Test the declaration inventory and its module map on fixture projects
+        run: python3 .github/scripts/test_inventory_fixtures.py
       - name: Check that every project import is used
         run: lake env lean --run .github/scripts/CheckImports.lean
       - name: Check the declarations named in the blueprint's ledger
