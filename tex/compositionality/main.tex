@@ -240,10 +240,11 @@ constellation records only values, so the obligation is lost.
   necessary, and every failure exhibits one of the mechanisms. Corollaries
   give the ground case without any locatedness hypothesis, and colour
   staging.
-\item \emph{Enriched execution} (Section~\ref{sec:enriched}). We define an
-  execution that keeps each exposed ray's template as a label and the
+\item \emph{Enriched execution} (Section~\ref{sec:enriched}, provisional). We
+  define an execution that keeps each exposed ray's template as a label and the
   templates met so far as a support; its general operation, hiding, executes a
-  selection of colours. Hiding adequacy, our principal theorem, says that
+  selection of colours. Hiding adequacy, which we propose as our principal
+  theorem, says that
   hiding changes nothing that a context free of the hidden colours can
   observe: on sets of entries, with variables and with no further hypothesis,
   and on counts when the hidden classes are rigid on their public ports, in
@@ -265,16 +266,17 @@ constellation records only values, so the obligation is lost.
   private cycle, and variables need an internal link; these are not lower
   bounds for arbitrary interfaces.
 \end{enumerate}
-We regard the enriched execution, with hiding adequacy
-(Theorem~\ref{thm:HA}) as its principal theorem, as the paper's principal
-original contribution. Its proof reuses the expansion and contraction of
+We regard the enriched execution, provisionally, as the paper's principal
+original contribution, and propose hiding adequacy (Theorem~\ref{thm:HA}) as
+its principal theorem. Its proof reuses the expansion and contraction of
 Section~\ref{sec:conditions}, in a calculus where none of the conditions can
 fail.
-% The user's decision of 2026-12-08 makes this the principal contribution
-% provisionally (review.md). Theorems thm:HA and thm:algebra are checked by
-% the coordinator (record 7527128604); an adversarial check is running. The
-% earlier "(provisional)" on item 3 qualified the provisional definitions of
-% the first draft, which SPEC's definitions replace.
+% The user's decision of 2026-12-08 makes enriched execution the principal
+% contribution provisionally (review.md; record 7524947836). Hiding adequacy
+% as its principal theorem is the coordinator's proposal (record
+% 7527128604), which awaits the user's decision; until then the draft says
+% "propose". Theorems thm:HA and thm:algebra are checked by the coordinator
+% (record 7527128604); an adversarial check is running.
 
 \paragraph{Scope and status.}
 All results concern one reconstruction of the calculus, which makes three
@@ -1856,7 +1858,7 @@ eligible. Its general operation is \emph{hiding}, which executes a selection of
 colours, updates values and keeps labels and support; the enriched execution of
 a module is hiding applied to the module seen as an enriched object.
 
-The principal theorem, hiding adequacy (Theorem~\ref{thm:HA}), says that hiding
+The proposed principal theorem, hiding adequacy (Theorem~\ref{thm:HA}), says that hiding
 a selection changes nothing that a context free of that selection can observe:
 on sets of entries with no hypothesis beyond the discipline on colours, and on
 counts under rigidity of the hidden classes on their public ports, which is
@@ -2139,7 +2141,8 @@ result below covers them, narrow ones included.
   keep $[-c, n]$.
 \end{enumerate}
 \end{example}
-% Items 1 and 2: MS's hand computations from these definitions (no record).
+% Items 1 and 2: MS's hand computations from these definitions, rechecked by
+% hand by the coordinator on 2026-12-08 (record to follow).
 % Item 3: SPEC's witness (note, Section 11 D), computed, rerun by the
 % coordinator and checked by hand (record 7527128604).
 
@@ -2494,9 +2497,11 @@ operation, repeated hiding and composition included. The sharing between the
 rays of a star lives in its values, which every principal solution updates.
 Conditions that inspect the variables shared inside a star, such as \Hbr, do
 not survive this, and must be read on values.
-% status: hand, reported (SPEC, record 7527128604); the note's Proposition
-% 4.1, by inspection of each definition; not mentioned in the coordinator's
-% check.
+% status: hand proof (SPEC), checked by the coordinator by inspection of
+% each definition (record 7527128604, as edited on 2026-12-08); the note's
+% Proposition 4.1. Its row for the gadget K4 is reported, not checked. This
+% meets the user's condition (record 7525354140) that the labels argument
+% not be extended to repeated execution until it is proved.
 
 \paragraph{Plain constellations with private links.}
 For instantiated labels a plain constellation can do the same job at the price
@@ -2749,10 +2754,10 @@ proof of Theorem~\ref{thm:algebra}(ii), $\equivE$ is a congruence for hiding.
 Proposition~\ref{prop:coherence} is stronger: the two hidings have the same
 labelled stars.
 \end{remark}
-% status: hand, reported (SPEC, record 7527128604). This draft's earlier
-% conditional remark (MS, no record), now unconditional; the chain of
-% equivalences is also SPEC's proof of Theorem thm:algebra(ii) on sets,
-% which the coordinator checked.
+% status: immediate from Theorem thm:HA, applied three times, which the
+% coordinator checked (record 7527128604); the same chain is SPEC's proof of
+% Theorem thm:algebra(ii) on sets. This draft's earlier conditional remark
+% (MS, no record), now unconditional.
 
 Plain contexts are as strong as enriched ones when they may use fresh colours:
 then the equivalences of Definition~\ref{def:ctx-equiv} are the same whether
@@ -3578,9 +3583,11 @@ Proposition~\ref{prop:coherence}, Theorem~\ref{thm:algebra},
   Proposition~\ref{prop:coherence}; an adversarial check is running & --- \\
 Example~\ref{ex:enriched}(3), Example~\ref{ex:hiding-twice} & computed, and
   checked by hand by the coordinator & --- \\
-Example~\ref{ex:enriched}(1) and~(2) & hand, not checked & --- \\
-Theorem~\ref{thm:stubs}, Proposition~\ref{prop:H},
-  Remark~\ref{rem:adequacy-gives}; the gadget, labels and sharing, and plain
+Example~\ref{ex:enriched}(1) and~(2) & hand, checked by the coordinator & --- \\
+Remark~\ref{rem:adequacy-gives} & immediate from Theorem~\ref{thm:HA} & --- \\
+Labels and sharing (Section~\ref{sec:representations}) & hand proof, checked by
+  the coordinator, except its case for the gadget & --- \\
+Theorem~\ref{thm:stubs}, Proposition~\ref{prop:H}; the gadget, and plain
   against enriched contexts (Sections~\ref{sec:representations}
   and~\ref{sec:algebra}) & hand, reported, not checked & --- \\
 Theorems~\ref{thm:B1} and~\ref{thm:B2} & hand proof, checked by the coordinator
