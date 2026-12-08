@@ -2,7 +2,7 @@
 
 This repository studies one foundational question: can syntactic interaction support compositional observations from which logical judgments and mathematical meaning can be justified, rather than merely implementing a preselected term-rewriting calculus ([#58](https://github.com/synthetic-research/transcendental-syntax/issues/58))?
 
-**Start with the [index of findings](docs/findings.md),** a dated research view, as of 2026-12-08 and main `2824cf53`. For each question it separates what is established, what is obstructed and what is open:
+**Start with the [index of findings](docs/findings.md),** a dated research view, as of 2026-12-08 and main `30a17c6e`. For each question it separates what is established, what is obstructed and what is open:
 - interaction;
 - meaning;
 - judgment;
