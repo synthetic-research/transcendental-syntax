@@ -23,6 +23,7 @@ For each question: what is established, what is obstructed, and what is unknown.
   - recursion from execution through one private internal site, relative to P4's primitives (I.1) [reported script check, reported hand proof].
 - **Obstructed:**
   - as printed, in our ray-injective reconstruction, ES2022's execution is not compositional: when constellations compete for a ray, Lemma 3.17 and Thm 3.18 fail, as do Lemmas 5.2 and 5.12, Thms 5.20–5.21 under the printed variable-sharing premise, Cor 5.22 and Lemmas 6.5–6.6 (I.2–I.5) [Lean];
+  - the thesis's Lemma 64.9 and Thm 64.10 fail at `Φ′ = ∅`, where their shared-ray condition holds trivially (I.2) [Lean]. Its §§69.8 and 69.31 fail under §64.8's single-link reading of §64.7, not under walk or path readings (I.3) [reported hand result (PSR)];
   - thesis §69.43 fails as printed, under its own premise and every reading of §64.7 (I.19): on #582's triples the two bracketings differ, on our reconstruction [Lean], and the triples meet §64.7's premise by hand, since §64.7 is not formalised [reported hand proof];
   - in the base regime at N, case analysis cannot iterate: parity and doubling are computed by no case-defined arrow, class or member (I.7, I.10) [Lean];
   - in P4's recursive extension `M^rec`, and separately in PM, `Y^X` exists only when `X` is finite or `Y` has one closed value. In `M^rec` this is Lawvere's diagonal under its enumerations from N and its closure under the diagonal composite, not an obstruction for recursion in general (I.8) [reported hand proof, verified].
@@ -141,26 +142,31 @@ For each question: what is established, what is obstructed, and what is unknown.
 
 **I.2 · ES2022 Lemma 3.17 and Thm 3.18 (partial pre-execution, confluence) fail as printed.**
 - **The statement.** Thm 3.18 fails for two one-ray stars that are dual only for `A ∪ B`. Inside the head-coloured objective fragment, Lemma 3.17 with `Φ′ = ∅` and Thm 3.18 fail, by `[+a(X), +b(X)] + [−b(0)] + [−a(Y), +c(Y)] + [−c(1)]`. With `A = B`, Lemma 3.17 fails on sets of entries. Under separation and normalisation, "ES2022 Lemma 3.17 fails with multiplicities" (`Calibration/MultiplicityCounterexample.lean` ll. 1914–1918).
+- **The thesis's Lemma 64.9 and Thm 64.10.** The thesis states Lemma 3.17 and Thm 3.18 again, "with a condition on shared rays that also holds trivially for `Φ′ = ∅`", and #180 refutes both there: "This module refutes both with `Φ′ = ∅`, inside the fragment both sources use" (`Calibration/PreExecutionCounterexample.lean` ll. 12–15). So does #192, counting classes as the thesis does: "So ES2022 Lemma 3.17 with `Φ′ = ∅` and thesis Lemma 64.9 fail in this reading even in the fragment and under H1 and H2 for both selections, and so do ES2022 Thm 3.18's and thesis Thm 64.10's `Ex_A(Ex_B(Φ)) = Ex_{A∪B}(Φ)`" (`Calibration/MultiplicityCounterexample.lean` ll. 66–69). #194 does not refute them, since its ray `+c` is shared: "So thesis §64.7's set of shared rays, the condition of the thesis's Lemma 64.9, is not empty, and the thesis's statement is not refuted here" (`Calibration/SharedRayCounterexample.lean` ll. 22–23). These docstrings read §64.7 by hand, since it is not formalised.
 - *Owner* Calibration. *Contribution* Obstruction (published claim). *Significance* supporting: it bounds gate B0 and fixes the hypotheses of I.12. "**equality of sets of entries does not establish multiplicity-preserving equality**" (#58's checkpoint of 2026-12-04).
 - *Evidence* Lean theorem at snapshot (#175, #178, #180, #192, #194):
   - `Calibration.ConfluenceCounterexample`: `theorem3_18_fails`;
   - `Calibration.PreExecutionCounterexample`: `lemma3_17_fails`, `theorem3_18_fails`;
   - `Calibration.SharedRayCounterexample`: `lemma3_17_fails`;
-  - `Calibration.MultiplicityCounterexample`: `lemma3_17_fails`.
+  - `Calibration.MultiplicityCounterexample`: `lemma3_17_fails`, `theorem3_18_fails`.
 - *Assumes* the ray-injective reconstruction, not literal Def 2.16; every `hMGU`; Def 2.11 read as `Dual` reads it.
 - *Supplied* the constellations and selections; the failures are derived by execution.
 - *Open* the literal Def 2.16 domain.
 
 **I.3 · ES2022 Lemmas 5.2 and 5.12 fail as printed: orthogonality and typing are not invariant under execution.**
-- **The statement.** Lemma 5.2 fails for `⊥1` on sets of entries (`[+c] + [−c]` beside `[−c]`). It fails for `⊥fin` through a stuck star inside a located universe: "Hence Lemma 5.2, on the ray-injective reconstruction, fails for `⊥^fin` on sets of entries, and counting classes" (blueprint l. 166). Lemma 5.12 fails on sets of entries (#194), counting classes for `⊥fin` and `⊥1` (#278), and for the stuck-star pair (#291).
+- **The statement.** Lemma 5.2 fails for `⊥1` on sets of entries (`[+c] + [−c]` beside `[−c]`, #194). It fails for `⊥fin` through a stuck star inside a located universe: "Hence Lemma 5.2, on the ray-injective reconstruction, fails for `⊥^fin` on sets of entries, and counting classes" (blueprint l. 166). Lemma 5.12 fails on sets of entries (#194), counting classes for `⊥fin` and `⊥1` (#278), and for the stuck-star pair (#291).
+- **`⊥R`, and `⊥1` counting classes (agent PSR).** `⊥R` is `OrthogonalRoots`: exactly one entry, the star of uncoloured rays. On sets of entries, Lemma 5.2 fails for `⊥R` with #194's fixture, `{[]}` on the union against `{[], [−c]}` staged, and with #278's, `{[]}` against `{[−c]}`. Counting classes, it fails for `⊥1` and `⊥R` with `Φ = K + [d]` and `Φ′ = [−e]`, where `K = [−c, +c, +c, +e]` is #291's stuck star and `d` an uncoloured ray: "The union has one class, [d]; staged, [d] + [−e] has two" ([record 7522064441](https://github.com/synthetic-research/transcendental-syntax/issues/58#issuecomment-7522064441)). Together with #194 and #291, these make Lemma 5.2 fail for every orthogonality in each count, under Def 3.15's premise, since every fixture is ground; the evidence below says which parts are in Lean.
+- **The thesis's §§69.8 and 69.31.** They add §64.7's premise, "⋒_C(Φ, Φ′) = ∅", to Lemmas 5.2 and 5.12 (same record). They are not refuted under walk or path readings of §64.7, where the premise forbids any link between the two parties (PSR's Fact G1): "§69.8 then holds but is idle" (same record). Under §64.8's single-link reading, where a ray is shared only if it is linked to both parties, #291 meets the premise (`links_split`) and refutes them, as its docstring says of §69.8: "On a reading of §64.7 that narrow, this pair would meet the premise and refute Lemma 69.8 as well" (`Calibration/StuckStarCounterexample.lean` ll. 80–81).
 - *Owner* Calibration. *Contribution* Obstruction (published claim).
 - *Significance* central: in this reconstruction, behaviours are not closed under execution without a premise, and H2 cannot be dropped. Were it false, Lemmas 5.2 and 5.12 would hold as printed here, with no premise beyond the printed ones.
 - *Evidence* Lean theorem at snapshot (#194, #278, #291):
   - `Calibration.SharedRayCounterexample`: `lemma5_2_fails`;
-  - `Calibration.StuckStarCounterexample`: `lemma5_2_fails`, `lemma5_12_fails`;
+  - `Calibration.StuckStarCounterexample`: `lemma5_2_fails`, `lemma5_2_fails_classes`, `lemma5_12_fails`, `links_split`;
   - `Calibration.BehavioursExamples`: `sharedRay_lemma5_12_fails`;
   - `Calibration.BehavioursClassesExamples`: `finClasses_lemma5_12_fails`.
-- *Assumes* the ray-injective reconstruction. Def 3.15 is read as printed, and is not formalised. Thesis Lemma 64.9 is not refuted.
+
+  Checked by hand by the coordinator ([record 7522064441](https://github.com/synthetic-research/transcendental-syntax/issues/58#issuecomment-7522064441)): PSR's `⊥R` failures on sets, and its `(K + [d], [−e])` for `⊥1` and `⊥R` counting classes, of which a Lean calibration is in progress. Reported hand result (PSR), not checked by the coordinator (same record): the thesis's §§69.8 and 69.31 under the readings of §64.7.
+- *Assumes* the ray-injective reconstruction. Def 3.15 is read as printed, and is not formalised; so is §64.7, read by hand. #194 meets Def 3.15's premise but not the thesis's shared-ray premise, so it does not refute the thesis's Lemma 64.9; #180 and #192 do, at `Φ′ = ∅` (I.2).
 - *Open* none for the printed forms; the repairs are I.13 and I.14.
 
 **I.4 · ES2022 Thms 5.20–5.21 (associativity, trefoil) and Cor 5.22 (adjunction) fail as printed, in our ray-injective reconstruction, under the printed variable-sharing premise.**
