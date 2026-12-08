@@ -2200,7 +2200,196 @@ the solution, diverge, and a constellation records only values.
 % ===========================================================================
 \section{Related work}\label{sec:related}
 % ===========================================================================
-% @@RELATED@@
+% Drawn from the related-work survey (agent PLW's record on issue #58).
+% Quotations are taken from the text files of the sources where we have
+% them (ES2022, the thesis, Girard's TS I and II, Maestracci--Seiller
+% 2026); other sources are paraphrased from the survey, which marks what it
+% read in full, read in part, or saw as an abstract only.
+
+This section relies on a survey of the literature made for this paper. Its
+verdicts concern the sources it searched: the stellar sources (ES2020,
+ES2022, Eng's thesis and his other papers and prototypes, Girard's
+\emph{Transcendental Syntax} series), the neighbouring work on interaction
+graphs and linear realisability, and a selection of work on compositional
+semantics elsewhere. When we say that something was not found, we mean that
+it was not found in these sources; this is not a proof of novelty.
+
+\subsection{Stellar resolution and its compositional statements}
+
+The compositional statements of Section~\ref{sec:audit} come with their own
+diagnosis, which Section~\ref{sec:audit} quotes: ES2022 and the thesis both
+identify competition and consumption between two parties, and ES2022
+compares the problem with ``the idea of mutual exclusion in concurrent
+programming'' \cite[p.~27]{EngSeiller2022}. The failures they exhibit are
+unrestricted ones, in figures that do not meet their own premises (ES2022
+Figures~20 and~32, and the thesis's Figures~64.1 and~69.2). The thesis is
+also aware that the trefoil property depends on these statements: ``This
+trefoil property is often the consequence of associativity of binary execution
+which itself comes from confluence. Both only hold under some conditions as
+explained above'' \cite[\S65.4, p.~304]{Eng2023}. What we did not find in the
+sources searched is listed at the end of Section~\ref{sec:audit}: witnesses
+that meet the printed premises, drop-out and instantiation as separate routes,
+the effect on multiplicities, and the observation that a three-way premise is
+vacuous when one party is inert. ES2020 states associativity under a premise
+on locations \cite[Thm.~68]{EngSeiller2020}; we have not checked whether our
+witnesses meet that premise.
+% The survey records an unchecked reading that triple A meets ES2020
+% Thm 68's premise; it asks for a check before the paper cites it, so the
+% paper makes no claim about ES2020 Thm 68.
+
+Eng's thesis is the most complete account of the calculus, and the source of
+two of our choices: it builds ray-injectivity into its diagrams and counts
+classes (Section~\ref{sec:calculus}). It also describes an implementation:
+``I tried to implement it in Haskell'' \cite[\S51.1, p.~251]{Eng2023}.
+
+\subsection{Girard's explicit forms}
+
+The nearest precedent for Section~\ref{sec:enriched} is inside transcendental
+syntax itself. Girard observes that normalising a constellation colour by
+colour can differ from normalising it at once, because of stars of arity
+greater than two, and proposes a repair: ``If the additional stars [\ldots] are
+systematically added to coloured stars, the normal forms thus obtained, the
+explicit forms, enjoy a full Church-Rosser property. Usual normal forms are
+just what remains of explicit forms when we remove all stars making use of the
+extra symbols gr, mg, \ldots'' \cite[p.~9]{Girard2017TS1}. The compositionality
+of cut is then to follow: ``From this, it will be possible to show the
+compositionality of cut'' \cite[p.~13]{Girard2017TS1}. The second paper calls
+the repair ``technically correct'' but ``a sort of minor unknitting
+constat/performance'' \cite[p.~8]{Girard2016TS2}. The Eng--Seiller papers and
+the thesis do not mention explicit forms.
+% The extra stars are printed with coloured variables, which the text
+% extraction loses; we elide them ("[...]") rather than restore colours.
+
+The comparison depends on the observable. Girard's normal form is ``the
+(finite) set of its uncoloured residual stars'' \cite[p.~8]{Girard2017TS1}: it
+keeps only diagrams with no free coloured ray. ES2022's execution keeps
+saturated diagrams, which may expose unlinkable coloured rays. Transplanted to
+the reconstruction of Section~\ref{sec:calculus}, with catch-all stars for
+every colour and arity, explicit forms make every coloured port linkable, so
+that their projection keeps exactly the classes with no free coloured port,
+the \emph{closed part} of execution; colour staging and star bracketing then
+agree on this closed part, the latter under \Sep{} alone. So explicit forms
+are a compositional reconstruction of the closed normal form of TS~I, not of
+ES2022's execution, and the stubs of Section~\ref{sec:enriched} are catch-all
+stars restricted to the module's own templates, with the deletion done by
+saturation itself.
+% status: hand proof, checked (record 7523996610): the note's (EF1), (EF5)
+% and the comparison with stubs. The note's (EF4), that explicit forms
+% repair the instantiation witness of colour bracketing but not its
+% witness-symmetry witness, is computed and not checked; we do not state it.
+On the triples of Section~\ref{sec:mechanisms}, the two bracketings of the
+triple $B$ and its union all have an empty closed part, so explicit forms agree
+there but lose $G$; in the triple $A$, whose right bracketing fails \Sep, the
+right bracketing has one closed class where the union has two (computed,
+record 7523996610).
+% Computed by agent CMP (record 7523996610), not checked by hand: on A,
+% union {[] x2}, right bracketing {[] x1}, left agrees; on B, everything
+% is empty.
+
+\subsection{Interaction graphs and linear realisability}
+
+ES2022 points to Seiller's interaction graphs for the restriction it needs
+(Section~\ref{sec:audit}). There, execution is associative for three graphs
+whose sets of vertices have no common element \cite{Seiller2012IGM}; in the
+formulation of Maestracci and Seiller, ``Given three graphs $G$, $H$, $J$ with
+$V_G \cap V_H \cap V_J = \emptyset$, then
+$G :: (H :: J) = (G :: H) :: J$'' \cite[Thm.~2.5, p.~3]{MaestracciSeiller2026}.
+Seiller notes that the assumption comes from the locativity of the framework,
+and that composition up to delocation gives a genuine associativity
+\cite{Seiller2012IGM}. Maestracci and Seiller later present the associativity
+of execution and the trefoil property of interaction graphs as projections of a
+single higher-dimensional associativity \cite{MaestracciSeiller2023}. In
+interaction graphs, paths consume nothing, and a
+three-way premise suffices; Remark~\ref{rem:inert} shows that no premise of
+that kind suffices for stellar execution, whose saturation is a maximality
+condition.
+% The IG statements are paraphrased from the survey, which read IG-M
+% (Prop 12, and p. 8 on delocation); the survey notes an unresolved
+% mismatch between ES2022's "[99, Theorem 24]" and the numbering of IG-A.
+
+Several abstract frameworks for linear realisability take an associative
+execution as an axiom: Seiller's habilitation \cite[Def.~10.1.1]{Seiller2024HDR},
+Lucquin, Pellissier and Seiller \cite[Def.~10]{LucquinPellissierSeiller2026},
+and Gastaldi, Jarvis, Seiller and Terilla
+\cite[Def.~11]{GastaldiJarvisSeillerTerilla2026}. The first two list
+transcendental syntax among their examples
+\cite[Ch.~10]{Seiller2024HDR}, \cite{LucquinPellissierSeiller2026}. Our
+results qualify that use: on the reconstruction of
+Section~\ref{sec:calculus}, stellar execution is associative on the
+bracketings that meet conditions such as those of
+Section~\ref{sec:conditions}, not in general.
+% Paraphrased from the survey, which read these definitions; we have no
+% text files for these sources.
+
+Maestracci and Seiller decompose execution in interaction graphs into three
+steps: ``Gluing composes programs without loss of information, saturation
+computes the information represented by the space, and finally hiding removes
+partial computations'' \cite[p.~1]{MaestracciSeiller2026}. They name the
+middle step after our setting, ``saturation, as it is a similar phenomenon to
+the computation of saturated diagrams in [9]'' \cite[p.~6]{MaestracciSeiller2026},
+where [9] is Eng's thesis, and they recover data lost by composition with
+wagers: ``By adjoining one to every program, one can get back the missing
+information'' \cite[p.~7]{MaestracciSeiller2026}, before asking: ``But why lose
+and then recover the data?'' \cite[p.~8]{MaestracciSeiller2026}. We take this as
+an analogy for Section~\ref{sec:enriched}, which also enriches, composes and
+then projects. The difference is structural: their paths consume nothing, so
+the saturation of a glued object is generated by the saturations of its parts,
+whereas stellar saturation is maximality, which consumption, drop-out and
+instantiation make non-monotone under union.
+
+\subsection{Compositional semantics elsewhere}
+
+The same pattern, an observable that is not compositional and an enriched
+object that repairs it, appears in other settings. We cite these as
+analogies; we prove nothing about them.
+\begin{itemize}
+\item \emph{Partial deduction.} Pre-executing part of a logic program is
+  correct, goal by goal, under a closedness condition and an independence
+  condition \cite{LloydShepherdson1991}, as restated by Leuschel and
+  Bruynooghe \cite{LeuschelBruynooghe2002}: without closedness a call can lose
+  the clauses that served it, as \Htwo{} and \Ltwo{} prevent here, and without
+  independence a call can be served from two specialised sources, as \Sep{}
+  prevents. Compositional semantics of logic programs under union
+  \cite{GaifmanShapiro1989,BossiGabbrielliLeviMeo1994} keep open programs or
+  sets of clauses as denotations.
+\item \emph{Maximal observables in CSP.} Traces with deadlocks, which keep only
+  maximal runs, are not a congruence for parallel composition; failures, which
+  record what a process can still refuse, repair this \cite{Roscoe1997}.
+  Saturation keeps only maximal diagrams, and the support of
+  Section~\ref{sec:enriched} records which rays can still be linked.
+\item \emph{Open systems.} For open Petri nets, the reachability semantics is
+  only laxly compositional, because a token can cross the boundary back and
+  forth, while the operational semantics composes strictly
+  \cite{BaezMaster2020}.
+\item \emph{Linearity.} In interaction nets each port carries exactly one
+  wire, so distinct redexes are disjoint and reduction is strongly confluent up
+  to renaming \cite{deFalco2010}; linear designs in ludics are separated by
+  their orthogonals, and the separation fails without linearity
+  \cite{BasaldellaTerui2010}. Linearity excludes competition, as do the
+  colour-separated linear pairs of the library, in which each ray has at most
+  one partner (Section~\ref{sec:library-relation}). In Girard's geometry of
+  interaction, staged execution needs only nilpotency \cite{Girard1995GoI3}.
+\item \emph{Game semantics.} Composition of strategies is parallel composition
+  followed by hiding \cite{AbramskyJagadeesanMalacaria}: interaction sequences
+  are the enriched object and hiding is the projection.
+\end{itemize}
+% Readings, from the survey: Leuschel--Bruynooghe, Roscoe (sections 3.3 and
+% 8.1), Baez--Master (sections 1 and 6), de Falco, Basaldella--Terui and
+% Abramsky--Jagadeesan--Malacaria were read in the relevant parts; Lloyd--
+% Shepherdson was not read (cited through Leuschel--Bruynooghe);
+% Gaifman--Shapiro and Bossi et al. were seen as abstracts only; GoI III
+% was read at its Theorem 1 ("transitivity of cut") and Remark 4.
+
+\subsection{Mechanisation}
+
+We did not find, in the sources searched, a mechanised formalisation of stellar
+resolution. The implementations we found are executable prototypes: the
+program of Eng's thesis \cite[\S51.1]{Eng2023}, and Stellogen
+(\url{https://github.com/engboris/stellogen}), which presents itself as an
+experimental proof of concept.
+% The survey also lists engboris/transcendental-syntax, which its author
+% calls an experiment. Searches paired "stellar resolution" and
+% "transcendental syntax" with Coq/Rocq, Agda, Isabelle and Lean.
 
 % ===========================================================================
 \section{Formal verification and discussion}\label{sec:formal}
