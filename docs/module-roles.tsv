@@ -68,6 +68,7 @@ TranscendentalSyntax.PartialExecutionTrees	P	root
 TranscendentalSyntax.StagedExecution	P	root
 TranscendentalSyntax.StagedExecutionContraction	P	root
 TranscendentalSyntax.StagedExecutionExpansion	P	root
+TranscendentalSyntax.StagedExecutionClasses	P	root
 TranscendentalSyntax.ExecutionRecolouring	P	root
 TranscendentalSyntax.ExecutionSplitting	P	root
 TranscendentalSyntax.RayTruncation	P	root

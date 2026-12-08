@@ -7,19 +7,108 @@ import TranscendentalSyntax.StagedExecutionExpansion
 
 `StagedExecutionContraction` and `StagedExecutionExpansion` prove the two lifts of agent CMP's
 Theorem A1 (#58 record 7523996610, as #58 records 7524947836 and 7525354140 correct and set it).
-This module states, as targets, what the expansion on classes (`stagedExpansionClass`) is to be:
-the paper's Theorem `thm:surjection`.
-- **Rigidity** (`RawConstellation.Rigid`), the paper's condition (Rig): every automorphism of the
-  aligned diagram of a class of `Ψ` whose star labels a vertex of some correct saturated diagram
-  over `Ψ′ ⊎ Ex(Ψ)` fixes each of its free ports.
-- **The round trip** (`StagedRoundTrip`): expanding the class of the contraction of a presentation
-  of a class over `Ψ′ ⊎ Ψ` gives the class back.
-- **The surjection** (`StagedExpansionClassSurjective`): the expansion on classes keeps entries
-  and is onto, under objectivity, (Sep), (L1) and (L2).
-- **Injectivity under rigidity** (`StagedExpansionInjective`), under (L1), (L2) and (Rig), and so
-  **the bijection** (`StagedExpansionBijective`), under all of them.
+This module proves, on classes, the paper's Theorem `thm:surjection`: the expansion on classes
+(`stagedExpansionClass`) is well defined, keeps entries, is onto under objectivity, (Sep), (L1)
+and (L2), and is one-to-one under (L1), (L2) and (Rig).
+- **Equal entries (T1)** (`stagedEntriesAgree_holds`): `StagedExecution`'s target
+  `StagedEntriesAgree`, from the two lifts.
+- **Well defined** (`stagedExpansionClass_eq`): the expansion of a class is the class of the
+  staged expansion of any presentation of it on the raw `Ψ′ ⊎ Ex(Ψ)`. Isomorphic diagrams have
+  isomorphic expansions along any blocks, with no hypothesis (`BlockExpansion.gluingIsomorphism`,
+  `BlockExpansion.expandedIsomorphism`, `stagedExpansionIsomorphism`).
+- **The round trip (M6)** (`StagedRoundTrip`, `stagedRoundTrip_holds`): the expansion of the class
+  of the contraction of a presentation `δ` is the class `δ` presents
+  (`StagedContraction.stagedExpansionClass_contractionClass`).
+  - The expansion of the contraction and the decomposition of `δ` along the odd predicate are
+    isomorphic gluings (`StagedContraction.contractionGluingIsomorphism`). Part by part
+    (`StagedContraction.expansionPartIso`): at a block, its chosen isomorphism with its class's
+    representative (`StagedContraction.blockPartIso`); at a star of `Ψ′`, the one-vertex diagram
+    (`StagedContraction.singletonPartIso`). The links' ends correspond
+    (`StagedContraction.expansionPartIso_port`, `StagedContraction.mapEnd_contraction`).
+  - Gluing the decomposition gives `δ` back (`DiagramOver.PartPredicate.decompose_isomorphism`;
+    `StagedContraction.expansionContractionIsomorphism`).
+- **The surjection** (`StagedExpansionClassSurjective`, `stagedExpansionClassSurjective_holds`):
+  the expansion on classes keeps entries and is onto (`stagedExpansionClass_surjective`), the
+  preimage of a class being the class of the contraction of its presentation on the raw
+  `Ψ′ ⊎ Ψ`. So `StagedExecution`'s target `StagedExpansionSurjective` holds with
+  `stagedExpansionClass` as the map (`stagedExpansionSurjective_holds`).
+- **Rigidity** (`RawConstellation.Rigid`), the paper's (Rig): every automorphism of the aligned
+  diagram of a class of `Ψ` whose star labels a vertex of some correct saturated diagram over
+  `Ψ′ ⊎ Ex(Ψ)` fixes each of its free ports. Its strong form, for every class, suffices
+  (`RawConstellation.rigid_of_forall`).
+- **Injectivity under (Rig) (M7)** (`StagedExpansionInjective`, `stagedExpansionInjective_holds`,
+  `stagedExpansionClass_injective`), the paper's proof:
+  - An isomorphism of glued diagrams under which two vertices are in one part exactly when their
+    images are maps parts onto parts (`Gluing.isoParts`). When it and its inverse map edges of
+    parts to edges of parts, it sends those of a part to those of the corresponding part
+    (`Gluing.exists_embedEdge_of_parts`) and restricts to an isomorphism of corresponding parts
+    (`Gluing.isoPart`); when they map links to links, it matches the links (`Gluing.isoLinks`).
+    The parts are read back from the glued diagram through the gluing's numberings
+    (`Gluing.localVertexOf`, `Gluing.localEdgeOf`, `Gluing.linkOf`).
+  - An isomorphism of staged expansions keeps the odd predicate (`DiagramOver.oddPredicate_iso`),
+    whose parts are the blocks (`stagedExpansion_partOf_iff`, by
+    `stagedExpansion_component_eq_iff`). So it maps blocks onto blocks (`stagedVertexMap`,
+    `stagedBlockIso`), the edges of blocks to edges of blocks (`stagedEmbedEdge_iso`), and links
+    onto links (`stagedLinkEdge_iso`, `stagedEdgeMap`).
+  - Isomorphic blocks are at one occurrence (`stagedBlock_occ_eq`, `stagedOcc_eq`): labels keep
+    their parity, and the representatives of two classes, moved into the union, are isomorphic
+    only if the classes are equal (`classMapIsoBack`, `classMap_eq_of_iso`).
+  - Under (Rig), an isomorphism of the blocks at one star of `Ex(Ψ)`, moved back, is an
+    automorphism of the class's aligned diagram, so it keeps the positions of the star
+    (`stagedBlock_port_rigid`, `stagedPosition_eq`). So the ends of links correspond
+    (`BlockExpansion.linkPort_eq`, `stagedPort_iso`), and the isomorphism descends to one of the
+    staged diagrams (`stagedIsoOfExpansions`). The first diagram presents a class, which gives
+    (Rig)'s premise at each of its vertices.
+- **The bijection** (`StagedExpansionBijective`, `stagedExpansionBijective_holds`,
+  `stagedExpansionClass_bijective`): the paper's Theorem `thm:surjection` in full.
 
-The proofs follow.
+**Hypotheses used.** Each lemma takes only the hypotheses it uses.
+- Equal entries and well-definedness use none beyond the lifts' and the presentations'
+  ray-injectivity.
+- The round trip uses the contraction's hypotheses (`StagedHypotheses`: ray-injective, correct,
+  saturated, and (Sep)) and objectivity of `Ψ′ ⊎ Ψ`; (L1) and (L2) only for the expansion on
+  classes to be defined.
+- The surjection uses objectivity of `Ψ` and `Ψ′`, (Sep), (L1) and (L2).
+- Injectivity uses (L1) and (L2), only for the expansion on classes to be defined, and (Rig).
+  Neither (Sep) nor objectivity is used.
+- `OpClosed S`, which `StagedExecution`'s targets carry, is used nowhere.
+
+**Not claimed.**
+- Proposition `prop:split`(2): the fibre of the expansion over the class of `exp(ε)` as the
+  classes of the reattachments of `ε`, and injectivity at `ε` exactly under (Rig′) at `ε`. It
+  needs reattachments, and their correctness and saturation, which rest on the blocks' principal
+  solutions being invariant under their automorphisms.
+- Anything about the counts (`cor:surjection`, `prop:split`(1) and (3)), or about the
+  contraction on classes beyond the round trip.
+
+**Choices.**
+- (Rig)'s premise, "`x_κ` labels a vertex of some correct saturated diagram over `Ψ′ ⊎ Ex(Ψ)`",
+  reads: some presentation, on the raw `Ψ′ ⊎ Ex(Ψ)`, of a ray-injective correct saturated class
+  (the diagrams this reconstruction's execution counts) has a vertex labelled `2o + 1`, where `o`
+  is `κ`'s occurrence in `Ex(Ψ)`. An automorphism fixes a free port when it maps the port's
+  vertex to itself (`mapRayPort` keeps positions).
+- The blocks of a staged expansion are recovered by restricting the isomorphism to the gluing's
+  parts (`Gluing.isoPart`), not by decomposing the expansion along the odd predicate
+  (`DiagramDecomposition`'s `Gluing.partIsomorphism`, generalised): the odd predicate is used only
+  to show that the isomorphism keeps the gluing's partition.
+- (Rig) is applied to the restriction of the isomorphism to a block, moved back to the class's
+  aligned diagram (`classMapIsoBack`), which moves vertices as the restriction does
+  (`classMapIsoBack_vertex`).
+- The round trip goes through `GluingIsomorphism`, which is generic in the gluing: it relates
+  `BlockExpansion.gluing` to `DiagramOver.PartPredicate.decompose`.
+
+**`Classical.choice`.** Every declaration depends on it except `BlockExpansion.occ_iso`,
+`BlockExpansion.edgePort_vertex` and the `Gluing` lemmas of the injectivity part
+(`Gluing.localVertexOf`, `Gluing.embed_localVertexOf`, `Gluing.localEdgeOf`,
+`Gluing.localEdgeOf_embedEdge`, `Gluing.embedEdge_localEdgeOf`, `Gluing.linkOf`,
+`Gluing.linkOf_linkEdge`, `Gluing.linkEdge_linkOf`, `Gluing.leftPort_embedEdge`,
+`Gluing.rightPort_embedEdge`, `Gluing.isoPartVertices`, `Gluing.isoPartEdges`, `Gluing.isoPart`,
+`Gluing.embed_isoPart`, `Gluing.isoParts`, `Gluing.vertexPart_isoParts`,
+`Gluing.vertexPart_isoParts_symm`, `Gluing.exists_embedEdge_of_parts`, `Gluing.isoLinks`,
+`Gluing.linkEdge_isoLinks`). It enters through the library's notions the declarations mention:
+`presentedDiagramOver`, the classes and their presentations (`onRaw`, `aligned`), the execution,
+the staged blocks, and the contraction with its blocks' chosen isomorphisms (`blockIso`). The
+module makes no choice of its own.
 
 Scope: the ray-injective reconstruction of ES2022's execution (Def 2.27), with ES2022's
 correctness and saturation as maximality, under `hMGU`. The union is #174's
@@ -62,6 +151,18 @@ def RawConstellation.Rigid
     ∀ (α : DiagramOverIsomorphism (κ.aligned hMGU).diagram (κ.aligned hMGU).diagram)
       (p : RayPort (κ.aligned hMGU).diagram.graph),
       FreePort (κ.aligned hMGU).diagram p → mapRayPort α.vertex p = p
+
+/-- **The strong form of (Rig) suffices**: if every automorphism of the aligned diagram of every
+class of `Ψ` fixes each of its free ports, (Rig) holds, for any `Ψ′`. -/
+theorem RawConstellation.rigid_of_forall
+    (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists σ (Fin n))
+    {Ψ : RawConstellation σ} (Ψ' : RawConstellation σ) {S : Bool → Nat → Prop}
+    (h : ∀ (κ : RayInjectiveCorrectSaturatedDiagram (quotientOfRaw Ψ) S)
+      (α : DiagramOverIsomorphism (κ.aligned hMGU).diagram (κ.aligned hMGU).diagram)
+      (p : RayPort (κ.aligned hMGU).diagram.graph),
+      FreePort (κ.aligned hMGU).diagram p → mapRayPort α.vertex p = p) :
+    Ψ.Rigid hMGU Ψ' S :=
+  fun κ _ => h κ
 
 end Rigidity
 
