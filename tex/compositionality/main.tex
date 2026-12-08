@@ -70,6 +70,12 @@
 \newcommand{\lb}{[\![}
 \newcommand{\rb}{]\!]}
 \newcommand{\lean}[1]{\texttt{#1}}
+% A link drawn in words: two linked stars joined by a dash marked with the
+% colour of the link.
+\newcommand{\lk}[1]{\mathrel{\overset{#1}{\text{---}}}}
+% The enriched calculus of Section 5 (provisional).
+\newcommand{\Hide}{\operatorname{H}}
+\newcommand{\proj}{\pi}
 % The conditions of Section 4.
 \newcommand{\Sep}{\textup{(Sep)}}
 \newcommand{\Lone}{\textup{(L1)}}
@@ -199,6 +205,23 @@ $\mu(r) \dual \nu(s)$, then $r \dual s$.
 Indeed a common instance of $\mu(r)$ and $\op(\nu(s))$ is a common instance of
 $r$ and $\op(s)$.
 
+\begin{example}[Duality]\label{ex:duality}
+Let $c$ and $e$ be unary colours, $f$ a unary function symbol, and $a$, $b$
+constants.
+\begin{itemize}
+\item $+c(X) \dual -c(a)$: the equation $+c(X) = \op(-c(a)) = +c(a)$ is solved
+  by $X \mapsto a$.
+\item $+c(a) \ndual -c(b)$, since $a$ and $b$ do not unify; and
+  $+c(X) \ndual +c(a)$, since the polarities do not face each other.
+\item $-c(f(X)) \dual +c(X)$: once the variables are renamed apart, the
+  equation is $-c(f(X)) = -c(X')$, solved by $X' \mapsto f(X)$. Without
+  renaming apart it would be $X = f(X)$, which has no solution.
+\item Fact~\ref{fact:F1} goes one way only: $+e(X) \dual -e(b)$, but the
+  instance $+e(a)$ of $+e(X)$ is not dual to $-e(b)$. What this loses is the
+  mechanism we call instantiation (Section~\ref{sec:mechanisms}).
+\end{itemize}
+\end{example}
+
 \subsection{Stars and constellations}\label{sec:stars}
 
 \begin{definition}[Stars and constellations]\label{def:stars}
@@ -323,6 +346,43 @@ diagrams over $\Phi$, so that $\Ex(\Phi)$ has one star for each element of
 $\Cl(\Phi)$.
 \end{definition}
 
+We draw a diagram in words: its stars, with two linked rays joined by a dash
+marked with their colour.
+
+\begin{example}[A first execution]\label{ex:first-execution}
+Let $c$ be a unary colour, $d$ an uncoloured unary symbol, $a$ and $b$
+constants, and
+\[
+  \Phi := [+c(X), d(X)] + [-c(a)].
+\]
+Each star has one coloured ray, so in a ray-injective diagram each vertex
+carries at most one edge, and there are three diagrams up to isomorphism.
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+Diagram & Correct & Saturated \\
+\midrule
+$[+c(X), d(X)]$ alone & yes & no: $+c(X)$ is linkable to $-c(a)$ \\
+$[-c(a)]$ alone & yes & no: $-c(a)$ is linkable to $+c(X)$ \\
+$[+c(X), d(X)] \lk{c} [-c(a)]$ & yes, by $X \mapsto a$ & yes: its free ray
+  $d(X)$ is uncoloured \\
+\bottomrule
+\end{tabular}
+\end{center}
+So $\Phi$ has one class; its actualisation is $[d(a)]$, the exposed value of
+the template $d(X)$, and $\Ex(\Phi) = [d(a)]$. Adding the star $[-c(b)]$ adds
+the class $[+c(X), d(X)] \lk{c} [-c(b)]$, and $\Ex$ becomes $[d(a)] + [d(b)]$:
+the first star is used twice, in two classes. By contrast,
+\[
+  \Ex([+c(X), +e(X)] + [-c(a)] + [-e(b)]) = \emptyset
+\]
+for a unary colour $e$: a saturated diagram must link both rays of the first
+star, since each is linkable, and $[-e(b)] \lk{e} [+c(X), +e(X)] \lk{c}
+[-c(a)]$ needs $X \mapsto a$ and $X \mapsto b$. The single stars are not
+saturated either. Finally, $[+c]$ with two copies of $[-c]$ attached to its
+one port is not ray-injective.
+\end{example}
+
 \begin{definition}[Two readings]\label{def:readings}
 For constellations $X$ and $Y$:
 \begin{itemize}
@@ -341,6 +401,13 @@ its p.~17 asks for indexed families (above); the thesis counts classes:
 $\mathrm{AEx}([X, +c(X)] + [-c(X)] + [-c(X)]) = [X] + [X]$''
 \cite[\S52.3, p.~259]{Eng2023}. We state every result for the reading it
 covers.
+
+\begin{example}[Two readings]\label{ex:readings}
+$\Ex([+c] + [-c] + [-c])$ has two classes, $[+c] \lk{c} [-c]$ with either copy
+of $[-c]$, both with entry $[\,]$. As a set of entries it is $\{[\,]\}$, like
+$\Ex([+c] + [-c])$; counting classes, it is $[\,] + [\,]$, and the two
+executions differ. The thesis's example above is of the same kind.
+\end{example}
 
 \begin{remark}[Finite means finitely many classes]\label{rem:finite}
 We say that $\Ex(\Phi)$ is \emph{finite} when $\Cl(\Phi)$ is finite. A finite set
@@ -369,6 +436,12 @@ $P$.
 For (2): $v \circ u$ solves $P$ because $u$ does, and $Q$ because $v$ solves
 $u(Q)$. If $\sigma$ solves $P \cup Q$, then $\sigma = \mu \circ u$ by (1), and
 $\mu$ solves $u(Q)$, so $\mu = \nu \circ v$ and $\sigma = \nu \circ (v \circ u)$.
+For instance, with $P = \{X = f(Y)\}$ and $Q = \{Y = a\}$, the principal
+solution $u$ of $P$ maps $X$ to $f(Y)$, $u(Q) = \{Y = a\}$ has the principal
+solution $v \colon Y \mapsto a$, and $v \circ u$, which maps $X$ to $f(a)$ and $Y$
+to $a$, is a principal solution of $P \cup Q$. Section~\ref{sec:conditions}
+uses (2) to solve a diagram one block at a time, and (1) to cut a solution
+into blocks.
 
 \begin{fact}[Covers]\label{fact:F3}
 If a correct saturated ray-injective diagram over $\Phi$ has an edge on a
@@ -439,6 +512,32 @@ $\Ex(\Phi_1 \uplus \Phi_2)$ \cite[Def.~5.1, p.~44]{EngSeiller2022}. Finally,
 $\Ex_{A \cup B}(\Phi)$ for disjoint selections, as in the confluence theorem
 \cite[Thm.~3.18, p.~29]{EngSeiller2022}.
 
+\begin{example}[The triple $A$]\label{ex:tripleA}
+Let $G := [+b, +b']$, whose rays have no partner anywhere below, and
+$(\Phi_1, \Phi_2, \Phi_3) := ([-c], [+c] + [-c], G)$ with $c$ nullary. Write
+$[-c]_1$ for the star of $\Phi_1$ and $[-c]_2$ for that of $\Phi_2$. The union
+has three classes: $[+c] \lk{c} [-c]_1$ and $[+c] \lk{c} [-c]_2$, both with
+entry $[\,]$, and $G$ on its own.
+\begin{center}
+\begin{tabular}{llll}
+\toprule
+Bracketing & $\Psi$, executed first & $\Ex(\Psi)$ & $S$ \\
+\midrule
+right & $\Phi_2 \uplus \Phi_3$ & $[\,] + G$ & $[-c] + [\,] + G$ \\
+left & $\Phi_1 \uplus \Phi_2$ & $[\,] + [\,]$ & $[\,] + [\,] + G$ \\
+\midrule
+(union) & & & $[\,] + [\,] + G$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+In the right bracketing, the first stage links $+c$ to $[-c]_2$ and leaves
+$[-c]_1$ with no partner, so $[-c]_1$ becomes a class of its own. The left
+bracketing is faithful even on counts, the right one not even on sets, and
+associativity fails. Section~\ref{sec:mechanisms} calls this consumption.
+\end{example}
+% Triple A is from the source audit (PSR record) and record 7523996610;
+% the table is computed by hand in this draft.
+
 The sources' premises restrict sharing. ES2022's Definition~3.15
 \cite[p.~28]{EngSeiller2022} defines the set $\Phi_1 \Cap_A \Phi_2$ of
 variables accessible, through paths in the dependency graph, from both
@@ -472,6 +571,10 @@ colour $c$ of a copy of $K$. The $n$ copies have $2n$ ports $+c$ and $n$ ports
 $-c$, and a perfect matching between them would need $2n = n$.
 \end{proof}
 
+For instance, two copies of $K$ have four ports $+c$ and two ports $-c$; once
+both $-c$ are linked, two $+c$ remain free, and each is linkable to a $-c$
+already in use. Adding copies never closes the gap.
+
 \paragraph{Competition.}
 A ray of $\Psi$ with partners both in $\Psi$ and in $\Psi'$ may link to either
 side in the union, while the first stage commits it to its partners in $\Psi$.
@@ -498,23 +601,30 @@ no longer has. This happens in three ways.
 \begin{example}[Lost eligibility]\label{ex:eligibility}
 \leavevmode
 \begin{enumerate}
-\item \emph{Consumption}: $\Psi = [+c] + [-c]$ and $\Psi' = [-c]$. The ray
+\item \emph{Consumption} (the right bracketing of the triple $A$, without its
+  inert third star): $\Psi = [+c] + [-c]$ and $\Psi' = [-c]$. The ray
   $-c$ of $\Psi'$ has the partner $+c$ in $\Psi$, but $+c$ also has a partner
   in $\Psi$ and the first stage consumes it: $\Ex(\Psi) = [\,]$, so
   $S = \{[\,], [-c]\}$, while $U = \{[\,]\}$, from two classes.
-\item \emph{Drop-out} (triple $B$): $\Psi = K + G$ and $\Psi' = [-e]$. By
+\item \emph{Drop-out} (the right bracketing of the triple
+  $B = ([-e], K, G)$): $\Psi = K + G$ and $\Psi' = [-e]$. By
   Lemma~\ref{lem:stuck}, $K$ lies in no class, so $\Ex(\Psi) = G$ and
   $S = \{[-e], G\}$. In the union, the only partner of $-e$ is the $+e$ of $K$,
-  so no class contains $[-e]$, and $U = \{G\}$.
+  so in a saturated diagram $[-e]$ would be linked to a copy of $K$, as in
+  $[-e] \lk{e} K$, which Lemma~\ref{lem:stuck} forbids. So no class contains
+  $[-e]$, and $U = \{G\}$.
 \item \emph{Instantiation}: $\Psi = [-c(X), +e(X)] + [+c(a)]$ and
-  $\Psi' = [-e(b)] + [d]$. The class of $\Psi$ links $-c(X)$ to $+c(a)$, so
+  $\Psi' = [-e(b)] + [d]$. The class of $\Psi$ is
+  $[-c(X), +e(X)] \lk{c} [+c(a)]$, solved by $X \mapsto a$, so
   $\Ex(\Psi) = [+e(a)]$, which is not dual to $-e(b)$, and
   $S = \{[+e(a)], [-e(b)], [d]\}$. In the union, the template $+e(X)$ is dual to
   $-e(b)$, so a saturated diagram containing the first star must link both of
-  its rays, which forces $X = a$ and $X = b$. Hence no class contains that star,
+  its rays, as in $[-e(b)] \lk{e} [-c(X), +e(X)] \lk{c} [+c(a)]$, which forces
+  $X \mapsto a$ and $X \mapsto b$. Hence no class contains that star,
   $[-e(b)]$ is never saturated, and $U = \{[d]\}$.
 \end{enumerate}
 \end{example}
+% Item 3 is the pair of PR 290 (the PSR record's "#290").
 
 \paragraph{Witness symmetry.}
 The last mechanism concerns multiplicities only. When a class of $\Psi$ has
@@ -533,6 +643,14 @@ $[+e^k]$. Both sides have the entries $[a^i d^j]$, $i + j \ge 1$, so
 $U \eqE S$. But the entry $[a, d]$ has multiplicity~1 in $U$ and~2 in $S$, and
 $[a, a, d]$ has multiplicity~1 in $U$ and~3 in $S$: the union counts
 necklaces, the staged execution words.
+
+In words, for the entry $[a, d]$: the union class is the $2$-cycle, two copies
+of $[+b, -b, +e]$ with each $+b$ linked to the other's $-b$, with one $+e$
+capped by $[-e, a]$ and the other by $[-e, d]$. Exchanging the two copies is an
+automorphism of the $2$-cycle, so putting $a$ on the first copy or on the
+second gives the same class. On the staged side the cycle has become the star
+$[+e, +e]$, whose two positions are distinct: capping position~1 with $a$ and
+position~2 with $d$, or the converse, gives two classes.
 \end{example}
 
 These examples are checked by hand in record 7523996610 and by bounded
@@ -653,6 +771,25 @@ the orthogonalities of ES2022's Definition~5.1.}
 \label{tab:audit}
 \end{table}
 
+\paragraph{Two witnesses in words.}
+In the triple $B = ([-e], K, G)$, the right bracketing executes $K + G$ first:
+$K$ drops out, so $\Ex(K + G) = G$ and
+$\Ex([-e] \uplus \Ex(K + G)) = [-e] + G$. The left bracketing executes
+$[-e] + K$ first: $[-e]$ can only be linked to the $+e$ of $K$, which is stuck,
+so $\Ex([-e] + K) = \emptyset$ and $\Ex(\Ex([-e] + K) \uplus G) = G$, which is
+also the union. In the triple $(W, K, \emptyset)$, with $W := [+f, -f, -e]$, the
+classes of $W$ are the $f$-cycles of $k \ge 1$ copies of $W$, whose $k$ rays
+$-e$ stay free, since $W$ has no $+e$; their entries $[-e, \ldots, -e]$ are
+pairwise distinct, so $\Ex(W \uplus \Ex(K)) = \Ex(W)$ is infinite and
+$W \perp^{\mathrm{fin}} \Ex(K)$ fails. In $W \uplus K$, each $-e$ is linkable to
+the $+e$ of $K$, which is stuck, so $\Ex(W \uplus K) = \emptyset$, and
+$\Ex(W \uplus K) \perp^{\mathrm{fin}} \emptyset$ holds: the two sides of
+Theorem~5.21 differ. The definition reads ``$\Phi_1 \perp^{\mathrm{fin}}_A
+\Phi_2$ when $|\Ex_A(\Phi_1 \uplus \Phi_2)| < \infty$''
+\cite[Def.~5.1, p.~44]{EngSeiller2022}.
+% The text extraction drops the superscript "fin" and the subscripts, and
+% breaks the line after "fin"; restored.
+
 \paragraph{Premises read by hand.}
 \emph{ES2022 Definition~3.15.} The set of shared variables is empty for
 constellations without variables, so every ground witness meets the premises
@@ -734,6 +871,19 @@ subgraph formed by its $\Psi$-vertices and the edges between them. An edge
 between a $\Psi'$-vertex and a $\Psi$-vertex is a \emph{cross edge}.
 \end{definition}
 
+\begin{example}[A faithful bracketing]\label{ex:blocks}
+Let $\Psi := [+b, +e] + [-b]$ and $\Psi' := [-e, d]$, with nullary colours and
+$d$ uncoloured. The only class of $\Psi$ is $\delta_\kappa = [+b, +e] \lk{b}
+[-b]$, with the free port $+e$, so $\Ex(\Psi) = [+e]$. The union has the single
+class
+\[
+  [-e, d] \lk{e} [+b, +e] \lk{b} [-b],
+\]
+whose one block is $[+b, +e] \lk{b} [-b]$, joined to the $\Psi'$-vertex by one
+cross edge, the $e$-link. The staged execution has the single class
+$[-e, d] \lk{e} [+e]$. Both have the entry $[d]$.
+\end{example}
+
 \begin{definition}[Conditions on a bracketing]\label{def:conditions}
 \leavevmode
 \begin{description}
@@ -750,13 +900,26 @@ between a $\Psi'$-vertex and a $\Psi$-vertex is a \emph{cross edge}.
 \end{description}
 \end{definition}
 
-Each condition rules out one mechanism of Section~\ref{sec:mechanisms}.
-\Sep{} rules out competition between partners inside $\Psi$ and partners in
-$\Psi'$. \Lone{} rules out an exposed ray that loses, through instantiation,
-the obligation its template had towards $\Psi'$. \Ltwo{} rules out a ray of
-$\Psi'$ that loses all its partners in the first stage, by consumption,
-drop-out or instantiation. \Rig{} rules out witness symmetry. None of them
-assumes that an execution is finite, or that the constellations are located.
+Each condition rules out one mechanism of Section~\ref{sec:mechanisms}, and
+Table~\ref{tab:irredundance} below gives, for each, a bracketing where it alone
+fails.
+\begin{itemize}
+\item \Sep{} rules out competition between partners inside $\Psi$ and partners
+  in $\Psi'$. In Example~\ref{ex:competition}(1), the $+c$ of $\Psi$ has the
+  partner $-c$ in $\Psi$ and the partner $-c$ in $\Psi'$.
+\item \Lone{} rules out an exposed ray that loses, through instantiation, the
+  obligation its template had towards $\Psi'$. In
+  Example~\ref{ex:eligibility}(3), the template $+e(X)$ is dual to $-e(b)$, and
+  its exposed value $+e(a)$ is not.
+\item \Ltwo{} rules out a ray of $\Psi'$ that loses all its partners in the
+  first stage, by consumption, drop-out or instantiation. In
+  Example~\ref{ex:eligibility}(2), $-e$ has the partner $+e$ in $\Psi = K + G$,
+  and none in $\Ex(\Psi) = G$.
+\item \Rig{} rules out witness symmetry. In Example~\ref{ex:symmetry}, the
+  rotation of the $2$-cycle exchanges its two free ports.
+\end{itemize}
+In Example~\ref{ex:blocks}, all four hold. None of the conditions assumes that
+an execution is finite, or that the constellations are located.
 
 \subsection{Expansion and contraction}\label{sec:lifts}
 
@@ -769,6 +932,12 @@ Let $\varepsilon$ be a diagram over $\Psi' \uplus \Ex(\Psi)$. Its
 by a fresh copy of $\delta_\kappa$, and attaches each edge at position $p$ of
 that vertex to the free port $p$ of the copy.
 \end{definition}
+
+In Example~\ref{ex:blocks}, the staged class $[-e, d] \lk{e} [+e]$ expands to
+the union class: the vertex $[+e] = x_\kappa$ is replaced by a copy of
+$\delta_\kappa = [+b, +e] \lk{b} [-b]$, and the $e$-link is attached to the
+free port $+e$ of the copy. Contraction, defined below, goes back: it replaces
+each block by the star of its class.
 
 \begin{lemma}[Expansion]\label{lem:expansion}
 Let $\varepsilon$ be a correct diagram over $\Psi' \uplus \Ex(\Psi)$.
@@ -790,6 +959,13 @@ Hence, under \Lone{} and \Ltwo{}, expansion induces an entry-preserving map
 % in record 7523996610; what is new is that item 3 needs only (L1) and (L2).
 
 \begin{proof}
+\emph{Outline.} The expansion is solved in two stages: first inside each copy,
+which is what $\Ex(\Psi)$ recorded, then along the edges of $\varepsilon$,
+which is what the correctness of $\varepsilon$ provides; Fact~\ref{fact:F2}(2)
+glues the stages. A free port of the expansion is either a free port of a
+copy, which \Lone{} keeps unlinkable towards $\Psi'$, or a free port of a
+$\Psi'$-vertex, which \Ltwo{} keeps unlinkable towards $\Psi$.
+
 (1) The edges of $\varepsilon$ between $\Psi'$-vertices are kept, and the edges
 inside the copies are edges of the $\delta_\kappa$. An edge of $\varepsilon$
 between position $p$ of $x_\kappa$, whose ray is $u_\kappa(r)$ for the template
@@ -849,6 +1025,15 @@ $\Psi' \uplus \Psi$.
 % record 7523996610; what is new is that it needs only (Sep).
 
 \begin{proof}
+\emph{Outline.} Cut the union diagram along its cross edges. Each block is a
+class of $\Psi$, because a port of the block that meets a cross edge has a
+partner in $\Psi'$, hence, by \Sep, none in $\Psi$. Replace each block by the
+star of its class. The cross edges survive, because a solution of the whole
+diagram factors through the principal solution of each block
+(Fact~\ref{fact:F2}(1)), and the result is saturated, because exposed values
+are less linkable than their templates (Fact~\ref{fact:F1}) and never link to
+each other (Corollary~\ref{cor:exposed}).
+
 (1) The block $B$ is connected by definition, and ray-injective as a subgraph of
 $\delta$. Its problem is a subset of $P(\delta)$, so the solution of
 $P(\delta)$ restricts to one of it, and $B$ is correct. Let $p$ be a free port of
@@ -912,6 +1097,13 @@ is a bijection.
 % 7523996610.
 
 \begin{proof}
+\emph{Outline.} Onto is the contraction read backwards. For one-to-one, an
+isomorphism between two expansions must map the inserted copies onto each
+other, since they are the blocks; on each copy it is an automorphism of a
+class of $\Psi$, and \Rig{} says that such an automorphism does not move the
+ports where the rest of the diagram is attached, so it descends to an
+isomorphism of the staged diagrams.
+
 By Lemma~\ref{lem:expansion}, $q$ is well defined and preserves entries. By
 Lemma~\ref{lem:contraction}, every union class is the class of
 $\exp(\mathrm{con}(\delta))$ for some $\delta$, so $q$ is onto.
@@ -957,29 +1149,55 @@ non-empty exactly when $U_e$ is, which gives~(1); a surjection has a section,
 which gives~(2); and~(3) is the bijective case.
 \end{proof}
 
-The proof splits by hypothesis, and so does the conclusion.
+The proof splits by hypothesis, as Table~\ref{tab:hypotheses} summarises, and
+so does the conclusion.
 
-\begin{corollary}[One-sided inclusions]\label{cor:inclusions}
-\leavevmode
+\begin{table}[ht]
+\centering
+\begin{tabular}{lll}
+\toprule
+Hypotheses & Result & Where \\
+\midrule
+\Lone{} and \Ltwo & entry-preserving expansion $S \to U$ &
+  Lemma~\ref{lem:expansion} \\
+\Sep & entry-preserving contraction: every union class & \\
+  & \quad is the expansion of a staged class & Lemma~\ref{lem:contraction} \\
+\Sep, \Lone{} and \Ltwo & surjective expansion & Theorem~\ref{thm:surjection} \\
+\Sep, \Lone, \Ltwo{} and \Rig & bijective expansion & Theorem~\ref{thm:surjection} \\
+\bottomrule
+\end{tabular}
+\caption{What each hypothesis gives, for a star bracketing with union classes
+$U$ and staged classes $S$.}
+\label{tab:hypotheses}
+\end{table}
+
+\begin{corollary}[Direction of failure]\label{cor:inclusions}
+Let $E_U$ and $E_S$ be the sets of entries of $U$ and of $S$.
 \begin{enumerate}
-\item If \Lone{} and \Ltwo{} hold, every entry of $S$ is an entry of $U$.
-\item If \Sep{} holds, every entry of $U$ is an entry of $S$.
+\item If $E_U \setminus E_S \neq \emptyset$, then \Sep{} fails.
+\item If $E_S \setminus E_U \neq \emptyset$, then \Lone{} or \Ltwo{} fails.
 \end{enumerate}
-So when only \Sep{} fails, which is competition, the union can only gain
-entries; and when only \Lone{} or \Ltwo{} fails, which is lost eligibility, the
-staged execution can only gain entries.
 \end{corollary}
-% status: hand, coordinator, to be checked (record 7525354140)
+% status: hand, coordinator, to be checked (record 7525354140). In Lean,
+% the statements and Proposition prop:instantiation are in the open pull
+% request 590 (not on main 2824cf53, so no Lean names are given); the two
+% lifts are in formalisation.
 
 \begin{proof}
-(1) is Lemma~\ref{lem:expansion} and (2) is Lemma~\ref{lem:contraction}.
+By Lemma~\ref{lem:expansion}, \Lone{} and \Ltwo{} give $E_S \subseteq E_U$; by
+Lemma~\ref{lem:contraction}, \Sep{} gives $E_U \subseteq E_S$.
 \end{proof}
 
-The examples of Section~\ref{sec:mechanisms} fit: in
-Example~\ref{ex:competition}(2), only \Sep{} fails and $S \subsetneq U$; in the
-drop-out and instantiation examples, \Sep{} holds and $U \subsetneq S$. In the
-consumption example both \Sep{} and \Ltwo{} fail, and neither inclusion is
-guaranteed.
+Corollary~\ref{cor:inclusions} is a diagnostic of the direction in which a
+bracketing fails, not a characterisation. An entry that only the union has
+points to competition; an entry that only the staged execution has points to
+lost eligibility. The converses fail: in Example~\ref{ex:competition}(1)
+\Sep{} fails and $E_U = E_S$, and Remark~\ref{rem:coincidence} gives a failure
+of \Ltwo{} with $E_U = E_S$. The examples of Section~\ref{sec:mechanisms} fit:
+in Example~\ref{ex:competition}(2), only \Sep{} fails, and
+$E_S \subsetneq E_U$; in the drop-out and instantiation examples, \Sep{} holds
+and $E_U \subsetneq E_S$. In the consumption example \Sep{} and \Ltwo{} both
+fail, and the staged side gains the entry $[-c]$.
 
 \subsection{Rigidity}\label{sec:rigidity}
 
@@ -989,7 +1207,14 @@ finite tree has no automorphism other than the identity.
 \end{lemma}
 % status: hand proof, checked (record 7523996610); uses Lean not_dual_self
 
+The $2$-cycle of Example~\ref{ex:symmetry} has a non-trivial automorphism, the
+exchange of its two copies; the lemma says that this needs a cycle.
+
 \begin{proof}
+\emph{Outline.} Positions pin everything down once one vertex is fixed, and in
+a tree some vertex must be fixed: otherwise the automorphism turns the central
+edge round, and that edge would link a ray to itself.
+
 \emph{An automorphism $\alpha$ that fixes a vertex $v$ is the identity.} It
 fixes each port $(v, j)$, since it preserves positions. By ray-injectivity at
 most one edge meets $(v, j)$, so $\alpha$ fixes that edge and its other end,
@@ -1059,7 +1284,9 @@ stars form a correct diagram with a $2$-cycle of $a$- and $b$-edges.
 \begin{proposition}\label{prop:instantiation}
 \Sep, \Htwo{} and \Inst{} imply \Lone{} and \Ltwo.
 \end{proposition}
-% status: hand proof, checked (record 7523996610)
+% status: hand proof, checked (record 7523996610). This is the note's
+% Proposition 1.4. In Lean it is in the open pull request 590, not on main
+% 2824cf53.
 
 \begin{proof}
 \Lone{} is a special case of \Inst. For \Ltwo, let $s$ be a ray of $\Psi'$ with
@@ -1299,18 +1526,30 @@ so in linear pairs it is presumably locatedness that supplies \Inst.
 \section{Enriched execution}\label{sec:enriched}
 % ===========================================================================
 % DRAFT, PENDING THE SPECIFICATION. Agent SPEC is writing the exact
-% specification of the enriched object (record 7524947836). This section
-% presents the object abstractly and states the two theorems of agent CMP's
-% note that the coordinator checked; definitions here are provisional.
+% specification of the enriched calculus and investigating hiding (records
+% 7524947836 and 7525354140). This section presents the calculus
+% abstractly, states the two theorems of agent CMP's note that the
+% coordinator checked, and states the proposed principal theorem as a
+% conjecture. It is meant to stand whatever SPEC's outcome: a theorem, a
+% precise obstruction, or a list of the hypotheses that remain.
 
 \emph{This section is a draft, pending the specification of the enriched
-object, which is in progress. Its definitions are provisional.}
+calculus, which is in progress. Its definitions are provisional, and its
+principal statement, Conjecture~\ref{conj:hiding}, is proposed, not yet
+proved.}
 
 Section~\ref{sec:conditions} restricts the bracketings under which ordinary
-execution can be staged. Here we ask instead what an execution must keep to be
-staged against every context. The answer we propose keeps two things that
-ordinary execution discards: the template of each exposed ray, and the set of
-templates a module offers to its contexts.
+execution can be staged. Here we change what execution produces instead. We
+propose an enriched calculus whose execution keeps two things that ordinary
+execution discards: the template of each exposed ray, which carries its
+obligations, and the templates that a module offers to its contexts, which
+carry their eligibility. Its general operation is \emph{hiding}, which makes a
+set of colours private and executes it; the enriched execution of a
+constellation is hiding applied to the constellation seen as an enriched
+object. What is established is that one round of enriched execution answers
+every context as the module does (Section~\ref{sec:adequacy}). That hiding
+composes, so that enriched objects are reusable interfaces, is the proposed
+principal theorem (Section~\ref{sec:hiding}).
 
 \subsection{Modules, contexts and criteria}\label{sec:criteria}
 
@@ -1326,12 +1565,12 @@ when the link is a bridge.
 
 The candidates were judged against four criteria, fixed before any
 construction (record 7523996610). For an enrichment $\Exh$, with a
-composition with contexts and a projection $\pi$ that executes an enriched
+composition with contexts and a projection $\proj$ that executes an enriched
 object with no context:
 \begin{description}
 \item[(N1) normal form] no link remains between two private rays of
   $\Exh(\Psi)$, and $\Exh$ is idempotent up to redundant support;
-\item[(N2) projection] $\pi(\Exh(\Psi))$ agrees with $\Ex(\Psi)$;
+\item[(N2) projection] $\proj(\Exh(\Psi))$ agrees with $\Ex(\Psi)$;
 \item[(N3) economy] $\Exh(\Psi)$ depends only on the part of $\Ex(\Psi)$ with no
   open public port, on the private residuals, and on data indexed by open
   public ports or public templates, not on internal diagrams;
@@ -1342,28 +1581,70 @@ object with no context:
 Criterion~(N3) is informal: a theorem about economy would need a definition of
 it first.
 
-\subsection{Labelled residuals and support}\label{sec:labelled}
+\subsection{The enriched calculus}\label{sec:labelled}
 
-\begin{definition}[Enriched object; provisional]\label{def:enriched}
-The \emph{enrichment} of a module $\Psi$ is the pair $\Exh(\Psi) = (R, \Sigma)$
-where
+\begin{definition}[Enriched constellations; provisional]\label{def:enriched}
+An \emph{enriched constellation} is a pair $X = (R, \Sigma)$, where $R$ is a
+constellation in which every coloured ray carries a \emph{label}, a ray of the
+same colour taken up to renaming, and $\Sigma$, the \emph{support}, is a set of
+coloured rays, each taken up to renaming. Duality between rays of enriched
+constellations is computed on their labels, while equations and actualisations
+use the rays themselves, their \emph{values}. A diagram over $R$ is
+\emph{saturated relative to $\Sigma$} when none of its free ports is dual, on
+labels, to a ray of $R$ or to an element of $\Sigma$. The operations are:
 \begin{itemize}
-\item $R$, the \emph{labelled residuals}, is $\Ex_P(\Psi)$ in which each ray
-  carries a \emph{label}, the template of its port, taken up to renaming;
-\item $\Sigma$, the \emph{support}, is the set of public templates of $\Psi$, each
-  up to renaming.
+\item \emph{embedding}: $\iota(\Phi) := (\Phi, \emptyset)$, each ray labelled by
+  itself;
+\item \emph{union}: $(R, \Sigma) \uplus (R', \Sigma') := (R \uplus R', \Sigma
+  \cup \Sigma')$;
+\item \emph{hiding}: for a selection $P$ closed under $\op$,
+  $\Hide_P(R, \Sigma) := (R_P, \Sigma_P)$, where $R_P$ is the execution of $R$
+  for $P$ over the correct diagrams saturated relative to $\Sigma$, each
+  exposed ray keeping the label of its port, and $\Sigma_P$ is the set of the
+  elements of $\Sigma$ and of the labels of rays of $R$ whose colours are not
+  in $P$;
+\item \emph{projection}: $\proj(R, \Sigma)$ is the execution of $R$ for all
+  colours over the correct diagrams saturated relative to $\Sigma$, with the
+  labels forgotten.
 \end{itemize}
-Against a context $T$, duality is computed on labels for the rays of $R$ and on
-the rays themselves for $T$, while equations and actualisations use values. A
-diagram over $R \uplus T$ is \emph{saturated relative to $\Sigma$} when none of
-its free ports is dual, in this sense, to a ray of $R \uplus T$ or to an element of
-$\Sigma$. We write $\Exlab((R, \Sigma) \uplus T)$ for the actualisations of its
-correct diagrams that are saturated relative to $\Sigma$.
+The \emph{enriched execution} of a constellation $\Phi$ for $P$ is
+\[
+  \Exh_P(\Phi) := \Hide_P(\iota(\Phi)).
+\]
 \end{definition}
 
-The labels give an exposed ray the linkability of its template, and the
-support keeps a context ray eligible when its partners in $\Psi$ dropped out or
-were consumed in the private stage.
+So $\proj(\iota(\Phi)) = \Ex(\Phi)$, and, unfolding the definition,
+$\Exh_P(\Psi) = (R, \Sigma)$ for a module $\Psi$ with private colours $P$,
+where $R$, the \emph{labelled residuals}, is $\Ex_P(\Psi)$ with each exposed
+ray labelled by its template, and $\Sigma$ is the set of public templates of
+$\Psi$. The labels give an exposed ray the linkability of its template; the
+support keeps a context ray eligible when its partners in $\Psi$ dropped out
+or were consumed in the private stage. Against a context $T$, we compute
+$\proj(\Exh_P(\Psi) \uplus \iota(T))$.
+
+\begin{example}[Labels and support at work]\label{ex:enriched}
+\leavevmode
+\begin{enumerate}
+\item \emph{Labels.} Take the instantiation pair of
+  Example~\ref{ex:eligibility}(3) as a module and a context:
+  $\Psi = [-c(X), +e(X)] + [+c(a)]$, with $c$ private and $e$ public, and
+  $T = [-e(b)] + [d]$. The private stage gives the class
+  $[-c(X), +e(X)] \lk{c} [+c(a)]$, so $R = [+e(a)]$, labelled $+e(X)$, and
+  $\Sigma = \{+e(X)\}$. Against $T$, the label $+e(X)$ is dual to $-e(b)$, so
+  neither $[+e(a)]$ nor $[-e(b)]$ is saturated alone, and the diagram
+  $[+e(a)] \lk{e} [-e(b)]$ is incorrect. Only $[d]$ remains:
+  $\proj(\Exh_P(\Psi) \uplus \iota(T)) = \{[d]\} = \Ex(\Psi \uplus T)$, where
+  plain staging gave $\{[+e(a)], [-e(b)], [d]\}$.
+\item \emph{Support.} Take the drop-out of the triple $B$: $\Psi = K + G$, with
+  $c$ private and $b$, $b'$ and $e$ public, and $T = [-e]$. The private stage
+  drops $K$, so $R = G$ and $\Sigma = \{+e, +b, +b'\}$. Against $T$, the ray $-e$
+  is dual to $+e \in \Sigma$, so $[-e]$ is never saturated, while $G$ is:
+  $\proj(\Exh_P(\Psi) \uplus \iota(T)) = \{G\} = \Ex(\Psi \uplus T)$, where
+  plain staging gave $\{[-e], G\}$.
+\end{enumerate}
+\end{example}
+% Both items are computed by hand in this draft from the provisional
+% definition.
 
 \paragraph{Stubs encode the support.}
 For a public template $r$ and a fresh private colour $z$, the \emph{stub} of $r$
@@ -1374,10 +1655,13 @@ Lemma~\ref{lem:stuck}. A ray is dual to the stub of $r$ exactly when it is dual
 to $r$. So a stub-free diagram over $R \uplus T \uplus \Stub(\Psi)$ is
 saturated exactly when it is saturated relative to $\Sigma$ over $R \uplus T$,
 and the stubs, which occur in no saturated diagram, encode the support inside
-the calculus.
+the calculus. The stubs are Girard's catch-all stars restricted to the module's
+own templates (Section~\ref{sec:related}).
 % status of this encoding: hand result, reported (MS, in this draft; no
 % record), not checked. Record 7524947836 asks agent SPEC to define (R,
 % Sigma) with relative saturation and to prove the stub encoding equivalent.
+% That stubs are catch-alls restricted to the module's own templates: hand
+% proof, checked (record 7523996610).
 
 \paragraph{The criterion (N1), corrected.}
 As first stated, (N1) fails for the stub encoding: the stub $[r, +z, +z, -z]$
@@ -1391,7 +1675,7 @@ have labels unlinkable for $P$ in $\Psi$, so no two of them are dual
 Labels only decide linkability, and duality renames each ray apart, so taking
 each label up to renaming loses nothing for one execution against a context,
 while the values keep the variables that rays share (record 7524947836). We do
-not claim that this extends to repeated execution; that is part of the open
+not claim that this extends to repeated execution; that is part of the
 question of Section~\ref{sec:hiding}.
 
 \subsection{Contextual adequacy}\label{sec:adequacy}
@@ -1400,10 +1684,10 @@ The two theorems of the note are stated for the stub encoding. The first
 needs no labels, because ground templates are their own values.
 
 \begin{theorem}[Ground stubs]\label{thm:B1}
-Let $\Psi$ be a ground module and $\Exh(\Psi) := \Ex_P(\Psi) \uplus \Stub(\Psi)$.
-For every context $T$,
+Let $\Psi$ be a ground module and
+$E_{\mathrm{st}}(\Psi) := \Ex_P(\Psi) \uplus \Stub(\Psi)$. For every context $T$,
 \[
-  \Ex(\Exh(\Psi) \uplus T) \eqE \Ex(\Psi \uplus T),
+  \Ex(E_{\mathrm{st}}(\Psi) \uplus T) \eqE \Ex(\Psi \uplus T),
 \]
 and $\eqN$ holds when every class of $\Psi$ for $P$ is a tree, in particular
 when $\Ex_P(\Psi)$ is finite.
@@ -1411,39 +1695,62 @@ when $\Ex_P(\Psi)$ is finite.
 % status: hand proof, checked (record 7523996610)
 
 \begin{theorem}[Labelled stubs]\label{thm:B2}
-Let $\Psi$ be a module, variables allowed, and let $\Exh_{\mathrm{lab}}(\Psi)$ be
-$\Ex_P(\Psi)$ with each ray labelled by its template, together with
-$\Stub(\Psi)$. For every context $T$,
+Let $\Psi$ be a module, variables allowed, and let $E_{\mathrm{lab}}(\Psi)$ be
+$\Ex_P(\Psi)$ with each exposed ray labelled by its template, together with
+$\Stub(\Psi)$. For every context $T$, executing with duality on labels,
 \[
-  \Exlab(\Exh_{\mathrm{lab}}(\Psi) \uplus T) \eqE \Ex(\Psi \uplus T),
+  \Exlab(E_{\mathrm{lab}}(\Psi) \uplus T) \eqE \Ex(\Psi \uplus T),
 \]
 and $\eqN$ holds when every class of $\Psi$ for $P$ is a tree.
 \end{theorem}
 % status: hand proof, checked (record 7523996610)
 
 \begin{proof}[Proof sketch]
-Both proofs are those of Section~\ref{sec:conditions}, with the components of
-the private links as blocks, as in Proposition~\ref{prop:colour}, and the
-context added at the second stage. The analogue of \Sep{} is automatic, since
-private rays have only private partners and contexts have no private colour.
-The analogue of \Lone{} holds trivially for ground modules, and by
-construction with labels, since an exposed ray is then exactly as linkable as
-its template; where a partner dropped out in the private stage, the stubs make
-the exposed ray linkable, as its template is in $\Psi$. The stubs replace \Ltwo:
-in the expansion step, a context ray that is unlinkable in the staged
-constellation is dual to no stub, hence to no template of $\Psi$. For counts,
-rigidity follows from Lemma~\ref{lem:rigidity}.
+\emph{Outline.} The proofs are those of Section~\ref{sec:conditions}, with the
+components of the private links as blocks, as in
+Proposition~\ref{prop:colour}, and the context added at the second stage.
+Each condition of Section~\ref{sec:conditions} is either automatic or replaced
+by the construction.
+
+The analogue of \Sep{} is automatic, since private rays have only private
+partners and contexts have no private colour. The analogue of \Lone{} holds
+trivially for ground modules, and by construction with labels, since an exposed
+ray is then exactly as linkable as its template; where a partner dropped out in
+the private stage, the stubs make the exposed ray linkable, as its template is
+in $\Psi$. The stubs replace \Ltwo: in the expansion step, a context ray that is
+unlinkable in the staged constellation is dual to no stub, hence to no template
+of $\Psi$. For counts, rigidity follows from Lemma~\ref{lem:rigidity}.
 \end{proof}
 
-Finiteness and rigidity serve only for counting classes, and groundness only
-for \Lone. With $T$ empty, the theorems give (N2). The construction meets (N3)
-as far as that informal criterion goes: closed private classes are classes of
-$\Ex(\Psi)$, open ones are recorded by their residuals only, and the stubs are
-indexed by public templates. For ground stubs, (N4) also holds for the union
-of two modules with disjoint private colours, each serving as part of the
-other's context (record 7523996610); the note claims the same with labels.
+By the stub encoding, Theorem~\ref{thm:B2} says that
+$\proj(\Exh_P(\Psi) \uplus \iota(T)) \eqE \proj(\iota(\Psi \uplus T))$ for every
+context $T$, as Example~\ref{ex:enriched} illustrates. Finiteness and rigidity
+serve only for counting classes, and groundness only for \Lone. With $T$
+empty, the theorems give (N2). The construction meets (N3) as far as that
+informal criterion goes: closed private classes are classes of $\Ex(\Psi)$,
+open ones are recorded by their residuals only, and the support is indexed by
+public templates. For ground stubs, (N4) also holds for the union of two
+modules with disjoint private colours, each serving as part of the other's
+context (record 7523996610); the note claims the same with labels.
 % Status of the last clause: hand result, reported (CMP, record
 % 7523996610); the coordinator checked the union case for ground stubs only.
+% The (R, Sigma) form of B2 rests on the stub encoding, which is not yet
+% checked (see above).
+
+\begin{remark}[An analogue of Lemma~3.17 in the enriched calculus]\label{rem:analogue}
+Read with the context $T$ as a second constellation $\Phi'$, Theorem~\ref{thm:B2}
+is a partial pre-execution lemma: if the colours $P$ executed first do not occur
+in $\Phi'$, then
+$\Exlab(E_{\mathrm{lab}}(\Phi) \uplus \Phi') \eqE \Ex(\Phi \uplus \Phi')$, with no
+premise on variables. This is an analogue, in the enriched calculus, of ES2022's
+Lemma~3.17 with $A \cup B$ the set of all colours. It shows the law recovered by
+changing how execution is represented. It is not a vindication of Lemma~3.17
+for plain execution, which fails as printed (Table~\ref{tab:audit}).
+\end{remark}
+% status: immediate from Theorem thm:B2 (MS's reading, in this draft).
+
+When $\Phi'$ does use colours executed first, labels and support do not
+suffice, because they do not undo competition:
 
 \begin{remark}[Star bracketing with labels]\label{rem:B2prime}
 If the first stage executes every colour of $\Psi$ and stubs are added for all
@@ -1454,36 +1761,86 @@ with $\Ex(\Psi' \uplus \Psi)$ on sets under \Sep{} alone, and on counts under
 % status: hand result, reported (CMP, record 7523996610); not separately
 % checked by the coordinator.
 
-The price of labels is that $\Exh_{\mathrm{lab}}(\Psi)$ is not a plain
-constellation. Section~\ref{sec:limits} shows that, with variables, a plain
-constellation over the same signature cannot do the same job without keeping
-an internal link, and that counting classes adds a further obstruction.
+The price of labels is that $\Exh_P(\Psi)$ is not a plain constellation.
+Section~\ref{sec:limits} shows that, with variables, a plain constellation over
+the same signature cannot do the same job without keeping an internal link,
+and that counting classes adds a further obstruction.
 
-\subsection{Hiding and repeated composition: the open question}\label{sec:hiding}
+\subsection{Hiding adequacy and coherence: the proposed principal theorem}\label{sec:hiding}
 
-Theorems~\ref{thm:B1} and~\ref{thm:B2} establish contextual adequacy: the
-enriched object answers every public context as the module does. They do not
-yet make it a reusable interface. For that, an enriched object must itself be
-composable, and in particular a public colour shared by two modules must be
-hideable, that is, made private and executed, with the result again an
-enriched object of the same kind. We keep three targets apart:
+Theorems~\ref{thm:B1} and~\ref{thm:B2} concern one round: a plain module,
+hidden once, against a plain context. A reusable interface needs more:
+enriched constellations must compose with each other, and hiding must apply to
+them again, as when two modules are joined and a colour they share is made
+private. We keep three targets apart:
 \begin{enumerate}
-\item the associativity of union itself, which is easy;
+\item the associativity of union itself;
 \item the congruence of contextual equivalence under union and under hiding;
 \item the coherence of repeated hiding and execution.
 \end{enumerate}
-The note sketches composition with hiding when the private execution of the
-composite is finite; this is a sketch, not a result. Whether enriched
-execution passes this test decides whether it is a compositional
-reconstruction of stellar execution or only an adequate normal form for one
-round of interaction. The question is being investigated.
+The first is easy: union is associative and commutative up to the indexing of
+stars, since it is the disjoint union of constellations together with the
+union of supports.
+% status of target 1: immediate from the provisional definition.
 
-\begin{question}\label{q:hiding}
-Is contextual equivalence of modules, for the enriched execution, a
-congruence for union and for hiding, and does repeated hiding and execution of
-enriched objects agree with hiding and executing the module?
-\end{question}
-% status: open
+\begin{definition}[Contextual equivalence; provisional]\label{def:ctx-equiv}
+Call an enriched constellation \emph{admissible} if it is built from plain
+constellations by embedding, union and hiding. Two admissible $X$ and $X'$ are
+\emph{contextually equivalent}, $X \approx X'$, when
+$\proj(X \uplus Y) \eqE \proj(X' \uplus Y)$ for every admissible $Y$ in which no
+colour hidden in $X$ or $X'$ occurs.
+\end{definition}
+
+\begin{conjecture}[Hiding adequacy and coherence]\label{conj:hiding}
+Let $X$ and $Y$ be admissible, and $P$ a selection closed under $\op$ whose
+colours do not occur in $Y$.
+\begin{enumerate}
+\item \emph{Hiding adequacy:}
+  $\proj(\Hide_P(X) \uplus Y) \eqE \proj(X \uplus Y)$.
+\item \emph{Coherence:} $\Hide_Q(\Hide_P(X)) \approx \Hide_{P \cup Q}(X)$ for
+  every selection $Q$ closed under $\op$ and disjoint from $P$, and
+  $\Hide_P(X) \uplus Y \approx \Hide_P(X \uplus Y)$.
+\end{enumerate}
+\end{conjecture}
+% status: conjecture. Proposed, not yet proved; agent SPEC is working on it
+% (records 7524947836 and 7525354140). The case X = iota(Psi), Y = iota(T)
+% of item 1 is Theorem thm:B2, through the stub encoding.
+
+The conjecture is stated on sets of entries. On counts, a version would need
+rigidity hypotheses on the hidden classes, as in Section~\ref{sec:rigidity}:
+labels and support do not record the symmetries of hidden classes, and the
+symmetric boundary of Section~\ref{sec:symmetric} defeats them.
+
+\begin{remark}[What adequacy would give]\label{rem:adequacy-gives}
+If hiding adequacy holds, so does the rest. Contextual equivalence is a
+congruence for union with any admissible $Z$ in which no colour hidden in $X$
+or $X'$ occurs, by its definition, since $Z \uplus Y$ is then an admissible
+context. It is a congruence for hiding: if $X \approx X'$, then
+$\proj(\Hide_P(X) \uplus Y) \eqE \proj(X \uplus Y) \eqE \proj(X' \uplus Y) \eqE
+\proj(\Hide_P(X') \uplus Y)$. And three applications of adequacy give
+$\proj(\Hide_Q(\Hide_P(X)) \uplus Y) \eqE \proj(X \uplus Y) \eqE
+\proj(\Hide_{P \cup Q}(X) \uplus Y)$, which is the first half of coherence.
+\end{remark}
+% status: hand, MS, in this draft (no record); not checked. It assumes
+% that the side conditions on colours compose as stated.
+
+Three points are where a proof could fail. Labels are taken up to renaming,
+so two rays of one star whose labels shared a variable no longer share it;
+this is harmless for one round (record 7524947836) and unproved for repeated
+hiding. The support grows with every union and hiding, so (N3) would need a
+rule for discarding redundant support. And the conjecture says nothing on
+counts.
+
+\paragraph{What each outcome would mean.}
+If the conjecture holds, enriched constellations are reusable interfaces on
+sets of entries: hiding can be applied in any grouping and any order without
+changing what any admissible context observes, and Remark~\ref{rem:analogue}
+extends from one round to any number. If it fails, the failure is a further
+loss of information of the kind of Section~\ref{sec:obstructions}, now for
+enriched execution, and what this section establishes is contextual adequacy
+for one round, Theorems~\ref{thm:B1} and~\ref{thm:B2}, which stands either way.
+If it holds under further hypotheses, these are conditions on enriched
+constellations, to be set beside those of Section~\ref{sec:conditions}.
 
 % ===========================================================================
 \section{Limits of reconstruction}\label{sec:limits}
@@ -1527,6 +1884,34 @@ with stubs $\Ex(\Psi \uplus T) \simeq \Ex(E_\ell \uplus T)$. To show that no
 compositional interface executes $\ell$, it suffices to find a context that
 separates the two sides.
 
+\begin{example}[Sealing a link]\label{ex:sealing}
+Let $\Psi := [+c] + [-c]$ with $c$ public, and let $\ell$ be the link between its
+two rays. Then $R_\ell = \{+c, -c\}$ and $\Psi^{\ell} = [+h] + [-h]$ for a fresh
+private colour $h$; both have the one class formed by the link, with entry
+$[\,]$. The context $[-c]$ separates them:
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+Side & Classes against $[-c]$ & Entries \\
+\midrule
+union $\Psi \uplus [-c]$ & $+c$ linked to either $-c$ & $\{[\,]\}$, twice \\
+sealed $\Psi^{\ell} \uplus [-c]$ & $[+h] \lk{h} [-h]$, and $[-c]$ alone &
+  $\{[\,], [-c]\}$ \\
+with stubs $E_\ell \uplus [-c]$ & $[\,]$ only & $\{[\,]\}$, once \\
+\bottomrule
+\end{tabular}
+\end{center}
+Without stubs the sealed module no longer offers $+c$ to the context, which is
+Theorem~\ref{thm:C0} below. With stubs, $E_\ell = [\,] + [+c, +z, +z, -z] +
+[-c, +z, +z, -z]$, and the context's $-c$ is linkable to a stub, so it is never
+saturated: the sets of entries agree, and only the counts differ, which is
+Theorem~\ref{thm:C1}. Marking the context, as $[-c, m]$ for an uncoloured
+constant $m$, separates the sets as well: the union has the entry $[m]$, from
+$[+c] \lk{c} [-c, m]$, and the stubbed side has no entry containing $m$. This
+is Theorem~\ref{thm:C1prime}.
+\end{example}
+% Computed by hand in this draft.
+
 \begin{theorem}[Sealing without stubs loses eligibility]\label{thm:C0}
 Let $\ell = (r, s)$ be a public link of $\Psi$, live or not, and let $p$ be a fresh
 copy of an instance of $s$ dual to $r$, for example $u(s)$ for a unifier $u$ of
@@ -1540,6 +1925,9 @@ link.
 % status: hand proof, checked (record 7523996610)
 
 \begin{proof}
+\emph{Outline.} The probe $p$ is a ray whose only partners in $\Psi$ are the
+sealed rays: in the union it is always linked, and in the sealed module never.
+
 A ray of $\Psi$ dual to $p$ is dual to $s$ by Fact~\ref{fact:F1}, so it lies in
 $R_\ell$, and is recoloured in $\Psi^{\ell}$. So $p$ is unlinkable in
 $\Psi^{\ell} \uplus [p]$, and $[p]$ is a class there, with entry $[p]$. In
@@ -1595,6 +1983,11 @@ without stubs, a live public link of a module with finitely many classes.
 % status: hand proof, checked (record 7523996610)
 
 \begin{proof}
+\emph{Outline.} We count classes. In the sealed module the two probes can only
+link to each other, which adds one class. In the union they can do that too,
+but a probe can also take the place of one end of $\ell$, attached to the half
+of $\kappa$ that the other end leaves behind, which adds at least one more.
+
 Let $N := |\Cl(\Psi)| = |\Cl(\Psi^{\ell})|$.
 \emph{Sealed side.} By Lemma~\ref{lem:probes}, no ray of $\Psi^{\ell}$ is dual to
 a probe, so the classes of $\Psi^{\ell} \uplus T$ are those of $\Psi^{\ell}$ and
@@ -1632,6 +2025,11 @@ a public link that is a bridge of a class containing it.
 % status: hand proof, checked (record 7523996610)
 
 \begin{proof}
+\emph{Outline.} The marker $m$ records where the probe went. In the union, the
+probe replaces one end of the bridge, and $m$ appears in an entry; sealed, the
+probe stays free next to $m$ or, with stubs, can never be saturated, so $m$
+appears only next to a free probe, or not at all.
+
 \emph{Union side.} As in Theorem~\ref{thm:C1}, removing the bridge $\ell$
 from $\kappa$ leaves a connected part $\kappa_r$ containing the port of $r$, and
 attaching $[p_r, m]$ there gives a class whose entry contains $m$. No union
@@ -1705,6 +2103,11 @@ between stars of $\Xi$.
 % asks.
 
 \begin{proof}
+\emph{Outline.} The entry $[a, d]$ has multiplicity one, so its unique class
+over $\Xi \uplus T$ is fixed by exchanging $a$ and $d$. That exchange becomes a
+symmetry of the class which a tree cannot have (Lemma~\ref{lem:rigidity}), so
+the class has a cycle, and the cycle can only run through private links.
+
 \emph{$\Xi$ has no ray $-e$.} $\Ex(\Psi_{\mathrm{sym}})$ has the entry $[+e]$,
 from the class $C_1$ of Example~\ref{ex:symmetry}. So $\Xi$ has a class with one
 free port whose value is $+e$; since $e$ has arity zero, its template is $+e$,
@@ -1761,6 +2164,11 @@ Then the unique class of $\Xi$ has an edge: it is not a single star.
 % status: hand proof, checked (record 7523996610)
 
 \begin{proof}
+\emph{Outline.} The exposed value must be $+c(0)$, to match
+$\Ex(\Psi_{\mathrm{I}})$, while its template must be dual to $-c(1)$, so that the
+class disappears against the context. Only a variable, instantiated to $0$ by
+an equation inside the class, does both, and an equation needs a link.
+
 In $\Psi_{\mathrm{I}}$, the only class links the three stars, with $X = 0$ and
 $Y = X$, and exposes $+c(0)$; against $[-c(1)]$ its template $+c(Y)$ is dual to
 $-c(1)$, so it must be linked, which forces $Y = 1$, and no class remains.
@@ -1789,7 +2197,15 @@ The root cause is that duality is a function of the two ray terms. After
 instantiation, the obligation, fixed by the template, and the value, fixed by
 the solution, diverge, and a constellation records only values.
 
-% @@NEXT@@
+% ===========================================================================
+\section{Related work}\label{sec:related}
+% ===========================================================================
+% @@RELATED@@
+
+% ===========================================================================
+\section{Formal verification and discussion}\label{sec:formal}
+% ===========================================================================
+% @@FORMAL@@
 
 \section*{Acknowledgements}
 % Placeholder. The author decides what to write here, including whether and
