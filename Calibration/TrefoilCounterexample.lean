@@ -410,4 +410,190 @@ theorem lemma5_2_roots_fails_twoColour_holds : lemma5_2_roots_fails_twoColour :=
 
 end TwoColour
 
+/-! ## The uncoloured star, executions with no class, and unions with one class -/
+
+section StuckFacts
+
+open StuckStarCounterexample AssociativityWithoutSharingCounterexample
+
+/-- `d` has no variable. -/
+theorem rayD_noVar (x : Nat) : ¬ rayD.HasVar x := fun ⟨i, _⟩ => Fin.elim0 i
+
+/-- A ray of `[d]` is `d`. -/
+theorem Dc_value {i : Nat} (r : IndexedRay Dc i) : r.value = rayD := by
+  obtain ⟨n, s, hf, k⟩ := r
+  rcases i with _ | i
+  · cases hf
+    rfl
+  · simp [Dc, RawConstellation.ofList] at hf
+
+/-- **No ray of `[d]` has a selected colour**: `d` has no colour. -/
+theorem Dc_not_selected {i : Nat} (r : IndexedRay Dc i) : ¬ HasSelectedColour S r.value := by
+  rw [Dc_value r]
+  exact fun ⟨j, _⟩ => Fin.elim0 j
+
+/-- **No link across any constellation and `[d]`**, in either order. -/
+theorem noLinkAcross_Dc (X : RawConstellation σ) : X.NoLinkAcross Dc S := fun _ s =>
+  ⟨fun h => Dc_not_selected s h.2.1, fun h => Dc_not_selected s h.1⟩
+
+/-- And with `[d]` first. -/
+theorem Dc_noLinkAcross (X : RawConstellation σ) : Dc.NoLinkAcross X S := fun r _ =>
+  ⟨fun h => Dc_not_selected r h.1, fun h => Dc_not_selected r h.2.1⟩
+
+/-- `[d]` has no link. -/
+theorem Dc_unlinked : DependencyEdge Dc S → False := fun d => Dc_not_selected d.left d.dual.1
+
+/-- `[−e]` has no link. -/
+theorem Me_unlinked : DependencyEdge Me S → False := Stuck.Φ1_starsIn.no_edge (by decide)
+
+/-- **`[d]` and `[−e]` are different stars up to α**: `d` has no colour, `−e` has one. -/
+theorem starD_ne_starMe : (Quotient.mk _ starD : UnorderedAlphaStar σ) ≠ Quotient.mk _ starMe :=
+  mk_ne_of_hasColour (fun _ => rfl) (j := ⟨0, Nat.zero_lt_one⟩) rfl
+
+variable (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists σ (Fin n))
+
+/-- **An execution with no class is the empty constellation.** -/
+theorem execution_eq_empty {Ψ : RawConstellation σ}
+    (h : RayInjectiveCorrectSaturatedDiagram (quotientOfRaw Ψ) S → False) :
+    rayInjectiveExecutionRaw hMGU Ψ S = emptyConstellation σ :=
+  funext fun i => by
+    cases hs : rayInjectiveExecutionRaw hMGU Ψ S i with
+    | none => rfl
+    | some _ =>
+        exact (h ((rayInjectiveExecutionRaw_occurrences hMGU).forward ⟨i, by rw [hs]; rfl⟩)).elim
+
+/-- **A constellation with no star has no class.** -/
+theorem no_class_of_starsIn_nil {X : RawConstellation σ} (h : StarsIn X [])
+    (D : RayInjectiveCorrectSaturatedDiagram (quotientOfRaw X) S) : False := by
+  obtain ⟨L, hL, -⟩ := h.vertex_label D.onRaw ⟨0, D.onRaw.connected.1⟩
+  cases hL
+
+/-- **With no link across, and no class on the left, `X ⊎ [s]` has one class**, the one-vertex
+diagram on `[s]`: a class of the union is one of either side (ES2022 Lemma 3.14, `elim_split`). -/
+theorem eq_inr_single {X : RawConstellation σ} {s : RawStar σ}
+    (h : X.NoLinkAcross (RawConstellation.ofList [s]) S)
+    (hX : RayInjectiveCorrectSaturatedDiagram (quotientOfRaw X) S → False)
+    (hs : DependencyEdge (RawConstellation.ofList [s]) S → False)
+    (d : RayInjectiveCorrectSaturatedDiagram
+      (quotientOfRaw (X.disjointUnion (RawConstellation.ofList [s]))) S) :
+    d = RayInjectiveCorrectSaturatedDiagram.inr X h
+      (RayInjectiveCorrectSaturatedDiagram.single hs ⟨0, rfl⟩) := by
+  have hd := RayInjectiveCorrectSaturatedDiagram.elim_split h d
+  rcases hsplit : d.split h with c | c
+  · exact (hX c).elim
+  · rw [hsplit] at hd
+    rw [← hd, ofList_class_eq hs c]
+    rfl
+
+/-- **Its entry is `[s]`.** -/
+theorem execution_inr_single {X : RawConstellation σ} {s : RawStar σ}
+    (h : X.NoLinkAcross (RawConstellation.ofList [s]) S)
+    (hs : DependencyEdge (RawConstellation.ofList [s]) S → False) :
+    rayInjectiveExecution hMGU (RayInjectiveCorrectSaturatedDiagram.inr X h
+      (RayInjectiveCorrectSaturatedDiagram.single hs ⟨0, rfl⟩)) = Quotient.mk _ s :=
+  (rayInjectiveExecution_inr hMGU h _).trans (rayInjectiveExecution_single hMGU hs _)
+
+/-- **`Ex(K + [d])` presents `[d]`**: with no link across, it presents `Ex(K) ⊎ [d]`
+(`rayInjectiveExecutionRaw_disjointUnion_unlinked`), and `K` alone has no class. -/
+theorem execution_KD : (rayInjectiveExecutionRaw hMGU KD S).PresentationEquivalent Dc := by
+  have ε := rayInjectiveExecutionRaw_disjointUnion_unlinked hMGU (noLinkAcross_Dc Kc) Dc_unlinked
+  rw [execution_eq_empty hMGU Kc_no_class] at ε
+  exact ⟨ε.trans (RawConstellation.disjointUnion_empty_left Dc)⟩
+
+end StuckFacts
+
+/-! ## 2. Lemma 5.2 for `⊥^1` and `⊥^R` counting classes, by drop-out -/
+
+section DropOut
+
+open StuckStarCounterexample AssociativityWithoutSharingCounterexample
+
+/-- **`(K + [d]) ⊎ [−e]` presents `([−e] ⊎ K) ⊎ [d]`.** -/
+noncomputable def dropOutEquiv :
+    (KD.disjointUnion Me).PresentationEquiv ((Me.disjointUnion Kc).disjointUnion Dc) :=
+  (RawConstellation.disjointUnion_comm KD Me).trans
+    (RawConstellation.disjointUnion_assoc Me Kc Dc).symm
+
+/-- **The class of `[d]` alone, in `(K + [d]) ⊎ [−e]`.** -/
+noncomputable def dropOutClass :
+    RayInjectiveCorrectSaturatedDiagram (quotientOfRaw (KD.disjointUnion Me)) S :=
+  (RayInjectiveCorrectSaturatedDiagram.inr (Me.disjointUnion Kc) (noLinkAcross_Dc _)
+    (RayInjectiveCorrectSaturatedDiagram.single Dc_unlinked ⟨0, rfl⟩)).transport dropOutEquiv.symm
+
+/-- **It is the one class of `(K + [d]) ⊎ [−e]`**: in `([−e] ⊎ K) ⊎ [d]`, `[−e] ⊎ K` has no class
+(`AssociativityWithoutSharingCounterexample.Stuck.Φ12_no_class`), as `[−e]`'s `−e` is linked to a
+copy of `K`, which is stuck. -/
+theorem dropOut_class_eq
+    (d : RayInjectiveCorrectSaturatedDiagram (quotientOfRaw (KD.disjointUnion Me)) S) :
+    d = dropOutClass := by
+  obtain ⟨d₀, hd₀⟩ := RawConstellation.SingleClass.of_presentationEquiv dropOutEquiv.symm
+    ⟨_, eq_inr_single (noLinkAcross_Dc _) Stuck.Φ12_no_class Dc_unlinked⟩
+  exact (hd₀ d).trans (hd₀ dropOutClass).symm
+
+/-- **So `K + [d] ⊥^1 [−e]`, counting classes.** -/
+theorem dropOut_orthogonalOneClasses : OrthogonalOneClasses S KD Me :=
+  ⟨dropOutClass, dropOut_class_eq⟩
+
+variable (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists σ (Fin n))
+
+/-- **Its entry is `[d]`.** -/
+theorem dropOutClass_entry : rayInjectiveExecution hMGU dropOutClass = Quotient.mk _ starD :=
+  (rayInjectiveExecution_transport hMGU _ _).trans
+    (execution_inr_single hMGU (noLinkAcross_Dc _) Dc_unlinked)
+
+/-- **And `K + [d] ⊥^R [−e]`, counting classes**: `[d]` is the star of uncoloured rays of
+`(K + [d]) ⊎ [−e]`, whose stars are below `13`. -/
+theorem dropOut_orthogonalRootsClasses : OrthogonalRootsClasses hMGU S KD Me :=
+  ⟨13, ((supportBelow_ofList [starK]).disjointUnion (supportBelow_ofList [starD])).disjointUnion
+      (supportBelow_ofList [starMe]), dropOutClass, dropOut_class_eq,
+    (dropOutClass_entry hMGU).trans
+      (roots_eq_single (Φ := KD.disjointUnion Me) (N := 13) (t := rayD) rfl).symm⟩
+
+/-- **`Ex(K + [d]) ⊎ [−e]` has the entries `[d]` and `[−e]`**: it presents `[d] ⊎ [−e]`
+(`execution_KD`), with no link. -/
+theorem dropOut_executed_entries :
+    rayInjectiveExecutionEntries hMGU ((rayInjectiveExecutionRaw hMGU KD S).disjointUnion Me) S
+        (Quotient.mk _ starD) ∧
+      rayInjectiveExecutionEntries hMGU ((rayInjectiveExecutionRaw hMGU KD S).disjointUnion Me) S
+        (Quotient.mk _ starMe) := by
+  obtain ⟨ε⟩ := execution_KD hMGU
+  rw [rayInjectiveExecutionEntries_presentationEquiv hMGU
+    (ε.disjointUnion (RawConstellation.PresentationEquiv.refl Me))]
+  exact ⟨⟨_, (rayInjectiveExecution_inl hMGU (Dc_noLinkAcross Me) _).trans
+      (rayInjectiveExecution_single hMGU Dc_unlinked ⟨0, rfl⟩)⟩,
+    ⟨_, (rayInjectiveExecution_inr hMGU (Dc_noLinkAcross Me) _).trans
+      (rayInjectiveExecution_single hMGU Me_unlinked ⟨0, rfl⟩)⟩⟩
+
+/-- **So `Ex(K + [d]) ⊥^1 [−e]` fails, on sets of entries**: two different entries
+(`starD_ne_starMe`). -/
+theorem dropOut_not_orthogonalOne :
+    ¬ OrthogonalOne hMGU S (rayInjectiveExecutionRaw hMGU KD S) Me :=
+  not_singleEntry_of_two (dropOut_executed_entries hMGU).1 (dropOut_executed_entries hMGU).2
+    starD_ne_starMe
+
+/-- **Target 2 holds**: `(K + [d]) ⊎ [−e]` has one class (`dropOut_class_eq`), and
+`Ex(K + [d]) ⊎ [−e]` two entries, so more than one class. -/
+theorem lemma5_2_oneClasses_fails_holds : lemma5_2_oneClasses_fails := fun hMGU =>
+  ⟨dropOut_orthogonalOneClasses,
+    fun h => dropOut_not_orthogonalOne hMGU (OrthogonalOneClasses.orthogonalOne hMGU S h)⟩
+
+/-- **Target 2′ holds**: the one class of `(K + [d]) ⊎ [−e]` has the entry `[d]`, its star of
+uncoloured rays; `⊥^R` implies `⊥^1`, which fails on the right. -/
+theorem lemma5_2_rootsClasses_fails_holds : lemma5_2_rootsClasses_fails := fun hMGU =>
+  ⟨dropOut_orthogonalRootsClasses hMGU, fun h => dropOut_not_orthogonalOne hMGU
+    (OrthogonalRoots.orthogonalOne hMGU S (OrthogonalRootsClasses.orthogonalRoots hMGU S h))⟩
+
+/-- **The drop-out also refutes Lemma 5.2 on sets of entries**, for `⊥^1` and `⊥^R` (beyond the
+targets): counting classes implies counting entries on the left, and the right has two entries. -/
+theorem lemma5_2_dropOut_sets :
+    (OrthogonalOne hMGU S KD Me ∧ ¬ OrthogonalOne hMGU S (rayInjectiveExecutionRaw hMGU KD S) Me) ∧
+      (OrthogonalRoots hMGU S KD Me ∧
+        ¬ OrthogonalRoots hMGU S (rayInjectiveExecutionRaw hMGU KD S) Me) :=
+  ⟨⟨OrthogonalOneClasses.orthogonalOne hMGU S dropOut_orthogonalOneClasses,
+      dropOut_not_orthogonalOne hMGU⟩,
+    ⟨OrthogonalRootsClasses.orthogonalRoots hMGU S (dropOut_orthogonalRootsClasses hMGU),
+      fun h => dropOut_not_orthogonalOne hMGU (OrthogonalRoots.orthogonalOne hMGU S h)⟩⟩
+
+end DropOut
+
 end TranscendentalSyntax.SourceStellar.TrefoilCounterexample
