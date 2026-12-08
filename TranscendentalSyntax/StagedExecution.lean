@@ -69,9 +69,10 @@ union is a component of its edges between stars of `Ψ`.
 
   The two lifts and the surjection are not proved here.
 
-**Not claimed.** That contraction and expansion are inverse to each other on classes, which needs
-rigidity (the note's A2), and so anything about multiplicities; that the conditions are necessary,
-which the note's §1.6 shows they are not; anything about enriched execution.
+**Not claimed here.** That contraction and expansion are inverse to each other on classes, which
+needs rigidity (the note's A2), and anything about multiplicities: `StagedExecutionClasses` and
+`StagedExecutionCounts` prove them. That the conditions are necessary, which the note's §1.6
+shows they are not; anything about enriched execution.
 
 **Choices.**
 - (L1) and (Inst) quantify over every presentation of every class, as H1′ does, so they depend on
