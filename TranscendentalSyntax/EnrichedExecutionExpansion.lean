@@ -6,12 +6,107 @@ import TranscendentalSyntax.EnrichedExecutionHiding
 
 The expansion of the paper's proof of hiding adequacy (Theorem `thm:HA`, Lemma 2.4), on HAP's
 representation R2 of `EnrichedExecution`. A diagram `δ′` over `Hide_A(X) ⊎ W` for `B` is expanded
-into one over `X ⊎ W` for `B` along blocks (`BlockExpansion`): at the residual of a class `κ` of
-`X` for `A`, at index `2·natCode κ`, a copy of `κ`'s chosen presentation, moved onto the even
-indices of `X ⊎ W` and from `A` to `B`; at a star of `W`, at an odd index, the one-vertex diagram
-on it.
+along blocks for its stars (`BlockExpansion`) into a diagram over `X ⊎ W` for `B`: at the residual
+of a class `κ` of `X` for `A`, at index `2·natCode κ`, a copy of `κ`'s chosen presentation; at a
+star of `W`, at an odd index, the one-vertex diagram on it.
 
-This file states the targets; their proofs follow.
+- **The blocks.** A copy (`HidingExpansion.copyBlock`) is the chosen presentation, re-presented on
+  the values of `X` (`DiagramOver.onRaw`, with its principal solution transported), relabelled from
+  `i` to `2i` and moved from `A` to `B` (`HidingExpansion.copyMap`, by
+  `PresentedDiagram.PortMap.mono`). Its output at the free port of each position is the residual's
+  value there, so it renames nothing. A star of `W` has the one-vertex block (`StarBlock.single`).
+  Each star of `Hide_A(X) ⊎ W` gets its block (`HidingExpansion.block`, through
+  `HidingExpansion.hiddenClass`, `HidingExpansion.contextOcc`, `HidingExpansion.starAt_even`,
+  `HidingExpansion.starAt_odd` and `StarBlock.cast`). Every block has the identity permutation
+  (`HidingExpansion.block_permutation`), the star's rays as its outputs
+  (`HidingExpansion.block_output`) and the star's labels at its free ports
+  (`HidingExpansion.block_label`, by `HidingExpansion.copyBlock_label`). A copy's free port for a
+  ray is where M2's `EnrichedObject.unionHideRay` reads that ray
+  (`HidingExpansion.copyBlock_port_unionHideRay`), and the edges of every block are dual for `A`
+  (`HidingExpansion.block_edge_dual`).
+- **The expansion** (`HidingExpansion.expansion`) is `BlockExpansion.expanded` along the blocks. It
+  is ray-injective, and correct when `δ′` is (`BlockExpansion.expanded_rayInjective`,
+  `BlockExpansion.expanded_correct`). Its free ports are those of `δ′` (`BlockExpansion.freePorts`),
+  with the same labels (`HidingExpansion.expansion_portLabel`). So it is saturated, labels against
+  obligations, when `δ′` is (`HidingExpansion.expansion_saturatedAt`, by
+  `EnrichedObject.obligation_hide_union_iff`), and its labelled residual is isomorphic to that of
+  `δ′` (`HidingExpansion.expansion_residual`, by `DiagramOver.labelledResidual_iso_along` and
+  `BlockExpansion.expansion_outputEquivalent`).
+- **The map on classes** (`HidingExpansion.expansionClass`) takes a class to the class of the
+  expansion of its chosen representative, presented on the values
+  (`HidingExpansion.classDiagram`). Every diagram of the class, presented on the values, expands
+  into a diagram of the image (`HidingExpansion.expansionClass_spec`, by
+  `BlockExpansion.expandedIsomorphism`), and the map
+  keeps entries and labelled entries in both directions (`HidingExpansion.expansionClass_entries`).
+- **The `A`-components.** For `X` with objective values meeting (W1), and `W` avoiding `A`, no link
+  of the expansion is dual for `A` (`HidingExpansion.link_not_dual`, from M2's
+  `EnrichedObject.hideUnionEdgesNotDual` by `Dual.not_dual_of_subst`). So the `A`-edges of the
+  expansion are the blocks' edges (`HidingExpansion.expansion_partEdge_embedEdge`,
+  `HidingExpansion.expansion_not_partEdge_linkEdge`), and its `A`-components are the blocks
+  (`Gluing.component_eq_iff_vertexPart`).
+- **The targets**, each proved by the theorem of the same name in lower case:
+  `HidingExpansion.BlocksAttach`, `HidingExpansion.CopiesAtResiduals`,
+  `HidingExpansion.SinglesAtContext`, `HidingExpansion.ExpansionCorrect`,
+  `HidingExpansion.ExpansionFreePortLabels`, `HidingExpansion.ExpansionSaturated`,
+  `HidingExpansion.ExpansionResidual`, `HidingExpansion.ExpansionClassMap`,
+  `HidingExpansion.ExpansionAEdges` and `HidingExpansion.ExpansionAComponents`.
+- **Lemmas about the library's notions**, for their owners: `StarBlock.cast`, `StarBlock.single`,
+  `PresentedDiagram.PortMap.mono`, `RawConstellation.PresentationEquiv.port_of_fixes` (the library's
+  private `port_fixes`, restated), `ScopedTerm.toSource_substAcross_forFin`,
+  `DiagramOver.labelledResidual_iso_along`, `EnrichedClass.rayInjective_of_class`,
+  `EnrichedClass.saturatedAt_of_class`, `EnrichedClass.correct_of_class`, and the components of a
+  gluing along any property of the edges (`Gluing.vertexPart_eq_of_pWalk`, `Gluing.pWalk_of_part`
+  and `Gluing.component_eq_iff_vertexPart`, the forms of `Gluing.vertexPart_eq_of_walk`,
+  `Gluing.walk_of_part` and `Gluing.partOf_eq_iff`, which read duality for the parts' selection).
+
+**Source contract.** The "Expansion" paragraph of the proof, up to "This proves part 1". The blocks
+are "the inserted copies" of `δ_κ` and "the single vertices at stars of `W`" (`BlocksAttach`,
+`CopiesAtResiduals`, `SinglesAtContext`). `ExpansionCorrect` and `ExpansionResidual` are "Its
+expansion is correct, with the same residual, by Fact F2". `ExpansionFreePortLabels` is "has the
+same free ports with the same labels, since every internal port of a copy of `δ_κ` is used", and
+`ExpansionSaturated` is "The obligations are equal, so `exp(δ′)` is saturated". `ExpansionClassMap`
+is "An isomorphism of diagrams over `Hide_A(X) ⊎ W` preserves the indices of stars, so it extends by
+the identity on the copies, and `exp` is well defined on classes", with part 1's "preserves entries
+and labelled entries". `ExpansionAEdges` and `ExpansionAComponents` are "Moreover `δ′` has no
+`A`-edge … So the `A`-components of `exp(δ′)` are the inserted copies and the single vertices at
+stars of `W`".
+
+**Hypotheses.** Of HA's hypotheses (`HidingHypotheses`), the results use:
+- the blocks, the expansion, its correctness, free ports, saturation and residual, and the map on
+  classes: `A ⊆ B` alone, which moves the copies to `B`;
+- the `A`-edges and the `A`-components: also objective values and (W1) for `X`, and `W` avoiding
+  `A`, through `EnrichedObject.hideUnionEdgesNotDual`.
+
+None uses `OpClosed A`, `OpClosed B`, objective templates, or the context's objective values or
+(W1). The lemmas about the library's notions use none of HA's hypotheses.
+
+**Not claimed.** That the map on classes is onto, which is M5's; the contraction (M3). That the
+blocks are the parts of the library's decomposition for `A` (`DiagramOver.decompose`): the
+expansion's gluing has its parts for `B`, as `BlockExpansion` glues `Gluing Φ S S`.
+
+**Choices.** As for HAP's and M2's targets, each target quantifies over the unification hypothesis
+`hMGU`, the objects, the selections and `A ⊆ B`; the blocks, the expansion and the map on classes
+are definitions, which the targets name. Blocks are indexed by occurrences, so
+`CopiesAtResiduals` takes a class `κ` with `o.val = 2·natCode κ`, and its proof finds that the class
+at `o` is `κ`. The map on classes expands a chosen representative (`SourceDiagram.rep`), presented
+on the values (`DiagramOver.onRaw`). Two helpers that the relocation left in
+`StagedExecutionExpansion`, `IndexBijection.finCast` and `RawStar.ray_cast`, are copied as the
+private `finCastLocal` and `rayCastLocal`, since this module imports no staged-execution module;
+their owners would be `Indexing` and `Syntax`.
+
+**`Classical.choice`.** Every declaration about `hide`, a class, a residual or a block depends on
+it: the blocks read hiding's chosen presentations, `StarBlock` reads the library's chosen free rays
+(`DiagramOver.freeRayTerm`), classes read `SourceDiagram.correct2022`, residuals read
+`DiagramOver.freePortList`, and components read `FiniteMultigraph.component`. So do
+`StarBlock.cast`, `StarBlock.single`, `DiagramOver.labelledResidual_iso_along`, the three
+`EnrichedClass` lemmas and `Gluing.component_eq_iff_vertexPart`. The others do not:
+`PresentedDiagram.PortMap.mono`, `RawConstellation.PresentationEquiv.port_of_fixes`,
+`ScopedTerm.toSource_substAcross_forFin`, `Gluing.vertexPart_eq_of_pWalk` and
+`Gluing.pWalk_of_part`.
+
+Scope: the ray-injective reconstruction of ES2022's execution, with ES2022's correctness. New
+mathematics: the sources have no enriched calculus; the results are original (M4 of hiding
+adequacy, #58 records 7540076431 and 7542623622).
 -/
 
 namespace TranscendentalSyntax.SourceStellar
@@ -574,12 +669,14 @@ variable (X W : EnrichedObject σ)
   (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists σ (Fin n)) {A B : Bool → Nat → Prop}
   (hAB : ∀ p f, A p f → B p f)
 
+/-- At an even index, the block is the copy of the class's chosen presentation. -/
 theorem block_even (o : ((X.hide hMGU A).union W).values.Occurrence) (h : o.val % 2 = 0) :
     block X W hMGU hAB o =
       (copyBlock X W hAB ((hiddenClass X W hMGU o h).chosenPresentation hMGU)).cast
         (starAt_even X W hMGU o h) :=
   dite_eq_left h
 
+/-- At an odd index, the one-vertex block of the star of `W`. -/
 theorem block_odd (o : ((X.hide hMGU A).union W).values.Occurrence) (h : o.val % 2 = 1) :
     block X W hMGU hAB o =
       (StarBlock.single B (contextOcc X W hMGU o h)).cast (starAt_odd X W hMGU o h) :=
@@ -768,6 +865,7 @@ noncomputable def classDiagram (κ : EnrichedClass ((X.hide hMGU A).union W) B) 
     PresentedDiagram ((X.hide hMGU A).union W).values B :=
   κ.val.val.rep.onRaw
 
+/-- It presents the class (`DiagramOver.onRaw_class`, `SourceDiagram.rep_class`). -/
 theorem classDiagram_class (κ : EnrichedClass ((X.hide hMGU A).union W) B) :
     sourceDiagramOf (presentedDiagramOver (classDiagram X W hMGU κ)) = κ.val.val :=
   (DiagramOver.onRaw_class _).trans (SourceDiagram.rep_class _)
