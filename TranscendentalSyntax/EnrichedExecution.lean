@@ -869,6 +869,45 @@ theorem DiagramOverIsomorphism.labelledResidual_iso {δ ε : DiagramOver Ψ B}
   exact congrArg (fun v => label v (δ.freePortOrder.forward k).val.position)
     (h.starLabel (δ.freePortOrder.forward k).val.vertex)
 
+/-- **Labelled residuals are isomorphic along a bijection of the free ports** along which the
+outputs are equivalent (`OutputEquivalentAlong`) and the labels are the same: the positions
+correspond through the two `freePortOrder`s; the values are mutual instances, reified
+(`ScopedTerm.toSource_substAcross_forFin`), so one permutation renames the ones into the others
+(`Term.exists_rename_of_mutual_instances`); and each label stays. The form of
+`DiagramOverIsomorphism.labelledResidual_iso` for a given bijection of free ports, as
+`OutputVariant` gives none, and for diagrams over two constellations and selections. -/
+theorem DiagramOver.labelledResidual_iso_along {Ψ Ψ' : Constellation σ}
+    {B B' : Bool → Nat → Prop} {δ : DiagramOver Ψ B} {ε : DiagramOver Ψ' B'}
+    (label label' : Nat → Nat → Term σ)
+    (e : IndexBijection {p // FreePort δ p} {q // FreePort ε q})
+    (u : δ.PrincipalProblemSolution) (v : ε.PrincipalProblemSolution)
+    (hout : OutputEquivalentAlong e u.actualisation v.actualisation)
+    (hlabel : ∀ p, label' (ε.diagram.presentation.map.vertex (e.forward p).val.vertex)
+      (e.forward p).val.position =
+        label (δ.diagram.presentation.map.vertex p.val.vertex) p.val.position) :
+    (δ.labelledResidual label u).Iso (ε.labelledResidual label' v) := by
+  obtain ⟨⟨μ, hμ⟩, ⟨ν, hν⟩⟩ := hout
+  let π : IndexBijection (Fin δ.freePortList.length) (Fin ε.freePortList.length) :=
+    δ.freePortOrder.trans (e.trans ε.freePortOrder.symm)
+  have hπ : ∀ k, ε.freePortOrder.forward (π.forward k) = e.forward (δ.freePortOrder.forward k) :=
+    fun k => ε.freePortOrder.rightInv _
+  obtain ⟨ρ, hρ⟩ := Term.exists_rename_of_mutual_instances
+    (a := (δ.labelledResidual label u).value)
+    (b := fun k => (ε.labelledResidual label' v).value (π.forward k))
+    (fun k => (ScopedTerm.toSource_substAcross_forFin δ.diagram.connected.1 μ _ _).symm.trans
+      (congrArg (ScopedTerm.toSource _) ((hμ _).trans (congrArg v.actualisation (hπ k).symm))))
+    (fun k => (ScopedTerm.toSource_substAcross_forFin ε.diagram.connected.1 ν _ _).symm.trans
+      (congrArg (ScopedTerm.toSource _) ((hν _).trans (congrArg u.actualisation
+        ((congrArg e.backward (hπ k)).trans (e.leftInv _))))))
+  refine ⟨π, ρ, hρ, fun k => ⟨VariablePermutation.identity, ?_⟩⟩
+  refine (Term.rename_id _).trans ?_
+  show label (δ.diagram.presentation.map.vertex (δ.freePortOrder.forward k).val.vertex)
+      (δ.freePortOrder.forward k).val.position =
+    label' (ε.diagram.presentation.map.vertex (ε.freePortOrder.forward (π.forward k)).val.vertex)
+      (ε.freePortOrder.forward (π.forward k)).val.position
+  rw [hπ k]
+  exact (hlabel _).symm
+
 /-- **Two presentations of one source diagram give equivalent outputs**: diagrams with the same
 source diagram are isomorphic, keeping star indices and positions, and their raw presentations
 differ by renaming each star (`quotientOfRaw_eq_iff_renaming`); a principal solution transported

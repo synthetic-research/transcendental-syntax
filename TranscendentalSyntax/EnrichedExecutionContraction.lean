@@ -53,9 +53,9 @@ labelled entries.
   has `δ`'s output along them (`HidingContraction.con_outputEquivalent`).
 - **Classes.** Two diagrams whose free ports correspond with the same labels, and whose outputs are
   equivalent along them, have isomorphic labelled residuals
-  (`DiagramOver.labelledResidual_iso_along`, reifying by
-  `ScopedTerm.toSource_substAcross_forFin`). So the class of `con(δ)` has the entry and the labelled
-  entries of the class of `δ` (`HidingContraction.contractionClasses`).
+  (`DiagramOver.labelledResidual_iso_along`, in `EnrichedExecution`, which the expansion uses as
+  well). So the class of `con(δ)` has the entry and the labelled entries of the class of `δ`
+  (`HidingContraction.contractionClasses`).
 - **The targets**, each proved by the theorem of the same name in lower case:
   `HidingContraction.ContractedStars`, `HidingContraction.ContractionLemma` and
   `HidingContraction.ContractionClasses`.
@@ -102,8 +102,7 @@ labelled residuals (`DiagramOver.labelledResidual_iso_along`).
   diagram's ray-injectivity, correctness and saturation (`HidingContraction.ComponentHypotheses`);
   the stars of vertices at stars of `W` use only `W` avoiding `A` (Step 0);
 - Lemma 2.3 (`con` to `con_outputEquivalent`, `contractionLemma`) and `contractionClasses`: the
-  same, and objective values of `W`, which only the links' duality reads;
-- `DiagramOver.labelledResidual_iso_along` and `ScopedTerm.toSource_substAcross_forFin`: none.
+  same, and objective values of `W`, which only the links' duality reads.
 
 None uses `OpClosed B`, objective templates, or (W1) for `W`.
 
@@ -129,8 +128,7 @@ and `HidingContraction.xPresentation` a renaming of the raw constellation (`Clas
 `xPartSolution`, `xPartVariant`, `xContracted`, `contractedStar` and `con` depend on them. Every
 result also depends on `Classical.choice` through the library: the decomposition into parts, the
 classes, hiding's chosen presentations and the order of the free ports
-(`DiagramOver.freePortList`). Only `HidingContraction.ComponentHypotheses` and
-`ScopedTerm.toSource_substAcross_forFin` do not.
+(`DiagramOver.freePortList`). Only `HidingContraction.ComponentHypotheses` does not.
 
 Scope: the ray-injective reconstruction of ES2022's execution, with ES2022's correctness. New
 mathematics: the sources have no enriched calculus; the results are original (M3 of hiding
@@ -1563,85 +1561,6 @@ end HidingContraction
 
 /-! ## Lemma 2.3 on classes -/
 
-/-- **Reifying commutes with substituting across scopes**, for the scopes of the vertices of a
-diagram: the substitution acts on the codes through their decoding (`ScopeCode.forFinDecode`). -/
-theorem ScopedTerm.toSource_substAcross_forFin {V : Type} {n : Nat} (hn : 0 < n)
-    (c : ScopeCode V) (μ : Fin n → Nat → ScopedTerm σ V) (t : ScopedTerm σ (Fin n)) :
-    (ScopedTerm.substAcross μ t).toSource c =
-      Term.subst (fun k => (μ (ScopeCode.forFinDecode n hn k).1
-        (ScopeCode.forFinDecode n hn k).2).toSource c) (t.toSource (ScopeCode.forFin n)) := by
-  induction t with
-  | var v x =>
-      change (μ v x).toSource c =
-        (μ (ScopeCode.forFinDecode n hn ((ScopeCode.forFin n).encode v x)).1
-          (ScopeCode.forFinDecode n hn ((ScopeCode.forFin n).encode v x)).2).toSource c
-      rw [ScopeCode.forFinDecode_encode]
-  | app head args ih =>
-      change Term.app head (fun i => (ScopedTerm.substAcross μ (args i)).toSource c) =
-        Term.app head (fun i => Term.subst _ ((args i).toSource (ScopeCode.forFin n)))
-      exact congrArg (Term.app head) (funext ih)
-
-/-- **Residuals along free ports.** Two diagrams whose free ports correspond along `F`, with the
-same labels, and whose principal solutions have outputs equivalent along `F`, have isomorphic
-labelled residuals: the positions correspond along `F` (through `freePortOrder`), the values are
-mutual instances (reified by `ScopedTerm.toSource_substAcross_forFin`), so one permutation of the
-variables renames the ones into the others (`Term.exists_rename_of_mutual_instances`), and the
-labels are equal. -/
-theorem DiagramOver.labelledResidual_iso_along {Ψ Ψ' : Constellation σ} {B : Bool → Nat → Prop}
-    {γ : DiagramOver Ψ B} {δ : DiagramOver Ψ' B} (labelγ labelδ : Nat → Nat → Term σ)
-    (F : IndexBijection {q // FreePort γ q} {p // FreePort δ p})
-    (hlabel : ∀ q, labelγ (γ.diagram.presentation.map.vertex q.val.vertex) q.val.position =
-      labelδ (δ.diagram.presentation.map.vertex (F.forward q).val.vertex)
-        (F.forward q).val.position)
-    (uE : γ.PrincipalProblemSolution) (uD : δ.PrincipalProblemSolution)
-    (h : OutputEquivalentAlong F uE.actualisation uD.actualisation) :
-    (γ.labelledResidual labelγ uE).Iso (δ.labelledResidual labelδ uD) := by
-  obtain ⟨⟨μ, hμ⟩, ⟨ν, hν⟩⟩ := h
-  let π : IndexBijection (Fin γ.freePortList.length) (Fin δ.freePortList.length) :=
-    γ.freePortOrder.trans (F.trans δ.freePortOrder.symm)
-  have hπ : ∀ k, δ.freePortOrder.forward (π.forward k) = F.forward (γ.freePortOrder.forward k) :=
-    fun k => δ.freePortOrder.rightInv _
-  have hlab : ∀ k, ∃ τ : VariablePermutation,
-      Term.rename τ.forward ((γ.labelledResidual labelγ uE).label k) =
-        (δ.labelledResidual labelδ uD).label (π.forward k) := by
-    intro k
-    refine ⟨VariablePermutation.identity, ?_⟩
-    change Term.rename id (labelγ (γ.diagram.presentation.map.vertex
-        (γ.freePortOrder.forward k).val.vertex) (γ.freePortOrder.forward k).val.position) =
-      labelδ (δ.diagram.presentation.map.vertex (δ.freePortOrder.forward (π.forward k)).val.vertex)
-        (δ.freePortOrder.forward (π.forward k)).val.position
-    rw [Term.rename_id, hπ k]
-    exact hlabel _
-  rcases Nat.eq_zero_or_pos γ.freePortList.length with h0 | hpos
-  · have hnone : ∀ k : Fin γ.freePortList.length, False := fun k => by
-      have := k.isLt
-      omega
-    exact ⟨π, VariablePermutation.identity, fun k => (hnone k).elim, hlab⟩
-  · let q₀ := γ.freePortOrder.forward ⟨0, hpos⟩
-    have hγ : 0 < γ.graph.vertexCount := Nat.lt_of_le_of_lt (Nat.zero_le _) q₀.val.vertex.isLt
-    have hδ : 0 < δ.graph.vertexCount :=
-      Nat.lt_of_le_of_lt (Nat.zero_le _) (F.forward q₀).val.vertex.isLt
-    have hs : ∀ k, Term.subst (fun x => (μ (ScopeCode.forFinDecode _ hγ x).1
-        (ScopeCode.forFinDecode _ hγ x).2).toSource (ScopeCode.forFin δ.graph.vertexCount))
-        ((γ.labelledResidual labelγ uE).value k) =
-          (δ.labelledResidual labelδ uD).value (π.forward k) := by
-      intro k
-      change Term.subst _ ((uE.actualisation (γ.freePortOrder.forward k)).toSource
-          (ScopeCode.forFin _)) =
-        (uD.actualisation (δ.freePortOrder.forward (π.forward k))).toSource (ScopeCode.forFin _)
-      rw [hπ k, ← hμ (γ.freePortOrder.forward k), ScopedTerm.toSource_substAcross_forFin hγ]
-    have ht : ∀ k, Term.subst (fun x => (ν (ScopeCode.forFinDecode _ hδ x).1
-        (ScopeCode.forFinDecode _ hδ x).2).toSource (ScopeCode.forFin γ.graph.vertexCount))
-        ((δ.labelledResidual labelδ uD).value (π.forward k)) =
-          (γ.labelledResidual labelγ uE).value k := by
-      intro k
-      change Term.subst _ ((uD.actualisation (δ.freePortOrder.forward (π.forward k))).toSource
-          (ScopeCode.forFin _)) =
-        (uE.actualisation (γ.freePortOrder.forward k)).toSource (ScopeCode.forFin _)
-      rw [hπ k, ← ScopedTerm.toSource_substAcross_forFin hδ, hν, F.leftInv]
-    obtain ⟨ρ, hρ⟩ := Term.exists_rename_of_mutual_instances hs ht
-    exact ⟨π, ρ, hρ, hlab⟩
-
 namespace HidingContraction
 
 /-- **Lemma 2.3 on classes**: a class `d` of `X ⊎ W` for `B` contracts to the class of `con(δ)`,
@@ -1679,9 +1598,10 @@ theorem contractionClasses : ContractionClasses (σ := σ) := by
   let Pc : c.Presentation := ⟨presentedDiagramOver (con hMGU H' H.contextObjective), rfl, uE⟩
   let Pd : d.Presentation := ⟨presentedDiagramOver δ₀.onRaw, hclass, uD⟩
   have hiso : Pc.residual.Iso Pd.residual :=
-    DiagramOver.labelledResidual_iso_along _ _ (conFreePorts hMGU H' H.contextObjective)
-      (con_portLabel hMGU H' H.contextObjective) uE uD
+    DiagramOver.labelledResidual_iso_along ((X.hide hMGU A).union W).label (X.union W).label
+      (conFreePorts hMGU H' H.contextObjective) uE uD
       (con_outputEquivalent hMGU H' H.contextObjective uD uE)
+      (fun q => (con_portLabel hMGU H' H.contextObjective q).symm)
   refine ⟨c, fun s => ?_, fun s => ?_⟩
   · rw [EnrichedClass.hasEntry_iff Pc, EnrichedClass.hasEntry_iff Pd,
       Quotient.sound hiso.values_variant]

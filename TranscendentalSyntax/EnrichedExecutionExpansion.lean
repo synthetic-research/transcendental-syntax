@@ -52,8 +52,7 @@ star of `W`, at an odd index, the one-vertex diagram on it.
   `HidingExpansion.ExpansionAEdges` and `HidingExpansion.ExpansionAComponents`.
 - **Lemmas about the library's notions**, for their owners: `StarBlock.cast`, `StarBlock.single`,
   `PresentedDiagram.PortMap.mono`, `RawConstellation.PresentationEquiv.port_of_fixes` (the library's
-  private `port_fixes`, restated), `ScopedTerm.toSource_substAcross_forFin`,
-  `DiagramOver.labelledResidual_iso_along`, `EnrichedClass.rayInjective_of_class`,
+  private `port_fixes`, restated), `EnrichedClass.rayInjective_of_class`,
   `EnrichedClass.saturatedAt_of_class`, `EnrichedClass.correct_of_class`, and the components of a
   gluing along any property of the edges (`Gluing.vertexPart_eq_of_pWalk`, `Gluing.pWalk_of_part`
   and `Gluing.component_eq_iff_vertexPart`, the forms of `Gluing.vertexPart_eq_of_walk`,
@@ -95,10 +94,9 @@ on the values (`DiagramOver.onRaw`).
 it: the blocks read hiding's chosen presentations, `StarBlock` reads the library's chosen free rays
 (`DiagramOver.freeRayTerm`), classes read `SourceDiagram.correct2022`, residuals read
 `DiagramOver.freePortList`, and components read `FiniteMultigraph.component`. So do
-`StarBlock.cast`, `StarBlock.single`, `DiagramOver.labelledResidual_iso_along`, the three
-`EnrichedClass` lemmas and `Gluing.component_eq_iff_vertexPart`. The others do not:
-`PresentedDiagram.PortMap.mono`, `RawConstellation.PresentationEquiv.port_of_fixes`,
-`ScopedTerm.toSource_substAcross_forFin`, `Gluing.vertexPart_eq_of_pWalk` and
+`StarBlock.cast`, `StarBlock.single`, the three `EnrichedClass` lemmas and
+`Gluing.component_eq_iff_vertexPart`. The others do not: `PresentedDiagram.PortMap.mono`,
+`RawConstellation.PresentationEquiv.port_of_fixes`, `Gluing.vertexPart_eq_of_pWalk` and
 `Gluing.pWalk_of_part`.
 
 Scope: the ray-injective reconstruction of ES2022's execution, with ES2022's correctness. New
@@ -218,64 +216,6 @@ theorem port_of_fixes {E : R.PresentationEquiv R'} (hE : E.Fixes) {δ : DiagramP
   exact congrArg (RayPort.mk v) (hE.rays _ _)
 
 end RawConstellation.PresentationEquiv
-
-/-! ## Labelled residuals along a bijection of free ports -/
-
-/-- **Reifying a substitution across scopes, from a finite scope**, is substituting into the
-reified term the reified images of the decoded variables (`ScopeCode.forFinDecode_encode`). -/
-theorem ScopedTerm.toSource_substAcross_forFin {W : Type} {n : Nat} (hn : 0 < n)
-    (μ : Fin n → Nat → ScopedTerm σ W) (code : ScopeCode W) (t : ScopedTerm σ (Fin n)) :
-    (ScopedTerm.substAcross μ t).toSource code =
-      Term.subst (fun c => (μ (ScopeCode.forFinDecode n hn c).1
-        (ScopeCode.forFinDecode n hn c).2).toSource code) (t.toSource (ScopeCode.forFin n)) := by
-  induction t with
-  | var v x =>
-      show (μ v x).toSource code =
-        (μ (ScopeCode.forFinDecode n hn ((ScopeCode.forFin n).encode v x)).1
-          (ScopeCode.forFinDecode n hn ((ScopeCode.forFin n).encode v x)).2).toSource code
-      rw [ScopeCode.forFinDecode_encode]
-  | app head args ih =>
-      show Term.app head (fun i => (ScopedTerm.substAcross μ (args i)).toSource code) =
-        Term.app head (fun i => Term.subst _ ((args i).toSource (ScopeCode.forFin n)))
-      exact congrArg (Term.app head) (funext ih)
-
-/-- **Labelled residuals are isomorphic along a bijection of the free ports** along which the
-outputs are equivalent (`OutputEquivalentAlong`) and the labels are the same: the positions
-correspond through the two `freePortOrder`s; the values are mutual instances, reified
-(`ScopedTerm.toSource_substAcross_forFin`), so one permutation renames the ones into the others
-(`Term.exists_rename_of_mutual_instances`); and each label stays. The form of
-`DiagramOverIsomorphism.labelledResidual_iso` for a given bijection of free ports, as
-`OutputVariant` gives none. -/
-theorem DiagramOver.labelledResidual_iso_along {Ψ Ψ' : Constellation σ}
-    {B B' : Bool → Nat → Prop} (label label' : Nat → Nat → Term σ) (δ : DiagramOver Ψ B)
-    (ε : DiagramOver Ψ' B') (e : IndexBijection {p // FreePort δ p} {q // FreePort ε q})
-    (u : δ.PrincipalProblemSolution) (v : ε.PrincipalProblemSolution)
-    (hout : OutputEquivalentAlong e u.actualisation v.actualisation)
-    (hlabel : ∀ p, label' (ε.diagram.presentation.map.vertex (e.forward p).val.vertex)
-      (e.forward p).val.position =
-        label (δ.diagram.presentation.map.vertex p.val.vertex) p.val.position) :
-    (δ.labelledResidual label u).Iso (ε.labelledResidual label' v) := by
-  obtain ⟨⟨μ, hμ⟩, ⟨ν, hν⟩⟩ := hout
-  let π : IndexBijection (Fin δ.freePortList.length) (Fin ε.freePortList.length) :=
-    δ.freePortOrder.trans (e.trans ε.freePortOrder.symm)
-  have hπ : ∀ k, ε.freePortOrder.forward (π.forward k) = e.forward (δ.freePortOrder.forward k) :=
-    fun k => ε.freePortOrder.rightInv _
-  obtain ⟨ρ, hρ⟩ := Term.exists_rename_of_mutual_instances
-    (a := (δ.labelledResidual label u).value)
-    (b := fun k => (ε.labelledResidual label' v).value (π.forward k))
-    (fun k => (ScopedTerm.toSource_substAcross_forFin δ.diagram.connected.1 μ _ _).symm.trans
-      (congrArg (ScopedTerm.toSource _) ((hμ _).trans (congrArg v.actualisation (hπ k).symm))))
-    (fun k => (ScopedTerm.toSource_substAcross_forFin ε.diagram.connected.1 ν _ _).symm.trans
-      (congrArg (ScopedTerm.toSource _) ((hν _).trans (congrArg u.actualisation
-        ((congrArg e.backward (hπ k)).trans (e.leftInv _))))))
-  refine ⟨π, ρ, hρ, fun k => ⟨VariablePermutation.identity, ?_⟩⟩
-  refine (Term.rename_id _).trans ?_
-  show label (δ.diagram.presentation.map.vertex (δ.freePortOrder.forward k).val.vertex)
-      (δ.freePortOrder.forward k).val.position =
-    label' (ε.diagram.presentation.map.vertex (ε.freePortOrder.forward (π.forward k)).val.vertex)
-      (ε.freePortOrder.forward (π.forward k)).val.position
-  rw [hπ k]
-  exact (hlabel _).symm
 
 /-! ## Components of a gluing, along any edges -/
 
@@ -816,8 +756,7 @@ theorem expansion_residual (δ : PresentedDiagram ((X.hide hMGU A).union W).valu
       Quotient.mk _ ((presentedDiagramOver δ).labelledResidual
         ((X.hide hMGU A).union W).label u).values := by
   have h := (DiagramOver.labelledResidual_iso_along ((X.hide hMGU A).union W).label
-    (X.union W).label (presentedDiagramOver δ) (presentedDiagramOver (expansion X W hMGU hAB δ hi))
-    (BlockExpansion.freePorts (block X W hMGU hAB) δ hi) u v
+    (X.union W).label (BlockExpansion.freePorts (block X W hMGU hAB) δ hi) u v
     (BlockExpansion.expansion_outputEquivalent (block X W hMGU hAB) δ hi u v)
     (expansion_portLabel X W hMGU hAB δ hi)).symm
   exact ⟨h, Quotient.sound h.values_variant⟩
