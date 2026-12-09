@@ -127,6 +127,77 @@ theorem classesWithEntry_hide_embed_union
   rw [← embed_disjointUnion Φ Φ'] at h
   exact classesWithEntry_of_countsAgree_embed hMGU h
 
+/-! ## Remark `adequacy-gives`, sets -/
+
+/-- **Hiding `A` then `D`, and hiding `A ∪ D`, against every context free of `A ∪ D`**:
+`Ex(Hide_D(Hide_A(X)) ⊎ W) ≃_E Ex(X ⊎ W) ≃_E Ex(Hide_{A∪D}(X) ⊎ W)`, all colours being selected,
+for every `W` admissible for `A ∪ D`, the context's side of HA's hypotheses. Three applications of
+HA(1) (`hidingEntriesAgree`): to `Hide_A(X)` hiding `D`, as hiding keeps the object's hypotheses
+(`hidingHypotheses_hide`), to `X` hiding `A`, and to `X` hiding `A ∪ D`. `A` and `D` need not be
+disjoint. -/
+theorem hide_hide_entriesAgree
+    (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists σ (Fin n))
+    {X W : EnrichedObject σ} {A D : Bool → Nat → Prop}
+    (hobj : X.values.Objective) (hwl : X.WellLabelled) (hsup : X.SupportObjective)
+    (hA : OpClosed A) (hD : OpClosed D) (hW : W.Admissible fun p f => A p f ∨ D p f) :
+    (((X.hide hMGU A).hide hMGU D).union W).EntriesAgree (X.union W) (fun _ _ => True) ∧
+      (X.union W).EntriesAgree ((X.hide hMGU fun p f => A p f ∨ D p f).union W)
+        (fun _ _ => True) := by
+  have hall : OpClosed fun _ _ => True := fun _ _ _ => trivial
+  have h₁ := hidingEntriesAgree hMGU (X.hidingHypotheses_hide hMGU (A' := A)
+    (hidingHypotheses_of_admissible hobj hwl hsup (hW.mono fun _ _ => Or.inr) hD hall
+      fun _ _ _ => trivial))
+  have h₂ := hidingEntriesAgree hMGU (hidingHypotheses_of_admissible hobj hwl hsup
+    (hW.mono fun _ _ => Or.inl) hA hall fun _ _ _ => trivial)
+  have h₃ := hidingEntriesAgree hMGU (hidingHypotheses_of_admissible hobj hwl hsup hW
+    (fun p f h => h.imp (hA p f) (hD p f)) hall fun _ _ _ => trivial)
+  exact ⟨fun s => (h₁ s).trans (h₂ s), fun s => (h₃ s).symm⟩
+
+/-- **`Hide_D ∘ Hide_A` and `Hide_{A∪D}` are `≡_E`** for the private colours `A ∪ D`: the chain of
+`hide_hide_entriesAgree` against every admissible context. -/
+theorem hide_hide_contextEquivE
+    (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists σ (Fin n))
+    {X : EnrichedObject σ} {A D : Bool → Nat → Prop}
+    (hobj : X.values.Objective) (hwl : X.WellLabelled) (hsup : X.SupportObjective)
+    (hA : OpClosed A) (hD : OpClosed D) :
+    ((X.hide hMGU A).hide hMGU D).ContextEquivE (X.hide hMGU fun p f => A p f ∨ D p f)
+      (fun p f => A p f ∨ D p f) := fun _ hW =>
+  let h := hide_hide_entriesAgree hMGU hobj hwl hsup hA hD hW
+  fun s => (h.1 s).trans (h.2 s)
+
+/-- **`≡_E` is a congruence for hiding** (the proof of Theorem `thm:algebra`(ii)): if `X ≡_E Y`
+for `P`, then `Hide_C(X) ≡_E Hide_C(Y)` for `P ∪ C`, for every selection `C` closed under `op`.
+Against `W` admissible for `P ∪ C`,
+`Ex(Hide_C(X) ⊎ W) ≃_E Ex(X ⊎ W) ≃_E Ex(Y ⊎ W) ≃_E Ex(Hide_C(Y) ⊎ W)`, by HA(1)
+(`hidingEntriesAgree`), the hypothesis, as `W` is admissible for `P`, and HA(1) again. -/
+theorem ContextEquivE.hide
+    (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists σ (Fin n))
+    {X Y : EnrichedObject σ} {P C : Bool → Nat → Prop}
+    (hX : X.values.Objective) (hXwl : X.WellLabelled) (hXsup : X.SupportObjective)
+    (hY : Y.values.Objective) (hYwl : Y.WellLabelled) (hYsup : Y.SupportObjective)
+    (hC : OpClosed C) (h : X.ContextEquivE Y P) :
+    (X.hide hMGU C).ContextEquivE (Y.hide hMGU C) fun p f => P p f ∨ C p f := by
+  intro W hW
+  have hall : OpClosed fun _ _ => True := fun _ _ _ => trivial
+  have hWC : W.Admissible C := hW.mono fun _ _ => Or.inr
+  have hXW := hidingEntriesAgree hMGU
+    (hidingHypotheses_of_admissible hX hXwl hXsup hWC hC hall fun _ _ _ => trivial)
+  have hYW := hidingEntriesAgree hMGU
+    (hidingHypotheses_of_admissible hY hYwl hYsup hWC hC hall fun _ _ _ => trivial)
+  exact fun s => (hXW s).trans ((h W (hW.mono fun _ _ => Or.inl) s).trans (hYW s).symm)
+
+/-- **The congruence for one colour** `c`, the paper's `Hide_c = Hide_{{c}}`: the selection of `c`
+with both polarities, which is closed under `op` (`ContextEquivE.hide`). -/
+theorem ContextEquivE.hide_colour
+    (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists σ (Fin n))
+    {X Y : EnrichedObject σ} {P : Bool → Nat → Prop}
+    (hX : X.values.Objective) (hXwl : X.WellLabelled) (hXsup : X.SupportObjective)
+    (hY : Y.values.Objective) (hYwl : Y.WellLabelled) (hYsup : Y.SupportObjective)
+    (c : Nat) (h : X.ContextEquivE Y P) :
+    (X.hide hMGU fun _ f => f = c).ContextEquivE (Y.hide hMGU fun _ f => f = c)
+      fun p f => P p f ∨ f = c :=
+  h.hide hMGU hX hXwl hXsup hY hYwl hYsup fun _ _ hf => hf
+
 end EnrichedObject
 
 end TranscendentalSyntax.SourceStellar
