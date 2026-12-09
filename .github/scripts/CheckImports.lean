@@ -6,13 +6,12 @@ import Lean
 Each import of a project module (`TranscendentalSyntax.…`, `Calibration.…`
 or `Experiments.…`) in a project module must be used: the module must
 reference at least one declaration defined in the imported module.
-FiniteModel modules are not checked. An import kept only for what it brings
-in transitively is reported,
+An import kept only for what it brings in transitively is reported,
 so the import graph keeps reflecting real dependencies instead of the order
 in which modules were written.
 
 Run from the repository root after `lake build`, which builds all three
-libraries, and `lake build TranscendentalSyntax.BinaryUnifierCorrespondence`:
+libraries:
 
     lake env lean --run .github/scripts/CheckImports.lean
 
@@ -27,11 +26,10 @@ def inProject (n : Name) : Bool :=
   (`TranscendentalSyntax).isPrefixOf n || (`Calibration).isPrefixOf n ||
     (`Experiments).isPrefixOf n
 
-/-- Checked modules: every project module except the provisional finite model
-and the three aggregate roots, whose job is to import everything. -/
+/-- Checked modules: every project module except the three aggregate roots,
+whose job is to import everything. -/
 def isChecked (n : Name) : Bool :=
-  inProject n && !(`TranscendentalSyntax.FiniteModel).isPrefixOf n &&
-    !([`TranscendentalSyntax, `Calibration, `Experiments].contains n)
+  inProject n && !([`TranscendentalSyntax, `Calibration, `Experiments].contains n)
 
 /-- Equation and induction lemmas are generated in whichever module first needs
 them, so a use of one counts as a use of its parent declaration. -/
@@ -53,7 +51,7 @@ def keptImports (path : System.FilePath) : IO NameSet := do
 def main : IO UInt32 := do
   initSearchPath (← findSysroot)
   let env ← importModules #[{ module := `TranscendentalSyntax }, { module := `Calibration },
-    { module := `Experiments }, { module := `TranscendentalSyntax.BinaryUnifierCorrespondence }] {} 0
+    { module := `Experiments }] {} 0
   let names := env.header.moduleNames
   let mut failures := 0
   for i in [0:names.size] do

@@ -200,7 +200,7 @@ The following stay at the archive tag:
 
 - **In `main`, by small pull requests**, next to the old library. There is no long-lived branch.
 - **The old library is frozen.** It gets no moves, renames or new results. The migration plan of the architecture document stops. The first implementation pull request retires its checks (the unit map, the DAG check and the declaration-move mode) and keeps the build, the axiom audit and the import check.
-- **New modules** live in new directories of `TranscendentalSyntax/` (§7), under names that cannot clash with the old ones. The certified unifier is copied there whole and renamed; the old copy goes with the old library.
+- **New modules** live in new directories of `TranscendentalSyntax/` (§7), under names that cannot clash with the old ones. The certified unifier moved there whole, with `atom` renamed `symbol`, and the bridge imports it from there.
 - **A transitional correspondence** proves that structurally maximal execution here and the old `rayInjectiveExecutionRaw` agree on objective constellations: a bijection of classes that preserves resolvents. Old results can be carried across through it while their native proofs are written. It is deleted with the old library.
 - **Deletion.** An old module is deleted once nothing in §4 depends on it, or once its statements have new proofs. The old library is gone when §4.1 and §4.2 are covered. `Calibration`'s role passes to `Sources/`, and `Experiments` stays in the archive.
 - **Research pauses** during the reconstruction, except for what the reconstruction itself needs.

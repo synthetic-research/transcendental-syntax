@@ -38,8 +38,7 @@ under `Calibration` is. Backticked text that is not a Lean identifier, such
 as `Φ′ = ∅`, is notation and is not checked.
 
 The declarations come from ListDeclarations.lean, run from the repository
-root after `lake build` and
-`lake build TranscendentalSyntax.BinaryUnifierCorrespondence`:
+root after `lake build`:
 
     lake env lean --run .github/scripts/ListDeclarations.lean > declarations.tsv
     python3 .github/scripts/check_blueprint_ledger.py declarations.tsv
@@ -55,8 +54,7 @@ BLUEPRINT = Path("docs/module-ownership-blueprint.md")
 HEADER = ["Source", "Declarations (module)", "Status"]
 OTHER_HEADERS = (["Source", "Status"],)
 LIBRARIES = ("Calibration", "Experiments")
-MODULE_PREFIXES = ("TranscendentalSyntax.", "Calibration.", "Experiments.",
-                   "TranscendentalSyntax.FiniteModel.")
+MODULE_PREFIXES = ("TranscendentalSyntax.", "Calibration.", "Experiments.")
 
 
 def is_letter_like(c):

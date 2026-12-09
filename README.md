@@ -18,7 +18,7 @@ Each finding comes with its scope, what it leaves open, and its evidence: a Lean
 - **What has been found:** the [index of findings](docs/findings.md), a dated research view by foundational question: what is established, obstructed or open, with each finding's scope and the kind of its evidence.
 - **What is proved:** the [module and API ownership blueprint](docs/module-ownership-blueprint.md) is the theorem-to-source ledger. Its §2 maps each source result to its declarations, hypotheses and kind of evidence, its "Not yet formalised" table lists what remains, and its §3 compares the readings of which ray links a diagram may have. The next section outlines it.
 - **The documents:** the [index of `docs/`](docs/README.md) separates the current references from the dated research notes.
-- **The code:** `TranscendentalSyntax.lean`, `Calibration.lean` and `Experiments.lean` are the roots of the three libraries described below, and `TranscendentalSyntax/BinaryUnifierCorrespondence.lean` states the bridge's public results. [`docs/module-roles.tsv`](docs/module-roles.tsv) records each module's role.
+- **The code:** `TranscendentalSyntax.lean`, `Calibration.lean` and `Experiments.lean` are the roots of the three libraries described below, and `TranscendentalSyntax/BinaryUnifierCorrespondence.lean` states the bridge's public results. [`docs/reconstruction.md`](docs/reconstruction.md) describes the library being rebuilt alongside them.
 - **How the code is organised:** the [architecture](docs/architecture.md) arranges the libraries by mathematical theory, in units with a dependency DAG that CI checks for the imports of the main library and `Calibration`, apart from listed exceptions that may only be removed, and sets out the migration to it and the invariant each step keeps.
 - **Namespaces:** in the primary library, the stellar calculus, from stars and diagrams to execution, orthogonality and behaviours, is in `TranscendentalSyntax.SourceStellar`, and ES2022 §§4–5's proof-structures, cut elimination, switching graphs, tests, correctness criteria, tests of a sequent and logical correctness are in `TranscendentalSyntax.MLL`. The certified unifier's declarations are directly in `TranscendentalSyntax`.
 - **How work is planned and reviewed:** the [research workflow](docs/research-workflow.md).
@@ -53,8 +53,6 @@ Not formalised, among others: ES2022 Defs 2.28–2.29 (concealing, noise filteri
   it imports the public-theory modules directly, and supporting modules
   arrive through their imports. It is not an export boundary, since
   importing it still brings in every supporting declaration.
-  `docs/module-roles.tsv` records each module's role, and CI checks the
-  root and both aggregates against it.
 - **Calibration:** `Calibration/*.lean` tests the sources' own definitions
   and claims: the papers' worked examples, counterexamples and diagnostics
   for a printed definition or claim, and fixtures about specific diagrams.
@@ -67,12 +65,11 @@ Not formalised, among others: ES2022 Defs 2.28–2.29 (concealing, noise filteri
   an experimental alternative to ES2022's semantics under the hypotheses its
   headers state, in the namespace `TranscendentalSyntax.MLL.LocalisedStellar`.
   The aggregate `Experiments.lean` imports them all.
-- **Certified unifier:** `TranscendentalSyntax/FiniteModel/` retains the 18 checked binary-unification modules needed by the separate `BinaryUnifierCorrespondence` bridge. The retired finite-model experiments remain available at [commit `9308316`](https://github.com/synthetic-research/transcendental-syntax/tree/9308316/TranscendentalSyntax/FiniteModel).
+- **Terms and the certified unifier:** `TranscendentalSyntax/Terms/` holds terms (variables, symbols and pairs), substitution, and the 18 checked unification modules, the first part of the reconstructed library ([design](docs/reconstruction.md)). The retired finite-model experiments remain available at [commit `9308316`](https://github.com/synthetic-research/transcendental-syntax/tree/9308316/TranscendentalSyntax/FiniteModel).
 - **Bridge:** the `TranscendentalSyntax/BinaryUnifier*.lean` modules import
   both, to prove that the certified binary unifier is adequate for source
   unification. Each holds one stage of the proof, and
-  `BinaryUnifierCorrespondence` states the public results. CI typechecks it and audits its axioms; the root
-  does not import it. It does not oblige us to keep the legacy model
+  `BinaryUnifierCorrespondence` states the public results. The root imports it. It does not oblige us to keep the legacy model
   indefinitely.
 
 The provisional finite model must not import primary research modules,
@@ -98,10 +95,10 @@ each for a stated reason, and can be read at commit
 
 ## Certified binary unifier
 
-The 18 remaining `FiniteModel/` modules provide binary terms, finite unification,
+The 18 `Terms/` modules provide binary terms, finite unification,
 proof-carrying decisions, termination and the fuel-free solver
 `TotalExecutableUnifier.solve`. The `BinaryUnifierCorrespondence` bridge,
-which CI builds separately and audits with the libraries, proves
+which the root imports, proves
 source-scoped single-equation MGU existence for every signature. The primary
 library continues to require this as an explicit hypothesis instead of
 importing the bridge.
@@ -141,14 +138,13 @@ lake build
 ```
 
 This compiles the three libraries, `TranscendentalSyntax`, `Calibration`
-and `Experiments`; `FiniteModel/` is not imported by any of them. A GitHub
-Actions workflow runs the same build on pushes and pull requests, typechecks
-the bridge, and enforces the import boundaries above. Both builds use
+and `Experiments`. A GitHub
+Actions workflow runs the same build on pushes and pull requests and enforces the import boundaries above. Both builds use
 `lake build --wfail`, so any warning fails CI, including those of Lean's
 default linters and of its extra linter set (`linter.extra` in
 `lakefile.toml`); the linters run in the build, and there is no separate lint
 step. The workflow audits the axioms of every declaration in the
-three libraries, the bridge and its `FiniteModel` modules
+three libraries
 (`.github/scripts/CheckAxioms.lean`): it fails on `sorry`, `native_decide`, or
 any axiom other than `propext`, `Classical.choice` and `Quot.sound`, and a
 self-test checks that the audit reports a `sorry` planted in a new module of

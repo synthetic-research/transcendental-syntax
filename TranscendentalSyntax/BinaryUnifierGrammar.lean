@@ -109,7 +109,7 @@ def ScopedTerm.AtBinaryPosition
       ∃ xs : List (ScopedTerm σ V),
         encodeBinaryArgs (xs.map (encodeBinary code)) = b
   | .tag, b =>
-      ∃ h : Head σ, TranscendentalSyntax.Term.atom (some h) = b
+      ∃ h : Head σ, TranscendentalSyntax.Term.symbol (some h) = b
 
 /-- Two equation sides carry the same *kind* of binary subterm. -/
 def ScopedTerm.AlignedBinaryEquation
@@ -159,7 +159,7 @@ theorem ScopedTerm.aligned_var_has_source_rhs
       obtain ⟨xs, hx⟩ := hl
       cases xs with
       | nil =>
-          change TranscendentalSyntax.Term.atom none =
+          change TranscendentalSyntax.Term.symbol none =
             TranscendentalSyntax.Term.var z at hx
           cases hx
       | cons t ts =>
@@ -168,7 +168,7 @@ theorem ScopedTerm.aligned_var_has_source_rhs
           cases hx
   | tag =>
       obtain ⟨head, hh⟩ := hl
-      change TranscendentalSyntax.Term.atom (some head) =
+      change TranscendentalSyntax.Term.symbol (some head) =
         TranscendentalSyntax.Term.var z at hh
       cases hh
 
@@ -202,12 +202,12 @@ theorem ScopedTerm.aligned_pair_decomposition
               cases hu
           | app other otherArgs =>
               change TranscendentalSyntax.Term.pair
-                (.atom (some head))
+                (.symbol (some head))
                 (encodeBinaryArgs (List.ofFn (fun i =>
                   encodeBinary code (args i)))) =
                 TranscendentalSyntax.Term.pair a b at ht
               change TranscendentalSyntax.Term.pair
-                (.atom (some other))
+                (.symbol (some other))
                 (encodeBinaryArgs (List.ofFn (fun i =>
                   encodeBinary code (otherArgs i)))) =
                 TranscendentalSyntax.Term.pair c d at hu
@@ -225,13 +225,13 @@ theorem ScopedTerm.aligned_pair_decomposition
       obtain ⟨ys, hy⟩ := hr
       cases xs with
       | nil =>
-          change TranscendentalSyntax.Term.atom none =
+          change TranscendentalSyntax.Term.symbol none =
             TranscendentalSyntax.Term.pair a b at hx
           cases hx
       | cons x xs =>
           cases ys with
           | nil =>
-              change TranscendentalSyntax.Term.atom none =
+              change TranscendentalSyntax.Term.symbol none =
                 TranscendentalSyntax.Term.pair c d at hy
               cases hy
           | cons y ys =>
@@ -250,7 +250,7 @@ theorem ScopedTerm.aligned_pair_decomposition
               · exact ⟨.arguments, ⟨xs, hxR⟩, ⟨ys, hyR⟩⟩
   | tag =>
       obtain ⟨head, hh⟩ := hl
-      change TranscendentalSyntax.Term.atom (some head) =
+      change TranscendentalSyntax.Term.symbol (some head) =
         TranscendentalSyntax.Term.pair a b at hh
       cases hh
 

@@ -4,9 +4,9 @@ import Lean
 # CI check: the axioms of every project declaration
 
 Audits every declaration of the three libraries `TranscendentalSyntax`,
-`Calibration` and `Experiments`, including the bridge family
-`TranscendentalSyntax.BinaryUnifier*` and the `FiniteModel` modules it
-imports. It fails if any of them depends on an axiom other than `propext`,
+`Calibration` and `Experiments`, including the certified unifier under
+`TranscendentalSyntax/Terms/` and the bridge `TranscendentalSyntax.BinaryUnifier*`.
+It fails if any of them depends on an axiom other than `propext`,
 `Classical.choice` and `Quot.sound`; `sorry` and `native_decide` both
 introduce such axioms.
 
@@ -24,8 +24,7 @@ is in the set of each declaration that uses it directly. Since every project
 declaration is audited, a `sorry`, `native_decide` or `axiom` in the project is
 reported, though not necessarily at every declaration that depends on it.
 
-Run from the repository root after `lake build` and
-`lake build TranscendentalSyntax.BinaryUnifierCorrespondence`:
+Run from the repository root after `lake build`:
 
     lake env lean --run .github/scripts/CheckAxioms.lean
 
@@ -38,8 +37,7 @@ a use of it and a use of that use.
 open Lean
 
 /-- The project's libraries. Each has an aggregate root `L.lean` and its
-modules under `L/`; the bridge and `FiniteModel/` are under
-`TranscendentalSyntax/`. -/
+modules under `L/`. -/
 def libraries : List Name := [`TranscendentalSyntax, `Calibration, `Experiments]
 
 /-- The modules whose source files are under `dir`, at any depth. -/
