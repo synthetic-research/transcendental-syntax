@@ -119,7 +119,7 @@ When a model theory is established, it moves whole into `TranscendentalSyntax/Mo
 
 A move must preserve the mathematics, not only compile. CI checks this on every pull request, from the diff between its base and its head ([`migration.yaml`](../.github/workflows/migration.yaml)).
 
-**Modes.** [`migration_check.py`](../.github/scripts/migration_check.py) decides the mode from the `.lean` files of the two trees.
+**Modes.** [`migration_check.py`](../.github/scripts/migration_check.py) decides the mode from the two trees: from the rows a PR adds to [`declaration-moves.tsv`](declaration-moves.tsv), and otherwise from their `.lean` files.
 - **Pure migration:** the PR renames a `.lean` file, as git's rename detection finds it at 75% similarity, or it both deletes a `.lean` file and adds another, which may be a rename that git missed. The module map must pass the five checks below, and the ratchet applies under the map.
 - **Ordinary development:** no rename, and not both a deletion and an addition. The ratchet applies with the identity map. No inventory comparison gates the PR, so new modules with their rows in the map, and mathematical changes that discharge exceptions, pass.
 - **Declaration moves:** the PR moves declarations between files that stay in place, and adds a row for each to [`declaration-moves.tsv`](declaration-moves.tsv). The list's header is `declaration<TAB>from<TAB>to`, and each row gives a declaration's full name, as the inventory prints it, the module it leaves and the module it enters. The list is cumulative: in every mode, a PR fails if it deletes the list, removes or changes a row, or writes a line that is not a row. A PR that adds rows is in this mode whatever else it does, and the rows it adds are its moves. It passes only if:
@@ -149,7 +149,7 @@ A move must preserve the mathematics, not only compile. CI checks this on every 
 
 **The ratchet.** [`check_import_boundary.py`](../.github/scripts/check_import_boundary.py), given the base, requires every exception of the head to be the image under the map of an exception of the base. A new prohibited import that comes with a matching exception fails, and so does swapping one exception for another. A change to the DAG stays an ordinary reviewed diff; if it creates a break, the exception the break needs is new, and the ratchet rejects it. A base without any S0 metadata predates the ratchet, which then reports that and passes, so that the S0 PR itself can land.
 
-**The evidence.** Every run uploads the artifact `migration-evidence`, also when a check fails: the commits, the report of `migration_check.py` with the renames git proposed and their similarity, the validated map, the ratchet's output and, for a pure migration, both inventories and their comparison. GitHub keeps artifacts for the repository's retention period; the recorded commits let anyone take the inventories again. Before pushing, the author can run the same steps on two checkouts, where BASE, HEAD and OUT are absolute paths. The first four commands run in HEAD, the rest in BASE:
+**The evidence.** Every run uploads the artifact `migration-evidence`, also when a check fails: the commits, the report of `migration_check.py` with the renames git proposed and their similarity, the validated map, the ratchet's output and, for a pure migration or a declaration move, both inventories and their comparison. A declaration move's evidence also has its moves, and its local procedure differs from the one below in three commands (see its item under **Modes**). GitHub keeps artifacts for the repository's retention period; the recorded commits let anyone take the inventories again. Before pushing, the author can run the same steps on two checkouts, where BASE, HEAD and OUT are absolute paths. The first four commands run in HEAD, the rest in BASE:
 
     python3 .github/scripts/migration_check.py BASE HEAD OUT
     python3 .github/scripts/check_import_boundary.py . --base BASE --map OUT/module-map.tsv
@@ -163,11 +163,12 @@ A move must preserve the mathematics, not only compile. CI checks this on every 
 Each inventory takes one to three minutes after the build.
 
 **What the checks do not cover.** The inventory is not a complete equivalence check.
-- For every constant it records its modules, kind, type hash (binder names included), value hash, axioms, reducibility (the attribute, and the kernel's hints for a definition), and whether it is an instance or a simp lemma.
+- For every constant it records its modules, kind, type hash (binder names included), value hash, axioms, reducibility (the attribute, and the kernel's hints for a definition), and whether it is an instance or a simp lemma. For a declaration move, it also records which constant Lean generated a constant from, and how (its parent and origin), and it keys shared auxiliaries by their content.
 - It records no other attribute (such as `@[ext]`), no compiled code nor the attributes that steer it (such as `@[implemented_by]`), no notation, macro or parser beyond the constants that declare them, and no other environment extension.
 - The value hash is Lean's own `Expr.hash`, of 32 bits, and ignores binder names; the type hash has 64 bits. A change escapes only through a collision.
 - The source check covers the syntax of a pure move: no `.lean` file changes but for import lines and module names. Since the text is the same, so are the attributes, notations and compiled code it declares, but only as far as the same text elaborates alike under the new imports. Where imports change what elaboration does, the inventory sees it in types, values, reducibility and the two attributes, and nothing sees the rest.
 - The source check permits a moved module's name wherever its spelling appears, code included; the inventory catches any effect on declarations.
+- A declaration move has no source check. Only the inventory checks it, so a change that the inventory does not record (the second bullet's) passes, in the moved text as anywhere else in the PR. The review must look for such changes.
 - Files other than `.lean` files, such as the map, the roles file and the documentation, are reviewed diffs. `check_import_boundary.py` checks them against the head, and the ratchet checks the exceptions against the base.
 
 **What a move PR contains.**
@@ -177,6 +178,14 @@ Each inventory takes one to three minutes after the build.
 - The CI constants that name the moved paths.
 
 Nothing else: no renames, no statement changes, no proof simplifications and no unrelated changes. A move onto a path that another file leaves in the same PR looks to git like a change in place, and fails the source check; such moves go in two PRs.
+
+**What a declaration move PR contains.**
+- The moved declarations, in the modules they enter, and the import lines that follow them.
+- A row in `declaration-moves.tsv` for each moved declaration.
+- For each new module that a move enters: its docstring, and its rows in the roles file, the units file, the blueprint's §4 and the root.
+- The references to the moved declarations' modules: the blueprint's §2 tokens and docstring mentions.
+
+Nothing else, as for a file move.
 
 **Renames** of declarations go in separate PRs. CI does not gate them on the inventory, since they rename no file: their author compares the inventories by hand, with an allow-file that lists exactly what they change, and records the result in the PR.
 
