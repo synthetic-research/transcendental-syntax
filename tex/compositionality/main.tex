@@ -119,7 +119,8 @@ Stellar resolution, the model of computation that Eng and Seiller extracted
 from Girard's transcendental syntax, executes a constellation by keeping the
 actualisations of its correct saturated diagrams. Its compositional laws,
 partial pre-execution, confluence and associativity, are stated in the sources
-under premises that restrict what constellations share. On a ray-injective
+under premises that restrict what constellations share, or, for the thesis's
+confluence theorem, under none. On a ray-injective
 reconstruction of the calculus, formalised in Lean, we show that these laws
 fail as printed, with witnesses that meet their premises, and that the failures
 come from three kinds of information that execution discards: which partners a
@@ -181,7 +182,8 @@ first must not change what the rest can observe.
 
 The sources prove a partial pre-execution lemma, a confluence theorem,
 associativity, the trefoil property and an adjunction, under premises that
-restrict the variables or the rays that constellations share. They also know
+restrict the variables or the rays that constellations share; the thesis states
+confluence without a premise. They also know
 that some restriction is needed: ES2022 shows ``that associativity fails when
 execution is treated as a binary operator on constellations''
 \cite[p.~50]{EngSeiller2022}. We show that the printed premises do not
@@ -721,7 +723,9 @@ when both bracketings are faithful, and fails when exactly one of them is.
 The invariance of orthogonality under execution
 \cite[Lemma~5.2, p.~45]{EngSeiller2022} compares the same observable of $U$
 and $S$ for $\Psi = \Phi$, since ES2022's orthogonalities are properties of
-$\Ex(\Phi_1 \uplus \Phi_2)$ \cite[Def.~5.1, p.~44]{EngSeiller2022}. Finally,
+$\Ex(\Phi_1 \uplus \Phi_2)$, and for $\perp^R$ of
+$\mathrm{Roots}(\Phi_1 \uplus \Phi_2)$ \cite[Def.~5.1, p.~44]{EngSeiller2022}.
+Finally,
 \emph{colour bracketing} compares $\Ex_B(\Ex_A(\Phi))$ with
 $\Ex_{A \cup B}(\Phi)$ for disjoint selections, as in the confluence theorem
 \cite[Thm.~3.18, p.~29]{EngSeiller2022}.
@@ -796,7 +800,8 @@ side in the union, while the first stage commits it to its partners in $\Psi$.
 \begin{example}[Competition]\label{ex:competition}
 \leavevmode
 \begin{enumerate}
-\item \emph{On counts} (triple $A'$): $\Psi = [+c] + [-c]$ and
+\item \emph{On counts} (the right bracketing of the triple
+  $A' := ([-c] + [+c], [+c] + [-c], \emptyset)$): $\Psi = [+c] + [-c]$ and
   $\Psi' = [-c] + [+c]$. The union has four classes, one for each pairing of a
   $+c$ with a $-c$, all with entry $[\,]$. Since $\Ex(\Psi) = [\,]$, the
   staged execution has two classes, $[\,]$ and the pair inside $\Psi'$. So
@@ -931,7 +936,8 @@ formalised as such.
 \toprule
 Statement & Premise & Witness and mechanism & Lean (main aece8687) \\
 \midrule
-ES2022 Lemma~3.17 (p.~28) & Def.~3.15$^\dagger$ &
+ES2022 Lemma~3.17 (p.~28) & Def.~3.15$^\dagger$; at $\Phi' = \emptyset$ for
+  the colour-bracketing witnesses &
   $[+c] + [-c]$ against $[-c]$: consumption; the colour-bracketing
   witnesses above: instantiation, witness symmetry &
   \lean{SharedRayCounterexample.lemma3\_17\_fails},
@@ -982,8 +988,8 @@ ES2022 Thm.~5.21 (p.~50) & Def.~3.15$^\dagger$ &
   \lean{TrefoilCounterexample.trefoil\_roots\_fails\_holds},
   \lean{TrefoilCounterexample.trefoil\_fin\_fails\_holds} \\
 ES2022 Cor.~5.22 (p.~51) & Def.~3.15$^\dagger$ &
-  $([+c], [-c], [-c])$ and $([+c, +d], [-c], [-c, -d])$: consumption; the
-  instantiation example: instantiation &
+  $([+c], [-c], [-c])$, on sets, and $([+c, +d], [-c], [-c, -d])$:
+  consumption; the instantiation example: instantiation &
   \lean{AdjunctionCounterexample.Sets.adjunction\_fails},
   \lean{AdjunctionCounterexample.Classes.adjunction\_fails\_fin},
   \lean{AdjunctionCounterexample.Classes.adjunction\_fails\_one},
@@ -996,7 +1002,9 @@ Thesis \S69.44 (p.~331) & \S64.7$^\dagger$ &
   counts, with an inert third party &
   as for Thm.~5.21, the last three \\
 Thesis \S69.46 (p.~331) & \S64.7$^\dagger$, read over
-  $\Phi_a \uplus \Phi_b$ & as for Cor.~5.22 &
+  $\Phi_a \uplus \Phi_b$ & as for Cor.~5.22, except that $([+c], [-c], [-c])$
+  separates the two sides only on sets, while the thesis counts classes
+  (\S\S69.3--69.4) &
   \lean{TrefoilCounterexample.adjunction69\_46\_fails\_holds}, for the two
   consumption triples, with no link across $\Phi_a$ and $\Phi_b$ as a
   surrogate for the premise; for the instantiation example, as for
@@ -1006,9 +1014,10 @@ Thesis \S69.46 (p.~331) & \S64.7$^\dagger$, read over
 \caption{Compositional statements that fail as printed. All witnesses are
 ground except the instantiation witnesses. Mechanisms as in
 Section~\ref{sec:mechanisms}; $\perp^1$, $\perp^R$ and $\perp^{\mathrm{fin}}$ are
-the orthogonalities of ES2022's Definition~5.1, read on sets of entries or
-counting classes, and ``both counts'' means both readings. In $[d]$, the ray
-$d$ is uncoloured; in $\pm d$, $d$ is a colour.}
+the orthogonalities of ES2022's Definition~5.1 (for the thesis, those of its
+\S69.4, on $\mathrm{AEx}$), read on sets of entries or counting classes, and
+``both counts'' means both readings. In $[d]$, the ray $d$ is uncoloured; in
+$\pm d$, $d$ is a colour.}
 \label{tab:audit}
 \end{table}
 % Lean's W (TrefoilCounterexample.starW) is [+b, -b, -e], over the signature
@@ -1049,7 +1058,15 @@ of entries and counting classes (Table~\ref{tab:audit}).
 \emph{ES2022 Definition~3.15.} The set of shared variables is empty for
 constellations without variables, so every ground witness meets the premises
 $\Phi \Cap_{A \cup B} \Phi' = \emptyset$ and
-$\Phi_1 \Cap_A \Phi_2 \Cap_A \Phi_3 = \emptyset$. In the instantiation example,
+$\Phi_1 \Cap_A \Phi_2 \Cap_A \Phi_3 = \emptyset$. ES2022 glosses the two-party
+premise more strongly: for disjoint behaviours, ``there is no path from one
+constellation to the other in $\mathfrak{D}[\Phi_A \uplus \Phi_B]$''
+\cite[p.~49]{EngSeiller2022}. The two-party ground witnesses of Lemmas~3.17
+and~5.2 link across the two parties, so they meet the premise as
+Definition~3.15 prints it but not that gloss. Under the gloss, Lemma~5.2 has
+no witness here, Lemma~3.17 still fails through the colour-bracketing
+witnesses, at $\Phi' = \emptyset$, and the witnesses of Corollary~5.22 meet the
+gloss too. In the instantiation example,
 read as the adjunction triple $(\Phi_f, \Phi_a, \Phi_b) =
 ([-c(X), +e(X)], [+c(a)], [-e(b)] + [d])$, Lean proves that $\Phi_a$ and
 $\Phi_b$ have no variable; that this meets the premise
@@ -1064,7 +1081,8 @@ empties the set of \S64.7 is our reading. The two-party premise of \S69.46,
 $\Cap_C(\Phi_a, \Phi_b) = \emptyset$, read over $\Phi_a \uplus \Phi_b$ as its
 notation suggests, holds for the witnesses of Corollary~5.22 under every
 reading, since their $\Phi_a$ and $\Phi_b$ do not link to each other (record
-7522064441). For the two consumption triples Lean proves that no ray of
+7522064441); read over $\Phi_f \uplus \Phi_a \uplus \Phi_b$ with walks, it would
+exclude them. For the two consumption triples Lean proves that no ray of
 $\Phi_a$ is dual to a ray of $\Phi_b$ (\lean{RawConstellation.NoLinkAcross}),
 again as a surrogate for the premise. Two-party premises are delicate in
 general: read with walks, a single link between $\Phi$ and $\Phi'$ makes both of
@@ -1085,7 +1103,8 @@ can make associativity hold.
 % status: hand result, reported (PSR, record 7522064441); immediate
 
 \paragraph{What the sources diagnose.}
-Both sources identify competition between two parties. ES2022 writes that
+Both sources identify competition and consumption between two parties. ES2022
+writes that
 ``The problem is that stars from two disjoint constellations can alter a same
 variable and a partial execution will erase some potential connexions which
 were present'' \cite[p.~27]{EngSeiller2022}, and the thesis that ``stars from
@@ -1099,7 +1118,9 @@ the same problem exists'' \cite[p.~50]{EngSeiller2022}, where [98] and [99] are
 related-work survey (record 7522065264), we did not find drop-out or
 instantiation as separate routes, the failure of confluence at
 $\Phi' = \emptyset$, the effect on multiplicities, or the observation that
-three-way premises are vacuous when one party is inert.
+three-way premises are vacuous when one party is inert. The thesis does use the
+mechanism behind drop-out, non-saturation, to erase a constellation by design:
+its black holes \cite[\S62.5, pp.~294--295]{Eng2023}.
 % The survey's caveat (record 7522065264) applies: this is a statement about the sources searched,
 % not a proof that these observations are new.
 
@@ -3508,17 +3529,27 @@ diagnosis, which Section~\ref{sec:audit} quotes: ES2022 and the thesis both
 identify competition and consumption between two parties, and ES2022
 compares the problem with ``the idea of mutual exclusion in concurrent
 programming'' \cite[p.~27]{EngSeiller2022}. The failures they exhibit are
-unrestricted ones, which motivate their premises (ES2022 Figures~20 and~32, and
-the thesis's Figures~64.1 and~69.2). The thesis is
+presented as unrestricted ones, which motivate their premises (ES2022
+Figures~20 and~32, and the thesis's Figures~64.1 and~69.2). Yet Figure~32 meets
+the premise of ES2022's Theorem~5.20 as Definition~3.15 prints it, an
+intersection over all pairs of constellations \cite[p.~28]{EngSeiller2022},
+since its second and third constellations share no variable; the proof of
+Theorem~5.20 reads the premise as ``no variable is shared by the three
+constellations'' \cite[p.~50]{EngSeiller2022}, which Figure~32 does not meet.
+% status: hand check by the coordinator (2026-12-09), from ES2022 p. 28 (the
+% n-ary notation is the intersection over all pairs i, j) and p. 50 (Figure
+% 32: [X, +c(X)], [-c(l.X)], [-c(r.X)]; the last two have no edge between
+% them), prompted by the fidelity audit.
+The thesis is
 also aware that the trefoil property depends on these statements: ``This
 trefoil property is often the consequence of associativity of binary execution
 which itself comes from confluence. Both only hold under some conditions as
 explained above'' \cite[\S65.4, p.~304]{Eng2023}. What we did not find in the
-sources searched is listed at the end of Section~\ref{sec:audit}: witnesses
-that meet the printed premises, drop-out and instantiation as separate routes,
-the effect on multiplicities, and the observation that a three-way premise is
-vacuous when one party is inert. ES2020 states associativity under a premise
-on locations \cite[Thm.~68]{EngSeiller2020}; we have not checked whether our
+sources searched is listed at the end of Section~\ref{sec:audit}: drop-out and
+instantiation as separate routes, the failure of confluence at
+$\Phi' = \emptyset$, the effect on multiplicities, and the observation that a
+three-way premise is vacuous when one party is inert. ES2020 states
+associativity under a premise on locations \cite[Thm.~68]{EngSeiller2020}; we have not checked whether our
 witnesses meet that premise.
 % The survey records an unchecked reading that triple A meets ES2020
 % Thm 68's premise; it asks for a check before the paper cites it, so the
@@ -3552,16 +3583,16 @@ constat/performance'', and goes on ``as if Church-Rosser were completely
 unproblematic. This is slightly incorrect'' \cite[p.~8]{Girard2016TS2}; among
 its open questions, ``Church-Rosser remains slightly awkward''
 \cite[p.~13]{Girard2016TS2}. We did not find a proof of the compositionality
-of cut in the four papers on transcendental syntax. In November 2026 Girard
+of cut in the four papers on transcendental syntax. In June 2024 Girard
 replaced the repair (``Ce qui suit remplace le bricolage peu satisfaisant de
-[3]'', where [3] is TS~I) by \emph{invisible stars}. A normal form keeps the
+[1]'', where [1] is TS~I) by \emph{invisible stars}. A normal form keeps the
 residual stars of correct diagrams, including those that still carry the
 colours being eliminated; removing the rays of those colours leaves an
 invisible star, as does a diagram that uses invisible stars; and only the stars
 maximal for inclusion are retained. Girard states that this is ``exactement ce
 qu'il manquait pour obtenir Church-Rosser'', and that the proof that a normal
 form is a constellation can be adapted, ``mais je n'ai pas v\'erifi\'e les
-d\'etails'' \cite[p.~7]{Girard2026Wo}. We have not compared invisible stars
+d\'etails'' \cite[p.~7]{Girard2024Wo}. We have not compared invisible stars
 with Section~\ref{sec:enriched}. The Eng--Seiller papers and the thesis do not
 mention explicit forms.
 % The extra stars are printed with coloured variables, which the text
@@ -3620,8 +3651,10 @@ carries along, does so. For paths that visit no vertex twice, ``the mismatch
 comes from the fact that execution forgets about some information'', and a
 coherence relation repairs it again \cite[\S10.4, pp.~186--187]{Seiller2024HDR}.
 % The IG statements are paraphrased from the survey, which read IG-M
-% (Prop 12, and p. 8 on delocation); the survey notes an unresolved
-% mismatch between ES2022's "[99, Theorem 24]" and the numbering of IG-A.
+% (Prop 12, and p. 8 on delocation). The fidelity audit (2026-12-09) found
+% that in IG-A arXiv v5 Theorem 24 is the trefoil property and Corollary 40
+% the homothety lemma, so it is ES2022's "[99, Theorem 40]" for the trefoil
+% property (p. 50) that does not match; the APAL numbering is unchecked.
 
 Several abstract frameworks for linear realisability take an associative
 execution as an axiom: Seiller's habilitation \cite[Def.~10.1.1]{Seiller2024HDR},
@@ -3634,8 +3667,9 @@ results qualify that use: on the reconstruction of
 Section~\ref{sec:calculus}, stellar execution is associative on the
 bracketings that meet conditions such as those of
 Section~\ref{sec:conditions}, not in general.
-% Paraphrased from the survey, which read these definitions; we have no
-% text files for these sources.
+% The fidelity audit (2026-12-09) checked these against the PDFs in the
+% survey's folders: the habilitation's Def 10.1.1 (p. 175) and Ch. 10
+% (p. 191), LPS Def 10 and p. 3, GJST Def 11 (v1 and v2).
 
 Maestracci and Seiller decompose execution in interaction graphs into three
 steps: ``Gluing composes programs without loss of information, saturation
@@ -3699,9 +3733,10 @@ analogies; we prove nothing about them.
   executes nothing, so it has no counterpart of drop-out, instantiation or
   rigidity; its known difficulty is divergence, which hiding can introduce
   \cite[p.~83]{Roscoe1997}. Maximal observables are the closer analogue of
-  saturation: traces with deadlocks, which keep only maximal runs, are not a
-  congruence for parallel composition, and failures, which record what a
-  process can still refuse, repair this \cite[pp.~184--185]{Roscoe1997}.
+  saturation: a model that records, besides the traces, the traces on which a
+  process can deadlock is not a congruence for parallel composition with
+  synchronisation, and failures, which record what a process can still refuse,
+  repair this \cite[\S8.1, pp.~184--185]{Roscoe1997}.
   Saturation keeps only maximal diagrams, and the support of
   Section~\ref{sec:enriched} keeps the templates against which a free ray
   counts as linkable, those of stars that dropped out included. Unlike a
@@ -3742,6 +3777,10 @@ analogies; we prove nothing about them.
 % Maestracci's thesis; the coordinator checked every quotation above against
 % those texts. Not read: Abramsky--Jagadeesan's associativity proof, the
 % published version of Etalle--Gabbrielli, Maestracci's thesis itself.
+% Wo: the survey read the revision of 24 November 2026; a review pointed to
+% a version of 19 June 2024, and the Internet Archive's capture of 22 June
+% 2024 has the same Section 2.1.3, p. 7, except that it cites TS I as [1]
+% where the revision has [3] (coordinator, 2026-12-09).
 
 \subsection{Mechanisation}
 
