@@ -263,4 +263,305 @@ noncomputable def DiagramOver.PartPredicate.widen_decompose_isomorphism {Ψ : Co
 theorem HidingRoundTrip.gluingWidening : HidingRoundTrip.GluingWidening (σ := σ) :=
   fun _ _ _ _ G h01 h1S => ⟨G.widen_glued h01 h1S, G.widen_part h01 h1S, G.widen_linkEnd h01 h1S⟩
 
+/-! ## The expansion of the contraction, part by part -/
+
+namespace HidingRoundTrip
+
+section Parts
+
+open HidingContraction
+
+variable (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists σ (Fin n))
+  {X W : EnrichedObject σ} {A B : Bool → Nat → Prop} {δ : PresentedDiagram (X.union W).values B}
+  (H : ComponentHypotheses X W A B δ) (hWobj : W.values.Objective)
+
+/-- The expansion of `con(δ)`, as a gluing (`BlockExpansion.gluing`). -/
+noncomputable abbrev expansionGluing : Gluing (X.union W).values B B :=
+  BlockExpansion.gluing (HidingExpansion.block X W hMGU H.subset) (con hMGU H hWobj)
+    (con_rayInjective hMGU H hWobj)
+
+/-- The `A`-decomposition of `δ`, widened to `B` (`Gluing.widen`). -/
+noncomputable abbrev widenedDecomposition : Gluing (X.union W).values B B :=
+  ((hidingParts A δ).decompose H.subset H.rayInjective).widen H.subset fun _ _ h => h
+
+/-- The contracted star of a component at the stars of `X` is at `2·natCode κ`, for its class
+`κ`. -/
+theorem contractedStar_val_of_even {k : Fin (hidingParts A δ).partCount}
+    (hk : firstLabel A δ k % 2 = 0) :
+    (contractedStar hMGU H k).occurrence.val = 2 * (xClass H k hk).val.val.natCode := by
+  rw [contractedStar_of_even hMGU H hk]
+  rfl
+
+/-- The contracted star of a vertex at a star of `W` is at the vertex's own index. -/
+theorem contractedStar_val_of_odd {k : Fin (hidingParts A δ).partCount}
+    (hk : ¬ firstLabel A δ k % 2 = 0) :
+    (contractedStar hMGU H k).occurrence.val = firstLabel A δ k := by
+  rw [contractedStar_of_odd hMGU H hk]
+  exact wContracted_occurrence H hMGU hk
+
+theorem contractedStar_odd {k : Fin (hidingParts A δ).partCount}
+    (hk : ¬ firstLabel A δ k % 2 = 0) : (contractedStar hMGU H k).occurrence.val % 2 = 1 := by
+  rw [contractedStar_val_of_odd hMGU H hk]
+  exact firstLabel_odd hk
+
+/-- **The expansion's block at a component at the stars of `X` is the copy of the chosen
+presentation of its class** (`HidingExpansion.copiesAtResiduals`). -/
+theorem block_of_even {k : Fin (hidingParts A δ).partCount} (hk : firstLabel A δ k % 2 = 0) :
+    (HidingExpansion.block X W hMGU H.subset (contractedStar hMGU H k).occurrence).diagram =
+      (HidingExpansion.copyMap X W H.subset ((xClass H k hk).chosenPresentation hMGU)).diagram :=
+  (HidingExpansion.copiesAtResiduals hMGU X W A B H.subset _ (xClass H k hk)
+    (contractedStar_val_of_even hMGU H hk)).1
+
+/-- **The expansion's block at a vertex at a star of `W` is the one-vertex diagram on that star**
+(`HidingExpansion.singlesAtContext`). -/
+theorem block_of_odd {k : Fin (hidingParts A δ).partCount} (hk : ¬ firstLabel A δ k % 2 = 0) :
+    (HidingExpansion.block X W hMGU H.subset (contractedStar hMGU H k).occurrence).diagram =
+      PresentedDiagram.single B (HidingExpansion.contextOcc X W hMGU
+        (contractedStar hMGU H k).occurrence (contractedStar_odd hMGU H hk)) :=
+  HidingExpansion.singlesAtContext hMGU X W A B H.subset _ (contractedStar_odd hMGU H hk)
+
+/-- **The block at the residual of a class has, at each position, the free port of the class's
+chosen presentation there**: the block is the copy of that presentation (`HidingExpansion.block_even`,
+with the class read back from its code by `EnrichedClass.natCode_injective`), whose free ports are
+the presentation's (`HidingExpansion.copyBlock_port`). -/
+theorem block_port_of_class (hAB : ∀ p f, A p f → B p f)
+    (o : ((X.hide hMGU A).union W).values.Occurrence) (κ : EnrichedClass X A)
+    (ho : o.val = 2 * κ.val.val.natCode) (z : Fin (((X.hide hMGU A).union W).values.starAt o).1)
+    (w : Fin (κ.chosenPresentation hMGU).residual.values.1) (hzw : z.val = w.val) :
+    ((HidingExpansion.block X W hMGU hAB o).port.forward z).val.vertex.val =
+        ((κ.chosenPresentation hMGU).diagram.freePortOrder.forward w).val.vertex.val ∧
+      ((HidingExpansion.block X W hMGU hAB o).port.forward z).val.position =
+        ((κ.chosenPresentation hMGU).diagram.freePortOrder.forward w).val.position := by
+  have h : o.val % 2 = 0 := by omega
+  have hκ : HidingExpansion.hiddenClass X W hMGU o h = κ :=
+    EnrichedClass.natCode_injective (X := X) (B := A) (by
+      have := HidingExpansion.two_mul_hiddenClass_natCode X W hMGU o h
+      show (HidingExpansion.hiddenClass X W hMGU o h).val.val.natCode = κ.val.val.natCode
+      omega)
+  subst hκ
+  rw [HidingExpansion.block_even X W hMGU hAB o h]
+  have hp := HidingExpansion.copyBlock_port X W hAB
+    ((HidingExpansion.hiddenClass X W hMGU o h).chosenPresentation hMGU)
+    (Fin.cast (congrArg Sigma.fst (HidingExpansion.starAt_even X W hMGU o h)) z)
+  have hw : Fin.cast (congrArg Sigma.fst (HidingExpansion.starAt_even X W hMGU o h)) z = w :=
+    Fin.ext hzw
+  subst hw
+  exact ⟨congrArg (fun p => p.vertex.val) hp, congrArg RayPort.position hp⟩
+
+include H in
+/-- A component at the stars of `X` has even labels (Step 0, `EnrichedObject.component_even`), so
+halving and doubling gives each label back. -/
+theorem two_mul_label_div_two {k : Fin (hidingParts A δ).partCount}
+    (hk : firstLabel A δ k % 2 = 0)
+    (v : Fin ((hidingParts A δ).decompositionPart k).presentation.graph.vertexCount) :
+    2 * (((hidingParts A δ).decompositionPart k).presentation.map.vertex v / 2) =
+      ((hidingParts A δ).decompositionPart k).presentation.map.vertex v := by
+  have h : ((hidingParts A δ).decompositionPart k).presentation.map.vertex v % 2 = 0 :=
+    X.component_even W H.avoids (presentedDiagramOver δ) hk v
+  omega
+
+/-- **The part isomorphism at a component at the stars of `X`**: the copy of the chosen
+presentation of the component's class is isomorphic to the component, for `B`. It is the chosen
+isomorphism `φ_β` (`HidingContraction.xIso`), after the transport of the presentation onto the
+values of `X` (`DiagramOver.transportFixesIsomorphism`), moved to the even indices
+(`DiagramOverIsomorphism.relabel`), then the component moved back from `X`
+(`PresentedDiagram.relabelBackIsomorphism`), all for `B` (`DiagramOverIsomorphism.mono`). -/
+noncomputable def xPartIso (k : Fin (hidingParts A δ).partCount) (hk : firstLabel A δ k % 2 = 0) :
+    DiagramOverIsomorphism
+      (presentedDiagramOver
+        (HidingExpansion.copyMap X W H.subset ((xClass H k hk).chosenPresentation hMGU)).diagram)
+      (presentedDiagramOver (((hidingParts A δ).decompositionPart k).mono H.subset)) :=
+  DiagramOverIsomorphism.mono
+    ((DiagramOverIsomorphism.relabel (R' := (X.union W).values)
+        (δ := ((xClass H k hk).chosenPresentation hMGU).diagram.onRaw)
+        (ε := componentDiagram X W δ k (xComponentAt H hk))
+        ((((xClass H k hk).chosenPresentation hMGU).diagram.transportFixesIsomorphism
+          (((xClass H k hk).chosenPresentation hMGU).diagram.represent_fixes rfl)).trans
+          (xIso hMGU H k hk))
+        (fun i => 2 * i) (fun _ => X.values.disjointUnion_even W.values _)
+        (fun _ => X.values.disjointUnion_even W.values _)).trans
+      (((hidingParts A δ).decompositionPart k).relabelBackIsomorphism (· / 2) (fun i => 2 * i)
+        (xComponentAt H hk) (fun _ => X.values.disjointUnion_even W.values _)
+        (two_mul_label_div_two H hk)))
+    H.subset
+
+/-- It moves vertices as the chosen isomorphism `φ_β` does. -/
+theorem xPartIso_vertex (k : Fin (hidingParts A δ).partCount) (hk : firstLabel A δ k % 2 = 0)
+    (a : Fin ((xClass H k hk).chosenPresentation hMGU).diagram.graph.vertexCount) :
+    (xPartIso hMGU H k hk).vertex.forward a = (xIso hMGU H k hk).vertex.forward a :=
+  rfl
+
+/-- **The part isomorphism at a vertex at a star of `W`**: the one-vertex diagram on its star and
+the part, which has one vertex, at that star, and no edge (Step 0, `HidingContraction.w_local`,
+`HidingContraction.w_edgeCount`), for `B`. -/
+def wPartIso {k : Fin (hidingParts A δ).partCount} (hk : ¬ firstLabel A δ k % 2 = 0)
+    (u : (X.union W).values.Occurrence) (hu : u.val = firstLabel A δ k) :
+    DiagramOverIsomorphism (presentedDiagramOver (PresentedDiagram.single B u))
+      (presentedDiagramOver (((hidingParts A δ).decompositionPart k).mono H.subset)) where
+  vertex :=
+    { forward := fun _ => (hidingParts A δ).firstLocal k
+      backward := fun _ => ⟨0, Nat.zero_lt_one⟩
+      leftInv := fun a => Fin.ext (Nat.lt_one_iff.mp (show a.val < 1 from a.isLt)).symm
+      rightInv := fun b => (w_local H hk b).symm }
+  edge :=
+    { forward := fun f => Fin.elim0 f
+      backward := fun f => (Nat.not_lt_zero _ (Nat.lt_of_lt_of_eq f.isLt (w_edgeCount H hk))).elim
+      leftInv := fun f => Fin.elim0 f
+      rightInv := fun f => (Nat.not_lt_zero _ (Nat.lt_of_lt_of_eq f.isLt (w_edgeCount H hk))).elim }
+  starLabel _ := hu
+  rayLink f := Fin.elim0 f
+
+/-- **The isomorphism of each part of the expansion of `con(δ)` onto the part of the widened
+decomposition**: at a component at the stars of `X`, `xPartIso`; at a vertex at a star of `W`,
+`wPartIso`. The paper's "through the inverses of the `φ_β`". -/
+noncomputable def partIso (k : Fin (hidingParts A δ).partCount) :
+    DiagramOverIsomorphism ((expansionGluing hMGU H hWobj).partOver rfl k)
+      ((widenedDecomposition H).partOver rfl k) :=
+  if hk : firstLabel A δ k % 2 = 0 then
+    (DiagramOverIsomorphism.ofEq (congrArg presentedDiagramOver (block_of_even hMGU H hk))).trans
+      (xPartIso hMGU H k hk)
+  else
+    (DiagramOverIsomorphism.ofEq (congrArg presentedDiagramOver (block_of_odd hMGU H hk))).trans
+      (wPartIso H hk _ (contractedStar_val_of_odd hMGU H hk))
+
+theorem partIso_of_even {k : Fin (hidingParts A δ).partCount} (hk : firstLabel A δ k % 2 = 0) :
+    partIso hMGU H hWobj k =
+      (DiagramOverIsomorphism.ofEq (congrArg presentedDiagramOver (block_of_even hMGU H hk))).trans
+        (xPartIso hMGU H k hk) :=
+  dite_eq_left hk
+
+theorem partIso_of_odd {k : Fin (hidingParts A δ).partCount} (hk : ¬ firstLabel A δ k % 2 = 0) :
+    partIso hMGU H hWobj k =
+      (DiagramOverIsomorphism.ofEq (congrArg presentedDiagramOver (block_of_odd hMGU H hk))).trans
+        (wPartIso H hk _ (contractedStar_val_of_odd hMGU H hk)) :=
+  dite_eq_right hk
+
+/-- **The isomorphism of a part carries the expansion's free port at each position of the
+contracted star to the part's free port there** (`PartContraction.contractedPort`): at a component
+at the stars of `X`, both are the free port of the chosen presentation at that position, carried
+by `φ_β` (`block_port_of_class`, `HidingContraction.xContracted_port`); at a vertex at a star of
+`W`, both are the position at the one vertex. -/
+theorem partIso_port (k : Fin (hidingParts A δ).partCount)
+    (z z' : Fin (((X.hide hMGU A).union W).values.starAt (contractedStar hMGU H k).occurrence).1)
+    (hz : z.val = z'.val) :
+    mapRayPort (partIso hMGU H hWobj k).vertex
+        ((HidingExpansion.block X W hMGU H.subset
+          (contractedStar hMGU H k).occurrence).port.forward z).val =
+      ((PartContraction.contractedPort (contractedStar hMGU H) k).forward z').val := by
+  by_cases hk : firstLabel A δ k % 2 = 0
+  · have hR : ∀ z'' : Fin (((X.hide hMGU A).union W).values.starAt
+          (contractedStar hMGU H k).occurrence).1,
+        ∃ w : Fin ((xClass H k hk).chosenPresentation hMGU).residual.values.1,
+          w.val = z''.val ∧ ((PartContraction.contractedPort (contractedStar hMGU H) k).forward
+            z'').val = mapRayPort (xIso hMGU H k hk).vertex
+              (((xClass H k hk).chosenPresentation hMGU).diagram.freePortOrder.forward w).val := by
+      unfold PartContraction.contractedPort
+      rw [contractedStar_of_even hMGU H hk]
+      intro z''
+      exact ⟨_, RawStar.VariantMap.ofEq_rays_val _ z'', xContracted_port hMGU H k hk z''⟩
+    obtain ⟨w, hw, hRw⟩ := hR z'
+    have hports := block_port_of_class hMGU H.subset (contractedStar hMGU H k).occurrence
+      (xClass H k hk) (contractedStar_val_of_even hMGU H hk) z w (hz.trans hw.symm)
+    rw [hRw, partIso_of_even hMGU H hWobj hk]
+    refine RayPort.ext ?_ hports.2
+    exact congrArg (xIso hMGU H k hk).vertex.forward
+      (Fin.ext ((DiagramOverIsomorphism.ofEq_vertex _ _).trans hports.1))
+  · have hR : ∀ z'' : Fin (((X.hide hMGU A).union W).values.starAt
+          (contractedStar hMGU H k).occurrence).1,
+        ((PartContraction.contractedPort (contractedStar hMGU H) k).forward z'').val =
+          ⟨(hidingParts A δ).firstLocal k, z''.val⟩ := by
+      unfold PartContraction.contractedPort
+      rw [contractedStar_of_odd hMGU H hk]
+      intro z''
+      exact (congrArg Subtype.val (((hidingParts A δ).decompositionPartOver k).freePortOrder.rightInv
+        ((wPorts H hk).forward ((RawStar.VariantMap.ofEq (RawConstellation.disjointUnion_starAt_inr
+          (X.hide hMGU A).values W.values (wOcc hk))).rays.forward z'')))).trans
+        (RayPort.ext rfl (RawStar.VariantMap.ofEq_rays_val _ z''))
+    rw [hR z', partIso_of_odd hMGU H hWobj hk]
+    refine RayPort.ext rfl ?_
+    show ((HidingExpansion.block X W hMGU H.subset
+      (contractedStar hMGU H k).occurrence).port.forward z).val.position = z'.val
+    rw [HidingExpansion.block_odd X W hMGU H.subset _ (contractedStar_odd hMGU H hk)]
+    exact hz
+
+/-- The part at an end of an edge of `con(δ)` is the part at that end of the link. -/
+theorem endVertex_con (j : Fin (hidingParts A δ).links.length) (b : Bool) :
+    BlockExpansion.endVertex (con hMGU H hWobj) j b =
+      PartContraction.linkEndPart (hidingParts A δ) j b := by
+  cases b <;> rfl
+
+/-- An end of a link of the widened decomposition is the end's part and its port there. -/
+theorem linkEnd_widenedDecomposition (j : Fin (hidingParts A δ).links.length) (b : Bool) :
+    (widenedDecomposition H).linkEnd j b =
+      (⟨PartContraction.linkEndPart (hidingParts A δ) j b,
+          (PartContraction.linkEndLocal (hidingParts A δ) j b).vertex⟩,
+        (PartContraction.linkEndLocal (hidingParts A δ) j b).position) := by
+  cases b <;> rfl
+
+/-- **An end of a link of the expansion of `con(δ)` goes, along the parts' isomorphisms, to that
+end of the link in the widened decomposition**: the expansion puts it at the free port of the
+part's block at its position (`BlockExpansion.linkEnd_eq`), which the part's isomorphism carries
+to the end's port (`partIso_port`), as the contraction numbers its ports through the same
+positions (`PartContraction.contraction_port`). -/
+theorem mapEnd_con (j : Fin (hidingParts A δ).links.length) (b : Bool) :
+    Gluing.mapEnd (G := expansionGluing hMGU H hWobj) (G' := widenedDecomposition H)
+        (IndexBijection.identity (Fin (hidingParts A δ).partCount)) (partIso hMGU H hWobj)
+        ((expansionGluing hMGU H hWobj).linkEnd j b) =
+      (widenedDecomposition H).linkEnd j b := by
+  have key : ∀ (k k' : Fin (hidingParts A δ).partCount), k = k' →
+      ∀ (z : Fin (((X.hide hMGU A).union W).values.starAt (contractedStar hMGU H k).occurrence).1)
+        (z' : Fin (((X.hide hMGU A).union W).values.starAt
+          (contractedStar hMGU H k').occurrence).1),
+        z.val = z'.val →
+        ((partIso hMGU H hWobj k).vertex.forward
+            ((HidingExpansion.block X W hMGU H.subset
+              (contractedStar hMGU H k).occurrence).port.forward z).val.vertex).val =
+          ((PartContraction.contractedPort (contractedStar hMGU H) k').forward
+            z').val.vertex.val ∧
+        ((HidingExpansion.block X W hMGU H.subset
+            (contractedStar hMGU H k).occurrence).port.forward z).val.position =
+          ((PartContraction.contractedPort (contractedStar hMGU H) k').forward z').val.position := by
+    intro k k' hk z z' hz
+    subst hk
+    have hp := partIso_port hMGU H hWobj k z z' hz
+    exact ⟨congrArg (fun q => q.vertex.val) hp, congrArg RayPort.position hp⟩
+  have hend : ((PartContraction.contractedPort (contractedStar hMGU H)
+      (PartContraction.linkEndPart (hidingParts A δ) j b)).forward
+        (PartContraction.linkEndPos (contractedStar hMGU H) H.rayInjective j b)).val =
+      PartContraction.linkEndLocal (hidingParts A δ) j b :=
+    congrArg Subtype.val ((PartContraction.contractedPort (contractedStar hMGU H)
+      (PartContraction.linkEndPart (hidingParts A δ) j b)).rightInv
+        (PartContraction.linkEndFree (hidingParts A δ) H.rayInjective j b))
+  obtain ⟨hv, hp⟩ := key _ _ (endVertex_con hMGU H hWobj j b)
+    (BlockExpansion.endRay (con hMGU H hWobj) j b).position
+    (PartContraction.linkEndPos (contractedStar hMGU H) H.rayInjective j b)
+    ((BlockExpansion.endRay_index (con hMGU H hWobj) j b).trans
+      (congrArg RayPort.position (PartContraction.contraction_port (contractedStar hMGU H)
+        H.rayInjective H.correct (EnrichedObject.union_objective H.objective hWobj) H.subset j b)))
+  refine (congrArg (Gluing.mapEnd (G := expansionGluing hMGU H hWobj) (G' := widenedDecomposition H)
+      (IndexBijection.identity (Fin (hidingParts A δ).partCount)) (partIso hMGU H hWobj))
+    (BlockExpansion.linkEnd_eq (HidingExpansion.block X W hMGU H.subset) (con hMGU H hWobj) j b)).trans
+    ((Prod.ext (sigmaFin_ext (n := (widenedDecomposition H).vertexCount)
+      (endVertex_con hMGU H hWobj j b) ?_) ?_).trans
+      (linkEnd_widenedDecomposition H j b).symm)
+  · exact hv.trans (congrArg (fun q => q.vertex.val) hend)
+  · exact hp.trans (congrArg RayPort.position hend)
+
+/-- **The expansion of `con(δ)` and the widened decomposition of `δ` are isomorphic gluings**: the
+same parts, each block of the expansion carried onto the part by `partIso`, and the same links,
+whose ends match (`mapEnd_con`). -/
+noncomputable def gluingIsomorphism :
+    GluingIsomorphism (expansionGluing hMGU H hWobj) (widenedDecomposition H) where
+  part := IndexBijection.identity (Fin (hidingParts A δ).partCount)
+  partIso := partIso hMGU H hWobj
+  link := IndexBijection.identity (Fin (hidingParts A δ).links.length)
+  linkEnd j := Or.inl ⟨mapEnd_con hMGU H hWobj j true, mapEnd_con hMGU H hWobj j false⟩
+
+end Parts
+
+theorem contractionGluingIsomorphism : ContractionGluingIsomorphism (σ := σ) :=
+  fun hMGU _ _ _ _ _ H hWobj => ⟨gluingIsomorphism hMGU H hWobj, fun _ => rfl, fun _ => rfl⟩
+
+end HidingRoundTrip
+
 end TranscendentalSyntax.SourceStellar
