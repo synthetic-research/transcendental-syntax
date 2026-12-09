@@ -98,6 +98,7 @@ TranscendentalSyntax.DiagramGluing	TranscendentalSyntax/Stellar/Diagrams	-
 TranscendentalSyntax.DiagramIdentity	TranscendentalSyntax/Stellar/Diagrams	-
 TranscendentalSyntax.DiagramQuotient	TranscendentalSyntax/Stellar/Diagrams	-
 TranscendentalSyntax.Diagrams	TranscendentalSyntax/Stellar/Diagrams	-
+TranscendentalSyntax.EnrichedExecution	TranscendentalSyntax/Stellar/Execution	-
 TranscendentalSyntax.EquationInvariance	TranscendentalSyntax/Stellar/Diagrams	-
 TranscendentalSyntax.EquationOrderIndependence	TranscendentalSyntax/Unification	-
 TranscendentalSyntax.EquationReduction	TranscendentalSyntax/Unification	-
