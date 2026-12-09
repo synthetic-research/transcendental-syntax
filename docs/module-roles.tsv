@@ -86,6 +86,7 @@ TranscendentalSyntax.EnrichedExecutionRoundTrip	P	root
 TranscendentalSyntax.DiagramAutomorphisms	P	root
 TranscendentalSyntax.EnrichedExecutionTrees	P	root
 TranscendentalSyntax.EnrichedExecutionRigidity	P	root
+TranscendentalSyntax.EnrichedExecutionCorollaries	P	root
 TranscendentalSyntax.ExecutionRecolouring	P	root
 TranscendentalSyntax.ExecutionSplitting	P	root
 TranscendentalSyntax.RayTruncation	P	root
