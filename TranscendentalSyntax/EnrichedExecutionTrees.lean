@@ -2,7 +2,78 @@ import TranscendentalSyntax.DiagramAutomorphisms
 import TranscendentalSyntax.EnrichedExecutionExpansion
 
 /-!
-# Enriched execution: trees and finitely many classes (draft)
+# Enriched execution: trees and finitely many classes (M6 of hiding adequacy, in part)
+
+The last sentence of HA(3) in the paper's Theorem `thm:HA`, "This is the case when every class in
+`Cl_A(X)` is a tree, in particular when `Cl_A(X)` is finite", on HAP's representation R2 of
+`EnrichedExecution`: trees give `Rig_pub(A, B)`, and finitely many classes are trees.
+
+- **Trees are rigid.** Every automorphism of a presentation of a tree class is the identity
+  (`EnrichedClass.eq_refl_of_tree`): the presentation is ray-injective, as the class is
+  (`EnrichedClass.rayInjective_of_class`), and has no edge on a cycle, so
+  `DiagramOverIsomorphism.eq_refl_of_not_onCycle` (`DiagramAutomorphisms`) applies. So when every
+  class in `Cl_A(X)` is a tree, `Rig_pub(A, B)` holds for every `B`
+  (`EnrichedObject.rigPub_of_trees`): the identity fixes every free port, whatever its label.
+- **Covers.** The cover with `k + 1` levels of a presentation of a class along an edge on a cycle
+  (`DiagramOver.cyclicCover`) is again a class (`EnrichedClass.cyclicCover`). It is ray-injective
+  and correct (`DiagramOver.cyclicCover_rayInjective`, `DiagramOver.cyclicCover_correct`), and
+  saturated, labels against obligations (`EnrichedObject.saturatedAt_cyclicCover`): a free port of
+  the cover copies a free port of the presentation (`DiagramOver.cyclicCover_freePort_iff`), at
+  the same star and position, so with the same label (`EnrichedObject.portLabel_cyclicCover`).
+  Covers with different numbers of levels have different numbers of vertices, so they are
+  different diagrams up to isomorphism (`DiagramOver.sourceDiagramOf_cyclicCover_injective`) and
+  different classes (`EnrichedClass.cyclicCover_injective`).
+- **Finitely many classes.** A class with an edge on a cycle gives infinitely many classes, which
+  lie in no list (`EnrichedObject.not_finiteClasses_of_onCycle`, by
+  `List.not_forall_mem_of_injective`). So when `Cl_A(X)` is finite every class in it is a tree
+  (`EnrichedObject.tree_of_finiteClasses`), and `Rig_pub(A, B)` holds for every `B`
+  (`EnrichedObject.rigPub_of_finiteClasses`).
+- **The targets** `HidingRigidOfTrees` and `HidingTreesOfFinite`, proved by `hidingRigidOfTrees`
+  and `hidingTreesOfFinite`.
+- **Lemmas about the library's notions**, for their owners: the injectivity of covers on diagrams
+  up to isomorphism (`DiagramOver.sourceDiagramOf_cyclicCover_injective`, the step of
+  `RayInjectiveCorrectSaturatedDiagram.cyclicCover_injective` that needs no saturation, for
+  `CyclicCovers`) and the labels of a cover (`EnrichedObject.portLabel_cyclicCover`).
+
+**Source contract.** The end of the proof of Theorem `thm:HA`. "Finally, a tree has only the
+identity automorphism, by the proof of Lemma `lem:rigidity` read on labels" is
+`EnrichedClass.eq_refl_of_tree`, with `EnrichedObject.rigPub_of_trees` and `hidingRigidOfTrees`
+the first half of the sentence of HA(3). "And finitely many classes are trees, by the covering
+argument of Fact `fact:F3` read on labelled diagrams: a cover is solved by copying the principal
+solution to each sheet" is `EnrichedObject.tree_of_finiteClasses` and `hidingTreesOfFinite`, with
+`EnrichedClass.cyclicCover` the labelled cover; `DiagramOver.cyclicCover_correct` copies a solution
+to each level. `EnrichedObject.rigPub_of_finiteClasses` is "in particular when `Cl_A(X)` is
+finite". On R2 no reading on labels is needed for rigidity: the automorphisms in `Rig_pub` are
+isomorphisms of diagrams over the values, which keep stars and positions, and so labels.
+
+**Hypotheses.** None of HA's hypotheses (`HidingHypotheses`): not `A ⊆ B`, objectivity, (W1),
+`OpClosed` or any condition on contexts. The rigidity results use that the classes are
+ray-injective and, as hypotheses, that they are trees. The covers use that the class is
+ray-injective, correct and saturated against the obligations, and an edge on a cycle. The
+finiteness results use `X.FiniteClasses A` alone.
+
+**Not claimed.** The rest of M6: injectivity under `Rig_pub` and the sufficiency of HA(3)
+(`HidingCountsOfRigid`), which need M5. That `Rig_pub` needs trees, or fails across a cycle. The
+converse of the finiteness clause, that trees are finitely many.
+
+**Choices.** As for `HidingRigidOfTrees`, the trees clause takes every class of `Cl_A(X)` to be a
+tree and gives `Rig_pub(A, B)` for every `B`. A class is a tree on every presentation
+(`EnrichedClass.Tree`), and its covers are taken of a presentation, as in `CyclicCovers`, with the
+class's properties read off the presentation by M4's `EnrichedClass.rayInjective_of_class`,
+`EnrichedClass.saturatedAt_of_class` and `EnrichedClass.correct_of_class`. The cover's class is
+built from the cover itself, so no representative is chosen.
+
+**`Classical.choice`.** Every declaration that mentions a class depends on it, since classes read
+`SourceDiagram.correct2022`: `EnrichedClass.eq_refl_of_tree`, `EnrichedObject.rigPub_of_trees`,
+`hidingRigidOfTrees`, `EnrichedClass.cyclicCover`, `EnrichedClass.cyclicCover_injective`,
+`EnrichedObject.not_finiteClasses_of_onCycle`, `EnrichedObject.tree_of_finiteClasses`,
+`EnrichedObject.rigPub_of_finiteClasses` and `hidingTreesOfFinite`. The others do not:
+`DiagramOver.sourceDiagramOf_cyclicCover_injective`, `EnrichedObject.portLabel_cyclicCover` and
+`EnrichedObject.saturatedAt_cyclicCover`.
+
+Scope: the ray-injective reconstruction of ES2022's execution, with ES2022's correctness. New
+mathematics: the sources have no enriched calculus; the results are original (M6 of hiding
+adequacy, #58 records 7540076431 and 7545856257).
 -/
 
 namespace TranscendentalSyntax.SourceStellar

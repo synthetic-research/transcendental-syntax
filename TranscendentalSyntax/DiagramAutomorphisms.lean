@@ -1,7 +1,84 @@
 import TranscendentalSyntax.CyclicCovers
 
 /-!
-# Automorphisms of diagrams (draft)
+# Automorphisms of diagrams
+
+The paper's Lemma `lem:rigidity`, "a ray-injective diagram over an objective constellation whose
+multigraph is a finite tree has no automorphism other than the identity", for diagrams over any
+constellation, in the two steps of its proof: an automorphism that fixes a vertex is the identity,
+and every automorphism of a diagram with no edge on a cycle fixes a vertex. The second step is
+proved without the centre of a tree.
+
+- **Walks through sequences of vertices.** `FiniteMultigraph.Walk` is a `Prop`. A walk of length
+  `n` through `x 0, x 1, …, x n` (`FiniteMultigraph.VertexWalk`, each vertex
+  `FiniteMultigraph.Adjacent` to the next) has a length and vertices to read, and every walk
+  passes through one (`FiniteMultigraph.Walk.exists_vertexWalk`). In a multigraph with no edge on
+  a cycle, such a walk that never comes straight back (`x i ≠ x (i + 2)`) visits no vertex twice
+  (`FiniteMultigraph.VertexWalk.ne_of_not_onCycle`): the first edge of the walk between two visits
+  to one vertex would close a loop, or lie on a cycle with the rest of the walk. So the walk is
+  shorter than the number of vertices
+  (`FiniteMultigraph.VertexWalk.lt_vertexCount_of_not_onCycle`, by `fin_le_of_injective`).
+- **The identity.** A bijection that fixes every element is the identity
+  (`IndexBijection.eq_identity`), and an isomorphism of diagrams that fixes every vertex and every
+  edge is the identity (`DiagramOverIsomorphism.eq_refl`). An isomorphism keeps adjacency
+  (`DiagramOverIsomorphism.adjacent`).
+- **An automorphism that fixes a vertex** of a ray-injective diagram is the identity
+  (`DiagramOverIsomorphism.eq_refl_of_fixes`). Fixing an end of an edge, it fixes the port where
+  the edge meets that end, since it keeps positions; the edge is the only edge at that port, so it
+  is fixed, with its other end (`DiagramOverIsomorphism.fixes_edge_of_fixes_end`). The diagram is
+  connected, so every vertex is fixed (`FiniteMultigraph.Connected.forall_of_closed`).
+- **Automorphisms of trees.** No automorphism exchanges the ends of an edge on no cycle
+  (`DiagramOverIsomorphism.not_exchanges_ends`): it would fix the edge, whose ends would then be
+  one position of one star, so the edge would link a ray to itself (`not_dual_self`). Every
+  automorphism `α` of a diagram with no edge on a cycle fixes a vertex
+  (`DiagramOverIsomorphism.exists_fixed_of_not_onCycle`), by induction on the length `d` of a walk
+  `x` from `x 0` to `α (x 0)`. A walk of length `0` ends at a fixed vertex, and a walk that comes
+  straight back somewhere shortens by two. If `α (x 1) = x (d - 1)`, the walk from `x 1` to
+  `x (d - 1)` is shorter by two, or, for `d = 1`, `α` exchanges the ends of an edge. Otherwise the
+  walk, followed by its image under `α`, by the image of that, and so on, makes walks that never
+  come straight back, of every length (`DiagramOverIsomorphism.exists_vertexWalk_of_not_turn`),
+  against the count of vertices. So a ray-injective diagram with no edge on a cycle has no
+  automorphism other than the identity (`DiagramOverIsomorphism.eq_refl_of_not_onCycle`).
+
+**Source contract.** Lemma `lem:rigidity` and its proof. `eq_refl_of_fixes` is the step "An
+automorphism `α` that fixes a vertex `v` is the identity", with `fixes_edge_of_fixes_end` its
+sentences on ports and edges. `exists_fixed_of_not_onCycle` is the step "Every automorphism `α`
+fixes a vertex", by another argument than the paper's centre (see the choices), and
+`not_exchanges_ends` is that step's last case: "`α(e)` is an edge between `u` and `w`, hence `e`
+itself … Then `r ⫫ r`, which is impossible". `eq_refl_of_not_onCycle` is the lemma. Theorem
+`thm:HA` uses it "read on labels", in `EnrichedExecutionTrees`.
+
+**Hypotheses.** `eq_refl_of_fixes` uses ray-injectivity, and the connectivity that every
+`DiagramOver` has. `exists_fixed_of_not_onCycle` uses that no edge lies on a cycle, and
+connectivity for a first walk; `not_exchanges_ends`, only that its edge lies on no cycle.
+`eq_refl_of_not_onCycle` uses ray-injectivity and that no edge lies on a cycle. None uses the
+lemma's objective constellation, since `not_dual_self` holds for every ray, nor saturation,
+correctness, or anything of the constellation or the selection.
+
+**Not claimed.** The centre of a tree, and the statement for bare multigraphs, that every
+automorphism of a finite tree fixes a vertex or exchanges the ends of an edge: the proof excludes
+the exchange on the diagram, where it meets it. Anything about diagrams with an edge on a cycle,
+whose automorphisms need not be the identity (the `2`-cycle of Example `ex:symmetry`).
+
+**Choices.** The lemma's "finite tree" is read as no edge of `δ.graph` on a cycle
+(`FiniteMultigraph.OnCycle`, `EnrichedClass.Tree`'s reading), on the connected multigraph of a
+diagram: no loop, no parallel edges and no cycle. The step "every automorphism fixes a vertex"
+takes the displacement route rather than the paper's centre, since it needs only walks through
+sequences of vertices and the count of vertices, where centres need distances, eccentricities or
+repeated removal of leaves, which the library lacks. The induction is on the length of any walk
+from a vertex to its image, rather than on a vertex of least displacement with a shortest walk, so
+no minimum is taken. The long walks are built without powers of `α`: the walk of `k + 2` copies is
+the walk, followed by the image of the walk of `k + 1` copies. Walks are sequences
+`Nat → Fin g.vertexCount` with a length, read up to the length. `fixes_edge_of_fixes_end` repeats
+the four cases of `DiagramOverIsomorphism.portUsedBy_forward` (`WireFusion`), to keep this module
+off `WireFusion`'s imports.
+
+**`Classical.choice`.** None: every declaration depends on `propext` and `Quot.sound` at most.
+
+Scope: general stellar mathematics on diagrams over a constellation, with the library's
+isomorphisms of diagrams (`DiagramOverIsomorphism`: bijections of vertices and edges that keep
+stars, positions and links). New mathematics: the paper proves the lemma through the centre of a
+tree; this proof is original (M6 of hiding adequacy, #58 records 7540076431 and 7545856257).
 -/
 
 namespace TranscendentalSyntax.SourceStellar
