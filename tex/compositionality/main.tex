@@ -1094,8 +1094,9 @@ ES2022 Lemma~5.12 (p.~48) & none &
   the same, through behaviours &
   \leanref{kBehavioursExamplessharedRaylemma512fails} \\
 ES2022 Thm.~5.20 (p.~50) & Def.~3.15$^\dagger$ &
-  $([+c], [-c], [-c])$: consumption; $\mathcal{A} = ([-c], [+c] \uplus [-c], G)$ and $\mathcal{A}'$:
-  competition; $\mathcal{B} = ([-e], K, G)$: drop-out &
+  $([+c], [-c], [-c])$ and $\mathcal{A} = ([-c], [+c] \uplus [-c], G)$:
+  consumption; $\mathcal{A}'$: competition, on counts;
+  $\mathcal{B} = ([-e], K, G)$: drop-out &
   \leanref{kAssociativityCounterexampleassociativityfails};
   \leanref{kAssociativityWithoutSharingCounterexamplecompetitionNotAssocholds} \\
 ES2022 Thm.~5.21 (p.~50) & Def.~3.15$^\dagger$ &
@@ -1375,9 +1376,13 @@ The expansion is connected because $\varepsilon$ and the $\delta_\kappa$ are,
 and ray-injective because they are and each free port of a copy receives at
 most the one edge at its position in $\varepsilon$. Its problem is
 $P_{\mathrm{int}} \cup Q$, where $P_{\mathrm{int}}$ is the union of the
-problems of the copies, with principal solution $u := \bigsqcup_\kappa
-u_\kappa$ (variables renamed apart), and $Q$ consists of the equations of the
-edges of $\varepsilon$, read on templates. Up to renaming, $u(Q)$ is the
+problems of the copies and $Q$ consists of the equations of the edges of
+$\varepsilon$, read on templates. The copies have disjoint variables, and the
+copy at a vertex $v$ labelled $x_\kappa$ has the principal solution $u_v$,
+which is $u_\kappa$ renamed for that copy. So $P_{\mathrm{int}}$ has the
+principal solution $u := \bigsqcup_v u_v$, with one part for each copy: two
+vertices with the same label get two renamings of $u_\kappa$. Up to renaming,
+$u(Q)$ is the
 problem $P(\varepsilon)$, which has a principal solution $\tau$ since
 $\varepsilon$ is correct. By Fact~\ref{fact:F2}(2), $\tau \circ u$ is a principal
 solution of the expansion's problem. Its free ports are the free ports of
@@ -4917,7 +4922,7 @@ much of each result they cover.
   {\lean{rayInjectiveExecutionEntries}}
 \leanitem{kCyclicCoversExamplesloopnotfiniteClasses}{The star $[+b(X), -b(X)]$ has infinitely many classes and the single entry $[\,]$ (Remark~\ref{rem:finite}).}
   {\lean{CyclicCoversExamples.loop\_not\_finiteClasses}, \lean{CyclicCoversExamples.loop\_singleEntry}}
-\leanitem{kAssociativityWithoutSharingCounterexamplecompetitionNotAssocholds}{The triples $\mathcal{A}$ and $\mathcal{A}'$ (competition) and $\mathcal{B}$ (drop-out) as failures of associativity: ES2022's Theorem~5.20 and the thesis's \S69.43 (Table~\ref{tab:audit}). Through $\mathcal{A}'$ and $\mathcal{B}$ they give Examples~\ref{ex:competition}(1) and~\ref{ex:eligibility}(2), and rows~1 and~3 of Table~\ref{tab:irredundance}.}
+\leanitem{kAssociativityWithoutSharingCounterexamplecompetitionNotAssocholds}{The triples $\mathcal{A}$ (consumption), $\mathcal{A}'$ (competition, on counts) and $\mathcal{B}$ (drop-out) as failures of associativity: ES2022's Theorem~5.20 and the thesis's \S69.43 (Table~\ref{tab:audit}). Through $\mathcal{A}'$ and $\mathcal{B}$ they give Examples~\ref{ex:competition}(1) and~\ref{ex:eligibility}(2), and rows~1 and~3 of Table~\ref{tab:irredundance}.}
   {\lean{AssociativityWithoutSharingCounterexample.competitionNotAssoc\_holds}, \lean{AssociativityWithoutSharingCounterexample.competitionClassesNotAssoc\_holds}, \lean{AssociativityWithoutSharingCounterexample.stuckNotAssoc\_holds}}
 \leanitem{kSharedRayCounterexamplelemma317fails}{The consumption example, $[+c] \uplus [-c]$ against $[-c]$, as a failure of ES2022's Lemma~3.17 (Section~\ref{sec:mechanisms}, Table~\ref{tab:audit}).}
   {\lean{SharedRayCounterexample.lemma3\_17\_fails}}
