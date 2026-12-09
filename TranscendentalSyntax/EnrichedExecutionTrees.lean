@@ -1,4 +1,4 @@
-import TranscendentalSyntax.DiagramAutomorphisms
+import TranscendentalSyntax.DiagramAutomorphisms -- import-check: keep
 import TranscendentalSyntax.EnrichedExecutionExpansion
 
 /-!
@@ -61,7 +61,10 @@ tree and gives `Rig_pub(A, B)` for every `B`. A class is a tree on every present
 (`EnrichedClass.Tree`), and its covers are taken of a presentation, as in `CyclicCovers`, with the
 class's properties read off the presentation by M4's `EnrichedClass.rayInjective_of_class`,
 `EnrichedClass.saturatedAt_of_class` and `EnrichedClass.correct_of_class`. The cover's class is
-built from the cover itself, so no representative is chosen.
+built from the cover itself, so no representative is chosen. The import of `DiagramAutomorphisms`
+is marked `import-check: keep`: `CheckImports` counts a use of a declaration whose last component
+starts with `eq_` as a use of its namespace's declaration, taking it for an equation lemma, so it
+counts the use of `DiagramOverIsomorphism.eq_refl_of_not_onCycle` for `DiagramQuotient`.
 
 **`Classical.choice`.** Every declaration that mentions a class depends on it, since classes read
 `SourceDiagram.correct2022`: `EnrichedClass.eq_refl_of_tree`, `EnrichedObject.rigPub_of_trees`,
