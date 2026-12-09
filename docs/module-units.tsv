@@ -91,6 +91,7 @@ TranscendentalSyntax.DerivationCutReindex	TranscendentalSyntax/Logic/Located	-
 TranscendentalSyntax.DerivationPartitions	TranscendentalSyntax/Logic/Partitions	-
 TranscendentalSyntax.DerivationTransport	TranscendentalSyntax/Logic/Located	-
 TranscendentalSyntax.DiagramAdmissibility	TranscendentalSyntax/Stellar/Diagrams	-
+TranscendentalSyntax.DiagramAutomorphisms	TranscendentalSyntax/Stellar/Execution	-
 TranscendentalSyntax.DiagramCodes	TranscendentalSyntax/Stellar/Diagrams	-
 TranscendentalSyntax.DiagramCorrectness	TranscendentalSyntax/Stellar/Diagrams	-
 TranscendentalSyntax.DiagramDecomposition	TranscendentalSyntax/Stellar/Diagrams	-
@@ -108,6 +109,7 @@ TranscendentalSyntax.EnrichedExecutionExpansion	TranscendentalSyntax/Stellar/Exe
 TranscendentalSyntax.EnrichedExecutionHiding	TranscendentalSyntax/Stellar/Execution	-
 TranscendentalSyntax.EnrichedExecutionLabels	TranscendentalSyntax/Stellar/Execution	-
 TranscendentalSyntax.EnrichedExecutionRoundTrip	TranscendentalSyntax/Stellar/Execution	-
+TranscendentalSyntax.EnrichedExecutionTrees	TranscendentalSyntax/Stellar/Execution	-
 TranscendentalSyntax.EquationInvariance	TranscendentalSyntax/Stellar/Diagrams	-
 TranscendentalSyntax.EquationOrderIndependence	TranscendentalSyntax/Unification	-
 TranscendentalSyntax.EquationReduction	TranscendentalSyntax/Unification	-
