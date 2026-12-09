@@ -6,8 +6,11 @@ import TranscendentalSyntax.Interactions.Variants
 import TranscendentalSyntax.Interactions.Interaction
 import TranscendentalSyntax.Interactions.Solvability
 import TranscendentalSyntax.Interactions.Isomorphism
+import TranscendentalSyntax.Interactions.Occurrences
+import TranscendentalSyntax.Interactions.Reachability
 import TranscendentalSyntax.Execution.Completion
 import TranscendentalSyntax.Execution.Execution
+import TranscendentalSyntax.Composition.Staging
 import TranscendentalSyntax.BinaryUnifierCorrespondence
 import TranscendentalSyntax.Syntax
 import TranscendentalSyntax.ConstellationIdentity
