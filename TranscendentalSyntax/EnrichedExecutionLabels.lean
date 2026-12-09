@@ -607,6 +607,28 @@ def unrenameLocal (ν : ι → VariablePermutation) {P : κ → ScopedEquation �
     have h := hμ v ((ν v).forward x)
     rwa [(ν v).leftInv] at h
 
+/-- **A principal solution of a family, read through local renamings, is one of the renamed
+family**: each scope's variables are renamed. -/
+def renameLocal (ν : ι → VariablePermutation) {P : κ → ScopedEquation σ ι}
+    (u : ScopedEquation.PrincipalFamilySolution P) :
+    ScopedEquation.PrincipalFamilySolution fun e => ScopedEquation.renameLocal ν (P e) where
+  substitution v x := u.substitution v ((ν v).backward x)
+  solves e := by
+    unfold ScopedEquation.Satisfied ScopedEquation.renameLocal
+    rw [ScopedTerm.subst_renameLocal, ScopedTerm.subst_renameLocal]
+    exact u.solves e
+  principal η hη := by
+    have hη₀ : ∀ e, ScopedEquation.Satisfied (fun v x => η v ((ν v).forward x)) (P e) := by
+      intro e
+      have h := hη e
+      unfold ScopedEquation.Satisfied ScopedEquation.renameLocal at h
+      rw [ScopedTerm.subst_renameLocal_forward, ScopedTerm.subst_renameLocal_forward] at h
+      exact h
+    obtain ⟨μ, hμ⟩ := u.principal _ hη₀
+    refine ⟨μ, fun v x => ?_⟩
+    have h := hμ v ((ν v).backward x)
+    rwa [(ν v).rightInv] at h
+
 end ScopedEquation.PrincipalFamilySolution
 
 /-! ## Port maps from duality at the same positions -/
