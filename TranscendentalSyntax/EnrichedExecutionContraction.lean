@@ -138,13 +138,15 @@ def ContractedStars : Prop :=
             ((hidingParts A δ).partVertex k ((hidingParts A δ).firstLocal k)) % 2 = 1 →
           c.occurrence.val = δ.presentation.map.vertex
             ((hidingParts A δ).partVertex k ((hidingParts A δ).firstLocal k))) ∧
-        ∀ hg : ∀ v,
+        (δ.presentation.map.vertex
+            ((hidingParts A δ).partVertex k ((hidingParts A δ).firstLocal k)) % 2 = 0 →
+          ∀ hg : ∀ v,
             X.values (((hidingParts A δ).decompositionPart k).presentation.map.vertex v / 2) =
               (X.union W).values (((hidingParts A δ).decompositionPart k).presentation.map.vertex v),
           ∃ κ : EnrichedClass X A, κ.val.val = sourceDiagramOf (presentedDiagramOver
               (((hidingParts A δ).decompositionPart k).relabelMap (R' := X.values) (· / 2)
                 hg).diagram) ∧
-            c.occurrence.val = 2 * κ.val.val.natCode
+            c.occurrence.val = 2 * κ.val.val.natCode)
 
 /-- **Target, Lemma 2.3 of the proof: the contraction.** A ray-injective, correct diagram over
 `X ⊎ W` for `B`, saturated against `O(X ⊎ W)`, contracts to a diagram over `Hide_A(X) ⊎ W` for `B`
@@ -1523,5 +1525,410 @@ theorem contraction_outputEquivalent (uD : (presentedDiagramOver δ).PrincipalPr
 end Outputs
 
 end PartContraction
+
+/-! ## The contracted stars of the `A`-components -/
+
+namespace HidingContraction
+
+/-- **The hypotheses of the contraction of a diagram `δ` over `X ⊎ W` for `B`**: those of
+Lemma 2.2 (objective values meeting (W1) for `X`, `A` closed under `op` and contained in `B`, no
+colour of `A` in `W`), and `δ` ray-injective, correct, and saturated against `O(X ⊎ W)`. -/
+structure ComponentHypotheses (X W : EnrichedObject σ) (A B : Bool → Nat → Prop)
+    (δ : PresentedDiagram (X.union W).values B) : Prop where
+  objective : X.values.Objective
+  wellLabelled : X.WellLabelled
+  opClosed : OpClosed A
+  subset : ∀ p f, A p f → B p f
+  avoids : W.Avoids A
+  rayInjective : DiagramRayInjective (presentedDiagramOver δ)
+  correct : (presentedDiagramOver δ).correct2022
+  saturated : (X.union W).SaturatedAt B (presentedDiagramOver δ)
+
+variable {X W : EnrichedObject σ} {A B : Bool → Nat → Prop}
+  {δ : PresentedDiagram (X.union W).values B}
+
+variable (A δ) in
+/-- The label of the first vertex of component `k`: even for a component at the stars of `X`, odd
+for a vertex at a star of `W` (Step 0). -/
+noncomputable abbrev firstLabel (k : Fin (hidingParts A δ).partCount) : Nat :=
+  δ.presentation.map.vertex ((hidingParts A δ).partVertex k ((hidingParts A δ).firstLocal k))
+
+section XStars
+
+variable (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists σ (Fin n))
+  (H : ComponentHypotheses X W A B δ)
+
+include H in
+/-- A component whose first vertex is at a star of `X` lies at stars of `X` (Step 0). -/
+theorem xComponentAt {k : Fin (hidingParts A δ).partCount} (hk : firstLabel A δ k % 2 = 0) :
+    ComponentAtX X W δ k :=
+  componentAtX_of_even X W δ H.avoids hk
+
+/-- **The class of an `A`-component at the stars of `X`** (Lemma 2.2, `componentClass`). For M5:
+the component's class `κ`. -/
+noncomputable def xClass (k : Fin (hidingParts A δ).partCount) (hk : firstLabel A δ k % 2 = 0) :
+    EnrichedClass X A :=
+  componentClass X W δ H.objective H.wellLabelled H.opClosed H.subset H.avoids H.rayInjective
+    H.correct H.saturated k (xComponentAt H hk)
+
+/-- **The chosen isomorphism `φ_β`**, from the chosen presentation of the component's class onto
+the component (the reverse of the paper's direction; isomorphisms invert). Both present the class.
+For M5. -/
+noncomputable def xIso (k : Fin (hidingParts A δ).partCount) (hk : firstLabel A δ k % 2 = 0) :
+    DiagramOverIsomorphism ((xClass H k hk).chosenPresentation hMGU).diagram
+      (presentedDiagramOver (componentDiagram X W δ k (xComponentAt H hk))) :=
+  Classical.choice (Quotient.exact ((xClass H k hk).chosenPresentation hMGU).represents)
+
+/-- The chosen presentation's raw constellation is the values of `X`, renamed. -/
+theorem exists_xRenaming (k : Fin (hidingParts A δ).partCount) (hk : firstLabel A δ k % 2 = 0) :
+    ∃ ρ : Nat → VariablePermutation,
+      renameRawConstellation ρ ((xClass H k hk).chosenPresentation hMGU).diagram.raw = X.values :=
+  (quotientOfRaw_eq_iff_renaming _ X.values).mp
+    ((xClass H k hk).chosenPresentation hMGU).diagram.identifies
+
+/-- **The component presents its class**, with the chosen presentation's principal solution
+transported along the chosen isomorphism. -/
+noncomputable def xPresentation (k : Fin (hidingParts A δ).partCount)
+    (hk : firstLabel A δ k % 2 = 0) : (xClass H k hk).Presentation where
+  diagram := presentedDiagramOver (componentDiagram X W δ k (xComponentAt H hk))
+  represents := rfl
+  solution := (xIso hMGU H k hk).principalProblemSolution_transport
+    (Classical.choose (exists_xRenaming hMGU H k hk))
+    (Classical.choose_spec (exists_xRenaming hMGU H k hk))
+    ((xClass H k hk).chosenPresentation hMGU).solution
+
+/-- The component's principal solution, as one of the part: the component is the part
+relabelled, with the same equations. -/
+noncomputable def xPartSolution (k : Fin (hidingParts A δ).partCount)
+    (hk : firstLabel A δ k % 2 = 0) :
+    ((hidingParts A δ).decompositionPartOver k).PrincipalProblemSolution :=
+  (componentMap X W δ k (xComponentAt H hk)).principalProblemSolutionBack (fun _ _ => Iff.rfl)
+    (xPresentation hMGU H k hk).solution
+
+/-- **The component's output star is a variant of the part's**: the same principal solution,
+the free ports matched by `componentMap`, which keeps the rays. -/
+noncomputable def xPartVariant (k : Fin (hidingParts A δ).partCount)
+    (hk : firstLabel A δ k % 2 = 0) :
+    (outputRawStar (presentedDiagramOver (componentDiagram X W δ k (xComponentAt H hk))).freePortOrder
+        (ScopeCode.forFin _) (xPresentation hMGU H k hk).solution.actualisation).VariantMap
+      (outputRawStar ((hidingParts A δ).decompositionPartOver k).freePortOrder (ScopeCode.forFin _)
+        (xPartSolution hMGU H k hk).actualisation) where
+  rays := (presentedDiagramOver (componentDiagram X W δ k (xComponentAt H hk))).freePortOrder.trans
+    ((componentMap X W δ k (xComponentAt H hk)).freePortBijection.trans
+      ((hidingParts A δ).decompositionPartOver k).freePortOrder.symm)
+  permutation := VariablePermutation.identity
+  maps i := by
+    let q := (presentedDiagramOver (componentDiagram X W δ k (xComponentAt H hk))).freePortOrder.forward i
+    have hray := (componentMap X W δ k (xComponentAt H hk)).freeRayTerm q.val
+      (((componentMap X W δ k (xComponentAt H hk)).freePort_iff q.val).mp q.property) q.property
+      (fun r hr => ⟨r.relabel (xComponentAt H hk q.val.vertex), hr, rfl⟩)
+    change Term.rename id (((xPresentation hMGU H k hk).solution.actualisation q).toSource _) =
+      ((xPartSolution hMGU H k hk).actualisation
+        (((hidingParts A δ).decompositionPartOver k).freePortOrder.forward
+          (((hidingParts A δ).decompositionPartOver k).freePortOrder.backward
+            ((componentMap X W δ k (xComponentAt H hk)).freePortBijection.forward q)))).toSource _
+    rw [((hidingParts A δ).decompositionPartOver k).freePortOrder.rightInv
+      ((componentMap X W δ k (xComponentAt H hk)).freePortBijection.forward q), Term.rename_id]
+    exact congrArg (fun t => (ScopedTerm.subst
+      (xPresentation hMGU H k hk).solution.substitution t).toSource (ScopeCode.forFin _)) hray
+
+/-- **The occurrence of `Hide_A(X) ⊎ W` at the component's class**, `2·natCode κ`. -/
+noncomputable def xOcc (k : Fin (hidingParts A δ).partCount) (hk : firstLabel A δ k % 2 = 0) :
+    ((X.hide hMGU A).union W).values.Occurrence :=
+  ⟨2 * (xClass H k hk).val.val.natCode, by
+    rw [X.union_hide_values_natCode hMGU W (xClass H k hk)]
+    rfl⟩
+
+/-- The star there is the residual of the class's chosen presentation. -/
+theorem xOcc_starAt (k : Fin (hidingParts A δ).partCount) (hk : firstLabel A δ k % 2 = 0) :
+    ((X.hide hMGU A).union W).values.starAt (xOcc hMGU H k hk) =
+      ((xClass H k hk).chosenPresentation hMGU).residual.values :=
+  Option.get_of_eq_some _ (X.union_hide_values_natCode hMGU W (xClass H k hk))
+
+/-- **The contracted star of a component at the stars of `X`**: the residual `ρ_κ` of its class,
+at `2·natCode κ`, a variant of the component's output star along the chosen isomorphism
+(`DiagramOverIsomorphism.outputVariantMap`) and of the part's (`xPartVariant`). There is no
+`execVariant`: the star of `Hide_A(X)` is the chosen residual itself. -/
+noncomputable def xContracted (k : Fin (hidingParts A δ).partCount)
+    (hk : firstLabel A δ k % 2 = 0) :
+    ContractedStar ((hidingParts A δ).decompositionPartOver k) ((X.hide hMGU A).union W).values where
+  occurrence := xOcc hMGU H k hk
+  solution := xPartSolution hMGU H k hk
+  variant := (RawStar.VariantMap.ofEq (xOcc_starAt hMGU H k hk)).trans
+    (((xIso hMGU H k hk).outputVariantMap (Classical.choose (exists_xRenaming hMGU H k hk))
+      (Classical.choose_spec (exists_xRenaming hMGU H k hk))
+      ((xClass H k hk).chosenPresentation hMGU).solution
+      ((xClass H k hk).chosenPresentation hMGU).diagram.freePortOrder
+      (presentedDiagramOver (componentDiagram X W δ k (xComponentAt H hk))).freePortOrder).trans
+      (xPartVariant hMGU H k hk))
+
+/-- **The rays of the contracted star are the component's free ports**: a position goes to the
+free port of the chosen presentation there, carried to the component by the chosen isomorphism.
+For M5. -/
+theorem xContracted_port (k : Fin (hidingParts A δ).partCount) (hk : firstLabel A δ k % 2 = 0)
+    (z : Fin (((X.hide hMGU A).union W).values.starAt (xContracted hMGU H k hk).occurrence).1) :
+    (((xContracted hMGU H k hk).variant.rays.trans
+        ((hidingParts A δ).decompositionPartOver k).freePortOrder).forward z).val =
+      mapRayPort (xIso hMGU H k hk).vertex
+        (((xClass H k hk).chosenPresentation hMGU).diagram.freePortOrder.forward
+          ((RawStar.VariantMap.ofEq (xOcc_starAt hMGU H k hk)).rays.forward z)).val := by
+  let Wp := (xIso hMGU H k hk).freePortBijection.forward
+    (((xClass H k hk).chosenPresentation hMGU).diagram.freePortOrder.forward
+      ((RawStar.VariantMap.ofEq (xOcc_starAt hMGU H k hk)).rays.forward z))
+  have h1 := ((hidingParts A δ).decompositionPartOver k).freePortOrder.rightInv
+    ((componentMap X W δ k (xComponentAt H hk)).freePortBijection.forward
+      ((presentedDiagramOver (componentDiagram X W δ k (xComponentAt H hk))).freePortOrder.forward
+        ((presentedDiagramOver (componentDiagram X W δ k (xComponentAt H hk))).freePortOrder.backward
+          Wp)))
+  have h2 := (presentedDiagramOver (componentDiagram X W δ k (xComponentAt H hk))).freePortOrder.rightInv
+    Wp
+  exact (congrArg Subtype.val h1).trans (congrArg Subtype.val h2)
+
+/-- **The rays of the contracted star have the labels of the component's free ports**: the
+residual's labels are those of `X` at the chosen presentation's free ports
+(`union_hide_label_natCode`), which the chosen isomorphism keeps (`starLabel`), and `X`'s label at
+`i / 2` is the label of `X ⊎ W` at an even `i`. -/
+theorem xContracted_label (k : Fin (hidingParts A δ).partCount) (hk : firstLabel A δ k % 2 = 0)
+    (z : Fin (((X.hide hMGU A).union W).values.starAt (xContracted hMGU H k hk).occurrence).1) :
+    ((X.hide hMGU A).union W).label (xContracted hMGU H k hk).occurrence.val z.val =
+      (X.union W).portLabel ((hidingParts A δ).decompositionPartOver k)
+        (((xContracted hMGU H k hk).variant.rays.trans
+          ((hidingParts A δ).decompositionPartOver k).freePortOrder).forward z).val := by
+  rw [xContracted_port]
+  let z' := (RawStar.VariantMap.ofEq (xOcc_starAt hMGU H k hk)).rays.forward z
+  have hz : z'.val = z.val := RawStar.VariantMap.ofEq_rays_val _ z
+  let q := ((xClass H k hk).chosenPresentation hMGU).diagram.freePortOrder.forward z'
+  have hlabel : ((xClass H k hk).chosenPresentation hMGU).residual.labelAt z.val =
+      X.label (((xClass H k hk).chosenPresentation hMGU).diagram.diagram.presentation.map.vertex
+        q.val.vertex) q.val.position := by
+    rw [← hz]
+    exact dite_eq_left z'.isLt
+  have hstar := (xIso hMGU H k hk).starLabel q.val.vertex
+  have heven := X.component_even W H.avoids (presentedDiagramOver δ) hk
+    ((xIso hMGU H k hk).vertex.forward q.val.vertex)
+  change ((X.hide hMGU A).union W).label (2 * (xClass H k hk).val.val.natCode) z.val =
+    (X.union W).label (δ.presentation.map.vertex
+      ((hidingParts A δ).partVertex k ((xIso hMGU H k hk).vertex.forward q.val.vertex)))
+      q.val.position
+  rw [X.union_hide_label_natCode hMGU W, hlabel, hstar]
+  exact (X.union_label_of_even W heven _).symm
+
+end XStars
+
+section WStars
+
+variable (H : ComponentHypotheses X W A B δ)
+
+/-- A part whose first vertex is not at a star of `X` is at a star of `W`. -/
+theorem firstLabel_odd {k : Fin (hidingParts A δ).partCount} (hk : ¬ firstLabel A δ k % 2 = 0) :
+    firstLabel A δ k % 2 = 1 := by
+  omega
+
+include H in
+/-- A part at a star of `W` has one vertex (Step 0). -/
+theorem w_local {k : Fin (hidingParts A δ).partCount} (hk : ¬ firstLabel A δ k % 2 = 0)
+    (a : Fin ((hidingParts A δ).partVertices k).length) : a = (hidingParts A δ).firstLocal k :=
+  Fin.ext (Nat.lt_one_iff.mp (Nat.lt_of_lt_of_eq a.isLt
+    (X.component_odd_vertexCount W H.avoids (presentedDiagramOver δ) (firstLabel_odd hk))))
+
+include H in
+/-- And no edge (Step 0). -/
+theorem w_edgeCount {k : Fin (hidingParts A δ).partCount} (hk : ¬ firstLabel A δ k % 2 = 0) :
+    ((hidingParts A δ).decompositionPartOver k).graph.edgeCount = 0 :=
+  X.component_odd_edgeCount W H.avoids (presentedDiagramOver δ) (firstLabel_odd hk)
+
+/-- The occurrence of `W` at a part at a star of `W`: the star of its vertex. -/
+noncomputable def wOcc {k : Fin (hidingParts A δ).partCount} (hk : ¬ firstLabel A δ k % 2 = 0) :
+    W.values.Occurrence :=
+  ⟨firstLabel A δ k / 2, by
+    have hd : (X.values.disjointUnion W.values (firstLabel A δ k)).isSome :=
+      δ.presentation.map.vertexDefined _
+    rwa [RawConstellation.disjointUnion_of_odd X.values W.values (firstLabel_odd hk)] at hd⟩
+
+/-- The ray at a position of that star, as a ray of `X ⊎ W` at the part's vertex. -/
+noncomputable def wRay {k : Fin (hidingParts A δ).partCount} (hk : ¬ firstLabel A δ k % 2 = 0)
+    (z : Fin (W.values.starAt (wOcc hk)).1) : IndexedRay (X.union W).values (firstLabel A δ k) :=
+  (W.values.rayAt (wOcc hk) z).relabel
+    (RawConstellation.disjointUnion_of_odd X.values W.values (firstLabel_odd hk))
+
+include H in
+/-- Every position of that star is a free port of the part, which has no edge. -/
+theorem w_free {k : Fin (hidingParts A δ).partCount} (hk : ¬ firstLabel A δ k % 2 = 0)
+    (z : Fin (W.values.starAt (wOcc hk)).1) :
+    FreePort ((hidingParts A δ).decompositionPartOver k) ⟨(hidingParts A δ).firstLocal k, z.val⟩ :=
+  ⟨portAvailable_of_ray _ _ (wRay hk z) rfl, fun ⟨e, _⟩ =>
+    Nat.not_lt_zero _ (Nat.lt_of_lt_of_eq e.isLt (w_edgeCount H hk))⟩
+
+include H in
+private theorem w_position_lt {k : Fin (hidingParts A δ).partCount}
+    (hk : ¬ firstLabel A δ k % 2 = 0)
+    (p : {p // FreePort ((hidingParts A δ).decompositionPartOver k) p}) :
+    p.val.position < (W.values.starAt (wOcc hk)).1 := by
+  obtain ⟨r, hr⟩ := ((hidingParts A δ).decompositionPartOver k).rawRayAtAvailablePort p.val
+    p.property.1
+  let r' : IndexedRay (X.union W).values (firstLabel A δ k) :=
+    r.castOcc (congrArg (fun a => δ.presentation.map.vertex ((hidingParts A δ).partVertex k a))
+      (w_local H hk p.val.vertex))
+  have hs : W.values.starAt (wOcc hk) = ⟨r'.count, r'.star⟩ :=
+    Option.get_of_eq_some _
+      ((RawConstellation.disjointUnion_of_odd X.values W.values (firstLabel_odd hk)).symm.trans
+        r'.found)
+  rw [hs, ← hr]
+  exact r.index.isLt
+
+/-- **The ray positions of that star are the part's free ports.** For M5. -/
+noncomputable def wPorts {k : Fin (hidingParts A δ).partCount} (hk : ¬ firstLabel A δ k % 2 = 0) :
+    IndexBijection (Fin (W.values.starAt (wOcc hk)).1)
+      {p // FreePort ((hidingParts A δ).decompositionPartOver k) p} where
+  forward z := ⟨⟨(hidingParts A δ).firstLocal k, z.val⟩, w_free H hk z⟩
+  backward p := ⟨p.val.position, w_position_lt H hk p⟩
+  leftInv _ := rfl
+  rightInv p := Subtype.ext (RayPort.ext (w_local H hk p.val.vertex).symm rfl)
+
+/-- **The star of `W` at a part at a star of `W` is a variant of the part's output star**, with
+no edge to solve (`PrincipalProblemSolution.ofNoEdges`): the same rays, at the part's free ports,
+with the identity renaming, as the part has one vertex. -/
+noncomputable def wVariant {k : Fin (hidingParts A δ).partCount} (hk : ¬ firstLabel A δ k % 2 = 0) :
+    (W.values.starAt (wOcc hk)).VariantMap
+      (outputRawStar ((hidingParts A δ).decompositionPartOver k).freePortOrder (ScopeCode.forFin _)
+        (DiagramOver.PrincipalProblemSolution.ofNoEdges ((hidingParts A δ).decompositionPartOver k)
+          (w_edgeCount H hk)).actualisation) where
+  rays := (wPorts H hk).trans ((hidingParts A δ).decompositionPartOver k).freePortOrder.symm
+  permutation := VariablePermutation.identity
+  maps z := by
+    have hcode : ∀ t : Term σ,
+        Term.rename ((ScopeCode.forFin
+          ((hidingParts A δ).decompositionPartOver k).graph.vertexCount).encode
+          ((hidingParts A δ).firstLocal k)) t = t := by
+      intro t
+      have h1 : (ScopeCode.forFin
+          ((hidingParts A δ).decompositionPartOver k).graph.vertexCount).encode
+          ((hidingParts A δ).firstLocal k) = id := funext fun x => by
+        show ((hidingParts A δ).decompositionPartOver k).graph.vertexCount * x + 0 = x
+        rw [show ((hidingParts A δ).decompositionPartOver k).graph.vertexCount = 1 from
+          X.component_odd_vertexCount W H.avoids (presentedDiagramOver δ) (firstLabel_odd hk)]
+        omega
+      rw [h1, Term.rename_id]
+    have hfree : ((hidingParts A δ).decompositionPartOver k).freeRayTerm ((wPorts H hk).forward z) =
+        ScopedTerm.fromTerm (ι := Fin ((hidingParts A δ).decompositionPartOver k).graph.vertexCount)
+          ((hidingParts A δ).firstLocal k) (wRay hk z).value :=
+      DiagramOver.freeRayTerm_witness (δ := (hidingParts A δ).decompositionPartOver k)
+        ⟨⟨(hidingParts A δ).firstLocal k, z.val⟩, wRay hk z, rfl, w_free H hk z⟩
+    change Term.rename id ((W.values.starAt (wOcc hk)).2 z) =
+      ((DiagramOver.PrincipalProblemSolution.ofNoEdges ((hidingParts A δ).decompositionPartOver k)
+        (w_edgeCount H hk)).actualisation
+          (((hidingParts A δ).decompositionPartOver k).freePortOrder.forward
+            (((hidingParts A δ).decompositionPartOver k).freePortOrder.backward
+              ((wPorts H hk).forward z)))).toSource (ScopeCode.forFin _)
+    rw [((hidingParts A δ).decompositionPartOver k).freePortOrder.rightInv ((wPorts H hk).forward z),
+      Term.rename_id, DiagramOver.PrincipalProblemSolution.ofNoEdges_actualisation
+        ((hidingParts A δ).decompositionPartOver k) (w_edgeCount H hk) ((wPorts H hk).forward z),
+      hfree, ScopedTerm.toSource_fromTerm
+        (ScopeCode.forFin ((hidingParts A δ).decompositionPartOver k).graph.vertexCount)
+        ((hidingParts A δ).firstLocal k) (wRay hk z).value, hcode]
+    rfl
+
+/-- **The contracted star of a part at a star of `W`**: that star, at the same odd index of
+`Hide_A(X) ⊎ W`. -/
+noncomputable def wContracted (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists σ (Fin n))
+    {k : Fin (hidingParts A δ).partCount} (hk : ¬ firstLabel A δ k % 2 = 0) :
+    ContractedStar ((hidingParts A δ).decompositionPartOver k) ((X.hide hMGU A).union W).values where
+  occurrence := (RawConstellation.disjointUnionOccurrences (X.hide hMGU A).values W.values).backward
+    (.inr (wOcc hk))
+  solution := DiagramOver.PrincipalProblemSolution.ofNoEdges _ (w_edgeCount H hk)
+  variant := (RawStar.VariantMap.ofEq (RawConstellation.disjointUnion_starAt_inr _ _ _)).trans
+    (wVariant H hk)
+
+/-- It is at the vertex's own index. -/
+theorem wContracted_occurrence (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists σ (Fin n))
+    {k : Fin (hidingParts A δ).partCount} (hk : ¬ firstLabel A δ k % 2 = 0) :
+    (wContracted H hMGU hk).occurrence.val = firstLabel A δ k := by
+  change 2 * (firstLabel A δ k / 2) + 1 = firstLabel A δ k
+  have := firstLabel_odd hk
+  omega
+
+/-- **Its rays have the labels of the part's free ports**: the labels of `W` there, in both
+unions. -/
+theorem wContracted_label (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists σ (Fin n))
+    {k : Fin (hidingParts A δ).partCount} (hk : ¬ firstLabel A δ k % 2 = 0)
+    (z : Fin (((X.hide hMGU A).union W).values.starAt (wContracted H hMGU hk).occurrence).1) :
+    ((X.hide hMGU A).union W).label (wContracted H hMGU hk).occurrence.val z.val =
+      (X.union W).portLabel ((hidingParts A δ).decompositionPartOver k)
+        (((wContracted H hMGU hk).variant.rays.trans
+          ((hidingParts A δ).decompositionPartOver k).freePortOrder).forward z).val := by
+  have hport : (((wContracted H hMGU hk).variant.rays.trans
+      ((hidingParts A δ).decompositionPartOver k).freePortOrder).forward z).val =
+      ⟨(hidingParts A δ).firstLocal k,
+        ((RawStar.VariantMap.ofEq (RawConstellation.disjointUnion_starAt_inr
+          (X.hide hMGU A).values W.values (wOcc hk))).rays.forward z).val⟩ :=
+    congrArg Subtype.val (((hidingParts A δ).decompositionPartOver k).freePortOrder.rightInv
+      ((wPorts H hk).forward ((RawStar.VariantMap.ofEq (RawConstellation.disjointUnion_starAt_inr
+        (X.hide hMGU A).values W.values (wOcc hk))).rays.forward z)))
+  have hpos : ((RawStar.VariantMap.ofEq (RawConstellation.disjointUnion_starAt_inr
+      (X.hide hMGU A).values W.values (wOcc hk))).rays.forward z).val = z.val :=
+    RawStar.VariantMap.ofEq_rays_val _ z
+  rw [hport]
+  calc ((X.hide hMGU A).union W).label (wContracted H hMGU hk).occurrence.val z.val
+      = ((X.hide hMGU A).union W).label (firstLabel A δ k) z.val := by
+        rw [wContracted_occurrence H hMGU hk]
+    _ = W.label (firstLabel A δ k / 2) z.val :=
+        (X.hide hMGU A).union_label_of_odd W (firstLabel_odd hk) _
+    _ = (X.union W).label (firstLabel A δ k) z.val :=
+        (X.union_label_of_odd W (firstLabel_odd hk) _).symm
+    _ = _ := congrArg ((X.union W).label (firstLabel A δ k)) hpos.symm
+
+end WStars
+
+/-! ### The contracted star of each component -/
+
+section Stars
+
+variable (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists σ (Fin n))
+  (H : ComponentHypotheses X W A B δ)
+
+/-- **The contracted star of component `k`**: for a component at the stars of `X`, the residual of
+its class (`xContracted`); for a vertex at a star of `W`, that star (`wContracted`). For M5. -/
+noncomputable def contractedStar (k : Fin (hidingParts A δ).partCount) :
+    ContractedStar ((hidingParts A δ).decompositionPartOver k) ((X.hide hMGU A).union W).values :=
+  if hk : firstLabel A δ k % 2 = 0 then xContracted hMGU H k hk else wContracted H hMGU hk
+
+theorem contractedStar_of_even {k : Fin (hidingParts A δ).partCount}
+    (hk : firstLabel A δ k % 2 = 0) : contractedStar hMGU H k = xContracted hMGU H k hk :=
+  dite_eq_left hk
+
+theorem contractedStar_of_odd {k : Fin (hidingParts A δ).partCount}
+    (hk : ¬ firstLabel A δ k % 2 = 0) : contractedStar hMGU H k = wContracted H hMGU hk :=
+  dite_eq_right hk
+
+/-- **The rays of a contracted star have the labels of its component's free ports**, as
+`PartContraction.contractedPort` matches them: "the reattached edges join ports with the same
+labels as before". -/
+theorem contractedStar_label (k : Fin (hidingParts A δ).partCount)
+    (z : Fin (((X.hide hMGU A).union W).values.starAt (contractedStar hMGU H k).occurrence).1) :
+    ((X.hide hMGU A).union W).label (contractedStar hMGU H k).occurrence.val z.val =
+      (X.union W).portLabel ((hidingParts A δ).decompositionPartOver k)
+        ((PartContraction.contractedPort (contractedStar hMGU H) k).forward z).val := by
+  revert z
+  show ∀ z, ((X.hide hMGU A).union W).label (contractedStar hMGU H k).occurrence.val z.val =
+    (X.union W).portLabel ((hidingParts A δ).decompositionPartOver k)
+      ((((contractedStar hMGU H k)).variant.rays.trans
+        ((hidingParts A δ).decompositionPartOver k).freePortOrder).forward z).val
+  by_cases hk : firstLabel A δ k % 2 = 0
+  · rw [contractedStar_of_even hMGU H hk]
+    exact xContracted_label hMGU H k hk
+  · rw [contractedStar_of_odd hMGU H hk]
+    exact wContracted_label H hMGU hk
+
+end Stars
+
+theorem contractedStars : ContractedStars (σ := σ) := by
+  intro hMGU X W A B δ hobj hwl hA hAB hW hi hc hs k
+  let H : ComponentHypotheses X W A B δ := ⟨hobj, hwl, hA, hAB, hW, hi, hc, hs⟩
+  refine ⟨contractedStar hMGU H k, contractedStar_label hMGU H k, fun hk => ?_, fun hk hg => ?_⟩
+  · rw [contractedStar_of_odd hMGU H (fun h => Nat.zero_ne_one (h.symm.trans hk)),
+      wContracted_occurrence]
+  · exact ⟨xClass H k hk, rfl, by rw [contractedStar_of_even hMGU H hk]; rfl⟩
+
+end HidingContraction
 
 end TranscendentalSyntax.SourceStellar
