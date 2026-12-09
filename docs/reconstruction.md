@@ -1,0 +1,244 @@
+# Reconstructing the library
+
+*Design, 9 December 2026, from `main` at `5991ff9d`. On the same day the user approved it and asked for the rebuild to go ahead without further confirmation.*
+
+On 9 December 2026 the user decided to rebuild the Lean library in plain mathematical language before rewriting the paper. This note is the design: what the objects are, what must be proved again, and how the change happens. It replaces the migration plan of [the architecture document](architecture.md). That plan moves modules into theories without reconsidering their definitions, and its module moves (steps M1–M6) have not started.
+
+Marks: **[Lean]** proved in the library; **[hand]** proved by hand in #58 notes or the paper; **[to do]** to be proved.
+
+## 1. Aim and scope
+
+- **Aim.** One library whose core definitions a mathematician can read without knowing transcendental syntax: terms and substitution, clauses, interactions between clauses, which interactions count as complete, and composition. The vocabulary of Girard and of Eng and Seiller appears in one place, `Sources/`, which relates their definitions to these.
+- **Scope.** The calculus is general: any symbols, any terms, and programmes indexed by any type. Its correspondence target is the objective fragment of Eng and Seiller's 2022 paper (ES2022), which the paper studies. There a ray is uncoloured, or a colour applied to uncoloured terms ("only rays with colours as prefix will be used", ES2022, Section 2.1). ES2022's internal colours, features found only in the 2020 paper, and Girard's later systems have no counterpart here. Transcendental syntax is the programme; stellar resolution is its reference calculus, not its boundary.
+- **Vocabulary.** On 9 December 2026 the user chose *term* for ray, *clause* for star and *programme* for constellation, and asked why *colour* was still used. It is not: a colour is a signed *symbol* (§2.2, §3).
+- **Not an aim.** Porting all 946 modules (298 in the main library, 156 in `Calibration` and 492 in `Experiments`). The paper's 50 Lean references rest on 135 of them, about 80,000 lines. §4 lists what is rebuilt; everything else stays in the archive.
+- **The archive.** The tag `pre-reconstruction` on `5991ff9d`, the commit the paper cites. Everything proved there stays checkable there.
+
+## 2. The objects
+
+Each subsection answers one question and states the decision.
+
+### 2.1 Terms
+
+A term is a variable, a symbol, or a pair of terms:
+
+```lean
+inductive Term (Symbol : Type) where
+  | var : Nat → Term Symbol
+  | symbol : Symbol → Term Symbol
+  | pair : Term Symbol → Term Symbol → Term Symbol
+```
+
+This is the type of the certified unifier in `FiniteModel/Term.lean`, with `atom` renamed `symbol`. Its 18 modules prove the unifier total and its result principal [Lean]. It becomes the only term type. The signature-based terms of `Syntax.lean`, where a star is a function `Fin n → Term σ`, are retired.
+
+- **Lists are notation.** With a designated symbol `nil`, the list `[t₁, …, tₙ]` is `pair t₁ (pair t₂ (… (pair tₙ nil)))`. Every nested list of the simplification series is a term built from `nil`. The converse fails: a pair whose second part is a variable, such as `[x | y]`, is a term but not a list.
+- **No grammar restriction.** Such pairs are kept. Unification is closed on all terms and no result needs proper lists, so restricting the grammar would only add preservation lemmas.
+- **Ranked terms are an encoding.** ES2022's terms have function symbols with arities. Its `f(t₁, …, tₙ)` is encoded as `pair (symbol f) [t₁, …, tₙ]`, and the encoding preserves and reflects principal unifiers. This is a theorem, not an identity. The five `BinaryUnifier*` modules already compile signed ranked terms into binary terms and carry principal solutions across [Lean]. They move to `Sources/`, where they state the correspondence with ES2022's terms.
+
+### 2.2 Literals and clauses
+
+```lean
+inductive Sign where
+  | pos
+  | neg
+
+structure Literal (Symbol : Type) where
+  sign : Sign
+  symbol : Symbol
+  arg : Term Symbol
+
+inductive Item (Symbol : Type) where
+  | term : Term Symbol → Item Symbol
+  | literal : Literal Symbol → Item Symbol
+
+abbrev Clause (Symbol : Type) := List (Item Symbol)
+```
+
+- A **literal** `+f(t)` or `−f(t)` is a signed symbol applied to a term. ES2022's colour `+f` is exactly a signed symbol: a polarity juxtaposed to a symbol f, its underlying symbol (Definition 2.1). Its ray `+f(t₁, …, tₙ)` is the literal `+f([t₁, …, tₙ])`. ES2022 itself observes that such rays "look like atomic first-order formulas P(t), ¬P(t)" (Section 2.1).
+- **One vocabulary of symbols.** A symbol occurs inside terms, or signed at the head of a literal. Nothing in the theory compares the two uses, so ES2022's separate colours and function symbols are recovered by taking `Symbol` to be their disjoint union.
+- **Signs occur only at the head of a literal, by construction.** Every clause is therefore in ES2022's objective fragment without a hypothesis, and substitution never turns a term into a literal. Mathematically `±f(t)` is a term with a signed head, so the items of a clause are its terms, as the user chose. Lean gives literals their own type only to keep signs at the head.
+- Two literals are **complementary** when their signs differ, their symbols are equal and their arguments unify after renaming apart. This is ES2022's duality (Definition 2.11): `r ⋈ r′` when `{r = op(r′)}` has a solution, where `op` flips the sign. No literal is complementary to itself, because its sign is not opposite to its own.
+- **Signs and symbols are structure, not an encoding in lists.** The simplification series encodes them in lists: `±c(t)` as `[c, [t]]` or `[[t], c]`, linked through the pattern `[[x, y], [y, x]]`. That encoding needs side conditions in every proof: no bare variable as a linking term, and no symbol that is a one-element list. It becomes a theorem in `Examples/`, not the definition.
+- A **clause** is a finite list of items: terms and literals. Its variables are local: each use of a clause renames them apart.
+- A **programme** is a finite list of clauses when written. Theorems are stated for a **family** of clauses indexed by any type, because an execution (§2.6) can have infinitely many results and staging feeds them back as a programme.
+
+### 2.3 Interactions
+
+An interaction over a family `P : ι → Clause Symbol` is finite data, the `[I, M]` of the simplification series:
+
+- **instances**: a list of indices i₀, …, iₖ into the family. Instance n is a copy of the clause P iₙ, and its variable x is the variable (n, x) of the interaction;
+- **links**: a list of pairs of occurrences. An occurrence is an instance number and a position in that instance's clause.
+
+It is **admissible on the symbols A** when:
+
+1. every occurrence it names exists;
+2. its links are **disjoint**: no occurrence is in two links, and no link joins an occurrence to itself (ES2022's ray-injectivity);
+3. each link joins two complementary literals whose symbol is in A, as the edges of ES2022's dependency graph join dual rays (Definition 2.14);
+4. it is **connected**: the multigraph on the instances, with one edge per link, is connected and has at least one instance (Definition 2.16).
+
+Loops (a link between two positions of one instance) and parallel links are allowed: correct diagrams need not be trees.
+
+An interaction is **solvable** when its equations, one per link between the two arguments, have a common unifier; the certified unifier then gives a principal one. Its **resolvent** is the list of its unlinked items, ordered by instance and then by position, with the principal unifier applied. It is defined up to renaming of variables, and it depends on the order of the instances: exchanging two instances permutes it. So isomorphic interactions (§2.4) have resolvents equal up to permutation and renaming. Execution fixes one representative of each class, and the class's resolvent is the representative's. This is ES2022's correctness and actualisation (Definition 2.23).
+
+### 2.4 When two interactions are the same
+
+Two interactions over the same family are **isomorphic** when a bijection of their instances preserves the family index of each instance and carries links to links, positions included. Equal clauses at two different indices stay distinct, as stars at different indices do in the current library's `DiagramOverIsomorphism`. An isomorphism may exchange two instances of one index, but never two positions of one clause. Execution counts isomorphism classes. This is the paper's convention (Definitions 2.6 and 2.8) and Maestracci's (his thesis, Definitions 405 and 419). The results on witness symmetry depend on it.
+
+### 2.5 Completion
+
+An interaction is **complete** when it links every *required* literal. Completions differ only in which literals they require:
+
+| Completion | Literals required of an interaction on A | In the sources |
+| --- | --- | --- |
+| all | none | resolution |
+| closed on A | every literal whose symbol is in A | Maestracci's saturation (thesis, Definition 431); Girard's normal forms |
+| structurally maximal on A | every literal whose symbol is in A and that is complementary to a literal of the programme | ES2022's saturation (Definition 2.19; the paper's Fact 2.10) |
+
+- **Structurally maximal** interactions are the maximal elements of the order in which one admissible interaction extends another by instances and links. This is ES2022's saturation and the paper's Fact 2.10 [Lean: F32]. The order ignores solvability, hence *structurally*. In Φ = [+a(X), +b(X)] + [−a(c)] + [−b(d)], the interaction linking the first two clauses is solvable and no solvable interaction extends it. Yet it is not structurally maximal, because its +b(X) is complementary to −b(d).
+- **Closure's requirement depends only on symbols; structural maximality's depends on the whole programme.** Staging recomputes the requirement on resolvents, so a literal can stop being required. In the example, executing a first gives the resolvent [+b(c)], which is not complementary to −b(d). This is the instantiation loss; consumption and drop-out are the other two ways (§4.2, item 1).
+
+Execution on A with a completion keeps the solvable admissible interactions on A that are complete.
+
+### 2.6 Execution
+
+The execution is the collection of accepted interactions up to isomorphism, each with its resolvent. It is not a list of resolvents: two classes with equal resolvents stay two, because ES2022's tests count classes and merging them changes those tests. The set of resolvents and the number of classes are observations of the execution (§2.8).
+
+Families and executions may be infinite, but every interaction is finite. Lean states this with types of interactions and their quotient by isomorphism; no infinite list is ever formed.
+
+### 2.7 Composition
+
+Staging executes the symbols A first and then the symbols B. The second stage runs over the family indexed by the classes of the first execution, each class standing for its resolvent. Two operations relate staged and direct interactions. Both are defined for interactions before any completion is chosen:
+
+- **expansion** replaces each instance of a first-stage class by a copy of a representative of that class;
+- **contraction** cuts a direct interaction into its components of A-links and replaces each by its class.
+
+Each completion then adds its own hypotheses. For closure, the symbols executed first must be private to their part. For structural maximality, the paper's conditions (Sep), (L1) and (L2) apply. Rigidity, meaning that no automorphism of a component moves its unlinked occurrences, concerns how classes are represented and is the same for every completion.
+
+### 2.8 Observations
+
+- the set of resolvents, compared up to permutation and renaming;
+- the number of classes: finite, or exactly one;
+- ES2022's orthogonalities: ⊥fin (finitely many classes), ⊥1 (exactly one class) and ⊥R (exactly one class, whose resolvent is, up to permutation and renaming, the clause of all terms of the programme). When the programme has infinitely many terms, they form no clause, and ⊥R fails.
+
+The library's tests are ⊥fin and ⊥1. Under closure, staging preserves them, and preserves uniqueness with a given resolvent. It does not preserve ⊥R, whose expected resolvent is recomputed from the staged programme (§4.2, item 4). ⊥R stays in `Sources/` with its counterexample.
+
+## 3. Vocabulary
+
+Three rules: use the established mathematical word where one exists; drop words that only transcendental syntax uses; give each word one meaning.
+
+| ES2022 and Eng's thesis | Here | Note |
+| --- | --- | --- |
+| ray | term | the user's choice; an uncoloured ray is a term, a coloured ray a literal; Lean calls either an item of a clause |
+| star | clause | the user's choice; a list of items, with no disjunctive reading intended |
+| constellation | programme | the user's choice; a family of clauses in theorems |
+| colour ±f | signed symbol | ES2022's colour is a polarity juxtaposed to a symbol (Definition 2.1) |
+| underlying symbol ⌊c⌋ | symbol | |
+| coloured ray c(t₁, …, tₙ) | literal ±f(t) | ES2022 compares these rays to atomic formulas (Section 2.1) |
+| uncoloured ray | term | |
+| polarity | sign | |
+| dual | complementary | resolution's word |
+| diagram | interaction | |
+| ray-injective | with disjoint links | |
+| correct | solvable | |
+| actualisation, output star | resolvent | what resolution leaves; "residual" already means something else in rewriting |
+| fusion | resolution step | |
+| free ray | unlinked item | |
+| saturated | structurally maximal | the order ignores solvability; in resolution provers, "saturated" means closed under inferences |
+| set of colours A | set of symbols A | a selection by symbol contains both signs, so ES2022's closure condition under op (F2) always holds |
+| execution Ex_A | execution on A | |
+| orthogonality ⊥ | orthogonality | standard in realizability |
+| behaviour | biorthogonally closed set | |
+| vehicle | the programme under test | |
+
+The old names stay in the archive and in `Sources/`, which states the sources' definitions in their own words and proves that they agree with these.
+
+## 4. What is rebuilt
+
+### 4.1 The paper's results
+
+The paper (branch `paper/compositionality`) cites 50 declarations, F1–F50 of its appendix on Lean declarations. What must be rebuilt are their statements, not the declarations themselves: one general theorem may replace several of them. Section 6 of the paper, on limits, cites no Lean declaration; its results are proved by hand there and are not part of this list.
+
+| Group | Paper items | New home |
+| --- | --- | --- |
+| Terms, unification, staged unification | F33, and the certified unifier | `Terms/` |
+| Literals, complementarity and its instances, no self-complementary literal | F1, F2, F4, F31 | `Interactions/`; F1 holds by construction and F2 automatically, since symbols are selected by name |
+| Execution as classes and as resolvents; structural maximality as the absence of linkable unlinked items; covers; stuck clauses; the loop [+b(X), −b(X)] | F7–F9, F13, F32, F34, F35 | `Execution/` |
+| Expansion, contraction and their surjection; counts per resolvent; the split by hypothesis; rigidity, rigidity from finiteness and the finite case; instantiation; the ground case; staging by symbols | F14, F15, F36–F44 | `Composition/` |
+| Enriched execution and hiding: the embedding of diagrams, adequacy, congruence, hiding twice, counts | F45–F50 | `Composition/Hiding/` |
+| The library's own staging results under structural maximality | F28–F30 | `Composition/` |
+| The audit: statements of ES2022 and Eng's thesis that fail | F3, F5, F6, F10–F12, F16–F27 | `Sources/` |
+
+### 4.2 The closure results
+
+These were found during the simplification series. They are proved by hand [hand] and are to be proved in the new library [to do].
+
+1. **Structural maximality is closure on the required literals** (§2.5). Given the paper's Fact 2.10 this is immediate. Its content is the account of lost eligibility. Closure's requirement depends only on symbols and survives staging. Structural maximality's is recomputed on resolvents and shrinks in three ways: a required literal is instantiated so that its partners no longer match (instantiation), its partners are linked in the first stage (consumption), or their clauses produce no first-stage class (drop-out). Competition, where each occurrence is used once, belongs to interaction itself and remains under closure. An earlier draft stated this item as a first pass that turns every literal with no complementary literal into a term. That transforms the programme and changes resolvents, so the requirement form replaces it.
+2. **Closure composes.** Staging by symbols holds with no premise, and staging by parts holds when the symbols executed first are private, on sets of resolvents.
+3. **Counting under closure.** Assume the symbols executed first are private. Then expansion maps staged classes onto direct classes, with finitely many staged classes over each direct one. If either side is finite, every direct class is a tree and expansion is a bijection. So ⊥fin and ⊥1 are invariant under staging. This is the paper's finite case (Theorem 4.7, Lemma 4.11, Proposition 4.12, Corollary 4.13), where closure removes (Sep), (L1) and (L2).
+4. **⊥R is not invariant under staging.** Take Φ = [p, +a, +b] + [−a] + [−a, +d], with a private to Φ, against the test [−b]:
+   - Executed at once, there is one class, with resolvent [p], which is all the terms of the programme, so ⊥R holds.
+   - Staged, the first stage gives [p, +b] and [p, +b, +d]. Against [−b] there is still one class, with resolvent [p]. But the terms of the staged programme are [p, p], because the class [p, +b, +d] never completes and still carries p. So ⊥R fails.
+   - Uniqueness and the resolvent survive; what changes is the expected resolvent, which ⊥R recomputes from the staged programme.
+   - Under structural maximality the class with +d is kept, and both sides fail ⊥R. The failure is closure's.
+5. **Witness symmetry survives closure.** The paper's Example 3.6 refutes the counted forms of Maestracci's staging laws (paper §7.1, from `347cc8c3`).
+6. **MLL.** In the vehicles and tests of ES2022's Definition 4.27, every literal has a complementary literal, so closure and structural maximality agree there and ES2022's Theorem 4.31 carries over.
+
+### 4.3 Adequacy check
+
+ES2022's correctness criterion for MLL (its Theorem 4.31) is a check of the new definitions, with bounded scope. The library proves item 6 of §4.2: on the vehicles and tests of Definition 4.27, closure and structural maximality keep the same interactions. Theorem 4.31 itself is not rebuilt.
+
+### 4.4 Not rebuilt
+
+The following stay at the archive tag:
+
+- the rest of the 946 modules, including the C3 programme's experiments;
+- calibrations not listed in §4.1;
+- superseded definitions;
+- the deferred topics: higher identity, dependence and new type systems.
+
+## 5. How the change happens
+
+- **In `main`, by small pull requests**, next to the old library. There is no long-lived branch.
+- **The old library is frozen.** It gets no moves, renames or new results. The migration plan of the architecture document stops. The first implementation pull request retires its checks (the unit map, the DAG check and the declaration-move mode) and keeps the build, the axiom audit and the import check.
+- **New modules** live in new directories of `TranscendentalSyntax/` (§7), under names that cannot clash with the old ones. The certified unifier is copied there whole and renamed; the old copy goes with the old library.
+- **A transitional correspondence** proves that structurally maximal execution here and the old `rayInjectiveExecutionRaw` agree on objective constellations: a bijection of classes that preserves resolvents. Old results can be carried across through it while their native proofs are written. It is deleted with the old library.
+- **Deletion.** An old module is deleted once nothing in §4 depends on it, or once its statements have new proofs. The old library is gone when §4.1 and §4.2 are covered. `Calibration`'s role passes to `Sources/`, and `Experiments` stays in the archive.
+- **Research pauses** during the reconstruction, except for what the reconstruction itself needs.
+
+The pull requests, in order:
+
+1. this note;
+2. terms and the unifier in `Terms/`, and the migration checks retired;
+3. literals, clauses, interactions, isomorphism, solvability and resolvents;
+4. expansion and contraction, for interactions;
+5. completion and execution, with §4.2's items 1 and 2;
+6. the counting theorem (§4.2, item 3) and the paper's finite case, which share a proof;
+7. the transitional correspondence;
+8. the paper's remaining results, group by group, deleting old modules as each group completes;
+9. `Sources/`: the sources' definitions in their own words, the term bridge, and the audit.
+
+## 6. Decisions
+
+The first version of this note listed six choices. The user settled the vocabulary's first rows and asked for the rebuild to proceed without further confirmation. The rest follow the recommendations on which both reviews of this note agreed.
+
+1. Binary terms with list notation and no grammar restriction (§2.1).
+2. Signs and symbols as structure, with literals as their own type and the list encoding as a theorem (§2.2).
+3. The vocabulary of §3: *term*, *clause*, *programme* and *symbol* (the user's), *resolvent* and *structurally maximal*.
+4. The tests kept under closure are ⊥fin and ⊥1, with the failure of ⊥R recorded in `Sources/`. ES2022 states that ⊥1, like ⊥R, gives a fully complete model of MLL.
+5. ES2022's MLL criterion is in scope as an adequacy check, bounded as in §4.3.
+6. The archive tag is `pre-reconstruction`.
+
+## 7. The final layout
+
+```
+TranscendentalSyntax/
+  Terms/          terms, substitution, the certified unifier
+  Interactions/   literals, clauses, interactions, isomorphism, resolvents
+  Execution/      completion, execution, observations
+  Composition/    expansion, contraction, staging, rigidity, hiding
+  Testing/        orthogonality and tests
+  Sources/        ES2022 and Eng's thesis in their own words, the term bridge, and the audit
+  Examples/       counterexamples and the list encoding
+```
+
+At the end there is one library.
