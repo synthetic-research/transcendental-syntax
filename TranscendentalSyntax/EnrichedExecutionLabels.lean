@@ -69,6 +69,11 @@ residuals, entries and labelled entries.
   `EnrichedObject.exists_corresponded`, `LabelClass.Corresponds.unique_right`,
   `LabelClass.Corresponds.unique_left`), which gives a bijection keeping entries and labelled
   entries (`EnrichedObject.classesCorrespond`).
+- **Edges under isomorphisms and over the values**, moved here from `EnrichedExecutionComponents`
+  by #58 record 7552934197. An isomorphism renames the rays of each edge, up to reversal
+  (`DiagramOverIsomorphism.edge_values_rename`), and the rays of an edge of a diagram over the
+  values are values, renamed (`EnrichedObject.edge_values_across`). Neither uses a hypothesis, and
+  neither depends on `Classical.choice`.
 - **The targets** (M1's gate), each proved by the theorem of the same name in lower case:
   `EnrichedObject.EdgeValueLabel`, `EnrichedObject.EdgeLabelValue`,
   `EnrichedObject.CorrectDiagramsCorrespond`, `EnrichedObject.CorrespondenceKeeps`,
@@ -455,6 +460,67 @@ theorem IndexedRay.value_eq_rename {R R' : RawConstellation σ} {i : Nat}
       dsimp only
       rw [dite_eq_left index.isLt]
       rfl
+
+/-- At a ray, `rayTermAt` is the ray, at an equal index and position. -/
+private theorem rayTermAt_of_eq {Φ : RawConstellation σ} {i j k : Nat} (r : IndexedRay Φ j)
+    (hij : i = j) (hk : k = r.index.val) : Φ.rayTermAt i k = r.value := by
+  subst hij hk
+  exact RawConstellation.rayTermAt_eq r
+
+namespace DiagramOverIsomorphism
+
+variable {Ψ : Constellation σ} {S : Bool → Nat → Prop}
+
+/-- **An isomorphism renames the rays of each edge**, up to reversal: corresponding ends are at one
+star index and one position, and two raw presentations of one constellation differ by a renaming
+at each index (`quotientOfRaw_eq_rename_at`). On one raw presentation the renamings are trivial
+(`DiagramOverIsomorphism.edge_values`). -/
+theorem edge_values_rename {δ ε : DiagramOver Ψ S} (h : DiagramOverIsomorphism δ ε)
+    (e : Fin δ.graph.edgeCount) :
+    ∃ ρ τ : VariablePermutation,
+      ((ε.diagram.presentation.map.edge (h.edge.forward e)).left.value =
+          Term.rename ρ.forward (δ.diagram.presentation.map.edge e).left.value ∧
+        (ε.diagram.presentation.map.edge (h.edge.forward e)).right.value =
+          Term.rename τ.forward (δ.diagram.presentation.map.edge e).right.value) ∨
+      ((ε.diagram.presentation.map.edge (h.edge.forward e)).left.value =
+          Term.rename ρ.forward (δ.diagram.presentation.map.edge e).right.value ∧
+        (ε.diagram.presentation.map.edge (h.edge.forward e)).right.value =
+          Term.rename τ.forward (δ.diagram.presentation.map.edge e).left.value) := by
+  have hq : quotientOfRaw δ.raw = quotientOfRaw ε.raw := δ.identifies.trans ε.identifies.symm
+  obtain ⟨ρ, hρ⟩ := quotientOfRaw_eq_rename_at hq
+    (ε.diagram.presentation.map.edge (h.edge.forward e)).source
+  obtain ⟨τ, hτ⟩ := quotientOfRaw_eq_rename_at hq
+    (ε.diagram.presentation.map.edge (h.edge.forward e)).target
+  have hl := IndexedRay.value_eq_rename hρ
+    (ε.diagram.presentation.map.edge (h.edge.forward e)).left
+  have hr := IndexedRay.value_eq_rename hτ
+    (ε.diagram.presentation.map.edge (h.edge.forward e)).right
+  have hs := δ.diagram.presentation.map.preservesSource e
+  have ht := δ.diagram.presentation.map.preservesTarget e
+  have hs' := ε.diagram.presentation.map.preservesSource (h.edge.forward e)
+  have ht' := ε.diagram.presentation.map.preservesTarget (h.edge.forward e)
+  refine ⟨ρ, τ, ?_⟩
+  rcases h.rayLink e with ⟨h1, h2⟩ | ⟨h1, h2⟩
+  · have hv1 : ε.graph.source (h.edge.forward e) = h.vertex.forward (δ.graph.source e) :=
+      (congrArg RayPort.vertex h1).symm
+    have hv2 : ε.graph.target (h.edge.forward e) = h.vertex.forward (δ.graph.target e) :=
+      (congrArg RayPort.vertex h2).symm
+    refine Or.inl
+      ⟨hl.trans (congrArg _ (rayTermAt_of_eq _ ?_ (congrArg RayPort.position h1).symm)),
+        hr.trans (congrArg _ (rayTermAt_of_eq _ ?_ (congrArg RayPort.position h2).symm))⟩
+    · rw [hs', hv1, ← h.starLabel, hs]
+    · rw [ht', hv2, ← h.starLabel, ht]
+  · have hv1 : ε.graph.target (h.edge.forward e) = h.vertex.forward (δ.graph.source e) :=
+      (congrArg RayPort.vertex h1).symm
+    have hv2 : ε.graph.source (h.edge.forward e) = h.vertex.forward (δ.graph.target e) :=
+      (congrArg RayPort.vertex h2).symm
+    refine Or.inr
+      ⟨hl.trans (congrArg _ (rayTermAt_of_eq _ ?_ (congrArg RayPort.position h2).symm)),
+        hr.trans (congrArg _ (rayTermAt_of_eq _ ?_ (congrArg RayPort.position h1).symm))⟩
+    · rw [hs', hv2, ← h.starLabel, ht]
+    · rw [ht', hv1, ← h.starLabel, hs]
+
+end DiagramOverIsomorphism
 
 /-! ## Ports, rays and equations on presentations -/
 
@@ -1214,6 +1280,24 @@ theorem valueDiagram_ray (ε : DiagramOver (quotientOfRaw X.values) B) (i : Nat)
       r.value = Term.rename ρ.forward (X.values.rayTermAt i r.index.val) := by
   obtain ⟨ρ, hρ⟩ := quotientOfRaw_eq_rename_at ε.identifies.symm i
   exact ⟨ρ, fun r => IndexedRay.value_eq_rename hρ r⟩
+
+/-- **The rays of an edge of a diagram over the values are values, renamed**: the edge's two rays,
+read on the values (`IndexedRay.across`), renamed by one permutation each (`valueDiagram_ray`). -/
+theorem edge_values_across {B : Bool → Nat → Prop} (δ : DiagramOver (quotientOfRaw X.values) B)
+    (e : Fin δ.graph.edgeCount) :
+    ∃ ρ τ : VariablePermutation,
+      (δ.diagram.presentation.map.edge e).left.value = Term.rename ρ.forward
+        ((δ.diagram.presentation.map.edge e).left.across
+          (shape_of_quotientOfRaw_eq δ.identifies)).value ∧
+      (δ.diagram.presentation.map.edge e).right.value = Term.rename τ.forward
+        ((δ.diagram.presentation.map.edge e).right.across
+          (shape_of_quotientOfRaw_eq δ.identifies)).value := by
+  obtain ⟨ρ, hρ⟩ := X.valueDiagram_ray δ (δ.diagram.presentation.map.edge e).source
+  obtain ⟨τ, hτ⟩ := X.valueDiagram_ray δ (δ.diagram.presentation.map.edge e).target
+  exact ⟨ρ, τ, (hρ _).trans (congrArg _ (RawConstellation.rayTermAt_eq
+      ((δ.diagram.presentation.map.edge e).left.across (shape_of_quotientOfRaw_eq δ.identifies)))),
+    (hτ _).trans (congrArg _ (RawConstellation.rayTermAt_eq
+      ((δ.diagram.presentation.map.edge e).right.across (shape_of_quotientOfRaw_eq δ.identifies))))⟩
 
 /-- **The values at the positions of a correct diagram's edges are dual**, for objective values
 meeting (W1): its labels there are dual, as the rays of its raw presentation are

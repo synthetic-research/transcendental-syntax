@@ -38,6 +38,9 @@ star of `W`, at an odd index, the one-vertex diagram on it.
   into a diagram of the image (`HidingExpansion.expansionClass_spec`, by
   `BlockExpansion.expandedIsomorphism`), and the map
   keeps entries and labelled entries in both directions (`HidingExpansion.expansionClass_entries`).
+- **The map on classes, restricted to one entry** (`HidingRigidity.expansionClassWithEntry`): the
+  paper's `S_e → U_e`, by `EnrichedClass.restrictEntry`, as the map keeps entries. It was moved
+  here from `EnrichedExecutionRigidity` by #58 record 7552934197.
 - **The `A`-components.** For `X` with objective values meeting (W1), and `W` avoiding `A`, no link
   of the expansion is dual for `A` (`HidingExpansion.link_not_dual`, from M2's
   `EnrichedObject.hideUnionEdgesNotDual` by `Dual.not_dual_of_subst`). So the `A`-edges of the
@@ -50,13 +53,16 @@ star of `W`, at an odd index, the one-vertex diagram on it.
   `HidingExpansion.ExpansionFreePortLabels`, `HidingExpansion.ExpansionSaturated`,
   `HidingExpansion.ExpansionResidual`, `HidingExpansion.ExpansionClassMap`,
   `HidingExpansion.ExpansionAEdges` and `HidingExpansion.ExpansionAComponents`.
-- **Lemmas about the library's notions**, for their owners: `StarBlock.cast`, `StarBlock.single`,
-  `PresentedDiagram.PortMap.mono`, `RawConstellation.PresentationEquiv.port_of_fixes` (the library's
-  private `port_fixes`, restated), `EnrichedClass.rayInjective_of_class`,
-  `EnrichedClass.saturatedAt_of_class`, `EnrichedClass.correct_of_class`, and the components of a
-  gluing along any property of the edges (`Gluing.vertexPart_eq_of_pWalk`, `Gluing.pWalk_of_part`
-  and `Gluing.component_eq_iff_vertexPart`, the forms of `Gluing.vertexPart_eq_of_walk`,
+- **Lemmas about the library's notions**, for their owners: `PresentedDiagram.PortMap.mono`,
+  `RawConstellation.PresentationEquiv.port_of_fixes` (the library's private `port_fixes`,
+  restated), and the components of a gluing along any property of the edges
+  (`Gluing.vertexPart_eq_of_pWalk`, `Gluing.pWalk_of_part` and
+  `Gluing.component_eq_iff_vertexPart`, the forms of `Gluing.vertexPart_eq_of_walk`,
   `Gluing.walk_of_part` and `Gluing.partOf_eq_iff`, which read duality for the parts' selection).
+  The others are in their owners, moved there by #58 record 7552934197: `StarBlock.cast` and
+  `StarBlock.single` in `BlockExpansion`, and `EnrichedClass.rayInjective_of_class`,
+  `EnrichedClass.saturatedAt_of_class` and `EnrichedClass.correct_of_class` in
+  `EnrichedExecution`.
 
 **Source contract.** The "Expansion" paragraph of the proof, up to "This proves part 1". The blocks
 are "the inserted copies" of `δ_κ` and "the single vertices at stars of `W`" (`BlocksAttach`,
@@ -72,7 +78,7 @@ stars of `W`".
 
 **Hypotheses.** Of HA's hypotheses (`HidingHypotheses`), the results use:
 - the blocks, the expansion, its correctness, free ports, saturation and residual, and the map on
-  classes: `A ⊆ B` alone, which moves the copies to `B`;
+  classes, with its restriction to one entry: `A ⊆ B` alone, which moves the copies to `B`;
 - the `A`-edges and the `A`-components: also objective values and (W1) for `X`, and `W` avoiding
   `A`, through `EnrichedObject.hideUnionEdgesNotDual`.
 
@@ -93,8 +99,7 @@ on the values (`DiagramOver.onRaw`).
 **`Classical.choice`.** Every declaration about `hide`, a class, a residual or a block depends on
 it: the blocks read hiding's chosen presentations, `StarBlock` reads the library's chosen free rays
 (`DiagramOver.freeRayTerm`), classes read `SourceDiagram.correct2022`, residuals read
-`DiagramOver.freePortList`, and components read `FiniteMultigraph.component`. So do
-`StarBlock.cast`, `StarBlock.single`, the three `EnrichedClass` lemmas and
+`DiagramOver.freePortList`, and components read `FiniteMultigraph.component`. So does
 `Gluing.component_eq_iff_vertexPart`. The others do not: `PresentedDiagram.PortMap.mono`,
 `RawConstellation.PresentationEquiv.port_of_fixes`, `Gluing.vertexPart_eq_of_pWalk` and
 `Gluing.pWalk_of_part`.
@@ -107,47 +112,6 @@ adequacy, #58 records 7540076431 and 7542623622).
 namespace TranscendentalSyntax.SourceStellar
 
 variable {σ : Signature}
-
-/-! ## Blocks of stars -/
-
-namespace StarBlock
-
-variable {Φ : RawConstellation σ} {S : Bool → Nat → Prop}
-
-/-- **A block for a star is a block for an equal star**: the same diagram, solution and
-permutation, with the positions matched by `Fin.cast`. -/
-def cast {s t : RawStar σ} (h : t = s) (b : StarBlock Φ S s) : StarBlock Φ S t where
-  diagram := b.diagram
-  rayInjective := b.rayInjective
-  solution := b.solution
-  port := (IndexBijection.finCast (congrArg Sigma.fst h)).trans b.port
-  permutation := b.permutation
-  value k := (congrArg (Term.rename b.permutation.forward) (RawStar.ray_cast h k)).symm.trans
-    (b.value _)
-
-variable (S) in
-/-- **The one-vertex block of a star** (`PresentedDiagram.single`): its positions are the free
-ports (`PresentedDiagram.singleFreePorts`), with no edge to solve
-(`DiagramOver.PrincipalProblemSolution.ofNoEdges`) and the identity permutation. -/
-noncomputable def single (o : Φ.Occurrence) : StarBlock Φ S (Φ.starAt o) where
-  diagram := PresentedDiagram.single S o
-  rayInjective := DiagramOver.single_rayInjective o
-  solution := DiagramOver.PrincipalProblemSolution.ofNoEdges _ rfl
-  port := PresentedDiagram.singleFreePorts S o
-  permutation := VariablePermutation.identity
-  value k := by
-    let D := presentedDiagramOver (PresentedDiagram.single S o)
-    let q := (PresentedDiagram.singleFreePorts S o).forward k
-    have hray : D.freeRayTerm q = ScopedTerm.fromTerm q.val.vertex ((Φ.starAt o).2 k) :=
-      DiagramOver.freeRayTerm_witness (δ := D) ⟨q.val, Φ.rayAt o k, rfl, q.property⟩
-    show Term.rename id ((Φ.starAt o).2 k) = ScopedTerm.toSource (ScopeCode.forFin _)
-      ((DiagramOver.PrincipalProblemSolution.ofNoEdges D rfl).actualisation q)
-    refine Eq.trans ?_ (congrArg (ScopedTerm.toSource (ScopeCode.forFin _))
-      ((DiagramOver.PrincipalProblemSolution.ofNoEdges_actualisation D rfl q).trans hray)).symm
-    refine Eq.trans ?_ (ScopedTerm.toSource_fromTerm _ _ _).symm
-    exact congrArg (fun f => Term.rename f _) (funext fun x => by show x = 1 * x + 0; omega)
-
-end StarBlock
 
 /-! ## Port maps for a larger selection -/
 
@@ -169,35 +133,6 @@ def mono (m : δ.PortMap R' S') (h : ∀ p f, S' p f → S'' p f) : δ.PortMap R
   right_index := m.right_index
 
 end PresentedDiagram.PortMap
-
-/-! ## Presentations of classes -/
-
-namespace EnrichedClass
-
-variable {X : EnrichedObject σ} {B : Bool → Nat → Prop} (κ : EnrichedClass X B)
-
-/-- **A diagram in a class is ray-injective**, as the class is. -/
-theorem rayInjective_of_class {δ : DiagramOver (quotientOfRaw X.values) B}
-    (h : sourceDiagramOf δ = κ.val.val) : DiagramRayInjective δ := by
-  have hr := κ.val.property
-  rw [← h] at hr
-  exact hr
-
-/-- **And saturated relative to the obligations.** -/
-theorem saturatedAt_of_class {δ : DiagramOver (quotientOfRaw X.values) B}
-    (h : sourceDiagramOf δ = κ.val.val) : X.SaturatedAt B δ := by
-  have hs := κ.property.1
-  rw [← h] at hs
-  exact (X.saturated_sourceDiagramOf B δ).mp hs
-
-/-- **And correct.** -/
-theorem correct_of_class {δ : DiagramOver (quotientOfRaw X.values) B}
-    (h : sourceDiagramOf δ = κ.val.val) : δ.correct2022 := by
-  have hc := κ.property.2
-  rw [← h] at hc
-  exact hc
-
-end EnrichedClass
 
 /-! ## Ports of a transported presentation -/
 
@@ -918,5 +853,21 @@ theorem expansionAComponents : ExpansionAComponents (σ := σ) :=
       (expansion_partEdge_embedEdge X W hMGU hAB δ hi) u w
 
 end HidingExpansion
+
+/-! ## The map on classes, restricted to one entry -/
+
+namespace HidingRigidity
+
+/-- **The expansion on classes, restricted to the classes with entry `e`**: `S_e → U_e`
+(`EnrichedClass.restrictEntry`), as it keeps entries (`HidingExpansion.expansionClass_entries`). -/
+noncomputable abbrev expansionClassWithEntry (X W : EnrichedObject σ)
+    (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists σ (Fin n)) {A B : Bool → Nat → Prop}
+    (hAB : ∀ p f, A p f → B p f) (s : UnorderedAlphaStar σ) :
+    {κ : EnrichedClass ((X.hide hMGU A).union W) B // κ.HasEntry s} →
+      {κ : EnrichedClass (X.union W) B // κ.HasEntry s} :=
+  EnrichedClass.restrictEntry (HidingExpansion.expansionClass X W hMGU hAB)
+    (fun κ => (HidingExpansion.expansionClass_entries X W hMGU hAB κ).1) s
+
+end HidingRigidity
 
 end TranscendentalSyntax.SourceStellar

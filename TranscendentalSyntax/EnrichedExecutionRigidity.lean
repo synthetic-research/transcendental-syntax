@@ -18,7 +18,8 @@ of the classes with each entry, which gives `≃_#`: the target `HidingCountsOfR
   way back from the copies to the presentations that `Rig_pub` is about.
 - **The ports that carry edges at residual vertices.** For objective values meeting (W1), a ray's
   label has each selected colour that its value has (`EnrichedObject.label_colour_of_value`, and
-  in a union at the even indices `EnrichedObject.union_label_colour_of_value_even`). So at a
+  in a union at the even indices `EnrichedObject.union_label_colour_of_value_even`, both in
+  `EnrichedExecutionComponents`, moved there by #58 record 7552934197). So at a
   residual vertex of a diagram `δ′` over `Hide_A(X) ⊎ W`, the end of an edge has, on its label, a
   colour of `B` and none of `A` (`HidingRigidity.endRay_label_colour`), as no edge of `δ′` is dual
   for `A`.
@@ -48,7 +49,9 @@ of the classes with each entry, which gives `≃_#`: the target `HidingCountsOfR
   The restriction of an injective map is injective, and that of a map onto is onto
   (`EnrichedClass.restrictEntry_injective`, `EnrichedClass.restrictEntry_surjective`). So an
   entry-preserving bijection of classes gives `CountsAgree`
-  (`EnrichedObject.countsAgree_of_bijective`). For the expansion, the restriction is onto
+  (`EnrichedObject.countsAgree_of_bijective`). These are in `EnrichedExecution`, and
+  `HidingRigidity.expansionClassWithEntry` in `EnrichedExecutionExpansion`, moved there by #58
+  record 7552934197. For the expansion, the restriction is onto
   (`hidingExpansionSurjectivePerEntry`), injective under `Rig_pub(A, B)`
   (`HidingRigidity.expansionClassWithEntry_injective`), so a bijection
   (`hidingExpansionBijectivePerEntry`), and `HidingCountsOfRigid` holds (`hidingCountsOfRigid`).
@@ -61,10 +64,10 @@ of the classes with each entry, which gives `≃_#`: the target `HidingCountsOfR
   `HidingRigidity.ExpansionClassInjective`, `HidingExpansionSurjectivePerEntry` and
   `HidingExpansionBijectivePerEntry`; and the statements module's `HidingCountsOfRigid`.
 - **Lemmas about the library's notions**, for their owners:
-  `PresentedDiagram.PortMap.isomorphismBack`, `EnrichedObject.label_colour_of_value`,
-  `EnrichedObject.union_label_colour_of_value_even`, `EnrichedClass.restrictEntry`,
-  `EnrichedClass.restrictEntry_injective`, `EnrichedClass.restrictEntry_surjective` and
-  `EnrichedObject.countsAgree_of_bijective`.
+  `PresentedDiagram.PortMap.isomorphismBack`. The others are in their owners, moved there by #58
+  record 7552934197: the label lemmas in `EnrichedExecutionComponents`, and
+  `EnrichedClass.restrictEntry`, its two lemmas and `EnrichedObject.countsAgree_of_bijective` in
+  `EnrichedExecution`.
 
 **Source contract.** `ExpansionClassInjective` is the "if" of Theorem `thm:HA`(3)'s "`exp` is
 injective for every such `W` if and only if `Rig_pub(A, B)` holds", by the proof's "Fibres"
@@ -86,8 +89,7 @@ and `|S_e| ≥ |U_e|` the restriction of the surjection `exp`. `isomorphismBack`
 one entry and `countsAgree_of_bijective` are no step of the paper.
 
 **Hypotheses.** Of HA's hypotheses (`HidingHypotheses`), the results use:
-- the lemmas about the library's notions: none, but their own: the label lemmas ask objective
-  values and (W1) for the object, and use only (W1)'s head colour;
+- the lemma about the library's notions: none;
 - `endRay_label_colour`: objective values and (W1) for `X`, `OpClosed A`, and `W` avoiding `A`.
   `OpClosed A` is what excludes a colour of `A` on the label of an edge's end: were there one, the
   partner, of the opposite colour, would make the edge dual for `A`. `Rig_pub` fixes only the ports
@@ -131,18 +133,17 @@ finite entries); the finiteness of automorphism groups; that `exp` is injective 
 - Isomorphic blocks at residuals are told apart by their classes' codes
   (`HidingExpansion.two_mul_hiddenClass_natCode`), and blocks at stars of `W` by the index of their
   one vertex.
-- `countsAgree_of_bijective` is stated for any two enriched objects, as the counts' counterpart of
-  `hidingEntriesAgree_of_surjective`.
+- `EnrichedObject.countsAgree_of_bijective`, stated for any two enriched objects, as the counts'
+  counterpart of `hidingEntriesAgree_of_surjective`, is in `EnrichedExecution`, moved there by #58
+  record 7552934197.
 
 **`Classical.choice`.** Every declaration about classes, `Hide_A`, copies, blocks or expansions
 depends on it: hiding's chosen presentations, the blocks' chosen free rays, classes'
-`SourceDiagram.correct2022`, `DiagramOver.onRaw`'s chosen renaming, and entries. So do
-`EnrichedClass.restrictEntry` and its two lemmas, through entries. One declaration chooses:
-`EnrichedObject.countsAgree_of_bijective` takes each restriction's inverse from the library's
-`IndexBijection.ofBijective`, which chooses it; `hidingCountsOfRigid` uses it. Three do not
-depend on choice: `PresentedDiagram.PortMap.isomorphismBack`, `EnrichedObject.label_colour_of_value`
-and `EnrichedObject.union_label_colour_of_value_even`. No proof here calls a choice principle
-itself.
+`SourceDiagram.correct2022`, `DiagramOver.onRaw`'s chosen renaming, and entries.
+`hidingCountsOfRigid` uses `EnrichedObject.countsAgree_of_bijective`, which takes each
+restriction's inverse from the library's `IndexBijection.ofBijective`, which chooses it. One
+declaration does not depend on choice: `PresentedDiagram.PortMap.isomorphismBack`; nor do the
+label lemmas, now in `EnrichedExecutionComponents`. No proof here calls a choice principle itself.
 
 Scope: the ray-injective reconstruction of ES2022's execution, with ES2022's correctness. New
 mathematics: the sources have no enriched calculus; the results are original (M6 of hiding
@@ -153,34 +154,9 @@ namespace TranscendentalSyntax.SourceStellar
 
 variable {σ : Signature}
 
-/-! ## The classes with one entry -/
-
-namespace EnrichedClass
-
-variable {Y Z : EnrichedObject σ} {B : Bool → Nat → Prop}
-
-/-- **A map of classes that keeps entries, restricted to the classes with one entry**: for the
-expansion on classes, the paper's `S_e → U_e`. -/
-def restrictEntry (f : EnrichedClass Y B → EnrichedClass Z B)
-    (hf : ∀ κ s, (f κ).HasEntry s ↔ κ.HasEntry s) (s : UnorderedAlphaStar σ)
-    (κ : {κ : EnrichedClass Y B // κ.HasEntry s}) : {κ : EnrichedClass Z B // κ.HasEntry s} :=
-  ⟨f κ.val, (hf κ.val s).mpr κ.property⟩
-
-end EnrichedClass
+/-! ## The targets -/
 
 namespace HidingRigidity
-
-/-- **The expansion on classes, restricted to the classes with entry `e`**: `S_e → U_e`
-(`EnrichedClass.restrictEntry`), as it keeps entries (`HidingExpansion.expansionClass_entries`). -/
-noncomputable abbrev expansionClassWithEntry (X W : EnrichedObject σ)
-    (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists σ (Fin n)) {A B : Bool → Nat → Prop}
-    (hAB : ∀ p f, A p f → B p f) (s : UnorderedAlphaStar σ) :
-    {κ : EnrichedClass ((X.hide hMGU A).union W) B // κ.HasEntry s} →
-      {κ : EnrichedClass (X.union W) B // κ.HasEntry s} :=
-  EnrichedClass.restrictEntry (HidingExpansion.expansionClass X W hMGU hAB)
-    (fun κ => (HidingExpansion.expansionClass_entries X W hMGU hAB κ).1) s
-
-/-! ## The targets -/
 
 /-- **Target, the expansion on classes is injective under `Rig_pub(A, B)`** (HA(3)'s sufficiency,
 "If every `α_v` fixes these ports, then `δ′^α = δ′`, which gives sufficiency", with the Fibres
@@ -242,39 +218,6 @@ def isomorphismBack (m : δ.PortMap R' S') (m' : ε.PortMap R' S')
     exact h
 
 end PresentedDiagram.PortMap
-
-/-! ## Labels with the colours of their values -/
-
-namespace EnrichedObject
-
-variable (X W : EnrichedObject σ)
-
-/-- **The label of a ray whose value has a colour of `S` has that colour**, for objective values
-meeting (W1): the value is a colour of `S` applied to plain arguments
-(`ObjectiveRay.selected_head`), and (W1) gives its label the same colour at the head
-(`Term.eq_app_of_headColour`). Only the head-colour part of (W1) is used. -/
-theorem label_colour_of_value (hobj : X.values.Objective) (hwl : X.WellLabelled)
-    {S : Bool → Nat → Prop} {i : Nat} (r : IndexedRay X.values i)
-    (h : HasSelectedColour S r.value) : HasSelectedColour S (X.label i r.index.val) := by
-  obtain ⟨p, f, hf, args, heq, -, hp⟩ := (hobj r).selected_head h
-  have hh := (hwl r).1
-  rw [heq] at hh
-  obtain ⟨hf', args', heq'⟩ := Term.eq_app_of_headColour hh.symm
-  rw [heq']
-  exact Or.inl hp
-
-/-- **So does the label of such a ray of `X ⊎ W` at an even index**, a ray of `X`
-(`EnrichedObject.union_ray_cases`), whatever `W` is. -/
-theorem union_label_colour_of_value_even (hobj : X.values.Objective) (hwl : X.WellLabelled)
-    {S : Bool → Nat → Prop} {k : Nat} (hk : k % 2 = 0) (r : IndexedRay (X.union W).values k)
-    (h : HasSelectedColour S r.value) : HasSelectedColour S ((X.union W).label k r.index.val) := by
-  rcases X.union_ray_cases W r with ⟨-, r', hv, hpos⟩ | ⟨hk', -⟩
-  · rw [X.union_label_of_even W hk, ← hpos]
-    rw [← hv] at h
-    exact X.label_colour_of_value hobj hwl r' h
-  · exact absurd (hk.symm.trans hk') Nat.zero_ne_one
-
-end EnrichedObject
 
 namespace HidingRigidity
 
@@ -772,42 +715,6 @@ theorem expansionClassInjective : ExpansionClassInjective (σ := σ) :=
 end HidingRigidity
 
 /-! ## The counts per entry -/
-
-namespace EnrichedClass
-
-variable {Y Z : EnrichedObject σ} {B : Bool → Nat → Prop}
-  (f : EnrichedClass Y B → EnrichedClass Z B) (hf : ∀ κ s, (f κ).HasEntry s ↔ κ.HasEntry s)
-  (s : UnorderedAlphaStar σ)
-
-/-- **The restriction of an injective map of classes is injective.** -/
-theorem restrictEntry_injective (hinj : Function.Injective f) :
-    Function.Injective (restrictEntry f hf s) :=
-  fun _ _ h => Subtype.ext (hinj (congrArg Subtype.val h))
-
-/-- **And that of a map onto is onto**: a preimage of a class with entry `e` has entry `e`, as the
-map keeps entries. -/
-theorem restrictEntry_surjective (hsurj : Function.Surjective f) :
-    Function.Surjective (restrictEntry f hf s) := by
-  intro κ'
-  obtain ⟨κ, hκ⟩ := hsurj κ'.val
-  exact ⟨⟨κ, (hf κ s).mp (by rw [hκ]; exact κ'.property)⟩, Subtype.ext hκ⟩
-
-end EnrichedClass
-
-namespace EnrichedObject
-
-/-- **A bijection of classes that keeps entries gives `≃_#`** (`CountsAgree`): for each entry, its
-restriction to the classes with that entry (`EnrichedClass.restrictEntry`) is injective and onto,
-so a bijection, with a chosen inverse (`IndexBijection.ofBijective`). The form, for counts, of
-`hidingEntriesAgree_of_surjective`. -/
-theorem countsAgree_of_bijective {Y Z : EnrichedObject σ} {B : Bool → Nat → Prop}
-    (f : EnrichedClass Y B → EnrichedClass Z B) (hf : ∀ κ s, (f κ).HasEntry s ↔ κ.HasEntry s)
-    (hinj : Function.Injective f) (hsurj : Function.Surjective f) : Y.CountsAgree Z B :=
-  fun s => ⟨IndexBijection.ofBijective (EnrichedClass.restrictEntry f hf s)
-    (EnrichedClass.restrictEntry_injective f hf s hinj)
-    (EnrichedClass.restrictEntry_surjective f hf s hsurj)⟩
-
-end EnrichedObject
 
 namespace HidingRigidity
 

@@ -116,6 +116,20 @@ module states it on the library's execution and states the targets of hiding ade
   (`EnrichedExample.class_eq_dClass`). Plain staging keeps `[+e(a)]`
   (`EnrichedExample.plain_saturatedAt_value`), and a template with no star still obliges the
   context, the mechanism of item (2) (`EnrichedExample.not_saturatedAt_template`).
+- **Lemmas about labels and classes**, moved here from the hiding-adequacy stack (PRs 598 to 606)
+  by #58 record 7552934197. From `EnrichedExecutionComponents`: the labels at the ends of an edge
+  are those of its rays (`EnrichedObject.portLabel_leftPort`, `EnrichedObject.portLabel_rightPort`).
+  From `EnrichedExecutionExpansion`: a diagram in a class is ray-injective, saturated relative to
+  the obligations and correct, as the class is (`EnrichedClass.rayInjective_of_class`,
+  `EnrichedClass.saturatedAt_of_class`, `EnrichedClass.correct_of_class`). From
+  `EnrichedExecutionRigidity`: a map of classes that keeps entries restricts to the classes with
+  each entry (`EnrichedClass.restrictEntry`); the restriction of an injective map is injective,
+  and that of a map onto is onto (`EnrichedClass.restrictEntry_injective`,
+  `EnrichedClass.restrictEntry_surjective`); so an entry-preserving bijection of classes gives
+  `CountsAgree` (`EnrichedObject.countsAgree_of_bijective`), for any two enriched objects, the
+  counts' counterpart of `hidingEntriesAgree_of_surjective`. None uses a hypothesis of HA. The
+  port labels do not depend on `Classical.choice`; the others do, through classes, and
+  `countsAgree_of_bijective` chooses each restriction's inverse (`IndexBijection.ofBijective`).
 
 **Readings.** Where the paper is open, the reading chosen:
 - Edges are read on values, as the library's diagrams read rays, where the paper reads them on
@@ -371,6 +385,26 @@ def portLabel {B : Bool → Nat → Prop} (δ : DiagramOver (quotientOfRaw X.val
     (p : RayPort δ.graph) : Term σ :=
   X.label (δ.diagram.presentation.map.vertex p.vertex) p.position
 
+/-- **The label at the left end of an edge**: the label of the edge's left ray. -/
+theorem portLabel_leftPort {B : Bool → Nat → Prop} (δ : DiagramOver (quotientOfRaw X.values) B)
+    (e : Fin δ.graph.edgeCount) :
+    X.portLabel δ (δ.diagram.presentation.leftPort e) =
+      X.label (δ.diagram.presentation.map.edge e).source
+        (δ.diagram.presentation.map.edge e).left.index.val := by
+  show X.label (δ.diagram.presentation.map.vertex (δ.graph.source e)) _ = _
+  rw [← δ.diagram.presentation.map.preservesSource e]
+  rfl
+
+/-- **The label at the right end of an edge**: the label of the edge's right ray. -/
+theorem portLabel_rightPort {B : Bool → Nat → Prop} (δ : DiagramOver (quotientOfRaw X.values) B)
+    (e : Fin δ.graph.edgeCount) :
+    X.portLabel δ (δ.diagram.presentation.rightPort e) =
+      X.label (δ.diagram.presentation.map.edge e).target
+        (δ.diagram.presentation.map.edge e).right.index.val := by
+  show X.label (δ.diagram.presentation.map.vertex (δ.graph.target e)) _ = _
+  rw [← δ.diagram.presentation.map.preservesTarget e]
+  rfl
+
 /-- **Saturation relative to the obligations, read on labels** (Def `enriched-execution`): no
 free port has a label dual for `B` to an obligation. -/
 def SaturatedAt (B : Bool → Nat → Prop) (δ : DiagramOver (quotientOfRaw X.values) B) : Prop :=
@@ -514,6 +548,58 @@ def Tree (κ : EnrichedClass X B) : Prop :=
   ∀ δ : DiagramOver (quotientOfRaw X.values) B, sourceDiagramOf δ = κ.val.val →
     ∀ e, ¬ δ.graph.OnCycle e
 
+variable (κ : EnrichedClass X B)
+
+/-- **A diagram in a class is ray-injective**, as the class is. -/
+theorem rayInjective_of_class {δ : DiagramOver (quotientOfRaw X.values) B}
+    (h : sourceDiagramOf δ = κ.val.val) : DiagramRayInjective δ := by
+  have hr := κ.val.property
+  rw [← h] at hr
+  exact hr
+
+/-- **And saturated relative to the obligations.** -/
+theorem saturatedAt_of_class {δ : DiagramOver (quotientOfRaw X.values) B}
+    (h : sourceDiagramOf δ = κ.val.val) : X.SaturatedAt B δ := by
+  have hs := κ.property.1
+  rw [← h] at hs
+  exact (X.saturated_sourceDiagramOf B δ).mp hs
+
+/-- **And correct.** -/
+theorem correct_of_class {δ : DiagramOver (quotientOfRaw X.values) B}
+    (h : sourceDiagramOf δ = κ.val.val) : δ.correct2022 := by
+  have hc := κ.property.2
+  rw [← h] at hc
+  exact hc
+
+end EnrichedClass
+
+namespace EnrichedClass
+
+variable {Y Z : EnrichedObject σ} {B : Bool → Nat → Prop}
+
+/-- **A map of classes that keeps entries, restricted to the classes with one entry**: for the
+expansion on classes, the paper's `S_e → U_e`. -/
+def restrictEntry (f : EnrichedClass Y B → EnrichedClass Z B)
+    (hf : ∀ κ s, (f κ).HasEntry s ↔ κ.HasEntry s) (s : UnorderedAlphaStar σ)
+    (κ : {κ : EnrichedClass Y B // κ.HasEntry s}) : {κ : EnrichedClass Z B // κ.HasEntry s} :=
+  ⟨f κ.val, (hf κ.val s).mpr κ.property⟩
+
+variable (f : EnrichedClass Y B → EnrichedClass Z B)
+  (hf : ∀ κ s, (f κ).HasEntry s ↔ κ.HasEntry s) (s : UnorderedAlphaStar σ)
+
+/-- **The restriction of an injective map of classes is injective.** -/
+theorem restrictEntry_injective (hinj : Function.Injective f) :
+    Function.Injective (restrictEntry f hf s) :=
+  fun _ _ h => Subtype.ext (hinj (congrArg Subtype.val h))
+
+/-- **And that of a map onto is onto**: a preimage of a class with entry `e` has entry `e`, as the
+map keeps entries. -/
+theorem restrictEntry_surjective (hsurj : Function.Surjective f) :
+    Function.Surjective (restrictEntry f hf s) := by
+  intro κ'
+  obtain ⟨κ, hκ⟩ := hsurj κ'.val
+  exact ⟨⟨κ, (hf κ s).mp (by rw [hκ]; exact κ'.property)⟩, Subtype.ext hκ⟩
+
 end EnrichedClass
 
 namespace EnrichedObject
@@ -560,6 +646,17 @@ def EntriesAgree (B : Bool → Nat → Prop) : Prop :=
 def CountsAgree (B : Bool → Nat → Prop) : Prop :=
   ∀ s, Nonempty (IndexBijection {κ : EnrichedClass X B // κ.HasEntry s}
     {κ : EnrichedClass Y B // κ.HasEntry s})
+
+/-- **A bijection of classes that keeps entries gives `≃_#`** (`CountsAgree`): for each entry, its
+restriction to the classes with that entry (`EnrichedClass.restrictEntry`) is injective and onto,
+so a bijection, with a chosen inverse (`IndexBijection.ofBijective`). The form, for counts, of
+`hidingEntriesAgree_of_surjective`. -/
+theorem countsAgree_of_bijective {Y Z : EnrichedObject σ} {B : Bool → Nat → Prop}
+    (f : EnrichedClass Y B → EnrichedClass Z B) (hf : ∀ κ s, (f κ).HasEntry s ↔ κ.HasEntry s)
+    (hinj : Function.Injective f) (hsurj : Function.Surjective f) : Y.CountsAgree Z B :=
+  fun s => ⟨IndexBijection.ofBijective (EnrichedClass.restrictEntry f hf s)
+    (EnrichedClass.restrictEntry_injective f hf s hinj)
+    (EnrichedClass.restrictEntry_surjective f hf s hsurj)⟩
 
 /-- **`X ≡_E Y`** for the private colours `P` (Def `ctx-equiv`): `≃_E` against every admissible
 context, all colours being selected. -/

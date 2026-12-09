@@ -15,6 +15,10 @@ constellations `R` and `Φ`:
   *contracted star* of a diagram in a raw constellation (`ContractedStar`) is an occurrence, a
   principal solution of the diagram, and a variant map from the star at the occurrence to the
   diagram's output star.
+- **Blocks for equal stars, and the one-vertex block**, moved here from
+  `EnrichedExecutionExpansion` by #58 record 7552934197. A block for a star is a block for an
+  equal star (`StarBlock.cast`), and a star at an occurrence has the one-vertex block, with no
+  edge to solve (`StarBlock.single`).
 - **Expanding along blocks.** A ray-injective diagram `Δ` over `R` with a block for each star
   glues into a diagram over `Φ`, with the block of each vertex's star at that vertex and a link
   for each edge, attached at the blocks' free ports for the edge's ends (`BlockExpansion.gluing`,
@@ -112,6 +116,43 @@ theorem StarBlock.substitution_plain {s : RawStar σ} (b : StarBlock Φ S s)
     PlainTerm ((b.solution.substitution v x).toSource
       (ScopeCode.forFin b.diagram.presentation.graph.vertexCount)) :=
   PlainScopedTerm.toSource _ (b.solution.plain_substitution v x)
+
+namespace StarBlock
+
+/-- **A block for a star is a block for an equal star**: the same diagram, solution and
+permutation, with the positions matched by `Fin.cast`. -/
+def cast {s t : RawStar σ} (h : t = s) (b : StarBlock Φ S s) : StarBlock Φ S t where
+  diagram := b.diagram
+  rayInjective := b.rayInjective
+  solution := b.solution
+  port := (IndexBijection.finCast (congrArg Sigma.fst h)).trans b.port
+  permutation := b.permutation
+  value k := (congrArg (Term.rename b.permutation.forward) (RawStar.ray_cast h k)).symm.trans
+    (b.value _)
+
+variable (S) in
+/-- **The one-vertex block of a star** (`PresentedDiagram.single`): its positions are the free
+ports (`PresentedDiagram.singleFreePorts`), with no edge to solve
+(`DiagramOver.PrincipalProblemSolution.ofNoEdges`) and the identity permutation. -/
+noncomputable def single (o : Φ.Occurrence) : StarBlock Φ S (Φ.starAt o) where
+  diagram := PresentedDiagram.single S o
+  rayInjective := DiagramOver.single_rayInjective o
+  solution := DiagramOver.PrincipalProblemSolution.ofNoEdges _ rfl
+  port := PresentedDiagram.singleFreePorts S o
+  permutation := VariablePermutation.identity
+  value k := by
+    let D := presentedDiagramOver (PresentedDiagram.single S o)
+    let q := (PresentedDiagram.singleFreePorts S o).forward k
+    have hray : D.freeRayTerm q = ScopedTerm.fromTerm q.val.vertex ((Φ.starAt o).2 k) :=
+      DiagramOver.freeRayTerm_witness (δ := D) ⟨q.val, Φ.rayAt o k, rfl, q.property⟩
+    show Term.rename id ((Φ.starAt o).2 k) = ScopedTerm.toSource (ScopeCode.forFin _)
+      ((DiagramOver.PrincipalProblemSolution.ofNoEdges D rfl).actualisation q)
+    refine Eq.trans ?_ (congrArg (ScopedTerm.toSource (ScopeCode.forFin _))
+      ((DiagramOver.PrincipalProblemSolution.ofNoEdges_actualisation D rfl q).trans hray)).symm
+    refine Eq.trans ?_ (ScopedTerm.toSource_fromTerm _ _ _).symm
+    exact congrArg (fun f => Term.rename f _) (funext fun x => by show x = 1 * x + 0; omega)
+
+end StarBlock
 
 end Blocks
 

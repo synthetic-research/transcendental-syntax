@@ -1,5 +1,5 @@
 import TranscendentalSyntax.DiagramAutomorphisms -- import-check: keep
-import TranscendentalSyntax.EnrichedExecutionExpansion
+import TranscendentalSyntax.EnrichedExecution
 
 /-!
 # Enriched execution: trees and finitely many classes (M6 of hiding adequacy, in part)
@@ -59,8 +59,9 @@ converse of the finiteness clause, that trees are finitely many.
 **Choices.** As for `HidingRigidOfTrees`, the trees clause takes every class of `Cl_A(X)` to be a
 tree and gives `Rig_pub(A, B)` for every `B`. A class is a tree on every presentation
 (`EnrichedClass.Tree`), and its covers are taken of a presentation, as in `CyclicCovers`, with the
-class's properties read off the presentation by M4's `EnrichedClass.rayInjective_of_class`,
-`EnrichedClass.saturatedAt_of_class` and `EnrichedClass.correct_of_class`. The cover's class is
+class's properties read off the presentation by `EnrichedClass.rayInjective_of_class`,
+`EnrichedClass.saturatedAt_of_class` and `EnrichedClass.correct_of_class` (in `EnrichedExecution`,
+moved there from M4's `EnrichedExecutionExpansion` by #58 record 7552934197). The cover's class is
 built from the cover itself, so no representative is chosen. The import of `DiagramAutomorphisms`
 is marked `import-check: keep`: `CheckImports` counts a use of a declaration whose last component
 starts with `eq_` as a use of its namespace's declaration, taking it for an equation lemma, so it
