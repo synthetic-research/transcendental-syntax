@@ -1,7 +1,7 @@
 % Compositionality and Information Loss in Stellar Resolution.
 % Draft, written on branch paper/compositionality; Lean statuses at main
-% b4439b06, and on research branch stellar/enriched-rigidity at 34260cfa
-% where stated.
+% b4439b06, and on research branches stellar/enriched-rigidity at 34260cfa
+% and stellar/staged-finite at 374e82d4 where stated.
 %
 % Conventions of this draft.
 % - No LaTeX compiler was available when it was written, so the preamble
@@ -297,9 +297,10 @@ The reconstruction and the witnesses of Section~\ref{sec:obstructions} are
 formalised in Lean; the positive results of Sections~\ref{sec:conditions}
 to~\ref{sec:limits} are proved by hand, most of them checked by a second
 reader and some only reported. The main theorem of
-Section~\ref{sec:conditions} and its lemmas are also proved in Lean, and so
-are hiding adequacy (Theorem~\ref{thm:HA}) on sets and the sufficiency of
-rigidity on counts, the latter outside the library's main branch for now.
+Section~\ref{sec:conditions} and its lemmas are also proved in Lean, and so,
+outside the library's main branch for now, are hiding adequacy
+(Theorem~\ref{thm:HA}) on sets, the sufficiency of rigidity on counts, and
+rigidity in the tree and finite cases of Section~\ref{sec:conditions}.
 Section~\ref{sec:formal} gives the status of each result. When we say that
 something was not found in the literature, we mean in the sources searched
 by our survey (Section~\ref{sec:related}).
@@ -1562,7 +1563,9 @@ objective ray (\lean{not\_dual\_self}).
 % status: hand proof, checked (record 7523996610), with (Sep), (L1) and
 % (L2) in case 2; that case 2 needs only (L1) and (L2) rests on Lemma
 % lem:expansion (record 7525354140). Uses Lean
-% RawConstellation.not_finiteClasses_of_onCycle.
+% RawConstellation.not_finiteClasses_of_onCycle. Lean, research branch
+% stellar/staged-finite (record 7549492891): both cases, case 2 with (L1)
+% and (L2) only; neither uses objectivity.
 
 \begin{proof}
 (1) By Fact~\ref{fact:F3}, every class of $\Psi$ is a tree, and
@@ -1577,7 +1580,9 @@ Lemma~\ref{lem:rigidity} applies.
 Assume \Sep, \Lone{} and \Ltwo. If $\Ex(\Psi)$ or $\Ex(\Psi' \uplus \Psi)$ has
 finitely many classes, then $U \eqN S$.
 \end{corollary}
-% status: hand proof, checked (record 7523996610)
+% status: hand proof, checked (record 7523996610). Lean, research branch
+% stellar/staged-finite (record 7549492891), as a bijection from S_e onto
+% U_e for every entry e; it uses the objectivity this section assumes.
 
 The finiteness that matters is that of $\Ex(\Psi)$ or of the union, not of the
 staged execution, and it means finitely many classes
@@ -3586,7 +3591,8 @@ experimental proof of concept.
 % 7531049716, 7533626445 and 7534205527); records 7527128604 and
 % 7529192664, the adversarial check of Section 5; and records 7540076431
 % and 7548160363, the formalisation of hiding adequacy and its completion
-% through milestone M6.
+% through milestone M6; and record 7549492891, rigidity in the tree and
+% finite cases.
 
 \emph{This section is a draft.}
 
@@ -3634,7 +3640,10 @@ injective does not by itself give unequal counts, since the sets of classes
 can be infinite: the stack does not formalise the counts of row~7, the exact
 fibres of Proposition~\ref{prop:split}(2), or rigidity in the tree and
 finite cases (Lemma~\ref{lem:rigidity}, Proposition~\ref{prop:rig-finite}
-and Corollary~\ref{cor:finite}).
+and Corollary~\ref{cor:finite}). These three are proved in Lean outside the
+main branch: Proposition~\ref{prop:rig-finite} in both cases, without
+objectivity, and Corollary~\ref{cor:finite} as a bijection from $S_e$ onto
+$U_e$ for every entry~$e$.
 
 Hiding adequacy is proved in Lean outside the main branch. The proof covers
 Theorem~\ref{thm:HA}(1), about the map $\exp$ itself, with
@@ -3709,9 +3718,9 @@ Proposition~\ref{prop:split} & hand proof, checked by the coordinator; Lean
   \lean{stagedContractionInjectivePerEntry\_holds},
   \lean{stagedExpansionInjectivePerEntry\_holds} \\
 Lemma~\ref{lem:rigidity}, Proposition~\ref{prop:rig-finite},
-  Corollary~\ref{cor:finite} & hand proof, checked by the coordinator;
-  Lemma~\ref{lem:rigidity} also Lean, outside the main branch & uses
-  \lean{not\_dual\_self} and Fact~\ref{fact:F3} \\
+  Corollary~\ref{cor:finite} & hand proof, checked by the coordinator; also
+  Lean, outside the main branch, Corollary~\ref{cor:finite} as a bijection
+  $S_e \to U_e$ & uses \lean{not\_dual\_self} and Fact~\ref{fact:F3} \\
 Proposition~\ref{prop:instantiation} & hand proof, checked by the coordinator;
   Lean & \lean{stagedConditionsOfInstances\_holds} \\
 Proposition~\ref{prop:hbr}, Corollary~\ref{cor:ground} & hand proof, checked by
