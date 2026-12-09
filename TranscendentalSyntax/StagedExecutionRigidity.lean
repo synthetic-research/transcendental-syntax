@@ -66,9 +66,10 @@ record 7525354140.
   to be defined, and no condition. `stagedRigidOfUnionFinite` uses (L1) and (L2), for the
   expansion to be saturated, and `(Ψ′ ⊎ Ψ).FiniteClasses S`; not (Sep) or objectivity.
 - `stagedExpansionBijectiveOfFinite` uses objectivity of `Ψ` and `Ψ′`, (Sep), (L1) and (L2), as
-  `stagedExpansionBijectivePerEntry_holds` takes them, and the finiteness for (Rig). Objectivity,
-  which Corollary `cor:finite` does not name, is the note's setting, and is used, as there, for the
-  contraction on classes, the section of the surjection.
+  `stagedExpansionBijectivePerEntry_holds` takes them, and the finiteness for (Rig). Corollary
+  `cor:finite` does not name objectivity because the paper's Section 4 assumes it throughout:
+  "Throughout this section, `Ψ` and `Ψ′` are constellations in the objective fragment". It is
+  used for the contraction on classes, the section of the surjection.
 - None takes `OpClosed S`, and none uses objectivity for rigidity: Lemma `lem:rigidity`'s objective
   constellation is not needed, as `DiagramOverIsomorphism.eq_refl_of_not_onCycle` does not take it.
 
@@ -106,10 +107,11 @@ record 7525354140.
   counts the use of `DiagramOverIsomorphism.eq_refl_of_not_onCycle` for `DiagramQuotient`.
 
 **`Classical.choice`.** Every declaration depends on it, through the library's notions it
-mentions: the classes and their aligned presentations (`RayInjectiveCorrectSaturatedDiagram.aligned`,
-from `chosenPresentation`), the execution `Ex(Ψ)` and its occurrences (`rayInjectiveExecutionRaw`),
-(Rig), the staged blocks and expansion, and the expansion on classes. The module makes no choice
-of its own; the lemmas it uses from `CycleEmbeddings` do not depend on it.
+mentions: the classes and their aligned presentations
+(`RayInjectiveCorrectSaturatedDiagram.aligned`, from `chosenPresentation`), the execution `Ex(Ψ)`
+and its occurrences (`rayInjectiveExecutionRaw`), (Rig), the staged blocks and expansion, and the
+expansion on classes. The module makes no choice of its own; the lemmas it uses from
+`CycleEmbeddings` do not depend on it.
 
 Scope: the ray-injective reconstruction of ES2022's execution (Def 2.27), with ES2022's
 correctness and saturation as maximality, under `hMGU`. The union is #174's
