@@ -774,7 +774,7 @@ SPEC extends the argument to every class whose entry a context witnesses in this
 
 Coherence, staging, associativity and congruence for hiding then follow from HA, on sets (Theorem `thm:algebra`, §5.8).
 
-**Where it stands.** Everything in Part 5 is on paper, and none of it is in Lean; the coordinator has drafted no Lean plan for it. **The adversarial check confirmed HA and Theorem B** (record 7529192664). It found three side statements false as SPEC states them, and this part states them corrected: uncoloured templates are inert (§5.2), the counting clause of (iii), and (vi).
+**Where it stands.** **The adversarial check confirmed HA and the algebra of hiding** (record 7529192664). It found three side statements false as SPEC states them, and this part states them corrected: uncoloured templates are inert (§5.2), the counting clause of (iii), and (vi). Since then, PRs 598 to 605 and 607 have proved on main HA(1), the sufficiency half of HA(3) with its tree and finite cases, Propositions `prop:embedding` and `prop:H`, and the sets part of Remark `rem:adequacy-gives`. The scope is frozen: §5.9 gives what stays on paper, and §5.11 maps the proof to Lean.
 
 ### 5.2 Definitions
 
@@ -790,7 +790,7 @@ Coherence, staging, associativity and congruence for hiding then follow from HA,
 - **Enriched object.** X = (L, Σ): a countable list L of labelled stars, and a set Σ of templates, the *support*. In this part, L is a list of stars, not a condition of Part 2.
 - **Obligations.** O(X) := labels(L) ∪ Σ.
 - **Union.** X ⊎ Y concatenates the lists and unites the supports, so O(X ⊎ Y) = O(X) ∪ O(Y).
-- **Plain constellations.** ι(Φ) (iota) labels each ray of Φ by itself, with empty support. Ex_B(ι(Φ)) and Ex_B(Φ) have the same diagrams, classes and residual values, and the residuals' labels are their templates; so Ex(ι(Ψ) ⊎ ι(T)) = Ex(Ψ ⊎ T) (Proposition `prop:embedding`).
+- **Plain constellations.** ι(Φ) (iota) labels each ray of Φ by itself, with empty support. Ex_B(ι(Φ)) and Ex_B(Φ) have the same diagrams, classes and residual values, and the residuals' labels are their templates; so Ex(ι(Ψ) ⊎ ι(T)) = Ex(Ψ ⊎ T) (Proposition `prop:embedding`) [Lean `EnrichedObject.embedClasses`, `EnrichedObject.embedEntries`, `EnrichedObject.embedUnionExecution`, with no hypothesis on Φ].
 
 **Execution, Ex_B(X), for a selection B.**
 - Edges join ports whose *labels* are Dual_B.
@@ -836,26 +836,41 @@ Coherence, staging, associativity and congruence for hiding then follow from HA,
 
 ### 5.4 Hiding adequacy
 
-**Theorem HA** [hand, SPEC; checked by the coordinator (7527128604)].
+**Theorem HA** (Theorem `thm:HA`) [hand, SPEC; checked by the coordinator (7527128604)].
 - **Assume:** X = (L, Σ) is an enriched object, A ⊆ B are selections closed under `op`, and W is an enriched object with no colour of A in any value, label or template.
-- **Notation:** S denotes the classes of Ex_B(hide_A(X) ⊎ W), the *hidden side*, and U those of Ex_B(X ⊎ W), the *union side*.
+- **Notation:** S := Cl_B(hide_A(X) ⊎ W), the classes of the *hidden side*, and U := Cl_B(X ⊎ W), those of the *union side*. S_e and U_e are their classes with entry e.
 
 1. **Sets.**
-   - Expansion is a well-defined map from S onto U that keeps entries and labelled entries. Contraction lifts every class of U.
+   - Expansion induces a map exp: S → U that keeps entries and labelled entries. It is onto: every class of U contracts to a class of S whose expansion is isomorphic to it.
    - So Ex_B(hide_A(X) ⊎ W) ≃_E Ex_B(X ⊎ W), and |S_e| ≥ |U_e| for every entry e.
 2. **Counts.**
-   - The fibres of expansion are reattachment sets, and they are finite.
-   - ≃_# holds at W if and only if expansion is injective over every entry with finitely many union classes.
-   - Expansion is injective for every such W if and only if **(Rig_pub(A, B))**: every automorphism of every A-class of X fixes each of its free ports with a colour in B ∖ A.
-   - (Rig_pub) holds when every A-class is a tree, so when X has finitely many A-classes. It is sufficient for ≃_#, but not necessary.
-3. **Not used:** (Sep), (L1), (L2), (F1), the library's H1′ and H2, and, for sets, finiteness.
+   - The fibre of exp over the class of exp(δ′) is the set of classes of the reattachments of δ′ (§5.6), and it is finite. So exp is injective at δ′ if and only if (Rig^exact) holds at δ′.
+   - ≃_# holds at W if and only if exp is injective over every entry e for which U_e is finite.
+3. **Rigidity.**
+   - exp is injective for every such W if and only if **(Rig_pub(A, B))**: every automorphism of every class in Cl_A(X) fixes each of its free ports with a colour in B ∖ A.
+   - (Rig_pub(A, B)) holds when every class in Cl_A(X) is a tree, in particular when Cl_A(X) is finite. So it gives ≃_# against every such W. It is not necessary for that (§5.6).
+
+The proof uses none of (Sep), (L1), (L2) and (F1), and, for sets, no finiteness.
+
+**In Lean:** (1), and of (3) the "if", with ≃_#, and the tree and finite cases (§5.11). Not in Lean: (2), and the "only if" of (3).
+
+**What the Lean statements add** (record 7554208649; the module docstrings give the rest).
+- **Objects.** `EnrichedObject` has values, labels and a support, and nothing more. The paper's enriched objects have objective values, (W1) and objective templates by Definition `def:enriched`, so Lean's HA assumes all three, for X and for W (`HidingHypotheses`). Its proofs read objective values and (W1) for X, objective values for W, A ⊆ B with A closed under `op`, and W free of A. Lean's admissible contexts (`EnrichedObject.Admissible`) are the paper's, with the three conditions.
+- **Unification.** Every statement takes `hMGU`, the library's hypothesis that principal unifiers exist.
+- **Readings.** Edges are read on values, as the library's diagrams read rays. For objective values meeting (W1), that gives the same correct diagrams and classes as reading them on labels (`EnrichedObject.correctDiagramsCorrespond`, `EnrichedObject.classesCorrespond`). ≃_# is a bijection between the classes with each entry, |S_e| ≥ |U_e| a surjection S_e → U_e, and (Rig_pub) reads colours on labels.
 
 **The comparison with Part 2.** The hidden side plays the staged side, and the A-components play the blocks. Each of T1's conditions is replaced by an ingredient of the representation:
 - **(Sep), by colour:** W has no A-colour, so no context ray competes for an A-port;
 - **(L1), by labels:** linkability reads labels, and hiding keeps them;
 - **(L2), by the support:** the support keeps every obligation, those of dropped stars included.
 
-**Instances.** T7 (§4.6) is the case X = ι(Ψ), A = P, W = ι(T). N2, recovery by projection, is the case W = ∅.
+**Instances.**
+- T7 (§4.6) is the case X = ι(Ψ), A = P, B all colours, W = ι(T). N2 (Corollary `cor:N2`, recovery by projection) is the case W = ∅: Ex(Êx_P(Ψ)) ≃_E Ex(Ψ), and ≃_# when (Rig^exact) holds at every correct saturated diagram over Êx_P(Ψ) alone. Lean states neither.
+- **Proposition H, an enriched Lemma 3.17** (Proposition `prop:H`). Let Φ and Φ′ be objective constellations, A and B disjoint selections closed under `op`, and no ray of Φ′ coloured in B. Then Ex_{A∪B}(hide_B(ι(Φ)) ⊎ ι(Φ′)) ≃_E Ex_{A∪B}(Φ ⊎ Φ′), with no hypothesis on Φ beyond objectivity: no semantic separation or normalisation for B. ≃_# holds under (Rig_pub(B, A ∪ B)).
+  - It is HA with X = ι(Φ), hidden selection B, final selection A ∪ B and W = ι(Φ′), then Proposition `prop:embedding` [hand, checked as such by the coordinator and confirmed by the adversarial check (7529192664); Lean `EnrichedObject.entries_hide_embed_union`, `EnrichedObject.classesWithEntry_hide_embed_union`]. In Lean the right side is the library's plain execution of Φ ⊎ Φ′, the counts are a bijection per entry, and A and B need not be disjoint.
+  - It is an analogue, not a vindication, as the user required (7526177933): plain Lemma 3.17 fails as printed (Part 1).
+  - The hypothesis on Φ′ cannot be dropped. With Φ = [+b] + [−b], Φ′ = [−b, d] and B = {b}, the union gives {[], [d]} and the enriched side {[]}: [−b, d] stays linkable through the support, while its only partner was consumed. This is competition [hand, reported (SPEC, 7527128604); computed by the adversarial check (7529192664)].
+  - Under the library's semantic separation and normalisation for B, labels and support are redundant, which explains the library's theorem (§2.11) [hand, reported (SPEC, 7527128604)].
 
 ### 5.5 The argument for sets
 
@@ -906,21 +921,21 @@ So the proof is Part 2's with every link decided on labels. Steps 3, 4 and 5 are
    - By H5 these are the inserted copies and single vertices of W, so ψ restricts to an automorphism α_v on each copy.
    - So ψ induces δ′2 ≅ δ′1^α.
 
-So **the fibre of expansion over a union class is the set of reattachments of any preimage.** It is finite, since a finite diagram has finitely many automorphisms (§3.2, R1). This is §3.5's "fibres of q are orbits" in general form [hand, SPEC; checked by the coordinator (7527128604)].
+So **the fibre of expansion over a union class is the set of reattachments of any preimage.** It is finite, since a finite diagram has finitely many automorphisms (§3.2, R1). This is §3.5's "fibres of q are orbits" in general form [hand, SPEC; checked by the coordinator (7527128604)]. This is HA(2), which stays on paper.
 
-**What follows** [hand, SPEC; checked by the coordinator (7527128604)].
+**What follows** [hand, SPEC; checked by the coordinator (7527128604)]. In Lean: the sufficiency, trees and finiteness below.
 - **Injectivity.** Expansion is injective at δ′ if and only if every reattachment is isomorphic to δ′. This is SPEC's (Rig^exact).
 - **Counts.** ≃_# holds at W if and only if expansion is injective over every entry e with finitely many union classes.
   - If U_e is infinite, then S_e is too, and both are countable, so the two counts agree.
   - If U_e is finite, so is S_e, because the fibres are finite; then the counts agree exactly when expansion is injective over e.
-- **(Rig_pub(A, B)) suffices.** In δ′, only ports with a colour in B ∖ A can carry an edge: A-ports never link (H5), unselected colours do not link, and neutral rays never do. If each α_v fixes those ports, then δ′^α = δ′.
+- **(Rig_pub(A, B)) suffices.** In δ′, only ports with a colour in B ∖ A can carry an edge: A-ports never link (H5), unselected colours do not link, and neutral rays never do. If each α_v fixes those ports, then δ′^α = δ′ [Lean `HidingRigidity.expansionClass_injective`, `hidingCountsOfRigid`, by H6's argument; Lean defines no reattachments].
 - **(Rig_pub(A, B)) is necessary for injectivity in every context: the probe.**
   1. Suppose an automorphism α of an A-class κ moves a free port p, with a colour in B ∖ A, to p′ ≠ p.
   2. For each such free port q of κ, the probe context has a star [op(v_q)′, m_q]. Here op(v_q)′ is q's value with the opposite polarity and fresh variables, and m_q is a fresh neutral marker. By (W1), op(v_q)′ is Dual to the label at q.
   3. Attach every probe to ρ_κ. The diagram is correct, because the probes' variables are fresh, and it is saturated.
   4. Its reattachment by α attaches p's probe at p′. An isomorphism must fix each probe vertex, since the probes are distinct stars, and must keep positions. So the two diagrams are not isomorphic, yet they have isomorphic expansions.
-- **Trees are rigid** (§3.2). The rigidity lemma holds verbatim for labelled diagrams. Automorphisms keep positions, hence labels, and swapping the ends of a central edge needs Dual(ℓ, ℓ), which `not_dual_self` excludes.
-- **Finitely many A-classes give trees,** by (F3) for labelled diagrams: a k-fold cover is solved by copying the principal solution to each sheet. (F3) itself is in Lean only for plain constellations.
+- **Trees are rigid** (§3.2). The rigidity lemma holds verbatim for labelled diagrams. Automorphisms keep positions, hence labels, and swapping the ends of a central edge needs Dual(ℓ, ℓ), which `not_dual_self` excludes [Lean `EnrichedClass.eq_refl_of_tree`, `EnrichedObject.rigPub_of_trees`].
+- **Finitely many A-classes give trees,** by (F3) for labelled diagrams: a k-fold cover is solved by copying the principal solution to each sheet [Lean `EnrichedObject.tree_of_finiteClasses`].
 - **Sufficient, but not necessary for ≃_#** (Remark `rem:rig-not-necessary`). Take X = ι(Ψ) with Ψ = [+b, −b, +e] + [+b, −b], both colours nullary, A = {b} and B all colours.
   - The 2-cycle of [+b, −b, +e] has a rotation that swaps its free e-ports, so (Rig_pub) fails.
   - Yet ≃_# holds against every admissible context, enriched ones included. A union class containing a star of Ψ links every b-port of it, and only to stars of Ψ, since the context has no b. So those stars form b-cycles.
@@ -959,14 +974,15 @@ The table is (spec_lib.py: S2). The coordinator reran SPEC's computation of it a
 
 ### 5.8 The algebra of hiding, from HA (Theorem `thm:algebra`, SPEC's Theorem B)
 
-**Status.** [hand, SPEC; checked by the coordinator (7527128604) and by the adversarial check (7529192664)], with corrections to (iii) and (vi). X, Y and Z are enriched objects, and A, C and D selections closed under `op`; (iii) assumes A ∩ D = ∅, and (v) C ∩ D = ∅.
+**Status.** [hand, SPEC; checked by the coordinator (7527128604) and by the adversarial check (7529192664)], with corrections to (iii) and (vi). X, Y and Z are enriched objects, and A, C and D selections closed under `op`; (iii) assumes A ∩ D = ∅, and (v) C ∩ D = ∅. **In Lean, only the congruence of ≡_E for hiding**, in (ii); the congruence for union, ≡_#'s congruence for hiding, and (i) and (iii) to (vi) stay on paper.
 
 1. **(i) Union.** ⊎ is associative and commutative with unit (∅, ∅), up to reindexing: lists are concatenated and supports united.
 2. **(ii) Congruence.**
    - **For union.** For private colours P, ≡_E and ≡_# are congruences for ⊎ with objects in which no colour of P occurs. If X ≡ Y for P, and Z avoids P, then for every W admissible for X ⊎ Z, Z ⊎ W is admissible for X. Enriched contexts are needed here: Z ⊎ W is enriched even when W is plain.
-   - **For hiding, on sets.** If X ≡_E Y for P, then hide_c(X) ≡_E hide_c(Y) for P ∪ {c}. For W free of P ∪ {c}, Ex(hide_c(X) ⊎ W) ≃_E Ex(X ⊎ W) ≃_E Ex(Y ⊎ W) ≃_E Ex(hide_c(Y) ⊎ W): by HA, the hypothesis, and HA again.
+   - **For hiding, on sets.** If X ≡_E Y for P, then hide_c(X) ≡_E hide_c(Y) for P ∪ {c}. For W free of P ∪ {c}, Ex(hide_c(X) ⊎ W) ≃_E Ex(X ⊎ W) ≃_E Ex(Y ⊎ W) ≃_E Ex(hide_c(Y) ⊎ W): by HA, the hypothesis, and HA again [Lean `EnrichedObject.ContextEquivE.hide`, for any selection closed under `op` in place of {c}; `EnrichedObject.ContextEquivE.hide_colour`, with c read as both its polarities, `fun _ f => f = c`].
    - **On counts.** The same chain holds with ≃_# when X and Y both satisfy (Rig_pub({c}, all colours)).
    - **Without rigidity,** whether ≡_# is a congruence for hiding is **open**.
+   - **What adequacy gives by itself** (Remark `rem:adequacy-gives`). HA three times gives Ex(hide_D(hide_A(X)) ⊎ W) ≃_E Ex(X ⊎ W) ≃_E Ex(hide_{A∪D}(X) ⊎ W) for every W free of A ∪ D, so hide_D ∘ hide_A and hide_{A∪D} are ≡_E; with the chain above, ≡_E is a congruence for hiding [Lean `EnrichedObject.hide_hide_entriesAgree`, `EnrichedObject.hide_hide_contextEquivE`, for W admissible for A ∪ D, with no need of A ∩ D = ∅]. Coherence, (iii), is stronger: the same labelled stars.
 3. **(iii) Coherence** (Proposition `prop:coherence`, SPEC's Proposition 5.4). If A ∩ D = ∅, then hide_D(hide_A(X)) ≈_set hide_{A∪D}(X) ≈_set hide_A(hide_D(X)), all with the obligations O(X).
    - The D-classes of Y := hide_A(X) are its (A ∪ D)-classes. A diagram over L′ has no A-edge (H5), and O(Y) = O(X) (H1), so the two saturation conditions coincide.
    - HA with B = A ∪ D and W = ∅: expansion maps the (A ∪ D)-classes of Y onto those of X, keeping residuals.
@@ -985,14 +1001,17 @@ The table is (spec_lib.py: S2). The coordinator reran SPEC's computation of it a
    - For a module, hide_P(Êx_P(Ψ)) ≈ Êx_P(Ψ), with the same obligations, but not literally: the support gains the labels of R that are uncoloured or have a colour in P, and these are inert.
    - *Correction, 2026-12-08.* SPEC's note says "Êx_P ∘ Êx_P = Êx_P literally". The adversarial check refuted it with Ψ = [+a(0), +c] and P = {a}: the support gains +a(0) (record 7529192664).
 
-### 5.9 What is reported, and what is open
+### 5.9 What is in Lean, what stays on paper, and what is open
+
+**The division is frozen** (record 7554687492): no new theorems and no new formalisation for this paper.
+- **In Lean, on main:** Proposition `prop:embedding`; HA(1); of HA(3), the sufficiency of (Rig_pub(A, B)) and the tree and finite cases; Proposition `prop:H`; the sets part of Remark `rem:adequacy-gives`; and, of Theorem `thm:algebra`(ii), only the congruence of ≡_E for hiding. §5.11 names the theorems.
+- **On paper only** [hand]: HA(2), the exact fibres; the necessity of (Rig_pub) in HA(3), and Remark `rem:rig-not-necessary`; Proposition `prop:coherence`; the rest of Theorem `thm:algebra`, including (ii)'s congruence for union and ≡_#'s for hiding; Propositions `prop:enrichment-hiding` and `prop:union`, and Lemmas `lem:pruning` and `lem:support-after-hiding`; Corollaries `cor:T7` and `cor:N2`, instances of HA that Lean does not state; Proposition `prop:H`'s counterexample; and all of Part 4.
 
 **Reported by SPEC, not checked by the coordinator** [hand, reported (SPEC, 7527128604)]:
 - Proposition 5.3: if plain contexts may use colours outside P, fresh ones included, then ≡ over plain contexts coincides with ≡ over enriched ones (the adversarial check confirmed it, given Theorems 3.1 and 7.1);
-- the stub encoding (Theorem 3.1) and the gadget K4 (Theorem 7.1);
-- the lower bounds for plain representations (Theorem D);
-- the public-link results C1* and C1″ (§4.8);
-- **Proposition H, an enriched analogue of ES2022 Lemma 3.17.** For Φ′ free of B-rays, Ex_{A∪B}(hide_B(ι(Φ)) ⊎ ι(Φ′)) ≃_E Ex_{A∪B}(Φ ⊎ Φ′), with no hypothesis on Φ. As the user required (7526177933), this is an analogue, not a vindication: Lemma 3.17 for plain execution still fails as printed.
+- the stub encoding (Theorem 3.1, the manuscript's Theorem `thm:stubs`) and the gadget K4 (Theorem 7.1);
+- the lower bounds for plain representations (Theorem D; Proposition `prop:LB`);
+- the public-link results C1* and C1″ (§4.8).
 
 **Open:**
 - ≡_# as a congruence for hiding, without rigidity;
@@ -1013,7 +1032,7 @@ The table is (spec_lib.py: S2). The coordinator reran SPEC's computation of it a
   - item 3, enriched contextual adequacy, with T7 as the instance X = ι(Ψ);
   - item 4, hiding resolved.
 
-  The adversarial check confirmed both (record 7529192664). Neither is in Lean.
+  The adversarial check confirmed both (record 7529192664). Lean now proves HA(1) and the sufficiency half of HA(3), on which both rest; T7 itself, HA(2) and the necessity of (Rig_pub) stay on paper (§5.9).
 
 ### Check yourself 5
 
