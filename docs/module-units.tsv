@@ -102,6 +102,7 @@ TranscendentalSyntax.DiagramQuotient	TranscendentalSyntax/Stellar/Diagrams	-
 TranscendentalSyntax.Diagrams	TranscendentalSyntax/Stellar/Diagrams	-
 TranscendentalSyntax.EnrichedExecution	TranscendentalSyntax/Stellar/Execution	-
 TranscendentalSyntax.EnrichedExecutionEmbedding	TranscendentalSyntax/Stellar/Execution	-
+TranscendentalSyntax.EnrichedExecutionExpansion	TranscendentalSyntax/Stellar/Execution	-
 TranscendentalSyntax.EnrichedExecutionHiding	TranscendentalSyntax/Stellar/Execution	-
 TranscendentalSyntax.EnrichedExecutionLabels	TranscendentalSyntax/Stellar/Execution	-
 TranscendentalSyntax.EquationInvariance	TranscendentalSyntax/Stellar/Diagrams	-
