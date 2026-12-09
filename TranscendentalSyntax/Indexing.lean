@@ -8,7 +8,9 @@ isomorphism. Used both for quotient transport and for the indexed positions
 of a fused star. An injective and surjective map gives one, with a chosen
 inverse (`IndexBijection.ofBijective`); the other constructors here give the
 inverse explicitly, among them those of sums and subtypes (`IndexBijection.sumMap`,
-`sumAssoc`, `sumEmpty`, `subtypeCongr`).
+`sumAssoc`, `sumEmpty`, `subtypeCongr`), and `IndexBijection.finCast`, which
+matches `Fin n` with `Fin m` along `n = m` (moved here from
+`StagedExecutionExpansion` by #58 record 7540818610).
 
 Also the pigeonhole principle for `Fin` (`no_injection_fin_succ`), which both
 saturation modules use to rule out a strict extension that is an isomorphism,
@@ -258,5 +260,15 @@ theorem fin_le_of_injective {m n : Nat} (f : Fin m → Fin n) (hf : Function.Inj
       fun i j hij => Fin.ext (by
         have h := congrArg Fin.val (hf hij)
         exact h)).elim
+
+/-! ## Matching `Fin n` with `Fin m` -/
+
+/-- **`Fin n` and `Fin m` matched by `Fin.cast`**, for `n = m`: for example, the positions
+of two stars with as many rays. -/
+def IndexBijection.finCast {n m : Nat} (h : n = m) : IndexBijection (Fin n) (Fin m) where
+  forward := Fin.cast h
+  backward := Fin.cast h.symm
+  leftInv _ := rfl
+  rightInv _ := rfl
 
 end TranscendentalSyntax.SourceStellar

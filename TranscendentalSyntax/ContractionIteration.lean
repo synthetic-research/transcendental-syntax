@@ -13,7 +13,9 @@ rays is reflected through substitution instances.
 This module merges `Paper2022PrefixPreservation`, `ContractionIteration` (batch 3 of the
 ownership blueprint, #82). Their module docstrings follow as sections, and
 their declarations are unchanged, except that #134 retired
-`PresentedDiagram.InstanceRelabelling.objectivePrefixOnly`.
+`PresentedDiagram.InstanceRelabelling.objectivePrefixOnly`, and
+`PlainTerm.of_subst` moved to `ObjectiveFragment`, next to `PlainTerm`
+(#58 record 7540818610).
 -/
 
 /-!
@@ -33,23 +35,6 @@ unchanged templates or coherent alpha-renaming.
 namespace TranscendentalSyntax.SourceStellar
 
 variable {σ : Signature}
-
-/-- If an instance of a first-order term is entirely plain, the
-original term was entirely plain. Substitution can introduce colours
-at variables, but it cannot remove an existing coloured constructor. -/
-theorem PlainTerm.of_subst (μ : Nat → Term σ)
-    (t : Term σ) (h : PlainTerm (Term.subst μ t)) :
-    PlainTerm t := by
-  induction t with
-  | var x => exact .var x
-  | app head args ih =>
-      cases head with
-      | plain f =>
-          have hp : ∀ i, PlainTerm (Term.subst μ (args i)) := by
-            cases h with
-            | app _ _ hx => exact hx
-          exact .app f args (fun i => ih i (hp i))
-      | colour pol f hf => cases h
 
 /-- Reflection of a *specified* outer signed colour and all plain
 arguments through substitution. The uninstantiated source ray must

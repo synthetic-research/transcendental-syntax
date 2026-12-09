@@ -303,6 +303,9 @@ occurrences, and at each occurrence a variant map of the star. It is data, so it
 can be inverted and composed (#135, gate 1). It provides the maps that
 transporting ports and links across it needs; that transport is gate 2.
 Duplicated stars stay distinct occurrences, and the empty star is an occurrence.
+The variant map between equal stars is the identity on positions
+(`RawStar.VariantMap.ofEq_rays_val`, moved here from `StagedExecutionContraction`
+by #58 record 7540818610).
 
 Two raw presentations of one `Constellation` are equivalent
 (`RawConstellation.presentationEquivalent_of_quotient_eq`), so the equivalence
@@ -358,6 +361,12 @@ def rename (ρ : VariablePermutation) (a : RawStar σ) : a.VariantMap (renameRaw
   maps _ := rfl
 
 end RawStar.VariantMap
+
+/-- Equal raw stars are variants by the identity on positions. -/
+theorem RawStar.VariantMap.ofEq_rays_val {σ : Signature} {a b : RawStar σ} (h : a = b)
+    (z : Fin a.1) : ((RawStar.VariantMap.ofEq h).rays.forward z).val = z.val := by
+  subst h
+  rfl
 
 /-- The **occurrences** of a raw constellation: the indices that carry a star,
 including the empty star. -/

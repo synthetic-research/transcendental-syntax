@@ -23,7 +23,9 @@ internal colours, or its iterated and hyper execution (§§49.50–49.61).
   (`rayInjectiveExecution_unlinked`), and the execution is `R` again, up to
   equivalence of presentations (`rayInjectiveExecutionRaw_unlinked`). The entry
   of a class of the one-vertex diagram on a star is that star even when other
-  stars are linked (`rayInjectiveExecution_of_single`);
+  stars are linked (`rayInjectiveExecution_of_single`), and the star's positions
+  are that diagram's free ports (`PresentedDiagram.singleFreePorts`, moved here
+  from `StagedExecutionExpansion` by #58 record 7540818610);
 - **idempotence**: the execution for `B` has no link for `B`
   (`rayInjectiveExecutionRaw_no_dependencyEdge`), so executing it again for `B`
   gives it back (`rayInjectiveExecutionRaw_idempotent`), and so does executing it
@@ -292,6 +294,27 @@ noncomputable def rayInjectiveExecutionRaw_unlinked
       (rayInjectiveExecution_unlinked hMGU hR _))).toVariantMap
 
 end Unlinked
+
+/-- **The positions of a star are the free ports of the one-vertex diagram on it**
+(`PresentedDiagram.single`). -/
+def PresentedDiagram.singleFreePorts {R : RawConstellation σ} (S : Bool → Nat → Prop)
+    (o : R.Occurrence) :
+    IndexBijection (Fin (R.starAt o).1)
+      {p // FreePort (presentedDiagramOver (PresentedDiagram.single S o)) p} where
+  forward k := ⟨⟨⟨0, Nat.zero_lt_one⟩, k.val⟩,
+    ((DiagramOver.single S o).portAvailable_iff _).mpr k.isLt, fun ⟨f, _⟩ => Fin.elim0 f⟩
+  backward p := ⟨p.val.position,
+    ((DiagramOver.single S o).portAvailable_iff p.val).mp p.property.1⟩
+  leftInv _ := rfl
+  rightInv p := by
+    obtain ⟨⟨v, k⟩, hp⟩ := p
+    have hv : v = ⟨0, Nat.zero_lt_one⟩ := Fin.ext (by
+      have := v.isLt
+      change v.val < 1 at this
+      change v.val = 0
+      omega)
+    subst hv
+    rfl
 
 /-! ## Idempotence -/
 

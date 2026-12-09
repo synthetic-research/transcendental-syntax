@@ -24,6 +24,7 @@ TranscendentalSyntax.BinaryUnifierDecoding	TranscendentalSyntax/Unification/Cert
 TranscendentalSyntax.BinaryUnifierEncoding	TranscendentalSyntax/Unification/Certified	-
 TranscendentalSyntax.BinaryUnifierGrammar	TranscendentalSyntax/Unification/Certified	-
 TranscendentalSyntax.BinaryUnifierReflection	TranscendentalSyntax/Unification/Certified	-
+TranscendentalSyntax.BlockExpansion	TranscendentalSyntax/Stellar/Execution	-
 TranscendentalSyntax.CanonicalPortDecoder	TranscendentalSyntax/Stellar/Contraction	-
 TranscendentalSyntax.CellDerivationCommutation	TranscendentalSyntax/ProofTheory/CellNets	-
 TranscendentalSyntax.CellDerivationExchange	TranscendentalSyntax/ProofTheory/CellNets	-
@@ -96,6 +97,7 @@ TranscendentalSyntax.DiagramDecomposition	TranscendentalSyntax/Stellar/Diagrams	
 TranscendentalSyntax.DiagramExtension	TranscendentalSyntax/Stellar/Diagrams	-
 TranscendentalSyntax.DiagramGluing	TranscendentalSyntax/Stellar/Diagrams	-
 TranscendentalSyntax.DiagramIdentity	TranscendentalSyntax/Stellar/Diagrams	-
+TranscendentalSyntax.DiagramParts	TranscendentalSyntax/Stellar/Diagrams	-
 TranscendentalSyntax.DiagramQuotient	TranscendentalSyntax/Stellar/Diagrams	-
 TranscendentalSyntax.Diagrams	TranscendentalSyntax/Stellar/Diagrams	-
 TranscendentalSyntax.EquationInvariance	TranscendentalSyntax/Stellar/Diagrams	-

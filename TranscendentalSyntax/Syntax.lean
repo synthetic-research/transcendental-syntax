@@ -10,6 +10,10 @@ The paper permits colours nested inside rays, arbitrary symbol arities,
 finite indexed stars (including repeated rays), and countably indexed
 constellations (including repeated stars). All four features are
 primitive here; no "all rays must have a polarised head" assumption.
+
+Also: equal stars have equal rays at positions matched by `Fin.cast`
+(`RawStar.ray_cast`, moved here from `StagedExecutionExpansion` by
+#58 record 7540818610).
 -/
 
 namespace TranscendentalSyntax.SourceStellar
@@ -337,5 +341,18 @@ def quotientOfRaw {σ : Signature}
     (Φ : RawConstellation σ) : Constellation σ :=
   fun i => (Φ i).map alphaClassOfRaw
 
+/-! ## Rays of equal stars -/
+
+section RayCast
+
+variable {σ : Signature}
+
+/-- **Equal stars have equal rays at matched positions.** -/
+theorem RawStar.ray_cast {s t : RawStar σ} (h : s = t) (k : Fin s.1) :
+    t.2 (Fin.cast (congrArg Sigma.fst h) k) = s.2 k := by
+  subst h
+  rfl
+
+end RayCast
 
 end TranscendentalSyntax.SourceStellar
