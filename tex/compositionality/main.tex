@@ -175,6 +175,10 @@
 % the stated classes of plain constellations. Hiding: a theorem on sets and
 % on counts under rigidity, checked by the coordinator (record
 % 7527128604) and confirmed by an adversarial check (record 7529192664).
+% Revised after the external review of the 72-page draft: readings of the
+% premises, the obstruction on counts (only at entries with finitely many
+% classes), "live" and sealing for public links, and which results are
+% unchecked.
 Stellar resolution, the model of computation that Eng and Seiller extracted
 from Girard's transcendental syntax, executes a constellation by keeping the
 actualisations of its correct saturated diagrams. Its compositional laws,
@@ -182,8 +186,9 @@ partial pre-execution, confluence and associativity, are stated in the sources
 under premises that restrict what constellations share, or, for the thesis's
 confluence theorem, under none. On a ray-injective
 reconstruction of the calculus, formalised in Lean, we show that these laws
-fail as printed, with witnesses that meet their premises, and that the failures
-come from three kinds of information that execution discards: which partners a
+fail as printed, with witnesses that meet their premises under readings we
+make explicit, and that the failures come from three kinds of information that
+execution discards: which partners a
 ray could have had (competition), which templates were present and what they
 obliged (lost eligibility, by consumption, drop-out or instantiation), and the
 symmetries of the diagrams behind an output (witness symmetry). For
@@ -199,16 +204,22 @@ can observe: on sets of entries with no further hypothesis, and on counts when
 the hidden classes are rigid on their public ports. So hiding composes: on
 sets of entries, hiding in stages agrees with hiding at once, in any order,
 and the composition it defines is associative; on counts the same holds under
-rigidity, and without it witness symmetry is the precise obstruction. Finally,
-we give limits. A public link cannot be executed in advance without stubs; with
-stubs, or with labels and support, it cannot on counts, nor on sets when it is
-a bridge or lies on a cycle of a class with a free port, while for links on
-cycles of closed classes only both outcomes occur. For the plain
-constellations we specify, counting classes across a symmetric boundary needs
-a private cycle, and variables need an internal link. The positive results are
-proved by hand, some of them not yet checked. The main theorem on conditions
-is also proved in Lean, and so is hiding adequacy, on sets and, under
-rigidity, on counts.
+rigidity, and without it counts change only through witness symmetry, and
+only at entries with finitely many classes. Finally, we give limits, each for
+the representations it covers. To execute a public link in advance is to seal
+it: to recolour its rays, and every ray connected to them by possible links,
+with a fresh private colour. Sealing changes the entries that some context
+observes. When stubs keep the module's templates, or labels and support do,
+sealing a live public link still changes counts, and entries too when the
+link is a bridge or lies on a cycle of a class with a free port; for links on
+cycles of closed classes only, both outcomes occur.
+For the plain constellations we specify, counting classes across a symmetric
+boundary needs a private cycle, and variables need an internal link. The
+failures of the published laws are proved in Lean, on the reconstruction.
+The other results are proved by hand, and some of them, positive results and
+limits alike, are not yet checked. The main theorem on conditions is also
+proved in Lean, and so is hiding adequacy, on sets and, under rigidity, on
+counts.
 \end{abstract}
 
 \tableofcontents
@@ -292,9 +303,10 @@ constellation records only values, so the obligation is lost.
 \paragraph{Contributions.}
 \begin{enumerate}
 \item \emph{Obstructions} (Section~\ref{sec:obstructions}). We name the
-  mechanisms, give a minimal witness for each, and list the published
-  statements that fail as printed, with witnesses that meet their premises and
-  the Lean declarations that prove the failures.
+  mechanisms, give a small witness for each, and list the published
+  statements that fail as printed, with witnesses that meet their premises
+  under readings we make explicit, and the Lean declarations that prove the
+  failures.
 \item \emph{Conditions} (Section~\ref{sec:conditions}). For a bracketing, we
   give three conditions, \Sep, \Lone{} and \Ltwo, under which expansion of
   diagrams is an entry-preserving surjection from the classes of the staged
@@ -319,7 +331,8 @@ constellation records only values, so the obligation is lost.
   of the comparison needs in every context. Hiding composes: on sets of
   entries, hiding in stages agrees with hiding at once, in either order, and
   the composition it defines is associative; on counts the same holds under
-  rigidity, and without it witness symmetry is the precise obstruction.
+  rigidity, and without it counts change only through witness symmetry, and
+  only at entries with finitely many classes.
   Contextual adequacy for a module, and recovery of ordinary execution, are
   instances.
 \item \emph{Partial pre-execution, recovered}
@@ -335,9 +348,13 @@ constellation records only values, so the obligation is lost.
   recovers the law by changing how execution is represented, not by
   strengthening its hypotheses: it is not unrestricted compositionality, and
   it does not vindicate Lemma~3.17 for plain execution.
-\item \emph{Limits} (Section~\ref{sec:limits}). Without stubs, no interface that
-  is compositional on sets of entries can execute a public link in advance.
-  With stubs, or with labels and support, none compositional on counts can
+\item \emph{Limits} (Section~\ref{sec:limits}). An interface executes a public
+  link in advance when it treats the module as sealed: the link's rays, and
+  every ray connected to them by possible links, recoloured with a fresh
+  private colour (Definition~\ref{def:interface}). Without stubs, no interface
+  that is compositional on sets of entries can execute a public link in
+  advance. With stubs, or with labels and support, none compositional on
+  counts can
   execute a live public link, and none compositional on sets can when the
   link is a bridge of a class containing it or lies on a cycle of a class
   with a free port. For a link that lies on cycles of closed classes only,
@@ -415,14 +432,22 @@ of variables, and a set $C$ of \emph{colour names}. Terms are the first-order
 terms over these. Each colour name $c$ gives two \emph{coloured symbols}, $+c$
 and $-c$, of opposite polarities, and $\op$ exchanges them:
 $\op(+c) = -c$ and $\op(-c) = +c$. Some definitions and constructions below use
-a \emph{fresh} colour name or constant, one that occurs in none of the
-constellations at hand. Each such use presupposes that one exists, as it does
-when $C$ and the set of constants of the signature are infinite and the
-constellations at hand use only finitely many of them.
+\emph{fresh} colour names or constants, which occur in none of the objects at
+hand. Each such use presupposes that enough of them exist: one for each use,
+and, for the gadget of Section~\ref{sec:representations}, one for each
+labelled star. They exist when $C$ and the set of constants of the signature
+are infinite and the objects at hand use only finitely many of them. In
+general they can be supplied by adding new names to $C$ and new constants to
+the signature, which changes no execution of the objects at hand: their
+diagrams, the principal solutions of their equations, and their saturation
+involve none of the new names.
 % Coordinator's addition (2026-12-09), after the walkthrough's check: the
 % limits section's markers (Theorems thm:C1prime and thm:C1star), stubs and
 % sealing use fresh constants or colours, which a fixed signature and a fixed
 % C may lack. Hiding adequacy's probe needs neither: see its proof.
+% Extended after the external review (its M4): the gadget needs one fresh
+% colour per labelled star, so possibly infinitely many, and extending C
+% and the signature is conservative for the objects at hand.
 
 \begin{definition}[Rays]\label{def:rays}
 A \emph{ray} is either an uncoloured term $t$, or a coloured ray
@@ -830,7 +855,7 @@ $\sum_i \Phi_i$.
 
 \subsection{The mechanisms}\label{sec:mechanisms}
 
-We name four mechanisms and give a minimal witness for each. All colours are
+We name four mechanisms and give a small witness for each. All colours are
 selected; $a$, $b$ and $d$ are constants or uncoloured rays as the context
 shows, and
 \[
@@ -995,6 +1020,15 @@ library's index of findings (\nolinkurl{docs/findings.md} in the repository
 dagger marks the premises whose satisfaction
 we check by hand: neither Definition~3.15 of ES2022 nor \S64.7 of the thesis is
 formalised as such.
+
+Each failure is proved in Lean on the reconstruction. That it also refutes the
+published statement rests on the choices of Section~\ref{sec:calculus} and,
+for a daggered premise, on our reading of that premise. The paragraph
+\emph{Premises read by hand} below gives these readings and says which
+failures survive the others. Under ES2022's stronger gloss of its
+Definition~3.15, for instance, Lemma~5.2 has no witness here, while
+Lemma~3.17 and Corollary~5.22 still fail. Statements that fail only under
+particular readings are listed at the end of this section, not in the table.
 
 \begingroup
 \small
@@ -1813,7 +1847,8 @@ $\Ex_B(\Ex_A(\Phi)) \eqN \Ex_{A \cup B}(\Phi)$.
 \begin{proof}[Proof sketch]
 Each ray has one colour name, so a ray with a colour in $B$ has no partner for
 $A$, and conversely: the analogue of \Sep{} holds automatically. In a correct
-saturated $(A \cup B)$-diagram, the components of the $A$-edges are therefore
+saturated $(A \cup B)$-diagram, the components of the $A$-edges, a vertex with
+no $A$-edge being a component by itself, are therefore
 correct and saturated $A$-diagrams, exactly as in
 Lemma~\ref{lem:contraction}(1), and contracting them gives a correct saturated
 $B$-diagram over $\Ex_A(\Phi)$ with the same entry. Conversely, the expansion of
@@ -2070,8 +2105,10 @@ instantiation by labels, since linkability reads labels; and drop-out by the
 support, which keeps the templates of stars that drop out. Hiding then
 composes (Theorem~\ref{thm:algebra}): on sets of entries, hiding in stages
 agrees with hiding at once, in either order, and the composition it defines is
-associative; on counts the same holds under rigidity, and witness symmetry is
-the precise obstruction without it (Example~\ref{ex:hiding-twice}).
+associative; on counts the same holds under rigidity, and without it counts
+change only through witness symmetry, and only at entries with finitely many
+classes (Example~\ref{ex:hiding-twice} and
+Remark~\ref{rem:rig-not-necessary}).
 
 \subsection{Modules, contexts and criteria}\label{sec:criteria}
 
@@ -2125,8 +2162,8 @@ indices of stars and positions.
   positions. Its values share the variables of the star; each label has
   variables of its own and is taken up to renaming on its own.
 \item An \emph{enriched object} is a pair $X = (L, \Sigma)$ of a countable family
-  $L$ of labelled stars and a set $\Sigma$, the \emph{support}, of rays taken up
-  to renaming, its \emph{templates}. The \emph{obligations} of $X$ are
+  $L$ of labelled stars and a countable set $\Sigma$, the \emph{support}, of
+  rays taken up to renaming, its \emph{templates}. The \emph{obligations} of $X$ are
   $O(X) := \labels(L) \cup \Sigma$.
 \item The \emph{union} is $(L_1, \Sigma_1) \uplus (L_2, \Sigma_2) :=
   (L_1 \uplus L_2, \Sigma_1 \cup \Sigma_2)$, so that
@@ -2138,7 +2175,10 @@ indices of stars and positions.
 
 Values, labels and templates are rays, so they are objective
 (Definition~\ref{def:rays}): each has at most one colour, at its head, and
-the colour of a template, which inertness reads below, is that one.
+the colour of a template, which inertness reads below, is that one. The
+operations below form supports from unions of supports and from the templates
+or labels of countable families, so supports stay countable, and the stubs of
+Section~\ref{sec:representations} form a constellation.
 % Objectivity of the templates matters. A term such as -c(+a), with a
 % private and c public, is not a ray. Were it a template, "its colour" in
 % the definition of inertness could be read as a colour anywhere in it, and
@@ -2167,7 +2207,10 @@ one for each class.
 \end{definition}
 
 So edges and saturation read labels and obligations, and equations read
-values. For plain constellations nothing changes.
+values. For plain constellations nothing changes. Residuals satisfy
+\textup{(W1)}: a value under a substitution is still an instance of its label,
+with the same colour and polarity. So the operations below produce enriched
+objects.
 
 \begin{proposition}\label{prop:embedding}
 For every constellation $\Phi$ and selection $B$, $\Ex_B(\iota(\Phi))$ and
@@ -2324,18 +2367,28 @@ Let $P$ be a selection of private colours.
   admissible context $W$, all colours being selected in the final execution.
 \item $X \approx Y$ when $X$ and $Y$ have the same family of labelled stars, up
   to reindexing and to isomorphism of labelled stars, and the same obligations
-  up to inert templates; $X \approx_{\mathrm{set}} Y$ when they have the same
-  \emph{set} of labelled stars up to isomorphism, and the same obligations up to
-  inert templates. An isomorphism of labelled stars is a joint renaming of the
-  values, an independent renaming of each label, and a permutation of the
-  positions.
+  up to templates inert for $P$; $X \approx_{\mathrm{set}} Y$ when they have the
+  same \emph{set} of labelled stars up to isomorphism, and the same obligations
+  up to templates inert for $P$. An isomorphism of labelled stars is a joint
+  renaming of the values, an independent renaming of each label, and a
+  permutation of the positions.
 \end{enumerate}
 \end{definition}
 
-$X \approx Y$ gives isomorphic executions in every context, hence
-$X \equivN Y$; and $X \approx_{\mathrm{set}} Y$ gives $X \equivE Y$, by
+Through inertness, $\approx$ and $\approx_{\mathrm{set}}$ depend on $P$; we
+write $\approx_P$ and $\approx_{\mathrm{set},P}$ when $P$ is not clear from the
+context. $X \approx Y$ gives isomorphic executions in every admissible context,
+hence $X \equivN Y$; and $X \approx_{\mathrm{set}} Y$ gives $X \equivE Y$, by
 re-indexing each vertex of a diagram to an isomorphic star of the other
-family, since saturation reads only the obligations. Contexts are enriched
+family, since saturation reads only the obligations and
+Lemma~\ref{lem:pruning} removes the inert templates. Admissibility is needed:
+for $P = \{c\}$, $(\emptyset, \{+c\}) \approx (\emptyset, \emptyset)$, since
+$+c$ is inert in an object with no labels, yet the context $\iota([-c])$, which
+is not admissible, separates them. With the first, the one-vertex diagram of
+$[-c]$ is not saturated, since its label is dual to the template $+c$, and the
+execution is empty; with the second, it gives the class $[-c]$.
+% Added after the external review (its M2), which gave this example.
+Contexts are enriched
 objects so that the equivalences are congruences for union: if $Z$ is free of
 $P$ and $W$ is admissible, then $Z \uplus W$ is admissible, and it is enriched
 even when $W$ is plain. Plain contexts are a special case, and every adequacy
@@ -2395,7 +2448,9 @@ $\Hide_A(X) \uplus W$ replaces each vertex labelled $\rho_\kappa$, a
 \emph{residual vertex}, by a fresh copy of $\delta_\kappa$, and attaches each
 edge at a position of that vertex to the corresponding free port of the copy.
 In a diagram over $X \uplus W$, the \emph{$A$-components} are the connected
-components of the subgraph of the edges whose labels have a colour in $A$.
+components of the spanning subgraph that keeps every vertex and the edges
+whose labels have a colour in $A$; a vertex with no such edge is a component
+by itself.
 
 \begin{definition}[Reattachment and rigidity]\label{def:rigidity}
 Let $\delta'$ be a diagram over $\Hide_A(X) \uplus W$, and choose, for each
@@ -2655,7 +2710,10 @@ price of private links, in general.
 \paragraph{Stubs.}
 For a set $\Sigma$ of templates and a fresh colour $z$, let $\Stub(\Sigma)$ have
 one star $[t, +z, +z, -z]$ for each $t \in \Sigma$, renamed apart, and write
-$\Stub(\Psi) := \Stub(\Sigma_\Psi)$. No saturated diagram with $z$ selected
+$\Stub(\Psi) := \Stub(\Sigma_\Psi)$. Supports are countable
+(Definition~\ref{def:enriched}), so $\Stub(\Sigma)$ is a constellation, and a
+fresh colour can always be supplied (Section~\ref{sec:rays}). No saturated
+diagram with $z$ selected
 contains a stub: every $z$-port is linkable, only to $z$-ports, which occur only
 in stubs, and $n$ stubs have $2n$ ports $+z$ and $n$ ports $-z$, as in
 Lemma~\ref{lem:stuck}. A ray is dual to the stub of $t$ exactly when it is dual
@@ -2780,7 +2838,11 @@ them, by two plain stars
 where the $\ell'_i$ are the labels renamed apart, $\bar x$ lists their
 variables, $\sigma$ is the matcher with $\sigma(\ell'_i) = v_i$, which exists by
 \textup{(W1)} since the $\ell'_i$ have disjoint variables, and $d_s$ is a fresh
-private colour. In a saturated diagram each $G_s$ is linked to one $M_s$, and
+private colour, a different one for each such star $s$. So the encoding needs
+one fresh colour for each labelled star it replaces, possibly infinitely many,
+and they can be supplied as in Section~\ref{sec:rays}; $R$ is countable, so the
+encoding is a constellation. In a saturated diagram each $G_s$ is linked to
+one $M_s$, and
 merging the pair gives back $s$. Together with stubs for the support, this
 plain constellation has classes in bijection, class for class and with the
 same entries, with those of $(R, \Sigma)$, against every admissible context
@@ -2933,12 +2995,15 @@ under $\op$.
   colour in $C$.
 \item[(vi)] \emph{Idempotence.}
   \[
-    \Hide_A(\Hide_A(X)) = \Hide_A(X)
+    \Hide_A(\Hide_A(X)) \approx \Hide_A(X)
     \qquad\text{and}\qquad
     \Hide_P(\Exh_P(\Psi)) \approx \Exh_P(\Psi)
   \]
-  for a module $\Psi$, the second with the same obligations: hiding the
-  private colours again adds only inert templates to the support.
+  for a module $\Psi$. The first relation holds with the same support, so for
+  every selection of private colours; it is not an equality, because hiding
+  reads each residual off a representative with an order on its free ports
+  (Definition~\ref{def:hiding}). The second holds with the same obligations:
+  hiding the private colours again adds only inert templates to the support.
 \end{enumerate}
 Without the rigidity hypotheses, the relations of (iii) to (v) need not be
 $\approx$ (Example~\ref{ex:hiding-twice}). Whether $\equivN$ is a congruence
@@ -2955,7 +3020,10 @@ for hiding without rigidity is open.
 % with both polarities; both take X and Y with objective values, (W1) and
 % objective templates, which Definition def:enriched gives. Not in Lean: the
 % congruences for union in (ii), the congruence of equivN for hiding, and
-% (i) and (iii) to (vi).
+% (i) and (iii) to (vi). The first relation of (vi) was an equality in the
+% draft the external review read; its M1 points out that hiding chooses a
+% representative and an order of free ports, so it is approx, with the same
+% support (corrected 2026-12-09).
 
 \begin{proof}[Proof sketch]
 (i) is immediate from Definition~\ref{def:enriched}. (ii) If $X \equiv Y$ for $P$
@@ -2982,13 +3050,15 @@ $X \mathbin{;_C} (Y \mathbin{;_D} Z) \approx \Hide_C(\Hide_D(X \uplus Y \uplus
 Z))$, since hiding and union preserve $\approx$ and $\approx_{\mathrm{set}}$;
 (iii) relates the two. (vi) The labels of $\Hide_A(X)$ with a colour in $A$ are
 dual for $A$ to nothing in $O(X) = O(\Hide_A(X))$, so the classes of
-$\Hide_A(X)$ for $A$ are its single stars, each its own residual, and the
-support becomes $O(X)$ again. For a module, $\Exh_P(\Psi)$ satisfies
-\textup{(WF2)}, so in the same way its classes for $P$ are its single stars,
-and the support gains the labels of $R$. Those with a public colour are in
-$\Sigma_\Psi$ already, and the others, uncoloured or with a colour in $P$, are
-inert. The equality holds only up to these templates: for
-$\Psi = [+a(0), +c]$ and $P = \{a\}$, the support gains $+a(0)$.
+$\Hide_A(X)$ for $A$ are its single stars, each its own residual up to a
+renaming of its values and the order of its positions. The support of
+$\Hide_A(\Hide_A(X))$ is $O(X)$, as is that of $\Hide_A(X)$. For a module,
+$\Exh_P(\Psi)$ satisfies \textup{(WF2)}, so in the same way its classes for $P$
+are its single stars, and the support gains the labels of $R$. Those with a
+public colour are in $\Sigma_\Psi$ already, and the others, uncoloured or with
+a colour in $P$, are inert. The second relation holds only up to these
+templates: for $\Psi = [+a(0), +c]$ and $P = \{a\}$, the support gains
+$+a(0)$.
 \end{proof}
 
 \begin{example}[Hiding twice: the order matters on counts]\label{ex:hiding-twice}
@@ -3049,14 +3119,23 @@ change to labels or support identifies the two classes. What would repair the
 counts is the action of the automorphism group of each hidden class on its
 boundary: a symmetry-preserving reconstruction, which we defer
 (Section~\ref{sec:discussion}). By Theorem~\ref{thm:HA}(2), hiding adds
-classes exactly through automorphisms of hidden classes that move attached
-ports, so witness symmetry is the precise obstruction to hiding on counts. For
-ordinary execution it is one of the mechanisms that a failure on counts can
-exhibit, competition being another (Proposition~\ref{prop:classification}).
+classes only through automorphisms of hidden classes that move attached
+ports, and it changes the count of an entry exactly when the entry has
+finitely many classes and one of its hidden diagrams has a reattachment that
+is not isomorphic to it. So witness symmetry is necessary for hiding to change
+counts, but not sufficient: in Remark~\ref{rem:rig-not-necessary} a hidden
+class has an automorphism that exchanges two free ports, yet every entry at
+which it can act has infinitely many classes. For ordinary
+execution it is one of the mechanisms that a failure on counts can exhibit,
+competition being another (Proposition~\ref{prop:classification}).
 \end{remark}
 % status: hand (SPEC), checked by the coordinator (record 7527128604), as
 % the counting obstruction of the note's Theorem B. The comparison with
-% ordinary execution is MS's (no record).
+% ordinary execution is MS's (no record). The draft the external review
+% read called witness symmetry "the precise obstruction"; its M3 points out
+% that Remark rem:rig-not-necessary has witness symmetry without any change
+% of counts. Restated 2026-12-09 from Theorem thm:HA(2): necessary, not
+% sufficient, with the exact condition.
 
 \begin{remark}[What adequacy gives by itself]\label{rem:adequacy-gives}
 Three applications of Theorem~\ref{thm:HA} give
@@ -3088,9 +3167,10 @@ labelled stars.
 % defined. So every claim of the Remark, all on sets, is in Lean; its last
 % sentence only compares with Proposition prop:coherence, which is not.
 
-Plain contexts are as strong as enriched ones when they may use fresh colours:
-then the equivalences of Definition~\ref{def:ctx-equiv} are the same whether
-they quantify over plain or over enriched contexts, through the gadget and the
+Plain contexts are as strong as enriched ones when they may use fresh colours,
+as many as the gadget and the stubs need (Section~\ref{sec:rays}): then the
+equivalences of Definition~\ref{def:ctx-equiv} are the same whether they
+quantify over plain or over enriched contexts, through the gadget and the
 stubs. If contexts are confined to narrow ones, this is open.
 Theorem~\ref{thm:HA} does not depend on it, since it is proved for enriched
 contexts directly.
@@ -3107,7 +3187,8 @@ rigidity of the hidden classes on
 their attached ports, which holds in particular when each hidden execution is
 finite. Without it, hiding never loses an entry and can only add classes, and
 it adds them only through automorphisms of hidden classes that move attached
-ports, that is, through witness symmetry. The results keep five kinds of
+ports, that is, through witness symmetry; it changes a count only at an entry
+with finitely many classes. The results keep five kinds of
 compositionality apart: contextual adequacy (Corollary~\ref{cor:T7}), recovery
 of ordinary execution (Corollary~\ref{cor:N2}), closure under union with
 disjoint private colours (Proposition~\ref{prop:union}), congruence and
