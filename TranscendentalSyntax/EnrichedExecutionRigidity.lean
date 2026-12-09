@@ -3,7 +3,140 @@ import TranscendentalSyntax.EnrichedExecutionRoundTrip
 /-!
 # Enriched execution: injectivity under `Rig_pub` and HA(3)'s sufficiency (M6 of hiding adequacy)
 
-Provisional docstring: injectivity of the expansion on classes under `Rig_pub(A, B)`.
+The rest of M6 of the paper's proof of hiding adequacy (Theorem `thm:HA`), on HAP's representation
+R2 of `EnrichedExecution`, with part 1's count. Under `Rig_pub(A, B)` the expansion on classes
+(`HidingExpansion.expansionClass`, M4) is injective. With M5's surjection, it is then a bijection
+of the classes with each entry, which gives `≃_#`: the target `HidingCountsOfRigid`. Without
+`Rig_pub`, its restriction to the classes with one entry is still onto: part 1's "`|S_e| ≥ |U_e|`".
+
+- **Port maps, back.** Diagrams moved by port maps that are isomorphic come from isomorphic
+  diagrams, by the same bijections, when corresponding vertices had the same old label
+  (`PresentedDiagram.PortMap.isomorphismBack`, the converse of
+  `PresentedDiagram.PortMap.isomorphism`). A copy is such a move (`HidingExpansion.copyMap`: a
+  presentation on the values of `X`, moved to the even indices and from `A` to `B`), so this is the
+  way back from the copies to the presentations that `Rig_pub` is about.
+- **The ports that carry edges at residual vertices.** For objective values meeting (W1), a ray's
+  label has each selected colour that its value has (`EnrichedObject.label_colour_of_value`, and
+  in a union at the even indices `EnrichedObject.union_label_colour_of_value_even`). So at a
+  residual vertex of a diagram `δ′` over `Hide_A(X) ⊎ W`, the end of an edge has, on its label, a
+  colour of `B` and none of `A` (`HidingRigidity.endRay_label_colour`), as no edge of `δ′` is dual
+  for `A`.
+- **Copies and blocks.** Isomorphic copies are copies of presentations of one class
+  (`HidingRigidity.copy_class_eq`). Under `Rig_pub(A, B)`, an automorphism of a copy fixes each
+  free port whose label has a colour of `B` and none of `A` (`HidingRigidity.copy_port_fixed`,
+  `HidingRigidity.copyBlock_port_rigid`). A block's vertices are at indices of its star's parity
+  (`HidingRigidity.block_vertex_mod`), so isomorphic blocks are at one star
+  (`HidingRigidity.block_occ_eq`); under `Rig_pub(A, B)`, an isomorphism of the blocks at one star
+  keeps the positions whose labels have a colour of `B` and none of `A`
+  (`HidingRigidity.block_port_rigid`).
+- **Isomorphic expansions come from isomorphic diagrams.** An isomorphism `F` of the expansions of
+  `δ′₁` and `δ′₂` (gluings, `HidingRigidity.expansionGluing`) keeps the edges dual for `A`, whose
+  components are the blocks. So it maps blocks onto blocks (`HidingRigidity.vertexPart_iso_iff`),
+  the edges of blocks to edges of blocks (`HidingRigidity.embedEdge_iso`) and links to links
+  (`HidingRigidity.linkEdge_iso`). This gives bijections of the vertices and of the edges of `δ′₁`
+  and `δ′₂` (`HidingRigidity.vertexMap`, `HidingRigidity.edgeMap`), and isomorphisms of the blocks
+  at corresponding vertices (`HidingRigidity.blockIso`, `HidingRigidity.embed_blockIso`), which are
+  at one star (`HidingRigidity.occ_eq`). Under `Rig_pub(A, B)`, corresponding ends of links are at
+  one position (`HidingRigidity.position_eq`, `HidingRigidity.port_iso`, through
+  `BlockExpansion.linkPort_eq`), so `δ′₁ ≅ δ′₂` (`HidingRigidity.isoOfExpansions`).
+- **Injectivity.** Under `Rig_pub(A, B)`, the expansion on classes is injective
+  (`HidingRigidity.expansionClass_injective`): two classes with one expansion have isomorphic
+  representatives.
+- **Counts.** A map of classes that keeps entries restricts to the classes with each entry
+  (`EnrichedClass.restrictEntry`; for the expansion, `HidingRigidity.expansionClassWithEntry`).
+  The restriction of an injective map is injective, and that of a map onto is onto
+  (`EnrichedClass.restrictEntry_injective`, `EnrichedClass.restrictEntry_surjective`). So an
+  entry-preserving bijection of classes gives `CountsAgree`
+  (`EnrichedObject.countsAgree_of_bijective`). For the expansion, the restriction is onto
+  (`hidingExpansionSurjectivePerEntry`), injective under `Rig_pub(A, B)`
+  (`HidingRigidity.expansionClassWithEntry_injective`), so a bijection
+  (`hidingExpansionBijectivePerEntry`), and `HidingCountsOfRigid` holds (`hidingCountsOfRigid`).
+- **The targets**, each proved by the theorem of the same name in lower case:
+  `HidingRigidity.ExpansionClassInjective`, `HidingExpansionSurjectivePerEntry` and
+  `HidingExpansionBijectivePerEntry`; and the statements module's `HidingCountsOfRigid`.
+- **Lemmas about the library's notions**, for their owners:
+  `PresentedDiagram.PortMap.isomorphismBack`, `EnrichedObject.label_colour_of_value`,
+  `EnrichedObject.union_label_colour_of_value_even`, `EnrichedClass.restrictEntry`,
+  `EnrichedClass.restrictEntry_injective`, `EnrichedClass.restrictEntry_surjective` and
+  `EnrichedObject.countsAgree_of_bijective`.
+
+**Source contract.** `ExpansionClassInjective` is the "if" of Theorem `thm:HA`(3)'s "`exp` is
+injective for every such `W` if and only if `Rig_pub(A, B)` holds", by the proof's "Fibres"
+paragraph, "an isomorphism `ψ : exp(δ′₁) → exp(δ′₂)` preserves labels, hence the colours of edges,
+so it maps `A`-components to `A`-components, that is, copies to copies of the same `δ_κ`; on each
+copy it is an automorphism `α_v`, and it induces an isomorphism from `δ′^α₁` to `δ′₂`", and the
+"Rigidity" paragraph's sufficiency, "At a residual vertex of `δ′`, only ports with a colour in
+`B ∖ A` can carry an edge [...] If every `α_v` fixes these ports, then `δ′^α = δ′`, which gives
+sufficiency". `endRay_label_colour` is that first sentence. `vertexPart_iso_iff` to `occ_eq` are
+`ψ` on the `A`-components, with edges read on values (reading R-edge). `copy_port_fixed` to
+`position_eq` are "every `α_v` fixes these ports", and `isoOfExpansions` is the induced
+isomorphism, with no reattachment, since `δ′^α = δ′`. `HidingCountsOfRigid` is (3)'s "So
+`Rig_pub(A, B)` gives `≃_#` against every such `W`", and `HidingExpansionBijectivePerEntry` the
+same for the named map. `HidingExpansionSurjectivePerEntry` is part 1's "`|S_e| ≥ |U_e|` for every
+entry `e`", in the design's reading R-count: `≃_#` is a bijection of the classes with each entry,
+and `|S_e| ≥ |U_e|` the restriction of the surjection `exp`. `isomorphismBack`, the restriction to
+one entry and `countsAgree_of_bijective` are no step of the paper.
+
+**Hypotheses.** Of HA's hypotheses (`HidingHypotheses`), the results use:
+- the lemmas about the library's notions: none, but their own: the label lemmas ask objective
+  values and (W1) for the object, and use only (W1)'s head colour;
+- `endRay_label_colour`: objective values and (W1) for `X`, `OpClosed A`, and `W` avoiding `A`.
+  `OpClosed A` is what excludes a colour of `A` on the label of an edge's end: were there one, the
+  partner, of the opposite colour, would make the edge dual for `A`. `Rig_pub` fixes only the ports
+  with a colour of `B` and none of `A`, where T1's (Rig) fixes every free port, so this is needed
+  here and was not there;
+- the copies and blocks: `A ⊆ B`, along which the copies move; `copy_port_fixed`,
+  `copyBlock_port_rigid` and `block_port_rigid` also `Rig_pub(A, B)`;
+- the isomorphisms: objective values and (W1) for `X` and `W` avoiding `A`, through M4's
+  `HidingExpansion.expansionAComponents` and `HidingExpansion.expansion_not_partEdge_linkEdge`;
+  `position_eq` also `Rig_pub(A, B)`, and `port_iso` and `isoOfExpansions` also `OpClosed A`;
+- injectivity (`HidingRigidity.expansionClass_injective`,
+  `HidingRigidity.expansionClassWithEntry_injective`): objective values and (W1) for `X`,
+  `OpClosed A`, `A ⊆ B`, `W` avoiding `A`, and `Rig_pub(A, B)`; of `HidingHypotheses`, the fields
+  `objective`, `wellLabelled`, `opClosed_left`, `subset` and `avoids`;
+- onto per entry (`hidingExpansionSurjectivePerEntry`): those of M5's onto, the same five fields
+  and `contextObjective`;
+- the bijection per entry and `HidingCountsOfRigid`: those six fields and `Rig_pub(A, B)`. They do
+  not use (W1) for `W` (`contextWellLabelled`), the objective templates of `X` and `W`
+  (`supportObjective`, `contextSupportObjective`), or `OpClosed B` (`opClosed_right`).
+
+**Not claimed.** The "only if" of `thm:HA`(3), that is the necessity of `Rig_pub` and its probe
+context; reattachments, the fibres of `exp` and part 2 (`≃_#` exactly under injectivity over the
+finite entries); the finiteness of automorphism groups; that `exp` is injective without
+`Rig_pub`; any cardinality, as `|S_e| ≥ |U_e|` is read as a surjection.
+
+**Choices.** Where the brief was silent:
+- `ExpansionClassInjective` takes the hypotheses one by one, as M5's `ExpansionClassOnto`, to
+  record which injectivity uses.
+- The statements per entry are about the named map's restriction
+  (`HidingRigidity.expansionClassWithEntry`), not about some map. `HidingExpansionBijectivePerEntry`
+  records the bijection per entry for the named map, which `HidingCountsOfRigid`, asking for some
+  bijection, does not.
+- The way back from a copy to its presentation is one lemma about port maps
+  (`PresentedDiagram.PortMap.isomorphismBack`), not an inverse of the move to even indices and one
+  of the move from `A` to `B`: an isomorphism mentions only graphs, labels and ports, which a port
+  map keeps.
+- `Rig_pub` is applied to the presentation on the values of `X` that a copy moves
+  (`DiagramOver.onRaw`); its form for every presentation makes any presentation of the class do.
+- Isomorphic blocks at residuals are told apart by their classes' codes
+  (`HidingExpansion.two_mul_hiddenClass_natCode`), and blocks at stars of `W` by the index of their
+  one vertex.
+- `countsAgree_of_bijective` is stated for any two enriched objects, as the counts' counterpart of
+  `hidingEntriesAgree_of_surjective`.
+
+**`Classical.choice`.** Every declaration about classes, `Hide_A`, copies, blocks or expansions
+depends on it: hiding's chosen presentations, the blocks' chosen free rays, classes'
+`SourceDiagram.correct2022`, `DiagramOver.onRaw`'s chosen renaming, and entries. So do
+`EnrichedClass.restrictEntry` and its two lemmas, through entries. One declaration chooses:
+`EnrichedObject.countsAgree_of_bijective` takes each restriction's inverse from the library's
+`IndexBijection.ofBijective`, which chooses it; `hidingCountsOfRigid` uses it. Three do not
+depend on choice: `PresentedDiagram.PortMap.isomorphismBack`, `EnrichedObject.label_colour_of_value`
+and `EnrichedObject.union_label_colour_of_value_even`. No proof here calls a choice principle
+itself.
+
+Scope: the ray-injective reconstruction of ES2022's execution, with ES2022's correctness. New
+mathematics: the sources have no enriched calculus; the results are original (M6 of hiding
+adequacy, #58 records 7540076431 and 7545856257).
 -/
 
 namespace TranscendentalSyntax.SourceStellar
@@ -301,7 +434,8 @@ theorem block_occ_eq {o₁ o₂ : ((X.hide hMGU A).union W).values.Occurrence}
   · have h₂ : o₂.val % 2 = 0 := by omega
     clear hpar a₀
     revert α
-    rw [HidingExpansion.block_even X W hMGU hAB o₁ h₁, HidingExpansion.block_even X W hMGU hAB o₂ h₂]
+    rw [HidingExpansion.block_even X W hMGU hAB o₁ h₁,
+      HidingExpansion.block_even X W hMGU hAB o₂ h₂]
     intro α
     have hκ := copy_class_eq X W hAB
       ((HidingExpansion.hiddenClass X W hMGU o₁ h₁).chosenPresentation hMGU)
@@ -469,6 +603,8 @@ noncomputable def blockIso (hobj : X.values.Objective) (hwl : X.WellLabelled) (h
     (Gluing.exists_embedEdge_of_parts F.symm (embedEdge_iso X W hMGU hAB F.symm hobj hwl hW)
       (Gluing.vertexPart_isoParts_symm F (vertexPart_iso_iff X W hMGU hAB F hobj hwl hW) v))
 
+/-- **The isomorphism of blocks agrees with `F`** on their vertices, embedded
+(`Gluing.embed_localVertexOf`). -/
 theorem embed_blockIso (hobj : X.values.Objective) (hwl : X.WellLabelled) (hW : W.Avoids A)
     (v : Fin δ₁.presentation.graph.vertexCount)
     (a : Fin ((expansionGluing X W hMGU hAB δ₁ hi₁).vertexCount v)) :
@@ -499,11 +635,15 @@ theorem position_eq (hobj : X.values.Objective) (hwl : X.WellLabelled) (hW : W.A
         ¬ HasSelectedColour A
           (((X.hide hMGU A).union W).label (BlockExpansion.occ δ₁ v).val k.val))
     (hv : F.vertex.forward ((expansionGluing X W hMGU hAB δ₁ hi₁).embed v
-        ((HidingExpansion.block X W hMGU hAB (BlockExpansion.occ δ₁ v)).port.forward k).val.vertex) =
+        ((HidingExpansion.block X W hMGU hAB (BlockExpansion.occ δ₁ v)).port.forward
+          k).val.vertex) =
       (expansionGluing X W hMGU hAB δ₂ hi₂).embed w
-        ((HidingExpansion.block X W hMGU hAB (BlockExpansion.occ δ₂ w)).port.forward k').val.vertex)
-    (hp : ((HidingExpansion.block X W hMGU hAB (BlockExpansion.occ δ₁ v)).port.forward k).val.position =
-      ((HidingExpansion.block X W hMGU hAB (BlockExpansion.occ δ₂ w)).port.forward k').val.position) :
+        ((HidingExpansion.block X W hMGU hAB (BlockExpansion.occ δ₂ w)).port.forward
+          k').val.vertex)
+    (hp : ((HidingExpansion.block X W hMGU hAB (BlockExpansion.occ δ₁ v)).port.forward
+        k).val.position =
+      ((HidingExpansion.block X W hMGU hAB (BlockExpansion.occ δ₂ w)).port.forward
+        k').val.position) :
     k.val = k'.val := by
   subst hw
   refine block_port_rigid X W hMGU hAB hRig (occ_eq X W hMGU hAB F hobj hwl hW v)
