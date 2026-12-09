@@ -237,27 +237,12 @@ theorem ObjectiveRay.headColour_eq_none_iff {t : Term σ} (ht : ObjectiveRay t) 
     | none => rfl
     | some c => exact (h ⟨c.1, c.2, hc, trivial⟩).elim
 
-/-- A term with a plain instance is plain: substitution keeps every head. This is
-`PlainTerm.of_subst` of `ContractionIteration`, which this module does not import. -/
-private theorem plainTerm_of_subst (μ : Nat → Term σ) (t : Term σ)
-    (h : PlainTerm (Term.subst μ t)) : PlainTerm t := by
-  induction t with
-  | var x => exact .var x
-  | app head args ih =>
-      cases head with
-      | plain f =>
-          have hp : ∀ i, PlainTerm (Term.subst μ (args i)) := by
-            cases h with
-            | app _ _ hx => exact hx
-          exact .app f args fun i => ih i (hp i)
-      | colour _ _ _ => cases h
-
 /-- **A ray with an objective instance is objective**: substitution keeps the head, and the
 arguments, whose instances are plain, are plain. A variable is plain. -/
 theorem ObjectiveRay.of_subst (μ : Nat → Term σ) {t : Term σ}
     (h : ObjectiveRay (Term.subst μ t)) : ObjectiveRay t := by
   rcases h with h | ⟨p, f, hf, args, heq, hargs⟩
-  · exact Or.inl (plainTerm_of_subst μ t h)
+  · exact Or.inl (PlainTerm.of_subst μ t h)
   · cases t with
     | var x => exact Or.inl (.var x)
     | app head args' =>
@@ -265,7 +250,7 @@ theorem ObjectiveRay.of_subst (μ : Nat → Term σ) {t : Term σ}
         | plain g => cases heq
         | colour _ _ _ =>
             cases heq
-            exact Or.inr ⟨_, _, _, args', rfl, fun i => plainTerm_of_subst μ _ (hargs i)⟩
+            exact Or.inr ⟨_, _, _, args', rfl, fun i => PlainTerm.of_subst μ _ (hargs i)⟩
 
 /-- The ray at a star index and a ray position, and a variable where there is none. -/
 def RawConstellation.rayTermAt (Φ : RawConstellation σ) (i k : Nat) : Term σ :=
