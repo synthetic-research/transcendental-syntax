@@ -1034,6 +1034,494 @@ theorem contractionEdge_dual (hc : (presentedDiagramOver δ).correct2022) (hobj 
 
 end Solutions
 
+/-! ### The contraction -/
+
+section Contraction
+
+variable (c : ∀ k : Fin P.partCount, ContractedStar (P.decompositionPartOver k) V)
+  (hi : DiagramRayInjective (presentedDiagramOver δ)) (hc : (presentedDiagramOver δ).correct2022)
+  (hobj : R.Objective) (mono : ∀ p f, S₀ p f → S p f)
+
+/-- The edge of the contraction at a link. -/
+noncomputable def contractionEdge (j : Fin P.links.length) : DependencyEdge V S where
+  source := (c (linkEndPart P j true)).occurrence.val
+  target := (c (linkEndPart P j false)).occurrence.val
+  left := V.rayAt _ (linkEndPos c hi j true)
+  right := V.rayAt _ (linkEndPos c hi j false)
+  dual := contractionEdge_dual c hi hc hobj j
+
+variable (P) in
+/-- The skeleton of the decomposition: one vertex per part, one edge per link. -/
+noncomputable abbrev contractionGraph : FiniteMultigraph :=
+  (P.decompositionData mono).skeleton
+
+/-- **The contraction's map into `V`**: each part to the occurrence of its contracted star, each
+link to its edge. -/
+noncomputable def contractionHomomorphism :
+    GraphHomomorphism V S (contractionGraph P mono) where
+  vertex k := (c k).occurrence.val
+  vertexDefined k := (c k).occurrence.property
+  edge j := contractionEdge c hi hc hobj j
+  preservesSource _ := rfl
+  preservesTarget _ := rfl
+
+/-- The contraction's presentation. -/
+noncomputable def contractionDiagramPresentation : DiagramPresentation V S :=
+  ⟨contractionGraph P mono, contractionHomomorphism c hi hc hobj mono⟩
+
+/-- The ports of the contraction at the ends of a link: the positions of the link's ends in the
+contracted stars of their parts. For M5. -/
+theorem contraction_port (j : Fin P.links.length) (b : Bool) :
+    cond b ((contractionDiagramPresentation c hi hc hobj mono).leftPort j)
+        ((contractionDiagramPresentation c hi hc hobj mono).rightPort j) =
+      ⟨linkEndPart P j b, (linkEndPos c hi j b).val⟩ := by
+  cases b <;> rfl
+
+/-- The port of `δ` at a position of a contracted star: the free port of the part that the
+position corresponds to (`contractedPort`), lifted to `δ`. -/
+noncomputable def positionOrigin (k : Fin P.partCount) (z : Fin (V.starAt (c k).occurrence).1) :
+    RayPort δ.presentation.graph :=
+  P.liftPort k ((contractedPort c k).forward z).val
+
+/-- **The port of `δ` a port of the contraction comes from**: `positionOrigin` at the positions
+of the contracted star, and a dummy port at the first vertex of the part elsewhere. For M5. -/
+noncomputable def portOrigin (k : Fin P.partCount) (z : Nat) : RayPort δ.presentation.graph :=
+  if hz : z < (V.starAt (c k).occurrence).1 then positionOrigin c k ⟨z, hz⟩
+  else ⟨P.partVertex k (P.firstLocal k), z⟩
+
+/-- At a position of the contracted star, `portOrigin` is `positionOrigin`. -/
+theorem portOrigin_of_lt (k : Fin P.partCount) {z : Nat} (hz : z < (V.starAt (c k).occurrence).1) :
+    portOrigin c k z = positionOrigin c k ⟨z, hz⟩ := by
+  unfold portOrigin
+  exact dite_eq_left hz
+
+/-- The port of `δ` an end of a link of the contraction comes from is the link's end. -/
+theorem portOrigin_linkEnd (j : Fin P.links.length) (b : Bool) :
+    portOrigin c (linkEndPart P j b) (linkEndPos c hi j b).val =
+      cond b (δ.presentation.leftPort (P.linkAt j)) (δ.presentation.rightPort (P.linkAt j)) := by
+  unfold portOrigin
+  rw [dite_eq_left (linkEndPos c hi j b).isLt]
+  exact (congrArg (fun q : {p // FreePort (P.decompositionPartOver (linkEndPart P j b)) p} =>
+      P.liftPort (linkEndPart P j b) q.val)
+    ((contractedPort c (linkEndPart P j b)).rightInv (linkEndFree P hi j b))).trans
+    (liftPort_linkEndLocal P j b)
+
+/-- **No two ends of links of the contraction are at one port**, as `δ` is ray-injective. -/
+theorem contraction_ends_distinct (j : Fin P.links.length) (b : Bool) (j' : Fin P.links.length)
+    (b' : Bool)
+    (heq : cond b ((contractionDiagramPresentation c hi hc hobj mono).leftPort j)
+        ((contractionDiagramPresentation c hi hc hobj mono).rightPort j) =
+      cond b' ((contractionDiagramPresentation c hi hc hobj mono).leftPort j')
+        ((contractionDiagramPresentation c hi hc hobj mono).rightPort j')) :
+    j = j' ∧ b = b' := by
+  rw [contraction_port, contraction_port] at heq
+  have ho := congrArg (fun q : RayPort (contractionGraph P mono) =>
+    portOrigin c q.vertex q.position) heq
+  simp only at ho
+  rw [portOrigin_linkEnd, portOrigin_linkEnd] at ho
+  have hj : P.linkAt j = P.linkAt j' :=
+    hi _ _ _ (linkAt_usedBy P j b) (ho ▸ linkAt_usedBy P j' b')
+  have hj' := P.linkAt_injective hj
+  subst hj'
+  refine ⟨rfl, ?_⟩
+  cases b <;> cases b'
+  · rfl
+  · exact absurd ho.symm (δ.rayLinksSimple.1 _)
+  · exact absurd ho (δ.rayLinksSimple.1 _)
+  · rfl
+
+/-- **The contraction's ray links are simple**: no two ends of links share a port. -/
+theorem contraction_simple : SimpleRayLinks (contractionDiagramPresentation c hi hc hobj mono) := by
+  constructor
+  · intro j hj
+    exact absurd (contraction_ends_distinct c hi hc hobj mono j true j false hj).2 (by decide)
+  · intro j j' hne hlink
+    rcases hlink with ⟨h1, _⟩ | ⟨h1, _⟩
+    · exact hne (contraction_ends_distinct c hi hc hobj mono j true j' true h1).1
+    · exact hne (contraction_ends_distinct c hi hc hobj mono j true j' false h1).1
+
+/-- **The contraction**, presented on `V`: one vertex per part, at the occurrence of its
+contracted star, and one edge per link, between the positions of the link's ends
+(`linkEndPos`). Its graph is the skeleton of the decomposition. For M5. -/
+noncomputable def contraction : PresentedDiagram V S where
+  presentation := contractionDiagramPresentation c hi hc hobj mono
+  connected := P.decompositionData_skeleton_connected mono
+  rayLinksSimple := contraction_simple c hi hc hobj mono
+
+/-- **The contraction is ray-injective.** -/
+theorem contraction_rayInjective :
+    DiagramRayInjective (presentedDiagramOver (contraction c hi hc hobj mono)) := by
+  intro p e f he hf
+  have key : ∀ e' : Fin P.links.length,
+      PortUsedBy (presentedDiagramOver (contraction c hi hc hobj mono)) p e' →
+        ∃ b, cond b ((contractionDiagramPresentation c hi hc hobj mono).leftPort e')
+          ((contractionDiagramPresentation c hi hc hobj mono).rightPort e') = p := by
+    intro e' he'
+    rcases he' with he' | he'
+    · exact ⟨true, he'⟩
+    · exact ⟨false, he'⟩
+  obtain ⟨b, hb⟩ := key e he
+  obtain ⟨b', hb'⟩ := key f hf
+  exact (contraction_ends_distinct c hi hc hobj mono e b f b' (hb.trans hb'.symm)).1
+
+/-- **The contraction is correct**: the substitution of `exists_linkSolution` solves its
+equations, one at each link. -/
+theorem contraction_correct : (presentedDiagramOver (contraction c hi hc hobj mono)).correct2022 := by
+  obtain ⟨τ, hτ⟩ := exists_linkSolution c hi hc
+  exact ⟨τ, hτ⟩
+
+end Contraction
+
+/-! ### The free ports -/
+
+section FreePorts
+
+variable (c : ∀ k : Fin P.partCount, ContractedStar (P.decompositionPartOver k) V)
+  (hi : DiagramRayInjective (presentedDiagramOver δ)) (hc : (presentedDiagramOver δ).correct2022)
+  (hobj : R.Objective) (mono : ∀ p f, S₀ p f → S p f)
+
+/-- **`portOrigin` tells the ports of the contraction apart**: positions of the contracted stars
+go to distinct ports of `δ`. -/
+theorem portOrigin_injective {k k' : Fin P.partCount} {z z' : Nat}
+    (hz : z < (V.starAt (c k).occurrence).1) (hz' : z' < (V.starAt (c k').occurrence).1)
+    (heq : portOrigin c k z = portOrigin c k' z') : k = k' ∧ z = z' := by
+  unfold portOrigin at heq
+  rw [dite_eq_left hz, dite_eq_left hz'] at heq
+  have hk : k = k' := by
+    have hv := congrArg (fun Q : RayPort δ.presentation.graph => P.partOf Q.vertex) heq
+    exact (P.partOf_partVertex k _).symm.trans (hv.trans (P.partOf_partVertex k' _))
+  subst hk
+  have hq := P.liftPort_injective k heq
+  have hq' := (contractedPort c k).forward_injective (Subtype.ext hq)
+  exact ⟨rfl, congrArg Fin.val hq'⟩
+
+/-- **The port of `δ` behind a position of a contracted star is free** when no link of the
+contraction ends there: it is available, the part's free port being so; no edge of a part uses
+it, the part's port being free; and a link of `δ` using it would end at that position of the
+contraction (`portOrigin_linkEnd`, `portOrigin_injective`). -/
+theorem positionOrigin_free (k : Fin P.partCount) (z : Nat) (hz : z < (V.starAt (c k).occurrence).1)
+    (hnotinc : ¬ PortIncident (presentedDiagramOver (contraction c hi hc hobj mono)) ⟨k, z⟩) :
+    FreePort (presentedDiagramOver δ) (positionOrigin (δ := δ) c k ⟨z, hz⟩) := by
+  let fp := (contractedPort c k).forward ⟨z, hz⟩
+  have hnopart := ((P.decompositionPart_freePort_iff k fp.val).mp fp.property).2
+  refine ⟨portAvailable_of_ray _ _ ((P.decompositionPartOver k).freeRay fp)
+    ((P.decompositionPartOver k).freeRay_index fp), ?_⟩
+  rintro ⟨e', he'⟩
+  have hmem : e' ∈ P.links := P.mem_links.mpr (hnopart e' he')
+  let j' := P.linkNumbering.backward ⟨e', hmem⟩
+  have hj' : P.linkAt j' = e' := P.linkAt_backward e' hmem
+  have hend : ∃ b', cond b' (δ.presentation.leftPort (P.linkAt j'))
+      (δ.presentation.rightPort (P.linkAt j')) = positionOrigin c k ⟨z, hz⟩ := by
+    rw [hj']
+    rcases he' with he' | he'
+    · exact ⟨true, he'⟩
+    · exact ⟨false, he'⟩
+  obtain ⟨b', hb'⟩ := hend
+  have ho := (portOrigin_linkEnd c hi j' b').trans (hb'.trans (portOrigin_of_lt c k hz).symm)
+  obtain ⟨hk', hz'⟩ := portOrigin_injective c (linkEndPos c hi j' b').isLt hz ho
+  apply hnotinc
+  refine ⟨j', ?_⟩
+  have hport := contraction_port c hi hc hobj mono j' b'
+  cases b'
+  · exact Or.inr (hport.trans (RayPort.ext hk' hz'))
+  · exact Or.inl (hport.trans (RayPort.ext hk' hz'))
+
+/-- An available port of the contraction is a position of its contracted star. -/
+theorem contraction_position_lt {q : RayPort (contractionGraph P mono)}
+    (hq : PortAvailable (presentedDiagramOver (contraction c hi hc hobj mono)) q) :
+    q.position < (V.starAt (c q.vertex).occurrence).1 := by
+  obtain ⟨r, hr⟩ := (presentedDiagramOver (contraction c hi hc hobj mono)).rawRayAtAvailablePort q hq
+  have hs : V.starAt (c q.vertex).occurrence = ⟨r.count, r.star⟩ :=
+    Option.get_of_eq_some _ r.found
+  rw [hs, ← hr]
+  exact r.index.isLt
+
+/-- **The port of `δ` a free port of the contraction comes from is free**
+(`positionOrigin_free`). -/
+theorem portOrigin_free
+    (q : {q // FreePort (presentedDiagramOver (contraction c hi hc hobj mono)) q}) :
+    FreePort (presentedDiagramOver δ) (portOrigin (δ := δ) c q.val.vertex q.val.position) := by
+  have hz := contraction_position_lt c hi hc hobj mono q.property.1
+  rw [portOrigin_of_lt c q.val.vertex hz]
+  exact positionOrigin_free c hi hc hobj mono q.val.vertex q.val.position hz q.property.2
+
+variable (P) in
+/-- The port of its part at a free port of `δ` is free. -/
+theorem partPort_free (p : {p // FreePort (presentedDiagramOver δ) p}) :
+    FreePort (P.decompositionPartOver (P.partOf p.val.vertex))
+      ⟨P.localVertex p.val.vertex, p.val.position⟩ := by
+  have hlift : P.liftPort (P.partOf p.val.vertex) ⟨P.localVertex p.val.vertex, p.val.position⟩ =
+      p.val :=
+    RayPort.ext (P.partVertex_localVertex _) rfl
+  exact (P.decompositionPart_freePort_iff _ _).mpr
+    ⟨(congrArg (PortAvailable (presentedDiagramOver δ)) hlift).mpr p.property.1,
+      fun e he _ => p.property.2
+        ⟨e, (congrArg (fun x => PortUsedBy (presentedDiagramOver δ) x e) hlift).mp he⟩⟩
+
+/-- **The port of the contraction at a free port of `δ`**: at the part of its vertex, at the
+position of the contracted star that corresponds to the part's free port there
+(`contractedPort`). For M5. -/
+noncomputable def contractionPortOf (p : {p // FreePort (presentedDiagramOver δ) p}) :
+    RayPort (contractionGraph P mono) :=
+  ⟨P.partOf p.val.vertex,
+    ((contractedPort c (P.partOf p.val.vertex)).backward ⟨_, partPort_free P p⟩).val⟩
+
+/-- `portOrigin` undoes `contractionPortOf`. -/
+theorem portOrigin_contractionPortOf (p : {p // FreePort (presentedDiagramOver δ) p}) :
+    portOrigin c (contractionPortOf c mono p).vertex (contractionPortOf c mono p).position =
+      p.val :=
+  (portOrigin_of_lt c (P.partOf p.val.vertex)
+    ((contractedPort c (P.partOf p.val.vertex)).backward ⟨_, partPort_free P p⟩).isLt).trans
+    ((congrArg (fun q : {q // FreePort (P.decompositionPartOver (P.partOf p.val.vertex)) q} =>
+        P.liftPort (P.partOf p.val.vertex) q.val)
+      ((contractedPort c (P.partOf p.val.vertex)).rightInv ⟨_, partPort_free P p⟩)).trans
+      (RayPort.ext (P.partVertex_localVertex _) rfl))
+
+/-- The port of the contraction at a free port of `δ` is free: it is a position of its
+contracted star, and a link ending there would use the free port of `δ` (`portOrigin_linkEnd`). -/
+theorem contractionPortOf_free (p : {p // FreePort (presentedDiagramOver δ) p}) :
+    FreePort (presentedDiagramOver (contraction c hi hc hobj mono)) (contractionPortOf c mono p) := by
+  refine ⟨portAvailable_of_ray _ _ (V.rayAt (c (P.partOf p.val.vertex)).occurrence
+    ((contractedPort c (P.partOf p.val.vertex)).backward ⟨_, partPort_free P p⟩)) rfl, ?_⟩
+  rintro ⟨j, hj⟩
+  have hend : ∃ b, cond b ((contractionDiagramPresentation c hi hc hobj mono).leftPort j)
+      ((contractionDiagramPresentation c hi hc hobj mono).rightPort j) =
+        contractionPortOf c mono p := by
+    rcases hj with hj | hj
+    · exact ⟨true, hj⟩
+    · exact ⟨false, hj⟩
+  obtain ⟨b, hb⟩ := hend
+  have hb' : (⟨linkEndPart P j b, (linkEndPos c hi j b).val⟩ : RayPort (contractionGraph P mono)) =
+      contractionPortOf c mono p :=
+    (contraction_port c hi hc hobj mono j b).symm.trans hb
+  have ho : cond b (δ.presentation.leftPort (P.linkAt j)) (δ.presentation.rightPort (P.linkAt j)) =
+      p.val :=
+    (portOrigin_linkEnd c hi j b).symm.trans
+      ((congrArg (fun q : RayPort (contractionGraph P mono) => portOrigin c q.vertex q.position)
+        hb').trans (portOrigin_contractionPortOf c mono p))
+  apply p.property.2
+  refine ⟨P.linkAt j, ?_⟩
+  cases b
+  · exact Or.inr ho
+  · exact Or.inl ho
+
+/-- **The free ports of the contraction are those of `δ`**: forwards through `portOrigin`,
+backwards through `contractionPortOf`. For M5. -/
+noncomputable def contractionFreePorts :
+    IndexBijection {q // FreePort (presentedDiagramOver (contraction c hi hc hobj mono)) q}
+      {p // FreePort (presentedDiagramOver δ) p} where
+  forward q :=
+    ⟨portOrigin (δ := δ) c q.val.vertex q.val.position, portOrigin_free c hi hc hobj mono q⟩
+  backward p := ⟨contractionPortOf c mono p, contractionPortOf_free c hi hc hobj mono p⟩
+  leftInv q := by
+    apply Subtype.ext
+    let p : {p // FreePort (presentedDiagramOver δ) p} :=
+      ⟨portOrigin (δ := δ) c q.val.vertex q.val.position, portOrigin_free c hi hc hobj mono q⟩
+    have hz : (contractionPortOf c mono p).position <
+        (V.starAt (c (contractionPortOf c mono p).vertex).occurrence).1 :=
+      ((contractedPort c (P.partOf p.val.vertex)).backward ⟨_, partPort_free P p⟩).isLt
+    obtain ⟨hk, hz'⟩ := portOrigin_injective c hz
+      (contraction_position_lt c hi hc hobj mono q.property.1) (portOrigin_contractionPortOf c mono p)
+    exact RayPort.ext hk hz'
+  rightInv p := Subtype.ext (portOrigin_contractionPortOf c mono p)
+
+/-- The port of `δ` at a free port of the contraction, `positionOrigin` at its position. -/
+theorem contractionFreePorts_forward
+    (q : {q // FreePort (presentedDiagramOver (contraction c hi hc hobj mono)) q}) :
+    ((contractionFreePorts c hi hc hobj mono).forward q).val =
+      positionOrigin c q.val.vertex
+        ⟨q.val.position, contraction_position_lt c hi hc hobj mono q.property.1⟩ :=
+  portOrigin_of_lt c q.val.vertex _
+
+end FreePorts
+
+/-! ### The outputs -/
+
+section Outputs
+
+variable (c : ∀ k : Fin P.partCount, ContractedStar (P.decompositionPartOver k) V)
+  (hi : DiagramRayInjective (presentedDiagramOver δ)) (hc : (presentedDiagramOver δ).correct2022)
+  (hobj : R.Objective) (mono : ∀ p f, S₀ p f → S p f)
+
+/-- The free ray term at a free port is that of any ray at the port's vertex and position. -/
+private theorem freeRayTerm_of_ray {Φ : Constellation σ} {A : Bool → Nat → Prop}
+    (D : DiagramOver Φ A) (p : {p // FreePort D p}) {v : Fin D.graph.vertexCount}
+    (r : IndexedRay D.raw (D.diagram.presentation.map.vertex v)) (hv : p.val.vertex = v)
+    (hr : r.index.val = p.val.position) :
+    D.freeRayTerm p = ScopedTerm.fromTerm v r.value := by
+  subst hv
+  exact DiagramOver.freeRayTerm_witness ⟨p.val, r, hr, p.property⟩
+
+/-- The free ray term of the contraction at a free port: the ray of the contracted star at its
+position. -/
+theorem freeRayTerm_contraction
+    (q : {q // FreePort (presentedDiagramOver (contraction c hi hc hobj mono)) q}) :
+    (presentedDiagramOver (contraction c hi hc hobj mono)).freeRayTerm q =
+      ScopedTerm.fromTerm q.val.vertex ((V.starAt (c q.val.vertex).occurrence).2
+        ⟨q.val.position, contraction_position_lt c hi hc hobj mono q.property.1⟩) :=
+  freeRayTerm_of_ray _ q (v := q.val.vertex)
+    (V.rayAt (c q.val.vertex).occurrence
+      ⟨q.val.position, contraction_position_lt c hi hc hobj mono q.property.1⟩) rfl rfl
+
+/-- The free ray term of `δ` at the lift of a free port of a part: the part's free ray, at the
+part's vertex. -/
+theorem freeRayTerm_lift (p : {p // FreePort (presentedDiagramOver δ) p}) (k : Fin P.partCount)
+    (fq : {q // FreePort (P.decompositionPartOver k) q}) (hp : p.val = P.liftPort k fq.val) :
+    (presentedDiagramOver δ).freeRayTerm p =
+      ScopedTerm.fromTerm (P.partVertex k fq.val.vertex)
+        ((P.decompositionPartOver k).freeRay fq).value :=
+  freeRayTerm_of_ray _ p (v := P.partVertex k fq.val.vertex)
+    ((P.decompositionPartOver k).freeRay fq) (congrArg RayPort.vertex hp)
+    (((P.decompositionPartOver k).freeRay_index fq).trans (congrArg RayPort.position hp).symm)
+
+/-- **The contraction's output goes to `δ`'s.** A principal solution of `δ`, carried to the
+contracted stars (`exists_contractedSolution`), solves the contraction
+(`contractedSolution_solves`), so it factors through the contraction's principal solution; at a
+free port of the contraction, it gives `δ`'s output at the corresponding free port. -/
+theorem contraction_output_instance (uD : (presentedDiagramOver δ).PrincipalProblemSolution)
+    (uE : (presentedDiagramOver (contraction c hi hc hobj mono)).PrincipalProblemSolution) :
+    ∃ μ : Fin P.partCount → Nat → ScopedTerm σ (Fin δ.presentation.graph.vertexCount),
+      ∀ q, ScopedTerm.substAcross μ (uE.actualisation q) =
+        uD.actualisation ((contractionFreePorts c hi hc hobj mono).forward q) := by
+  let κ : Fin δ.presentation.graph.vertexCount → Nat →
+      ScopedTerm σ (Fin δ.presentation.graph.vertexCount) := fun v y => .var v y
+  obtain ⟨τ, hτ⟩ := exists_contractedSolution c uD.substitution uD.solves κ
+  obtain ⟨μ, hμ⟩ := uE.factor_substAcross ⟨0, (contraction c hi hc hobj mono).connected.1⟩ τ
+    (contractedSolution_solves c hi uD.substitution uD.solves κ τ hτ)
+  refine ⟨μ, fun q => ?_⟩
+  have hz := contraction_position_lt c hi hc hobj mono q.property.1
+  have hμ' : (fun k z => ScopedTerm.substAcross μ (uE.substitution k z)) = τ :=
+    funext fun k => funext fun z => (hμ k z).symm
+  have hL : ScopedTerm.substAcross μ (uE.actualisation q) =
+      ScopedTerm.subst uD.substitution (ScopedTerm.fromTerm
+        (P.partVertex q.val.vertex ((contractedPort c q.val.vertex).forward ⟨q.val.position, hz⟩).val.vertex)
+        ((P.decompositionPartOver q.val.vertex).freeRay
+          ((contractedPort c q.val.vertex).forward ⟨q.val.position, hz⟩)).value) := by
+    refine (ScopedTerm.substAcross_comp uE.substitution μ _).trans ?_
+    rw [hμ', freeRayTerm_contraction c hi hc hobj mono q,
+      contractedStar_value c q.val.vertex ⟨q.val.position, hz⟩]
+    exact (hτ _ _ _).trans (ScopedTerm.substAcross_var _)
+  exact hL.trans (congrArg (ScopedTerm.subst uD.substitution)
+    (freeRayTerm_lift ((contractionFreePorts c hi hc hobj mono).forward q) q.val.vertex
+      ((contractedPort c q.val.vertex).forward ⟨q.val.position, hz⟩)
+      (portOrigin_of_lt c q.val.vertex hz))).symm
+
+/-- **`δ`'s output goes to the contraction's.** The contraction's principal solution, read on
+each part's variables through the variant of its contracted star, after the part's principal
+solution, solves `δ`: the edges of a part by the part's solution, the links by the contraction's
+(`linkEnd_underlying`). So it factors through `δ`'s principal solution; at a free port of `δ`, it
+gives the contraction's output at the corresponding free port. -/
+theorem lift_output_instance (uD : (presentedDiagramOver δ).PrincipalProblemSolution)
+    (uE : (presentedDiagramOver (contraction c hi hc hobj mono)).PrincipalProblemSolution) :
+    ∃ ν : Fin δ.presentation.graph.vertexCount → Nat → ScopedTerm σ (Fin P.partCount),
+      ∀ p, ScopedTerm.substAcross ν (uD.actualisation p) =
+        uE.actualisation ((contractionFreePorts c hi hc hobj mono).backward p) := by
+  let G : (k : Fin P.partCount) → Fin (P.decompositionPartOver k).graph.vertexCount → Nat →
+      ScopedTerm σ (Fin P.partCount) := fun k b y =>
+    uE.substitution k ((c k).variant.permutation.backward
+      ((ScopeCode.forFin (P.decompositionPartOver k).graph.vertexCount).encode b y))
+  let F : (Σ k : Fin P.partCount, Fin (P.partVertices k).length) → Nat →
+      ScopedTerm σ (Fin P.partCount) := fun s x =>
+    ScopedTerm.substAcross (G s.1) ((c s.1).solution.substitution s.2 x)
+  let ζ : Fin δ.presentation.graph.vertexCount → Nat → ScopedTerm σ (Fin P.partCount) :=
+    fun v x => F ⟨P.partOf v, P.localVertex v⟩ x
+  have hZ : ∀ (k : Fin P.partCount) (a : Fin (P.partVertices k).length) (t : Term σ),
+      ScopedTerm.substAcross ζ (ScopedTerm.fromTerm (P.partVertex k a) t) =
+        ScopedTerm.substAcross (G k) (ScopedTerm.subst (c k).solution.substitution
+          (ScopedTerm.fromTerm a t)) :=
+    fun k a t => ScopedTerm.substAcross_fromTerm_of_eq ζ _ (c k).solution.substitution a (G k)
+      (fun x => congrArg (fun s => F s x) (P.sigma_partVertex k a)) t
+  have hpart : ∀ (k : Fin P.partCount) (f : Fin (P.partEdges k).length),
+      ScopedTerm.substAcross ζ ((presentedDiagramOver δ).underlyingEquation (P.partEdgeAt k f)).lhs =
+        ScopedTerm.substAcross ζ
+          ((presentedDiagramOver δ).underlyingEquation (P.partEdgeAt k f)).rhs := by
+    intro k f
+    let L := Term.underlying (δ.presentation.map.edge (P.partEdgeAt k f)).left.value
+    let R' := Term.underlying (δ.presentation.map.edge (P.partEdgeAt k f)).right.value
+    exact ((congrArg (fun v => ScopedTerm.substAcross ζ (ScopedTerm.fromTerm v L))
+      (P.partVertex_source k f).symm).trans
+      ((hZ k _ L).trans
+        ((congrArg (ScopedTerm.substAcross (G k)) ((c k).solution.solves f)).trans
+          (hZ k _ R').symm))).trans
+      (congrArg (fun v => ScopedTerm.substAcross ζ (ScopedTerm.fromTerm v R'))
+        (P.partVertex_target k f))
+  have hlink : ∀ j : Fin P.links.length,
+      ScopedTerm.substAcross ζ ((presentedDiagramOver δ).underlyingEquation (P.linkAt j)).lhs =
+        ScopedTerm.substAcross ζ ((presentedDiagramOver δ).underlyingEquation (P.linkAt j)).rhs := by
+    intro j
+    have side : ∀ b : Bool, ScopedTerm.substAcross ζ (ScopedTerm.fromTerm (linkEndVertex P j b)
+        (Term.underlying (linkEndRay P j b).value)) =
+          ScopedTerm.subst uE.substitution (ScopedTerm.fromTerm (linkEndPart P j b)
+            (Term.underlying (V.rayAt _ (linkEndPos c hi j b)).value)) := fun b =>
+      (ScopedTerm.substAcross_fromTerm_of_eq ζ (linkEndVertex P j b)
+        (c (linkEndPart P j b)).solution.substitution (linkEndLocal P j b).vertex
+        (G (linkEndPart P j b)) (fun _ => rfl) _).trans
+        ((ScopedTerm.substAcross_fromTerm_rename_toSource uE.substitution (linkEndPart P j b)
+          (c (linkEndPart P j b)).variant.permutation.backward
+          (ScopeCode.forFin (P.decompositionPartOver (linkEndPart P j b)).graph.vertexCount)
+          (ScopedTerm.subst (c (linkEndPart P j b)).solution.substitution
+            (ScopedTerm.fromTerm (linkEndLocal P j b).vertex
+              (Term.underlying (linkEndRay P j b).value)))).symm.trans
+          ((ScopedTerm.substAcross_sameScope uE.substitution _).trans
+            (congrArg (fun T => ScopedTerm.subst uE.substitution
+              (ScopedTerm.fromTerm (linkEndPart P j b) T)) (linkEnd_underlying c hi j b).symm)))
+    exact (side true).trans ((uE.solves j).trans (side false).symm)
+  have hζ : ∀ e, ScopedTerm.substAcross ζ ((presentedDiagramOver δ).underlyingEquation e).lhs =
+      ScopedTerm.substAcross ζ ((presentedDiagramOver δ).underlyingEquation e).rhs := by
+    intro e
+    by_cases he : P.inPart e
+    · have hmem : e ∈ P.partEdges (P.partOf (δ.presentation.graph.source e)) :=
+        FiniteMultigraph.mem_componentEdges.mpr ⟨he, rfl⟩
+      rw [← P.partEdgeAt_backward _ e hmem]
+      exact hpart _ _
+    · rw [← P.linkAt_backward e (P.mem_links.mpr he)]
+      exact hlink _
+  obtain ⟨ν, hν⟩ := uD.factor_substAcross ⟨0, δ.connected.1⟩ ζ hζ
+  refine ⟨ν, fun p => ?_⟩
+  have hν' : (fun v x => ScopedTerm.substAcross ν (uD.substitution v x)) = ζ :=
+    funext fun v => funext fun x => (hν v x).symm
+  let k := P.partOf p.val.vertex
+  let fq : {q // FreePort (P.decompositionPartOver k) q} := ⟨_, partPort_free P p⟩
+  have hL : ScopedTerm.substAcross ν (uD.actualisation p) =
+      ScopedTerm.substAcross (G k) (ScopedTerm.subst (c k).solution.substitution
+        (ScopedTerm.fromTerm fq.val.vertex ((P.decompositionPartOver k).freeRay fq).value)) := by
+    refine (ScopedTerm.substAcross_comp uD.substitution ν _).trans ?_
+    rw [hν', freeRayTerm_lift p k fq (RayPort.ext (P.partVertex_localVertex _).symm rfl)]
+    exact hZ k fq.val.vertex _
+  have h1 := freeRayTerm_contraction c hi hc hobj mono
+    ((contractionFreePorts c hi hc hobj mono).backward p)
+  have h2 := contractedStar_value c k ((contractedPort c k).backward fq)
+  have h3 : (contractedPort c k).forward ((contractedPort c k).backward fq) = fq :=
+    (contractedPort c k).rightInv fq
+  have hR : uE.actualisation ((contractionFreePorts c hi hc hobj mono).backward p) =
+      ScopedTerm.substAcross (G k) (ScopedTerm.subst (c k).solution.substitution
+        (ScopedTerm.fromTerm fq.val.vertex ((P.decompositionPartOver k).freeRay fq).value)) := by
+    calc uE.actualisation ((contractionFreePorts c hi hc hobj mono).backward p)
+        = ScopedTerm.subst uE.substitution (ScopedTerm.fromTerm k
+            ((V.starAt (c k).occurrence).2 ((contractedPort c k).backward fq))) :=
+          congrArg (ScopedTerm.subst uE.substitution) h1
+      _ = ScopedTerm.subst uE.substitution (ScopedTerm.fromTerm k
+            (Term.rename (c k).variant.permutation.backward
+              ((ScopedTerm.subst (c k).solution.substitution
+                (ScopedTerm.fromTerm fq.val.vertex ((P.decompositionPartOver k).freeRay fq).value)).toSource
+                (ScopeCode.forFin (P.decompositionPartOver k).graph.vertexCount)))) := by
+          rw [h2, h3]
+      _ = _ := (ScopedTerm.substAcross_sameScope uE.substitution _).symm.trans
+          (ScopedTerm.substAcross_fromTerm_rename_toSource uE.substitution k
+            (c k).variant.permutation.backward
+            (ScopeCode.forFin (P.decompositionPartOver k).graph.vertexCount) _)
+  exact hL.trans hR.symm
+
+/-- **The two outputs are equivalent along the bijection of free ports**, whichever principal
+solutions are chosen. -/
+theorem contraction_outputEquivalent (uD : (presentedDiagramOver δ).PrincipalProblemSolution)
+    (uE : (presentedDiagramOver (contraction c hi hc hobj mono)).PrincipalProblemSolution) :
+    OutputEquivalentAlong (contractionFreePorts c hi hc hobj mono) uE.actualisation
+      uD.actualisation :=
+  ⟨contraction_output_instance c hi hc hobj mono uD uE, lift_output_instance c hi hc hobj mono uD uE⟩
+
+end Outputs
+
 end PartContraction
 
 end TranscendentalSyntax.SourceStellar
