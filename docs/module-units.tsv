@@ -693,6 +693,12 @@ Experiments.CaseTyped.ProductUniversal	deferred	-
 Experiments.CaseTyped.ProvenanceCalibration	deferred	-
 Experiments.CaseTyped.Ramsey	deferred	-
 Experiments.CaseTyped.Realisation	deferred	-
+Experiments.CaseTyped.Recursion.Class	deferred	-
+Experiments.CaseTyped.Recursion.Contracts	deferred	-
+Experiments.CaseTyped.Recursion.Locations	deferred	-
+Experiments.CaseTyped.Recursion.ParityDoubling	deferred	-
+Experiments.CaseTyped.Recursion.Targets	deferred	-
+Experiments.CaseTyped.Recursion.Universe	deferred	-
 Experiments.CaseTyped.RefinementCounterexamples	deferred	-
 Experiments.CaseTyped.RelationalInvariance	deferred	-
 Experiments.CaseTyped.Roles	deferred	-
