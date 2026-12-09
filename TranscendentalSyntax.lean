@@ -63,6 +63,7 @@ import TranscendentalSyntax.ProofStructureTestCuts
 import TranscendentalSyntax.DiagramCodes
 import TranscendentalSyntax.DiagramGluing
 import TranscendentalSyntax.DiagramDecomposition
+import TranscendentalSyntax.DiagramParts
 import TranscendentalSyntax.ExecutionConstellation
 import TranscendentalSyntax.ExecutionEntries
 import TranscendentalSyntax.ExecutedColours
@@ -81,6 +82,7 @@ import TranscendentalSyntax.PartialExecutionNormalisation
 import TranscendentalSyntax.PartialExecutionAbsorption
 import TranscendentalSyntax.PartialExecutionTreeComponents
 import TranscendentalSyntax.PartialExecutionTrees
+import TranscendentalSyntax.BlockExpansion
 import TranscendentalSyntax.StagedExecution
 import TranscendentalSyntax.StagedExecutionContraction
 import TranscendentalSyntax.StagedExecutionExpansion

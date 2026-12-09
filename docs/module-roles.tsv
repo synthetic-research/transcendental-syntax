@@ -48,6 +48,7 @@ TranscendentalSyntax.Diagrams	P	root
 TranscendentalSyntax.DiagramCodes	P	root
 TranscendentalSyntax.DiagramGluing	P	root
 TranscendentalSyntax.DiagramDecomposition	P	root
+TranscendentalSyntax.DiagramParts	P	root
 TranscendentalSyntax.ExecutionConstellation	P	root
 TranscendentalSyntax.ExecutionEntries	P	root
 TranscendentalSyntax.ExecutedColours	P	root
@@ -66,6 +67,7 @@ TranscendentalSyntax.PartialExecutionNormalisation	P	root
 TranscendentalSyntax.PartialExecutionAbsorption	P	root
 TranscendentalSyntax.PartialExecutionTreeComponents	P	root
 TranscendentalSyntax.PartialExecutionTrees	P	root
+TranscendentalSyntax.BlockExpansion	P	root
 TranscendentalSyntax.StagedExecution	P	root
 TranscendentalSyntax.StagedExecutionContraction	P	root
 TranscendentalSyntax.StagedExecutionExpansion	P	root
