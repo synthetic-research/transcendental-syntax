@@ -12,15 +12,28 @@ dual for `B`; it is correct when the equations between the values at the ends of
 have a solution, the values of each vertex renamed apart from those of the others; and
 saturated when no free port has a label dual for `B` to an obligation. The review made the
 correspondence between the two readings M1's acceptance criterion (#58 record 7540076431).
-This module states the paper's reading without value duality, and states the correspondence.
+This module states the paper's reading without value duality and proves the correspondence:
+for objective values meeting (W1), the two readings have the same correct diagrams, by maps
+that keep the graph, the star indices and the positions, and the same classes, with the same
+residuals, entries and labelled entries.
 
 - **Diagrams over two constellations with the same ports.** A `DiagramOverCorrespondence`
   between diagrams over two constellations is a bijection of vertices keeping star indices and
   one of edges keeping each link's two ports, the fields of `DiagramOverIsomorphism` across
-  constellations. Equations and residuals are read on any raw constellation at the star indices
-  and positions of a diagram's ports (`DiagramOver.rayTermOn`, `DiagramOver.equationOn`,
-  `DiagramOver.labelledResidualOn`); solvability of these equations is carried by every
-  correspondence (`DiagramOverCorrespondence.familySolvable_equationOn_iff`).
+  constellations. Correspondences invert and compose (`DiagramOverCorrespondence.symm`,
+  `DiagramOverCorrespondence.trans`) and keep ray-injectivity
+  (`DiagramOverCorrespondence.rayInjective_iff`); between constellations of the same shape they
+  keep available and free ports (`DiagramOverCorrespondence.portAvailable_iff`,
+  `DiagramOverCorrespondence.freePort_iff`). Equations and residuals are read on any raw
+  constellation at the star indices and positions of a diagram's ports
+  (`DiagramOver.rayTermOn`, `DiagramOver.equationOn`, `DiagramOver.labelledResidualOn`), and
+  correspondences carry the solvability of these equations
+  (`DiagramOverCorrespondence.familySolvable_equationOn_iff`). Read on two presentations of one
+  constellation, the equations differ by a renaming at each vertex
+  (`DiagramOver.equationOn_renameLocal`), principal solutions are carried through it
+  (`ScopedEquation.PrincipalFamilySolution.renameLocal`,
+  `ScopedEquation.PrincipalFamilySolution.unrenameLocal`), and the residuals agree
+  (`DiagramOver.labelledResidualOn_rename`).
 - **The paper's diagrams** (Def `enriched-execution`). The label constellation has the shape of
   the values, with the label at each star index and position where there is a ray
   (`EnrichedObject.labelConstellation`). The paper's diagrams are the library's diagrams over it
@@ -34,15 +47,40 @@ This module states the paper's reading without value duality, and states the cor
   residual (`LabelClass.Presentation.residual`: each value of a free port under the principal
   solution, each label unchanged), entries (`LabelClass.HasEntry`), labelled entries
   (`LabelClass.HasLabelledEntry`) and the set of entries (`EnrichedObject.LabelEntries`).
-- **The targets** (M1's gate). The edge lemmas: value-dual rays have label-dual labels
-  (`EnrichedObject.EdgeValueLabel`), and label-dual labels whose values' underlying equation is
-  solved in per-vertex scopes have dual values (`EnrichedObject.EdgeLabelValue`). Correct
-  diagrams on the two readings correspond (`EnrichedObject.CorrectDiagramsCorrespond`), and every
-  correspondence keeps ray-injectivity, free ports, values, labels, correctness and saturation
-  (`EnrichedObject.CorrespondenceKeeps`), determines each side up to isomorphism and is carried
-  by isomorphisms (`EnrichedObject.CorrespondenceUnique`). Presentations correspond with the
-  same residual (`EnrichedObject.PresentationsCorrespond`), and the classes biject, keeping
-  entries and labelled entries (`EnrichedObject.ClassesCorrespond`).
+- **The edge lemmas**, for objective values meeting (W1). Value-dual rays have label-dual labels
+  (`EnrichedObject.edgeValueLabel`), and label-dual labels whose values' underlying equation is
+  solved in per-vertex scopes have dual values (`EnrichedObject.edgeLabelValue`).
+- **The diagram maps**, for objective values meeting (W1). By the edge lemmas, a correct diagram
+  over `X` is a diagram over the values with the same graph, star indices and positions
+  (`EnrichedObject.valueDiagramOf`, `EnrichedObject.valueCorrespondence`), and a diagram over
+  the values is one over `X` (`EnrichedObject.labelDiagramOf`,
+  `EnrichedObject.labelCorrespondence`); the two maps are inverse up to isomorphism
+  (`EnrichedObject.labelDiagramOf_valueDiagramOf`,
+  `EnrichedObject.valueDiagramOf_labelDiagramOf`). Every correspondence keeps ray-injectivity,
+  the free ports, the value and the label at each port, correctness, and saturation, read on the
+  values' side as `EnrichedObject.SaturatedAt` (`EnrichedObject.correspondenceKeeps`); it
+  determines each side up to isomorphism, and isomorphisms carry it
+  (`EnrichedObject.correspondenceUnique`). So the correct diagrams correspond
+  (`EnrichedObject.correctDiagramsCorrespond`), and so do presentations, with the same labelled
+  residual (`EnrichedObject.presentationsCorrespond`).
+- **The class bijection**, for objective values meeting (W1). Each class of `Cl_B(X)`
+  corresponds to exactly one class of `EnrichedClass X B`, and conversely
+  (`LabelClass.Corresponds`, `EnrichedObject.exists_corresponds`,
+  `EnrichedObject.exists_corresponded`, `LabelClass.Corresponds.unique_right`,
+  `LabelClass.Corresponds.unique_left`), which gives a bijection keeping entries and labelled
+  entries (`EnrichedObject.classesCorrespond`).
+- **The targets** (M1's gate), each proved by the theorem of the same name in lower case:
+  `EnrichedObject.EdgeValueLabel`, `EnrichedObject.EdgeLabelValue`,
+  `EnrichedObject.CorrectDiagramsCorrespond`, `EnrichedObject.CorrespondenceKeeps`,
+  `EnrichedObject.CorrespondenceUnique`, `EnrichedObject.PresentationsCorrespond` and
+  `EnrichedObject.ClassesCorrespond`.
+
+**Hypotheses.** Objective values (`RawConstellation.Objective`) and (W1)
+(`EnrichedObject.WellLabelled`) are used by the edge lemmas: `EnrichedObject.edgeValueLabel`
+uses (W1)'s head colours and instances, `EnrichedObject.edgeLabelValue` its instances only.
+Through them the diagram maps, `EnrichedObject.correctDiagramsCorrespond`,
+`EnrichedObject.presentationsCorrespond` and the class bijection use both.
+`EnrichedObject.correspondenceKeeps` and `EnrichedObject.correspondenceUnique` use neither.
 
 **Readings.**
 - "Each label has variables of its own and is taken up to renaming on its own" (Def
@@ -58,11 +96,35 @@ This module states the paper's reading without value duality, and states the cor
 - Classes are isomorphism classes of ray-injective diagrams, which keep star indices and
   positions, as the paper's Section 5 says throughout.
 
-**Not claimed.** The targets are statements here.
+**Choices.** The correspondence keeps vertices, edges, star indices and positions; it is not an
+isomorphism, which compares diagrams over one constellation. Two presentations of one
+constellation differ by a renaming at each star index; the renamings at the vertices of a
+diagram are chosen by induction on their number (`exists_fin_family`), with no axiom. The class
+bijection picks, for each class, the class it corresponds to (`Classical.choose`).
+
+**Not claimed.** The correspondence for values that are not objective or labels that do not
+meet (W1): the edge lemmas use both. Nothing about hiding adequacy.
+
+**`Classical.choice`.** Residuals read the library's order of the free ports
+(`DiagramOver.freePortList`, which decides freeness classically), so
+`DiagramOver.labelledResidualOn`, `LabelClass.Presentation.residual`, the entries
+(`LabelClass.HasEntry`, `LabelClass.HasLabelledEntry`, `EnrichedObject.LabelEntries`), the
+targets that mention them (`EnrichedObject.PresentationsCorrespond`,
+`EnrichedObject.ClassesCorrespond`), and the results about residuals depend on it:
+`DiagramOver.freeRayTerm_eq_rayTermOn`, `DiagramOver.labelledResidualOn_rename`,
+`PresentedDiagram.PortMap.freePortList_eq`, `PresentedDiagram.PortMap.labelledResidualOn_eq`,
+`DiagramOver.labelledResidual_eq_labelledResidualOn` and
+`EnrichedObject.presentationsCorrespond`. What mentions `EnrichedClass` depends on it through the
+library's `SourceDiagram.correct2022` (`LabelClass.Corresponds` and its lemmas,
+`EnrichedObject.exists_corresponds`, `EnrichedObject.exists_corresponded`), and
+`EnrichedObject.classesCorrespond` also chooses. The rest does not depend on it: the paper's
+diagrams and classes (`LabelClass` included), the edge lemmas, the diagram maps,
+`EnrichedObject.correspondenceKeeps`, `EnrichedObject.correspondenceUnique` and
+`EnrichedObject.correctDiagramsCorrespond`.
 
 Scope: the ray-injective reconstruction of ES2022's execution, with ES2022's correctness. New
-mathematics: the sources have no enriched calculus; the definitions and targets are original
-(#58 records 7527128604 and 7540076431).
+mathematics: the sources have no enriched calculus; the definitions and the correspondence are
+original (#58 records 7527128604 and 7540076431).
 -/
 
 namespace TranscendentalSyntax.SourceStellar
@@ -158,7 +220,8 @@ moved along the vertices, is that of the corresponding edge, up to orientation. 
 theorem DiagramOverCorrespondence.equationOn_map {Ψ Ψ' : Constellation σ}
     {A A' : Bool → Nat → Prop} {δ : DiagramOver Ψ A} {ε : DiagramOver Ψ' A'}
     (f : DiagramOverCorrespondence δ ε) (R : RawConstellation σ) (e : Fin δ.graph.edgeCount) :
-    ScopedEquation.mapScope f.vertex.forward (δ.equationOn R e) = ε.equationOn R (f.edge.forward e) ∨
+    ScopedEquation.mapScope f.vertex.forward (δ.equationOn R e) =
+        ε.equationOn R (f.edge.forward e) ∨
       ScopedEquation.mapScope f.vertex.forward (δ.equationOn R e) =
         ⟨(ε.equationOn R (f.edge.forward e)).rhs, (ε.equationOn R (f.edge.forward e)).lhs⟩ := by
   have hport : ∀ p : RayPort δ.graph,
@@ -823,8 +886,8 @@ def LabelSaturatedAt (B : Bool → Nat → Prop) (δ : X.LabelDiagram B) : Prop 
   X.SaturatedOn B δ
 
 /-- **Correctness of a class**: of any, hence every, presentation. -/
-def LabelCorrect (B : Bool → Nat → Prop) (d : SourceDiagram (quotientOfRaw X.labelConstellation) B) :
-    Prop :=
+def LabelCorrect (B : Bool → Nat → Prop)
+    (d : SourceDiagram (quotientOfRaw X.labelConstellation) B) : Prop :=
   Quotient.liftOn d X.LabelCorrectAt fun _ _ ⟨h⟩ =>
     propext ⟨X.labelCorrectAt_of_iso h, X.labelCorrectAt_of_iso h.symm⟩
 
@@ -947,7 +1010,8 @@ def PresentationsCorrespond : Prop :=
         Nonempty (DiagramOverCorrespondence δ ε) ∧
           ε.labelledResidual X.label u' = δ.labelledResidualOn X.values X.label u) ∧
     ∀ (ε : DiagramOver (quotientOfRaw X.values) B) (u : ε.PrincipalProblemSolution),
-      ∃ (δ : X.LabelDiagram B) (u' : ScopedEquation.PrincipalFamilySolution (δ.equationOn X.values)),
+      ∃ (δ : X.LabelDiagram B)
+        (u' : ScopedEquation.PrincipalFamilySolution (δ.equationOn X.values)),
         Nonempty (DiagramOverCorrespondence δ ε) ∧
           δ.labelledResidualOn X.values X.label u' = ε.labelledResidual X.label u
 
@@ -1090,7 +1154,6 @@ theorem edgeLabelValue (hobj : X.values.Objective) (hwl : X.WellLabelled) :
   exact dual_prefix_of_erased_instances B p f hf u v hpu hpv hp hq _ _ h
 
 end EnrichedObject
-
 
 /-! ## The diagram maps -/
 
@@ -1276,7 +1339,8 @@ theorem correspondenceKeeps : X.CorrespondenceKeeps B := by
     rw [f.starLabel p.vertex]
   · refine (f.familySolvable_equationOn_iff X.values).trans ?_
     obtain ⟨ν, -, hν⟩ := ε.equationOn_renameLocal (R := X.values) (R' := ε.raw) rfl ε.identifies
-    have h : ε.underlyingEquation = fun e => ScopedEquation.renameLocal ν (ε.equationOn X.values e) :=
+    have h : ε.underlyingEquation =
+        fun e => ScopedEquation.renameLocal ν (ε.equationOn X.values e) :=
       funext fun e => (ε.equationOn_raw e).symm.trans (hν e)
     change _ ↔ ScopedEquation.FamilySolvable ε.underlyingEquation
     rw [h, ScopedEquation.familySolvable_renameLocal_iff]
@@ -1287,7 +1351,8 @@ one constellation they are isomorphisms. -/
 theorem correspondenceUnique : X.CorrespondenceUnique B :=
   ⟨fun _ _ _ f g => ⟨(f.trans g.symm).toIso⟩, fun _ _ _ f g => ⟨(f.symm.trans g).toIso⟩,
     fun _ _ _ _ h k f =>
-      ⟨((DiagramOverCorrespondence.ofIso h.symm).trans f).trans (DiagramOverCorrespondence.ofIso k)⟩⟩
+      ⟨((DiagramOverCorrespondence.ofIso h.symm).trans f).trans
+        (DiagramOverCorrespondence.ofIso k)⟩⟩
 
 /-- **The correct diagrams correspond** (`CorrectDiagramsCorrespond`), for objective values
 meeting (W1): a correct diagram over `X` moves to the values, and a diagram over the values to the
@@ -1335,7 +1400,8 @@ theorem presentationsCorrespond (hobj : X.values.Objective) (hwl : X.WellLabelle
   refine ⟨fun δ u => ?_, fun ε u => ?_⟩
   · have hc : X.LabelCorrectAt δ := ⟨u.substitution, u.solves⟩
     let m := X.valuePortMap hobj hwl δ hc
-    have heq : ∀ e, δ.equationOn X.values e = (X.valueDiagramOf hobj hwl δ hc).underlyingEquation e :=
+    have heq : ∀ e,
+        δ.equationOn X.values e = (X.valueDiagramOf hobj hwl δ hc).underlyingEquation e :=
       fun e => (m.equationOn_eq δ (fun _ => rfl) X.values e).symm.trans
         ((X.valueDiagramOf hobj hwl δ hc).equationOn_raw e)
     refine ⟨X.valueDiagramOf hobj hwl δ hc, u.ofEq heq, ⟨X.valueCorrespondence hobj hwl δ hc⟩, ?_⟩
@@ -1475,16 +1541,19 @@ theorem classesCorrespond (hobj : X.values.Objective) (hwl : X.WellLabelled) :
   let F : IndexBijection (LabelClass X B) (EnrichedClass X B) :=
     { forward := fun c => Classical.choose (hex c)
       backward := fun κ => Classical.choose (hsurj κ)
-      leftInv := fun c => (Classical.choose_spec (hsurj _)).unique_left (Classical.choose_spec (hex c))
+      leftInv := fun c =>
+        (Classical.choose_spec (hsurj _)).unique_left (Classical.choose_spec (hex c))
       rightInv := fun κ =>
         (Classical.choose_spec (hex _)).unique_right (Classical.choose_spec (hsurj κ)) }
   refine ⟨F, fun c => ?_⟩
   have hF : c.Corresponds (F.forward c) := Classical.choose_spec (hex c)
-  have hto : ∀ P : c.Presentation, ∃ P' : (F.forward c).Presentation, P'.residual = P.residual := by
+  have hto : ∀ P : c.Presentation,
+      ∃ P' : (F.forward c).Presentation, P'.residual = P.residual := by
     intro P
     obtain ⟨ε, u', ⟨f⟩, hres⟩ := (X.presentationsCorrespond B hobj hwl).1 P.diagram P.solution
     exact ⟨⟨ε, hF.represents_right P.represents f, u'⟩, hres⟩
-  have hfrom : ∀ P : (F.forward c).Presentation, ∃ P' : c.Presentation, P'.residual = P.residual := by
+  have hfrom : ∀ P : (F.forward c).Presentation,
+      ∃ P' : c.Presentation, P'.residual = P.residual := by
     intro P
     obtain ⟨δ, u', ⟨f⟩, hres⟩ := (X.presentationsCorrespond B hobj hwl).2 P.diagram P.solution
     exact ⟨⟨δ, hF.represents_left P.represents f, u'⟩, hres⟩

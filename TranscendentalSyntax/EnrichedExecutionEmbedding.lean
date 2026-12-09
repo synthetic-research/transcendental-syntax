@@ -6,27 +6,67 @@ import TranscendentalSyntax.EnrichedExecutionLabels
 The paper's Prop `embedding` says that for every constellation `Φ` and selection `B`,
 `Ex_B(ι(Φ))` and `Ex_B(Φ)` have the same diagrams, classes and residual values, that the labels
 of the residuals are their templates, and, since `ι(Φ ⊎ Φ′) = ι(Φ) ⊎ ι(Φ′)`, that
-`Ex(ι(Ψ) ⊎ ι(T)) = Ex(Ψ ⊎ T)`. This module states it, on the paper's reading of
-`EnrichedExecutionLabels` and on HAP's representation R2 of `EnrichedExecution`.
+`Ex(ι(Ψ) ⊎ ι(T)) = Ex(Ψ ⊎ T)`. This module proves it for every raw constellation, on the
+paper's reading of `EnrichedExecutionLabels` and on HAP's representation R2 of
+`EnrichedExecution`.
 
+- **Retargeting.** A diagram over a constellation is one over any equal constellation, with the
+  same raw presentation and diagram (`DiagramOver.retarget`), and corresponds to it by the
+  identity (`DiagramOverCorrespondence.ofRetarget`). Classes follow (`SourceDiagram.retarget`,
+  `SourceDiagram.retarget_retarget`, `SourceDiagram.rayInjective_retarget`), and so do residuals
+  (`DiagramOver.labelledResidualOn_retarget`).
 - **Diagrams.** The label constellation of `ι(Φ)` is `Φ`
-  (`EnrichedObject.EmbedLabelConstellation`), so a diagram over `ι(Φ)` is one over `Φ` with the
-  same raw presentation and diagram (`DiagramOver.retarget`), with the library's correctness and
-  saturation (`EnrichedObject.EmbedDiagrams`).
+  (`EnrichedObject.labelConstellation_embed`), so a diagram over `ι(Φ)` on the paper's reading
+  is one over `Φ`, with the library's correctness and saturation (`EnrichedObject.embedDiagrams`,
+  by `EnrichedObject.correspondenceKeeps`).
 - **Saturation.** The enriched saturation of `ι(Φ)` is the library's
-  (`EnrichedObject.EmbedSaturation`).
-- **Classes and entries.** The classes of `ι(Φ)` are the library's, with the same entries, on
-  both readings (`EnrichedObject.EmbedClasses`, `EnrichedObject.EmbedLabelClasses`,
-  `EnrichedObject.EmbedEntries`), and the labels of the residuals are their templates
-  (`EnrichedObject.EmbedResidualLabels`).
-- **Unions.** `ι(Φ ⊎ Φ′) = ι(Φ) ⊎ ι(Φ′)` (`EnrichedObject.EmbedUnion`), so the execution of the
-  union of two embeddings is the library's execution of the union
-  (`EnrichedObject.EmbedUnionExecution`).
+  (`EnrichedObject.embedSaturation`): the obligations of `ι(Φ)` are the rays of `Φ`, and a free
+  port whose ray is dual to one of them is a linkable port, which the library's criterion
+  excludes (`rayInjectiveSaturated_iff_freePort_not_linkable`).
+- **Classes and entries.** The classes of `ι(Φ)` are the library's, by the identity on
+  underlying classes, with the same entries (`EnrichedObject.embedClassBijection`,
+  `EnrichedObject.embedClasses`); with unification, each has one entry, the library's execution
+  at its class. The paper's classes are the library's too, by retargeting
+  (`EnrichedObject.embedLabelClassBijection`, `EnrichedObject.embedLabelClasses`). The sets of
+  entries agree on both readings (`EnrichedObject.embedEntries`), and the labels of the residuals
+  are their templates, of which the values are instances (`EnrichedObject.embedResidualLabels`).
+- **Unions.** `ι(Φ ⊎ Φ′) = ι(Φ) ⊎ ι(Φ′)` (`EnrichedObject.embed_disjointUnion`), so the
+  execution of the union of two embeddings is the library's execution of the union
+  (`EnrichedObject.embedUnionExecution`).
+- **The targets**, each proved by the theorem of the same name in lower case:
+  `EnrichedObject.EmbedLabelConstellation`, `EnrichedObject.EmbedDiagrams`,
+  `EnrichedObject.EmbedSaturation`, `EnrichedObject.EmbedClasses`,
+  `EnrichedObject.EmbedLabelClasses`, `EnrichedObject.EmbedEntries`,
+  `EnrichedObject.EmbedResidualLabels`, `EnrichedObject.EmbedUnion` and
+  `EnrichedObject.EmbedUnionExecution`.
 
-**Not claimed.** The targets are statements here.
+**Hypotheses.** None on `Φ`. The paper's `Φ` is objective (Def `def:rays`), but no result here
+uses it: the label constellation of `ι(Φ)` is `Φ` itself, so its diagrams are the library's
+without the edge lemmas of `EnrichedExecutionLabels`, which need objectivity and (W1) to compare
+labels with values. The results about the library's execution take its unification hypothesis
+`hMGU`, as `rayInjectiveExecution` does.
+
+**Choices.** The classes of `ι(Φ)` and the library's are subtypes of one type of classes, cut out
+by equivalent conditions, so their bijection is the identity on underlying classes. The paper's
+classes are classes over the label constellation, so theirs retargets. A presentation of the
+paper's reads its equations on `Φ`, the library's on a raw presentation, which renames `Φ` at
+each star index; principal solutions are carried through these renamings
+(`ScopedEquation.PrincipalFamilySolution.renameLocal`,
+`ScopedEquation.PrincipalFamilySolution.unrenameLocal`).
+
+**Not claimed.** That the types of classes are equal: they are in bijection. Nothing about
+hiding adequacy.
+
+**`Classical.choice`.** `EnrichedObject.labelConstellation_embed`,
+`EnrichedObject.embed_disjointUnion` and the retargeting of diagrams and classes do not depend
+on it. Saturation does, through the library's criterion
+(`rayInjectiveSaturated_iff_freePort_not_linkable`), and so `EnrichedObject.embedDiagrams` does.
+Classes do through `EnrichedClass` and the library's `SourceDiagram.correct2022`, and residuals
+through the library's order of the free ports (`DiagramOver.freePortList`), so every other
+result does.
 
 Scope: the ray-injective reconstruction of ES2022's execution, with ES2022's correctness. New
-mathematics: the sources have no enriched calculus; the targets are original (#58 records
+mathematics: the sources have no enriched calculus; the results are original (#58 records
 7527128604 and 7540076431).
 -/
 
@@ -365,7 +405,8 @@ theorem embedLabelClasses : EmbedLabelClasses (σ := σ) := by
     obtain ⟨ν, hray, hν⟩ :=
       P.diagram.equationOn_renameLocal (R := Φ) (R' := P.diagram.raw) hL.symm P.diagram.identifies
     let u' : (P.diagram.retarget hL).PrincipalProblemSolution :=
-      ((P.solution.renameLocal ν).ofEq fun e => (hν e).symm).ofEq fun e => P.diagram.equationOn_raw e
+      ((P.solution.renameLocal ν).ofEq fun e => (hν e).symm).ofEq
+        fun e => P.diagram.equationOn_raw e
     have hres : (P.diagram.retarget hL).labelledResidual (embed Φ).label u' = P.residual :=
       (DiagramOver.labelledResidual_eq_labelledResidualOn _ _ u').trans
         ((DiagramOver.labelledResidualOn_retarget hL P.diagram _ _ _).trans
