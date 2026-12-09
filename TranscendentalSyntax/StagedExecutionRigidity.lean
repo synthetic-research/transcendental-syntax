@@ -3,21 +3,116 @@ import TranscendentalSyntax.DiagramAutomorphisms -- import-check: keep
 import TranscendentalSyntax.StagedExecutionCounts
 
 /-!
-# Staged execution: rigidity in the tree case and the finite cases
+# Staged execution: rigidity for trees and in the finite cases
 
-The paper's Section 4 (T1) asks for (Rig) to make the expansion on classes injective
-(`StagedExecutionClasses`), and gives cases where it holds: trees (Lemma `lem:rigidity`), and
-finitely many classes of `Ψ`, or of `Ψ′ ⊎ Ψ` under (L1) and (L2) (Proposition `prop:rig-finite`),
-which give the counts per entry (Corollary `cor:finite`). This module states these as targets,
-in advance, as propositions: `StagedRigidOfTrees`, `StagedRigidOfFinite`,
-`StagedRigidOfUnionFinite` and `StagedExpansionBijectiveOfFinite`. All four are proved
-(`stagedRigidOfTrees`, by `RawConstellation.rigid_of_trees`, `stagedRigidOfFinite`,
-`stagedRigidOfUnionFinite`, by `stagedExpansion_onCycle_of_aligned` and `CycleEmbeddings`, and
-`stagedExpansionBijectiveOfFinite`).
+`StagedExecutionClasses` and `StagedExecutionCounts` prove that the expansion on classes is
+injective under (L1), (L2) and (Rig), and, with objectivity and (Sep) as well, a bijection
+`S_e → U_e` for every entry `e`. This module proves (Rig) where the paper's Section 4 (T1) finds
+it, for trees and in the finite cases, and so the bijection per entry in the finite case. Each
+target is stated in advance, as a proposition, and proved below.
+- **(Rig) for trees** (`StagedRigidOfTrees`, `stagedRigidOfTrees`). When no edge of a class's
+  aligned diagram lies on a cycle, its only automorphism is the identity
+  (`DiagramOverIsomorphism.eq_refl_of_not_onCycle`, `DiagramAutomorphisms`), which fixes every free
+  port. It is enough to ask this of the classes that (Rig) quantifies over, those whose star labels
+  a vertex of some correct saturated diagram over `Ψ′ ⊎ Ex(Ψ)` (`RawConstellation.rigid_of_trees`).
+- **(Rig) when `Ex(Ψ)` is finite** (`StagedRigidOfFinite`, `stagedRigidOfFinite`). A class whose
+  aligned diagram has an edge on a cycle gives `Ψ` infinitely many classes
+  (`RawConstellation.not_finiteClasses_of_onCycle`, `CyclicCovers`), so with finitely many every
+  class is a tree.
+- **(Rig) when `Ex(Ψ′ ⊎ Ψ)` is finite** (`StagedRigidOfUnionFinite`, `stagedRigidOfUnionFinite`),
+  under (L1) and (L2). Let `κ` be a class of `Ψ` whose star labels a vertex `v` of a presentation
+  `δ`, on the raw `Ψ′ ⊎ Ex(Ψ)`, of a correct saturated class. The block of the staged expansion of
+  `δ` at `v` is `κ`'s aligned diagram, moved into the union on the same graph, so an edge on a
+  cycle of that diagram gives one of the expansion (`stagedExpansion_onCycle_of_aligned`, by
+  `GluingData.onCycle_embedEdge`, `CycleEmbeddings`). The expansion is ray-injective, correct, and
+  saturated under (L1) and (L2), so `Ψ′ ⊎ Ψ` would have infinitely many classes. So the classes
+  that (Rig) quantifies over are trees.
+- **The finite case** (`StagedExpansionBijectiveOfFinite`, `stagedExpansionBijectiveOfFinite`).
+  With `Ψ` and `Ψ′` objective, (Sep), (L1) and (L2), when `Ψ` or `Ψ′ ⊎ Ψ` has finitely many
+  classes, (Rig) holds, so the expansion restricts to a bijection `S_e → U_e` for every entry `e`
+  (`stagedExpansionBijectivePerEntry_holds`, `StagedExecutionCounts`).
+
+**Source contract.** The paper's Section 4, whose hand proofs #58 records 7523996610 and
+7525354140 check.
+- (Rig), Definition `def:conditions`: "For every `κ ∈ Cl(Ψ)` whose star `x_κ` labels a vertex of
+  some correct saturated diagram over `Ψ′ ⊎ Ex(Ψ)`, every automorphism of `δ_κ` fixes each free
+  port of `δ_κ`", as `RawConstellation.Rigid` reads it.
+- Lemma `lem:rigidity`: "A ray-injective diagram over an objective constellation whose multigraph
+  is a finite tree has no automorphism other than the identity", proved in `DiagramAutomorphisms`.
+  `RawConstellation.rigid_of_trees` and `stagedRigidOfTrees` are the step "and Lemma
+  `lem:rigidity` applies" that ends both cases of the proof of Proposition `prop:rig-finite`.
+- Proposition `prop:rig-finite`: "(Rig) holds in each of the following cases: 1. `Ex(Ψ)` is
+  finite; 2. `Ex(Ψ′ ⊎ Ψ)` is finite, and (L1) and (L2) hold", finite meaning finitely many classes
+  (Remark `rem:finite`). `stagedRigidOfFinite` is case 1, by its proof: "By Fact `fact:F3`, every
+  class of `Ψ` is a tree, and Lemma `lem:rigidity` applies". `stagedRigidOfUnionFinite` is case 2,
+  by its proof: "If `x_κ` labels a vertex of a correct saturated `ε`, then `exp(ε)` is a union class
+  by Lemma `lem:expansion`, hence a tree by Fact `fact:F3`; the copy of `δ_κ` in it is a connected
+  subgraph of a tree, hence a tree, and Lemma `lem:rigidity` applies". There `exp(ε)` is the staged
+  expansion (`stagedExpansion`), and `stagedExpansion_onCycle_of_aligned` is "the copy of `δ_κ` in
+  it is a connected subgraph of a tree, hence a tree", read contrapositively.
+- Corollary `cor:finite`: "Assume (Sep), (L1) and (L2). If `Ex(Ψ)` or `Ex(Ψ′ ⊎ Ψ)` has finitely
+  many classes, then `U ≃_# S`", read as `StagedExecutionCounts` reads `≃_#`, as the bijection
+  per entry: `stagedExpansionBijectiveOfFinite`.
+
+**Hypotheses used.** Each lemma takes only the hypotheses it uses.
+- `RawConstellation.rigid_of_trees` uses that the classes (Rig) quantifies over are trees, and
+  `stagedRigidOfTrees` that every class is; neither uses a condition on the bracketing.
+- `stagedRigidOfFinite` uses `Ψ.FiniteClasses S` alone.
+- `stagedExpansion_onCycle_of_aligned` uses the ray-injectivity of the diagram, for its expansion
+  to be defined, and no condition. `stagedRigidOfUnionFinite` uses (L1) and (L2), for the
+  expansion to be saturated, and `(Ψ′ ⊎ Ψ).FiniteClasses S`; not (Sep) or objectivity.
+- `stagedExpansionBijectiveOfFinite` uses objectivity of `Ψ` and `Ψ′`, (Sep), (L1) and (L2), as
+  `stagedExpansionBijectivePerEntry_holds` takes them, and the finiteness for (Rig). Objectivity,
+  which Corollary `cor:finite` does not name, is the note's setting, and is used, as there, for the
+  contraction on classes, the section of the surjection.
+- None uses `OpClosed S`, or the objective constellation of Lemma `lem:rigidity`.
+
+**Not claimed.**
+- The exact fibres of Proposition `prop:split`(2): the fibre of the expansion over the class of
+  `exp(ε)` as the classes of the reattachments of `ε`, its finiteness, and injectivity at `ε`
+  exactly under (Rig′) at `ε`.
+- The counts of row 7, "(Rig), counts", of the paper's Table `tab:irredundance`.
+- The finite case without objectivity of `Ψ` and `Ψ′`, where `StagedExpansionBijectiveOfFinite`
+  takes it: the surjection per entry uses it. Without objectivity or (Sep), the injection
+  `S_e → U_e` in the finite cases follows from `stagedExpansionInjectivePerEntry_holds` and the
+  rigidity results here; it is not stated here.
+- Inequalities of cardinals: the counts are bijections between the classes with one entry.
+- Converses: that (Rig) fails when some class has an edge on a cycle, or needs finitely many
+  classes. Anything about the finiteness of the staged side `Ex(Ψ′ ⊎ Ex(Ψ))`.
+- Fact `fact:F3`'s "Hence, when `Ex(Φ)` is finite, every class of `Φ` is a tree" as a lemma of its
+  own: `stagedRigidOfFinite` and `stagedRigidOfUnionFinite` apply
+  `RawConstellation.not_finiteClasses_of_onCycle` directly.
+
+**Choices.**
+- A class is a tree when no edge of its aligned diagram lies on a cycle (`FiniteMultigraph.OnCycle`,
+  `DiagramAutomorphisms`' reading of "finite tree"): the aligned diagram is the `δ_κ` of
+  `RawConstellation.Rigid`. `StagedRigidOfTrees` asks this of every class of `Ψ`;
+  `RawConstellation.rigid_of_trees`, only of the classes (Rig) quantifies over, which is what case 2
+  of `prop:rig-finite` gives.
+- In case 2 the cycle is carried to the staged expansion of the presentation `δ` that has a vertex
+  at `κ`'s star, not to the class's expansion on classes (`stagedExpansionClass`), whose
+  presentation is chosen (`onRaw`): `RawConstellation.not_finiteClasses_of_onCycle` takes any
+  ray-injective, correct, saturated diagram, so no isomorphism of presentations is needed.
+- The generic step, that an edge on a cycle of a part lies on a cycle of a gluing, is in
+  `CycleEmbeddings`, not here.
+- The import of `DiagramAutomorphisms` is marked `import-check: keep`, as in
+  `EnrichedExecutionTrees`: `CheckImports` counts a use of a declaration whose last component
+  starts with `eq_` as a use of its namespace's declaration, taking it for an equation lemma, so it
+  counts the use of `DiagramOverIsomorphism.eq_refl_of_not_onCycle` for `DiagramQuotient`.
+
+**`Classical.choice`.** Every declaration depends on it, through the library's notions it
+mentions: the classes and their aligned presentations (`RayInjectiveCorrectSaturatedDiagram.aligned`,
+from `chosenPresentation`), the execution `Ex(Ψ)` and its occurrences (`rayInjectiveExecutionRaw`),
+(Rig), the staged blocks and expansion, and the expansion on classes. The module makes no choice
+of its own; the lemmas it uses from `CycleEmbeddings` do not depend on it.
 
 Scope: the ray-injective reconstruction of ES2022's execution (Def 2.27), with ES2022's
-correctness and saturation as maximality, under `hMGU`. The results are original, not a source's
-claim (#58 records 7523996610 and 7525354140).
+correctness and saturation as maximality, under `hMGU`. The union is #174's
+`RawConstellation.disjointUnion`, with `Ψ′` at the even indices and `Ψ` at the odd ones, and
+finitely many classes is `RawConstellation.FiniteClasses`, the correct saturated classes lying in
+one list. The results are original, not a source's claim: the paper's Section 4, Lemma
+`lem:rigidity`, Proposition `prop:rig-finite` and Corollary `cor:finite` (T1's tree and finite
+cases), #58 records 7523996610 and 7525354140.
 -/
 
 namespace TranscendentalSyntax.SourceStellar

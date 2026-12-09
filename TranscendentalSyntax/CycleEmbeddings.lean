@@ -33,16 +33,17 @@ uses nothing beyond the gluing data: neither the validity of a `Gluing`, nor ray
 correctness or saturation of the parts.
 
 **Not claimed.** The converse, that an edge of a part on a cycle of the glued graph lies on a
-cycle of the part: a cycle can pass through links and other parts. Anything about isomorphisms of
-diagrams, which are such maps too, and keep edges on a cycle both ways.
+cycle of the part: a cycle can pass through links and other parts. That isomorphisms of diagrams
+keep edges on a cycle: the condition on ends is not derived here from
+`DiagramOverIsomorphism.rayLink`.
 
 **Choices.** A map of multigraphs is given by its two functions and the condition on ends, with
-no structure of its own, since this module uses it once. The ends are kept up to orientation, as
-an edge is undirected in `FiniteMultigraph.Walk` and `FiniteMultigraph.AvoidingWalk`, so that
-isomorphisms of diagrams, which may reverse edges (`DiagramOverIsomorphism.rayLink`), are maps of
-this kind.
+no structure of its own, since it is used once. The ends are kept up to orientation, as an edge is
+undirected in `FiniteMultigraph.Walk` and `FiniteMultigraph.AvoidingWalk`, so that maps that
+reverse edges, as isomorphisms of diagrams may, are of this kind.
 
-**`Classical.choice`.** None: every declaration depends on `propext` at most.
+**`Classical.choice`.** None. `AvoidingWalk.map` and `OnCycle.map` depend on no axiom, and
+`onCycle_embedEdge` on `propext` and `Quot.sound`, through the gluing's lemmas it uses.
 
 Scope: general mathematics on the library's finite multigraphs (`FiniteMultigraph`, with loops and
 parallel edges) and gluings (`GluingData`). New implementation mathematics, for the paper's
