@@ -17,7 +17,9 @@ internal colours, or its iterated and hyper execution (§§49.50–49.61).
 
 - **no links, no change**: if a raw constellation `R` has no link for `S`, no
   presentation of it has one (`DiagramOver.no_edge_of_unlinked`), so every
-  diagram over it is one star (`DiagramOver.vertexCount_eq_one_of_unlinked`).
+  diagram over it is one star (`DiagramOver.vertexCount_eq_one_of_unlinked`,
+  `DiagramOver.vertex_eq_of_unlinked`), isomorphic to the one-vertex diagram on
+  that star (`DiagramOver.singleIsoOfUnlinked`).
   The correct saturated classes are then the occurrences of `R`
   (`unlinkedCensus`), each entry is the star at its occurrence
   (`rayInjectiveExecution_unlinked`), and the execution is `R` again, up to
@@ -28,7 +30,8 @@ internal colours, or its iterated and hyper execution (§§49.50–49.61).
   from `StagedExecutionExpansion` by #58 record 7540818610), and a diagram with
   one vertex, at that star, and no edge is isomorphic to it
   (`PresentedDiagram.singleIsomorphism`, the part isomorphism at such a part in
-  the round trips of staged execution and of hiding adequacy);
+  the round trips of staged execution and of hiding adequacy, and the
+  isomorphism of `DiagramOver.singleIsoOfUnlinked`);
 - **idempotence**: the execution for `B` has no link for `B`
   (`rayInjectiveExecutionRaw_no_dependencyEdge`), so executing it again for `B`
   gives it back (`rayInjectiveExecutionRaw_idempotent`), and so does executing it
@@ -76,7 +79,8 @@ theorem DiagramOver.vertexCount_eq_one_of_unlinked (hR : DependencyEdge R S → 
   · have hpos : 0 < ε.graph.vertexCount := hpos
     omega
 
-private theorem vertex_eq (hR : DependencyEdge R S → False)
+/-- **With no link, a diagram has one vertex**: any two of its vertices are equal. -/
+theorem DiagramOver.vertex_eq_of_unlinked (hR : DependencyEdge R S → False)
     (ε : DiagramOver (quotientOfRaw R) S) (v w : Fin ε.graph.vertexCount) :
     v = w :=
   Fin.ext (by
@@ -111,26 +115,44 @@ theorem DiagramOver.single_rayInjective (o : R.Occurrence) :
 theorem DiagramOver.single_correct (o : R.Occurrence) : (DiagramOver.single S o).correct2022 :=
   ⟨fun v x => .var v x, fun f => Fin.elim0 f⟩
 
-/-- A one-vertex diagram labelled `o` is the one on `o`. -/
-private def singleIso (hR : DependencyEdge R S → False) (o : R.Occurrence)
-    (ε : DiagramOver (quotientOfRaw R) S) (hlabel : ∀ v, ε.diagram.presentation.map.vertex v = o.val) :
-    DiagramOverIsomorphism (DiagramOver.single S o) ε where
+/-- **A diagram with one vertex, at `o`, and no edge is the one-vertex diagram on `o`**
+(`PresentedDiagram.single`), up to isomorphism: the one vertex goes to the one vertex. It is the
+part isomorphism at a part with one vertex and no edge, in the round trips of staged execution
+(`StagedContraction.singletonPartIso`) and of hiding adequacy (`HidingRoundTrip.wPartIso`), and
+the isomorphism onto a diagram over a constellation with no link
+(`DiagramOver.singleIsoOfUnlinked`). -/
+def PresentedDiagram.singleIsomorphism {R : RawConstellation σ} {S : Bool → Nat → Prop}
+    (o : R.Occurrence) {ε : DiagramOver (quotientOfRaw R) S} {v : Fin ε.graph.vertexCount}
+    (hv : ∀ w, w = v) (hedge : ε.graph.edgeCount = 0)
+    (ho : o.val = ε.diagram.presentation.map.vertex v) :
+    DiagramOverIsomorphism (presentedDiagramOver (PresentedDiagram.single S o)) ε where
   vertex :=
-    { forward := fun _ => ⟨0, by have := DiagramOver.vertexCount_eq_one_of_unlinked hR ε; omega⟩
+    { forward := fun _ => v
       backward := fun _ => ⟨0, Nat.zero_lt_one⟩
-      leftInv := fun v => Fin.ext (by
-        have := v.isLt
-        change v.val < 1 at this
-        change 0 = v.val
-        omega)
-      rightInv := fun v => vertex_eq hR ε _ _ }
+      leftInv := fun a => Fin.ext (Nat.lt_one_iff.mp (show a.val < 1 from a.isLt)).symm
+      rightInv := fun b => (hv b).symm }
   edge :=
     { forward := fun f => Fin.elim0 f
-      backward := fun f => (DiagramOver.no_edge_of_unlinked hR ε f).elim
+      backward := fun f => (Nat.not_lt_zero _ (Nat.lt_of_lt_of_eq f.isLt hedge)).elim
       leftInv := fun f => Fin.elim0 f
-      rightInv := fun f => (DiagramOver.no_edge_of_unlinked hR ε f).elim }
-  starLabel := fun _ => (hlabel _).symm
-  rayLink := fun f => Fin.elim0 f
+      rightInv := fun f => (Nat.not_lt_zero _ (Nat.lt_of_lt_of_eq f.isLt hedge)).elim }
+  starLabel _ := ho
+  rayLink f := Fin.elim0 f
+
+/-- **With no link, a diagram whose vertex is at `o` is the one-vertex diagram on `o`**, up to
+isomorphism: it has one vertex (`DiagramOver.vertex_eq_of_unlinked`) and no edge
+(`DiagramOver.no_edge_of_unlinked`), so `PresentedDiagram.singleIsomorphism` applies. -/
+def DiagramOver.singleIsoOfUnlinked (hR : DependencyEdge R S → False) (o : R.Occurrence)
+    (ε : DiagramOver (quotientOfRaw R) S) (hlabel : ∀ v, ε.diagram.presentation.map.vertex v = o.val) :
+    DiagramOverIsomorphism (DiagramOver.single S o) ε :=
+  PresentedDiagram.singleIsomorphism o
+    (v := ⟨0, by have := DiagramOver.vertexCount_eq_one_of_unlinked hR ε; omega⟩)
+    (fun w => DiagramOver.vertex_eq_of_unlinked hR ε w _)
+    (by
+      rcases Nat.eq_zero_or_pos ε.graph.edgeCount with h | h
+      · exact h
+      · exact (DiagramOver.no_edge_of_unlinked hR ε ⟨0, h⟩).elim)
+    (hlabel _).symm
 
 /-- **A one-vertex diagram is saturated**: an extension has no edge either, so it
 is the same one vertex. -/
@@ -142,10 +164,10 @@ theorem DiagramOver.single_saturated (hR : DependencyEdge R S → False) (o : R.
   obtain ⟨f⟩ := sourceExtension_all_presentations hext (DiagramOver.single S o) ε rfl hε
   have hlabel : ∀ v, ε.diagram.presentation.map.vertex v = o.val := by
     intro v
-    rw [vertex_eq hR ε v (f.vertex.forward ⟨0, Nat.zero_lt_one⟩)]
+    rw [DiagramOver.vertex_eq_of_unlinked hR ε v (f.vertex.forward ⟨0, Nat.zero_lt_one⟩)]
     exact (f.starLabel ⟨0, Nat.zero_lt_one⟩).symm
   have heq : e.val = sourceDiagramOf (DiagramOver.single S o) :=
-    hε.symm.trans (sourceDiagram_eq_of_iso (singleIso hR o ε hlabel)).symm
+    hε.symm.trans (sourceDiagram_eq_of_iso (DiagramOver.singleIsoOfUnlinked hR o ε hlabel)).symm
   change SourceExtension e.val (sourceDiagramOf (DiagramOver.single S o))
   rw [heq]
   exact sourceExtension_refl _
@@ -182,8 +204,9 @@ noncomputable def unlinkedCensus (hR : DependencyEdge R S → False) :
   leftInv d := Subtype.ext (Subtype.ext (by
     change sourceDiagramOf (DiagramOver.single S (label hR d)) = d.val.val
     rw [← d.val.val.rep_class]
-    exact sourceDiagram_eq_of_iso (singleIso hR _ d.val.val.rep fun v =>
-      congrArg d.val.val.rep.diagram.presentation.map.vertex (vertex_eq hR _ _ _))))
+    exact sourceDiagram_eq_of_iso (DiagramOver.singleIsoOfUnlinked hR _ d.val.val.rep fun v =>
+      congrArg d.val.val.rep.diagram.presentation.map.vertex
+        (DiagramOver.vertex_eq_of_unlinked hR _ _ _))))
   rightInv o := by
     obtain ⟨iso⟩ := Quotient.exact (SourceDiagram.rep_class
       (sourceDiagramOf (DiagramOver.single S o)))
@@ -318,28 +341,6 @@ def PresentedDiagram.singleFreePorts {R : RawConstellation σ} (S : Bool → Nat
       omega)
     subst hv
     rfl
-
-/-- **A diagram with one vertex, at `o`, and no edge is the one-vertex diagram on `o`**
-(`PresentedDiagram.single`), up to isomorphism: the one vertex goes to the one vertex. It is the
-part isomorphism at a part with one vertex and no edge, in the round trips of staged execution
-(`StagedContraction.singletonPartIso`) and of hiding adequacy (`HidingRoundTrip.wPartIso`). -/
-def PresentedDiagram.singleIsomorphism {R : RawConstellation σ} {S : Bool → Nat → Prop}
-    (o : R.Occurrence) {ε : DiagramOver (quotientOfRaw R) S} {v : Fin ε.graph.vertexCount}
-    (hv : ∀ w, w = v) (hedge : ε.graph.edgeCount = 0)
-    (ho : o.val = ε.diagram.presentation.map.vertex v) :
-    DiagramOverIsomorphism (presentedDiagramOver (PresentedDiagram.single S o)) ε where
-  vertex :=
-    { forward := fun _ => v
-      backward := fun _ => ⟨0, Nat.zero_lt_one⟩
-      leftInv := fun a => Fin.ext (Nat.lt_one_iff.mp (show a.val < 1 from a.isLt)).symm
-      rightInv := fun b => (hv b).symm }
-  edge :=
-    { forward := fun f => Fin.elim0 f
-      backward := fun f => (Nat.not_lt_zero _ (Nat.lt_of_lt_of_eq f.isLt hedge)).elim
-      leftInv := fun f => Fin.elim0 f
-      rightInv := fun f => (Nat.not_lt_zero _ (Nat.lt_of_lt_of_eq f.isLt hedge)).elim }
-  starLabel _ := ho
-  rayLink f := Fin.elim0 f
 
 /-! ## Idempotence -/
 
