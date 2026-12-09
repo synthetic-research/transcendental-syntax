@@ -5,11 +5,131 @@ import TranscendentalSyntax.EnrichedExecutionExpansion
 # Enriched execution: the round trip and HA(1) (M5 of hiding adequacy)
 
 The end of part 1 of the paper's proof of hiding adequacy (Theorem `thm:HA`), on HAP's
-representation R2 of `EnrichedExecution`: the expansion of the contraction of a diagram is
-isomorphic to it, so the expansion on classes (`HidingExpansion.expansionClass`) is onto, and HA(1)
-holds for that map.
+representation R2 of `EnrichedExecution`. For a ray-injective, correct diagram `δ` over `X ⊎ W`
+for `B`, saturated against `O(X ⊎ W)`, under Lemma 2.2's hypotheses, the expansion (M4) of its
+contraction `con(δ)` (M3) is isomorphic to `δ`. So the expansion on classes
+(`HidingExpansion.expansionClass`) is onto, and HA(1) holds for that map.
 
-This first version states the targets; the proofs follow.
+- **The widening.** A diagram for a selection `S₀` is one for any larger selection `S₁`
+  (`PresentedDiagram.mono`, by `PresentedDiagram.monoMap`: the same graph, labels and rays, each
+  edge moved by `DependencyEdge.mono`), and isomorphisms move with it
+  (`DiagramOverIsomorphism.mono`). A gluing whose parts are for `S₀` is one whose parts are for any
+  `S₁` between `S₀` and the gluing's selection (`Gluing.widen`), with the parts moved
+  (`Gluing.widen_part`) and the same link ends (`Gluing.widen_linkEnd`), and it glues to the same
+  diagram (`Gluing.widen_glued`, `Gluing.widen_diagramOver`). That equation is not `rfl`: the glued
+  graph's sources, targets and edges match on whether an edge is a part's or a link, and the two
+  matches agree only case by case, which `PresentedDiagram.ext` (presented diagrams with the same
+  counts, sources, targets, labels and edges are equal) turns into the equation. So the widened
+  decomposition of a diagram glues back to it
+  (`DiagramOver.PartPredicate.widen_decompose_isomorphism`). This bridges the selections: the
+  `A`-decomposition of `δ` is a gluing whose parts are for `A`, the expansion's gluing one whose
+  parts are for `B`, and an isomorphism of gluings (`GluingIsomorphism`) compares gluings for the
+  same selections.
+- **The expansion of `con(δ)`, part by part.** The expansion's gluing
+  (`HidingRoundTrip.expansionGluing`) and the `A`-decomposition of `δ` widened to `B`
+  (`HidingRoundTrip.widenedDecomposition`) are isomorphic gluings
+  (`HidingRoundTrip.gluingIsomorphism`), by the identity on the parts, as `con(δ)` has a vertex per
+  `A`-component, and on the links, as it has an edge per link. At a component at the stars of `X`,
+  whose contracted star is at `2·natCode κ` for its class `κ`
+  (`HidingRoundTrip.contractedStar_val_of_even`), the block is the copy of `κ`'s chosen
+  presentation (`HidingRoundTrip.block_of_even`), and the part isomorphism
+  (`HidingRoundTrip.xPartIso`) is the chosen isomorphism `φ_β` (`HidingContraction.xIso`), after
+  the transport onto the values of `X`, moved to the even indices and then back
+  (`HidingRoundTrip.two_mul_label_div_two`), for `B`. At a vertex at a star of `W`
+  (`HidingRoundTrip.contractedStar_val_of_odd`, `HidingRoundTrip.contractedStar_odd`), the block is
+  the one-vertex diagram on that star (`HidingRoundTrip.block_of_odd`), and the part isomorphism
+  (`HidingRoundTrip.wPartIso`) matches the one vertex with the part's. `HidingRoundTrip.partIso`
+  chooses between them (`HidingRoundTrip.partIso_of_even`, `HidingRoundTrip.partIso_of_odd`). A part
+  isomorphism carries the block's free port at each position of the contracted star to the
+  component's free port there (`HidingRoundTrip.partIso_port`, through
+  `HidingRoundTrip.block_port_of_class` and `HidingRoundTrip.xPartIso_vertex`), so the ends of each
+  link match (`HidingRoundTrip.mapEnd_con`, through `HidingRoundTrip.endVertex_con` and
+  `HidingRoundTrip.linkEnd_widenedDecomposition`).
+- **The round trip.** The expansion of `con(δ)` is isomorphic to `δ`
+  (`HidingRoundTrip.expansionContractionIsomorphism`: the gluing isomorphism, glued, then the
+  widened decomposition glued back), so the expansion on classes takes the class of `con(δ)`
+  (`HidingRoundTrip.conClass`) to the class of `δ` (`HidingRoundTrip.expansionClass_conClass`, by
+  M4's `HidingExpansion.expansionClass_spec`).
+- **Onto, and HA(1).** Every class of `U = Cl_B(X ⊎ W)` is the expansion of the class of the
+  contraction of a representative, presented on the values (`HidingRoundTrip.expansionClass_surjective`).
+  With M4's `HidingExpansion.expansionClass_entries`, the expansion on classes is an entry- and
+  labelled-entry-preserving surjection (`hidingExpansionClassSurjective`), which gives
+  `HidingExpansionSurjective` (`hidingExpansionSurjective`) and HA(1) on sets, `HidingEntriesAgree`
+  (`hidingEntriesAgree`, by `hidingEntriesAgree_of_surjective`).
+- **The targets**, each proved by the theorem of the same name in lower case:
+  `HidingRoundTrip.GluingWidening`, `HidingRoundTrip.ContractionGluingIsomorphism`,
+  `HidingRoundTrip.ExpansionContraction`, `HidingRoundTrip.RoundTrip`,
+  `HidingRoundTrip.ExpansionClassOnto` and `HidingExpansionClassSurjective`; and the statements
+  module's `HidingExpansionSurjective` and `HidingEntriesAgree`.
+- **Lemmas about the library's notions**, for their owners: `PresentedDiagram.monoMap`,
+  `PresentedDiagram.mono`, `PresentedDiagram.ext`, `DiagramOverIsomorphism.mono`, `Gluing.widen`,
+  `Gluing.widen_glued`, `Gluing.widen_part`, `Gluing.widen_linkEnd`, `Gluing.widen_diagramOver` and
+  `DiagramOver.PartPredicate.widen_decompose_isomorphism`.
+
+**Source contract.** The end of the "Expansion" paragraph of the proof, "It is onto, since
+`exp(con(δ)) ≅ δ` through the inverses of the `φ_β`. This proves part 1", with the statement of
+Theorem `thm:HA`(1). `ContractionGluingIsomorphism` and `ExpansionContraction` are
+"`exp(con(δ)) ≅ δ` through the inverses of the `φ_β`": the part isomorphisms run from the copies of
+the `δ_κ` to the components `β`, the inverses of the paper's `φ_β : β → δ_κ` (M3's `xIso` already
+runs that way). `RoundTrip` is part 1's "every class in `U` contracts to a class in `S` whose
+expansion is isomorphic to it", per representative, as T1's `StagedRoundTrip`, and
+`ExpansionClassOnto` is "it is onto". `HidingExpansionClassSurjective` is part 1's "Expansion
+induces a map `exp : S → U` that preserves entries and labelled entries, and it is onto", about the
+named map, and `HidingEntriesAgree` its "Hence `Ex_B(Hide_A(X) ⊎ W) ≃_E Ex_B(X ⊎ W)`".
+`GluingWidening` is no step of the paper, which compares diagrams, not the selections of their
+parts.
+
+**Hypotheses.** Of HA's hypotheses (`HidingHypotheses`), the results use:
+- the widening and the lemmas about the library's notions: none;
+- everything about `con(δ)`, its class, its expansion and the round trip: those of
+  `HidingContraction.ComponentHypotheses` (objective values and (W1) for `X`, `OpClosed A`,
+  `A ⊆ B`, `W` avoiding `A`, and `δ` ray-injective, correct and saturated), and, where `con(δ)`
+  appears, objective values for `W`, as `HidingContraction.con` does. Some read less:
+  `HidingRoundTrip.block_port_of_class` uses `A ⊆ B` alone, `HidingRoundTrip.two_mul_label_div_two`
+  only `W` avoiding `A`, and `HidingRoundTrip.wPartIso` only that and `A ⊆ B`;
+- onto (`HidingRoundTrip.expansionClass_surjective`): objective values and (W1) for `X`,
+  `OpClosed A`, `A ⊆ B`, `W` avoiding `A`, and objective values for `W`; the representative's
+  ray-injectivity, correctness and saturation come from its class;
+- HA(1) (`hidingExpansionClassSurjective`, `hidingExpansionSurjective`, `hidingEntriesAgree`):
+  the same, through `HidingHypotheses.objective`, `wellLabelled`, `opClosed_left`, `subset`, `avoids`
+  and `contextObjective`; the entries use `A ⊆ B` alone. It does not use (W1) for `W`
+  (`contextWellLabelled`), the objective templates of `X` and `W` (`supportObjective`,
+  `contextSupportObjective`), or `OpClosed B` (`opClosed_right`).
+
+**Not claimed.** Part 1's "`|S_e| ≥ |U_e|` for every entry `e`", parts 2 and 3 of the theorem,
+and any injectivity of the expansion. That the contraction is a map on classes: `conClass` is the
+class of `con(δ)` for one diagram `δ`, and depends on M3's chosen isomorphisms.
+
+**Choices.** Where the brief was silent:
+- The selections are bridged by widening the decomposition (way 1), not by an expansion whose
+  copies stay for `A`: the widening is generic, the widened gluing's parts are the decomposition's
+  moved to `B` and its link ends the decomposition's, both by `rfl`, and the glued diagram is the
+  same.
+- `GluingWidening` states the glued diagrams equal, not only isomorphic.
+  `ContractionGluingIsomorphism` asks for an isomorphism of gluings that is the identity on the
+  parts and on the links, as T1's.
+- `RoundTrip` is per representative, as T1's `StagedRoundTrip`. `ExpansionClassOnto` takes the
+  hypotheses one by one, to record which onto uses. `HidingExpansionClassSurjective` keeps the
+  entries in both directions, as `HidingExpansionSurjective` does.
+- A component's part isomorphism goes through the component on `X` (`componentDiagram`, along
+  which M3 chose `φ_β`) and back (`PresentedDiagram.relabelBackIsomorphism`).
+- The proof of onto takes a representative of the class inside the proof
+  (`Quotient.exists_rep`), not the class's chosen one.
+
+**`Classical.choice`.** Every declaration about `con(δ)`, a component, a block or a class depends on
+it: the decomposition reads `FiniteMultigraph.component`, the contraction hiding's chosen
+presentations and M3's chosen isomorphisms `φ_β`, the blocks the library's chosen free rays,
+classes `SourceDiagram.correct2022`, and `DiagramOver.onRaw` the library's chosen renaming
+(`DiagramOver.represent`). So does `DiagramOver.PartPredicate.widen_decompose_isomorphism`, through
+the library's `decompose_isomorphism`. The others do not: `PresentedDiagram.monoMap`,
+`PresentedDiagram.mono`, `PresentedDiagram.ext`, `DiagramOverIsomorphism.mono`, `Gluing.widen`,
+`Gluing.widen_glued`, `Gluing.widen_part`, `Gluing.widen_linkEnd`, `Gluing.widen_diagramOver`,
+`HidingRoundTrip.GluingWidening` and `HidingRoundTrip.gluingWidening`. No proof here calls a choice
+principle itself.
+
+Scope: the ray-injective reconstruction of ES2022's execution, with ES2022's correctness. New
+mathematics: the sources have no enriched calculus; the results are original (M5 of hiding
+adequacy, #58 records 7540076431 and 7545856257).
 -/
 
 namespace TranscendentalSyntax.SourceStellar
