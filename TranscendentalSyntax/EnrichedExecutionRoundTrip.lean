@@ -173,4 +173,94 @@ def HidingExpansionClassSurjective : Prop :=
         κ.HasLabelledEntry s) ∧
       Function.Surjective (HidingExpansion.expansionClass X W hMGU hyp.subset)
 
+/-! ## The widening -/
+
+/-- **Presented diagrams with the same graph and maps are equal**: the same counts, and at each
+index the same source, target, label and edge (the proofs of connectedness and of simple ray links
+are irrelevant). -/
+theorem PresentedDiagram.ext {R : RawConstellation σ} {S : Bool → Nat → Prop}
+    {δ ε : PresentedDiagram R S}
+    (hv : δ.presentation.graph.vertexCount = ε.presentation.graph.vertexCount)
+    (he : δ.presentation.graph.edgeCount = ε.presentation.graph.edgeCount)
+    (hsource : ∀ e, (δ.presentation.graph.source e).val =
+      (ε.presentation.graph.source (Fin.cast he e)).val)
+    (htarget : ∀ e, (δ.presentation.graph.target e).val =
+      (ε.presentation.graph.target (Fin.cast he e)).val)
+    (hlabel : ∀ v, δ.presentation.map.vertex v = ε.presentation.map.vertex (Fin.cast hv v))
+    (hedge : ∀ e, δ.presentation.map.edge e = ε.presentation.map.edge (Fin.cast he e)) :
+    δ = ε := by
+  obtain ⟨⟨⟨vc, ec, s, t⟩, ⟨l, ld, d, ds, dt⟩⟩, c, r⟩ := δ
+  obtain ⟨⟨⟨vc', ec', s', t'⟩, ⟨l', ld', d', ds', dt'⟩⟩, c', r'⟩ := ε
+  dsimp only at hv he
+  subst hv he
+  have hs : s = s' := funext fun e => Fin.ext (hsource e)
+  have ht : t = t' := funext fun e => Fin.ext (htarget e)
+  have hl : l = l' := funext hlabel
+  have hd : d = d' := funext hedge
+  subst hs ht hl hd
+  rfl
+
+namespace Gluing
+
+variable {Φ : RawConstellation σ} {S₀ S₁ S : Bool → Nat → Prop} (G : Gluing Φ S₀ S)
+  (h01 : ∀ p f, S₀ p f → S₁ p f) (h1S : ∀ p f, S₁ p f → S p f)
+
+/-- **The widened gluing glues to the same diagram.** The parts keep their graphs, labels and
+rays, and an edge of a part moved to `S₁` and then to `S` is the edge moved to `S`, as
+`DependencyEdge.mono` changes only the proof of duality. The equation is not `rfl`: the glued
+graph's sources, targets and edges match on whether an edge is a part's or a link, and the two
+matches are only equal case by case (`PresentedDiagram.ext`). -/
+theorem widen_glued : (G.widen h01 h1S).glued = G.glued := by
+  have hsource : ∀ x : G.Edge, (G.widen h01 h1S).edgeSource x = G.edgeSource x := by
+    rintro (⟨i, f⟩ | j) <;> rfl
+  have htarget : ∀ x : G.Edge, (G.widen h01 h1S).edgeTarget x = G.edgeTarget x := by
+    rintro (⟨i, f⟩ | j) <;> rfl
+  have hedge : ∀ x : G.Edge, (G.widen h01 h1S).edgeLink x = G.edgeLink x := by
+    rintro (⟨i, f⟩ | j) <;> rfl
+  exact PresentedDiagram.ext rfl rfl
+    (fun e => congrArg (fun x => (G.vertexNumbering.backward x).val)
+      (hsource (G.edgeNumbering.forward e)))
+    (fun e => congrArg (fun x => (G.vertexNumbering.backward x).val)
+      (htarget (G.edgeNumbering.forward e)))
+    (fun _ => rfl) (fun e => hedge (G.edgeNumbering.forward e))
+
+/-- The same, over a constellation that `Φ` presents. -/
+theorem widen_diagramOver {Ψ : Constellation σ} (hΨ : quotientOfRaw Φ = Ψ) :
+    (G.widen h01 h1S).diagramOver hΨ = G.diagramOver hΨ :=
+  congrArg (fun γ => (⟨Φ, hΨ, γ⟩ : DiagramOver Ψ S)) (G.widen_glued h01 h1S)
+
+/-- Its parts are the parts, moved to `S₁`. -/
+theorem widen_part (i : Fin G.parts) : (G.widen h01 h1S).part i = (G.part i).mono h01 :=
+  rfl
+
+/-- Its links end where they did. -/
+theorem widen_linkEnd (j : Fin G.links) (b : Bool) :
+    (G.widen h01 h1S).linkEnd j b = G.linkEnd j b :=
+  rfl
+
+end Gluing
+
+/-- **Isomorphic diagrams for `S₀` are isomorphic for a larger selection**, by the same bijections
+(`PresentedDiagram.PortMap.isomorphism`, along `PresentedDiagram.monoMap`). -/
+def DiagramOverIsomorphism.mono {R : RawConstellation σ} {S₀ S₁ : Bool → Nat → Prop}
+    {δ ε : PresentedDiagram R S₀}
+    (φ : DiagramOverIsomorphism (presentedDiagramOver δ) (presentedDiagramOver ε))
+    (h : ∀ p f, S₀ p f → S₁ p f) :
+    DiagramOverIsomorphism (presentedDiagramOver (δ.mono h)) (presentedDiagramOver (ε.mono h)) :=
+  (δ.monoMap h).isomorphism φ (ε.monoMap h) φ.starLabel
+
+/-- **The widened decomposition glues back to the diagram**: it glues to the decomposition's
+diagram (`Gluing.widen_diagramOver`), which is isomorphic to the diagram
+(`DiagramOver.PartPredicate.decompose_isomorphism`). -/
+noncomputable def DiagramOver.PartPredicate.widen_decompose_isomorphism {Ψ : Constellation σ}
+    {S₀ S₁ S : Bool → Nat → Prop} {δ : DiagramOver Ψ S} (P : δ.PartPredicate S₀)
+    (mono : ∀ p f, S₀ p f → S p f) (hi : DiagramRayInjective δ) (h01 : ∀ p f, S₀ p f → S₁ p f)
+    (h1S : ∀ p f, S₁ p f → S p f) :
+    DiagramOverIsomorphism (((P.decompose mono hi).widen h01 h1S).diagramOver δ.identifies) δ :=
+  (DiagramOverIsomorphism.ofEq ((P.decompose mono hi).widen_diagramOver h01 h1S
+    δ.identifies)).trans (P.decompose_isomorphism mono hi)
+
+theorem HidingRoundTrip.gluingWidening : HidingRoundTrip.GluingWidening (σ := σ) :=
+  fun _ _ _ _ G h01 h1S => ⟨G.widen_glued h01 h1S, G.widen_part h01 h1S, G.widen_linkEnd h01 h1S⟩
+
 end TranscendentalSyntax.SourceStellar
