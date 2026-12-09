@@ -57,13 +57,16 @@ each star index; principal solutions are carried through these renamings
 **Not claimed.** That the types of classes are equal: they are in bijection. Nothing about
 hiding adequacy.
 
-**`Classical.choice`.** `EnrichedObject.labelConstellation_embed`,
-`EnrichedObject.embed_disjointUnion` and the retargeting of diagrams and classes do not depend
-on it. Saturation does, through the library's criterion
-(`rayInjectiveSaturated_iff_freePort_not_linkable`), and so `EnrichedObject.embedDiagrams` does.
-Classes do through `EnrichedClass` and the library's `SourceDiagram.correct2022`, and residuals
-through the library's order of the free ports (`DiagramOver.freePortList`), so every other
-result does.
+**`Classical.choice`.** The label constellation (`EnrichedObject.labelConstellation_embed`,
+`EnrichedObject.quotient_labelConstellation_embed`), the union
+(`EnrichedObject.embed_disjointUnion`), the retargeting of diagrams and classes, and the
+statements `EnrichedObject.EmbedLabelConstellation`, `EnrichedObject.EmbedDiagrams`,
+`EnrichedObject.EmbedSaturation` and `EnrichedObject.EmbedUnion` do not depend on it. The rest
+does: saturation through the library's criterion
+(`rayInjectiveSaturated_iff_freePort_not_linkable`), so `EnrichedObject.embedSaturation` and
+`EnrichedObject.embedDiagrams`; classes through `EnrichedClass` and the library's
+`SourceDiagram.correct2022`; and residuals through the library's order of the free ports
+(`DiagramOver.freePortList`).
 
 Scope: the ray-injective reconstruction of ES2022's execution, with ES2022's correctness. New
 mathematics: the sources have no enriched calculus; the results are original (#58 records
