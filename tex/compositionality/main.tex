@@ -1,7 +1,7 @@
 % Compositionality and Information Loss in Stellar Resolution.
 % Draft, written on branch paper/compositionality; Lean statuses at main
-% b4439b06, and on research branches stellar/enriched-rigidity at 34260cfa
-% and stellar/staged-finite at 374e82d4 where stated.
+% aece8687, where the scope of the formalisation is frozen (record
+% 7554687492).
 %
 % Conventions of this draft.
 % - No LaTeX compiler was available when it was written, so the preamble
@@ -12,14 +12,12 @@
 %     % status: hand proof, checked (record <id>)
 %     % status: hand result, reported (<agent>, record <id>)
 %     % status: hand, coordinator, to be checked (record <id>)
-%     % status: conjecture | in formalisation | open
-%     % status: ...; Lean, open PR <n> (a Lean proof in an open pull
-%       request, not yet on main, so no Lean name is given)
-%     % status: ...; Lean, research branch <branch> (record <id>) (a Lean
-%       proof on a research branch, in no pull request yet, so no Lean
-%       name is given)
+%     % status: conjecture | open
+%     % status: ...; Lean, main branch (PR <n>, records <id>): <declarations>
+%       (a Lean proof that landed on main after this draft's first
+%       statuses; the records are its proof record and its landing record)
 %   Record numbers are comments on issue #58 of the repository.
-% - Lean names are declarations at main b4439b06, in the namespace
+% - Lean names are declarations at main aece8687, in the namespace
 %   TranscendentalSyntax.SourceStellar unless stated otherwise. Nothing
 %   that is not in Lean at that commit is given a Lean name.
 % - Comments "% TODO(author-walkthrough)" mark places where a worked example
@@ -282,8 +280,11 @@ fail.
 % contribution provisionally (review.md; record 7524947836). Hiding adequacy
 % as its principal theorem was the coordinator's proposal (record
 % 7527128604); the user's review of 2026-12-09 adopts it and authorises its
-% formalisation through milestone M6 (record 7540076431), which is complete
-% on research branch stellar/enriched-rigidity (record 7548160363). Theorems
+% formalisation through milestone M6 (record 7540076431), which was completed
+% on a research branch (record 7548160363) and has landed on the main branch
+% (PRs 598 to 606, record 7552934197). With PR 607 (Proposition prop:H and
+% the sets part of Remark rem:adequacy-gives), the scope of the formalisation
+% is frozen (record 7554687492). Theorems
 % thm:HA and thm:algebra are checked by the coordinator (record 7527128604)
 % and confirmed by an adversarial check (record 7529192664), which corrected
 % three side statements.
@@ -297,10 +298,11 @@ The reconstruction and the witnesses of Section~\ref{sec:obstructions} are
 formalised in Lean; the positive results of Sections~\ref{sec:conditions}
 to~\ref{sec:limits} are proved by hand, most of them checked by a second
 reader and some only reported. The main theorem of
-Section~\ref{sec:conditions} and its lemmas are also proved in Lean, and so,
-outside the library's main branch for now, are hiding adequacy
-(Theorem~\ref{thm:HA}) on sets, the sufficiency of rigidity on counts, and
-rigidity in the tree and finite cases of Section~\ref{sec:conditions}.
+Section~\ref{sec:conditions} and its lemmas are also proved in Lean, and so
+are rigidity in the tree and finite cases of Section~\ref{sec:conditions},
+hiding adequacy (Theorem~\ref{thm:HA}) on sets, the sufficiency of rigidity
+on counts, Proposition~\ref{prop:H}, and Remark~\ref{rem:adequacy-gives},
+which is on sets. Every Lean proof we cite is on the library's main branch.
 Section~\ref{sec:formal} gives the status of each result. When we say that
 something was not found in the literature, we mean in the sources searched
 by our survey (Section~\ref{sec:related}).
@@ -865,7 +867,7 @@ one side and not of the other
 Example~\ref{ex:symmetry}, Lean proves only that the expansion is not
 injective (\lean{StagedExecutionWitnesses.rigidIrredundant\_holds}); its
 multiplicities are checked by hand and by bounded enumeration only.
-% Lean at main b4439b06 (PR 594, record 7533626445). Record 7524947836 names
+% Lean at main aece8687 (PR 594, record 7533626445). Record 7524947836 names
 % "the witnesses W1-W3 for (Sep), (L1) and (L2)" on the Lean track; PR 594
 % proves Example competition (2), MS's reading of W1, as row 2, and the two
 % #290 separations as rows 5 and 6.
@@ -904,7 +906,7 @@ formalised as such.
 \small
 \begin{tabular}{p{0.16\textwidth}p{0.13\textwidth}p{0.25\textwidth}p{0.33\textwidth}}
 \toprule
-Statement & Premise & Witness and mechanism & Lean (main b4439b06) \\
+Statement & Premise & Witness and mechanism & Lean (main aece8687) \\
 \midrule
 ES2022 Lemma~3.17 (p.~28) & Def.~3.15$^\dagger$ &
   $[+c] + [-c]$ against $[-c]$: consumption; the colour-bracketing
@@ -1525,8 +1527,11 @@ A ray-injective diagram over an objective constellation whose multigraph is a
 finite tree has no automorphism other than the identity.
 \end{lemma}
 % status: hand proof, checked (record 7523996610); uses Lean not_dual_self.
-% Lean, research branch stellar/enriched-rigidity (record 7546920115), for
-% every ray-injective diagram with no edge on a cycle, objective or not.
+% Lean, main branch (PR 598, records 7546920115 and 7552934197):
+% DiagramOverIsomorphism.eq_refl_of_not_onCycle, for every ray-injective
+% diagram with no edge on a cycle, over any constellation, objective or not.
+% Its step "every automorphism fixes a vertex" is proved without the centre
+% of a tree.
 
 The $2$-cycle of Example~\ref{ex:symmetry} has a non-trivial automorphism, the
 exchange of its two copies; the lemma says that this needs a cycle.
@@ -1563,9 +1568,11 @@ objective ray (\lean{not\_dual\_self}).
 % status: hand proof, checked (record 7523996610), with (Sep), (L1) and
 % (L2) in case 2; that case 2 needs only (L1) and (L2) rests on Lemma
 % lem:expansion (record 7525354140). Uses Lean
-% RawConstellation.not_finiteClasses_of_onCycle. Lean, research branch
-% stellar/staged-finite (record 7549492891): both cases, case 2 with (L1)
-% and (L2) only; neither uses objectivity.
+% RawConstellation.not_finiteClasses_of_onCycle. Lean, main branch (PR 606,
+% records 7549492891 and 7552934197): stagedRigidOfFinite (case 1) and
+% stagedRigidOfUnionFinite (case 2, with (L1) and (L2) only), each ending
+% with RawConstellation.rigid_of_trees, the step "Lemma lem:rigidity
+% applies"; neither uses objectivity.
 
 \begin{proof}
 (1) By Fact~\ref{fact:F3}, every class of $\Psi$ is a tree, and
@@ -1580,9 +1587,10 @@ Lemma~\ref{lem:rigidity} applies.
 Assume \Sep, \Lone{} and \Ltwo. If $\Ex(\Psi)$ or $\Ex(\Psi' \uplus \Psi)$ has
 finitely many classes, then $U \eqN S$.
 \end{corollary}
-% status: hand proof, checked (record 7523996610). Lean, research branch
-% stellar/staged-finite (record 7549492891), as a bijection from S_e onto
-% U_e for every entry e; it uses the objectivity this section assumes.
+% status: hand proof, checked (record 7523996610). Lean, main branch (PR 606,
+% records 7549492891 and 7552934197): stagedExpansionBijectiveOfFinite, as a
+% bijection from S_e onto U_e for every entry e; it uses the objectivity this
+% section assumes.
 
 The finiteness that matters is that of $\Ex(\Psi)$ or of the union, not of the
 staged execution, and it means finitely many classes
@@ -1891,14 +1899,19 @@ partner for each ray and still fails, because it is not located.
 % stated, and this draft states them corrected: uncoloured templates are
 % inert, the counting clause of Proposition prop:coherence, and idempotence
 % in Theorem thm:algebra(vi). Proposition prop:embedding and parts of
-% Theorem thm:HA are proved in Lean on research branch
-% stellar/enriched-rigidity (records 7541654458 and 7548160363); nothing in
-% this section is on the main branch.
+% Theorem thm:HA (records 7541654458 and 7548160363; PRs 599 to 605, landing
+% record 7552934197), and Proposition prop:H, Remark rem:adequacy-gives and
+% the congruence of equivE for hiding in Theorem thm:algebra(ii) (PR 607,
+% records 7554208649 and 7554687492), are proved in Lean on the main branch,
+% as their status comments say; so is part of Example ex:enriched(1) (PR
+% 599). No other result of this section is stated in Lean.
 
 \emph{This section is a draft. Its results are proved by hand;
-Proposition~\ref{prop:embedding} and Theorem~\ref{thm:HA}, on sets and,
-under rigidity, on counts, are also proved in Lean, outside the library's
-main branch (Section~\ref{sec:lean}).}
+Proposition~\ref{prop:embedding}, Theorem~\ref{thm:HA} on sets and, under
+rigidity, on counts, Proposition~\ref{prop:H},
+Remark~\ref{rem:adequacy-gives}, and the congruence for hiding on sets in
+Theorem~\ref{thm:algebra}(ii) are also proved in Lean, on the library's main
+branch (Section~\ref{sec:lean}).}
 
 Section~\ref{sec:conditions} restricts the bracketings under which ordinary
 execution can be staged. Here we change what execution produces instead. The
@@ -2027,9 +2040,12 @@ $\Ex(\iota(\Psi) \uplus \iota(T)) = \Ex(\Psi \uplus T)$.
 \end{proposition}
 % status: hand proof (SPEC), checked by the coordinator (record 7527128604);
 % the note's Proposition 1.1. Confirmed by an adversarial check (record
-% 7529192664). Lean, research branch stellar/enriched-rigidity (record
-% 7541654458), for every raw constellation, objective or not; the classes
-% are in bijection, by the identity on underlying classes.
+% 7529192664). Lean, main branch (PR 600, records 7541654458 and
+% 7552934197): EnrichedObject.embedDiagrams, EnrichedObject.embedClasses,
+% EnrichedObject.embedEntries, EnrichedObject.embedResidualLabels,
+% EnrichedObject.embed_disjointUnion and EnrichedObject.embedUnionExecution,
+% for every raw constellation, objective or not; the classes are in
+% bijection, by the identity on underlying classes.
 
 \begin{proof}
 Edges compare labels, which are the rays; equations compare values, which are
@@ -2222,6 +2238,13 @@ result below covers them, narrow ones included.
 % hand by the coordinator on 2026-12-08 (record to follow).
 % Item 3: SPEC's witness (note, Section 11 D), computed, rerun by the
 % coordinator and checked by hand (record 7527128604).
+% Of item 1, Lean, main branch (PR 599, record 7552934197), with Exh_P(Psi)
+% given as computed here (EnrichedExample.hidden), not computed in Lean:
+% EnrichedExample.class_eq_dClass ([d] is the only class of
+% Ex(Exh_P(Psi) + iota(T))) and EnrichedExample.plain_saturatedAt_value
+% (plain staging keeps [+e(a)]). Not in Lean: the computation of Exh_P(Psi),
+% Ex(Psi + T) = {[d]}, and item 2, whose mechanism
+% EnrichedExample.not_saturatedAt_template shows on a smaller object.
 
 \subsection{Hiding adequacy}\label{sec:hiding}
 
@@ -2285,15 +2308,19 @@ sets, no finiteness.
 % the note's Theorem HA, Theorem A of its "For the paper". Confirmed by an
 % adversarial check (record 7529192664), on paper and by bounded checks on
 % non-rigid modules: 598 random objects and contexts, and probes on 1,347
-% non-rigid classes. Lean, research branch stellar/enriched-rigidity
-% (record 7548160363): part (1), for the map exp itself, with
+% non-rigid classes. Lean, main branch (PRs 599 to 605, records 7548160363
+% and 7552934197): part (1), for the map exp itself, with
 % |S_e| >= |U_e| read as the surjection of S_e onto U_e; and, of part (3),
 % the "if" (exp is injective under Rig_pub(A, B)), the tree and finite
 % cases, and the equivalence on counts under Rig_pub(A, B). These proofs
 % use objective values for X and W, (W1) for X, A closed under op and
 % contained in B, and W free of A; not (W1) for W, objective templates, or
 % B closed under op. Not in Lean: part (2), and, of part (3), the "only if"
-% and Remark rem:rig-not-necessary.
+% and Remark rem:rig-not-necessary. Declarations: for part (1),
+% hidingExpansionClassSurjective, hidingEntriesAgree and
+% hidingExpansionSurjectivePerEntry; for part (3),
+% HidingRigidity.expansionClass_injective, hidingExpansionBijectivePerEntry,
+% hidingCountsOfRigid, hidingRigidOfTrees and hidingTreesOfFinite.
 
 \begin{proof}
 \emph{Outline.} This is the expansion and contraction of
@@ -2419,7 +2446,9 @@ more classes.
 \end{corollary}
 % status: hand proof (SPEC), checked by the coordinator (record 7527128604);
 % the note's Corollary A.1 (T7). An instance of Theorem thm:HA, which an
-% adversarial check confirmed (record 7529192664).
+% adversarial check confirmed (record 7529192664). Not stated in Lean: its
+% proof also uses Proposition prop:enrichment-hiding and Lemma lem:pruning,
+% which are proved by hand only.
 
 \begin{proof}
 Theorem~\ref{thm:HA} with $X = \iota(\Psi)$, $A = P$, $B$ the set of all colours
@@ -2436,7 +2465,8 @@ selected.
 \end{corollary}
 % status: hand proof (SPEC), checked by the coordinator (record 7527128604);
 % the note's Corollary A.2 (N2). An instance of Theorem thm:HA, which an
-% adversarial check confirmed (record 7529192664).
+% adversarial check confirmed (record 7529192664). Not stated in Lean, for
+% the same reason as Corollary cor:T7.
 
 \begin{proof}
 Theorem~\ref{thm:HA} with $X = \iota(\Psi)$, $A = P$, $B$ the set of all
@@ -2642,14 +2672,15 @@ separation or normalisation for $B$), and $\eqN$ holds under
 % Proposition prop:embedding; checked as such by the coordinator, and
 % confirmed by an adversarial check (record 7529192664). The note's Proposition
 % 9.2, Proposition H of its "For the paper". It replaces this draft's
-% earlier remark (MS, no record). Lean, main branch (#607, record
-% 7554208649): entries_hide_embed_union on sets and
-% classesWithEntry_hide_embed_union on counts, in EnrichedExecutionCorollaries,
-% with the library's plain execution of Phi + Phi' on the right, by that route.
+% earlier remark (MS, no record). Lean, main branch (PR 607, records
+% 7554208649 and 7554687492): EnrichedObject.entries_hide_embed_union on sets
+% and EnrichedObject.classesWithEntry_hide_embed_union on counts, as a
+% bijection for each entry, in EnrichedExecutionCorollaries, with the
+% library's plain execution of Phi + Phi' on the right, by that route.
 % They use neither the disjointness of A and B nor any hypothesis on Phi
 % beyond objectivity. The wording "beyond objectivity" follows the review of
-% #607 (comment 7554368506): Phi is objective by hypothesis, and what Phi does
-% not need is the plain law's semantic separation and normalisation.
+% PR 607 (comment 7554368506): Phi is objective by hypothesis, and what Phi
+% does not need is the plain law's semantic separation and normalisation.
 
 This is an analogue, in the enriched calculus, of ES2022's Lemma~3.17. It shows
 that the law can be recovered by changing how execution is represented, not by
@@ -2769,7 +2800,14 @@ for hiding without rigidity is open.
 % Theorem B of the note's "For the paper", Sections 1.4 and 5. Confirmed
 % by an adversarial check (record 7529192664), which found the note's
 % "Exh_P o Exh_P = Exh_P literally" false; (vi) is stated here up to inert
-% templates.
+% templates. Of (ii), the congruence of equivE for hiding is also Lean, main
+% branch (PR 607, records 7554208649 and 7554687492):
+% EnrichedObject.ContextEquivE.hide, for every selection closed under op in
+% place of {c}, and EnrichedObject.ContextEquivE.hide_colour, for one colour
+% with both polarities; both take X and Y with objective values, (W1) and
+% objective templates, which Definition def:enriched gives. Not in Lean: the
+% congruences for union in (ii), the congruence of equivN for hiding, and
+% (i) and (iii) to (vi).
 
 \begin{proof}[Proof sketch]
 (i) is immediate from Definition~\ref{def:enriched}. (ii) If $X \equiv Y$ for $P$
@@ -2883,17 +2921,21 @@ labelled stars.
 \end{remark}
 % status: immediate from Theorem thm:HA, applied three times, which the
 % coordinator checked (record 7527128604); the same chain is SPEC's proof of
-% Theorem thm:algebra(ii) on sets. This draft's earlier conditional remark
-% (MS, no record), now unconditional. Lean, main branch (#607, record
-% 7554208649), in EnrichedExecutionCorollaries: hide_hide_entriesAgree (the
-% chain, for every W admissible for A union D), hide_hide_contextEquivE (the
-% two hidings are equivalent on sets for A union D), and ContextEquivE.hide
-% and ContextEquivE.hide_colour (the congruence, for any selection closed
-% under op and for one colour with both polarities). They take X with
-% objective values, (W1) and objective templates, which Definition
-% def:enriched gives, and need neither A and D disjoint nor the counts. The
-% admissible contexts of Definition def:ctx-equiv carry the context's side of
-% HA's hypotheses, so the equivalence is concluded as defined.
+% the congruence for hiding in Theorem thm:algebra(ii), on sets. This draft's
+% earlier conditional remark (MS, no record), now unconditional. Lean, main
+% branch (PR 607, records 7554208649 and 7554687492), in
+% EnrichedExecutionCorollaries: EnrichedObject.hide_hide_entriesAgree (the
+% chain, for every W admissible for A union D),
+% EnrichedObject.hide_hide_contextEquivE (the two hidings
+% are equivalent on sets for A union D), and EnrichedObject.ContextEquivE.hide
+% and EnrichedObject.ContextEquivE.hide_colour (the congruence, for any
+% selection closed under op and for one colour with both polarities). They
+% take X with objective values, (W1) and objective templates, which
+% Definition def:enriched gives, and need neither A and D disjoint nor the
+% counts. The admissible contexts of Definition def:ctx-equiv carry the
+% context's side of HA's hypotheses, so the equivalence is concluded as
+% defined. So every claim of the Remark, all on sets, is in Lean; its last
+% sentence only compares with Proposition prop:coherence, which is not.
 
 Plain contexts are as strong as enriched ones when they may use fresh colours:
 then the equivalences of Definition~\ref{def:ctx-equiv} are the same whether
@@ -3605,12 +3647,13 @@ experimental proof of concept.
 % ===========================================================================
 \section{Formal verification and discussion}\label{sec:formal}
 % ===========================================================================
-% DRAFT. Statuses as at main b4439b06, after PRs 590-595 landed (records
-% 7531049716, 7533626445 and 7534205527); records 7527128604 and
-% 7529192664, the adversarial check of Section 5; and records 7540076431
-% and 7548160363, the formalisation of hiding adequacy and its completion
-% through milestone M6; and record 7549492891, rigidity in the tree and
-% finite cases.
+% DRAFT. Statuses as at main aece8687: PRs 590-595 (records 7531049716,
+% 7533626445 and 7534205527); records 7527128604 and 7529192664, the
+% adversarial check of Section 5; records 7540076431 and 7548160363, the
+% formalisation of hiding adequacy and its completion through milestone M6,
+% and record 7549492891, rigidity in the tree and finite cases, all landed
+% as PRs 598 to 606 (record 7552934197); and PR 607 (records 7554208649 and
+% 7554687492), after which the scope of the formalisation is frozen.
 
 \emph{This section is a draft.}
 
@@ -3633,15 +3676,13 @@ associativity and the trefoil property for colour-separated linear pairs
 
 Tables~\ref{tab:corr-a} and~\ref{tab:corr-b} give the status of each result.
 ``Lean'' names a declaration on the library's main branch at commit
-\texttt{b4439b06}. ``Hand proof, checked by the coordinator'' means a proof on
-paper by one of the project's agents, checked by hand by the project's
-coordinator; ``hand'' alone means a proof on paper not yet checked, and
-``hand, reported'' a proof given in an agent's note and not reproduced or
-checked here. ``Computed'' means a run of the project's enumeration scripts.
-``In formalisation'' means that a Lean proof is in progress, and ``Lean,
-outside the main branch'' that a Lean proof is complete on a research branch
-of the library, not yet merged, so its declarations are not named. The
-counterexamples added by PR~588 are on the main branch and are cited in
+\texttt{aece8687}; every Lean proof we cite is there. ``Hand proof, checked
+by the coordinator'' means a proof on paper by one of the project's agents,
+checked by hand by the project's coordinator; ``hand'' alone means a proof on
+paper not yet checked, and ``hand, reported'' a proof given in an agent's
+note and not reproduced or checked here. ``Computed'' means a run of the
+project's enumeration scripts.
+The counterexamples added by PR~588 are on the main branch and are cited in
 Table~\ref{tab:audit}.
 Six pull requests, all on the main branch, formalise
 Section~\ref{sec:conditions}: PR~590 states the lemmas and the theorem and
@@ -3655,30 +3696,38 @@ injection $U_e \to S_e$, and that under \Rig{} the expansion is a bijection
 with the contraction as its inverse. Without \Rig, the contraction is a
 section of the expansion that can depend on the choices. A map that is not
 injective does not by itself give unequal counts, since the sets of classes
-can be infinite: the stack does not formalise the counts of row~7, the exact
-fibres of Proposition~\ref{prop:split}(2), or rigidity in the tree and
-finite cases (Lemma~\ref{lem:rigidity}, Proposition~\ref{prop:rig-finite}
-and Corollary~\ref{cor:finite}). These three are proved in Lean outside the
-main branch: Proposition~\ref{prop:rig-finite} in both cases, without
+can be infinite: the library does not formalise the counts of row~7 or the
+exact fibres of Proposition~\ref{prop:split}(2). Two later pull requests
+formalise rigidity in the tree and finite cases: PR~598 proves
+Lemma~\ref{lem:rigidity} over every constellation, objective or not, and
+PR~606 proves Proposition~\ref{prop:rig-finite} in both cases, without
 objectivity, and Corollary~\ref{cor:finite} as a bijection from $S_e$ onto
 $U_e$ for every entry~$e$.
 
-Hiding adequacy is proved in Lean outside the main branch. The proof covers
-Theorem~\ref{thm:HA}(1), about the map $\exp$ itself, with
+Hiding adequacy is proved in Lean on the main branch, by PRs~599 to~605. The
+proof covers Theorem~\ref{thm:HA}(1), about the map $\exp$ itself, with
 $|S_e| \ge |U_e|$ read as a surjection of $S_e$ onto $U_e$; and, of (3),
 that under \RigP{A}{B} the expansion is injective, so that
 $\Ex_B(\Hide_A(X) \uplus W) \eqN \Ex_B(X \uplus W)$, and that \RigP{A}{B}
 holds when every class of $\Cl_A(X)$ is a tree, in particular when
 $\Cl_A(X)$ is finite. It does not formalise Theorem~\ref{thm:HA}(2), the
 necessity of \RigP{A}{B} in (3), or Remark~\ref{rem:rig-not-necessary}.
-Proposition~\ref{prop:embedding} is proved with it, and so is
-Lemma~\ref{lem:rigidity}, for every ray-injective diagram, without
-objectivity. The proofs use fewer hypotheses than Theorem~\ref{thm:HA}
+Proposition~\ref{prop:embedding} is proved with it, for every constellation,
+objective or not. The proofs use fewer hypotheses than Theorem~\ref{thm:HA}
 states: not \textup{(W1)} for $W$, the objectivity of templates, or the
 closure of $B$ under $\op$. We keep them in the theorem, since they belong to
 the definition of the calculus; Lemma~\ref{lem:pruning}, for one, needs
 objective templates. So the Lean statements of the theorem take all of its
 hypotheses, and the lemmas behind them take only those they use.
+
+PR~607 adds Proposition~\ref{prop:H}, on sets and, under
+\RigP{B}{A \cup B}, on counts, and Remark~\ref{rem:adequacy-gives}, which is
+on sets; the Remark's congruence of $\equivE$ for hiding is that of
+Theorem~\ref{thm:algebra}(ii). The Lean statement of
+Proposition~\ref{prop:H} does not need $A$ and $B$ disjoint. Nothing else of
+Theorem~\ref{thm:algebra} is formalised: not the congruences for union in
+(ii), not the congruence of $\equivN$ for hiding, and not (i) or (iii)
+to~(vi).
 
 The Lean proofs are classical: they use at most three axioms, propositional
 extensionality, quotient soundness and choice. What they establish is
@@ -3735,10 +3784,15 @@ Proposition~\ref{prop:split} & hand proof, checked by the coordinator; Lean
   for item~(1) and the injectivity under \Rig{} in item~(2) &
   \lean{stagedContractionInjectivePerEntry\_holds},
   \lean{stagedExpansionInjectivePerEntry\_holds} \\
-Lemma~\ref{lem:rigidity}, Proposition~\ref{prop:rig-finite},
-  Corollary~\ref{cor:finite} & hand proof, checked by the coordinator; also
-  Lean, outside the main branch, Corollary~\ref{cor:finite} as a bijection
-  $S_e \to U_e$ & uses \lean{not\_dual\_self} and Fact~\ref{fact:F3} \\
+Lemma~\ref{lem:rigidity} & hand proof, checked by the coordinator; Lean,
+  over every constellation, objective or not &
+  \lean{DiagramOverIsomorphism.eq\_refl\_of\_not\_onCycle} \\
+Proposition~\ref{prop:rig-finite} & hand proof, checked by the coordinator;
+  Lean, both cases, without objectivity & \lean{stagedRigidOfFinite},
+  \lean{stagedRigidOfUnionFinite} \\
+Corollary~\ref{cor:finite} & hand proof, checked by the coordinator; Lean,
+  as a bijection $S_e \to U_e$ for every entry $e$ &
+  \lean{stagedExpansionBijectiveOfFinite} \\
 Proposition~\ref{prop:instantiation} & hand proof, checked by the coordinator;
   Lean & \lean{stagedConditionsOfInstances\_holds} \\
 Proposition~\ref{prop:hbr}, Corollary~\ref{cor:ground} & hand proof, checked by
@@ -3767,31 +3821,55 @@ to~\ref{sec:conditions}.}
 \toprule
 Result & Status & Lean declaration \\
 \midrule
-Propositions~\ref{prop:embedding} and~\ref{prop:enrichment-hiding},
-  Lemmas~\ref{lem:pruning} and~\ref{lem:support-after-hiding} & hand proof,
-  checked by the coordinator and by an adversarial check, with uncoloured
-  templates inert; Proposition~\ref{prop:embedding} also Lean, outside the
-  main branch & --- \\
-Theorem~\ref{thm:HA}, Remark~\ref{rem:rig-not-necessary} & hand proof,
-  checked by the coordinator and by an adversarial check;
-  Theorem~\ref{thm:HA}(1), and of (3) the sufficiency of \RigP{A}{B} and the
-  tree and finite cases, also Lean, outside the main branch & --- \\
+Proposition~\ref{prop:embedding} & hand proof, checked by the coordinator and
+  by an adversarial check; Lean, for every constellation, objective or not &
+  \lean{EnrichedObject.embedDiagrams}, \lean{EnrichedObject.embedClasses},
+  \lean{EnrichedObject.embedEntries},
+  \lean{EnrichedObject.embedResidualLabels},
+  \lean{EnrichedObject.embed\_disjointUnion},
+  \lean{EnrichedObject.embedUnionExecution} \\
+Proposition~\ref{prop:enrichment-hiding}, Lemmas~\ref{lem:pruning}
+  and~\ref{lem:support-after-hiding} & hand proof, checked by the coordinator
+  and by an adversarial check, with uncoloured templates inert & --- \\
+Theorem~\ref{thm:HA} & hand proof, checked by the coordinator and by an
+  adversarial check; Lean: (1), and, of (3), the sufficiency of \RigP{A}{B}
+  and the tree and finite cases & \lean{hidingExpansionClassSurjective},
+  \lean{hidingEntriesAgree}, \lean{hidingExpansionSurjectivePerEntry},
+  \lean{HidingRigidity.expansionClass\_injective},
+  \lean{hidingExpansionBijectivePerEntry}, \lean{hidingCountsOfRigid},
+  \lean{hidingRigidOfTrees}, \lean{hidingTreesOfFinite} \\
+Remark~\ref{rem:rig-not-necessary} & hand proof, checked by the coordinator
+  and by an adversarial check & --- \\
 Corollaries~\ref{cor:T7} and~\ref{cor:N2} & instances of
-  Theorem~\ref{thm:HA} & --- \\
+  Theorem~\ref{thm:HA}, checked by the coordinator; not stated in Lean & --- \\
 Proposition~\ref{prop:union} & hand proof, checked by the coordinator & --- \\
-Proposition~\ref{prop:coherence}, Theorem~\ref{thm:algebra},
-  Remark~\ref{rem:counting-obstruction} & hand proof, checked by the
-  coordinator and by an adversarial check, which corrected the counting
-  clause of Proposition~\ref{prop:coherence} and idempotence in
-  Theorem~\ref{thm:algebra}(vi) & --- \\
+Proposition~\ref{prop:coherence}, Remark~\ref{rem:counting-obstruction} & hand
+  proof, checked by the coordinator and by an adversarial check, which
+  corrected the counting clause of Proposition~\ref{prop:coherence} & --- \\
+Theorem~\ref{thm:algebra} & hand proof, checked by the coordinator and by an
+  adversarial check, which corrected idempotence in (vi); of (ii), the
+  congruence of $\equivE$ for hiding: Lean &
+  \lean{EnrichedObject.ContextEquivE.hide},
+  \lean{EnrichedObject.ContextEquivE.hide\_colour} \\
 Example~\ref{ex:enriched}(3), Example~\ref{ex:hiding-twice} & computed, and
   checked by hand by the coordinator & --- \\
-Example~\ref{ex:enriched}(1) and~(2) & hand, checked by the coordinator & --- \\
-Remark~\ref{rem:adequacy-gives} & immediate from Theorem~\ref{thm:HA} & --- \\
+Example~\ref{ex:enriched}(1) and~(2) & hand, checked by the coordinator; of
+  (1), with $\Exh_P(\Psi)$ as computed by hand, that $[d]$ is the only class
+  against $\iota(T)$: Lean & \lean{EnrichedExample.class\_eq\_dClass} \\
+Remark~\ref{rem:adequacy-gives} & immediate from Theorem~\ref{thm:HA},
+  checked by the coordinator; Lean &
+  \lean{EnrichedObject.hide\_hide\_entriesAgree},
+  \lean{EnrichedObject.hide\_hide\_contextEquivE},
+  \lean{EnrichedObject.ContextEquivE.hide},
+  \lean{EnrichedObject.ContextEquivE.hide\_colour} \\
 Labels and sharing (Section~\ref{sec:representations}) & hand proof, checked by
   the coordinator, except its case for the gadget, and by an adversarial
   check & --- \\
-Proposition~\ref{prop:H} & an instance of Theorem~\ref{thm:HA} & --- \\
+Proposition~\ref{prop:H} & an instance of Theorem~\ref{thm:HA}, checked by
+  the coordinator and by an adversarial check; Lean, the counts as a
+  bijection for each entry &
+  \lean{EnrichedObject.entries\_hide\_embed\_union},
+  \lean{EnrichedObject.classesWithEntry\_hide\_embed\_union} \\
 Plain against enriched contexts (Section~\ref{sec:algebra}) & hand, confirmed
   by an adversarial check given Theorem~\ref{thm:stubs} and the gadget & --- \\
 Theorem~\ref{thm:stubs}; the gadget (Section~\ref{sec:representations}) &
@@ -3856,11 +3934,19 @@ closed cycle-only case of Question~\ref{q:cycle}. For representations, whether
 plain contexts confined to narrow ones are as strong as enriched ones
 (Section~\ref{sec:algebra}), and a bound on the number of links that a plain
 representation needs, beyond the bound class by class of
-Section~\ref{sec:variables}. For the formalisation, Theorem~\ref{thm:HA}(2)
-and the necessity of rigidity in Theorem~\ref{thm:HA}(3),
-Theorem~\ref{thm:algebra}, and a check of the report that
-Theorem~\ref{thm:surjection} subsumes the library's results on linear pairs
-(Section~\ref{sec:library-relation}).
+Section~\ref{sec:variables}. The formalisation covers exactly the results, and
+the parts of results, that Tables~\ref{tab:corr-a} and~\ref{tab:corr-b} mark
+Lean. Not formalised, in particular, are the exact fibres of
+Proposition~\ref{prop:split}(2), its item~(3), and the counts of row~7 of
+Table~\ref{tab:irredundance}; Theorem~\ref{thm:HA}(2), the necessity of
+rigidity in Theorem~\ref{thm:HA}(3), and
+Remark~\ref{rem:rig-not-necessary}; Corollaries~\ref{cor:T7}
+and~\ref{cor:N2}; Theorem~\ref{thm:algebra}, apart from the congruence of
+$\equivE$ for hiding in~(ii), Propositions~\ref{prop:enrichment-hiding},
+\ref{prop:union} and~\ref{prop:coherence}, and Lemmas~\ref{lem:pruning}
+and~\ref{lem:support-after-hiding}; and Section~\ref{sec:limits}. The report
+that Theorem~\ref{thm:surjection} subsumes the library's results on linear
+pairs (Section~\ref{sec:library-relation}) has not been checked.
 
 \paragraph{Beyond this paper.}
 (\emph{Interpretation.}) If types are to emerge from interaction, as
