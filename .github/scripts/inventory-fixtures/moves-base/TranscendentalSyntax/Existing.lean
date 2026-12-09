@@ -18,4 +18,14 @@ and proves that statement otherwise gets this auxiliary, and its axioms. -/
 def existingClassical (n : Nat) : Fin (n + 4) :=
   ⟨3, Classical.byContradiction fun h => h (Nat.lt_of_lt_of_le (Nat.lt_succ_self 3) (Nat.le_add_left 4 n))⟩
 
+/-- Written by hand under auxiliaries' names, so declarations of their own: `moved-changed`
+deletes the first of each pair, and that fails although the second has the same content. -/
+def written.match_1 : Nat := 0
+
+def written.match_2 : Nat := 0
+
+theorem written._proof_1 : 1 = 1 := rfl
+
+theorem written._proof_2 : 1 = 1 := rfl
+
 end Fixture

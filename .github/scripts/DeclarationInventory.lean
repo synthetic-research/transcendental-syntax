@@ -126,9 +126,12 @@ Lean also reuses an auxiliary within a module: an auxiliary theorem (`_proof_<n>
 binder names aside; further `_<n>` suffixes may follow. So a move can change which
 of two such auxiliaries a declaration uses, and which of them exist: one that moves
 into a module after a declaration with the same auxiliary uses that one, and one that
-stays gets its own when the declaration whose auxiliary it used moves away. With
-`--moves` or `--realised`, these shared auxiliaries, and the constants realised from
-them, are hashed by content: the key of a theorem covers its universe parameters and
+stays gets its own when the declaration whose auxiliary it used moves away. Only the
+auxiliaries that Lean generates are shared: they have no declaration range, while a
+declaration written under such a name has one (origin `declaration` or `range`), and
+is compared by its name like any other. With `--moves` or `--realised`,
+these shared auxiliaries, and the constants realised from them, are hashed by
+content: the key of a theorem covers its universe parameters and
 its statement, and that of a definition its value too, each as the value hash takes
 it, without binder names. A shared auxiliary's type column is `shared:<key>`, and
 wherever a type or value uses one, the hashes take `_shared.<key>` for its name. The
@@ -736,13 +739,19 @@ def sharedKind? (c : Name) : Option Bool :=
   | _ => none
 
 /-- The project's shared auxiliaries: each auxiliary theorem or matcher that `sharedKind?`
-recognises, if it is a theorem or a definition as its name says, and each constant realised from
-one, through realised constants. -/
+recognises, if it is a theorem or a definition as its name says and Lean generated it, and each
+constant realised from one, through realised constants. Lean gives the auxiliaries it generates
+no declaration range: a declaration written under such a name has one (origin `declaration` or
+`range`), and is not shared, nor is a structure's projection. -/
 def sharedAuxiliaries (env : Environment) (project : Array (Name × Array Name))
     (parents : Std.HashMap Name Parent) : Std.HashSet Name := Id.run do
+  let generated (c : Name) : Bool :=
+    match parents[c]?.map (·.origin) with
+    | some "declaration" | some "range" | some "constructor" | some "projection" => false
+    | _ => true
   let direct (c : Name) : Bool :=
     match sharedKind? c, env.find? c with
-    | some true, some (.thmInfo _) | some false, some (.defnInfo _) => true
+    | some true, some (.thmInfo _) | some false, some (.defnInfo _) => generated c
     | _, _ => false
   let mut shared : Std.HashSet Name := {}
   for (c, _) in project do

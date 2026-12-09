@@ -32,7 +32,10 @@ those auxiliaries, each with a twin on the other side. It does not under a list 
 move out or lists a declaration that stays, and `moved-changed` changes a moved theorem's type
 (a binder's name), a moved definition's value and a moved theorem's attributes, and moves
 `classicalFin` into `Existing` after `existingClassical`, whose auxiliary proof of the same
-statement is classical: `classicalFin`'s axioms change, and its own auxiliary has no twin. The
+statement is classical: `classicalFin`'s axioms change, and its own auxiliary has no twin.
+It also deletes `written.match_1` and `written._proof_1` from `Existing`. They are written by
+hand under auxiliaries' names, so they are declarations of their own, compared by name: their
+deletion fails, although `written.match_2` and `written._proof_2` have the same content. The
 tests also check each kind of parent, and that the inventory rejects a list that names a
 constant that is not a declaration of its own, is not in the module it leaves, or is listed
 twice.
@@ -291,9 +294,19 @@ class InventoryFixtureTest(unittest.TestCase):
 
     def test_a_moved_declaration_that_changes_fails(self):
         self.assertEqual(self.move_differences(MOVES_CHANGED, head="moved-changed"),
-                         [("removed", "Fixture.classicalFin._proof_1"), ("type", "Fixture.add_zero'"),
+                         [("removed", "Fixture.classicalFin._proof_1"), ("removed", "Fixture.written._proof_1"),
+                          ("removed", "Fixture.written.match_1"), ("type", "Fixture.add_zero'"),
                           ("value", "Fixture.triple"), ("axioms", "Fixture.classicalFin"),
                           ("attributes", "Fixture.double_succ")])
+
+    def test_declarations_named_like_auxiliaries_are_not_shared(self):
+        # Written by hand, they have a declaration range, so neither is hashed by its content.
+        base = self.moved_base(MOVES)
+        for name in ("Fixture.written.match_1", "Fixture.written._proof_1"):
+            with self.subTest(name=name):
+                self.assertEqual((base[name]["modules"], base[name]["parent"], base[name]["origin"]),
+                                 (EXISTING, "-", "declaration"))
+                self.assertFalse(base[name]["type"].startswith("shared:"))
 
     def test_invalid_moves_are_rejected(self):
         base = self.project("moves-base", build=True)
