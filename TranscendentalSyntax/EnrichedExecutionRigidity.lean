@@ -10,6 +10,35 @@ namespace TranscendentalSyntax.SourceStellar
 
 variable {σ : Signature}
 
+/-! ## The classes with one entry -/
+
+namespace EnrichedClass
+
+variable {Y Z : EnrichedObject σ} {B : Bool → Nat → Prop}
+
+/-- **A map of classes that keeps entries, restricted to the classes with one entry**: for the
+expansion on classes, the paper's `S_e → U_e`. -/
+def restrictEntry (f : EnrichedClass Y B → EnrichedClass Z B)
+    (hf : ∀ κ s, (f κ).HasEntry s ↔ κ.HasEntry s) (s : UnorderedAlphaStar σ)
+    (κ : {κ : EnrichedClass Y B // κ.HasEntry s}) : {κ : EnrichedClass Z B // κ.HasEntry s} :=
+  ⟨f κ.val, (hf κ.val s).mpr κ.property⟩
+
+end EnrichedClass
+
+namespace HidingRigidity
+
+/-- **The expansion on classes, restricted to the classes with entry `e`**: `S_e → U_e`
+(`EnrichedClass.restrictEntry`), as it keeps entries (`HidingExpansion.expansionClass_entries`). -/
+noncomputable abbrev expansionClassWithEntry (X W : EnrichedObject σ)
+    (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists σ (Fin n)) {A B : Bool → Nat → Prop}
+    (hAB : ∀ p f, A p f → B p f) (s : UnorderedAlphaStar σ) :
+    {κ : EnrichedClass ((X.hide hMGU A).union W) B // κ.HasEntry s} →
+      {κ : EnrichedClass (X.union W) B // κ.HasEntry s} :=
+  EnrichedClass.restrictEntry (HidingExpansion.expansionClass X W hMGU hAB)
+    (fun κ => (HidingExpansion.expansionClass_entries X W hMGU hAB κ).1) s
+
+end HidingRigidity
+
 /-! ## The targets -/
 
 namespace HidingRigidity
@@ -29,6 +58,26 @@ def ExpansionClassInjective : Prop :=
       Function.Injective (HidingExpansion.expansionClass X W hMGU hAB)
 
 end HidingRigidity
+
+/-- **Target, part 1's "`|S_e| ≥ |U_e|` for every entry `e`"** (Theorem `thm:HA`(1)), in the
+design's reading R-count: under HA's hypotheses, for every entry `e`, the expansion on classes
+restricted to the classes with entry `e` (`HidingRigidity.expansionClassWithEntry`) is onto. -/
+def HidingExpansionSurjectivePerEntry : Prop :=
+  ∀ {σ : Signature} (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists σ (Fin n))
+    {X W : EnrichedObject σ} {A B : Bool → Nat → Prop} (hyp : HidingHypotheses X W A B)
+    (s : UnorderedAlphaStar σ),
+    Function.Surjective (HidingRigidity.expansionClassWithEntry X W hMGU hyp.subset s)
+
+/-- **Target, the bijection per entry under `Rig_pub(A, B)`** (HA(3)'s "So `Rig_pub(A, B)` gives
+`≃_#` against every such `W`", for the named map): under HA's hypotheses and `Rig_pub(A, B)`, for
+every entry `e`, the expansion on classes restricted to the classes with entry `e` is a bijection
+`S_e → U_e`. `HidingCountsOfRigid` asks for some bijection. -/
+def HidingExpansionBijectivePerEntry : Prop :=
+  ∀ {σ : Signature} (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists σ (Fin n))
+    {X W : EnrichedObject σ} {A B : Bool → Nat → Prop} (hyp : HidingHypotheses X W A B),
+    X.RigPub A B → ∀ s : UnorderedAlphaStar σ,
+      Function.Injective (HidingRigidity.expansionClassWithEntry X W hMGU hyp.subset s) ∧
+        Function.Surjective (HidingRigidity.expansionClassWithEntry X W hMGU hyp.subset s)
 
 /-! ## Port maps, back -/
 
@@ -84,7 +133,7 @@ theorem union_label_colour_of_value_even (hobj : X.values.Objective) (hwl : X.We
   · rw [X.union_label_of_even W hk, ← hpos]
     rw [← hv] at h
     exact X.label_colour_of_value hobj hwl r' h
-  · omega
+  · exact absurd (hk.symm.trans hk') Nat.zero_ne_one
 
 end EnrichedObject
 
@@ -575,5 +624,87 @@ theorem expansionClassInjective : ExpansionClassInjective (σ := σ) :=
     expansionClass_injective _ _ hMGU hAB hobj hwl hA hW hRig
 
 end HidingRigidity
+
+/-! ## The counts per entry -/
+
+namespace EnrichedClass
+
+variable {Y Z : EnrichedObject σ} {B : Bool → Nat → Prop}
+  (f : EnrichedClass Y B → EnrichedClass Z B) (hf : ∀ κ s, (f κ).HasEntry s ↔ κ.HasEntry s)
+  (s : UnorderedAlphaStar σ)
+
+/-- **The restriction of an injective map of classes is injective.** -/
+theorem restrictEntry_injective (hinj : Function.Injective f) :
+    Function.Injective (restrictEntry f hf s) :=
+  fun _ _ h => Subtype.ext (hinj (congrArg Subtype.val h))
+
+/-- **And that of a map onto is onto**: a preimage of a class with entry `e` has entry `e`, as the
+map keeps entries. -/
+theorem restrictEntry_surjective (hsurj : Function.Surjective f) :
+    Function.Surjective (restrictEntry f hf s) := by
+  intro κ'
+  obtain ⟨κ, hκ⟩ := hsurj κ'.val
+  exact ⟨⟨κ, (hf κ s).mp (by rw [hκ]; exact κ'.property)⟩, Subtype.ext hκ⟩
+
+end EnrichedClass
+
+namespace EnrichedObject
+
+/-- **A bijection of classes that keeps entries gives `≃_#`** (`CountsAgree`): for each entry, its
+restriction to the classes with that entry (`EnrichedClass.restrictEntry`) is injective and onto,
+so a bijection, with a chosen inverse (`IndexBijection.ofBijective`). The form, for counts, of
+`hidingEntriesAgree_of_surjective`. -/
+theorem countsAgree_of_bijective {Y Z : EnrichedObject σ} {B : Bool → Nat → Prop}
+    (f : EnrichedClass Y B → EnrichedClass Z B) (hf : ∀ κ s, (f κ).HasEntry s ↔ κ.HasEntry s)
+    (hinj : Function.Injective f) (hsurj : Function.Surjective f) : Y.CountsAgree Z B :=
+  fun s => ⟨IndexBijection.ofBijective (EnrichedClass.restrictEntry f hf s)
+    (EnrichedClass.restrictEntry_injective f hf s hinj)
+    (EnrichedClass.restrictEntry_surjective f hf s hsurj)⟩
+
+end EnrichedObject
+
+namespace HidingRigidity
+
+variable (X W : EnrichedObject σ)
+  (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists σ (Fin n)) {A B : Bool → Nat → Prop}
+  (hAB : ∀ p f, A p f → B p f)
+
+/-- **Under `Rig_pub(A, B)`, the expansion restricts to an injection `S_e → U_e`**
+(`expansionClass_injective`), with the hypotheses of `ExpansionClassInjective`. -/
+theorem expansionClassWithEntry_injective (hobj : X.values.Objective) (hwl : X.WellLabelled)
+    (hA : OpClosed A) (hW : W.Avoids A) (hRig : X.RigPub A B) (s : UnorderedAlphaStar σ) :
+    Function.Injective (expansionClassWithEntry X W hMGU hAB s) :=
+  EnrichedClass.restrictEntry_injective _ _ s
+    (expansionClass_injective X W hMGU hAB hobj hwl hA hW hRig)
+
+end HidingRigidity
+
+/-- **Part 1's `|S_e| ≥ |U_e|`** (`HidingExpansionSurjectivePerEntry`): the expansion on classes is
+onto and keeps entries (`hidingExpansionClassSurjective`), so its restriction to the classes with
+one entry is onto (`EnrichedClass.restrictEntry_surjective`). -/
+theorem hidingExpansionSurjectivePerEntry : HidingExpansionSurjectivePerEntry :=
+  fun hMGU _ _ _ _ hyp s =>
+    EnrichedClass.restrictEntry_surjective _ _ s (hidingExpansionClassSurjective hMGU hyp).2.2
+
+/-- **The bijection per entry under `Rig_pub(A, B)`** (`HidingExpansionBijectivePerEntry`):
+injective (`HidingRigidity.expansionClassWithEntry_injective`) and onto
+(`hidingExpansionSurjectivePerEntry`). -/
+theorem hidingExpansionBijectivePerEntry : HidingExpansionBijectivePerEntry :=
+  fun hMGU _ _ _ _ hyp hRig s =>
+    ⟨HidingRigidity.expansionClassWithEntry_injective _ _ hMGU hyp.subset hyp.objective
+        hyp.wellLabelled hyp.opClosed_left hyp.avoids hRig s,
+      hidingExpansionSurjectivePerEntry hMGU hyp s⟩
+
+/-- **HA(3), sufficiency** (`HidingCountsOfRigid`): under HA's hypotheses and `Rig_pub(A, B)`,
+`Ex_B(Hide_A(X) ⊎ W) ≃_# Ex_B(X ⊎ W)`. The expansion on classes keeps entries and is onto
+(`hidingExpansionClassSurjective`) and injective (`HidingRigidity.expansionClass_injective`), so it
+gives a bijection of the classes with each entry (`EnrichedObject.countsAgree_of_bijective`). -/
+theorem hidingCountsOfRigid : HidingCountsOfRigid :=
+  fun hMGU _ _ _ _ hyp hRig =>
+    EnrichedObject.countsAgree_of_bijective (HidingExpansion.expansionClass _ _ hMGU hyp.subset)
+      (hidingExpansionClassSurjective hMGU hyp).1
+      (HidingRigidity.expansionClass_injective _ _ hMGU hyp.subset hyp.objective hyp.wellLabelled
+        hyp.opClosed_left hyp.avoids hRig)
+      (hidingExpansionClassSurjective hMGU hyp).2.2
 
 end TranscendentalSyntax.SourceStellar
