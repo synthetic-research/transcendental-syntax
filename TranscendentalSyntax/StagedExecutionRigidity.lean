@@ -1,0 +1,60 @@
+import TranscendentalSyntax.CyclicCovers
+import TranscendentalSyntax.StagedExecutionCounts
+
+/-!
+# Staged execution: rigidity in the tree case and the finite cases
+
+The paper's Section 4 (T1) asks for (Rig) to make the expansion on classes injective
+(`StagedExecutionClasses`), and gives cases where it holds: trees (Lemma `lem:rigidity`), and
+finitely many classes of `Ψ`, or of `Ψ′ ⊎ Ψ` under (L1) and (L2) (Proposition `prop:rig-finite`),
+which give the counts per entry (Corollary `cor:finite`). This module states these as targets,
+in advance, as propositions: `StagedRigidOfTrees`, `StagedRigidOfFinite`,
+`StagedRigidOfUnionFinite` and `StagedExpansionBijectiveOfFinite`. They are not proved yet.
+
+Scope: the ray-injective reconstruction of ES2022's execution (Def 2.27), with ES2022's
+correctness and saturation as maximality, under `hMGU`. The results are original, not a source's
+claim (#58 records 7523996610 and 7525354140).
+-/
+
+namespace TranscendentalSyntax.SourceStellar
+
+/-! ## The targets -/
+
+/-- **(Rig) for trees** (target, T1F-1: Lemma `lem:rigidity` applied to (Rig)): when no edge of
+the aligned diagram of any class of `Ψ` lies on a cycle, (Rig) holds, for any `Ψ′`. -/
+def StagedRigidOfTrees : Prop :=
+  ∀ {σ : Signature} (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists σ (Fin n))
+    {Ψ Ψ' : RawConstellation σ} {S : Bool → Nat → Prop},
+    (∀ κ : RayInjectiveCorrectSaturatedDiagram (quotientOfRaw Ψ) S,
+      ∀ e, ¬ (κ.aligned hMGU).diagram.graph.OnCycle e) →
+    Ψ.Rigid hMGU Ψ' S
+
+/-- **(Rig) when `Ex(Ψ)` is finite** (target, T1F-2: Proposition `prop:rig-finite`(1)): when `Ψ`
+has finitely many correct saturated classes, (Rig) holds, for any `Ψ′`. -/
+def StagedRigidOfFinite : Prop :=
+  ∀ {σ : Signature} (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists σ (Fin n))
+    {Ψ Ψ' : RawConstellation σ} {S : Bool → Nat → Prop},
+    Ψ.FiniteClasses S → Ψ.Rigid hMGU Ψ' S
+
+/-- **(Rig) when `Ex(Ψ′ ⊎ Ψ)` is finite** (target, T1F-3: Proposition `prop:rig-finite`(2)): with
+(L1) and (L2), when `Ψ′ ⊎ Ψ` has finitely many correct saturated classes, (Rig) holds. -/
+def StagedRigidOfUnionFinite : Prop :=
+  ∀ {σ : Signature} (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists σ (Fin n))
+    {Ψ Ψ' : RawConstellation σ} {S : Bool → Nat → Prop},
+    Ψ.ExposedLinkable Ψ' S → Ψ.PartnersSurvive hMGU Ψ' S →
+    (Ψ'.disjointUnion Ψ).FiniteClasses S → Ψ.Rigid hMGU Ψ' S
+
+/-- **The finite case** (target, T1F-4: Corollary `cor:finite`, as the bijection per entry): with
+`Ψ` and `Ψ′` objective, (Sep), (L1) and (L2), when `Ψ` or `Ψ′ ⊎ Ψ` has finitely many correct
+saturated classes, the expansion restricts to a bijection `S_e → U_e` for every entry `e`. -/
+def StagedExpansionBijectiveOfFinite : Prop :=
+  ∀ {σ : Signature} (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists σ (Fin n))
+    {Ψ Ψ' : RawConstellation σ} {S : Bool → Nat → Prop},
+    Ψ.Objective → Ψ'.Objective → Ψ.SeparatedFrom Ψ' S →
+    ∀ (hL1 : Ψ.ExposedLinkable Ψ' S) (hL2 : Ψ.PartnersSurvive hMGU Ψ' S),
+    (Ψ.FiniteClasses S ∨ (Ψ'.disjointUnion Ψ).FiniteClasses S) →
+    ∀ e : UnorderedAlphaStar σ,
+      Function.Injective (stagedExpansionWithEntry hMGU hL1 hL2 e) ∧
+        Function.Surjective (stagedExpansionWithEntry hMGU hL1 hL2 e)
+
+end TranscendentalSyntax.SourceStellar

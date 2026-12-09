@@ -289,6 +289,7 @@ TranscendentalSyntax.StagedExecutionClasses	TranscendentalSyntax/Stellar/Executi
 TranscendentalSyntax.StagedExecutionContraction	TranscendentalSyntax/Stellar/Execution	-
 TranscendentalSyntax.StagedExecutionCounts	TranscendentalSyntax/Stellar/Execution	-
 TranscendentalSyntax.StagedExecutionExpansion	TranscendentalSyntax/Stellar/Execution	-
+TranscendentalSyntax.StagedExecutionRigidity	TranscendentalSyntax/Stellar/Execution	-
 TranscendentalSyntax.StellarCorrectness	TranscendentalSyntax/Logic/Tests	-
 TranscendentalSyntax.StellarCorrectnessMix	TranscendentalSyntax/Logic/Tests	-
 TranscendentalSyntax.StructureIsomorphism	TranscendentalSyntax/ProofTheory/ProofNets	-
