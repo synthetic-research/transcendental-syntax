@@ -374,4 +374,138 @@ theorem unionHideStars : UnionHideStars (σ := σ) := fun hMGU X W A k =>
 
 end EnrichedObject
 
+/-! ## Objective values and (W1) -/
+
+/-- **A plain substitution keeps the colour at the head**: it keeps every head, and puts a plain
+term, which has no colour at its head, at a variable. -/
+theorem Term.headColour_subst_of_plain {μ : Nat → Term σ} (hμ : ∀ x, PlainTerm (μ x))
+    (t : Term σ) : (Term.subst μ t).headColour = t.headColour := by
+  cases t with
+  | var x => exact (hμ x).headColour_eq_none
+  | app head args => cases head <;> rfl
+
+namespace EnrichedClass
+
+variable {X : EnrichedObject σ} {B : Bool → Nat → Prop} {κ : EnrichedClass X B}
+
+/-- **A presentation of a class is saturated**, as its class is. -/
+theorem Presentation.saturatedAt (P : κ.Presentation) : X.SaturatedAt B P.diagram := by
+  have h := κ.property.1
+  rw [← P.represents] at h
+  exact (X.saturated_sourceDiagramOf B P.diagram).mp h
+
+/-- **A residual value is a plain instance of the value of `X` at its free port, and its label is
+the label of `X` there.** The value is the ray of the raw presentation at the free port, a renaming
+of the value of `X` there (`quotientOfRaw_eq_rename_at`), under the principal solution, whose terms
+are plain (`DiagramOver.PrincipalProblemSolution.plain_substitution`), as in the library's
+`RayInjectiveCorrectSaturatedDiagram.Presentation.output_toSource`. -/
+theorem Presentation.residual_plainInstance (P : κ.Presentation) (k : Fin P.residual.size) :
+    ∃ r : IndexedRay X.values
+        (P.diagram.diagram.presentation.map.vertex (P.diagram.freePortOrder.forward k).val.vertex),
+      r.index.val = (P.diagram.freePortOrder.forward k).val.position ∧
+        P.residual.label k = X.label
+          (P.diagram.diagram.presentation.map.vertex (P.diagram.freePortOrder.forward k).val.vertex)
+          r.index.val ∧
+        ∃ μ : Nat → Term σ, (∀ x, PlainTerm (μ x)) ∧ P.residual.value k = Term.subst μ r.value := by
+  obtain ⟨r, hr⟩ := P.diagram.rayAt_of_portAvailable (R := X.values) rfl
+    (P.diagram.freePortOrder.forward k).property.1
+  obtain ⟨ρ, hρ⟩ := quotientOfRaw_eq_rename_at P.diagram.identifies.symm
+    (P.diagram.diagram.presentation.map.vertex (P.diagram.freePortOrder.forward k).val.vertex)
+  refine ⟨r, hr, by rw [hr]; rfl, fun x => (P.solution.substitution
+      (P.diagram.freePortOrder.forward k).val.vertex (ρ.forward x)).toSource (ScopeCode.forFin _),
+    fun _ => PlainScopedTerm.toSource _ (P.solution.plain_substitution _ _), ?_⟩
+  change (ScopedTerm.subst P.solution.substitution
+      (P.diagram.freeRayTerm (P.diagram.freePortOrder.forward k))).toSource (ScopeCode.forFin _) = _
+  rw [DiagramOver.freeRayTerm_eq_rayTermOn, SourceDualDescent.toSource_subst_fromTerm]
+  unfold DiagramOver.rayTermOn
+  rw [← hr, RawConstellation.rayTermAt_rename hρ r, Term.subst_rename]
+
+/-- **A residual value is objective**, for objective values: a plain instance of an objective
+value (`ObjectiveRay.subst_plain`). -/
+theorem Presentation.residual_objective (P : κ.Presentation) (hobj : X.values.Objective)
+    (k : Fin P.residual.size) : ObjectiveRay (P.residual.value k) := by
+  obtain ⟨r, -, -, μ, hμ, heq⟩ := P.residual_plainInstance k
+  rw [heq]
+  exact (hobj r).subst_plain hμ
+
+/-- **A residual value is an instance of its label with the same colour at the head**, for values
+meeting (W1): an instance of the value of `X` at the free port, itself an instance of its label,
+and a plain instance keeps the head (`Term.headColour_subst_of_plain`). -/
+theorem Presentation.residual_labelled (P : κ.Presentation) (hwl : X.WellLabelled)
+    (k : Fin P.residual.size) : LabelledRay (P.residual.value k) (P.residual.label k) := by
+  obtain ⟨r, -, hl, μ, hμ, heq⟩ := P.residual_plainInstance k
+  obtain ⟨hh, ν, hν⟩ := hwl r
+  rw [heq, hl]
+  exact ⟨(Term.headColour_subst_of_plain hμ r.value).trans hh, fun x => Term.subst μ (ν x),
+    (SourceDualDescent.subst_subst μ ν _).symm.trans (congrArg (Term.subst μ) hν)⟩
+
+end EnrichedClass
+
+namespace EnrichedObject
+
+theorem residualPlainInstance : ResidualPlainInstance (σ := σ) := fun _ _ _ P k =>
+  P.residual_plainInstance k
+
+variable {X : EnrichedObject σ} {hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists σ (Fin n)}
+
+/-- **A ray of `Hide_A(X)` is at a position of a class's chosen residual**, at the class's code,
+with the residual's value and label there. -/
+theorem hide_ray_residual {A : Bool → Nat → Prop} {k : Nat}
+    (r : IndexedRay (X.hide hMGU A).values k) :
+    ∃ (κ : EnrichedClass X A) (j : Fin (κ.chosenPresentation hMGU).residual.size),
+      κ.val.val.natCode = k ∧ r.value = (κ.chosenPresentation hMGU).residual.value j ∧
+        (X.hide hMGU A).label k r.index.val = (κ.chosenPresentation hMGU).residual.label j := by
+  obtain ⟨κ, rfl⟩ := (X.hide_values_isSome_iff hMGU A k).mp (by rw [r.found]; rfl)
+  exact ⟨κ, ⟨r.index.val, hide_ray_lt r⟩, rfl, hideRay_value r, hideRay_label r⟩
+
+variable (X hMGU)
+
+/-- **Hiding keeps objective values** (`EnrichedClass.Presentation.residual_objective`). -/
+theorem hide_objective (A : Bool → Nat → Prop) (hobj : X.values.Objective) :
+    (X.hide hMGU A).values.Objective := by
+  intro k r
+  obtain ⟨κ, j, -, hv, -⟩ := hide_ray_residual r
+  rw [hv]
+  exact (κ.chosenPresentation hMGU).residual_objective hobj j
+
+/-- **Hiding keeps (W1)** (`EnrichedClass.Presentation.residual_labelled`). -/
+theorem hide_wellLabelled (A : Bool → Nat → Prop) (hwl : X.WellLabelled) :
+    (X.hide hMGU A).WellLabelled := by
+  intro k r
+  obtain ⟨κ, j, -, hv, hl⟩ := hide_ray_residual r
+  rw [hv, hl]
+  exact (κ.chosenPresentation hMGU).residual_labelled hwl j
+
+/-- **`Hide_{A′}(X)` meets the hypotheses of hiding adequacy when `X` does**: objective values,
+(W1), and objective templates (`hide_supportObjective`); the rest is about the context and the
+selections. -/
+theorem hidingHypotheses_hide {W : EnrichedObject σ} {A' A B : Bool → Nat → Prop}
+    (h : HidingHypotheses X W A B) : HidingHypotheses (X.hide hMGU A') W A B :=
+  ⟨X.hide_objective hMGU A' h.objective, X.hide_wellLabelled hMGU A' h.wellLabelled,
+    X.hide_supportObjective hMGU A' h.objective h.wellLabelled h.supportObjective,
+    h.contextObjective, h.contextWellLabelled, h.contextSupportObjective, h.opClosed_left,
+    h.opClosed_right, h.subset, h.avoids⟩
+
+theorem hideObjective : HideObjective (σ := σ) := fun hMGU X A =>
+  X.hide_objective hMGU A
+
+theorem hideWellLabelled : HideWellLabelled (σ := σ) := fun hMGU X A =>
+  X.hide_wellLabelled hMGU A
+
+theorem hideHidingHypotheses : HideHidingHypotheses (σ := σ) := fun hMGU X _ _ _ _ =>
+  X.hidingHypotheses_hide hMGU
+
+/-! ## The obligations of the union -/
+
+/-- **`O(Hide_A(X) ⊎ W) = O(X ⊎ W)`**: the obligations of a union are its sides'
+(`obligation_union_iff`), and hiding keeps them (`obligation_hide_iff`). -/
+theorem obligation_hide_union_iff (W : EnrichedObject σ) (A : Bool → Nat → Prop) {t : Term σ} :
+    ((X.hide hMGU A).union W).Obligation t ↔ (X.union W).Obligation t := by
+  rw [obligation_union_iff, obligation_union_iff, X.obligation_hide_iff hMGU A]
+
+theorem hideUnionObligations : HideUnionObligations (σ := σ) := fun hMGU X W A _ =>
+  X.obligation_hide_union_iff hMGU W A
+
+end EnrichedObject
+
 end TranscendentalSyntax.SourceStellar
