@@ -693,4 +693,41 @@ theorem freePort_value_not_dual_union (W : EnrichedObject σ) {A : Bool → Nat 
 
 end EnrichedObject
 
+/-! ## Example `ex:enriched`(1)
+
+The interface applies to the paper's example: `ι(Ψ)`, for `Ψ = [−c(X), +e(X)] + [+c(a)]`, hides `c`
+against `ι(T)`, `T = [−e(b)] + [d]` (`EnrichedExample.module_hidingHypotheses`). -/
+
+namespace EnrichedExample
+
+/-- **`Hide_c(ι(Ψ))` meets the hypotheses of hiding adequacy against `ι(T)`**, as `ι(Ψ)` does. -/
+theorem hide_module_hidingHypotheses
+    (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists signature (Fin n)) :
+    HidingHypotheses ((EnrichedObject.embed module).hide hMGU privateC)
+      (EnrichedObject.embed context) privateC all :=
+  (EnrichedObject.embed module).hidingHypotheses_hide hMGU module_hidingHypotheses
+
+/-- **Step 0 on the example**: an edge dual for `c` of a diagram over `ι(Ψ) ⊎ ι(T)` joins two stars
+of `ι(Ψ)`. -/
+theorem module_dualEdgeEven
+    (δ : DiagramOver (quotientOfRaw ((EnrichedObject.embed module).union
+      (EnrichedObject.embed context)).values) all) (e : Fin δ.graph.edgeCount)
+    (h : Dual privateC (δ.diagram.presentation.map.edge e).left.value
+      (δ.diagram.presentation.map.edge e).right.value) :
+    (δ.diagram.presentation.map.edge e).source % 2 = 0 ∧
+      (δ.diagram.presentation.map.edge e).target % 2 = 0 :=
+  EnrichedObject.unionDualEdgeEven _ _ _ _ δ e context_avoids h
+
+/-- **No edge of a diagram over `Hide_c(ι(Ψ)) ⊎ ι(T)` is dual for `c`.** -/
+theorem hide_module_edgesNotDual
+    (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists signature (Fin n))
+    (δ : DiagramOver (quotientOfRaw (((EnrichedObject.embed module).hide hMGU privateC).union
+      (EnrichedObject.embed context)).values) all) (e : Fin δ.graph.edgeCount) :
+    ¬ Dual privateC (δ.diagram.presentation.map.edge e).left.value
+      (δ.diagram.presentation.map.edge e).right.value :=
+  EnrichedObject.hideUnionEdgesNotDual hMGU _ _ _ _ δ e module_hidingHypotheses.objective
+    module_hidingHypotheses.wellLabelled context_avoids
+
+end EnrichedExample
+
 end TranscendentalSyntax.SourceStellar
