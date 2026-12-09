@@ -1,4 +1,6 @@
 import TranscendentalSyntax.Terms.TotalUnification
+import TranscendentalSyntax.Terms.UnificationTermination
+import TranscendentalSyntax.Terms.ExecutableUnifier
 
 /-!
 # Study 21 — Direct well-founded finite unifier
@@ -18,7 +20,7 @@ namespace RecursiveUnification
 universe u
 variable {Symbol : Type u} [DecidableEq Symbol]
 
-open FiniteUnification UnificationDecision ExecutableUnifier
+open FiniteUnification ExecutableUnifier
 open UnificationProgress UnificationTermination TotalUnification
 open UnificationObstructions
 

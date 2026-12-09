@@ -1,4 +1,5 @@
 import TranscendentalSyntax.Terms.TotalExecutableUnifier
+import TranscendentalSyntax.Terms.UnificationStableStatus
 import TranscendentalSyntax.BinaryUnifierCorrespondence
 import TranscendentalSyntax.Syntax
 import TranscendentalSyntax.ConstellationIdentity
