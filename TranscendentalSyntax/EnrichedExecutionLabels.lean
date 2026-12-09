@@ -1,4 +1,5 @@
 import TranscendentalSyntax.EnrichedExecution
+import TranscendentalSyntax.PartialExecutionContraction
 
 /-!
 # Enriched execution: the paper's diagrams, read on labels
@@ -411,5 +412,132 @@ def ClassesCorrespond : Prop :=
         Nonempty (DiagramOverCorrespondence δ ε)
 
 end EnrichedObject
+/-! ## The edge lemmas -/
+
+/-- **Forget the scopes** of a scoped term, sending every variable to `0`. It commutes with the
+term constructors, so it keeps equalities: equal instances in scopes give equal instances. -/
+def ScopedTerm.forgetScopes {ι : Type} : ScopedTerm σ ι → Term σ
+  | .var _ _ => .var 0
+  | .app head args => .app head (fun i => forgetScopes (args i))
+
+/-- Forgetting the scopes of an instance of a term placed in one scope gives an instance of the
+term. -/
+theorem ScopedTerm.forgetScopes_subst_fromTerm {ι : Type} (θ : ι → Nat → ScopedTerm σ ι)
+    (v : ι) (t : Term σ) :
+    (ScopedTerm.subst θ (ScopedTerm.fromTerm v t)).forgetScopes =
+      Term.subst (fun x => (θ v x).forgetScopes) t := by
+  induction t with
+  | var x => rfl
+  | app head args ih =>
+      change Term.app head
+          (fun i => (ScopedTerm.subst θ (ScopedTerm.fromTerm v (args i))).forgetScopes) =
+        Term.app head (fun i => Term.subst (fun x => (θ v x).forgetScopes) (args i))
+      exact congrArg (Term.app head) (funext ih)
+
+/-- A term whose head colour is `(p, f)` is that colour applied to arguments. -/
+theorem Term.eq_app_of_headColour {t : Term σ} {p : Bool} {f : Nat}
+    (h : t.headColour = some (p, f)) :
+    ∃ (hf : σ.colourable f) (args : Fin (σ.arity f) → Term σ),
+      t = .app (.colour p f hf) args := by
+  cases t with
+  | var x => cases h
+  | app head args =>
+      cases head with
+      | plain g => cases h
+      | colour q g hg =>
+          have hq : q = p ∧ g = f := Prod.mk.inj (Option.some.inj h)
+          obtain ⟨rfl, rfl⟩ := hq
+          exact ⟨hg, args, rfl⟩
+
+/-- **An objective ray with a colour of `B` is a colour of `B` applied to plain arguments.** -/
+theorem ObjectiveRay.selected_head {B : Bool → Nat → Prop} {r : Term σ} (hr : ObjectiveRay r)
+    (h : HasSelectedColour B r) :
+    ∃ (p : Bool) (f : Nat) (hf : σ.colourable f) (args : Fin (σ.arity f) → Term σ),
+      r = .app (.colour p f hf) args ∧ (∀ i, PlainTerm (args i)) ∧ B p f := by
+  rcases hr with hr | ⟨p, f, hf, args, rfl, hargs⟩
+  · exact (PlainTerm.not_hasSelectedColour hr h).elim
+  refine ⟨p, f, hf, args, rfl, hargs, ?_⟩
+  rcases h with h | ⟨i, hi⟩
+  · exact h
+  · exact (PlainTerm.not_hasSelectedColour (hargs i) hi).elim
+
+/-- **A term with a selected colour has the head of its instances**: it is not a variable. -/
+theorem Term.colourHead_of_subst {B : Bool → Nat → Prop} {t : Term σ}
+    (ht : HasSelectedColour B t) (μ : Nat → Term σ) {p : Bool} {f : Nat} {hf : σ.colourable f}
+    {args : Fin (σ.arity f) → Term σ} (h : Term.subst μ t = .app (.colour p f hf) args) :
+    ∃ args' : Fin (σ.arity f) → Term σ, t = .app (.colour p f hf) args' := by
+  cases t with
+  | var x => exact ht.elim
+  | app head args' =>
+      have hhead : head = .colour p f hf := by injection h
+      subst hhead
+      exact ⟨args', rfl⟩
+
+namespace EnrichedObject
+
+variable (X : EnrichedObject σ) (B : Bool → Nat → Prop)
+
+/-- **Value-dual rays have label-dual labels**, for objective values meeting (W1). A label is
+more general than its value, so the labels are dual if they have selected colours (F1,
+`SourceDualDescent.dual_of_subst`). They do: a value dual for `B` is objective, so it is a colour
+of `B` applied to plain arguments (`ObjectiveRay.selected_head`), and (W1) gives its label the
+same colour at the head. -/
+theorem edgeValueLabel (hobj : X.values.Objective) (hwl : X.WellLabelled) :
+    X.EdgeValueLabel B := by
+  intro i j r s h
+  obtain ⟨hhr, μ, hμ⟩ := hwl r
+  obtain ⟨hhs, ν, hν⟩ := hwl s
+  have hsel : ∀ {k : Nat} (t : IndexedRay X.values k) (ℓ : Term σ),
+      t.value.headColour = ℓ.headColour → HasSelectedColour B t.value →
+        HasSelectedColour B ℓ := by
+    intro k t ℓ hh ht
+    obtain ⟨p, f, hf, args, heq, -, hp⟩ := (hobj t).selected_head ht
+    rw [heq] at hh
+    obtain ⟨hf', args', rfl⟩ := Term.eq_app_of_headColour hh.symm
+    exact Or.inl hp
+  refine SourceDualDescent.dual_of_subst B μ ν _ _ (hsel r _ hhr h.1) (hsel s _ hhs h.2.1) ?_
+  rw [hμ, hν]
+  exact h
+
+/-- **Label-dual labels whose values' underlying equation has a solution, each value in the scope
+of a vertex, have dual values**, for objective values that are instances of their labels. The
+labels' duality selects their head colours, which the values share, so each value is a colour of
+`B` applied to plain arguments (`ObjectiveRay.selected_head`), and the two colours are opposite.
+Forgetting the scopes of the solution (`ScopedTerm.forgetScopes`) gives one instance of each
+value's underlying term, and two such instances that agree give the duality
+(`dual_prefix_of_erased_instances`). For a loop the two scopes are one: its two values are solved
+in one scope, hence also renamed apart. Only the instance part of (W1) is used. -/
+theorem edgeLabelValue (hobj : X.values.Objective) (hwl : X.WellLabelled) :
+    X.EdgeLabelValue B := by
+  intro ι θ a b i j r s hd hsol
+  obtain ⟨-, μ, hμ⟩ := hwl r
+  obtain ⟨-, ν, hν⟩ := hwl s
+  have hr : HasSelectedColour B r.value := by
+    rw [← hμ]
+    exact hd.1.subst μ
+  have hs : HasSelectedColour B s.value := by
+    rw [← hν]
+    exact hd.2.1.subst ν
+  obtain ⟨p, f, hf, u, hu, hpu, hp⟩ := (hobj r).selected_head hr
+  obtain ⟨q, g, hg, v, hv, hpv, hq⟩ := (hobj s).selected_head hs
+  obtain ⟨u', hu'⟩ := Term.colourHead_of_subst hd.1 μ (hμ.trans hu)
+  obtain ⟨v', hv'⟩ := Term.colourHead_of_subst hd.2.1 ν (hν.trans hv)
+  have hpq : p = !q ∧ f = g := by
+    obtain ⟨-, -, θ', heq⟩ := hd
+    rw [hu', hv'] at heq
+    injection heq with hhead
+    injection hhead with h1 h2
+    exact ⟨h1, h2⟩
+  obtain ⟨hpq, hfg⟩ := hpq
+  subst hfg
+  have hqp : q = !p := by rw [hpq, Bool.not_not]
+  subst hqp
+  have h := congrArg ScopedTerm.forgetScopes hsol
+  rw [ScopedTerm.forgetScopes_subst_fromTerm, ScopedTerm.forgetScopes_subst_fromTerm, hu, hv] at h
+  rw [hu, hv]
+  exact dual_prefix_of_erased_instances B p f hf u v hpu hpv hp hq _ _ h
+
+end EnrichedObject
+
 
 end TranscendentalSyntax.SourceStellar
