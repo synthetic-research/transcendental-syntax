@@ -63,7 +63,7 @@ union is a component of its edges between stars of `Ψ`.
   - **(Inst) for ground rays** (`groundInstancesKeepLinks_holds`,
     `RawConstellation.instancesKeepLinks_of_ground`): a ground template is fixed by the principal
     solution, and the rays of any presentation of `Ψ` are renamings of its rays, so ground too
-    (`Term.Ground.of_rename`).
+    (`Term.Ground.of_rename`, in `TermVariables`, moved there by #58 record 7540818610).
   - **Theorem A1 from the lifts** (`stagedEntriesAgree_of_lifts`), and from the surjection
     (`stagedEntriesAgree_of_surjective`).
 
@@ -87,7 +87,7 @@ notions it mentions: the classes and their presentations, and the execution, whi
 presentations and representatives (`rayInjectiveExecution`, `rayInjectiveExecutionRaw`). So does
 every theorem about them. The proofs of (L2) and of (Inst) for ground rays also choose, through the
 class at an occurrence (`execClass`, `RayInjectiveCorrectSaturatedDiagram.aligned`) and the ray at
-a free port (`DiagramOver.freeRay`). `Term.Ground.of_rename` uses no axiom.
+a free port (`DiagramOver.freeRay`).
 
 Scope: the ray-injective reconstruction of ES2022's execution (Def 2.27), with ES2022's correctness
 and saturation as maximality (`rayInjectiveSaturated_iff_freePort_not_linkable`), under `hMGU`. The
@@ -163,12 +163,6 @@ end Conditions
 section Instances
 
 variable {σ : Signature} {Ψ Ψ' : RawConstellation σ} {S : Bool → Nat → Prop}
-
-/-- **A term whose renaming is ground is ground**: renaming keeps every variable occurrence. -/
-theorem Term.Ground.of_rename {ρ : Nat → Nat} {t : Term σ} (h : Term.Ground (Term.rename ρ t)) :
-    Term.Ground t :=
-  Term.ground_iff_forall_not_hasVar.mpr fun x hx =>
-    Term.ground_iff_forall_not_hasVar.mp h (ρ x) (hx.rename ρ)
 
 /-- **(Inst) gives (L1)**: an exposed value that is dual to every ray of `Ψ′` its template is dual
 to is dual to one as soon as its template is. -/

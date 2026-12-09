@@ -572,6 +572,31 @@ class RatchetTest(unittest.TestCase):
         self.assertEqual(quiet_main(["check", str(head), "--base", str(base), "--map", str(map_file)]), 0)
         self.assertEqual(quiet_main(["check", str(head), "--base", str(base)]), 1)
 
+    def test_declaration_move_uses_the_identity_map(self):
+        # migration_check.py writes an empty map for a declaration move: no module is renamed.
+        base = complete_tree(self, files=BREAK, exceptions=[EXCEPTION])
+        empty = Path(base, "module-map.tsv")
+        empty.write_text("", encoding="utf-8")
+        self.assertEqual(read_module_map(empty), {})
+        # A declaration moves into Proofs, which keeps its import and its exception.
+        kept = complete_tree(self, files={"TranscendentalSyntax/Proofs.lean":
+                                          BREAK["TranscendentalSyntax/Proofs.lean"] + "def q := 2\n"},
+                             exceptions=[EXCEPTION])
+        # The declaration that needed Diagrams moves out of Proofs, and the exception goes.
+        dropped = complete_tree(self, files={"TranscendentalSyntax/Proofs.lean": "def p := 1\n"})
+        # The declaration that needed Diagrams moves into Syntax, which then needs Proofs:
+        # Unification -> ProofTheory, a new exception.
+        needed = ("TranscendentalSyntax.Syntax", "TranscendentalSyntax.Proofs")
+        added = complete_tree(self, files={"TranscendentalSyntax/Syntax.lean":
+                                           "import TranscendentalSyntax.Proofs\ndef x := 1\n"},
+                              exceptions=[needed])
+        for head in (kept, dropped, added):
+            self.assertEqual(full_check(head), [])
+        for head, status in ((kept, 0), (dropped, 0), (added, 1)):
+            with self.subTest(head=head):
+                self.assertEqual(quiet_main(["check", str(head), "--base", str(base), "--map", str(empty)]), status)
+        self.assertNew(added, base, {}, needed)
+
     def test_base_before_s0_is_skipped(self):
         base = complete_tree(self, drop=["docs/module-units.tsv", "docs/layering-exceptions.tsv",
                                          "docs/architecture.md"])
