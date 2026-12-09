@@ -45,6 +45,8 @@
 \usepackage{array}
 \usepackage{longtable}
 \usepackage{tabularx}
+% Let long addresses break after hyphens too.
+\PassOptionsToPackage{hyphens}{url}
 \usepackage{hyperref}
 
 % Table columns: paragraphs set ragged right, of the given width.
@@ -113,6 +115,9 @@
   }
 \ExplSyntaxOff
 \newcommand{\leanbreak}{\penalty50\relax}
+% A pointer to the project's research notes: comment #1 on issue 58 of the
+% library's repository.
+\newcommand{\notescite}[1]{\cite[comment~#1]{TSNotes}}
 % A link drawn in words: two linked stars joined by a dash marked with the
 % colour of the link.
 \newcommand{\lk}[1]{\mathrel{\overset{#1}{\text{---}}}}
@@ -526,8 +531,8 @@ vertices)'' \cite[p.~13]{EngSeiller2022}, whose vertices are the rays of the
 diagram tagged with their stars. Read with occurrences of rays as vertices,
 this leaves no saturated diagram with an edge
 (\lean{not\_structurallySaturated\_of\_edge}); the other literal readings are
-analysed in the source audit (record 7522064441) and contradict the paper's own
-examples of infinite executions. All diagrams in this paper are
+analysed in our audit of the sources \notescite{7522064441} and contradict
+the paper's own examples of infinite executions. All diagrams in this paper are
 ray-injective.
 % The source audit's analysis (record 7522064441) of the other literal
 % readings of Def 2.16 is a
@@ -910,8 +915,8 @@ position~2 with $d$, or the converse, gives two classes.
 
 % Ragged right: the long Lean names leave justified lines too loose.
 \begin{leanpar}
-These examples are checked by hand, and by bounded enumeration, in record
-7523996610. In Lean, the triples $A'$ and $B$
+These examples are checked by hand, and by bounded enumeration, in the
+project's notes \notescite{7523996610}. In Lean, the triples $A'$ and $B$
 (\lean{AssociativityWithoutSharingCounterexample.competitionClassesNotAssoc\_holds},
 \lean{AssociativityWithoutSharingCounterexample.stuckNotAssoc\_holds}) give
 items~1 of Example~\ref{ex:competition} and~2 of Example~\ref{ex:eligibility} as
@@ -964,8 +969,9 @@ of $\Psi'$ is itself stuck, as in Lemma~\ref{lem:stuck}.
 Table~\ref{tab:audit} lists the compositional statements of ES2022 and of the
 thesis that fail as printed, on the reconstruction of
 Section~\ref{sec:calculus}, with witnesses that meet their premises. It is
-drawn from the source audit (record 7522064441) and the
-repository's index of findings. A dagger marks the premises whose satisfaction
+drawn from our audit of the sources \notescite{7522064441} and from the
+library's index of findings (\nolinkurl{docs/findings.md} in \cite{TSRepo}). A
+dagger marks the premises whose satisfaction
 we check by hand: neither Definition~3.15 of ES2022 nor \S64.7 of the thesis is
 formalised as such.
 
@@ -1129,10 +1135,11 @@ third constellation is inert
 empties the set of \S64.7 is our reading. The two-party premise of \S69.46,
 $\Cap_C(\Phi_a, \Phi_b) = \emptyset$, read over $\Phi_a \uplus \Phi_b$ as its
 notation suggests, holds for the witnesses of Corollary~5.22 under every
-reading, since their $\Phi_a$ and $\Phi_b$ do not link to each other (record
-7522064441); read over $\Phi_f \uplus \Phi_a \uplus \Phi_b$ with walks, it would
-exclude them. For the two consumption triples Lean proves that no ray of
-$\Phi_a$ is dual to a ray of $\Phi_b$ (\lean{RawConstellation.NoLinkAcross}),
+reading, since their $\Phi_a$ and $\Phi_b$ do not link to each other
+\notescite{7522064441}; read over $\Phi_f \uplus \Phi_a \uplus \Phi_b$ with
+walks, it would exclude them. For the two consumption triples Lean proves that
+no ray of $\Phi_a$ is dual to a ray of $\Phi_b$
+(\lean{RawConstellation.NoLinkAcross}),
 again as a surrogate for the premise. Two-party premises are delicate in
 general: read with walks, a single link between $\Phi$ and $\Phi'$ makes both of
 its rays shared, so the premise forbids all interaction between the parties.
@@ -1163,9 +1170,9 @@ required by another constellation'' \cite[\S64.1, p.~300]{Eng2023}. For
 associativity, ES2022 notes: ``We need a restriction on the interaction between
 constellations as in Seiller's works [98, Proposition 12][99, Theorem 24] where
 the same problem exists'' \cite[p.~50]{EngSeiller2022}, where [98] and [99] are
-\cite{Seiller2012IGM} and \cite{Seiller2016IGA}. In the sources searched by the
-related-work survey (record 7522065264), we did not find drop-out or
-instantiation as separate routes, the failure of confluence at
+\cite{Seiller2012IGM} and \cite{Seiller2016IGA}. In the sources searched by our
+survey of the literature (Section~\ref{sec:related}), we did not find
+drop-out or instantiation as separate routes, the failure of confluence at
 $\Phi' = \emptyset$, the effect on multiplicities, or the observation that
 three-way premises are vacuous when one party is inert. The thesis does use the
 mechanism behind drop-out, non-saturation, to erase a constellation by design:
@@ -1176,8 +1183,8 @@ its black holes \cite[\S62.5, pp.~294--295]{Eng2023}.
 Some further statements fail only under particular readings (thesis
 \S\S69.8 and~69.31 under the narrow reading of \S64.7, a signed-selection
 instance of Theorem~3.18) or for reasons unrelated to composition (ES2022's
-Lemmas~6.5 and~6.6, which concern divergent tests). The source audit lists them;
-we do not discuss them here.
+Lemmas~6.5 and~6.6, which concern divergent tests). Our audit of the sources
+lists them \notescite{7522064441}; we do not discuss them here.
 
 % ===========================================================================
 \section{Conditions for compositionality}\label{sec:conditions}
@@ -1752,8 +1759,8 @@ satisfies associativity up to presentation.
 % step of its proof: Lean groundInstancesKeepLinks_holds.
 
 Corollary~\ref{cor:ground} proves, without any locatedness hypothesis, a
-claim of an earlier hand sketch on the repository's issue tracker (record
-7413578980), which assumed locatedness and finitely many classes on each side.
+claim of an earlier hand sketch in the project's notes \notescite{7413578980},
+which assumed locatedness and finitely many classes on each side.
 With variables, \Sep{} and \Htwo{} do not suffice: the instantiation example of
 Example~\ref{ex:eligibility} satisfies both, but not \Inst. Replacing its
 $+e(X)$ by $+e(Y)$ restores \Hbr, hence \Inst, and the two sides agree:
@@ -1967,9 +1974,10 @@ hypotheses by semantic conditions that are irredundant
 The library also proves associativity, the trefoil property and the
 adjunction on colour-separated linear pairs, where each ray has at most one
 partner (\lean{Locations.LinearPair.executionAssoc\_entries},
-\lean{Locations.LinearPair.trefoil\_orthogonalFin}). Agent SPEC reports that
-Theorem~\ref{thm:surjection} and Proposition~\ref{prop:split} subsume the
-results on entries and on counts for linear pairs. Colour separation with at
+\lean{Locations.LinearPair.trefoil\_orthogonalFin}). A sketch in one of the
+project's notes \cite[Section~9.1]{TSSpec}, not checked here, argues that
+items~(1) and~(3) of Corollary~\ref{cor:surjection} subsume the results on
+entries and on counts for linear pairs. Colour separation with at
 most one partner supplies \Sep; locatedness supplies \Inst, hence \Lone; with
 at most one partner and finite support, its renaming links give
 normalisation, hence \Ltwo{} by Proposition~\ref{prop:instantiation}; and
@@ -1978,7 +1986,9 @@ partner for each ray and still fails, because it is not located.
 % status: hand, reported (SPEC, record 7527128604), the note's Section 9.1,
 % "modulo my reading of the Lean statements"; not checked by the
 % coordinator. The question was an open item of the coordinator's check,
-% record 7523996610.
+% record 7523996610. The note is TSSpec in the bibliography. Its A1 and A2
+% are CMP's Theorems A1 and A2, items (1) and (3) of cor:surjection; an
+% earlier draft named Theorem thm:surjection and Proposition prop:split.
 
 % ===========================================================================
 \section{Enriched execution}\label{sec:enriched}
@@ -2046,18 +2056,19 @@ A \emph{module} is a constellation $\Psi$ in the objective fragment with a
 selection $P$ closed under $\op$, its \emph{private} colours; every other colour
 is \emph{public}. A \emph{context} is a constellation in which no colour of $P$
 occurs; it may use any other colour, fresh ones included, and uncoloured rays.
-The contexts of the earlier note (record 7523996610) use only uncoloured rays
-and the public colours that occur in $\Psi$; we call them \emph{narrow}. We
-write $\Ex_P(\Psi)$ for the execution of $\Psi$ with the selection $P$: it
+The contexts of the project's earlier notes \notescite{7523996610} use only
+uncoloured rays and the public colours that occur in $\Psi$; we call them
+\emph{narrow}. We write $\Ex_P(\Psi)$ for the execution of $\Psi$ with the
+selection $P$: it
 executes the private colours and leaves the public rays open.
 Section~\ref{sec:public-links} shows why public links must stay open: in the
 cases stated there, executing one in advance changes what some context
 observes.
 
 The candidates were judged against four criteria, fixed before any
-construction (record 7523996610). For an enrichment $\Exh$, with a composition
-with contexts and a projection that executes an enriched object with no
-context:
+construction \notescite{7523996610}. For an enrichment $\Exh$, with a
+composition with contexts and a projection that executes an enriched object
+with no context:
 \begin{description}
 \item[(N1) normal form] no link remains between two private rays of
   $\Exh(\Psi)$, and $\Exh$ is idempotent up to redundant support;
@@ -2652,8 +2663,9 @@ colour $z$, which occur only in stubs.
 The hypothesis that $z$ is selected is needed: with $z$ unselected, the stub of
 a template that nothing links to would be a class on its own. So stubs encode
 the support for a final execution, and hiding is defined on the pair
-$(R, \Sigma)$ itself. In the earlier note (record 7523996610), contextual
-adequacy was proved directly for two stub encodings, against narrow contexts.
+$(R, \Sigma)$ itself. In the project's earlier notes \notescite{7523996610},
+contextual adequacy was proved directly for two stub encodings, against narrow
+contexts.
 
 \begin{theorem}[Ground stubs]\label{thm:B1}
 Let $\Psi$ be a ground module and
@@ -2679,7 +2691,8 @@ and $\eqN$ holds when every class of $\Psi$ for $P$ is a tree.
 \end{theorem}
 % status: hand proof, checked (record 7523996610)
 
-The proofs in record 7523996610 are those of Section~\ref{sec:conditions}, with
+The proofs of Theorems~\ref{thm:B1} and~\ref{thm:B2} in those notes
+\notescite{7523996610} are those of Section~\ref{sec:conditions}, with
 the components of the private links as blocks and the context added at the
 second stage. In the present terms, $\Exlab$ is the execution of
 Definition~\ref{def:enriched-execution}, Theorem~\ref{thm:B2} is
@@ -2732,8 +2745,9 @@ not survive this, and must be read on values.
 
 \paragraph{Plain constellations with private links.}
 For instantiated labels a plain constellation can do the same job at the price
-of private links. A gadget from the project's notes (records 7523996610
-and 7527128604) replaces a labelled star $s$ whose labels
+of private links. A gadget from the project's notes
+(\notescite{7523996610} and \cite[Section~7]{TSSpec}) replaces a labelled
+star $s$ whose labels
 $\ell_1, \ldots, \ell_n$ have values $v_1, \ldots, v_n$, not all renamings of
 them, by two plain stars
 \[
@@ -2794,8 +2808,8 @@ execution, which fails as printed (Table~\ref{tab:audit}). The hypothesis on
 $\Phi'$ cannot be dropped: with $\Phi = [+b] + [-b]$, $\Phi' = [-b, d]$ and
 $B = \{b\}$, the union gives $\{[\,], [d]\}$ and the enriched side $\{[\,]\}$,
 because $[-b, d]$ stays linkable through the support while its only partner was
-consumed. This is competition, as in the source audit's triple $A^*$
-(Section~\ref{sec:public-links}). Under the library's hypotheses, semantic
+consumed. This is competition, as in the triple $A^*$ of
+Section~\ref{sec:public-links}. Under the library's hypotheses, semantic
 separation and normalisation for $B$, labels and support are redundant, and
 plain and enriched execution agree: semantic separation guards against
 instantiation, and normalisation against drop-out. This explains the library's
@@ -3284,7 +3298,8 @@ diagram; so no class contains $[p_r, m]$, and no entry contains $m$. In both
 cases the sets of entries differ from the union's.
 \end{proof}
 
-The source audit's triple $A^* = ([-c, d], [+c] + [-c], G)$ is
+The triple $A^* = ([-c, d], [+c] + [-c], G)$ of our audit of the sources
+\notescite{7522064441} is
 Theorem~\ref{thm:C1prime} in miniature. The union gives $\{[d], [\,], G\}$.
 Sealing $[+c] + [-c]$ with a stub, next to $G$, and testing against $[-c, d]$
 gives $\{[\,], G\}$: keeping eligibility does not repair competition, even on
@@ -3466,8 +3481,8 @@ but yields $[a, d]$ twice against $T$, as in Example~\ref{ex:symmetry}, and so
 does the enriched execution, whose hidden class $C_2$ has a rotation that moves
 its public ports (Example~\ref{ex:hiding-twice}). Keeping
 the symmetry would need data about the automorphisms of the boundary, as in
-earlier boundary-group summaries (record 7417029025); we defer this
-reconstruction.
+the project's earlier notes, which summarise boundaries by their automorphism
+groups \notescite{7417029025}; we defer this reconstruction.
 
 \subsection{With variables, a plain constellation needs an internal link}\label{sec:variables}
 
@@ -3564,7 +3579,8 @@ the solution, diverge, and a constellation records only values.
 % 2026); other sources are paraphrased from the survey, which marks what it
 % read in full, read in part, or saw as an abstract only.
 
-This section relies on a survey of the literature made for this paper. Its
+This section relies on a survey of the literature made for this paper
+\notescite{7522065264}. Its
 verdicts concern the sources it searched: the stellar sources (ES2020,
 ES2022, Eng's thesis and his other papers and prototypes, Girard's
 \emph{Transcendental Syntax} series), the neighbouring work on interaction
@@ -3671,7 +3687,7 @@ On the triples of Section~\ref{sec:mechanisms}, the two bracketings of the
 triple $B$ and its union all have an empty closed part, so explicit forms agree
 there but lose $G$; in the triple $A$, whose right bracketing fails \Sep, the
 right bracketing has one closed class where the union has two (computed,
-record 7523996610).
+\notescite{7523996610}).
 % Computed by agent CMP (record 7523996610), not checked by hand: on A,
 % union {[] x2}, right bracketing {[] x1}, left agrees; on B, everything
 % is empty.
@@ -3863,8 +3879,9 @@ experimental proof of concept.
 % Ragged right: the long Lean names leave justified lines too loose.
 \begin{leanpar}
 The reconstruction of Section~\ref{sec:calculus} is formalised in Lean~4, in the
-library that accompanies this paper: objective rays and constellations,
-selections closed under $\op$, ray-injective diagrams, ES2022's correctness,
+library that accompanies this paper \cite{TSRepo}: objective rays and
+constellations, selections closed under $\op$, ray-injective diagrams,
+ES2022's correctness,
 saturation as maximality, and execution both as a constellation of
 actualisations and as a set of entries. The witnesses of
 Section~\ref{sec:obstructions} are proved against these definitions. The
@@ -3879,13 +3896,17 @@ associativity and the trefoil property for colour-separated linear pairs
 \end{leanpar}
 
 Tables~\ref{tab:corr-a} and~\ref{tab:corr-b} give the status of each result.
-``Lean'' names a declaration on the library's main branch at commit
-\texttt{5991ff9d}; every Lean proof we cite is there. ``Hand proof, checked
-by the coordinator'' means a proof on paper by one of the project's agents,
-checked by hand by the project's coordinator; ``hand'' alone means a proof on
-paper not yet checked, and ``hand, reported'' a proof given in an agent's
-note and not reproduced or checked here. ``Computed'' means a run of the
-project's enumeration scripts.
+``Lean'' names a declaration on the main branch of the library
+\cite{TSRepo} at commit \texttt{5991ff9d}; every Lean proof we cite is there.
+``Hand proof, checked by the coordinator'' means a proof on paper by one of the
+project's agents, checked by hand by the project's coordinator; ``hand'' alone
+means a proof on paper not yet checked, and ``hand, reported'' a proof given
+in an agent's note and not reproduced or checked here. Two notes hold these
+proofs, \notescite{7523996610} and~\cite{TSSpec}. ``Computed'' means a run of
+the enumeration scripts kept with these notes on the branches
+\nolinkurl{research/compositionality-cmp} and
+\nolinkurl{research/compositionality-spec} of the repository~\cite{TSRepo}.
+Pull requests (PRs) are those of the library's repository \cite{TSRepo}.
 The counterexamples added by PR~588 are on the main branch and are cited in
 Table~\ref{tab:audit}.
 Six pull requests, all on the main branch, formalise
@@ -3984,7 +4005,7 @@ Example~\ref{ex:symmetry} & hand proof, checked by the coordinator; bounded
 Table~\ref{tab:audit} & Lean; premises marked with a dagger read by hand,
   with Lean surrogates for \S64.7 & as listed in the table \\
 Lemmas~\ref{lem:expansion} and~\ref{lem:contraction} & hand proof, checked by
-  the coordinator, re-derived by agent SPEC; Lean &
+  the coordinator, re-derived by a second agent; Lean &
   \lean{stagedExpansionLift\_holds}, \lean{stagedContractionLift\_holds} \\
 Theorem~\ref{thm:surjection} & hand proof, checked by the coordinator; Lean &
   \lean{stagedExpansionSurjective\_holds},
@@ -3994,7 +4015,7 @@ Corollary~\ref{cor:surjection} & hand proof, checked by the coordinator; Lean,
   \lean{stagedExpansionSurjectivePerEntry\_holds},
   \lean{stagedExpansionBijectivePerEntry\_holds} \\
 Corollary~\ref{cor:inclusions} & hand proof, checked by the coordinator,
-  re-derived by agent SPEC; immediate from the two lemmas, in Lean & as for
+  re-derived by a second agent; immediate from the two lemmas, in Lean & as for
   Lemmas~\ref{lem:expansion} and~\ref{lem:contraction} \\
 Proposition~\ref{prop:split} & hand proof, checked by the coordinator; Lean
   for item~(1) and the injectivity under \Rig{} in item~(2) &
@@ -4157,10 +4178,10 @@ Lemma~3.17 for plain execution.
 Section~\ref{sec:symmetric} and Remark~\ref{rem:counting-obstruction} show that
 counting classes needs data about the symmetries of hidden classes, which
 neither labels nor support provide: a plain constellation needs a private
-cycle, and hiding in stages loses the rotation of a hidden class. Earlier work
-on the project summarised boundaries by their automorphism groups (record
-7417029025). A reconstruction that preserves symmetries is deferred to later
-work.
+cycle, and hiding in stages loses the rotation of a hidden class. The project's
+earlier notes summarised boundaries by their automorphism groups
+\notescite{7417029025}. A reconstruction that preserves symmetries is
+deferred to later work.
 
 \paragraph{Open problems.}
 On counts, whether $\equivN$ is a congruence for hiding without rigidity
@@ -4196,7 +4217,12 @@ that; we do not pursue logical or type-theoretic interpretations here.
 % how to disclose the use of AI assistance in preparing this work.
 [To be written by the author.]
 
+% The bibliography is set ragged right: its long addresses leave justified
+% lines too loose.
+\begingroup
+\raggedright
 \bibliographystyle{plain}
 \bibliography{references}
+\endgroup
 
 \end{document}
