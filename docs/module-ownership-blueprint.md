@@ -10,6 +10,8 @@ The document itself changed no Lean code. Renames, moves and retirements happen 
 
 ## 1. Roles
 
+Since S0 (8 December 2026), [`architecture.md`](architecture.md) §1 defines the roles by maturity, with the library, and its definitions replace these. The roles below are those by which the modules were first assigned, by relation to the sources; no assignment changed at S0.
+
 Every module gets one of four roles:
 
 - **P, public theory.** The sources' notions as this repository reads them, and theorems about those notions that other results or #58's targets cite. §2 names the canonical declarations. Renaming one needs an old→new entry in this document.
@@ -65,6 +67,10 @@ as currently checked declarations.
 
 
 Totals at `902a59b`: 46 P, 62 S, 17 C and 9 X, for 134 modules. Batch 1 added `PrincipalUnification` and #86 added `ContractionStep`, both P, giving 136 modules and 48 P. #89 then deleted `CertifiedResidualTwoGates` (S), giving 135 modules and 61 S. #91 deleted `CanonicalPortTraceInjectivity` and `FusionConstellation` (S) and split `ExternalOpenPairFixture` (C) out of `ExternalOpenPairObservations`, giving 134 modules: 48 P, 59 S, 18 C and 9 X. #94 merged 17 modules into 6, giving 123, and #95 merged 12 into 4, giving 115, and #96 merged 17 into 4, giving 102. The main library went from 107 modules to 75. #97 split the bridge into five modules, giving 106, and #98 added `ContractionDirect` (P), giving 107. #104 retired the occurrence-expanded residual diagram: it deleted ten supporting modules and folded `ContractionDirect` into `ContractionResidual`, giving 96, and #111 added `ContractionThesisUpdate` (P), giving 97, and #119 added the calibration `ThesisUpdateRepeatedPath` (C), giving 98. #130, part 2 of batch 4, merged, split or renamed eight supporting modules, so there are now 93: 43 P, 22 S, 19 C and 9 X, with 65 in the main library. #136 added `Execution` (P), giving 94: 44 P, 22 S, 19 C and 9 X, with 66 in the main library. #138 added the calibration `ExecutionMultiplicity` (C), giving 95. #139 added `ContractionActualisation` (P) and `ContractionScopes` (S), giving 97: 45 P, 23 S, 20 C and 9 X, with 68 in the main library. #140 added `ContractionSequence` (P) and the calibration `ContractionRun` (C), giving 99: 46 P, 23 S, 21 C and 9 X, with 69 in the main library. #141 added the calibration `TwoPlusTwo` (C), giving 100: 46 P, 23 S, 22 C and 9 X. #144 added the calibration `TemplateSimpleCensus` (C), giving 101: 46 P, 23 S, 23 C and 9 X. Since then each PR's role row in §4 records what it adds. At #224 (`c913931`), `docs/module-roles.tsv` lists 194 modules: 97 P, 23 S, 64 C and 10 X, with 120 in the main library, outside `FiniteModel`.
+
+### Units
+
+Since step S0 of the [architecture](architecture.md) (8 December 2026), each module of the main library and of `Calibration` also has a unit: the mathematical theory it belongs to, by content. The units are `Mathematics`, `Unification`, `ProofTheory`, `Stellar`, `Behaviours`, `Logic` and `Models`. A module may import only modules of its own unit and of the units its unit depends on, in a dependency DAG that CI checks, apart from the imports that [`layering-exceptions.tsv`](layering-exceptions.tsv) lists; that list may only shrink. [`module-units.tsv`](module-units.tsv) records each module's unit. Once a module moves into `TranscendentalSyntax/<Unit>/` or `Calibration/<Unit>/`, its row stays and must agree with the path, until the map is retired. `Experiments` modules have no unit yet: their rows are `deferred`, and CI does not check their imports against the DAG. A module's unit is independent of its role. [`architecture.md`](architecture.md) states the DAG, where calibrations go, the migration's steps and the invariant they keep.
 
 ## 2. From the sources to Lean
 
