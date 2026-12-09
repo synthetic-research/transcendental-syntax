@@ -18,8 +18,9 @@ part of Remark `adequacy-gives` (#58 record 7552934197). Each is an instance of 
   for the object, and selections `A ⊆ B` closed under `op`, it gives them
   (`hidingHypotheses_of_admissible`). The embeddings of objective constellations give them too, when
   no ray of the context's constellation has a colour of the hidden selection
-  (`EnrichedObject.hidingHypotheses_embed`), by `embed_wellLabelled`, `embed_supportObjective` and
-  `embed_avoids`: objectivity is all that `ι` needs.
+  (`EnrichedObject.hidingHypotheses_embed`): every embedding meets (W1) and has no template
+  (`embed_wellLabelled`, `embed_supportObjective`), and the context avoids the hidden selection by
+  that condition (`embed_avoids`). Beyond that condition, objectivity is all that `ι` needs.
 - **Against an embedding.** `≃_E` and `≃_#` against `ι(Ψ)` are the same against the library's plain
   `Ex_B(Ψ)`: the same set of entries (`EnrichedObject.entries_eq_of_entriesAgree_embed`, by
   `embedEntries`), and for each entry a bijection with the library's classes over `Ψ` whose
@@ -46,7 +47,8 @@ part of Remark `adequacy-gives` (#58 record 7552934197). Each is an instance of 
   `EnrichedObject.classesWithEntry_of_countsAgree_embed` (`EnrichedExecutionEmbedding`).
 
 **Source contract.** Proposition `H`'s "Then `Ex_{A∪B}(Hide_B(ι(Φ)) ⊎ ι(Φ′)) ≃_E Ex_{A∪B}(Φ ⊎ Φ′)`,
-with no hypothesis on `Φ`" is `entries_hide_embed_union`, and its "`≃_#` holds under
+with no hypothesis on `Φ` beyond objectivity (in particular, no semantic separation or
+normalisation for `B`)" is `entries_hide_embed_union`, and its "`≃_#` holds under
 `Rig_pub(B, A ∪ B)`" is `classesWithEntry_hide_embed_union`, both by the route of its status
 comment, "an instance of Theorem `thm:HA`, with `X = ι(Φ)`, hidden selection `B`, final selection
 `A ∪ B` and `W = ι(Φ′)`, and of Proposition `prop:embedding`". Remark `adequacy-gives`'s
