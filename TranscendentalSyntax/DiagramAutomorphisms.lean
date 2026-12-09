@@ -22,8 +22,10 @@ proved without the centre of a tree.
   record 7552934197.
 - **An automorphism that fixes a vertex** of a ray-injective diagram is the identity
   (`DiagramOverIsomorphism.eq_refl_of_fixes`). Fixing an end of an edge, it fixes the port where
-  the edge meets that end, since it keeps positions; the edge is the only edge at that port, so it
-  is fixed, with its other end (`DiagramOverIsomorphism.fixes_edge_of_fixes_end`). The diagram is
+  the edge meets that end, since it keeps positions; the image of the edge uses the image of the
+  port (`DiagramOverIsomorphism.portUsedBy_forward`, in `DiagramAdmissibility`, moved there from
+  `WireFusion` by #58 record 7552934197), and the edge is the only edge at that port, so it is
+  fixed, with its other end (`DiagramOverIsomorphism.fixes_edge_of_fixes_end`). The diagram is
   connected, so every vertex is fixed (`FiniteMultigraph.Connected.forall_of_closed`).
 - **Automorphisms of trees.** No automorphism exchanges the ends of an edge on no cycle
   (`DiagramOverIsomorphism.not_exchanges_ends`): it would fix the edge, whose ends would then be
@@ -67,10 +69,7 @@ repeated removal of leaves, which the library lacks. The induction is on the len
 from a vertex to its image, rather than on a vertex of least displacement with a shortest walk, so
 no minimum is taken. The long walks are built without powers of `α`: the walk of `k + 2` copies is
 the walk, followed by the image of the walk of `k + 1` copies. Walks are sequences
-`Nat → Fin g.vertexCount` with a length, read up to the length. `fixes_edge_of_fixes_end` repeats
-the four cases of `DiagramOverIsomorphism.portUsedBy_forward`, to keep this module off the imports
-of `WireFusion`, where that theorem was; it is in `DiagramAdmissibility` now, moved there by #58
-record 7552934197.
+`Nat → Fin g.vertexCount` with a length, read up to the length.
 
 **`Classical.choice`.** None: every declaration depends on `propext` and `Quot.sound` at most.
 
@@ -92,7 +91,8 @@ variable {δ : DiagramOver Ψ A}
 
 /-- **An automorphism of a ray-injective diagram that fixes an end of an edge fixes the edge
 and both its ends.** It fixes the port where the edge meets that end, since it keeps
-positions; by ray-injectivity the edge is the only one there, so the edge's image is the edge.
+positions, so the edge's image uses that port too (`portUsedBy_forward`); by ray-injectivity the
+edge is the only one there, so the edge's image is the edge.
 Its other end then goes to an end of the edge, which is the other end, or the fixed end when
 the edge is a loop. -/
 theorem fixes_edge_of_fixes_end (hi : DiagramRayInjective δ) (α : DiagramOverIsomorphism δ δ)
@@ -112,12 +112,9 @@ theorem fixes_edge_of_fixes_end (hi : DiagramRayInjective δ) (α : DiagramOverI
         show (⟨α.vertex.forward (δ.graph.target e), _⟩ : RayPort δ.graph) = ⟨δ.graph.target e, _⟩
         rw [h]
         rfl
-    refine hi p _ _ ?_ hpe
-    rcases α.rayLink e with ⟨hl, hr⟩ | ⟨hl, hr⟩ <;> rcases hpe with hpe | hpe
-    · exact Or.inl (hl.symm.trans ((congrArg (mapRayPort α.vertex) hpe).trans hp))
-    · exact Or.inr (hr.symm.trans ((congrArg (mapRayPort α.vertex) hpe).trans hp))
-    · exact Or.inr (hl.symm.trans ((congrArg (mapRayPort α.vertex) hpe).trans hp))
-    · exact Or.inl (hr.symm.trans ((congrArg (mapRayPort α.vertex) hpe).trans hp))
+    have himage := α.portUsedBy_forward hpe
+    rw [hp] at himage
+    exact hi p _ _ himage hpe
   refine ⟨hfix, ?_⟩
   rcases α.rayLink e with ⟨h1, h2⟩ | ⟨h1, h2⟩
   · have e1 : α.vertex.forward (δ.graph.source e) = δ.graph.source (α.edge.forward e) :=
