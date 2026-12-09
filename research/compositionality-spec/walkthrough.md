@@ -1,6 +1,6 @@
 # Walkthrough: compositionality and information loss in stellar resolution
 
-*For the paper's author. Agent WALK, 2026-12-08. Sources: the #58 records up to 7527128604 and the findings index at main 30a17c6e. Part 5 gives agent SPEC's answer on hiding, as checked by the coordinator (7527128604). It is on paper only. *Update, 2026-12-08:* an adversarial check confirmed it (record 7529192664), with three corrections, which Part 5 now carries.*
+*For the paper's author. Agent WALK, 2026-12-08. Sources: the #58 records up to 7527128604 and the findings index at main 30a17c6e. Part 5 gives agent SPEC's answer on hiding, as checked by the coordinator (7527128604). *Update, 2026-12-08:* an adversarial check confirmed it (record 7529192664), with three corrections, which Part 5 now carries. *Update, 2026-12-09, agent WALK2:* the statements now follow the manuscript (`paper/compositionality` 397b07fd), and the status labels follow main at aece8687, after the scope freeze (record 7554687492). §2.12 and §5.11 map the arguments to the Lean proofs.*
 
 ## How to use this
 
@@ -9,8 +9,8 @@
 - **The aim:** after the five sittings you can state the definitions from memory, run each worked example by hand, and rebuild the arguments of Parts 2 and 5 and the mechanisms of Parts 3 and 4 without the Lean code.
 
 **Status labels.** Every claim carries one.
-- [Lean `name` at 30a17c6e]: a Lean declaration on main at 30a17c6e. The coordinator found the six facts of §2.2 at 2824cf53 (record 7523996610), and the findings index says 30a17c6e adds only #588's module to 2824cf53.
-- [Lean, open PR 590: `name`]: a statement in PR 590, which is open. PR 590 also proves a few results; since those proofs are not on main, I label such results by their hand status and name the PR's theorem beside it.
+- [Lean `name`]: a declaration on main at aece8687, in the namespace TranscendentalSyntax.SourceStellar; Calibration and Experiments are libraries, not namespaces. A CamelCase `Prop` is a target, a statement; the label cites the theorem that proves it, named `…_holds` or in lower case. Where Lean proves a reading of the claim, or adds a hypothesis, the label says so.
+- Theorem `thm:surjection` and the like are the manuscript's labels.
 - [hand, checked by the coordinator (record)] and [hand, reported (agent, record)]: a hand result whose check by the coordinator is recorded, or one that is only reported. "(WALK, here)" marks the few small arguments that are mine.
 - [hand, SPEC; checked by the coordinator (7527128604)]: agent SPEC's proof, with the coordinator's check. Items that the check lists as not checked are [hand, reported (SPEC, 7527128604)].
 - [conjecture].
@@ -45,7 +45,7 @@
 **Duality.**
 - ES2022 Def 2.11 (p. 11): "Two rays r and r′ are dual w.r.t. a set of colours A ⊆ C, written r ⋈_A r′, when both have at least one colour c ∈ A and {r =? op(r′)} has a solution."
 - In the fragment, this means: the same colour name, opposite polarities, and arguments that unify once the two rays are renamed apart. The repository writes **Dual(r, s)**.
-- Dual is always evaluated on the rays of the constellation, renamed apart: it is decided at *template level*. Dual is symmetric, and no objective ray is Dual to itself [Lean `not_dual_self` at 30a17c6e].
+- Dual is always evaluated on the rays of the constellation, renamed apart: it is decided at *template level*. Dual is symmetric, and no objective ray is Dual to itself [Lean `not_dual_self`].
 - **Selections closed under `op` (a reconstruction choice).** The set A is the selection. The repository takes A closed under `op`, a set of colour names; in this walkthrough A is every colour unless stated.
   - Def 2.11 also admits signed selections, such as {+a} and {−a}. Under those, #175 refutes Thm 3.18, and closing selections under `op` excludes it (findings I.2).
 
@@ -62,12 +62,12 @@
 
 **Saturation.**
 - ES2022 Def 2.19 (p. 13) orders diagrams by extension. δ ⊑ δ′ when δ′ extends δ "with further links and possibly repetitions of stars" (Fig. 13), and "A maximal A-diagram w.r.t. ⊑ is called saturated".
-- For ray-injective diagrams, maximality is equivalent to this: **no free port is linkable in the ambient constellation** [Lean `rayInjectiveSaturated_iff_freePort_not_linkable` at 30a17c6e]. This is the form used throughout.
+- For ray-injective diagrams, maximality is equivalent to this: **no free port is linkable in the ambient constellation** [Lean `rayInjectiveSaturated_iff_freePort_not_linkable`]. This is the form used throughout.
 
 **Classes, entries, execution.**
 - A *class* is an isomorphism class of correct saturated diagrams. Isomorphisms preserve star labels and port positions (Part 3).
 - Ex(Φ) has one *entry* per class: its actualisation, a star up to renaming and reordering.
-- Ex(Φ) is again a constellation, with one star per class: the class's free rays under its principal solution, renamed apart [Lean `rayInjectiveExecutionRaw` at 30a17c6e].
+- Ex(Φ) is again a constellation, with one star per class: the class's free rays under its principal solution, renamed apart [Lean `rayInjectiveExecutionRaw`].
 - **Two readings:**
   - ≃_E: the same *set* of entries. ES2022 Def 2.27 (p. 17) writes a set: "Ex_A(Φ) := ⇓ CSatDiags_A(Φ), where ⇓ CSatDiags_A(Φ) := {⇓ δ | δ ∈ CSatDiags_A(Φ)}".
   - ≃_#: the same entries with the same multiplicities, i.e. counting classes. This is the thesis's count (§52.3, p. 259): "we would like ϕ to appear in AEx(Φ) to keep the quantitative information that two different diagrams produced ϕ".
@@ -134,7 +134,7 @@ So a diagram can be saturated on one side and not on the other, and then the two
   - the context ray −e(b) loses its only partner: a failure of (L2).
 - No ray here has two partners, so there is no competition.
 
-**Status.** The computation: [hand, checked by the coordinator (7523996610)] (stellar.py: P1.4). Lean proves the failure in adjunction form: Cor 5.22 fails for ⊥1 with Φf = [−c(X), +e(X)], Φa = [+c(a)] and R = [−e(b)] + [d] [Lean `LocatedBehavioursExamples.adjunction_fails` at 30a17c6e].
+**Status.** The computation: [hand, checked by the coordinator (7523996610)] (stellar.py: P1.4). Lean proves the failure in adjunction form: Cor 5.22 fails for ⊥1 with Φf = [−c(X), +e(X)], Φa = [+c(a)] and R = [−e(b)] + [d] [Lean `LocatedBehavioursExamples.adjunction_fails`].
 
 ### 1.5 Competition: W1 and #194
 
@@ -151,12 +151,12 @@ So a diagram can be saturated on one side and not on the other, and then the two
 | Ψ′'s [+c] to Ψ's [−c] | [] | no |
 
 - **The last two rows** take a ray of Ψ that has a partner inside Ψ and link it to the context instead. Executing Ψ first commits Ψ's +c to Ψ's −c, while the union keeps every alternative. Execution forgets that these ports were contestable.
-- **Status:** [hand, checked by the coordinator (7523996610)] (stellar.py: P1.2). Not yet in Lean: the note's §6 lists it "to be added".
+- **Status:** [hand, checked by the coordinator (7523996610)] (stellar.py: P1.2). That [] is an entry of U and not of S, with (L1) and (L2) holding: [Lean `StagedExecutionWitnesses.separationIrredundant_holds`], row 2 of Table `tab:irredundance`.
 
 **#194, competition with consumption.** Ψ = [+c] + [−c] and Ψ′ = [−c].
 - U = {[] ×2} and S = {[], [−c]}.
 - The context's −c needed Ψ's +c, which Ψ spent.
-- **Status:** [Lean `SharedRayCounterexample.lemma3_17_fails` at 30a17c6e] (stellar.py: P1.1).
+- **Status:** [Lean `SharedRayCounterexample.lemma3_17_fails`] (stellar.py: P1.1).
 
 **The sources saw this mechanism.**
 - ES2022 p. 27: "The problem is that stars from two disjoint constellations can alter a same variable and a partial execution will erase some potential connexions which were present."
@@ -165,7 +165,7 @@ So a diagram can be saturated on one side and not on the other, and then the two
 ### 1.6 Drop-out: K and triple B
 
 **K = [−c, +c, +c, +e], #291's stuck star.**
-- No ray-injective saturated diagram contains K [Lean `StuckStarCounterexample.K_stuck` at 30a17c6e].
+- No ray-injective saturated diagram contains K [Lean `StuckStarCounterexample.K_stuck`, when only copies of K have c-rays].
 - The reason: K's own −c and +c are Dual, so every c-port must be linked. But n copies of K have 2n ports +c and only n ports −c, and each link pairs a + with a −.
 
 **Ψ = K and Ψ′ = [−e].**
@@ -175,26 +175,26 @@ So a diagram can be saturated on one side and not on the other, and then the two
 - No ray is competed for: K's +e has no partner inside Ψ.
 
 **Triple B = ([−e], K, G), with G = [+b, +b′].** In the bracketing with Ψ = K + G, S = {[−e], [+b, +b′]} and U = {[+b, +b′]}.
-- The two bracketings differ [Lean `AssociativityWithoutSharingCounterexample.stuckNotAssoc_holds` at 30a17c6e].
+- The two bracketings differ [Lean `AssociativityWithoutSharingCounterexample.stuckNotAssoc_holds`].
 - That U is as stated: [hand, checked by the coordinator (7523996610)] (stellar.py: P1.3).
 
 ### 1.7 Counting adds a fourth mechanism
 
 **A′ = ([−c] + [+c], [+c] + [−c], ∅).** With Ψ = [+c] + [−c] and Ψ′ = [−c] + [+c]:
-- E_U = E_S = {[]}, but U has 4 classes and S has 2 [Lean `AssociativityWithoutSharingCounterexample.competitionClassesNotAssoc_holds` at 30a17c6e] (stellar.py: P1.5).
+- E_U = E_S = {[]}, but U has 4 classes and S has 2 [Lean `AssociativityWithoutSharingCounterexample.competitionClassesNotAssoc_holds`] (stellar.py: P1.5).
 - Competition here changes only the count.
 
 A different mechanism, **witness symmetry**, changes counts even when nothing is competed for. That is Part 3.
 
 ### 1.8 Why the printed premises do not exclude these
 
-- **ES2022's premise (Def 3.15) restricts shared variables.** A ground constellation shares none, so #194 and #282 meet it and still fail [Lean `SharedRayCounterexample.lemma3_17_fails`, `AssociativityCounterexample.associativity_fails` at 30a17c6e].
+- **ES2022's premise (Def 3.15) restricts shared variables.** A ground constellation shares none, so #194 and #282 meet it and still fail [Lean `SharedRayCounterexample.lemma3_17_fails`, `AssociativityCounterexample.associativity_fails`].
 - **The thesis's premise (§64.7) restricts shared rays,** by reachability in an interaction map.
   - Read with walks, a two-party premise forbids all interaction between the parties [hand, reported (PSR, 7522064441), Fact G1].
   - A three-party premise holds whenever one party is inert, as Φ3 is in triple B (Fact G2). That it holds on #582's triples is [hand, checked by the coordinator (7522064441)].
 - **Neither source diagnoses** drop-out, instantiation or multiplicities (PSR, 7522064441).
 
-**The printed statements, and the mechanism of each witness.** Each failure below is a Lean theorem at 30a17c6e (findings I.2–I.4, I.19). The manuscript's Table `tab:audit` names them, and has more rows and witnesses: thesis Lemma 64.9 and Thm 64.10, ES2022 Lemma 5.12, and consumption triples under Thms 5.20 and 5.21 and Cor 5.22.
+**The printed statements, and the mechanism of each witness.** Each failure below is a Lean theorem on main (findings I.2–I.4, I.19). The manuscript's Table `tab:audit` names them, and has more rows and witnesses: thesis Lemma 64.9 and Thm 64.10, ES2022 Lemma 5.12, and consumption triples under Thms 5.20 and 5.21 and Cor 5.22.
 
 | Statement | Witness | Mechanism |
 |---|---|---|
@@ -207,7 +207,7 @@ A different mechanism, **witness symmetry**, changes counts even when nothing is
 | ES2022 Thm 5.21 (p. 50); thesis §69.44 (p. 331) | ([−e], K, G), ([−e], K, [d]) and (W, K, ∅), each with an inert third party | drop-out |
 | thesis §69.46 (p. 331) | #194's and #278's stars, with no link between Φa and Φb | competition; for #278's, also the covers of a 2-cycle |
 
-#588 added the last three rows [Lean `TrefoilCounterexample.lemma5_2_roots_fails`, `lemma5_2_oneClasses_fails`, `lemma5_2_dropOut_sets`, `trefoil_one_fails`, `trefoil_roots_fails`, `trefoil_fin_fails`, `adjunction69_46_fails` at 30a17c6e]. Here G = [+b, +b′] and W = [+b, −b, −e]. Lean reads §69.46's premise through a surrogate, no link between Φa and Φb, because §64.7 is not formalised.
+#588 added the last three rows [Lean `TrefoilCounterexample.lemma5_2_roots_fails_holds`, `TrefoilCounterexample.lemma5_2_oneClasses_fails_holds`, `TrefoilCounterexample.lemma5_2_dropOut_sets`, `TrefoilCounterexample.trefoil_one_fails_holds`, `TrefoilCounterexample.trefoil_roots_fails_holds`, `TrefoilCounterexample.trefoil_fin_fails_holds`, `TrefoilCounterexample.adjunction69_46_fails_holds`]. Here G = [+b, +b′] and W = [+b, −b, −e]. Lean reads §69.46's premise through a surrogate, no link between Φa and Φb, because §64.7 is not formalised.
 
 ### 1.9 Summary: what execution discards
 
@@ -233,26 +233,26 @@ The user's first review puts the same table at the centre of the paper.
 
 - **Blocks.** Take a diagram over Ψ′ ⊎ Ψ. A *Ψ-vertex* is one labelled by a star of Ψ, and a *Ψ-edge* joins two Ψ-vertices. The *blocks* are the connected components of the Ψ-vertices under Ψ-edges; a Ψ-vertex with no Ψ-edge is a block alone. An edge between a Ψ′-vertex and a Ψ-vertex is a *cross edge*.
 - **Representatives.** For each class κ of Ψ, fix once and for all a representative diagram D_κ. Ex(Ψ) has one star for κ, whose rays correspond to the free ports of D_κ.
-- **The three conditions of T1** (record 7523996610 §1.1; [Lean, open PR 590] for each statement):
+- **The three conditions of T1** (Definition `def:conditions`; record 7523996610 §1.1), each a Lean definition:
   - **(Sep)** No ray of Ψ is Dual both to a ray of Ψ and to a ray of Ψ′ (`RawConstellation.SeparatedFrom`).
   - **(L1)** For every class κ of Ψ and every free port of κ with template r: if r is Dual to some ray of Ψ′, then u_κ(r) is Dual to some ray of Ψ′ (`RawConstellation.ExposedLinkable`).
   - **(L2)** If a ray s of Ψ′ is Dual to no ray of Ψ′ but to some ray of Ψ, then some exposed value of Ex(Ψ) is Dual to s (`RawConstellation.PartnersSurvive`).
-- **For counting:** **(Rig)** Every class of Ψ that occurs in a staged class has only automorphisms that fix each of its free ports. This one is not in PR 590.
+- **For counting:** **(Rig)** Every class of Ψ that occurs in a staged class has only automorphisms that fix each of its free ports (`RawConstellation.Rigid`).
 
 Read the conditions as the three ways of §1.3: (Sep) forbids competition, (L1) protects the obligations of exposed rays, and (L2) protects the partners of context rays.
 
 ### 2.2 Three facts
 
-- **(F1) Duality descends from instances** (Fact `fact:F1`). For coloured rays r and s and substitutions μ and ν: if μ(r) is Dual to ν(s), then r is Dual to s [Lean `SourceDualDescent.dual_of_subst` at 30a17c6e]. In particular, if u(r) is Dual to s, so is r.
+- **(F1) Duality descends from instances** (Fact `fact:F1`). For coloured rays r and s and substitutions μ and ν: if μ(r) is Dual to ν(s), then r is Dual to s [Lean `SourceDualDescent.dual_of_subst`]. In particular, if u(r) is Dual to s, so is r.
   - The proof, (M): a common instance of μ(r) and op(ν(s)) is a common instance of r and op(s).
   - The converse fails: +e(X) is Dual to −e(b), but +e(a) is not.
-- **(F2) Staged unification.** Let u be a principal solution of a problem P, and E further equations [Lean `PrincipalFamilySolution.factor_substAcross`, `PrincipalProblemSolution.actualisation_factor` at 30a17c6e; standard for most general unifiers]:
-  - (a) every solution of P ∪ E is θ∘u, for some solution θ of u(E);
-  - (b) if v is a principal solution of u(E), then v∘u is a principal solution of P ∪ E.
+- **(F2) Staged unification** (Fact `fact:F2`). Let u be a principal solution of a problem P, and E further equations:
+  - (a) every solution of P ∪ E is θ∘u, for some solution θ of u(E) [Lean `ScopedEquation.PrincipalFamilySolution.factor_substAcross`, `DiagramOver.PrincipalProblemSolution.actualisation_factor`];
+  - (b) if v is a principal solution of u(E), then v∘u is a principal solution of P ∪ E [standard; the manuscript proves it by hand from (a)].
 - **(F2′) Two exposed values are never Dual** (Corollary `cor:exposed`, "Exposed values never link") [hand, checked by the coordinator (7523996610)].
   - The proof, (M): if u_κ(r) were Dual to u_λ(r′), then r would be Dual to r′, by (F1). But r is a free port's template in a saturated class of Ψ, so r is Dual to no ray of Ψ.
   - The thesis's idempotence of execution, §49.55 (p. 246), rests on the same observation.
-- **(F3) Covers.** A correct saturated diagram with an edge on a cycle has correct saturated covers of every degree, pairwise non-isomorphic [Lean `RawConstellation.not_finiteClasses_of_onCycle` at 30a17c6e]. So if Ex(X) has finitely many classes, every class of X is a tree. Part 3 explains it.
+- **(F3) Covers.** A correct saturated diagram with an edge on a cycle has correct saturated covers of every degree, pairwise non-isomorphic [Lean `RawConstellation.not_finiteClasses_of_onCycle`]. So if Ex(X) has finitely many classes, every class of X is a tree. Part 3 explains it.
 
 ### 2.3 Worked example: the repaired pair
 
@@ -303,7 +303,7 @@ Let ε (epsilon) be a correct saturated diagram over Ψ′ ⊎ Ex(Ψ).
 
 So expansion induces a map **q** from staged classes to union classes that keeps entries. (Sep) is not used.
 
-**Status.** The construction: [hand, checked by the coordinator (7523996610)]. That it needs only (L1) and (L2): first reported by the coordinator (7525354140), now [hand, SPEC; checked by the coordinator (7527128604)]. The statement: [Lean, open PR 590: `StagedExpansionLift`].
+**Status.** The construction: [hand, checked by the coordinator (7523996610)]. That it needs only (L1) and (L2): first reported by the coordinator (7525354140), now [hand, SPEC; checked by the coordinator (7527128604)]. The lift: [Lean `stagedExpansionLift_holds`]. q on classes, well defined (E6): [Lean `stagedExpansionClass`, `stagedExpansionClass_eq`].
 
 ### 2.5 The contraction lift, under (Sep) (Lemma `lem:contraction`)
 
@@ -334,7 +334,7 @@ Let δ be a correct saturated diagram over Ψ′ ⊎ Ψ.
 **Status.**
 - C1–C5: [hand, checked by the coordinator (7523996610)].
 - That they need only (Sep), C6 and C7: [hand, SPEC; checked by the coordinator (7527128604)]. The coordinator had first reported the first two (7525354140, 7524947836).
-- The statement: [Lean, open PR 590: `StagedContractionLift`].
+- The lift: [Lean `stagedContractionLift_holds`]. C6: [Lean `stagedRoundTrip_holds`]. C7: [Lean `stagedContractionClassInjective_holds`; per entry, `stagedContractionInjectivePerEntry_holds`].
 
 ### 2.6 The surjection, and T1
 
@@ -357,7 +357,7 @@ The user's decision (7525354140) makes q, not the equality of entry sets, the pr
 **Status.**
 - The equality of entry sets (A1): [hand, checked by the coordinator (7523996610)].
 - The map form, the split and |U_e| ≤ |S_e| under (Sep) alone: [hand, SPEC; checked by the coordinator (7527128604)]. The coordinator had first reported the map form (7524947836, 7525354140).
-- The statements: [Lean, open PR 590: `StagedEntriesAgree`, `StagedExpansionSurjective`]. The PR derives T1 from the two lifts (`stagedEntriesAgree_of_lifts`), which are not yet proved.
+- T1: [Lean `stagedExpansionClassSurjective_holds`]; with (Rig), the bijection [Lean `stagedExpansionBijective_holds`]. Corollary `cor:surjection`: (1) [Lean `stagedEntriesAgree_holds`]; (2), read as a surjection S_e → U_e [Lean `stagedExpansionSurjectivePerEntry_holds`]; (3), read as a bijection S_e → U_e [Lean `stagedExpansionBijectivePerEntry_holds`]. Lean has no cardinals.
 
 ### 2.7 Why the expansion, not the contraction, is canonical
 
@@ -391,11 +391,11 @@ So the fibre of q over the class of δ is the set of classes of the reattachment
 
 **(Rig) suffices.** If every automorphism of D_κ fixes the free ports of κ, then every α_v acts as the identity on ports, and ε^α = ε. Then, under all three conditions, q is a bijection and U ≃_# S.
 
-(Rig) holds when Ex(Ψ) has *finitely many classes*, and also when Ex(Ψ′ ⊎ Ψ) has finitely many classes and (L1) and (L2) hold; finitely many entries are not enough (Proposition `prop:rig-finite`, Part 3).
+(Rig) holds when Ex(Ψ) has *finitely many classes*, and also when Ex(Ψ′ ⊎ Ψ) has finitely many classes and (L1) and (L2) hold; finitely many entries are not enough (Proposition `prop:rig-finite`, Part 3) [Lean `stagedRigidOfFinite`, `stagedRigidOfUnionFinite`].
 
 **Status.**
-- The injectivity of q under (Rig): [hand, checked by the coordinator (7523996610)], as corrected in 7524947836.
-- The criterion (Rig^exact), and that (Sep) is not needed: [hand, SPEC; checked by the coordinator (7527128604)].
+- The injectivity of q under (Rig): [hand, checked by the coordinator (7523996610)], as corrected in 7524947836; [Lean `stagedExpansionInjective_holds`, from (L1), (L2) and (Rig) alone; per entry, `stagedExpansionInjectivePerEntry_holds`].
+- The criterion (Rig^exact), the fibres, and that (Sep) is not needed: [hand, SPEC; checked by the coordinator (7527128604)]. The fibres are not in Lean.
 
 ### 2.9 The directional diagnostic (Corollary `cor:inclusions`)
 
@@ -410,7 +410,7 @@ So competition can only add union entries, and lost eligibility can only add sta
 - **On counts** (Proposition `prop:split`(3)), |U_e| > |S_e| needs a competing port, and |S_e| > |U_e| needs a staged class of that kind or witness symmetry: a block automorphism that moves an attached port.
 
 **Status.**
-- The two implications: first reported by the coordinator (7525354140), now [hand, SPEC; checked by the coordinator (7527128604)], with the class-by-class form.
+- The two implications: first reported by the coordinator (7525354140), now [hand, SPEC; checked by the coordinator (7527128604)], with the class-by-class form. Lean proves the two inclusions, as the lifts; the corollary and Proposition `prop:split`(3) are not stated in Lean.
 - The user decided that §4 of the paper states it, subject to the lifts, as "a diagnostic, not a complete characterisation" (7526177933).
 - SPEC's 309 random star bracketings gave no prediction failure. But all of them were rigid, and none had (Sep) without (L1) and (L2) [computed, reported (SPEC, 7527128604)].
 
@@ -428,8 +428,8 @@ The last two rows show that a failing condition need not show up as a difference
 
 ### 2.10 Getting (L1) and (L2) from instances
 
-- **(H2′)** Every star of Ψ with a ray Dual to a ray of Ψ′ lies in some class of Ψ [Lean, open PR 590: `RawConstellation.BoundaryNormalising`].
-- **(Inst)** At every free port of every class, the exposed value is Dual to every ray of Ψ′ that its template is Dual to [Lean, open PR 590: `RawConstellation.InstancesKeepLinks`].
+- **(H2′)** Every star of Ψ with a ray Dual to a ray of Ψ′ lies in some class of Ψ (`RawConstellation.BoundaryNormalising`).
+- **(Inst)** At every free port of every class, the exposed value is Dual to every ray of Ψ′ that its template is Dual to (`RawConstellation.InstancesKeepLinks`; Definition `def:inst`).
 
 **Proposition 1.4** (the manuscript's Proposition `prop:instantiation`). (Sep), (H2′) and (Inst) give (L1) and (L2).
 - (L1) follows at once from (Inst).
@@ -437,9 +437,9 @@ The last two rows show that a failing condition need not show up as a difference
   - By (Sep), r has no partner in Ψ, so it is free in every class.
   - By (H2′), S_r lies in some class κ.
   - By (Inst), u_κ(r) is Dual to s.
-- **Status:** [hand, checked by the coordinator (7523996610)]. Open PR 590 also proves it, as `stagedConditionsOfInstances_holds`.
+- **Status:** [hand, checked by the coordinator (7523996610)]; [Lean `stagedConditionsOfInstances_holds`].
 
-**Ground case.** For ground Ψ, u_κ(r) = r, so (Inst) holds trivially. Open PR 590 proves this too, as `groundInstancesKeepLinks_holds`.
+**Ground case.** For ground Ψ, u_κ(r) = r, so (Inst) holds trivially [Lean `groundInstancesKeepLinks_holds`].
 - With F3 and the rigidity lemma, this recovers agent B14S's ground claim without its locatedness hypothesis (Corollary `cor:ground`): for ground Ψ, (Sep) and (H2′) give U ≃_E S, and U ≃_# S when Ex(Ψ) or Ex(Ψ′ ⊎ Ψ) has finitely many classes. So a ground triple whose two bracketings both satisfy (Sep) and (H2′), and whose union has finitely many classes, is associative up to presentation [hand, checked by the coordinator (7523996610)].
 
 **A syntactic test for (Inst), (H1-br)** (Proposition `prop:hbr`: (H1-br) gives (Inst)). In no star of Ψ does a variable occur both in a ray Dual to a ray of Ψ′ and in a ray Dual to a ray of Ψ.
@@ -457,7 +457,7 @@ The last two rows show that a failing condition need not show up as a difference
   - (L2) by drop-out: K or B;
   - (Rig): Part 3's symmetric block (§3.4), row 7 of the manuscript's Table `tab:irredundance`.
 
-  These are the note's table rows (stellar.py: P1.2, P2.2, P2.3) [hand, checked by the coordinator (7523996610)]. T1L's witnesses W1–W3 (7524947836) are, as I read them, the first three.
+  These are the note's table rows (stellar.py: P1.2, P2.2, P2.3) [hand, checked by the coordinator (7523996610)]. T1L's witnesses W1–W3 (7524947836) are, as I read them, the first three. The (Sep), (L1) and (L2) rows above are [Lean `StagedExecutionWitnesses.separationIrredundant_holds`, `StagedExecutionWitnesses.exposedLinkableIrredundant_holds`, `StagedExecutionWitnesses.partnersSurviveIrredundant_holds`]. For (Rig), Lean proves only that q is not injective [Lean `StagedExecutionWitnesses.rigidIrredundant_holds`]; the counts are by hand and computed. The other rows are in Lean as the associativity and adjunction failures of Part 1.
 - **Not necessary.**
   - (H2′) is not needed: [−d, +d, +d, +c] + [+c] against [−c] (stellar.py: P2.5).
   - The two sides can agree by coincidence when a condition fails: A′ on sets, and Ψ = [−c, +c, +c, +e] against [−e, +q, +q, −q], where (L2) fails and both sides are empty (stellar.py: P2.4).
@@ -484,11 +484,11 @@ SPEC adds that T1 and its counting form subsume #341's associativity for colour-
 - **Isomorphism.** An isomorphism of diagrams δ → δ′ is a pair of bijections, on vertices and on edges, that keeps incidence, the star label of each vertex and the position of each port.
 - **Automorphism.** An automorphism of δ is an isomorphism δ → δ. They form the group Aut(δ).
 - **What execution counts.** Classes are isomorphism classes, so counting classes counts diagrams up to these isomorphisms.
-- **The groupoid.** The isomorphisms between diagrams form a groupoid whose components are exactly the classes. "The classes are the quotient that forgets the automorphisms" [Lean `Experiments.WitnessSymmetryProofs.isoEqIff_holds`, `witnessComponents_holds` at 30a17c6e] (#581's body, findings IV.1).
+- **The groupoid.** The isomorphisms between diagrams form a groupoid whose components are exactly the classes. "The classes are the quotient that forgets the automorphisms" [Lean `WitnessSymmetry.isoEqIff_holds`, `WitnessSymmetry.witnessComponents_holds`] (#581's body, findings IV.1).
 
 ### 3.2 Why trees are rigid
 
-**Rigidity lemma** (Lemma `lem:rigidity`). A ray-injective diagram over an objective constellation whose multigraph is a finite tree has no automorphism except the identity [hand, checked by the coordinator (7523996610)]. Record 7418249191 states the same lemma.
+**Rigidity lemma** (Lemma `lem:rigidity`). A ray-injective diagram over an objective constellation whose multigraph is a finite tree has no automorphism except the identity [hand, checked by the coordinator (7523996610)]. Record 7418249191 states the same lemma. Lean proves it for every ray-injective diagram with no edge on a cycle, objective or not [Lean `DiagramOverIsomorphism.eq_refl_of_not_onCycle`].
 
 - **R1 (M). An automorphism that fixes one vertex fixes everything.**
   - It fixes each port of that vertex, since positions are kept.
@@ -500,15 +500,15 @@ SPEC adds that T1 and its counting form subsume #341's associativity for colour-
   - Let the edge join port (u, i) to port (v, j), and suppose the automorphism swaps u and v.
   - The edge goes to the edge at (v, i), which must be the same edge, so i = j.
   - The automorphism keeps labels, so u and v carry the same star. Then both ends of the edge carry the same template ray r, and the edge needs Dual(r, r).
-  - No objective ray is Dual to itself [Lean `not_dual_self` at 30a17c6e]. So the ends are fixed, and R1 applies.
+  - No objective ray is Dual to itself [Lean `not_dual_self`]. So the ends are fixed, and R1 applies.
 
 ### 3.3 Cycles have symmetries: the loop
 
 **The loop [+b(X), −b(X)].**
 - Its classes are the cycles C_k: k copies, the +b of copy t linked to the −b of copy t + 1, indices modulo k. C_1 is a self-loop.
-- Every C_k has the entry [], and there is one class for each k [Lean `Calibration.CyclicCoversExamples.loop_not_finiteClasses`, `loop_singleEntry` at 30a17c6e].
-- Rotation by one copy keeps labels, positions and edges. Aut(C_k) is exactly ℤ/k [Lean `Experiments.WitnessSymmetryProofs.loopCoverAutCyclic_holds` at 30a17c6e, for k + 1 levels] (stellar.py: P3.1, which counts 1, 2, 3, 4 and 5 automorphisms).
-- The star itself is rigid [Lean `loopStarRigid_holds` at 30a17c6e]. So the symmetry belongs to the diagram, not to the star.
+- Every C_k has the entry [], and there is one class for each k [Lean `CyclicCoversExamples.loop_not_finiteClasses`, `CyclicCoversExamples.loop_singleEntry`].
+- Rotation by one copy keeps labels, positions and edges. Aut(C_k) is exactly ℤ/k [Lean `WitnessSymmetry.loopCoverAutCyclic_holds`, for k + 1 levels] (stellar.py: P3.1, which counts 1, 2, 3, 4 and 5 automorphisms).
+- The star itself is rigid [Lean `WitnessSymmetry.loopStarRigid_holds`]. So the symmetry belongs to the diagram, not to the star.
 
 ### 3.4 Worked example: a symmetric block
 
@@ -545,7 +545,7 @@ SPEC adds that T1 and its counting form subsume #341's associativity for colour-
 
 The sets of entries agree, as T1 says; the counts do not.
 
-**Status.** k ≤ 3: [hand, checked by the coordinator (7523996610)], the note's (Rig) row. k = 4: (stellar.py: P3.2).
+**Status.** k ≤ 3: [hand, checked by the coordinator (7523996610)], the note's (Rig) row. k = 4: (stellar.py: P3.2). That q identifies the classes of AD and DA: [Lean `StagedExecutionWitnesses.rigidIrredundant_holds`].
 
 ### 3.5 The mechanism
 
@@ -568,7 +568,7 @@ The sets of entries agree, as T1 says; the counts do not.
 - **(M)** It is saturated: its free ports are copies of δ's, with the same templates.
 - **(B)** It has n·|V| vertices, so different n give non-isomorphic classes.
 
-For the loop, the covers of C_1 are the C_n. [Lean `RawConstellation.not_finiteClasses_of_onCycle` at 30a17c6e]
+For the loop, the covers of C_1 are the C_n. [Lean `RawConstellation.not_finiteClasses_of_onCycle`]
 
 **Consequences.**
 1. If Ex(X) has finitely many classes, every class of X is a tree, hence rigid.
@@ -578,13 +578,13 @@ For the loop, the covers of C_1 are the C_n. [Lean `RawConstellation.not_finiteC
 3. So under (Sep), (L1) and (L2), U ≃_# S as soon as Ex(Ψ) *or* Ex(Ψ′ ⊎ Ψ) has finitely many classes (Corollary `cor:finite`).
 4. Finitely many *entries* is not enough: the loop has one entry and infinitely many classes (correction 1 of 7523996610).
 
-**Status.** [hand, checked by the coordinator (7523996610)], with corrections 1 and 2: it is the union, not the staged side, whose finiteness counts.
+**Status.** [hand, checked by the coordinator (7523996610)], with corrections 1 and 2: it is the union, not the staged side, whose finiteness counts. Consequence 3, through (Rig): [Lean `stagedRigidOfFinite`, `stagedRigidOfUnionFinite`; `stagedExpansionBijectiveOfFinite`, as a bijection S_e → U_e].
 
 **For correct saturated diagrams only.** For diagrams in general, "a finite execution has only trees" fails. X = [+a, +b, −c, +c, +c] + [−a, −b] has Ex(X) = ∅, yet its a- and b-links form a correct 2-cycle [hand, checked by the coordinator (7523996610)].
 
 ### 3.7 Where the symmetry shows
 
-- **#192, counting classes.** Thm 3.18 and thesis Lemma 64.9 fail under separation and normalisation. "Two classes over Ex_B(Φ) expand to a single class over Φ" (PSR, 7522064441), through an automorphism of a 2-cycle [Lean `Calibration.MultiplicityCounterexample.lemma3_17_fails`, `theorem3_18_fails` at 30a17c6e].
+- **#192, counting classes.** Thm 3.18 and thesis Lemma 64.9 fail under separation and normalisation. "Two classes over Ex_B(Φ) expand to a single class over Φ" (PSR, 7522064441), through an automorphism of a 2-cycle [Lean `MultiplicityCounterexample.lemma3_17_fails`, `MultiplicityCounterexample.theorem3_18_fails`].
 - **ES2022 Def 3.8.** Its "or equivalently" fails on sets of entries for the loop, and holds counting classes (findings I.6).
 - **Girard's explicit forms** do not remove witness symmetry. On #192, the unmarked entry [d, e] has multiplicity 1 in one step and 2 in two [hand, reported (CMP, 7523996610); not checked by the coordinator].
 
@@ -688,7 +688,7 @@ SPEC extends the argument to every class whose entry a context witnesses in this
 
 **Status.**
 - CMP proved this for the stub encoding against narrow contexts, as B2 (Theorem `thm:B2`, "Labelled stubs") [hand, checked by the coordinator (7523996610)].
-- SPEC proves it for (R, Σ), as the instance X = ι(Ψ), A = P, B all colours, W = ι(T) of Part 5's hiding adequacy [hand, SPEC; checked by the coordinator (7527128604)].
+- SPEC proves it for (R, Σ), as the instance X = ι(Ψ), A = P, B all colours, W = ι(T) of Part 5's hiding adequacy [hand, SPEC; checked by the coordinator (7527128604)]. Lean does not state it. Of what its proof uses, HA(1), HA(3)'s sufficiency and Proposition `prop:embedding` are in Lean; HA(2), the necessity of (Rig_pub), Proposition `prop:enrichment-hiding` and Lemma `lem:pruning` are not (§5.9).
 - **The setting** (T7's qualification in the user's first review): the objective fragment, ray-injective diagrams, selections closed under `op`, and the private/public discipline.
 
 **The argument** is Part 2's, with private components as blocks; Part 5 gives it in full. Each condition of T1 is replaced by an ingredient:
@@ -1032,7 +1032,7 @@ The table is (spec_lib.py: S2). The coordinator reran SPEC's computation of it a
 
 **1.2.**
 - **ES2022.** Def 3.15's ⋒ is a set of *variables*, and #194 has none, so the premise holds.
-- **The thesis.** §64.7 counts *rays*: +c is reachable from both parties, so it is shared. That is why #194 does not refute thesis Lemma 64.9, while #180 and #192 refute it at Φ′ = ∅ (findings I.2) [Lean at 30a17c6e for the failures; the reading of §64.7 is by hand].
+- **The thesis.** §64.7 counts *rays*: +c is reachable from both parties, so it is shared. That is why #194 does not refute thesis Lemma 64.9, while #180 and #192 refute it at Φ′ = ∅ (findings I.2) [Lean for the failures; the reading of §64.7 is by hand].
 
 **1.3 (#290's pair).**
 - The Ψ-class of Step 1 has its port +e(X) free, and that template is linkable to −e(b) in the union, so the class is not saturated there.
