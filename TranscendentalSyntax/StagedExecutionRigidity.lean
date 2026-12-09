@@ -10,10 +10,10 @@ The paper's Section 4 (T1) asks for (Rig) to make the expansion on classes injec
 finitely many classes of `Ψ`, or of `Ψ′ ⊎ Ψ` under (L1) and (L2) (Proposition `prop:rig-finite`),
 which give the counts per entry (Corollary `cor:finite`). This module states these as targets,
 in advance, as propositions: `StagedRigidOfTrees`, `StagedRigidOfFinite`,
-`StagedRigidOfUnionFinite` and `StagedExpansionBijectiveOfFinite`. The first three are proved
-(`stagedRigidOfTrees`, by `RawConstellation.rigid_of_trees`, `stagedRigidOfFinite`, and
-`stagedRigidOfUnionFinite`, by `stagedExpansion_onCycle_of_aligned` and `CycleEmbeddings`); the
-last is not proved yet.
+`StagedRigidOfUnionFinite` and `StagedExpansionBijectiveOfFinite`. All four are proved
+(`stagedRigidOfTrees`, by `RawConstellation.rigid_of_trees`, `stagedRigidOfFinite`,
+`stagedRigidOfUnionFinite`, by `stagedExpansion_onCycle_of_aligned` and `CycleEmbeddings`, and
+`stagedExpansionBijectiveOfFinite`).
 
 Scope: the ray-injective reconstruction of ES2022's execution (Def 2.27), with ES2022's
 correctness and saturation as maximality, under `hMGU`. The results are original, not a source's
@@ -172,5 +172,17 @@ theorem stagedRigidOfUnionFinite : StagedRigidOfUnionFinite := by
   exact RawConstellation.not_finiteClasses_of_onCycle _ (stagedExpansion_rayInjective hMGU δ hi)
     (stagedExpansion_saturated hMGU δ hi hL1 hL2 (c.saturated_of_class hδ))
     (stagedExpansion_correct hMGU δ hi (c.correct_of_class hδ)) e he hfin
+
+/-! ## The finite case -/
+
+/-- **The finite case** (`StagedExpansionBijectiveOfFinite`), the paper's Corollary `cor:finite` as
+the bijection per entry: (Rig) holds when `Ψ` has finitely many classes (`stagedRigidOfFinite`),
+or when `Ψ′ ⊎ Ψ` has, under (L1) and (L2) (`stagedRigidOfUnionFinite`), and with objectivity,
+(Sep), (L1) and (L2) it gives the bijection `S_e → U_e` for every entry `e`
+(`stagedExpansionBijectivePerEntry_holds`). -/
+theorem stagedExpansionBijectiveOfFinite : StagedExpansionBijectiveOfFinite := by
+  intro _ hMGU _ _ _ hΨ hΨ' hsep hL1 hL2 hfin e
+  exact stagedExpansionBijectivePerEntry_holds hMGU hΨ hΨ' hsep hL1 hL2
+    (hfin.elim (stagedRigidOfFinite hMGU) (stagedRigidOfUnionFinite hMGU hL1 hL2)) e
 
 end TranscendentalSyntax.SourceStellar
