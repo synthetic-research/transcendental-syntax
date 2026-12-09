@@ -11,8 +11,11 @@
 %     % status: hand result, reported (<agent>, record <id>)
 %     % status: hand, coordinator, to be checked (record <id>)
 %     % status: conjecture | in formalisation | open
+%     % status: ...; Lean, open PR <n> (a Lean proof in an open pull
+%       request, not yet on main, so no Lean name is given)
 %   Record numbers are comments on issue #58 of the repository.
-% - Lean names are declarations at main e947a025, in the namespace
+% - Lean names are declarations at main d738766f (whose library is that of
+%   e947a025), in the namespace
 %   TranscendentalSyntax.SourceStellar unless stated otherwise. Nothing
 %   that is not in Lean at that commit is given a Lean name.
 % - Comments "% TODO(author-walkthrough)" mark places where a worked example
@@ -243,8 +246,7 @@ constellation records only values, so the obligation is lost.
 \item \emph{Enriched execution} (Section~\ref{sec:enriched}, provisional). We
   define an execution that keeps each exposed ray's template as a label and the
   templates met so far as a support; its general operation, hiding, executes a
-  selection of colours. Hiding adequacy, which we propose as our principal
-  theorem, says that
+  selection of colours. Hiding adequacy, our principal theorem, says that
   hiding changes nothing that a context free of the hidden colours can
   observe: on sets of entries, with variables and with no further hypothesis,
   and on counts when the hidden classes are rigid on their public ports, in
@@ -267,17 +269,18 @@ constellation records only values, so the obligation is lost.
   bounds for arbitrary interfaces.
 \end{enumerate}
 We regard the enriched execution, provisionally, as the paper's principal
-original contribution, and propose hiding adequacy (Theorem~\ref{thm:HA}) as
-its principal theorem. Its proof reuses the expansion and contraction of
+original contribution, and hiding adequacy (Theorem~\ref{thm:HA}) as its
+principal theorem. Its proof reuses the expansion and contraction of
 Section~\ref{sec:conditions}, in a calculus where none of the conditions can
 fail.
 % The user's decision of 2026-12-08 makes enriched execution the principal
 % contribution provisionally (review.md; record 7524947836). Hiding adequacy
-% as its principal theorem is the coordinator's proposal (record
-% 7527128604), which awaits the user's decision; until then the draft says
-% "propose". Theorems thm:HA and thm:algebra are checked by the coordinator
-% (record 7527128604) and confirmed by an adversarial check (record
-% 7529192664), which corrected three side statements.
+% as its principal theorem was the coordinator's proposal (record
+% 7527128604); the user's review of 2026-12-09 adopts it and authorises its
+% formalisation through milestone M6 (record 7540076431). Theorems thm:HA and
+% thm:algebra are checked by the coordinator (record 7527128604) and confirmed
+% by an adversarial check (record 7529192664), which corrected three side
+% statements.
 
 \paragraph{Scope and status.}
 All results concern one reconstruction of the calculus, which makes three
@@ -1172,9 +1175,10 @@ Hence, under \Lone{} and \Ltwo{}, expansion induces an entry-preserving map
 \]
 \end{lemma}
 % status: hand proof, checked by the coordinator (record 7525354140),
-% re-derived by SPEC (record 7527128604, the note's Theorem 8.1(a)); in
-% formalisation. Items 1 and 2 are steps of the proof of Theorem A1 checked
-% in record 7523996610; what is new is that item 3 needs only (L1) and (L2).
+% re-derived by SPEC (record 7527128604, the note's Theorem 8.1(a)); Lean,
+% open PR 591, with item 2 in open PR 593. Items 1 and 2 are steps of the
+% proof of Theorem A1 checked in record 7523996610; what is new is that item 3
+% needs only (L1) and (L2).
 
 \begin{proof}
 \emph{Outline.} The expansion is solved in two stages: first inside each copy,
@@ -1239,9 +1243,10 @@ $\Psi' \uplus \Psi$.
 \end{enumerate}
 \end{lemma}
 % status: hand proof, checked by the coordinator (record 7525354140),
-% re-derived by SPEC (record 7527128604, the note's Theorem 8.1(b)); in
-% formalisation. The contraction is the half of Theorem A1 checked in
-% record 7523996610; what is new is that it needs only (Sep).
+% re-derived by SPEC (record 7527128604, the note's Theorem 8.1(b)); Lean,
+% open PR 592, with item 3 in open PR 593. The contraction is the half of
+% Theorem A1 checked in record 7523996610; what is new is that it needs only
+% (Sep).
 
 \begin{proof}
 \emph{Outline.} Cut the union diagram along its cross edges. Each block is a
@@ -1309,8 +1314,10 @@ surjection
 from the staged classes onto the union classes. If moreover \Rig{} holds, $q$
 is a bijection.
 \end{theorem}
-% status: hand proof, checked (records 7523996610 and 7524947836); in
-% formalisation. The surjection is the coordinator's check of CMP's
+% status: hand proof, checked (records 7523996610 and 7524947836); Lean,
+% open PR 593, for objective Psi and Psi' (every ray is objective, by
+% Definition def:rays); closure of the selection under op is not used. The
+% surjection is the coordinator's check of CMP's
 % Theorem A1, corrected in record 7524947836 (no inverse claimed without
 % (Rig)); the injectivity under (Rig) is CMP's Theorem A2, checked in record
 % 7523996610.
@@ -1357,12 +1364,13 @@ of staged and of union classes with entry $e$.
 \item If \Rig{} holds, $U \eqN S$.
 \end{enumerate}
 \end{corollary}
-% status: (1) hand proof, checked (record 7523996610), CMP's Theorem A1; in
-% formalisation. (2) hand result of the coordinator (record 7524947836),
+% status: (1) hand proof, checked (record 7523996610), CMP's Theorem A1;
+% Lean, open PR 593. (2) hand result of the coordinator (record 7524947836),
 % re-derived by SPEC (the note's Theorem 8.1(c)) and checked by the
 % coordinator (record 7527128604); it is immediate from Theorem
-% thm:surjection. (3) hand proof, checked (record 7523996610), CMP's
-% Theorem A2.
+% thm:surjection; Lean, open PR 595, as a surjection from S_e onto U_e.
+% (3) hand proof, checked (record 7523996610), CMP's Theorem A2; Lean, open
+% PR 595.
 
 \begin{proof}
 The surjection $q$ restricts to surjections $S_e \to U_e$. So $S_e$ is
@@ -1410,10 +1418,9 @@ Let $E_U$ and $E_S$ be the sets of entries of $U$ and of $S$.
 \end{corollary}
 % status: hand proof, checked by the coordinator (record 7525354140),
 % re-derived by SPEC (record 7527128604, the note's Corollary 8.3); it is
-% immediate from Lemmas lem:expansion and lem:contraction. In Lean, the
-% statements and Proposition prop:instantiation are in the open pull
-% request 590 (not on main e947a025, so no Lean names are given); the two
-% lifts are stacked on it.
+% immediate from Lemmas lem:expansion and lem:contraction. In Lean, its two
+% items are the contrapositives of the contraction and expansion lemmas,
+% open PRs 592 and 591.
 
 \begin{proof}
 By Lemma~\ref{lem:expansion}, \Lone{} and \Ltwo{} give $E_S \subseteq E_U$; by
@@ -1461,7 +1468,9 @@ Let $S_e$ and $U_e$ be as in Corollary~\ref{cor:surjection}.
 % status: hand proof (SPEC), checked by the coordinator (record
 % 7527128604); the note's Theorems 8.1(b) and 8.2, Theorem E(b) and (d) of
 % its "For the paper". Item 3 is the counting part of the note's Corollary
-% 8.3.
+% 8.3. Lean, open PR 595: item 1, and the injectivity under (Rig) in item
+% 2. The fibres of item 2 are not formalised, and item 3 is not stated in
+% Lean.
 
 \begin{proof}
 (1) By Lemma~\ref{lem:contraction}, each union class $\delta$ has a
@@ -1575,8 +1584,7 @@ stars form a correct diagram with a $2$-cycle of $a$- and $b$-edges.
 \Sep, \Htwo{} and \Inst{} imply \Lone{} and \Ltwo.
 \end{proposition}
 % status: hand proof, checked (record 7523996610). This is the note's
-% Proposition 1.4. In Lean it is in the open pull request 590, not on main
-% e947a025.
+% Proposition 1.4. Lean, open PR 590.
 
 \begin{proof}
 \Lone{} is a special case of \Inst. For \Ltwo, let $s$ be a ray of $\Psi'$ with
@@ -1608,7 +1616,8 @@ particular, a ground triple whose two bracketings both satisfy \Sep{} and
 \Htwo{}, and whose union $\Ex(\Phi_1 \uplus \Phi_2 \uplus \Phi_3)$ is finite,
 satisfies associativity up to presentation.
 \end{corollary}
-% status: hand proof, checked (record 7523996610)
+% status: hand proof, checked (record 7523996610); (Inst) for ground Psi, a
+% step of its proof: Lean, open PR 590.
 
 Corollary~\ref{cor:ground} proves, without any locatedness hypothesis, a
 claim of an earlier hand sketch on the repository's issue tracker (record
@@ -1701,8 +1710,8 @@ in which it fails, the others hold, and the conclusion fails.
 % adjunction failures: rows 1 and 3
 % (AssociativityWithoutSharingCounterexample.competitionClassesNotAssoc_holds,
 % .stuckNotAssoc_holds) and row 4 (LocatedBehavioursExamples.adjunction_fails,
-% which proves that U has one class and S does not). Rows 2, 5 and 6: in
-% formalisation (record 7524947836). Row 7: hand and computed only.
+% which proves that U has one class and S does not). Rows 2, 5, 6 and 7:
+% Lean, open PR 594 (record 7533626445); row 2 is Example ex:competition(2).
 
 \begin{table}[ht]
 \centering
@@ -1862,7 +1871,7 @@ eligible. Its general operation is \emph{hiding}, which executes a selection of
 colours, updates values and keeps labels and support; the enriched execution of
 a module is hiding applied to the module seen as an enriched object.
 
-The proposed principal theorem, hiding adequacy (Theorem~\ref{thm:HA}), says that hiding
+The principal theorem, hiding adequacy (Theorem~\ref{thm:HA}), says that hiding
 a selection changes nothing that a context free of that selection can observe:
 on sets of entries with no hypothesis beyond the discipline on colours, and on
 counts under rigidity of the hidden classes on their public ports, which is
@@ -1938,6 +1947,19 @@ indices of stars and positions.
 \end{enumerate}
 \end{definition}
 
+Values, labels and templates are rays, so they are objective
+(Definition~\ref{def:rays}): each has at most one colour, at its head, and
+the colour of a template, which inertness reads below, is that one.
+% Objectivity of the templates matters. A term such as -c(+a), with a
+% private and c public, is not a ray. Were it a template, "its colour" in
+% the definition of inertness could be read as a colour anywhere in it, and
+% under that reading Lemma lem:pruning fails: as the only template of an
+% object with no stars, -c(+a) would be inert, yet the label of the context
+% [+c(Y)] is dual to it, so removing it changes the execution. The review
+% of the Lean design found this (record 7540076431); the formalisation
+% makes the support's objectivity a hypothesis, and inertness reads the
+% head colour.
+
 \begin{definition}[Execution of an enriched object]\label{def:enriched-execution}
 Let $X = (L, \Sigma)$ be an enriched object and $B$ a selection. A diagram over
 $X$ for $B$ is a diagram over the stars of $L$, as in
@@ -1967,7 +1989,7 @@ $\Ex(\iota(\Psi) \uplus \iota(T)) = \Ex(\Psi \uplus T)$.
 \end{proposition}
 % status: hand proof (SPEC), checked by the coordinator (record 7527128604);
 % the note's Proposition 1.1. Confirmed by an adversarial check (record
-% 7529192664).
+% 7529192664). In formalisation (record 7540076431).
 
 \begin{proof}
 Edges compare labels, which are the rays; equations compare values, which are
@@ -2223,7 +2245,8 @@ sets, no finiteness.
 % the note's Theorem HA, Theorem A of its "For the paper". Confirmed by an
 % adversarial check (record 7529192664), on paper and by bounded checks on
 % non-rigid modules: 598 random objects and contexts, and probes on 1,347
-% non-rigid classes. Not in Lean.
+% non-rigid classes. In formalisation, for its statement on sets and the
+% sufficiency of rigidity on counts (record 7540076431).
 
 \begin{proof}
 \emph{Outline.} This is the expansion and contraction of
@@ -3517,9 +3540,10 @@ experimental proof of concept.
 % ===========================================================================
 \section{Formal verification and discussion}\label{sec:formal}
 % ===========================================================================
-% DRAFT. Statuses as at main e947a025 and records 7527128604 and 7529192664,
-% the adversarial check of Section 5; to be updated as the formalisation of
-% Section 4 (record 7524947836) progresses.
+% DRAFT. Statuses as at main d738766f, with the open PRs 590-595 (records
+% 7531049716, 7533626445 and 7534205527); records 7527128604 and
+% 7529192664, the adversarial check of Section 5; and record 7540076431, the
+% formalisation of hiding adequacy. To be updated as the PRs land.
 
 \emph{This section is a draft.}
 
@@ -3542,19 +3566,34 @@ associativity and the trefoil property for colour-separated linear pairs
 
 Tables~\ref{tab:corr-a} and~\ref{tab:corr-b} give the status of each result.
 ``Lean'' names a declaration on the library's main branch at commit
-\texttt{e947a025}. ``Hand proof, checked by the coordinator'' means a proof on
+\texttt{d738766f}. ``Hand proof, checked by the coordinator'' means a proof on
 paper by one of the project's agents, checked by hand by the project's
 coordinator; ``hand'' alone means a proof on paper not yet checked, and
 ``hand, reported'' a proof given in an agent's note and not reproduced or
 checked here. ``Computed'' means a run of the project's enumeration scripts.
-``In formalisation'' means that a Lean proof is in progress; the expansion and
-contraction lemmas and the principal theorem of Section~\ref{sec:conditions}
-are being formalised now. The counterexamples added by PR~588 are on the main
-branch and are cited in Table~\ref{tab:audit}. Of the pull requests that concern
-this paper, one is open:
-PR~590, with the statements of Section~\ref{sec:principal} and
-Proposition~\ref{prop:instantiation}, and the lifts stacked on it. It is not on
-the main branch, and we give no Lean names for its contents.
+``Lean, open PR~$n$'' means a Lean proof in the open pull request~$n$, not yet
+on the main branch; we give no Lean names for its contents. ``In
+formalisation'' means that a Lean proof is in progress. The counterexamples
+added by PR~588 are on the main branch and are cited in Table~\ref{tab:audit}.
+Six open pull requests, stacked in this order, formalise
+Section~\ref{sec:conditions}: PR~590 states the lemmas and the theorem and
+proves Proposition~\ref{prop:instantiation}; PR~591 proves the expansion lemma
+and PR~592 the contraction lemma; PR~593 proves Theorem~\ref{thm:surjection};
+PR~594 proves rows 2, 5, 6 and~7 of Table~\ref{tab:irredundance}; and PR~595
+proves the counts of Corollary~\ref{cor:surjection} and
+Proposition~\ref{prop:split}(1). Theorem~\ref{thm:HA} is in formalisation, on
+sets and, under rigidity, on counts; its definitions and statements are in
+Lean, outside the main branch.
+
+The Lean proofs are classical: they use at most three axioms, propositional
+extensionality, quotient soundness and choice. What they establish is
+existence and structure: that the classes exist, that expansion and
+contraction are well defined on them, and that the comparison maps are
+surjections or bijections that keep entries. They give no algorithm: no
+procedure that computes an execution, no bound on its termination, and no
+computable normal form. The formalisation of Theorem~\ref{thm:HA} is of the
+same kind; hiding reads each class off a representative fixed by choice, as
+Definition~\ref{def:hiding} fixes one.
 
 \begin{table}[p]
 \centering
@@ -3576,33 +3615,38 @@ Lemma~\ref{lem:stuck} & Lean & \lean{StuckStarCounterexample.K\_stuck} \\
 Examples~\ref{ex:competition}(1) and~\ref{ex:eligibility} & Lean, as failures of
   associativity, pre-execution or adjunction & as listed in
   Section~\ref{sec:mechanisms} \\
-Example~\ref{ex:competition}(2) & in formalisation & --- \\
+Example~\ref{ex:competition}(2) & Lean, open PR~594, that $[\,]$ is an entry
+  of $U$ and not of $S$ (row~2 of Table~\ref{tab:irredundance}) & --- \\
 Example~\ref{ex:symmetry} & hand proof, checked by the coordinator; bounded
   enumeration & cyclic automorphisms of the loop's covers:
   \lean{WitnessSymmetry.loopCoverAutCyclic\_holds} \\
 Table~\ref{tab:audit} & Lean; premises marked with a dagger read by hand,
   with Lean surrogates for \S64.7 & as listed in the table \\
 Lemmas~\ref{lem:expansion} and~\ref{lem:contraction} & hand proof, checked by
-  the coordinator, re-derived by agent SPEC; in formalisation & --- \\
-Theorem~\ref{thm:surjection} & hand proof, checked by the coordinator; in
-  formalisation & --- \\
-Corollary~\ref{cor:surjection} & hand proof, checked by the coordinator & ---
+  the coordinator, re-derived by agent SPEC; Lean, open PRs~591 to~593 & ---
   \\
+Theorem~\ref{thm:surjection} & hand proof, checked by the coordinator; Lean,
+  open PR~593 & --- \\
+Corollary~\ref{cor:surjection} & hand proof, checked by the coordinator; Lean,
+  open PRs~593 and~595, item~(2) as a surjection $S_e \to U_e$ & --- \\
 Corollary~\ref{cor:inclusions} & hand proof, checked by the coordinator,
-  re-derived by agent SPEC; statement in PR~590 & --- \\
-Proposition~\ref{prop:split} & hand proof, checked by the coordinator & --- \\
+  re-derived by agent SPEC; immediate from the lemmas of open PRs~591
+  and~592 & --- \\
+Proposition~\ref{prop:split} & hand proof, checked by the coordinator; Lean,
+  open PR~595, for item~(1) and the injectivity under \Rig{} in item~(2) &
+  --- \\
 Lemma~\ref{lem:rigidity}, Proposition~\ref{prop:rig-finite},
   Corollary~\ref{cor:finite} & hand proof, checked by the coordinator & uses
   \lean{not\_dual\_self} and Fact~\ref{fact:F3} \\
 Proposition~\ref{prop:instantiation} & hand proof, checked by the coordinator;
-  in PR~590 & --- \\
+  Lean, open PR~590 & --- \\
 Proposition~\ref{prop:hbr}, Corollary~\ref{cor:ground} & hand proof, checked by
-  the coordinator & --- \\
+  the coordinator; \Inst{} for ground $\Psi$: Lean, open PR~590 & --- \\
 Proposition~\ref{prop:colour} & hand proof, checked by the coordinator &
   compare \lean{rayInjectiveExecutionEntries\_confluence} \\
 Remark~\ref{rem:library-confluence} & hand, not checked & --- \\
-Proposition~\ref{prop:irredundance} & rows 1, 3, 4: Lean; rows 2, 5, 6: in
-  formalisation; row 7: hand proof, checked by the coordinator, and computed &
+Proposition~\ref{prop:irredundance} & rows 1, 3, 4: Lean; rows 2, 5, 6, 7:
+  Lean, open PR~594 &
   as listed after the proposition \\
 Proposition~\ref{prop:classification} & hand proof, checked by the coordinator &
   --- \\
@@ -3623,9 +3667,11 @@ Result & Status & Lean declaration \\
 Propositions~\ref{prop:embedding} and~\ref{prop:enrichment-hiding},
   Lemmas~\ref{lem:pruning} and~\ref{lem:support-after-hiding} & hand proof,
   checked by the coordinator and by an adversarial check, with uncoloured
-  templates inert & --- \\
+  templates inert; Proposition~\ref{prop:embedding} in formalisation & ---
+  \\
 Theorem~\ref{thm:HA}, Remark~\ref{rem:rig-not-necessary} & hand proof,
-  checked by the coordinator and by an adversarial check & --- \\
+  checked by the coordinator and by an adversarial check; Theorem~\ref{thm:HA}
+  in formalisation & --- \\
 Corollaries~\ref{cor:T7} and~\ref{cor:N2} & instances of
   Theorem~\ref{thm:HA} & --- \\
 Proposition~\ref{prop:union} & hand proof, checked by the coordinator & --- \\
