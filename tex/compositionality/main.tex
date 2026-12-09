@@ -57,7 +57,8 @@
 \usepackage[super,nomove]{cite}
 % Let long addresses break after hyphens too.
 \PassOptionsToPackage{hyphens}{url}
-\usepackage{hyperref}
+% Links work but are not boxed or coloured.
+\usepackage[hidelinks]{hyperref}
 \makeatletter
 % cite.sty prints a citation with a note on the line, in brackets: set it
 % as a superscript too, so that [9, p. 17] reads as a superscript 9, p. 17,
@@ -279,14 +280,14 @@ $G := [+b, +b']$.
 Information discarded & Mechanism & Smallest witness ($\Psi$; $\Psi'$) &
   Response \\
 \midrule
-alternative partners of a ray & competition & $[+c] + [-c]$; $[-c] + [+c]$ &
+alternative partners of a ray & competition & $[+c] \uplus [-c]$; $[-c] \uplus [+c]$ &
   \Sep; keep public links open \\
 templates, and what they obliged & lost eligibility: consumption, drop-out,
-  instantiation & $[+c] + [-c]$; $[-c]$ \newline $K + G$; $[-e]$ \newline
-  $[-c(X), +e(X)] + [+c(a)]$; $[-e(b)] + [d]$ & \Lone, \Ltwo; labels and
+  instantiation & $[+c] \uplus [-c]$; $[-c]$ \newline $K \uplus G$; $[-e]$ \newline
+  $[-c(X), +e(X)] \uplus [+c(a)]$; $[-e(b)] \uplus [d]$ & \Lone, \Ltwo; labels and
   support \\
 automorphisms of diagrams & witness symmetry: wrong multiplicities &
-  $[+b, -b, +e]$; $[-e, a] + [-e, d]$ & \Rig; symmetry data (deferred) \\
+  $[+b, -b, +e]$; $[-e, a] \uplus [-e, d]$ & \Rig; symmetry data (deferred) \\
 \bottomrule
 \end{tabular}
 \caption{What execution discards, and what this paper does about it.}
@@ -532,8 +533,9 @@ A \emph{star} $[r_1, \ldots, r_n]$ is a finite family of rays indexed by its
 \emph{positions} $1, \ldots, n$; its variables are local to it, and stars are
 taken up to renaming of variables. A \emph{constellation} is a countable
 family of stars; a star may occur several times. We write
-$\Phi \uplus \Phi'$ for the disjoint union of two constellations and
-$\Phi + \Phi'$ when listing stars.
+$\Phi \uplus \Phi'$ for the disjoint union of two constellations, also
+when listing stars, as in $[+c] \uplus [-c]$. The sources write
+$\Phi + \Phi'$; we keep $+$ for polarities, and in quotations.
 \end{definition}
 
 ES2022 explains why constellations are families rather than sets:
@@ -598,8 +600,8 @@ under $u_\delta$, indexed by the free ports. For a free port with template
 $r$ at $v$, the ray $u_\delta(r_v)$ is its \emph{exposed value}.
 \end{definition}
 
-These are Definitions~2.21 and~2.23 of ES2022 \cite[pp.~14--15]{EngSeiller2022},
-whose problem erases colours before unifying, which comes to the same for
+In ES2022 these are Definitions~2.21 and~2.23, whose unification
+problem \cite[pp.~14--15]{EngSeiller2022} erases colours first, which comes to the same for
 dual objective rays (\lean{DiagramOver.correct2022}). A correct diagram with
 no free port is kept: its actualisation is the empty star $[\,]$. ES2020's
 notion of correctness also asks for a free ray \cite[Def.~25]{EngSeiller2020}.
@@ -657,7 +659,7 @@ marked with their colour.
 Let $c$ be a unary colour, $d$ an uncoloured unary symbol, $a$ and $b$
 constants, and
 \[
-  \Phi := [+c(X), d(X)] + [-c(a)].
+  \Phi := [+c(X), d(X)] \uplus [-c(a)].
 \]
 Each star has one coloured ray, so in a ray-injective diagram each vertex
 carries at most one edge, and there are three diagrams up to isomorphism.
@@ -675,10 +677,10 @@ $[+c(X), d(X)] \lk{c} [-c(a)]$ & yes, by $X \mapsto a$ & yes: its free ray
 \end{center}
 So $\Phi$ has one class; its actualisation is $[d(a)]$, the exposed value of
 the template $d(X)$, and $\Ex(\Phi) = [d(a)]$. Adding the star $[-c(b)]$ adds
-the class $[+c(X), d(X)] \lk{c} [-c(b)]$, and $\Ex$ becomes $[d(a)] + [d(b)]$:
+the class $[+c(X), d(X)] \lk{c} [-c(b)]$, and $\Ex$ becomes $[d(a)] \uplus [d(b)]$:
 the first star is used twice, in two classes. By contrast,
 \[
-  \Ex([+c(X), +e(X)] + [-c(a)] + [-e(b)]) = \emptyset
+  \Ex([+c(X), +e(X)] \uplus [-c(a)] \uplus [-e(b)]) = \emptyset
 \]
 for a unary colour $e$: a saturated diagram must link both rays of the first
 star, since each is linkable, and $[-e(b)] \lk{e} [+c(X), +e(X)] \lk{c}
@@ -707,9 +709,9 @@ $\mathrm{AEx}([X, +c(X)] + [-c(X)] + [-c(X)]) = [X] + [X]$''
 covers.
 
 \begin{example}[Two readings]\label{ex:readings}
-$\Ex([+c] + [-c] + [-c])$ has two classes, $[+c] \lk{c} [-c]$ with either copy
+$\Ex([+c] \uplus [-c] \uplus [-c])$ has two classes, $[+c] \lk{c} [-c]$ with either copy
 of $[-c]$, both with entry $[\,]$. As a set of entries it is $\{[\,]\}$, like
-$\Ex([+c] + [-c])$; counting classes, it is $[\,] + [\,]$, and the two
+$\Ex([+c] \uplus [-c])$; counting classes, it is $[\,] \uplus [\,]$, and the two
 executions differ. The thesis's example above is of the same kind.
 \end{example}
 
@@ -821,7 +823,7 @@ $\Ex_{A \cup B}(\Phi)$ for disjoint selections, as in the confluence theorem
 
 \begin{example}[The triple $A$]\label{ex:tripleA}
 Let $G := [+b, +b']$, whose rays have no partner anywhere below, and
-$(\Phi_1, \Phi_2, \Phi_3) := ([-c], [+c] + [-c], G)$ with $c$ nullary. Write
+$(\Phi_1, \Phi_2, \Phi_3) := ([-c], [+c] \uplus [-c], G)$ with $c$ nullary. Write
 $[-c]_1$ for the star of $\Phi_1$ and $[-c]_2$ for that of $\Phi_2$. The union
 has three classes: $[+c] \lk{c} [-c]_1$ and $[+c] \lk{c} [-c]_2$, both with
 entry $[\,]$, and $G$ on its own.
@@ -830,10 +832,10 @@ entry $[\,]$, and $G$ on its own.
 \toprule
 Bracketing & $\Psi$, executed first & $\Ex(\Psi)$ & $S$ \\
 \midrule
-right & $\Phi_2 \uplus \Phi_3$ & $[\,] + G$ & $[-c] + [\,] + G$ \\
-left & $\Phi_1 \uplus \Phi_2$ & $[\,] + [\,]$ & $[\,] + [\,] + G$ \\
+right & $\Phi_2 \uplus \Phi_3$ & $[\,] \uplus G$ & $[-c] \uplus [\,] \uplus G$ \\
+left & $\Phi_1 \uplus \Phi_2$ & $[\,] \uplus [\,]$ & $[\,] \uplus [\,] \uplus G$ \\
 \midrule
-(union) & & & $[\,] + [\,] + G$ \\
+(union) & & & $[\,] \uplus [\,] \uplus G$ \\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -890,12 +892,12 @@ side in the union, while the first stage commits it to its partners in $\Psi$.
 \leavevmode
 \begin{enumerate}
 \item \emph{On counts} (the right bracketing of the triple
-  $A' := ([-c] + [+c], [+c] + [-c], \emptyset)$): $\Psi = [+c] + [-c]$ and
-  $\Psi' = [-c] + [+c]$. The union has four classes, one for each pairing of a
+  $A' := ([-c] \uplus [+c], [+c] \uplus [-c], \emptyset)$): $\Psi = [+c] \uplus [-c]$ and
+  $\Psi' = [-c] \uplus [+c]$. The union has four classes, one for each pairing of a
   $+c$ with a $-c$, all with entry $[\,]$. Since $\Ex(\Psi) = [\,]$, the
   staged execution has two classes, $[\,]$ and the pair inside $\Psi'$. So
   $U \eqE S$ but $U \neqN S$.
-\item \emph{On sets}: $\Psi = [+c, d] + [-c]$ and $\Psi' = [-c, e] + [+c]$.
+\item \emph{On sets}: $\Psi = [+c, d] \uplus [-c]$ and $\Psi' = [-c, e] \uplus [+c]$.
   Then $\Ex(\Psi) = [d]$, $S = \{[d], [e]\}$, and
   $U = \{[\,], [d], [e], [d, e]\}$, one entry for each pairing.
 \end{enumerate}
@@ -910,19 +912,19 @@ no longer has. This happens in three ways.
 \leavevmode
 \begin{enumerate}
 \item \emph{Consumption} (the right bracketing of the triple $A$, without its
-  inert third star): $\Psi = [+c] + [-c]$ and $\Psi' = [-c]$. The ray
+  inert third star): $\Psi = [+c] \uplus [-c]$ and $\Psi' = [-c]$. The ray
   $-c$ of $\Psi'$ has the partner $+c$ in $\Psi$, but $+c$ also has a partner
   in $\Psi$ and the first stage consumes it: $\Ex(\Psi) = [\,]$, so
   $S = \{[\,], [-c]\}$, while $U = \{[\,]\}$, from two classes.
 \item \emph{Drop-out} (the right bracketing of the triple
-  $B = ([-e], K, G)$): $\Psi = K + G$ and $\Psi' = [-e]$. By
+  $B = ([-e], K, G)$): $\Psi = K \uplus G$ and $\Psi' = [-e]$. By
   Lemma~\ref{lem:stuck}, $K$ lies in no class, so $\Ex(\Psi) = G$ and
   $S = \{[-e], G\}$. In the union, the only partner of $-e$ is the $+e$ of $K$,
   so in a saturated diagram $[-e]$ would be linked to a copy of $K$, as in
   $[-e] \lk{e} K$, which Lemma~\ref{lem:stuck} forbids. So no class contains
   $[-e]$, and $U = \{G\}$.
-\item \emph{Instantiation}: $\Psi = [-c(X), +e(X)] + [+c(a)]$ and
-  $\Psi' = [-e(b)] + [d]$. The class of $\Psi$ is
+\item \emph{Instantiation}: $\Psi = [-c(X), +e(X)] \uplus [+c(a)]$ and
+  $\Psi' = [-e(b)] \uplus [d]$. The class of $\Psi$ is
   $[-c(X), +e(X)] \lk{c} [+c(a)]$, solved by $X \mapsto a$, so
   $\Ex(\Psi) = [+e(a)]$, which is not dual to $-e(b)$, and
   $S = \{[+e(a)], [-e(b)], [d]\}$. In the union, the template $+e(X)$ is dual to
@@ -941,7 +943,7 @@ attaching $\Psi'$ to it up to these automorphisms, while the staged execution,
 whose stars have fixed positions, counts them all.
 
 \begin{example}[Witness symmetry]\label{ex:symmetry}
-Let $\Psi = [+b, -b, +e]$ and $\Psi' = [-e, a] + [-e, d]$. The classes of $\Psi$
+Let $\Psi = [+b, -b, +e]$ and $\Psi' = [-e, a] \uplus [-e, d]$. The classes of $\Psi$
 are the directed cycles $C_k$ of $k \ge 1$ copies, each $+b$ linked to the next
 copy's $-b$; their automorphism groups are the rotation groups $\mathbb{Z}/k$,
 and $\Ex(\Psi) = \{[+e^k] : k \ge 1\}$, where $+e^k$ stands for $k$ rays $+e$. A
@@ -995,8 +997,8 @@ multiplicities are checked by hand and by bounded enumeration only.
 
 For colour bracketing, the same mechanisms appear without competition. In the
 constellation
-$[+a(X), +b(X)] + [-b(0)] + [-a(Y), +c(Y)] + [-c(1)]$, executing $\{b, c\}$ first
-leaves $[+a(0)] + [-a(1)]$, which no longer link, while executing everything
+$[+a(X), +b(X)] \uplus [-b(0)] \uplus [-a(Y), +c(Y)] \uplus [-c(1)]$, executing $\{b, c\}$ first
+leaves $[+a(0)] \uplus [-a(1)]$, which no longer link, while executing everything
 at once gives no class, since the one saturated diagram needs $X = 0$, $X = Y$
 and $Y = 1$: this is instantiation
 (\lean{PreExecutionCounterexample.theorem3\_18\_fails}). Another constellation
@@ -1059,7 +1061,7 @@ $\pm d$, $d$ is a colour.}
 \endlastfoot
 ES2022 Lemma~3.17 (p.~28) & Def.~3.15$^\dagger$; at $\Phi' = \emptyset$ for
   the colour-bracketing witnesses &
-  $[+c] + [-c]$ against $[-c]$: consumption; the colour-bracketing
+  $[+c] \uplus [-c]$ against $[-c]$: consumption; the colour-bracketing
   witnesses above: instantiation, witness symmetry &
   \lean{SharedRayCounterexample.lemma3\_17\_fails},
   \lean{PreExecutionCounterexample.lemma3\_17\_fails},
@@ -1072,10 +1074,10 @@ Thesis Lemma~64.9 (p.~302), Thm.~64.10 (p.~304) & \S64.7$^\dagger$ at
   $\Phi' = \emptyset$; none &
   as for Thm.~3.18 & as for Thm.~3.18 \\
 ES2022 Lemma~5.2 (p.~45) & Def.~3.15$^\dagger$ &
-  $[+c] + [-c]$ against $[-c]$: consumption, for $\perp^1$ and $\perp^R$ on
-  sets; $[+c, +d] + [-c]$ against $[-c, -d]$: consumption, separated by
-  $\perp^R$ alone, on sets; $K + [d]$ against $[-e]$: drop-out, for $\perp^1$
-  and $\perp^R$ in both counts; $G + K$ against $[-b, -b', -e]$: drop-out, for
+  $[+c] \uplus [-c]$ against $[-c]$: consumption, for $\perp^1$ and $\perp^R$ on
+  sets; $[+c, +d] \uplus [-c]$ against $[-c, -d]$: consumption, separated by
+  $\perp^R$ alone, on sets; $K \uplus [d]$ against $[-e]$: drop-out, for $\perp^1$
+  and $\perp^R$ in both counts; $G \uplus K$ against $[-b, -b', -e]$: drop-out, for
   $\perp^{\mathrm{fin}}$ in both counts &
   \lean{SharedRayCounterexample.lemma5\_2\_fails},
   \lean{TrefoilCounterexample.lemma5\_2\_roots\_fails\_holds};
@@ -1093,7 +1095,7 @@ ES2022 Lemma~5.12 (p.~48) & none &
   \lean{StuckStarCounterexample.lemma5\_12\_fails},
   \lean{StuckStarCounterexample.lemma5\_12\_fails\_classes} \\
 ES2022 Thm.~5.20 (p.~50) & Def.~3.15$^\dagger$ &
-  $([+c], [-c], [-c])$: consumption; $A = ([-c], [+c] + [-c], G)$ and $A'$:
+  $([+c], [-c], [-c])$: consumption; $A = ([-c], [+c] \uplus [-c], G)$ and $A'$:
   competition; $B = ([-e], K, G)$: drop-out &
   \lean{AssociativityCounterexample.associativity\_fails},
   \lean{AssociativityWithoutSharingCounterexample.competitionNotAssoc\_holds},
@@ -1147,11 +1149,11 @@ Thesis \S69.46 (p.~331) & \S64.7$^\dagger$, read over
 % formalised; it does not cover the instantiation example.
 
 \paragraph{Two witnesses in words.}
-In the triple $B = ([-e], K, G)$, the right bracketing executes $K + G$ first:
-$K$ drops out, so $\Ex(K + G) = G$ and
-$\Ex([-e] \uplus \Ex(K + G)) = [-e] + G$. The left bracketing executes
-$[-e] + K$ first: $[-e]$ can only be linked to the $+e$ of $K$, which is stuck,
-so $\Ex([-e] + K) = \emptyset$ and $\Ex(\Ex([-e] + K) \uplus G) = G$, which is
+In the triple $B = ([-e], K, G)$, the right bracketing executes $K \uplus G$ first:
+$K$ drops out, so $\Ex(K \uplus G) = G$ and
+$\Ex([-e] \uplus \Ex(K \uplus G)) = [-e] \uplus G$. The left bracketing executes
+$[-e] \uplus K$ first: $[-e]$ can only be linked to the $+e$ of $K$, which is stuck,
+so $\Ex([-e] \uplus K) = \emptyset$ and $\Ex(\Ex([-e] \uplus K) \uplus G) = G$, which is
 also the union. In the triple $(W, K, \emptyset)$, with $W := [+f, -f, -e]$, the
 classes of $W$ are the $f$-cycles of $k \ge 1$ copies of $W$, whose $k$ rays
 $-e$ stay free, since $W$ has no $+e$; their entries $[-e, \ldots, -e]$ are
@@ -1181,7 +1183,7 @@ no witness here, Lemma~3.17 still fails through the colour-bracketing
 witnesses, at $\Phi' = \emptyset$, and the witnesses of Corollary~5.22 meet the
 gloss too. In the instantiation example,
 read as the adjunction triple $(\Phi_f, \Phi_a, \Phi_b) =
-([-c(X), +e(X)], [+c(a)], [-e(b)] + [d])$, Lean proves that $\Phi_a$ and
+([-c(X), +e(X)], [+c(a)], [-e(b)] \uplus [d])$, Lean proves that $\Phi_a$ and
 $\Phi_b$ have no variable; that this meets the premise
 $\Phi_a \Cap_A \Phi_b = \emptyset$ is again our reading of Definition~3.15.
 \emph{Thesis \S64.7.} In the triples $A$, $A'$ and $B$, and in the trefoil
@@ -1277,7 +1279,7 @@ between a $\Psi'$-vertex and a $\Psi$-vertex is a \emph{cross edge}.
 \end{definition}
 
 \begin{example}[A faithful bracketing]\label{ex:blocks}
-Let $\Psi := [+b, +e] + [-b]$ and $\Psi' := [-e, d]$, with nullary colours and
+Let $\Psi := [+b, +e] \uplus [-b]$ and $\Psi' := [-e, d]$, with nullary colours and
 $d$ uncoloured. The only class of $\Psi$ is $\delta_\kappa = [+b, +e] \lk{b}
 [-b]$, with the free port $+e$, so $\Ex(\Psi) = [+e]$. The union has the single
 class
@@ -1318,7 +1320,7 @@ fails.
   its exposed value $+e(a)$ is not.
 \item \Ltwo{} rules out a ray of $\Psi'$ that loses all its partners in the
   first stage, by consumption, drop-out or instantiation. In
-  Example~\ref{ex:eligibility}(2), $-e$ has the partner $+e$ in $\Psi = K + G$,
+  Example~\ref{ex:eligibility}(2), $-e$ has the partner $+e$ in $\Psi = K \uplus G$,
   and none in $\Ex(\Psi) = G$.
 \item \Rig{} rules out witness symmetry. In Example~\ref{ex:symmetry}, the
   rotation of the $2$-cycle exchanges its two free ports.
@@ -1766,7 +1768,7 @@ finitely many classes, then $U \eqN S$.
 The finiteness that matters is that of $\Ex(\Psi)$ or of the union, not of the
 staged execution, and it means finitely many classes
 (Remark~\ref{rem:finite}). The tree property is specific to correct
-saturated diagrams: the constellation $[+a, +b, -c, +c, +c] + [-a, -b]$ has no
+saturated diagrams: the constellation $[+a, +b, -c, +c, +c] \uplus [-a, -b]$ has no
 class, since its first star is stuck as in Lemma~\ref{lem:stuck}, yet its two
 stars form a correct diagram with a $2$-cycle of $a$- and $b$-edges.
 
@@ -1892,7 +1894,7 @@ selection. These imply \Lc: if $r \dual_B s$ with $s$ a ray of $\Phi$, the star
 of $s$ lies in some $A$-class $\kappa'$, where the port of $s$ is free because
 $s$ has no partner for $A$, and both $u_\kappa(r)$ and $u_{\kappa'}(s)$ are
 renamings of $r$ and $s$, hence dual for $B$. The converse fails:
-$\Phi = [+b(X), +a(X)] + [-b(0)] + [-a(0)]$, with $A = \{b\}$ executed first and
+$\Phi = [+b(X), +a(X)] \uplus [-b(0)] \uplus [-a(0)]$, with $A = \{b\}$ executed first and
 $B = \{a\}$, satisfies \Lc, since the $A$-class
 $[+b(X), +a(X)] \lk{b} [-b(0)]$ exposes $+a(0)$ and the single star $[-a(0)]$
 exposes $-a(0)$, but executing $A$ instantiates the free ray $+a(X)$ to
@@ -1938,19 +1940,19 @@ in which it fails, the others hold, and the conclusion fails.
 \toprule
 Fails & $\Psi$ & $\Psi'$ & $U$ & $S$ \\
 \midrule
-\Sep, counts & $[+c] + [-c]$ & $[-c] + [+c]$ & $[\,]$, 4 classes &
+\Sep, counts & $[+c] \uplus [-c]$ & $[-c] \uplus [+c]$ & $[\,]$, 4 classes &
   $[\,]$, 2 classes \\
-\Sep, sets & $[+c, d] + [-c]$ & $[-c, e] + [+c]$ &
+\Sep, sets & $[+c, d] \uplus [-c]$ & $[-c, e] \uplus [+c]$ &
   $\{[\,], [d],\allowbreak [e], [d, e]\}$ & $\{[d], [e]\}$ \\
-\Ltwo, by drop-out & $K + G$ & $[-e]$ & $\{G\}$ & $\{[-e], G\}$ \\
-\Lone{} and \Ltwo, by instantiation & $[-c(X), +e(X)] + [+c(a)]$ &
-  $[-e(b)] + [d]$ & $\{[d]\}$ & $\{[+e(a)],\allowbreak [-e(b)],\allowbreak [d]\}$ \\
-\Lone{} only & $[-c(X), +e(X)] + [+c(a)] + [+e(b)]$ & $[-e(b)] + [d]$ &
+\Ltwo, by drop-out & $K \uplus G$ & $[-e]$ & $\{G\}$ & $\{[-e], G\}$ \\
+\Lone{} and \Ltwo, by instantiation & $[-c(X), +e(X)] \uplus [+c(a)]$ &
+  $[-e(b)] \uplus [d]$ & $\{[d]\}$ & $\{[+e(a)],\allowbreak [-e(b)],\allowbreak [d]\}$ \\
+\Lone{} only & $[-c(X), +e(X)] \uplus [+c(a)] \uplus [+e(b)]$ & $[-e(b)] \uplus [d]$ &
   $\{[\,], [d]\}$ & $\{[\,], [+e(a)],\allowbreak [d]\}$ \\
-\Ltwo{} only, by instantiation & $[-c(X), +e(X)] + [+c(a)]$ &
-  $[-e(b)] + [-e(a)] + [d]$ & $\{[\,], [d]\}$ &
+\Ltwo{} only, by instantiation & $[-c(X), +e(X)] \uplus [+c(a)]$ &
+  $[-e(b)] \uplus [-e(a)] \uplus [d]$ & $\{[\,], [d]\}$ &
   $\{[\,], [-e(b)],\allowbreak [d]\}$ \\
-\Rig, counts & $[+b, -b, +e]$ & $[-e, a] + [-e, d]$ &
+\Rig, counts & $[+b, -b, +e]$ & $[-e, a] \uplus [-e, d]$ &
   $[a, d]$ once, $[a, a, d]$ once & $[a, d]$ twice, $[a, a, d]$ three times \\
 \bottomrule
 \end{tabular}
@@ -1971,7 +1973,7 @@ This is irredundance, not necessity. The conditions quantify over all classes
 and rays of $\Psi$, including those that occur in no staged class, and the two
 sides can agree when a condition fails (Remark~\ref{rem:coincidence}). Nor is
 \Htwo{} necessary for the conclusion: with
-$\Psi = [-d, +d, +d, +c] + [+c]$ and $\Psi' = [-c]$, the first star drops out
+$\Psi = [-d, +d, +d, +c] \uplus [+c]$ and $\Psi' = [-c]$, the first star drops out
 and \Htwo{} fails, but the second still exposes $+c$, and $U = S = \{[\,]\}$.
 % status of the (H2') example: hand proof, checked (record 7523996610)
 
@@ -2418,8 +2420,8 @@ result below covers them, narrow ones included.
 \begin{enumerate}
 \item \emph{Labels.} Take the instantiation pair of
   Example~\ref{ex:eligibility}(3) as a module and a context:
-  $\Psi = [-c(X), +e(X)] + [+c(a)]$, with $c$ private and $e$ public, and
-  $T = [-e(b)] + [d]$. The private stage gives the class
+  $\Psi = [-c(X), +e(X)] \uplus [+c(a)]$, with $c$ private and $e$ public, and
+  $T = [-e(b)] \uplus [d]$. The private stage gives the class
   $[-c(X), +e(X)] \lk{c} [+c(a)]$, so $\Exh_P(\Psi)$ has the one labelled star
   $[(+e(a) \mid +e(X))]$ and the support $\{+e(X)\}$. Against $\iota(T)$, the
   label $+e(X)$ is dual to $-e(b)$, so neither that star nor $[-e(b)]$ is
@@ -2427,14 +2429,14 @@ result below covers them, narrow ones included.
   $+e(a)$ and $-e(b)$ do not unify. Only $[d]$ remains:
   $\Ex(\Exh_P(\Psi) \uplus \iota(T)) = \{[d]\} = \Ex(\Psi \uplus T)$, where plain
   staging gave $\{[+e(a)], [-e(b)], [d]\}$.
-\item \emph{Support.} Take the drop-out of the triple $B$: $\Psi = K + G$, with
+\item \emph{Support.} Take the drop-out of the triple $B$: $\Psi = K \uplus G$, with
   $c$ private and $b$, $b'$ and $e$ public, and $T = [-e]$. The private stage
   drops $K$, so $\Exh_P(\Psi)$ has the one star $G$, labelled by itself, and the
   support $\{+e, +b, +b'\}$. Against $\iota(T)$, the ray $-e$ is dual to
   $+e \in \Sigma$ but to no ray of $G$, so $[-e]$ is never saturated, while $G$
   is: $\Ex(\Exh_P(\Psi) \uplus \iota(T)) = \{G\} = \Ex(\Psi \uplus T)$, where
   plain staging gave $\{[-e], G\}$.
-\item \emph{Support during hiding.} Let $\Psi = [-a, +a, +a, +c] + [-c, n]$, with
+\item \emph{Support during hiding.} Let $\Psi = [-a, +a, +a, +c] \uplus [-c, n]$, with
   $P = \{a\}$ and $n$ an uncoloured constant. The first star drops out, as in
   Lemma~\ref{lem:stuck}, so $\Exh_a(\Psi)$ has the one labelled star $[-c, n]$,
   and its support contains $+c$. Hiding $c$ then gives no labelled star: the
@@ -2618,7 +2620,7 @@ the principal solution to each sheet.
 \end{proof}
 
 \begin{remark}[Rigidity is not necessary for counts]\label{rem:rig-not-necessary}
-Let $X = \iota(\Psi)$ with $\Psi := [+b, -b, +e] + [+b, -b]$, both colours of
+Let $X = \iota(\Psi)$ with $\Psi := [+b, -b, +e] \uplus [+b, -b]$, both colours of
 arity zero, $A = \{b\}$, and $B$ the set of all colours. The class formed by
 two copies of $[+b, -b, +e]$ in a $2$-cycle has a rotation that exchanges its
 two free $e$-ports, so \RigP{A}{B} fails. Yet $\eqN$ holds against every
@@ -2930,7 +2932,7 @@ This is an analogue, in the enriched calculus, of ES2022's Lemma~3.17. It shows
 that the law can be recovered by changing how execution is represented, not by
 strengthening its hypotheses. It does not vindicate Lemma~3.17 for plain
 execution, which fails as printed (Table~\ref{tab:audit}). The hypothesis on
-$\Phi'$ cannot be dropped: with $\Phi = [+b] + [-b]$, $\Phi' = [-b, d]$ and
+$\Phi'$ cannot be dropped: with $\Phi = [+b] \uplus [-b]$, $\Phi' = [-b, d]$ and
 $B = \{b\}$, the union gives $\{[\,], [d]\}$ and the enriched side $\{[\,]\}$,
 because $[-b, d]$ stays linkable through the support while its only partner was
 consumed. This is competition, as in the triple $A^*$ of
@@ -3107,7 +3109,7 @@ $+a(0)$.
 \end{proof}
 
 \begin{example}[Hiding twice: the order matters on counts]\label{ex:hiding-twice}
-Let $X := \iota([+b, -b, +e] + [-e, a] + [-e, d])$, with $b$ and $e$ of arity
+Let $X := \iota([+b, -b, +e] \uplus [-e, a] \uplus [-e, d])$, with $b$ and $e$ of arity
 zero and $a$ and $d$ uncoloured constants: Example~\ref{ex:symmetry} as one
 object. We follow the residual $[a, d]$.
 \begin{itemize}
@@ -3300,8 +3302,8 @@ compositional interface executes $\ell$, it suffices to find a context that
 separates the two sides.
 
 \begin{example}[Sealing a link]\label{ex:sealing}
-Let $\Psi := [+c] + [-c]$ with $c$ public, and let $\ell$ be the link between its
-two rays. Then $R_\ell = \{+c, -c\}$ and $\Psi^{\ell} = [+h] + [-h]$ for a fresh
+Let $\Psi := [+c] \uplus [-c]$ with $c$ public, and let $\ell$ be the link between its
+two rays. Then $R_\ell = \{+c, -c\}$ and $\Psi^{\ell} = [+h] \uplus [-h]$ for a fresh
 private colour $h$; both have the one class formed by the link, with entry
 $[\,]$. The context $[-c]$ separates them:
 \begin{center}
@@ -3317,7 +3319,7 @@ with stubs $E_\ell \uplus [-c]$ & $[\,]$ only & $\{[\,]\}$, once \\
 \end{tabular}
 \end{center}
 Without stubs the sealed module no longer offers $+c$ to the context, which is
-Theorem~\ref{thm:C0} below. With stubs, $E_\ell = [\,] + [+c, +z, +z, -z] +
+Theorem~\ref{thm:C0} below. With stubs, $E_\ell = [\,] \uplus [+c, +z, +z, -z] \uplus
 [-c, +z, +z, -z]$, and the context's $-c$ is linkable to a stub, so it is never
 saturated: the sets of entries agree, and only the counts differ, which is
 Theorem~\ref{thm:C1}. Marking the context, as $[-c, m]$ for an uncoloured
@@ -3390,7 +3392,7 @@ dual to no probe either.
 \begin{theorem}[Counts]\label{thm:C1}
 Let $\ell$ be a public link that is live, in a class $\kappa$, and suppose that
 $\Ex(\Psi)$ is finite. With the probes of Lemma~\ref{lem:probes}, let
-$T := [p_r] + [p_s]$. Then $\Ex(\Psi \uplus T)$ has strictly more classes than
+$T := [p_r] \uplus [p_s]$. Then $\Ex(\Psi \uplus T)$ has strictly more classes than
 $\Ex(\Psi^{\ell} \uplus T)$ and than $\Ex(E_\ell \uplus T)$, and the latter two
 are finite. Hence no interface compositional for $\eqN$ executes, with or
 without stubs, a live public link of a module with finitely many classes.
@@ -3458,10 +3460,10 @@ diagram; so no class contains $[p_r, m]$, and no entry contains $m$. In both
 cases the sets of entries differ from the union's.
 \end{proof}
 
-The triple $A^* = ([-c, d], [+c] + [-c], G)$ of our audit of the sources
+The triple $A^* = ([-c, d], [+c] \uplus [-c], G)$ of our audit of the sources
 \cite{TSNoteSources} is
 Theorem~\ref{thm:C1prime} in miniature. The union gives $\{[d], [\,], G\}$.
-Sealing $[+c] + [-c]$ with a stub, next to $G$, and testing against $[-c, d]$
+Sealing $[+c] \uplus [-c]$ with a stub, next to $G$, and testing against $[-c, d]$
 gives $\{[\,], G\}$: keeping eligibility does not repair competition, even on
 sets.
 
@@ -3471,7 +3473,7 @@ and support do no better than stubs.
 \begin{theorem}[Counts without finiteness]\label{thm:C1star}
 Let $\ell = (r, s)$ be a public link of $\Psi$ that is live, in a class
 $\kappa$, let $p_r$ and $p_s$ be the probes of Lemma~\ref{lem:probes}, and let
-$T := [p_r, m] + [p_s]$ for a fresh uncoloured constant $m$. Then
+$T := [p_r, m] \uplus [p_s]$ for a fresh uncoloured constant $m$. Then
 \[
   \Ex(\Psi \uplus T) \neqN \Ex(E_\ell \uplus T)
   \qquad\text{and}\qquad
@@ -3513,11 +3515,11 @@ it.
 
 \begin{remark}[One-sided contexts]\label{rem:C2}
 The universal quantifier over contexts matters. If contexts are restricted to
-negative public rays, sealing $[+c] + [-c]$ without stubs preserves the number
+negative public rays, sealing $[+c] \uplus [-c]$ without stubs preserves the number
 of classes against every such context, though not the entries: in the union
 each $-c$ of the context is capped by the module's $+c$, and in the sealed
 module it stays free. This is particular to the module. Sealing
-$[+c] + [+c] + [-c]$ changes the number of classes already against the
+$[+c] \uplus [+c] \uplus [-c]$ changes the number of classes already against the
 one-sided context $[-c]$: the union has four classes, one for each pair of a
 $+c$ with a $-c$, while the sealed module has three, its two internal pairs and
 $[-c]$ on its own.
@@ -3546,12 +3548,12 @@ Theorem~\ref{thm:C1star} separates it on counts. On sets both outcomes occur.
   context $T$.
 \item \emph{The swap wire is separated.} Let
   \[
-    \Psi := [-c(X, Y), +b(Y, X)] + [-b(U, V), +c(U, V)],
+    \Psi := [-c(X, Y), +b(Y, X)] \uplus [-b(U, V), +c(U, V)],
   \]
   with $b$ private, $c$ public, and $\ell$ the link between $+c(U, V)$ and
   $-c(X, Y)$; every class of $\Psi$ is a closed cycle. Against
   \[
-    T := [+c(Z_1, Z_2), m(Z_1, Z_2)] + [-c(W_1, W_2), n(W_1, W_2)],
+    T := [+c(Z_1, Z_2), m(Z_1, Z_2)] \uplus [-c(W_1, W_2), n(W_1, W_2)],
   \]
   with $m$ and $n$ uncoloured, a chain through an odd number of copies of $\Psi$ swaps the
   two arguments, so the union has the entry
@@ -3588,7 +3590,7 @@ constellation cannot avoid this without a private cycle.
 
 \begin{proposition}[Counting classes, a symmetric boundary]\label{prop:symmetric}
 Let $\Psi_{\mathrm{sym}} := [+b, -b, +e]$, with $b$ private and $e$ public, both
-of arity zero, and let $T := [-e, a] + [-e, d]$ for uncoloured constants $a$
+of arity zero, and let $T := [-e, a] \uplus [-e, d]$ for uncoloured constants $a$
 and $d$. Let $\Xi$ be any constellation whose colours are $b$, $e$ and fresh
 private colours, with $b$ and $e$ of arity zero, and in which $a$ and $d$ do not
 occur. If
@@ -3653,7 +3655,7 @@ groups \cite{TSNoteBoundary}; we defer this reconstruction.
 \subsection{With variables, a plain constellation needs an internal link}\label{sec:variables}
 
 \begin{proposition}\label{prop:variables}
-Let $\Psi_{\mathrm{I}} := [+a(X), +b(X)] + [-b(0)] + [-a(Y), +c(Y)]$, with $a$
+Let $\Psi_{\mathrm{I}} := [+a(X), +b(X)] \uplus [-b(0)] \uplus [-a(Y), +c(Y)]$, with $a$
 and $b$ private and $c$ public, over a signature with constants $0$ and $1$.
 Then $\Ex(\Psi_{\mathrm{I}}) = \{[+c(0)]\}$ and
 $\Ex(\Psi_{\mathrm{I}} \uplus [-c(1)]) = \emptyset$. Let $\Xi$ be any
@@ -3891,7 +3893,7 @@ that are not disjoint, a closed correct diagram, or infinitely many correct
 diagrams \cite[pp.~5--6]{Girard2024Wo}. Drop-out survives the restrictions:
 executing $\{c, d\}$ first in
 \[
-  [+c(X), +d(X), +e(X)] + [-c(a)] + [-d(b)] + [-e(Y), n(Y)],
+  [+c(X), +d(X), +e(X)] \uplus [-c(a)] \uplus [-d(b)] \uplus [-e(Y), n(Y)],
 \]
 with $n$ uncoloured, leaves $[-e(Y), n(Y)]$, while executing everything gives
 no class. In these three constellations staging changes only entries with a
@@ -4755,7 +4757,7 @@ ones, and a free port whose value were dual to a ray of $\Psi'$ or of
 $\Ex(\Psi)$ would, by Fact~\ref{fact:F1}, have a template dual to a ray of
 $\Psi'$ or of $\Psi$. So under \Sep{} and \Rig{} the map is a bijection that
 preserves entries. \Sep{} cannot be dropped, since competition remains: for
-the triple $A^*$ of Section~\ref{sec:public-links}, with $\Psi = [+c] + [-c] + G$
+the triple $A^*$ of Section~\ref{sec:public-links}, with $\Psi = [+c] \uplus [-c] \uplus G$
 and $\Psi' = [-c, d]$, the labelled staged execution gives $\{[\,], G\}$, as
 $-c$ is dual to the template $+c$ and has no partner among the labels, while
 the union gives $\{[d], [\,], G\}$.
@@ -4822,18 +4824,18 @@ has no partner, so no entry contains $m$.
 % 7527128604).
 
 \paragraph{The claims of Remark~\ref{rem:C2}.}
-Let $\Psi = [+c] + [-c]$, with $c$ public and nullary, and let $T$ be a context
+Let $\Psi = [+c] \uplus [-c]$, with $c$ public and nullary, and let $T$ be a context
 whose coloured rays are negative and public. No two rays of $T$ are dual, and a
 ray of $T$ is dual to a ray of $\Psi$ exactly when it is $-c$. In
 $\Psi \uplus T$, each port $-c$ of a star $S$ of $T$ is linkable, hence linked,
 to a vertex $[+c]$, which has no other port; the other rays of $S$ are
 unlinkable. So the classes of the union are the pair of $\Psi$ and, for each
 star $S$ of $T$, the star $S$ with each $-c$ capped by its own $[+c]$. In
-$\Psi^{\ell} = [+h] + [-h]$ with $T$, no ray of $T$ is linkable, and the
+$\Psi^{\ell} = [+h] \uplus [-h]$ with $T$, no ray of $T$ is linkable, and the
 classes are the pair and each star of $T$ alone. So the numbers of classes
 agree, and the entries differ as soon as a star of $T$ has a ray $-c$. For
-$\Psi = [+c] + [+c] + [-c]$, the set $R_\ell$ contains all three rays, so
-$\Psi^{\ell} = [+h] + [+h] + [-h]$. Against $[-c]$, each of the four pairs of a
+$\Psi = [+c] \uplus [+c] \uplus [-c]$, the set $R_\ell$ contains all three rays, so
+$\Psi^{\ell} = [+h] \uplus [+h] \uplus [-h]$. Against $[-c]$, each of the four pairs of a
 $+c$ with a $-c$ is a class of the union, while the sealed module has its two
 pairs and $[-c]$ alone.
 % status: hand proof by the coordinator (2026-12-09); the remark's first
