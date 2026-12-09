@@ -91,6 +91,7 @@ TranscendentalSyntax.DerivationCutReindex	TranscendentalSyntax/Logic/Located	-
 TranscendentalSyntax.DerivationPartitions	TranscendentalSyntax/Logic/Partitions	-
 TranscendentalSyntax.DerivationTransport	TranscendentalSyntax/Logic/Located	-
 TranscendentalSyntax.DiagramAdmissibility	TranscendentalSyntax/Stellar/Diagrams	-
+TranscendentalSyntax.DiagramAutomorphisms	TranscendentalSyntax/Stellar/Execution	-
 TranscendentalSyntax.DiagramCodes	TranscendentalSyntax/Stellar/Diagrams	-
 TranscendentalSyntax.DiagramCorrectness	TranscendentalSyntax/Stellar/Diagrams	-
 TranscendentalSyntax.DiagramDecomposition	TranscendentalSyntax/Stellar/Diagrams	-
