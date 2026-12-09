@@ -8,7 +8,132 @@ import TranscendentalSyntax.PartialExecutionEntries
 /-!
 # Enriched execution: the contraction (M3 of hiding adequacy)
 
-Provisional header: the Contraction and Lemma 2.3 of the paper's proof of hiding adequacy.
+The Contraction of the paper's proof of hiding adequacy (Theorem `thm:HA`), its Lemma 2.3, on HAP's
+representation R2 of `EnrichedExecution`: a ray-injective, correct diagram `δ` over `X ⊎ W` for `B`,
+saturated against `O(X ⊎ W)`, contracts to a diagram `con(δ)` over `Hide_A(X) ⊎ W` for `B`, each
+`A`-component (`EnrichedExecutionComponents`) to one vertex, with the same free ports, labels and
+output; so every class of `X ⊎ W` contracts to a class of `Hide_A(X) ⊎ W` with the same entry and
+labelled entries.
+
+- **The contraction of any parts.** T1's contraction (`StagedExecutionContraction`, #592), with its
+  parts and contracted stars made parameters (`PartContraction`): given parts of a ray-injective,
+  correct diagram `δ` over objective values, and for each part a star that is a variant of its
+  output star (`ContractedStar`), the contraction (`PartContraction.contraction`) has one vertex per
+  part, at the occurrence of its star, and one edge per link (`PartContraction.contractionEdge`),
+  attached at the positions of the stars that correspond to the link's ends
+  (`PartContraction.contractedPort`, `PartContraction.linkEndPos`,
+  `PartContraction.contraction_port`). One substitution solves the links, with the parts' principal
+  solutions (`PartContraction.exists_linkSolution`, the paper's Fact F2), so the links are dual
+  (`PartContraction.contractionEdge_dual`) and the contraction is correct
+  (`PartContraction.contraction_correct`); it is ray-injective
+  (`PartContraction.contraction_rayInjective`). Its free ports are those of `δ`
+  (`PartContraction.contractionFreePorts`, through `PartContraction.portOrigin`), and its output is
+  equivalent to `δ`'s along them (`PartContraction.contraction_outputEquivalent`).
+- **The contracted stars.** An `A`-component at stars of `X` contracts to the residual of its class
+  `κ` (`HidingContraction.xClass`, by Lemma 2.2), the star of `Hide_A(X) ⊎ W` at `2·natCode κ`
+  (`HidingContraction.xOcc`, `HidingContraction.xOcc_starAt`), along a chosen isomorphism from the
+  class's chosen presentation onto the component (`HidingContraction.xIso`). The isomorphism carries
+  the chosen principal solution to the component (`HidingContraction.xPresentation`,
+  `HidingContraction.xPartSolution`) and makes the residual a variant of the component's output star
+  (`DiagramOverIsomorphism.outputVariantMap`, `HidingContraction.xPartVariant`,
+  `HidingContraction.xContracted`). A vertex at a star of `W`, alone in its component by Step 0,
+  contracts to that star, at its own odd index (`HidingContraction.wContracted`,
+  `HidingContraction.wContracted_occurrence`), with no edge to solve (`HidingContraction.wVariant`).
+  `HidingContraction.contractedStar` is the one or the other, by the parity of the component's first
+  vertex (`HidingContraction.firstLabel`). The rays of a contracted star are its component's free
+  ports (`HidingContraction.xContracted_port`, `HidingContraction.wPorts`), with the same labels
+  (`HidingContraction.contractedStar_label`).
+- **Lemma 2.3.** The contraction to these stars (`HidingContraction.con`) has one vertex per
+  component and one edge per link (`HidingContraction.con_vertexCount`,
+  `HidingContraction.con_edgeCount`), and is ray-injective and correct
+  (`HidingContraction.con_rayInjective`, `HidingContraction.con_correct`). It has the free ports of
+  `δ` (`HidingContraction.conFreePorts`), with their labels (`HidingContraction.con_portLabel`), so
+  it is saturated against `O(Hide_A(X) ⊎ W) = O(X ⊎ W)` (`HidingContraction.con_saturated`), and it
+  has `δ`'s output along them (`HidingContraction.con_outputEquivalent`).
+- **Classes.** Two diagrams whose free ports correspond with the same labels, and whose outputs are
+  equivalent along them, have isomorphic labelled residuals
+  (`DiagramOver.labelledResidual_iso_along`, reifying by
+  `ScopedTerm.toSource_substAcross_forFin`). So the class of `con(δ)` has the entry and the labelled
+  entries of the class of `δ` (`HidingContraction.contractionClasses`).
+- **The targets**, each proved by the theorem of the same name in lower case:
+  `HidingContraction.ContractedStars`, `HidingContraction.ContractionLemma` and
+  `HidingContraction.ContractionClasses`.
+
+**For M5.** The round trip with the expansion reads:
+- the components: `HidingContraction.hidingParts` with its parts (`decompositionPartOver`) and
+  links, and, for a component at stars of `X`, `HidingContraction.componentDiagram`
+  (`EnrichedExecutionComponents`);
+- the classes: `HidingContraction.xClass H k hk`, whose class is that of `componentDiagram`
+  (`rfl`), with its star of `Hide_A(X) ⊎ W` at `2·natCode` (`HidingContraction.xOcc`);
+- the chosen isomorphisms: `HidingContraction.xIso hMGU H k hk`, from the class's chosen
+  presentation onto the component, the inverse of the paper's `φ_β`, with the renaming of the raw
+  constellation that `HidingContraction.xPresentation` chooses
+  (`HidingContraction.exists_xRenaming`);
+- the contracted stars: `HidingContraction.contractedStar`, with
+  `HidingContraction.contractedStar_of_even` and `HidingContraction.contractedStar_of_odd`;
+- their rays: position `z` of the star of component `k` is the free port
+  `PartContraction.contractedPort c k z` of the component; for a component at stars of `X`, the free
+  port at `z` of the chosen presentation, carried by `xIso` (`HidingContraction.xContracted_port`);
+  for a vertex at a star of `W`, its port at `z` (`HidingContraction.wPorts`);
+- the contraction: `HidingContraction.con`, its links at `PartContraction.contraction_port`, and its
+  free ports `HidingContraction.conFreePorts`, which sends the port of vertex `k` at `z` to
+  `PartContraction.positionOrigin c k z`, the port of `δ` that `contractedPort c k z` lifts to
+  (`PartContraction.contractionFreePorts_forward`).
+
+**Source contract.** The Contraction of the proof: "Choose an isomorphism `φ_β : β → δ_κ`, replace
+`β` by one vertex labelled `ρ_κ`, and attach each remaining edge at the position that `φ_β` gives
+its end. The reattached edges join ports with the same labels as before, so they are edges. By Fact
+F2, the equations split into those inside the components and the rest, so the result `con(δ)` is
+correct, with the same residual. It is saturated, because it has the same free ports, with the same
+labels, and the same obligations: `O(Hide_A(X) ⊎ W) = O(X ⊎ W)`." With HA(1)'s "every class in `U`
+contracts to a class in `S`", for the entries and labelled entries. The library's diagrams read
+edges on the values, so the reattached edges are edges because their rays instantiate the old ones,
+which objective rays allow (`PartContraction.contractionEdge_dual`); the labels are the same too
+(`HidingContraction.contractedStar_label`), and saturation reads them. "The same residual" is an
+output equivalent along the free ports (`HidingContraction.con_outputEquivalent`), and isomorphic
+labelled residuals (`DiagramOver.labelledResidual_iso_along`).
+
+**Hypotheses.** Of HA's hypotheses (`HidingHypotheses`), the results use:
+- `PartContraction`: objective values of the diagram's constellation, for the links' duality, and
+  the diagram's ray-injectivity and correctness; over `X ⊎ W`, objective values of `X` and of `W`;
+- the contracted stars of components at stars of `X`, and `contractedStars`: those of Lemma 2.2,
+  objective values and (W1) for `X`, `A` closed under `op`, `A ⊆ B`, and `W` avoiding `A`, with the
+  diagram's ray-injectivity, correctness and saturation (`HidingContraction.ComponentHypotheses`);
+  the stars of vertices at stars of `W` use only `W` avoiding `A` (Step 0);
+- Lemma 2.3 (`con` to `con_outputEquivalent`, `contractionLemma`) and `contractionClasses`: the
+  same, and objective values of `W`, which only the links' duality reads;
+- `DiagramOver.labelledResidual_iso_along` and `ScopedTerm.toSource_substAcross_forFin`: none.
+
+None uses `OpClosed B`, objective templates, or (W1) for `W`.
+
+**Not claimed.** The expansion (M4), and the round trip and HA(1) (M5): that the class of `con(δ)`
+expands back to the class of `δ`. That the contraction is a map on classes, independent of the
+representative and of the chosen isomorphisms: `contractionClasses` reads a representative off the
+class inside its proof, and states only that a class with the same entries exists. Counts and
+rigidity.
+
+**Choices.** The stars are T1's `ContractedStar`: an occurrence, a principal solution of the part,
+and a variant from the star to the part's output star. For a component at stars of `X`, the variant
+goes through the chosen isomorphism (`DiagramOverIsomorphism.outputVariantMap`), with no execution
+variant (T1's `execVariant`): the star of `Hide_A(X)` is the chosen presentation's own residual. The
+contracted star is chosen by the parity of the component's first vertex, which Step 0 makes a
+property of the component. `ContractedStars` names the class only at an even first vertex: at an
+odd one, `ComponentAtX` holds when `X` and `W` have one star there, but the star is `W`'s, at an
+odd index. `ComponentHypotheses` bundles Lemma 2.2's hypotheses with the diagram's; the objective
+values of `W` are a separate argument. The labelled residuals are compared along `conFreePorts`, by
+one renaming of all the values (`Term.exists_rename_of_mutual_instances`) and equal labels.
+
+**`Classical.choice`.** `HidingContraction.xIso` chooses an isomorphism, as T1's `blockIso` does,
+and `HidingContraction.xPresentation` a renaming of the raw constellation (`Classical.choose`); so
+`xPartSolution`, `xPartVariant`, `xContracted`, `contractedStar` and `con` depend on them. Every
+result also depends on `Classical.choice` through the library: the decomposition into parts, the
+classes, hiding's chosen presentations and the order of the free ports
+(`DiagramOver.freePortList`). Only `HidingContraction.ComponentHypotheses` and
+`ScopedTerm.toSource_substAcross_forFin` do not.
+
+Scope: the ray-injective reconstruction of ES2022's execution, with ES2022's correctness. New
+mathematics: the sources have no enriched calculus; the results are original (M3 of hiding
+adequacy, #58 records 7540076431 and 7542623622).
 -/
 
 namespace TranscendentalSyntax.SourceStellar
@@ -46,7 +171,8 @@ def ContractedStars : Prop :=
             ((hidingParts A δ).partVertex k ((hidingParts A δ).firstLocal k)) % 2 = 0 →
           ∀ hg : ∀ v,
             X.values (((hidingParts A δ).decompositionPart k).presentation.map.vertex v / 2) =
-              (X.union W).values (((hidingParts A δ).decompositionPart k).presentation.map.vertex v),
+              (X.union W).values
+                (((hidingParts A δ).decompositionPart k).presentation.map.vertex v),
           ∃ κ : EnrichedClass X A, κ.val.val = sourceDiagramOf (presentedDiagramOver
               (((hidingParts A δ).decompositionPart k).relabelMap (R' := X.values) (· / 2)
                 hg).diagram) ∧
@@ -91,7 +217,7 @@ end HidingContraction
 
 /-! ## Contracting the parts of a diagram to stars
 
-The contraction of T1 (`StagedExecutionContraction`, PR 590), for any part predicate and any
+The contraction of T1 (`StagedExecutionContraction`, #592), for any part predicate and any
 contracted stars of its parts: a diagram `δ` over `R`, its parts for `S₀`, and for each part a
 contracted star in `V` (`ContractedStar`) give a diagram over `V` for `S` with one vertex per part
 and one edge per link, each link attached at the positions of the contracted stars that the
@@ -110,7 +236,8 @@ variable (c : ∀ k : Fin P.partCount, ContractedStar (P.decompositionPartOver k
 
 /-- **The ray positions of a contracted star are the free ports of its part.** For M5. -/
 noncomputable def contractedPort (k : Fin P.partCount) :
-    IndexBijection (Fin (V.starAt (c k).occurrence).1) {p // FreePort (P.decompositionPartOver k) p} :=
+    IndexBijection (Fin (V.starAt (c k).occurrence).1)
+      {p // FreePort (P.decompositionPartOver k) p} :=
   (c k).variant.rays.trans (P.decompositionPartOver k).freePortOrder
 
 /-- **The ray at a position, renamed by the variant, is the free ray of the part there with the
@@ -245,7 +372,8 @@ theorem linkEnd_value_subst (j : Fin P.links.length) (b : Bool) :
     (V.rayAt _ (linkEndPos c hi j b)).value =
       Term.rename (c (linkEndPart P j b)).variant.permutation.backward
         (Term.subst (fun x => ((c (linkEndPart P j b)).solution.substitution
-          (linkEndLocal P j b).vertex x).toSource (ScopeCode.forFin _)) (linkEndRay P j b).value) := by
+          (linkEndLocal P j b).vertex x).toSource (ScopeCode.forFin _))
+          (linkEndRay P j b).value) := by
   have hv := contractedPort_value c (linkEndPart P j b) (linkEndPos c hi j b)
   have hp : (contractedPort c (linkEndPart P j b)).forward (linkEndPos c hi j b) =
       linkEndFree P hi j b :=
@@ -259,7 +387,8 @@ theorem linkEnd_underlying (j : Fin P.links.length) (b : Bool) :
     Term.underlying (V.rayAt _ (linkEndPos c hi j b)).value =
       Term.rename (c (linkEndPart P j b)).variant.permutation.backward
         ((ScopedTerm.subst (c (linkEndPart P j b)).solution.substitution
-          (ScopedTerm.fromTerm (ι := Fin (P.decompositionPartOver (linkEndPart P j b)).graph.vertexCount)
+          (ScopedTerm.fromTerm
+            (ι := Fin (P.decompositionPartOver (linkEndPart P j b)).graph.vertexCount)
             (linkEndLocal P j b).vertex (Term.underlying (linkEndRay P j b).value))).toSource
           (ScopeCode.forFin _)) := by
   let u := (c (linkEndPart P j b)).solution
@@ -420,7 +549,8 @@ applied to plain arguments (`ObjectiveRay.dual_prefix`), and one solution unifie
 terms (`exists_linkSolution`, `dual_prefix_of_erased_instances`). -/
 theorem contractionEdge_dual (hc : (presentedDiagramOver δ).correct2022) (hobj : R.Objective)
     (j : Fin P.links.length) :
-    Dual S (V.rayAt _ (linkEndPos c hi j true)).value (V.rayAt _ (linkEndPos c hi j false)).value := by
+    Dual S (V.rayAt _ (linkEndPos c hi j true)).value
+      (V.rayAt _ (linkEndPos c hi j false)).value := by
   obtain ⟨τ, hτ⟩ := exists_linkSolution c hi hc
   obtain ⟨pol, f, hf, u, v, hu, hv, hpu, hpv, hp, hn⟩ :=
     ObjectiveRay.dual_prefix (hobj (linkEndRay P j true)) (hobj (linkEndRay P j false))
@@ -569,7 +699,8 @@ theorem contraction_rayInjective :
 
 /-- **The contraction is correct**: the substitution of `exists_linkSolution` solves its
 equations, one at each link. -/
-theorem contraction_correct : (presentedDiagramOver (contraction c hi hc hobj mono)).correct2022 := by
+theorem contraction_correct :
+    (presentedDiagramOver (contraction c hi hc hobj mono)).correct2022 := by
   obtain ⟨τ, hτ⟩ := exists_linkSolution c hi hc
   exact ⟨τ, hτ⟩
 
@@ -633,7 +764,8 @@ theorem positionOrigin_free (k : Fin P.partCount) (z : Nat) (hz : z < (V.starAt 
 theorem contraction_position_lt {q : RayPort (contractionGraph P mono)}
     (hq : PortAvailable (presentedDiagramOver (contraction c hi hc hobj mono)) q) :
     q.position < (V.starAt (c q.vertex).occurrence).1 := by
-  obtain ⟨r, hr⟩ := (presentedDiagramOver (contraction c hi hc hobj mono)).rawRayAtAvailablePort q hq
+  obtain ⟨r, hr⟩ :=
+    (presentedDiagramOver (contraction c hi hc hobj mono)).rawRayAtAvailablePort q hq
   have hs : V.starAt (c q.vertex).occurrence = ⟨r.count, r.star⟩ :=
     Option.get_of_eq_some _ r.found
   rw [hs, ← hr]
@@ -683,7 +815,8 @@ theorem portOrigin_contractionPortOf (p : {p // FreePort (presentedDiagramOver �
 /-- The port of the contraction at a free port of `δ` is free: it is a position of its
 contracted star, and a link ending there would use the free port of `δ` (`portOrigin_linkEnd`). -/
 theorem contractionPortOf_free (p : {p // FreePort (presentedDiagramOver δ) p}) :
-    FreePort (presentedDiagramOver (contraction c hi hc hobj mono)) (contractionPortOf c mono p) := by
+    FreePort (presentedDiagramOver (contraction c hi hc hobj mono))
+      (contractionPortOf c mono p) := by
   refine ⟨portAvailable_of_ray _ _ (V.rayAt (c (P.partOf p.val.vertex)).occurrence
     ((contractedPort c (P.partOf p.val.vertex)).backward ⟨_, partPort_free P p⟩)) rfl, ?_⟩
   rintro ⟨j, hj⟩
@@ -724,7 +857,8 @@ noncomputable def contractionFreePorts :
         (V.starAt (c (contractionPortOf c mono p).vertex).occurrence).1 :=
       ((contractedPort c (P.partOf p.val.vertex)).backward ⟨_, partPort_free P p⟩).isLt
     obtain ⟨hk, hz'⟩ := portOrigin_injective c hz
-      (contraction_position_lt c hi hc hobj mono q.property.1) (portOrigin_contractionPortOf c mono p)
+      (contraction_position_lt c hi hc hobj mono q.property.1)
+      (portOrigin_contractionPortOf c mono p)
     exact RayPort.ext hk hz'
   rightInv p := Subtype.ext (portOrigin_contractionPortOf c mono p)
 
@@ -797,7 +931,8 @@ theorem contraction_output_instance (uD : (presentedDiagramOver δ).PrincipalPro
     funext fun k => funext fun z => (hμ k z).symm
   have hL : ScopedTerm.substAcross μ (uE.actualisation q) =
       ScopedTerm.subst uD.substitution (ScopedTerm.fromTerm
-        (P.partVertex q.val.vertex ((contractedPort c q.val.vertex).forward ⟨q.val.position, hz⟩).val.vertex)
+        (P.partVertex q.val.vertex
+          ((contractedPort c q.val.vertex).forward ⟨q.val.position, hz⟩).val.vertex)
         ((P.decompositionPartOver q.val.vertex).freeRay
           ((contractedPort c q.val.vertex).forward ⟨q.val.position, hz⟩)).value) := by
     refine (ScopedTerm.substAcross_comp uE.substitution μ _).trans ?_
@@ -835,7 +970,8 @@ theorem lift_output_instance (uD : (presentedDiagramOver δ).PrincipalProblemSol
     fun k a t => ScopedTerm.substAcross_fromTerm_of_eq ζ _ (c k).solution.substitution a (G k)
       (fun x => congrArg (fun s => F s x) (P.sigma_partVertex k a)) t
   have hpart : ∀ (k : Fin P.partCount) (f : Fin (P.partEdges k).length),
-      ScopedTerm.substAcross ζ ((presentedDiagramOver δ).underlyingEquation (P.partEdgeAt k f)).lhs =
+      ScopedTerm.substAcross ζ
+          ((presentedDiagramOver δ).underlyingEquation (P.partEdgeAt k f)).lhs =
         ScopedTerm.substAcross ζ
           ((presentedDiagramOver δ).underlyingEquation (P.partEdgeAt k f)).rhs := by
     intro k f
@@ -850,7 +986,8 @@ theorem lift_output_instance (uD : (presentedDiagramOver δ).PrincipalProblemSol
         (P.partVertex_target k f))
   have hlink : ∀ j : Fin P.links.length,
       ScopedTerm.substAcross ζ ((presentedDiagramOver δ).underlyingEquation (P.linkAt j)).lhs =
-        ScopedTerm.substAcross ζ ((presentedDiagramOver δ).underlyingEquation (P.linkAt j)).rhs := by
+        ScopedTerm.substAcross ζ
+          ((presentedDiagramOver δ).underlyingEquation (P.linkAt j)).rhs := by
     intro j
     have side : ∀ b : Bool, ScopedTerm.substAcross ζ (ScopedTerm.fromTerm (linkEndVertex P j b)
         (Term.underlying (linkEndRay P j b).value)) =
@@ -906,7 +1043,8 @@ theorem lift_output_instance (uD : (presentedDiagramOver δ).PrincipalProblemSol
       _ = ScopedTerm.subst uE.substitution (ScopedTerm.fromTerm k
             (Term.rename (c k).variant.permutation.backward
               ((ScopedTerm.subst (c k).solution.substitution
-                (ScopedTerm.fromTerm fq.val.vertex ((P.decompositionPartOver k).freeRay fq).value)).toSource
+                (ScopedTerm.fromTerm fq.val.vertex
+                  ((P.decompositionPartOver k).freeRay fq).value)).toSource
                 (ScopeCode.forFin (P.decompositionPartOver k).graph.vertexCount)))) := by
           rw [h2, h3]
       _ = _ := (ScopedTerm.substAcross_sameScope uE.substitution _).symm.trans
@@ -921,7 +1059,8 @@ theorem contraction_outputEquivalent (uD : (presentedDiagramOver δ).PrincipalPr
     (uE : (presentedDiagramOver (contraction c hi hc hobj mono)).PrincipalProblemSolution) :
     OutputEquivalentAlong (contractionFreePorts c hi hc hobj mono) uE.actualisation
       uD.actualisation :=
-  ⟨contraction_output_instance c hi hc hobj mono uD uE, lift_output_instance c hi hc hobj mono uD uE⟩
+  ⟨contraction_output_instance c hi hc hobj mono uD uE,
+    lift_output_instance c hi hc hobj mono uD uE⟩
 
 end Outputs
 
@@ -1010,7 +1149,8 @@ noncomputable def xPartSolution (k : Fin (hidingParts A δ).partCount)
 the free ports matched by `componentMap`, which keeps the rays. -/
 noncomputable def xPartVariant (k : Fin (hidingParts A δ).partCount)
     (hk : firstLabel A δ k % 2 = 0) :
-    (outputRawStar (presentedDiagramOver (componentDiagram X W δ k (xComponentAt H hk))).freePortOrder
+    (outputRawStar
+        (presentedDiagramOver (componentDiagram X W δ k (xComponentAt H hk))).freePortOrder
         (ScopeCode.forFin _) (xPresentation hMGU H k hk).solution.actualisation).VariantMap
       (outputRawStar ((hidingParts A δ).decompositionPartOver k).freePortOrder (ScopeCode.forFin _)
         (xPartSolution hMGU H k hk).actualisation) where
@@ -1019,7 +1159,8 @@ noncomputable def xPartVariant (k : Fin (hidingParts A δ).partCount)
       ((hidingParts A δ).decompositionPartOver k).freePortOrder.symm)
   permutation := VariablePermutation.identity
   maps i := by
-    let q := (presentedDiagramOver (componentDiagram X W δ k (xComponentAt H hk))).freePortOrder.forward i
+    let q :=
+      (presentedDiagramOver (componentDiagram X W δ k (xComponentAt H hk))).freePortOrder.forward i
     have hray := (componentMap X W δ k (xComponentAt H hk)).freeRayTerm q.val
       (((componentMap X W δ k (xComponentAt H hk)).freePort_iff q.val).mp q.property) q.property
       (fun r hr => ⟨r.relabel (xComponentAt H hk q.val.vertex), hr, rfl⟩)
@@ -1052,7 +1193,8 @@ at `2·natCode κ`, a variant of the component's output star along the chosen is
 `execVariant`: the star of `Hide_A(X)` is the chosen residual itself. -/
 noncomputable def xContracted (k : Fin (hidingParts A δ).partCount)
     (hk : firstLabel A δ k % 2 = 0) :
-    ContractedStar ((hidingParts A δ).decompositionPartOver k) ((X.hide hMGU A).union W).values where
+    ContractedStar ((hidingParts A δ).decompositionPartOver k)
+      ((X.hide hMGU A).union W).values where
   occurrence := xOcc hMGU H k hk
   solution := xPartSolution hMGU H k hk
   variant := (RawStar.VariantMap.ofEq (xOcc_starAt hMGU H k hk)).trans
@@ -1076,13 +1218,11 @@ theorem xContracted_port (k : Fin (hidingParts A δ).partCount) (hk : firstLabel
   let Wp := (xIso hMGU H k hk).freePortBijection.forward
     (((xClass H k hk).chosenPresentation hMGU).diagram.freePortOrder.forward
       ((RawStar.VariantMap.ofEq (xOcc_starAt hMGU H k hk)).rays.forward z))
+  let O := (presentedDiagramOver (componentDiagram X W δ k (xComponentAt H hk))).freePortOrder
   have h1 := ((hidingParts A δ).decompositionPartOver k).freePortOrder.rightInv
     ((componentMap X W δ k (xComponentAt H hk)).freePortBijection.forward
-      ((presentedDiagramOver (componentDiagram X W δ k (xComponentAt H hk))).freePortOrder.forward
-        ((presentedDiagramOver (componentDiagram X W δ k (xComponentAt H hk))).freePortOrder.backward
-          Wp)))
-  have h2 := (presentedDiagramOver (componentDiagram X W δ k (xComponentAt H hk))).freePortOrder.rightInv
-    Wp
+      (O.forward (O.backward Wp)))
+  have h2 := O.rightInv Wp
   exact (congrArg Subtype.val h1).trans (congrArg Subtype.val h2)
 
 /-- **The rays of the contracted star have the labels of the component's free ports**: the
@@ -1221,7 +1361,8 @@ noncomputable def wVariant {k : Fin (hidingParts A δ).partCount} (hk : ¬ first
           (((hidingParts A δ).decompositionPartOver k).freePortOrder.forward
             (((hidingParts A δ).decompositionPartOver k).freePortOrder.backward
               ((wPorts H hk).forward z)))).toSource (ScopeCode.forFin _)
-    rw [((hidingParts A δ).decompositionPartOver k).freePortOrder.rightInv ((wPorts H hk).forward z),
+    rw [((hidingParts A δ).decompositionPartOver k).freePortOrder.rightInv
+        ((wPorts H hk).forward z),
       Term.rename_id, DiagramOver.PrincipalProblemSolution.ofNoEdges_actualisation
         ((hidingParts A δ).decompositionPartOver k) (w_edgeCount H hk) ((wPorts H hk).forward z),
       hfree, ScopedTerm.toSource_fromTerm
@@ -1233,7 +1374,8 @@ noncomputable def wVariant {k : Fin (hidingParts A δ).partCount} (hk : ¬ first
 `Hide_A(X) ⊎ W`. -/
 noncomputable def wContracted (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists σ (Fin n))
     {k : Fin (hidingParts A δ).partCount} (hk : ¬ firstLabel A δ k % 2 = 0) :
-    ContractedStar ((hidingParts A δ).decompositionPartOver k) ((X.hide hMGU A).union W).values where
+    ContractedStar ((hidingParts A δ).decompositionPartOver k)
+      ((X.hide hMGU A).union W).values where
   occurrence := (RawConstellation.disjointUnionOccurrences (X.hide hMGU A).values W.values).backward
     (.inr (wOcc hk))
   solution := DiagramOver.PrincipalProblemSolution.ofNoEdges _ (w_edgeCount H hk)
@@ -1429,8 +1571,9 @@ theorem ScopedTerm.toSource_substAcross_forFin {V : Type} {n : Nat} (hn : 0 < n)
         (ScopeCode.forFinDecode n hn k).2).toSource c) (t.toSource (ScopeCode.forFin n)) := by
   induction t with
   | var v x =>
-      change (μ v x).toSource c = (μ (ScopeCode.forFinDecode n hn ((ScopeCode.forFin n).encode v x)).1
-        (ScopeCode.forFinDecode n hn ((ScopeCode.forFin n).encode v x)).2).toSource c
+      change (μ v x).toSource c =
+        (μ (ScopeCode.forFinDecode n hn ((ScopeCode.forFin n).encode v x)).1
+          (ScopeCode.forFinDecode n hn ((ScopeCode.forFin n).encode v x)).2).toSource c
       rw [ScopeCode.forFinDecode_encode]
   | app head args ih =>
       change Term.app head (fun i => (ScopedTerm.substAcross μ (args i)).toSource c) =
@@ -1527,7 +1670,8 @@ theorem contractionClasses : ContractionClasses (σ := σ) := by
     ⟨⟨sourceDiagramOf (presentedDiagramOver (con hMGU H' H.contextObjective)),
       con_rayInjective hMGU H' H.contextObjective⟩,
       con_saturated hMGU H' H.contextObjective, con_correct hMGU H' H.contextObjective⟩
-  obtain ⟨uE⟩ := (presentedDiagramOver (con hMGU H' H.contextObjective)).principalProblemSolution_exists_of_singleMGU
+  obtain ⟨uE⟩ := DiagramOver.principalProblemSolution_exists_of_singleMGU
+    (presentedDiagramOver (con hMGU H' H.contextObjective))
     (con_correct hMGU H' H.contextObjective) (hMGU _)
   obtain ⟨uD⟩ := (presentedDiagramOver δ₀.onRaw).principalProblemSolution_exists_of_singleMGU hc
     (hMGU _)

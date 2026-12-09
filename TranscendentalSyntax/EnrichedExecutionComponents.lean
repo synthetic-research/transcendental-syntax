@@ -8,7 +8,103 @@ import TranscendentalSyntax.ExecutionUnion
 /-!
 # Enriched execution: the `A`-components (M3 of hiding adequacy)
 
-Provisional header: Step 0 and Lemma 2.2 of the paper's proof of hiding adequacy.
+The `A`-components of the paper's proof of hiding adequacy (Theorem `thm:HA`), its Step 0, and its
+Lemma 2.2, that an `A`-component at the stars of `X` lies in a class of `X` for `A`, on HAP's
+representation R2 of `EnrichedExecution`: diagrams over `X ⊎ W` are the library's diagrams over the
+values, with value-dual edges, and `X ⊎ W` has the stars of `X` at the even indices and those of
+`W` at the odd ones. `EnrichedExecutionContraction` contracts the components (Lemma 2.3).
+
+- **The `A`-edges.** The edges whose two rays are dual for a selection form a part predicate
+  (`DiagramOver.dualPredicate`; `HidingContraction.hidingParts` on a presented diagram), whose
+  parts, for `A`, are the `A`-components and whose links are the other edges. Isomorphisms keep it
+  (`DiagramOver.dualPredicate_iso`), as they rename the rays of each edge, up to reversal
+  (`DiagramOverIsomorphism.edge_values_rename`). On a diagram over `X ⊎ W` an edge is dual for `A`
+  exactly when the label at one of its ends has a colour of `A`, the paper's definition
+  (`EnrichedObject.dualPredicate_iff_label_colour`): a ray whose value has a colour of `A` has a
+  label with one (`EnrichedObject.union_label_colour_of_value`), and two rays dual for `B` are dual
+  for `A` when the label of one has a colour of `A` (`EnrichedObject.union_dual_of_label_colour`),
+  since the partner of a ray with a colour at its head has the opposite colour there
+  (`Dual.opposite_head`); together, `EnrichedObject.union_dual_iff_label_colour`. The rays of an
+  edge are values, renamed (`EnrichedObject.edge_values_across`), and the labels at its ends are
+  those of its rays (`EnrichedObject.portLabel_leftPort`, `EnrichedObject.portLabel_rightPort`).
+- **Step 0.** When no colour of `A` occurs in `W`, an `A`-edge joins two stars of `X`
+  (`EnrichedObject.dualPredicate_ends_even`), and so do a walk along `A`-edges and two vertices of
+  one `A`-component, unless they are equal (`EnrichedObject.dualPredicate_walk`,
+  `EnrichedObject.dualPredicate_partOf`). So a component whose first vertex is at a star of `X`
+  lies at stars of `X` (`EnrichedObject.component_even`); one whose first vertex is at a star of `W`
+  is that vertex (`EnrichedObject.component_odd_vertex`), alone
+  (`EnrichedObject.component_odd_vertexCount`) and with no edge
+  (`EnrichedObject.component_odd_edgeCount`); and a component with an edge lies at stars of `X`
+  (`EnrichedObject.component_even_of_edge`).
+- **Lemma 2.2.** A component at stars of `X` (`HidingContraction.ComponentAtX`, given by Step 0:
+  `HidingContraction.componentAtX_of_even`) moves onto `X`, each index `i` to `i / 2`
+  (`HidingContraction.componentMap`, the library's `PresentedDiagram.relabelMap`), read for `A`
+  (`HidingContraction.componentDiagram`). It is ray-injective and correct when the diagram is
+  (`HidingContraction.componentDiagram_rayInjective`, `HidingContraction.componentDiagram_correct`),
+  and saturated for `A` against `O(X)` when the diagram is saturated for `B` against `O(X ⊎ W)`
+  (`HidingContraction.componentDiagram_saturated`): its labels are the diagram's
+  (`HidingContraction.componentDiagram_portLabel`), and a label read at an odd index has no colour
+  of `A` (`HidingContraction.componentDiagram_label_of_odd`). So it lies in a class of `X` for `A`
+  (`HidingContraction.componentClass`).
+- **The targets**, each proved by the theorem of the same name in lower case:
+  `HidingContraction.DualPredicateIso`, `HidingContraction.AEdgeIffLabelColour`,
+  `HidingContraction.ComponentsStepZero` and `HidingContraction.ComponentLemma`.
+
+**Source contract.** The paper defines the `A`-components of a diagram over `X ⊎ W` as "the
+connected components of the subgraph of the edges whose labels have a colour in `A`" (before Def
+`rigidity`); the library's diagrams read edges on the values, so the components here are those of
+the edges dual for `A` (`DiagramOver.PartEdge`), the same edges under HA's hypotheses
+(`HidingContraction.AEdgeIffLabelColour`, where one label with a colour of `A` gives both). Step 0
+is the proof's "an `A`-edge of a diagram over `X ⊎ W` joins two vertices of `L`, since duality for
+`A` needs a colour of `A` at both ends", for the components. Lemma 2.2 is the Contraction's first
+paragraph: "`β` is a correct `A`-diagram over `L`, saturated relative to `O(X)`: its equations are
+among those of `δ`, and a free port of `β` is either free in `δ`, and then dual for `B`, hence for
+`A`, to no element of `O(X ⊎ W) ⊇ O(X)`, or attached in `δ` by an edge that is not an `A`-edge,
+and then its label has no colour in `A`. [...] So `β` lies in a class `κ`."
+
+**Hypotheses.** Of HA's hypotheses (`HidingHypotheses`), the results use:
+- `dualPredicate_iso`, `edge_values_rename`, `Dual.opposite_head`, `edge_values_across`, the port
+  labels, and Lemma 2.2's ray-injectivity and correctness: none;
+- the `A`-edges by label colours (`union_label_colour_of_value`, `union_dual_of_label_colour`,
+  `union_dual_iff_label_colour`, `dualPredicate_iff_label_colour`): objective values and (W1) for
+  `X`, `A` closed under `op` (not for `union_label_colour_of_value`), and `W` avoiding `A`;
+  `union_dual_of_label_colour` uses only the instance half of (W1);
+- Step 0 (`dualPredicate_ends_even` to `component_even_of_edge`, `componentAtX_of_even`): `W`
+  avoiding `A`, only;
+- `componentDiagram_label_of_odd`: (W1) for `X` and `W` avoiding `A`;
+- Lemma 2.2's saturation and class (`componentDiagram_saturated`, `componentClass`): objective
+  values and (W1) for `X`, `A` closed under `op`, `A ⊆ B`, and `W` avoiding `A`, besides the
+  diagram's own ray-injectivity, correctness and saturation.
+
+None uses `OpClosed B`, objective templates, or the objective values or (W1) of `W`.
+
+**Not claimed.** The contraction itself (`EnrichedExecutionContraction`). That the class of a
+component is independent of the presentation of the diagram it is read from. That every component
+at stars of `X` has an even first vertex: `ComponentAtX` asks only that `X` and `X ⊎ W` have one
+star at `i / 2` and `i`, which an odd `i` allows when `X` and `W` have one star there.
+
+**Choices.** The `A`-edges are read on values, as the library's diagrams are, and their reading on
+labels is a theorem. A component is moved onto `X` by `i ↦ i / 2`, under `ComponentAtX`, as the
+library's `relabelMap` asks; Step 0 gives it at an even first vertex. In the case that
+`ComponentAtX` allows at an odd index, the saturation argument still holds, as the label there,
+read in `X`, has no colour of `A` (`componentDiagram_label_of_odd`). The targets take the
+hypotheses one by one, so that each result's use of them shows.
+
+**`Classical.choice`.** The library decides the walks along a part predicate classically
+(`FiniteMultigraph.reachable`), so the decomposition into parts, and every result about a component,
+depends on it; classes depend on it through the library's `SourceDiagram.correct2022`. These do
+not: `DiagramOver.dualPredicate`, `DiagramOver.dualPredicate_iso`,
+`DiagramOverIsomorphism.edge_values_rename`, `Dual.opposite_head`,
+`EnrichedObject.union_label_colour_of_value`, `EnrichedObject.union_dual_of_label_colour`,
+`EnrichedObject.union_dual_iff_label_colour`, `EnrichedObject.portLabel_leftPort`,
+`EnrichedObject.portLabel_rightPort`, `EnrichedObject.edge_values_across`,
+`EnrichedObject.dualPredicate_iff_label_colour`, `EnrichedObject.dualPredicate_ends_even`,
+`EnrichedObject.dualPredicate_walk`, `HidingContraction.hidingParts`, and the targets
+`HidingContraction.DualPredicateIso` and `HidingContraction.AEdgeIffLabelColour` with their proofs.
+
+Scope: the ray-injective reconstruction of ES2022's execution, with ES2022's correctness. New
+mathematics: the sources have no enriched calculus; the results are original (M3 of hiding
+adequacy, #58 records 7540076431 and 7542623622).
 -/
 
 namespace TranscendentalSyntax.SourceStellar
@@ -101,12 +197,14 @@ def ComponentLemma : Prop :=
     DiagramRayInjective (presentedDiagramOver δ) → (presentedDiagramOver δ).correct2022 →
     (X.union W).SaturatedAt B (presentedDiagramOver δ) →
       DiagramRayInjective (presentedDiagramOver
-          (((hidingParts A δ).decompositionPart k).relabelMap (R' := X.values) (· / 2) hg).diagram) ∧
+          (((hidingParts A δ).decompositionPart k).relabelMap (R' := X.values) (· / 2)
+            hg).diagram) ∧
         (presentedDiagramOver
           (((hidingParts A δ).decompositionPart k).relabelMap (R' := X.values) (· / 2)
             hg).diagram).correct2022 ∧
         X.SaturatedAt A (presentedDiagramOver
-          (((hidingParts A δ).decompositionPart k).relabelMap (R' := X.values) (· / 2) hg).diagram) ∧
+          (((hidingParts A δ).decompositionPart k).relabelMap (R' := X.values) (· / 2)
+            hg).diagram) ∧
         ∃ κ : EnrichedClass X A, κ.val.val = sourceDiagramOf (presentedDiagramOver
           (((hidingParts A δ).decompositionPart k).relabelMap (R' := X.values) (· / 2) hg).diagram)
 
@@ -549,13 +647,17 @@ theorem componentDiagram_label_of_odd (hwl : X.WellLabelled) (hW : W.Avoids A)
     (p : RayPort (presentedDiagramOver (componentDiagram X W δ k hg)).graph)
     (hp : PortAvailable (presentedDiagramOver (componentDiagram X W δ k hg)) p)
     (h : ((hidingParts A δ).decompositionPart k).presentation.map.vertex p.vertex % 2 = 1) :
-    ¬ HasSelectedColour A (X.portLabel (presentedDiagramOver (componentDiagram X W δ k hg)) p) := by
+    ¬ HasSelectedColour A
+      (X.portLabel (presentedDiagramOver (componentDiagram X W δ k hg)) p) := by
   obtain ⟨r, hr⟩ : ∃ r : IndexedRay X.values
-      ((presentedDiagramOver (componentDiagram X W δ k hg)).diagram.presentation.map.vertex p.vertex),
+      ((presentedDiagramOver (componentDiagram X W δ k hg)).diagram.presentation.map.vertex
+        p.vertex),
       r.index.val = p.position :=
     (presentedDiagramOver (componentDiagram X W δ k hg)).rawRayAtAvailablePort p hp
-  have hv : W.values ((presentedDiagramOver (componentDiagram X W δ k hg)).diagram.presentation.map.vertex
-      p.vertex) = X.values ((presentedDiagramOver (componentDiagram X W δ k hg)).diagram.presentation.map.vertex
+  have hv : W.values
+      ((presentedDiagramOver (componentDiagram X W δ k hg)).diagram.presentation.map.vertex
+        p.vertex) = X.values
+      ((presentedDiagramOver (componentDiagram X W δ k hg)).diagram.presentation.map.vertex
         p.vertex) :=
     ((hg p.vertex).trans (RawConstellation.disjointUnion_of_odd X.values W.values h)).symm
   obtain ⟨-, μ, hμ⟩ := hwl r
