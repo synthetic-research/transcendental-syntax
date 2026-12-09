@@ -74,11 +74,11 @@ It is **admissible** when:
 
 Loops (a link between two positions of one instance) and parallel links are allowed: correct diagrams need not be trees.
 
-An interaction is **solvable** when its equations, one per link between the two arguments, have a common unifier; the certified unifier then gives a principal one. Its **resolvent** *(choice: the name)* is the list of its unlinked terms, ordered by instance and then by position, with the principal unifier applied. It is defined up to renaming of variables. This is ES2022's correctness, and the star of the free rays of its actualisation.
+An interaction is **solvable** when its equations, one per link between the two arguments, have a common unifier; the certified unifier then gives a principal one. Its **resolvent** *(choice: the name)* is the list of its unlinked terms, ordered by instance and then by position, with the principal unifier applied. It is defined up to renaming of variables, and it depends on the order of the instances: exchanging two instances permutes it. So isomorphic interactions (§2.4) have resolvents equal up to permutation and renaming. Execution fixes one representative of each class, and the class's resolvent is the representative's. This is ES2022's correctness, and the star of the free rays of its actualisation.
 
 ### 2.4 When two interactions are the same
 
-Two interactions over the same family are **isomorphic** when a bijection of their instances preserves the clause of each instance and carries links to links, positions included. An isomorphism may exchange two instances of one clause, but never two positions of one clause. Execution counts isomorphism classes. This is the paper's convention (Definitions 2.6 and 2.8) and Maestracci's (his thesis, Definitions 405 and 419). The results on witness symmetry depend on it.
+Two interactions over the same family are **isomorphic** when a bijection of their instances preserves the family index of each instance and carries links to links, positions included. Equal clauses at two different indices stay distinct, as stars at different indices do in the current library's `DiagramOverIsomorphism`. An isomorphism may exchange two instances of one index, but never two positions of one clause. Execution counts isomorphism classes. This is the paper's convention (Definitions 2.6 and 2.8) and Maestracci's (his thesis, Definitions 405 and 419). The results on witness symmetry depend on it.
 
 ### 2.5 Completion
 
@@ -109,9 +109,9 @@ Each completion then adds its own hypotheses. For closure, the colours executed 
 
 ### 2.8 Observations
 
-- the set of resolvents;
+- the set of resolvents, compared up to permutation and renaming;
 - the number of classes: finite, or exactly one;
-- ES2022's orthogonalities: ⊥fin (finitely many classes), ⊥1 (exactly one class) and ⊥R (exactly one class, whose resolvent is the clause of all uncoloured terms of the programme).
+- ES2022's orthogonalities: ⊥fin (finitely many classes), ⊥1 (exactly one class) and ⊥R (exactly one class, whose resolvent is, up to permutation and renaming, the clause of all uncoloured terms of the programme). When the programme has infinitely many uncoloured terms, they form no clause, and ⊥R fails.
 
 Under closure, staging preserves ⊥fin and ⊥1 but not ⊥R (§4.2).
 
@@ -163,7 +163,7 @@ The paper (branch `paper/compositionality`) cites 50 declarations, F1–F50 of i
 
 These were found during the simplification series. They are proved by hand [hand] and are to be proved in the new library [to do].
 
-1. **Saturation is closure after a first pass.** ES2022's execution of Φ is the closed part of Φ°, where Φ° erases the colour of every coloured term that has no complementary term in Φ. So instantiation, consumption and drop-out all come from that first pass; competition remains.
+1. **Saturation is closure after a first pass.** Let Φ° erase the colour of every coloured term that has no complementary term in Φ. The maximal interactions over Φ are exactly the closed interactions over Φ°, with the same instances and links. Their resolvents agree once the erased colours are restored: for Φ = [+c(nil)] with c unmatched, both keep the one-instance interaction, with resolvent [+c(nil)]. So instantiation, consumption and drop-out all come from that first pass; competition remains.
 2. **Closure composes.** Staging by colours holds with no premise, and staging by parts holds when the colours executed first are private, on sets of resolvents.
 3. **Counting under closure.** Assume the colours executed first are private. Then expansion maps staged classes onto direct classes, with finitely many staged classes over each direct one. If either side is finite, every direct class is a tree and expansion is a bijection. So ⊥fin and ⊥1 are invariant under staging. This is the paper's finite case (Theorem 4.7, Lemma 4.11, Proposition 4.12, Corollary 4.13), where closure removes (Sep), (L1) and (L2).
 4. **⊥R is not invariant under staging.** Take Φ = [p, +a, +b] + [−a] + [−a, +d], with a private to Φ, against the test [−b]:
