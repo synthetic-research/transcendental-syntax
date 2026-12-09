@@ -23,9 +23,12 @@ internal colours, or its iterated and hyper execution (§§49.50–49.61).
   (`rayInjectiveExecution_unlinked`), and the execution is `R` again, up to
   equivalence of presentations (`rayInjectiveExecutionRaw_unlinked`). The entry
   of a class of the one-vertex diagram on a star is that star even when other
-  stars are linked (`rayInjectiveExecution_of_single`), and the star's positions
+  stars are linked (`rayInjectiveExecution_of_single`), the star's positions
   are that diagram's free ports (`PresentedDiagram.singleFreePorts`, moved here
-  from `StagedExecutionExpansion` by #58 record 7540818610);
+  from `StagedExecutionExpansion` by #58 record 7540818610), and a diagram with
+  one vertex, at that star, and no edge is isomorphic to it
+  (`PresentedDiagram.singleIsomorphism`, the part isomorphism at such a part in
+  the round trips of staged execution and of hiding adequacy);
 - **idempotence**: the execution for `B` has no link for `B`
   (`rayInjectiveExecutionRaw_no_dependencyEdge`), so executing it again for `B`
   gives it back (`rayInjectiveExecutionRaw_idempotent`), and so does executing it
@@ -315,6 +318,28 @@ def PresentedDiagram.singleFreePorts {R : RawConstellation σ} (S : Bool → Nat
       omega)
     subst hv
     rfl
+
+/-- **A diagram with one vertex, at `o`, and no edge is the one-vertex diagram on `o`**
+(`PresentedDiagram.single`), up to isomorphism: the one vertex goes to the one vertex. It is the
+part isomorphism at a part with one vertex and no edge, in the round trips of staged execution
+(`StagedContraction.singletonPartIso`) and of hiding adequacy (`HidingRoundTrip.wPartIso`). -/
+def PresentedDiagram.singleIsomorphism {R : RawConstellation σ} {S : Bool → Nat → Prop}
+    (o : R.Occurrence) {ε : DiagramOver (quotientOfRaw R) S} {v : Fin ε.graph.vertexCount}
+    (hv : ∀ w, w = v) (hedge : ε.graph.edgeCount = 0)
+    (ho : o.val = ε.diagram.presentation.map.vertex v) :
+    DiagramOverIsomorphism (presentedDiagramOver (PresentedDiagram.single S o)) ε where
+  vertex :=
+    { forward := fun _ => v
+      backward := fun _ => ⟨0, Nat.zero_lt_one⟩
+      leftInv := fun a => Fin.ext (Nat.lt_one_iff.mp (show a.val < 1 from a.isLt)).symm
+      rightInv := fun b => (hv b).symm }
+  edge :=
+    { forward := fun f => Fin.elim0 f
+      backward := fun f => (Nat.not_lt_zero _ (Nat.lt_of_lt_of_eq f.isLt hedge)).elim
+      leftInv := fun f => Fin.elim0 f
+      rightInv := fun f => (Nat.not_lt_zero _ (Nat.lt_of_lt_of_eq f.isLt hedge)).elim }
+  starLabel _ := ho
+  rayLink f := Fin.elim0 f
 
 /-! ## Idempotence -/
 

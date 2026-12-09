@@ -40,10 +40,12 @@ contraction `con(δ)` (M3) is isomorphic to `δ`. So the expansion on classes
   (`HidingRoundTrip.two_mul_label_div_two`), for `B`. At a vertex at a star of `W`
   (`HidingRoundTrip.contractedStar_val_of_odd`, `HidingRoundTrip.contractedStar_odd`), the block is
   the one-vertex diagram on that star (`HidingRoundTrip.block_of_odd`), and the part isomorphism
-  (`HidingRoundTrip.wPartIso`) matches the one vertex with the part's. `HidingRoundTrip.partIso`
-  chooses between them (`HidingRoundTrip.partIso_of_even`, `HidingRoundTrip.partIso_of_odd`). A part
-  isomorphism carries the block's free port at each position of the contracted star to the
-  component's free port there (`HidingRoundTrip.partIso_port`, through
+  (`HidingRoundTrip.wPartIso`) matches the one vertex with the part's
+  (`PresentedDiagram.singleIsomorphism`, in `ExecutionIdempotence`, which T1's round trip shares).
+  `HidingRoundTrip.partIso` chooses between them (`HidingRoundTrip.partIso_of_even`,
+  `HidingRoundTrip.partIso_of_odd`). A part isomorphism carries the block's free port at each
+  position of the contracted star to the component's free port there
+  (`HidingRoundTrip.partIso_port`, through
   `HidingRoundTrip.block_port_of_class` and `HidingRoundTrip.xPartIso_vertex`), so the ends of each
   link match (`HidingRoundTrip.mapEnd_con`, through `HidingRoundTrip.endVertex_con` and
   `HidingRoundTrip.linkEnd_widenedDecomposition`).
@@ -458,23 +460,13 @@ theorem xPartIso_vertex (k : Fin (hidingParts A δ).partCount) (hk : firstLabel 
 
 /-- **The part isomorphism at a vertex at a star of `W`**: the one-vertex diagram on its star and
 the part, which has one vertex, at that star, and no edge (Step 0, `HidingContraction.w_local`,
-`HidingContraction.w_edgeCount`), for `B`. -/
-def wPartIso {k : Fin (hidingParts A δ).partCount} (hk : ¬ firstLabel A δ k % 2 = 0)
+`HidingContraction.w_edgeCount`), for `B` (`PresentedDiagram.singleIsomorphism`). -/
+noncomputable def wPartIso {k : Fin (hidingParts A δ).partCount}
+    (hk : ¬ firstLabel A δ k % 2 = 0)
     (u : (X.union W).values.Occurrence) (hu : u.val = firstLabel A δ k) :
     DiagramOverIsomorphism (presentedDiagramOver (PresentedDiagram.single B u))
-      (presentedDiagramOver (((hidingParts A δ).decompositionPart k).mono H.subset)) where
-  vertex :=
-    { forward := fun _ => (hidingParts A δ).firstLocal k
-      backward := fun _ => ⟨0, Nat.zero_lt_one⟩
-      leftInv := fun a => Fin.ext (Nat.lt_one_iff.mp (show a.val < 1 from a.isLt)).symm
-      rightInv := fun b => (w_local H hk b).symm }
-  edge :=
-    { forward := fun f => Fin.elim0 f
-      backward := fun f => (Nat.not_lt_zero _ (Nat.lt_of_lt_of_eq f.isLt (w_edgeCount H hk))).elim
-      leftInv := fun f => Fin.elim0 f
-      rightInv := fun f => (Nat.not_lt_zero _ (Nat.lt_of_lt_of_eq f.isLt (w_edgeCount H hk))).elim }
-  starLabel _ := hu
-  rayLink f := Fin.elim0 f
+      (presentedDiagramOver (((hidingParts A δ).decompositionPart k).mono H.subset)) :=
+  PresentedDiagram.singleIsomorphism u (w_local H hk) (w_edgeCount H hk) hu
 
 /-- **The isomorphism of each part of the expansion of `con(δ)` onto the part of the widened
 decomposition**: at a component at the stars of `X`, `xPartIso`; at a vertex at a star of `W`,

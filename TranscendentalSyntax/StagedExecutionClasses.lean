@@ -23,7 +23,8 @@ and (L2), and is one-to-one under (L1), (L2) and (Rig).
     isomorphic gluings (`StagedContraction.contractionGluingIsomorphism`). Part by part
     (`StagedContraction.expansionPartIso`): at a block, its chosen isomorphism with its class's
     representative (`StagedContraction.blockPartIso`); at a star of `Ψ′`, the one-vertex diagram
-    (`StagedContraction.singletonPartIso`). The links' ends correspond
+    (`StagedContraction.singletonPartIso`, by `PresentedDiagram.singleIsomorphism`, in
+    `ExecutionIdempotence`, which hiding adequacy's round trip shares). The links' ends correspond
     (`StagedContraction.expansionPartIso_port`, `StagedContraction.mapEnd_contraction`).
   - Gluing the decomposition gives `δ` back (`DiagramOver.PartPredicate.decompose_isomorphism`;
     `StagedContraction.expansionContractionIsomorphism`).
@@ -361,24 +362,13 @@ theorem blockPartIso_vertex (k : Fin (stagedParts δ).partCount)
 
 variable {hMGU h} in
 /-- **A part that is not a block is the one-vertex diagram on its star**: both have one vertex,
-with the same label, and no edge. -/
-def singletonPartIso {k : Fin (stagedParts δ).partCount} (hk : ¬ (presentedDiagramOver δ).IsBlock k)
+with the same label, and no edge (`singleton_local`, `DiagramOver.not_block_edgeCount`,
+`PresentedDiagram.singleIsomorphism`). -/
+noncomputable def singletonPartIso {k : Fin (stagedParts δ).partCount}
+    (hk : ¬ (presentedDiagramOver δ).IsBlock k)
     (u : (Ψ'.disjointUnion Ψ).Occurrence) (hu : u.val = firstLabel δ k) :
-    DiagramOverIsomorphism (presentedDiagramOver (PresentedDiagram.single S u)) (stagedPart δ k) where
-  vertex :=
-    { forward := fun _ => (stagedParts δ).firstLocal k
-      backward := fun _ => ⟨0, Nat.zero_lt_one⟩
-      leftInv := fun a => Fin.ext (Nat.lt_one_iff.mp (show a.val < 1 from a.isLt)).symm
-      rightInv := fun b => (singleton_local hk b).symm }
-  edge :=
-    { forward := fun f => Fin.elim0 f
-      backward := fun f => (Nat.not_lt_zero _
-        (Nat.lt_of_lt_of_eq f.isLt (DiagramOver.not_block_edgeCount hk))).elim
-      leftInv := fun f => Fin.elim0 f
-      rightInv := fun f => (Nat.not_lt_zero _
-        (Nat.lt_of_lt_of_eq f.isLt (DiagramOver.not_block_edgeCount hk))).elim }
-  starLabel _ := hu
-  rayLink f := Fin.elim0 f
+    DiagramOverIsomorphism (presentedDiagramOver (PresentedDiagram.single S u)) (stagedPart δ k) :=
+  PresentedDiagram.singleIsomorphism u (singleton_local hk) (DiagramOver.not_block_edgeCount hk) hu
 
 /-- **The isomorphism of each part of the expansion of the contraction onto the part of `δ`**: at
 a block, `blockPartIso`; at a vertex at a star of `Ψ′`, `singletonPartIso`. -/
