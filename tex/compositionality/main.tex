@@ -350,7 +350,15 @@ Fix a first-order signature of function symbols with arities, a countable set
 of variables, and a set $C$ of \emph{colour names}. Terms are the first-order
 terms over these. Each colour name $c$ gives two \emph{coloured symbols}, $+c$
 and $-c$, of opposite polarities, and $\op$ exchanges them:
-$\op(+c) = -c$ and $\op(-c) = +c$.
+$\op(+c) = -c$ and $\op(-c) = +c$. Some definitions and constructions below use
+a \emph{fresh} colour name or constant, one that occurs in none of the
+constellations at hand. Each such use presupposes that one exists, as it does
+when $C$ and the set of constants of the signature are infinite and the
+constellations at hand use only finitely many of them.
+% Coordinator's addition (2026-12-09), after the walkthrough's check: the
+% limits section's markers (Theorems thm:C1prime and thm:C1star), stubs and
+% sealing use fresh constants or colours, which a fixed signature and a fixed
+% C may lack. Hiding adequacy's probe needs neither: see its proof.
 
 \begin{definition}[Rays]\label{def:rays}
 A \emph{ray} is either an uncoloured term $t$, or a coloured ray
@@ -2403,14 +2411,15 @@ $\alpha_v$ fixes these ports, then $\delta'^{\alpha} = \delta'$, which gives
 sufficiency. For necessity, suppose that an automorphism $\alpha$ of
 $\delta_\kappa$ moves a free port $p$ with a colour in $B \setminus A$ to
 $p' \neq p$. Let the \emph{probe context} $W_\kappa$ have one plain star
-$[\op(v_q)', m_q]$ for each free port $q$ of $\delta_\kappa$ with a colour in
-$B \setminus A$, where $v_q$ is the value at $q$, the prime marks fresh
-variables, and $m_q$ is a fresh uncoloured constant; by \textup{(W1)},
-$\op(v_q)'$ is dual to the label at $q$. The diagram $\delta'$ made of
-$\rho_\kappa$ with every probe attached at its port is correct and saturated,
-and its reattachment by $\alpha$, which attaches the probe of $p$ at $p'$, is
-not isomorphic to it, since an isomorphism fixes each probe vertex and
-preserves positions; yet both expand to isomorphic diagrams. Finally, a tree
+$[\op(v_q)']$ for each free port $q$ of $\delta_\kappa$ with a colour in
+$B \setminus A$, where $v_q$ is the value at $q$ and the prime marks fresh
+variables; by \textup{(W1)}, $\op(v_q)'$ is dual to the label at $q$. The
+diagram $\delta'$ made of $\rho_\kappa$ with every probe attached at its port
+is correct and saturated, and its reattachment by $\alpha$, which attaches the
+probe of $p$ at $p'$, is not isomorphic to it: an isomorphism preserves the
+labels of vertices, and each star of $W_\kappa$ labels one vertex, so it fixes
+each probe vertex, and it preserves positions. Yet both expand to isomorphic
+diagrams. Finally, a tree
 has only the identity automorphism, by the proof of Lemma~\ref{lem:rigidity}
 read on labels, and finitely many classes are trees, by the covering argument
 of Fact~\ref{fact:F3} read on labelled diagrams: a cover is solved by copying
