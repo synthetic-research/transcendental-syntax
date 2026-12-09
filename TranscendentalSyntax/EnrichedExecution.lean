@@ -17,6 +17,8 @@ module states it on the library's execution and states the targets of hiding ade
   obligations are its labels and its templates (`EnrichedObject.Obligation`). Condition (W1),
   that a value is an instance of its label with the same colour and polarity at the head
   (`LabelledRay`), is a hypothesis (`EnrichedObject.WellLabelled`), not part of the structure.
+  So is objectivity of the templates (`EnrichedObject.SupportObjective`): the paper's templates
+  are rays, and its rays are objective (Defs `enriched` and `def:rays`).
   The union interleaves the values as `RawConstellation.disjointUnion` does
   (`EnrichedObject.union`), and the embedding labels each ray by itself (`EnrichedObject.embed`).
 - **Execution** (Def `enriched-execution`). Diagrams over an enriched object are the library's
@@ -33,14 +35,17 @@ module states it on the library's execution and states the targets of hiding ade
   `RawConstellation.enrich` is the enriched execution `Exh_P(Ψ)` of a module, from the library's
   classes, and `EnrichedObject.compose` the composition `X ;_C Y`.
 - **Contexts and equivalences** (Def `ctx-equiv`): `EnrichedObject.Avoids`,
-  `EnrichedObject.Admissible`, `EnrichedObject.Inert`, `EnrichedObject.WF1`,
+  `EnrichedObject.Admissible` (objective values, (W1), objective templates and no colour of
+  `P`), `EnrichedObject.Inert`, `EnrichedObject.WF1`,
   `EnrichedObject.WF2`, the readings `EnrichedObject.EntriesAgree` (`≃_E`) and
   `EnrichedObject.CountsAgree` (`≃_#`), the contextual equivalences
   `EnrichedObject.ContextEquivE` and `EnrichedObject.ContextEquivN`, and `EnrichedObject.Equiv`
   (`≈`) and `EnrichedObject.SetEquiv` (`≈_set`).
 - **Rigidity** (Def `rigidity`): `EnrichedObject.RigPub` is `Rig_pub(A, B)`;
   `EnrichedClass.Tree` and `EnrichedObject.FiniteClasses` are the cases of HA(3)'s last clause.
-- **The targets**, stated with HA's hypotheses (`HidingHypotheses`): HA(1) on sets
+- **The targets**, stated with HA's hypotheses (`HidingHypotheses`: objective values, (W1) and
+  objective templates for `X` and for the context `W`; selections `A ⊆ B` closed under `op`; no
+  colour of `A` in `W`): HA(1) on sets
   (`HidingEntriesAgree`), and an entry- and labelled-entry-preserving surjection of classes
   (`HidingExpansionSurjective`), which gives the first (`hidingEntriesAgree_of_surjective`,
   proved); HA(3)'s sufficiency, `Rig_pub(A, B)` giving `≃_#` (`HidingCountsOfRigid`); and its last
@@ -57,6 +62,19 @@ module states it on the library's execution and states the targets of hiding ade
   (`EnrichedObject.unlinkedClasses`). For the empty selection they are all the stars
   (`EnrichedObject.classesNone`), so hiding it keeps one labelled star for each star
   (`EnrichedObject.hideNoneOccurrences`).
+- **Objective templates** (#58 record 7540076431). On an objective ray, a selected colour is the
+  colour at its head (`ObjectiveRay.hasSelectedColour_iff`,
+  `ObjectiveRay.headColour_eq_none_iff`), so on objective templates inertness at the head is
+  inertness anywhere in the term (`EnrichedObject.inert_iff_of_objective`). A ray with an
+  objective instance is objective (`ObjectiveRay.of_subst`), so the labels of objective values
+  meeting (W1) are objective (`EnrichedObject.objectiveRay_of_isLabel`). Objective templates pass
+  to the embedding, to unions and to hiding, and `Exh_P(Ψ)` has them when `Ψ` is objective
+  (`EnrichedObject.embed_supportObjective`, `EnrichedObject.union_supportObjective`,
+  `EnrichedObject.hide_supportObjective`, `RawConstellation.enrich_supportObjective`). The
+  review's template `−c(+a)` is not objective, and is not inert for private colours without `c`
+  (`NonObjectiveTemplate.not_objectiveRay`, `NonObjectiveTemplate.not_inert`). Read anywhere,
+  inertness held for it in an object with no star (`NonObjectiveTemplate.anywhere_reading`),
+  although a context's label is dual to it (`NonObjectiveTemplate.dual_context`).
 - **Example `ex:enriched`(1)** (`EnrichedExample`). The module and its `Exh_c(Ψ)`, computed by
   hand, meet HA's hypotheses against the context (`EnrichedExample.module_hidingHypotheses`,
   `EnrichedExample.hidden_hidingHypotheses`). Against it, the label `+e(X)` leaves `[+e(a)]` and
@@ -73,7 +91,14 @@ module states it on the library's execution and states the targets of hiding ade
 - (W1)'s "same colour and polarity, or both uncoloured" is read on the head colour
   (`Term.headColour`), the paper's text for objective rays.
 - "No colour of `A` occurs" in a context is read anywhere in a term (`HasSelectedColour`).
-- In inertness, "dual" is read for all colours, and "uncoloured" as no colour anywhere.
+- In inertness, "its colour" is the colour at the head (`Term.headColour`), and "dual" is read
+  for all colours. The paper's templates are rays, which are objective (Def `def:rays`), so a
+  template's only colour is at its head, and on objective templates the readings at the head and
+  anywhere agree (`EnrichedObject.inert_iff_of_objective`). This module first read inertness
+  anywhere, on any term. That made the template `−c(+a)`, with `a` private and `c` public, inert
+  in an object with no star, although the label of the admissible context `[+c(Y)]` is dual to
+  it, which breaks Lemma `pruning` (#58 record 7540076431). Templates are therefore objective
+  (`EnrichedObject.SupportObjective`) in `HidingHypotheses` and `EnrichedObject.Admissible`.
 - The public templates of a module are its rays whose head colour is not private.
 - `≃_#` is a bijection between the classes with each entry, which covers infinite
   multiplicities.
@@ -85,7 +110,11 @@ classes of `embed Φ` are the library's classes (Prop `embedding`), that every p
 class gives one entry, or HA(2) and HA(3)'s necessity, which need the expansion as a definition
 and the reattachments of Def `rigidity`. Nor that `RawConstellation.enrich` computes the example's
 `Exh_c(Ψ)`, which is given by hand, or that the labelled stars of `Hide_∅(X)` are the stars of
-`X` up to renaming: `EnrichedObject.hideNoneOccurrences` matches occurrences only.
+`X` up to renaming: `EnrichedObject.hideNoneOccurrences` matches occurrences only. Nor that hiding
+adequacy needs objective templates: they are hypotheses because the paper's templates are rays,
+and no step of HAP's proof map of HA(1) and of HA(3)'s sufficiency reads a template's colour.
+On templates that are not objective, which the paper does not have, the readings of inertness
+at the head and anywhere differ, and neither is claimed to be the right one.
 
 **`Classical.choice`.** `EnrichedObject.hide` and `RawConstellation.enrich` read each class off a
 chosen presentation (`EnrichedClass.chosenPresentation`, the library's
@@ -125,6 +154,76 @@ def LabelledRay (v ℓ : Term σ) : Prop :=
 /-- A ray labels itself. -/
 theorem LabelledRay.refl (v : Term σ) : LabelledRay v v :=
   ⟨rfl, fun x => .var x, Term.subst_var v⟩
+
+/-! ## Objective rays
+
+The paper's rays are objective (Def `def:rays`): uncoloured, or a colour applied to uncoloured
+arguments. So the head carries the only colour of a ray, and readings at the head and anywhere in
+the term agree. -/
+
+/-- **A plain term has no colour at its head.** -/
+theorem PlainTerm.headColour_eq_none {t : Term σ} (h : PlainTerm t) : t.headColour = none := by
+  cases h <;> rfl
+
+/-- **On an objective ray, a selected colour is the colour at its head**: its arguments are
+plain, so no colour occurs below the head (`PlainTerm.not_hasSelectedColour`). -/
+theorem ObjectiveRay.hasSelectedColour_iff {A : Bool → Nat → Prop} {t : Term σ}
+    (ht : ObjectiveRay t) :
+    HasSelectedColour A t ↔ ∃ q f, t.headColour = some (q, f) ∧ A q f := by
+  rcases ht with ht | ⟨p, f, hf, args, rfl, hargs⟩
+  · rw [ht.headColour_eq_none]
+    exact ⟨fun h => (PlainTerm.not_hasSelectedColour ht h).elim, fun ⟨_, _, h, _⟩ => nomatch h⟩
+  · constructor
+    · rintro (h | ⟨i, hi⟩)
+      · exact ⟨p, f, rfl, h⟩
+      · exact (PlainTerm.not_hasSelectedColour (hargs i) hi).elim
+    · rintro ⟨q, g, hqg, h⟩
+      change some (p, f) = some (q, g) at hqg
+      cases hqg
+      exact Or.inl h
+
+/-- **An objective ray has no colour at its head exactly when no colour occurs in it.** -/
+theorem ObjectiveRay.headColour_eq_none_iff {t : Term σ} (ht : ObjectiveRay t) :
+    t.headColour = none ↔ ¬ HasSelectedColour (fun _ _ => True) t := by
+  rw [ht.hasSelectedColour_iff]
+  constructor
+  · rintro h ⟨q, f, h', -⟩
+    rw [h] at h'
+    exact nomatch h'
+  · intro h
+    cases hc : t.headColour with
+    | none => rfl
+    | some c => exact (h ⟨c.1, c.2, hc, trivial⟩).elim
+
+/-- A term with a plain instance is plain: substitution keeps every head. This is
+`PlainTerm.of_subst` of `ContractionIteration`, which this module does not import. -/
+private theorem plainTerm_of_subst (μ : Nat → Term σ) (t : Term σ)
+    (h : PlainTerm (Term.subst μ t)) : PlainTerm t := by
+  induction t with
+  | var x => exact .var x
+  | app head args ih =>
+      cases head with
+      | plain f =>
+          have hp : ∀ i, PlainTerm (Term.subst μ (args i)) := by
+            cases h with
+            | app _ _ hx => exact hx
+          exact .app f args fun i => ih i (hp i)
+      | colour _ _ _ => cases h
+
+/-- **A ray with an objective instance is objective**: substitution keeps the head, and the
+arguments, whose instances are plain, are plain. A variable is plain. -/
+theorem ObjectiveRay.of_subst (μ : Nat → Term σ) {t : Term σ}
+    (h : ObjectiveRay (Term.subst μ t)) : ObjectiveRay t := by
+  rcases h with h | ⟨p, f, hf, args, heq, hargs⟩
+  · exact Or.inl (plainTerm_of_subst μ t h)
+  · cases t with
+    | var x => exact Or.inl (.var x)
+    | app head args' =>
+        cases head with
+        | plain g => cases heq
+        | colour _ _ _ =>
+            cases heq
+            exact Or.inr ⟨_, _, _, args', rfl, fun i => plainTerm_of_subst μ _ (hargs i)⟩
 
 /-- The ray at a star index and a ray position, and a variable where there is none. -/
 def RawConstellation.rayTermAt (Φ : RawConstellation σ) (i k : Nat) : Term σ :=
@@ -169,6 +268,12 @@ def Obligation (t : Term σ) : Prop :=
 def WellLabelled : Prop :=
   ∀ {i : Nat} (r : IndexedRay X.values i), LabelledRay r.value (X.label i r.index.val)
 
+/-- **Objective templates**: every template is an objective ray. The paper's support is a set of
+rays (Def `enriched`), and its rays are objective (Def `def:rays`). A hypothesis, as (W1) is,
+not part of the structure. -/
+def SupportObjective : Prop :=
+  ∀ t, X.support t → ObjectiveRay t
+
 /-- **The union** `X ⊎ Y`: the values of `X` at the even indices and those of `Y` at the odd
 ones, as `RawConstellation.disjointUnion` places them, with their labels, and the union of the
 supports. -/
@@ -190,16 +295,30 @@ def Avoids (A : Bool → Nat → Prop) : Prop :=
     ∀ t, X.support t → ¬ HasSelectedColour A t
 
 /-- An **admissible context** for the private colours `P` (Def `ctx-equiv`): an enriched object,
-with objective values and (W1), in which no colour of `P` occurs. -/
+with objective values, (W1) and objective templates, in which no colour of `P` occurs. -/
 def Admissible (P : Bool → Nat → Prop) : Prop :=
-  X.values.Objective ∧ X.WellLabelled ∧ X.Avoids P
+  X.values.Objective ∧ X.WellLabelled ∧ X.SupportObjective ∧ X.Avoids P
 
-/-- A template of `X` **inert** for `P`: it has no colour, or it has a colour in `P` and no label
-of `X` is dual to it. "Dual" is read for all colours. The uncoloured case is MS's (#58 record
-7528663930), confirmed by the adversarial check (record 7529192664). -/
+/-- A template of `X` **inert** for `P` (Def `hiding`): its colour is none, or it is in `P` and
+no label of `X` is dual to it. "Its colour" is the colour at its head (`Term.headColour`):
+templates are rays, which are objective (Defs `def:rays` and `enriched`), so the head carries
+their only colour, and on objective templates this is the reading anywhere in the term
+(`EnrichedObject.inert_iff_of_objective`). "Dual" is read for all colours. The uncoloured case
+is MS's (#58 record 7528663930), confirmed by the adversarial check (record 7529192664); the
+head reading is #58 record 7540076431's. -/
 def Inert (P : Bool → Nat → Prop) (t : Term σ) : Prop :=
-  X.support t ∧ (¬ HasSelectedColour (fun _ _ => True) t ∨
-    (HasSelectedColour P t ∧ ∀ ℓ, X.IsLabel ℓ → ¬ Dual (fun _ _ => True) ℓ t))
+  X.support t ∧ (t.headColour = none ∨
+    ((∃ q f, t.headColour = some (q, f) ∧ P q f) ∧
+      ∀ ℓ, X.IsLabel ℓ → ¬ Dual (fun _ _ => True) ℓ t))
+
+/-- **On an objective template, inertness reads colours anywhere**: "its colour is none" is "no
+colour occurs in it", and "its colour is in `P`" is "a colour of `P` occurs in it"
+(`ObjectiveRay.headColour_eq_none_iff`, `ObjectiveRay.hasSelectedColour_iff`). -/
+theorem inert_iff_of_objective {P : Bool → Nat → Prop} {t : Term σ} (ht : ObjectiveRay t) :
+    X.Inert P t ↔ X.support t ∧ (¬ HasSelectedColour (fun _ _ => True) t ∨
+      (HasSelectedColour P t ∧ ∀ ℓ, X.IsLabel ℓ → ¬ Dual (fun _ _ => True) ℓ t)) := by
+  unfold Inert
+  rw [ht.headColour_eq_none_iff, ht.hasSelectedColour_iff (A := P)]
 
 /-- An **essential obligation** for `P`: a label, or a template that is not inert. -/
 def Essential (P : Bool → Nat → Prop) (t : Term σ) : Prop :=
@@ -491,13 +610,16 @@ noncomputable def RawConstellation.enrich (Ψ : RawConstellation σ)
 
 /-! ## The targets -/
 
-/-- **The hypotheses of hiding adequacy** (Theorem `thm:HA`): objective values meeting (W1), for
-`X` and for the context `W`; selections `A ⊆ B` closed under `op`; and no colour of `A` in `W`. -/
+/-- **The hypotheses of hiding adequacy** (Theorem `thm:HA`): objective values meeting (W1), and
+objective templates, for `X` and for the context `W`; selections `A ⊆ B` closed under `op`; and
+no colour of `A` in `W`. -/
 structure HidingHypotheses (X W : EnrichedObject σ) (A B : Bool → Nat → Prop) : Prop where
   objective : X.values.Objective
   wellLabelled : X.WellLabelled
+  supportObjective : X.SupportObjective
   contextObjective : W.values.Objective
   contextWellLabelled : W.WellLabelled
+  contextSupportObjective : W.SupportObjective
   opClosed_left : OpClosed A
   opClosed_right : OpClosed B
   subset : ∀ p f, A p f → B p f
@@ -719,6 +841,32 @@ theorem obligation_hide_iff (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMG
       fun hs => hs.elim Or.inr Or.inl,
     X.obligation_hide hMGU A⟩
 
+/-! ### Objective templates -/
+
+/-- **The embedding has objective templates**: it has none. -/
+theorem embed_supportObjective (Φ : RawConstellation σ) : (embed Φ).SupportObjective :=
+  fun _ h => h.elim
+
+/-- **A union of objects with objective templates has objective templates.** -/
+theorem union_supportObjective {X Y : EnrichedObject σ} (hX : X.SupportObjective)
+    (hY : Y.SupportObjective) : (X.union Y).SupportObjective :=
+  fun t h => h.elim (hX t) (hY t)
+
+/-- **The labels of objective values meeting (W1) are objective**: each value is an instance of
+its label (`ObjectiveRay.of_subst`). -/
+theorem objectiveRay_of_isLabel (hobj : X.values.Objective) (hwl : X.WellLabelled)
+    {ℓ : Term σ} (h : X.IsLabel ℓ) : ObjectiveRay ℓ := by
+  obtain ⟨i, r, rfl⟩ := h
+  obtain ⟨-, μ, hμ⟩ := hwl r
+  exact ObjectiveRay.of_subst μ (by rw [hμ]; exact hobj r)
+
+/-- **Hiding keeps objective templates**, given objective values and (W1): the templates of
+`Hide_A(X)` are those of `X` and its labels (`objectiveRay_of_isLabel`). -/
+theorem hide_supportObjective (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists σ (Fin n))
+    (A : Bool → Nat → Prop) (hobj : X.values.Objective) (hwl : X.WellLabelled)
+    (hX : X.SupportObjective) : (X.hide hMGU A).SupportObjective :=
+  fun t h => h.elim (hX t) (X.objectiveRay_of_isLabel hobj hwl)
+
 /-! ### The readings -/
 
 /-- **`≃_#` gives `≃_E`**: a bijection between the classes with an entry carries the entry. -/
@@ -872,6 +1020,103 @@ noncomputable def hideNoneOccurrences
   (X.hideOccurrences hMGU _).trans X.classesNone
 
 end EnrichedObject
+
+/-- **`Exh_P(Ψ)` has objective templates** when `Ψ` is objective: they are rays of `Ψ`. -/
+theorem RawConstellation.enrich_supportObjective (Ψ : RawConstellation σ)
+    (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists σ (Fin n))
+    (P : Bool → Nat → Prop) (hΨ : Ψ.Objective) : (Ψ.enrich hMGU P).SupportObjective := by
+  rintro t ⟨i, r, rfl, -⟩
+  exact hΨ r
+
+/-! ### A template that is not a ray
+
+The review of HAP's draft (#58 record 7540076431) found that a support of arbitrary terms, with
+inertness read anywhere in a term, breaks Lemma `pruning`. The template `−c(+a)`, with `a`
+private and `c` public, has a private colour below its head, so that reading made it inert in an
+object `X` with no star, and `X ≈ ∅`; yet the label of the admissible context `[+c(Y)]` is dual
+to it, so that context's star is saturated against `∅` and not against `X`. The paper's
+templates are rays, hence objective, which excludes it. -/
+
+namespace NonObjectiveTemplate
+
+/-- A signature with the colours `c` (symbol `0`, one argument) and `a` (`1`, no argument). -/
+def signature : Signature where
+  arity f := if f = 0 then 1 else 0
+  colourable f := f < 2
+
+/-- `±c(t)`, with the polarity `p` (`true` for `+`). -/
+def c (p : Bool) (t : Term signature) : Term signature :=
+  .app (.colour p 0 (by decide : (0 : Nat) < 2)) fun _ => t
+
+/-- `±a`, with the polarity `p`. -/
+def a (p : Bool) : Term signature :=
+  .app (.colour p 1 (by decide : (1 : Nat) < 2)) Fin.elim0
+
+/-- **The review's template** `−c(+a)`. -/
+def template : Term signature :=
+  c false (a true)
+
+/-- The private colour `a`, with either polarity. -/
+def privateA : Bool → Nat → Prop := fun _ f => f = 1
+
+/-- **The template is not an objective ray**: `+a`, below its head, is not plain. -/
+theorem not_objectiveRay : ¬ ObjectiveRay template := by
+  rintro (h | ⟨p, f, hf, args, heq, hargs⟩)
+  · cases h
+  · cases heq
+    cases hargs ⟨0, Nat.zero_lt_one⟩
+
+/-- **Nor is it inert** for a selection without `c`, in any object: its colour, at its head, is
+`c`. -/
+theorem not_inert (X : EnrichedObject signature) {P : Bool → Nat → Prop} (hc : ¬ P false 0) :
+    ¬ X.Inert P template := by
+  rintro ⟨-, h | ⟨⟨q, f, hqf, hP⟩, -⟩⟩
+  · change some (false, 0) = none at h
+    exact nomatch h
+  · change some (false, 0) = some (q, f) at hqf
+    cases hqf
+    exact hc hP
+
+/-- The review's `X`: no star, and the one template `−c(+a)`. -/
+def object : EnrichedObject signature where
+  values := RawConstellation.ofList []
+  label _ _ := .var 0
+  support t := t = template
+
+/-- **`X` breaks the new hypothesis.** -/
+theorem object_not_supportObjective : ¬ object.SupportObjective :=
+  fun h => not_objectiveRay (h template rfl)
+
+/-- **The reading anywhere in the term made the template inert in `X`**: the private colour `a`
+occurs in it, below its head, and `X` has no label. -/
+theorem anywhere_reading : HasSelectedColour privateA template ∧
+    ∀ ℓ, object.IsLabel ℓ → ¬ Dual (fun _ _ => True) ℓ template := by
+  refine ⟨Or.inr ⟨⟨0, Nat.zero_lt_one⟩, Or.inl rfl⟩, ?_⟩
+  rintro ℓ ⟨i, r, -⟩
+  have h := r.found
+  change ([] : List (RawStar signature))[i]? = _ at h
+  simp at h
+
+theorem rename_a (p : Bool) (ρ : Nat → Nat) : Term.rename ρ (a p) = a p :=
+  congrArg (Term.app _) (funext fun i => Fin.elim0 i)
+
+theorem subst_a (p : Bool) (θ : Nat → Term signature) : Term.subst θ (a p) = a p :=
+  congrArg (Term.app _) (funext fun i => Fin.elim0 i)
+
+theorem opposite_a (p : Bool) : Term.opposite (a p) = a (!p) :=
+  congrArg (Term.app _) (funext fun i => Fin.elim0 i)
+
+/-- **Yet the label `+c(Y)` of a context free of `a` is dual to it**: `Y := −a` unifies `+c(Y)`
+with `+c(−a)`, the template's opposite. -/
+theorem dual_context : Dual (fun _ _ => True) (c true (.var 0)) template := by
+  refine ⟨Or.inl trivial, Or.inl trivial, fun _ => a false, ?_⟩
+  change c true (a false) =
+    c true (Term.subst (fun _ => a false) (Term.opposite (Term.rename (fun x => 2 * x + 1)
+      (a true))))
+  rw [rename_a, opposite_a, subst_a]
+  rfl
+
+end NonObjectiveTemplate
 
 /-! ### Example `ex:enriched`(1) -/
 
@@ -1063,15 +1308,17 @@ theorem module_hidingHypotheses :
     · exact (congrArg ObjectiveRay h).mpr (objectiveRay_e true (PlainTerm.var 0))
     · exact (congrArg ObjectiveRay h).mpr (objectiveRay_c true plainTerm_a)
   wellLabelled := EnrichedObject.embed_wellLabelled module
+  supportObjective := EnrichedObject.embed_supportObjective module
   contextObjective := context_objective
   contextWellLabelled := EnrichedObject.embed_wellLabelled context
+  contextSupportObjective := EnrichedObject.embed_supportObjective context
   opClosed_left _ _ h := h
   opClosed_right _ _ _ := trivial
   subset _ _ _ := trivial
   avoids := context_avoids
 
 /-- **So does the enriched object it hides to**, whose label `+e(X)` is not its value `+e(a)`
-and whose support is not empty. -/
+and whose support, the template `+e(X)`, is not empty. -/
 theorem hidden_hidingHypotheses :
     HidingHypotheses hidden (EnrichedObject.embed context) privateC all where
   objective r := by
@@ -1080,8 +1327,12 @@ theorem hidden_hidingHypotheses :
   wellLabelled r := by
     rw [hidden_ray r]
     exact ⟨rfl, fun _ => a, rfl⟩
+  supportObjective _ h := by
+    rw [h]
+    exact objectiveRay_e true (PlainTerm.var 0)
   contextObjective := context_objective
   contextWellLabelled := EnrichedObject.embed_wellLabelled context
+  contextSupportObjective := EnrichedObject.embed_supportObjective context
   opClosed_left _ _ h := h
   opClosed_right _ _ _ := trivial
   subset _ _ _ := trivial
