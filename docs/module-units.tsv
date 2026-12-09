@@ -79,6 +79,7 @@ TranscendentalSyntax.CoxeterPresentation	TranscendentalSyntax/Mathematics/Finite
 TranscendentalSyntax.CoxeterWords	TranscendentalSyntax/Mathematics/Finite	-
 TranscendentalSyntax.CuspCounting	TranscendentalSyntax/Mathematics/Graphs	-
 TranscendentalSyntax.CutPlacementTransport	TranscendentalSyntax/Logic/Located	-
+TranscendentalSyntax.CycleEmbeddings	TranscendentalSyntax/Stellar/Execution	-
 TranscendentalSyntax.CyclicCovers	TranscendentalSyntax/Stellar/Execution	-
 TranscendentalSyntax.DependencyContraction	TranscendentalSyntax/Stellar/Diagrams	-
 TranscendentalSyntax.DependencyContractionLift	TranscendentalSyntax/Stellar/Diagrams	-
@@ -289,6 +290,7 @@ TranscendentalSyntax.StagedExecutionClasses	TranscendentalSyntax/Stellar/Executi
 TranscendentalSyntax.StagedExecutionContraction	TranscendentalSyntax/Stellar/Execution	-
 TranscendentalSyntax.StagedExecutionCounts	TranscendentalSyntax/Stellar/Execution	-
 TranscendentalSyntax.StagedExecutionExpansion	TranscendentalSyntax/Stellar/Execution	-
+TranscendentalSyntax.StagedExecutionRigidity	TranscendentalSyntax/Stellar/Execution	-
 TranscendentalSyntax.StellarCorrectness	TranscendentalSyntax/Logic/Tests	-
 TranscendentalSyntax.StellarCorrectnessMix	TranscendentalSyntax/Logic/Tests	-
 TranscendentalSyntax.StructureIsomorphism	TranscendentalSyntax/ProofTheory/ProofNets	-
