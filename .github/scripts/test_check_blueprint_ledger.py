@@ -32,6 +32,10 @@ DECLARATIONS = "\n".join([
     "Calibration.ProofStructureExamples",
     "Experiments.Probe",
     f"Experiments.Probe\t{SS}.probe",
+    "TranscendentalSyntax.Twin",
+    f"TranscendentalSyntax.Twin\t{SS}.twinMain",
+    "Calibration.Twin",
+    f"Calibration.Twin\t{SS}.twinCalibration",
 ]) + "\n"
 
 HEADER = "| Source | Declarations (module) | Status |\n| --- | --- | --- |\n"
@@ -178,6 +182,14 @@ class CheckTest(unittest.TestCase):
 
     def test_unknown_module(self):
         self.assertProblem(["`Term` (`Syntx`)"], "module `Syntx` names no module")
+
+    def test_ambiguous_module(self):
+        # A token that names modules in two libraries is rejected, not resolved by preference.
+        self.assertProblem(["`twinMain` (`Twin`)"],
+                           "module `Twin` names more than one module "
+                           "(Calibration.Twin, TranscendentalSyntax.Twin)")
+        self.assertClean(["`twinMain` (`TranscendentalSyntax.Twin`)",
+                          "`twinCalibration` (`Calibration.Twin`)"])
 
     def test_malformed_cell(self):
         self.assertProblem(["`Term` (`Syntax`"], "unmatched parenthesis in the declarations column")
