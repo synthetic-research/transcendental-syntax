@@ -180,4 +180,198 @@ def HideUnionEdgesNotDual : Prop :=
 
 end EnrichedObject
 
+/-! ## The residual lookups -/
+
+namespace EnrichedObject
+
+variable (X : EnrichedObject σ) (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists σ (Fin n))
+
+/-- **The star of `Hide_A(X)` at a class's code is its chosen residual's values**: the class placed
+there is the class, as codes are injective (`EnrichedClass.natCode_injective`). -/
+theorem hide_values_natCode {A : Bool → Nat → Prop} (κ : EnrichedClass X A) :
+    (X.hide hMGU A).values κ.val.val.natCode =
+      some (κ.chosenPresentation hMGU).residual.values := by
+  have hk : ∃ κ' : EnrichedClass X A, κ'.val.val.natCode = κ.val.val.natCode := ⟨κ, rfl⟩
+  have hv : (X.hide hMGU A).values κ.val.val.natCode =
+      some ((Classical.choose hk).chosenPresentation hMGU).residual.values :=
+    dite_eq_left hk
+  rw [hv, EnrichedClass.natCode_injective (X := X) (B := A) (Classical.choose_spec hk)]
+
+/-- **The labels of `Hide_A(X)` at a class's code are its chosen residual's.** -/
+theorem hide_label_natCode {A : Bool → Nat → Prop} (κ : EnrichedClass X A) (pos : Nat) :
+    (X.hide hMGU A).label κ.val.val.natCode pos =
+      (κ.chosenPresentation hMGU).residual.labelAt pos := by
+  have hk : ∃ κ' : EnrichedClass X A, κ'.val.val.natCode = κ.val.val.natCode := ⟨κ, rfl⟩
+  have hl : (X.hide hMGU A).label κ.val.val.natCode pos =
+      ((Classical.choose hk).chosenPresentation hMGU).residual.labelAt pos :=
+    dite_eq_left hk
+  rw [hl, EnrichedClass.natCode_injective (X := X) (B := A) (Classical.choose_spec hk)]
+
+theorem hideStarAtCode : HideStarAtCode (σ := σ) := fun hMGU X _ κ =>
+  ⟨X.hide_values_natCode hMGU κ, X.hide_label_natCode hMGU κ⟩
+
+/-- **An occurrence of `Hide_A(X)` is at the code of its class** (`hideOccurrences`). -/
+theorem hideOccurrences_natCode (A : Bool → Nat → Prop) (o : (X.hide hMGU A).values.Occurrence) :
+    ((X.hideOccurrences hMGU A).forward o).val.val.natCode = o.val :=
+  RawConstellation.ofFamilyIndex_code (code := fun κ : EnrichedClass X A => κ.val.val.natCode)
+    (star := fun κ => (κ.chosenPresentation hMGU).residual.values) o
+
+/-- **An index of `Hide_A(X)` carries a star exactly when it is the code of a class.** -/
+theorem hide_values_isSome_iff (A : Bool → Nat → Prop) (k : Nat) :
+    ((X.hide hMGU A).values k).isSome ↔ ∃ κ : EnrichedClass X A, κ.val.val.natCode = k := by
+  constructor
+  · intro h
+    exact ⟨_, X.hideOccurrences_natCode hMGU A ⟨k, h⟩⟩
+  · rintro ⟨κ, rfl⟩
+    rw [X.hide_values_natCode hMGU κ]
+    rfl
+
+theorem hideStarsAtCodes : HideStarsAtCodes (σ := σ) := fun hMGU X A k =>
+  X.hide_values_isSome_iff hMGU A k
+
+variable {X hMGU}
+
+/-- A ray of `Hide_A(X)` at a class's code has as many neighbours as the residual has positions. -/
+theorem hide_ray_count {A : Bool → Nat → Prop} {κ : EnrichedClass X A}
+    (r : IndexedRay (X.hide hMGU A).values κ.val.val.natCode) :
+    r.count = (κ.chosenPresentation hMGU).residual.size :=
+  (congrArg Sigma.fst (Option.some.inj ((X.hide_values_natCode hMGU κ).symm.trans r.found))).symm
+
+/-- The position of a ray of `Hide_A(X)` at a class's code is a position of the residual, so a
+place in `freePortOrder`. -/
+theorem hide_ray_lt {A : Bool → Nat → Prop} {κ : EnrichedClass X A}
+    (r : IndexedRay (X.hide hMGU A).values κ.val.val.natCode) :
+    r.index.val < (κ.chosenPresentation hMGU).residual.size :=
+  Nat.lt_of_lt_of_eq r.index.isLt (hide_ray_count r)
+
+variable (X hMGU)
+
+/-- **The ray of `Hide_A(X)` at a class's code and a position of its residual.** -/
+noncomputable def hideRayAt {A : Bool → Nat → Prop} (κ : EnrichedClass X A)
+    (k : Fin (κ.chosenPresentation hMGU).residual.size) :
+    IndexedRay (X.hide hMGU A).values κ.val.val.natCode where
+  count := (κ.chosenPresentation hMGU).residual.size
+  star := (κ.chosenPresentation hMGU).residual.value
+  found := X.hide_values_natCode hMGU κ
+  index := k
+
+/-- **The rays of `Hide_A(X)` at a class's code are the free ports of its chosen presentation**:
+the ray at a position goes to the free port at that place in `freePortOrder`. -/
+noncomputable def hideRay {A : Bool → Nat → Prop} (κ : EnrichedClass X A) :
+    IndexBijection (IndexedRay (X.hide hMGU A).values κ.val.val.natCode)
+      {p : RayPort (κ.chosenPresentation hMGU).diagram.graph //
+        FreePort (κ.chosenPresentation hMGU).diagram p} where
+  forward r := (κ.chosenPresentation hMGU).diagram.freePortOrder.forward
+    ⟨r.index.val, hide_ray_lt r⟩
+  backward p := X.hideRayAt hMGU κ ((κ.chosenPresentation hMGU).diagram.freePortOrder.backward p)
+  leftInv r := IndexedRay.ext_position (congrArg Fin.val
+    ((κ.chosenPresentation hMGU).diagram.freePortOrder.leftInv ⟨r.index.val, hide_ray_lt r⟩))
+  rightInv p := (κ.chosenPresentation hMGU).diagram.freePortOrder.rightInv p
+
+variable {X hMGU}
+
+/-- The free port of a ray is at the ray's position in `freePortOrder`. -/
+theorem hideRay_position {A : Bool → Nat → Prop} {κ : EnrichedClass X A}
+    (r : IndexedRay (X.hide hMGU A).values κ.val.val.natCode) :
+    ((κ.chosenPresentation hMGU).diagram.freePortOrder.backward
+      ((X.hideRay hMGU κ).forward r)).val = r.index.val :=
+  congrArg Fin.val
+    ((κ.chosenPresentation hMGU).diagram.freePortOrder.leftInv ⟨r.index.val, hide_ray_lt r⟩)
+
+/-- **The value of a ray of `Hide_A(X)` at a class's code is the residual's value at its free
+port**: the free port's ray under the chosen principal solution. -/
+theorem hideRay_value {A : Bool → Nat → Prop} {κ : EnrichedClass X A}
+    (r : IndexedRay (X.hide hMGU A).values κ.val.val.natCode) :
+    r.value = ((κ.chosenPresentation hMGU).solution.actualisation
+      ((X.hideRay hMGU κ).forward r)).toSource (ScopeCode.forFin _) :=
+  IndexedRay.value_eq_of_position r (X.hideRayAt hMGU κ ⟨r.index.val, hide_ray_lt r⟩) rfl
+
+/-- **The label of a ray of `Hide_A(X)` at a class's code is the label of `X` at its free
+port.** -/
+theorem hideRay_label {A : Bool → Nat → Prop} {κ : EnrichedClass X A}
+    (r : IndexedRay (X.hide hMGU A).values κ.val.val.natCode) :
+    (X.hide hMGU A).label κ.val.val.natCode r.index.val =
+      X.portLabel (κ.chosenPresentation hMGU).diagram ((X.hideRay hMGU κ).forward r).val := by
+  rw [X.hide_label_natCode hMGU κ, LabelledStar.labelAt, dite_eq_left (hide_ray_lt r)]
+  rfl
+
+theorem hideRays : HideRays (σ := σ) := fun hMGU X _ κ =>
+  ⟨X.hideRay hMGU κ, fun r => ⟨hideRay_position r, hideRay_value r, hideRay_label r⟩⟩
+
+variable (X hMGU)
+
+/-- **The rays of `Hide_A(X) ⊎ W` at twice a class's code are the free ports of its chosen
+presentation**: the rays of `Hide_A(X)` at the code (`unionRayEven`), then `hideRay`. -/
+noncomputable def unionHideRay (W : EnrichedObject σ) {A : Bool → Nat → Prop}
+    (κ : EnrichedClass X A) :
+    IndexBijection (IndexedRay ((X.hide hMGU A).union W).values (2 * κ.val.val.natCode))
+      {p : RayPort (κ.chosenPresentation hMGU).diagram.graph //
+        FreePort (κ.chosenPresentation hMGU).diagram p} :=
+  ((X.hide hMGU A).unionRayEven W κ.val.val.natCode).symm.trans (X.hideRay hMGU κ)
+
+variable {X hMGU}
+
+/-- The free port of a ray of the union is at the ray's position in `freePortOrder`. -/
+theorem unionHideRay_position {W : EnrichedObject σ} {A : Bool → Nat → Prop}
+    {κ : EnrichedClass X A}
+    (r : IndexedRay ((X.hide hMGU A).union W).values (2 * κ.val.val.natCode)) :
+    ((κ.chosenPresentation hMGU).diagram.freePortOrder.backward
+      ((X.unionHideRay hMGU W κ).forward r)).val = r.index.val :=
+  hideRay_position (((X.hide hMGU A).unionRayEven W _).backward r)
+
+/-- **Its value is the residual's value at its free port.** -/
+theorem unionHideRay_value {W : EnrichedObject σ} {A : Bool → Nat → Prop}
+    {κ : EnrichedClass X A}
+    (r : IndexedRay ((X.hide hMGU A).union W).values (2 * κ.val.val.natCode)) :
+    r.value = ((κ.chosenPresentation hMGU).solution.actualisation
+      ((X.unionHideRay hMGU W κ).forward r)).toSource (ScopeCode.forFin _) :=
+  hideRay_value (((X.hide hMGU A).unionRayEven W _).backward r)
+
+/-- **Its label is the label of `X` at its free port.** -/
+theorem unionHideRay_label {W : EnrichedObject σ} {A : Bool → Nat → Prop}
+    {κ : EnrichedClass X A}
+    (r : IndexedRay ((X.hide hMGU A).union W).values (2 * κ.val.val.natCode)) :
+    ((X.hide hMGU A).union W).label (2 * κ.val.val.natCode) r.index.val =
+      X.portLabel (κ.chosenPresentation hMGU).diagram ((X.unionHideRay hMGU W κ).forward r).val := by
+  rw [(X.hide hMGU A).union_label_even W κ.val.val.natCode r.index.val]
+  exact hideRay_label (((X.hide hMGU A).unionRayEven W _).backward r)
+
+theorem unionHideRays : UnionHideRays (σ := σ) := fun hMGU X W _ κ =>
+  ⟨X.unionHideRay hMGU W κ,
+    fun r => ⟨unionHideRay_position r, unionHideRay_value r, unionHideRay_label r⟩⟩
+
+variable (X hMGU)
+
+/-- **An index of `Hide_A(X) ⊎ W` carries a star exactly when it is twice a class's code, or odd
+and at a star of `W`.** -/
+theorem union_hide_values_isSome_iff (W : EnrichedObject σ) (A : Bool → Nat → Prop) (k : Nat) :
+    (((X.hide hMGU A).union W).values k).isSome ↔
+      (∃ κ : EnrichedClass X A, k = 2 * κ.val.val.natCode) ∨
+        ∃ i, k = 2 * i + 1 ∧ (W.values i).isSome := by
+  constructor
+  · intro h
+    rcases Nat.mod_two_eq_zero_or_one k with hk | hk
+    · have h' : ((X.hide hMGU A).values (k / 2)).isSome := by
+        rw [← RawConstellation.disjointUnion_of_even (X.hide hMGU A).values W.values hk]
+        exact h
+      obtain ⟨κ, hκ⟩ := (X.hide_values_isSome_iff hMGU A (k / 2)).mp h'
+      exact Or.inl ⟨κ, by omega⟩
+    · have h' : (W.values (k / 2)).isSome := by
+        rw [← RawConstellation.disjointUnion_of_odd (X.hide hMGU A).values W.values hk]
+        exact h
+      exact Or.inr ⟨k / 2, by omega, h'⟩
+  · rintro (⟨κ, rfl⟩ | ⟨i, rfl, h⟩)
+    · change ((X.hide hMGU A).values.disjointUnion W.values
+        (2 * κ.val.val.natCode)).isSome = true
+      rw [RawConstellation.disjointUnion_even, X.hide_values_natCode hMGU κ]
+      rfl
+    · change ((X.hide hMGU A).values.disjointUnion W.values (2 * i + 1)).isSome = true
+      rw [RawConstellation.disjointUnion_odd]
+      exact h
+
+theorem unionHideStars : UnionHideStars (σ := σ) := fun hMGU X W A k =>
+  X.union_hide_values_isSome_iff hMGU W A k
+
+end EnrichedObject
+
 end TranscendentalSyntax.SourceStellar
