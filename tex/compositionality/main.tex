@@ -3646,7 +3646,12 @@ $\Cl_A(X)$ is finite. It does not formalise Theorem~\ref{thm:HA}(2), the
 necessity of \RigP{A}{B} in (3), or Remark~\ref{rem:rig-not-necessary}.
 Proposition~\ref{prop:embedding} is proved with it, and so is
 Lemma~\ref{lem:rigidity}, for every ray-injective diagram, without
-objectivity.
+objectivity. The proofs use fewer hypotheses than Theorem~\ref{thm:HA}
+states: not \textup{(W1)} for $W$, the objectivity of templates, or the
+closure of $B$ under $\op$. We keep them in the theorem, since they belong to
+the definition of the calculus; Lemma~\ref{lem:pruning}, for one, needs
+objective templates. So the Lean statements of the theorem take all of its
+hypotheses, and the lemmas behind them take only those they use.
 
 The Lean proofs are classical: they use at most three axioms, propositional
 extensionality, quotient soundness and choice. What they establish is
