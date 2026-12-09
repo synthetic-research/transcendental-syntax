@@ -421,4 +421,269 @@ theorem aEdgeIffLabelColour : AEdgeIffLabelColour (σ := σ) := fun X W _ _ δ e
 
 end HidingContraction
 
+/-! ## Step 0: the `A`-components with an edge lie at the stars of `X` -/
+
+namespace EnrichedObject
+
+variable (X W : EnrichedObject σ) {A B : Bool → Nat → Prop}
+
+/-- **An `A`-edge of a diagram over `X ⊎ W` joins two stars of `X`**, at even indices, when no
+colour of `A` occurs in `W`: duality for `A` needs a colour of `A` at both ends
+(`union_even_of_hasSelectedColour_diagram`). -/
+theorem dualPredicate_ends_even (hW : W.Avoids A)
+    (δ : DiagramOver (quotientOfRaw (X.union W).values) B) {e : Fin δ.graph.edgeCount}
+    (he : (δ.dualPredicate A).inPart e) :
+    δ.diagram.presentation.map.vertex (δ.graph.source e) % 2 = 0 ∧
+      δ.diagram.presentation.map.vertex (δ.graph.target e) % 2 = 0 := by
+  rw [← δ.diagram.presentation.map.preservesSource e,
+    ← δ.diagram.presentation.map.preservesTarget e]
+  exact ⟨X.union_even_of_hasSelectedColour_diagram W hW δ _ he.1,
+    X.union_even_of_hasSelectedColour_diagram W hW δ _ he.2.1⟩
+
+/-- A walk along `A`-edges stays where it is, or joins two stars of `X`. -/
+theorem dualPredicate_walk (hW : W.Avoids A)
+    (δ : DiagramOver (quotientOfRaw (X.union W).values) B) {u w : Fin δ.graph.vertexCount}
+    (p : δ.graph.PWalk (δ.dualPredicate A).inPart u w) :
+    u = w ∨ (δ.diagram.presentation.map.vertex u % 2 = 0 ∧
+      δ.diagram.presentation.map.vertex w % 2 = 0) := by
+  induction p with
+  | refl v => exact Or.inl rfl
+  | @step e he u v w adj _ ih =>
+      have he' := X.dualPredicate_ends_even W hW δ he
+      have hu : δ.diagram.presentation.map.vertex u % 2 = 0 := by
+        rcases adj with ⟨h1, _⟩ | ⟨h1, _⟩
+        · rw [h1]; exact he'.1
+        · rw [h1]; exact he'.2
+      have hv : δ.diagram.presentation.map.vertex v % 2 = 0 := by
+        rcases adj with ⟨_, h2⟩ | ⟨_, h2⟩
+        · rw [h2]; exact he'.2
+        · rw [h2]; exact he'.1
+      rcases ih with h | h
+      · exact Or.inr ⟨hu, h ▸ hv⟩
+      · exact Or.inr ⟨hu, h.2⟩
+
+/-- Two vertices of one `A`-component are equal, or both at stars of `X`. -/
+theorem dualPredicate_partOf (hW : W.Avoids A)
+    (δ : DiagramOver (quotientOfRaw (X.union W).values) B) {v w : Fin δ.graph.vertexCount}
+    (h : (δ.dualPredicate A).partOf v = (δ.dualPredicate A).partOf w) :
+    v = w ∨ (δ.diagram.presentation.map.vertex v % 2 = 0 ∧
+      δ.diagram.presentation.map.vertex w % 2 = 0) :=
+  X.dualPredicate_walk W hW δ (FiniteMultigraph.component_eq_iff.mp h)
+
+/-- **An `A`-component whose first vertex is at a star of `X` lies at stars of `X`.** -/
+theorem component_even (hW : W.Avoids A) (δ : DiagramOver (quotientOfRaw (X.union W).values) B)
+    {k : Fin (δ.dualPredicate A).partCount}
+    (hk : δ.diagram.presentation.map.vertex
+      ((δ.dualPredicate A).partVertex k ((δ.dualPredicate A).firstLocal k)) % 2 = 0)
+    (a : Fin ((δ.dualPredicate A).partVertices k).length) :
+    δ.diagram.presentation.map.vertex ((δ.dualPredicate A).partVertex k a) % 2 = 0 := by
+  rcases X.dualPredicate_partOf W hW δ
+      (((δ.dualPredicate A).partOf_partVertex k ((δ.dualPredicate A).firstLocal k)).trans
+        ((δ.dualPredicate A).partOf_partVertex k a).symm) with h | h
+  · rw [← h]
+    exact hk
+  · exact h.2
+
+/-- **An `A`-component whose first vertex is at a star of `W` is that vertex.** -/
+theorem component_odd_vertex (hW : W.Avoids A)
+    (δ : DiagramOver (quotientOfRaw (X.union W).values) B) {k : Fin (δ.dualPredicate A).partCount}
+    (hk : δ.diagram.presentation.map.vertex
+      ((δ.dualPredicate A).partVertex k ((δ.dualPredicate A).firstLocal k)) % 2 = 1)
+    (a : Fin ((δ.dualPredicate A).partVertices k).length) :
+    (δ.dualPredicate A).partVertex k a =
+      (δ.dualPredicate A).partVertex k ((δ.dualPredicate A).firstLocal k) := by
+  rcases X.dualPredicate_partOf W hW δ (((δ.dualPredicate A).partOf_partVertex k a).trans
+      ((δ.dualPredicate A).partOf_partVertex k ((δ.dualPredicate A).firstLocal k)).symm) with h | h
+  · exact h
+  · omega
+
+/-- **It has one vertex.** -/
+theorem component_odd_vertexCount (hW : W.Avoids A)
+    (δ : DiagramOver (quotientOfRaw (X.union W).values) B) {k : Fin (δ.dualPredicate A).partCount}
+    (hk : δ.diagram.presentation.map.vertex
+      ((δ.dualPredicate A).partVertex k ((δ.dualPredicate A).firstLocal k)) % 2 = 1) :
+    ((δ.dualPredicate A).partVertices k).length = 1 := by
+  have hpos := (δ.dualPredicate A).partVertices_length_pos k
+  rcases Nat.lt_or_ge 1 ((δ.dualPredicate A).partVertices k).length with h | h
+  · have heq := (δ.dualPredicate A).partVertex_injective k
+      (X.component_odd_vertex W hW δ hk ⟨1, h⟩)
+    have hv : (1 : Nat) = 0 := congrArg Fin.val heq
+    exact absurd hv (by decide)
+  · omega
+
+/-- **And no edge**: an `A`-edge joins two stars of `X`. -/
+theorem component_odd_edgeCount (hW : W.Avoids A)
+    (δ : DiagramOver (quotientOfRaw (X.union W).values) B) {k : Fin (δ.dualPredicate A).partCount}
+    (hk : δ.diagram.presentation.map.vertex
+      ((δ.dualPredicate A).partVertex k ((δ.dualPredicate A).firstLocal k)) % 2 = 1) :
+    ((δ.dualPredicate A).partEdges k).length = 0 := by
+  rcases hl : (δ.dualPredicate A).partEdges k with _ | ⟨e, l⟩
+  · rfl
+  · exfalso
+    have he : e ∈ (δ.dualPredicate A).partEdges k := by
+      rw [hl]
+      exact List.mem_cons.mpr (Or.inl rfl)
+    obtain ⟨hp, hsrc⟩ := FiniteMultigraph.mem_componentEdges.mp he
+    have hmem : δ.graph.source e ∈ (δ.dualPredicate A).partVertices k :=
+      FiniteMultigraph.mem_componentVertices.mpr hsrc
+    have h0 := X.component_odd_vertex W hW δ hk ((δ.dualPredicate A).localIn k _ hmem)
+    rw [(δ.dualPredicate A).partVertex_localIn] at h0
+    have h1 := (X.dualPredicate_ends_even W hW δ hp).1
+    rw [h0] at h1
+    omega
+
+/-- **An `A`-component with an edge lies at stars of `X`.** -/
+theorem component_even_of_edge (hW : W.Avoids A)
+    (δ : DiagramOver (quotientOfRaw (X.union W).values) B) {k : Fin (δ.dualPredicate A).partCount}
+    (hk : ((δ.dualPredicate A).partEdges k).length ≠ 0)
+    (a : Fin ((δ.dualPredicate A).partVertices k).length) :
+    δ.diagram.presentation.map.vertex ((δ.dualPredicate A).partVertex k a) % 2 = 0 := by
+  rcases Nat.mod_two_eq_zero_or_one (δ.diagram.presentation.map.vertex
+    ((δ.dualPredicate A).partVertex k ((δ.dualPredicate A).firstLocal k))) with h | h
+  · exact X.component_even W hW δ h a
+  · exact absurd (X.component_odd_edgeCount W hW δ h) hk
+
+end EnrichedObject
+
+namespace HidingContraction
+
+/-- Step 0 uses only that no colour of `A` occurs in `W`. -/
+theorem componentsStepZero : ComponentsStepZero (σ := σ) := fun X W _ _ δ hW =>
+  ⟨fun _ a hk => X.component_even W hW δ hk a,
+    fun _ hk => ⟨X.component_odd_vertexCount W hW δ hk, X.component_odd_edgeCount W hW δ hk⟩,
+    fun _ a hk => X.component_even_of_edge W hW δ hk a⟩
+
+/-! ## Lemma 2.2: an `A`-component at the stars of `X` is a class of `X` for `A` -/
+
+variable (X W : EnrichedObject σ) {A B : Bool → Nat → Prop}
+  (δ : PresentedDiagram (X.union W).values B)
+
+/-- **Component `k` lies at stars of `X`**: its labels are even, so `X` has at `i / 2` the star
+that `X ⊎ W` has at `i`. -/
+abbrev ComponentAtX (k : Fin (hidingParts A δ).partCount) : Prop :=
+  ∀ v, X.values (((hidingParts A δ).decompositionPart k).presentation.map.vertex v / 2) =
+    (X.union W).values (((hidingParts A δ).decompositionPart k).presentation.map.vertex v)
+
+/-- **A component whose first vertex is at a star of `X` lies at stars of `X`**, when no colour of
+`A` occurs in `W` (Step 0). -/
+theorem componentAtX_of_even (hW : W.Avoids A) {k : Fin (hidingParts A δ).partCount}
+    (hk : δ.presentation.map.vertex
+      ((hidingParts A δ).partVertex k ((hidingParts A δ).firstLocal k)) % 2 = 0) :
+    ComponentAtX X W δ k := fun a =>
+  (RawConstellation.disjointUnion_of_even X.values W.values
+    (X.component_even W hW (presentedDiagramOver δ) hk a)).symm
+
+/-- **The map that moves component `k` onto `X`**: each label `i`, even, to `i / 2`
+(`PresentedDiagram.relabelMap`). -/
+noncomputable def componentMap (k : Fin (hidingParts A δ).partCount) (hg : ComponentAtX X W δ k) :
+    ((hidingParts A δ).decompositionPart k).PortMap X.values A :=
+  ((hidingParts A δ).decompositionPart k).relabelMap (· / 2) hg
+
+/-- **Component `k`, over `X`, for `A`**: the part, relabelled by `componentMap`. For M5. -/
+noncomputable def componentDiagram (k : Fin (hidingParts A δ).partCount)
+    (hg : ComponentAtX X W δ k) : PresentedDiagram X.values A :=
+  (componentMap X W δ k hg).diagram
+
+/-- **A component is ray-injective** when the diagram is. No hypothesis. -/
+theorem componentDiagram_rayInjective (hi : DiagramRayInjective (presentedDiagramOver δ))
+    (k : Fin (hidingParts A δ).partCount) (hg : ComponentAtX X W δ k) :
+    DiagramRayInjective (presentedDiagramOver (componentDiagram X W δ k hg)) :=
+  (componentMap X W δ k hg).rayInjective_iff.mpr
+    ((hidingParts A δ).decompositionPart_rayInjective hi k)
+
+/-- **A component is correct** when the diagram is: "its equations are among those of `δ`"
+(`PartPredicate.decompositionPart_correct`). No hypothesis. -/
+theorem componentDiagram_correct (hc : (presentedDiagramOver δ).correct2022)
+    (k : Fin (hidingParts A δ).partCount) (hg : ComponentAtX X W δ k) :
+    (presentedDiagramOver (componentDiagram X W δ k hg)).correct2022 :=
+  ((componentMap X W δ k hg).correct_iff fun _ _ => Iff.rfl).mpr
+    ((hidingParts A δ).decompositionPart_correct hc k)
+
+/-- **The label at a port of a component at a star of `X`, over `X`, is the label at the port in
+the diagram, over `X ⊎ W`** (`union_label_of_even`). -/
+theorem componentDiagram_portLabel (k : Fin (hidingParts A δ).partCount)
+    (hg : ComponentAtX X W δ k) (p : RayPort ((hidingParts A δ).partGraph k))
+    (h : δ.presentation.map.vertex ((hidingParts A δ).partVertex k p.vertex) % 2 = 0) :
+    X.portLabel (presentedDiagramOver (componentDiagram X W δ k hg)) p =
+      (X.union W).portLabel (presentedDiagramOver δ) ((hidingParts A δ).liftPort k p) := by
+  show X.label (δ.presentation.map.vertex ((hidingParts A δ).partVertex k p.vertex) / 2)
+      p.position = (X.union W).label (δ.presentation.map.vertex
+        ((hidingParts A δ).partVertex k p.vertex)) p.position
+  rw [X.union_label_of_even W h]
+
+/-- **At a port of a vertex at a star of `W`, moved onto the equal star of `X`, the label of `X`
+has no colour of `A`**, for `X` meeting (W1), when no colour of `A` occurs in `W`: the value there
+is a value of `W`, with no colour of `A`, and it is an instance of the label. This is the case of a
+component at an odd index that `ComponentAtX` allows when `X` and `W` have one star there. -/
+theorem componentDiagram_label_of_odd (hwl : X.WellLabelled) (hW : W.Avoids A)
+    (k : Fin (hidingParts A δ).partCount) (hg : ComponentAtX X W δ k)
+    (p : RayPort (presentedDiagramOver (componentDiagram X W δ k hg)).graph)
+    (hp : PortAvailable (presentedDiagramOver (componentDiagram X W δ k hg)) p)
+    (h : ((hidingParts A δ).decompositionPart k).presentation.map.vertex p.vertex % 2 = 1) :
+    ¬ HasSelectedColour A (X.portLabel (presentedDiagramOver (componentDiagram X W δ k hg)) p) := by
+  obtain ⟨r, hr⟩ : ∃ r : IndexedRay X.values
+      ((presentedDiagramOver (componentDiagram X W δ k hg)).diagram.presentation.map.vertex p.vertex),
+      r.index.val = p.position :=
+    (presentedDiagramOver (componentDiagram X W δ k hg)).rawRayAtAvailablePort p hp
+  have hv : W.values ((presentedDiagramOver (componentDiagram X W δ k hg)).diagram.presentation.map.vertex
+      p.vertex) = X.values ((presentedDiagramOver (componentDiagram X W δ k hg)).diagram.presentation.map.vertex
+        p.vertex) :=
+    ((hg p.vertex).trans (RawConstellation.disjointUnion_of_odd X.values W.values h)).symm
+  obtain ⟨-, μ, hμ⟩ := hwl r
+  intro hc
+  have hr' : HasSelectedColour A r.value := by
+    rw [← hμ, hr]
+    exact hc.subst μ
+  exact (hW.1 (r.relabel hv)).1 hr'
+
+/-- **Lemma 2.2, saturation: a component is saturated for `A` against `O(X)`** when the diagram
+is saturated for `B` against `O(X ⊎ W)`, for `X` with objective values meeting (W1), `A` closed
+under `op` and contained in `B`, and no colour of `A` in `W`. A free port of the component is free
+in the diagram, and then dual for `B`, hence for `A` (`Dual.mono`), to no element of
+`O(X ⊎ W) ⊇ O(X)` (`obligation_union_iff`); or it is attached in the diagram by an edge that is
+not an `A`-edge, and then its label has no colour of `A` (`dualPredicate_iff_label_colour`), which
+duality for `A` needs. A port at a star of `W` (`componentDiagram_label_of_odd`) has none either. -/
+theorem componentDiagram_saturated (hobj : X.values.Objective) (hwl : X.WellLabelled)
+    (hA : OpClosed A) (hAB : ∀ p f, A p f → B p f) (hW : W.Avoids A)
+    (hs : (X.union W).SaturatedAt B (presentedDiagramOver δ))
+    (k : Fin (hidingParts A δ).partCount) (hg : ComponentAtX X W δ k) :
+    X.SaturatedAt A (presentedDiagramOver (componentDiagram X W δ k hg)) := by
+  intro p hp t ht hd
+  have hfree : FreePort ((hidingParts A δ).decompositionPartOver k) p :=
+    ((componentMap X W δ k hg).freePort_iff p).mp hp
+  obtain ⟨havail, hnot⟩ := ((hidingParts A δ).decompositionPart_freePort_iff k p).mp hfree
+  rcases Nat.mod_two_eq_zero_or_one
+      (δ.presentation.map.vertex ((hidingParts A δ).partVertex k p.vertex)) with h | h
+  · rw [componentDiagram_portLabel X W δ k hg p h] at hd
+    by_cases hinc : PortIncident (presentedDiagramOver δ) ((hidingParts A δ).liftPort k p)
+    · obtain ⟨e, he⟩ := hinc
+      have hne := hnot e he
+      rw [X.dualPredicate_iff_label_colour W hobj hwl hA hW] at hne
+      rcases he with he | he
+      · exact hne (Or.inl (by rw [he]; exact hd.1))
+      · exact hne (Or.inr (by rw [he]; exact hd.1))
+    · exact hs _ ⟨havail, hinc⟩ t ((X.obligation_union_iff W).mpr (Or.inl ht)) (Dual.mono hAB hd)
+  · exact componentDiagram_label_of_odd X W δ hwl hW k hg p hp.1 h hd.1
+
+/-- **Lemma 2.2: an `A`-component at the stars of `X`, moved onto `X` and read for `A`, lies in a
+class of `X` for `A`**: it is ray-injective and correct when the diagram is, and saturated against
+`O(X)` (`componentDiagram_saturated`). For M5: the class of component `k`. -/
+noncomputable def componentClass (hobj : X.values.Objective) (hwl : X.WellLabelled)
+    (hA : OpClosed A) (hAB : ∀ p f, A p f → B p f) (hW : W.Avoids A)
+    (hi : DiagramRayInjective (presentedDiagramOver δ)) (hc : (presentedDiagramOver δ).correct2022)
+    (hs : (X.union W).SaturatedAt B (presentedDiagramOver δ))
+    (k : Fin (hidingParts A δ).partCount) (hg : ComponentAtX X W δ k) : EnrichedClass X A :=
+  ⟨⟨sourceDiagramOf (presentedDiagramOver (componentDiagram X W δ k hg)),
+      componentDiagram_rayInjective X W δ hi k hg⟩,
+    componentDiagram_saturated X W δ hobj hwl hA hAB hW hs k hg,
+    componentDiagram_correct X W δ hc k hg⟩
+
+theorem componentLemma : ComponentLemma (σ := σ) :=
+  fun X W _ _ δ k hg hobj hwl hA hAB hW hi hc hs =>
+    ⟨componentDiagram_rayInjective X W δ hi k hg, componentDiagram_correct X W δ hc k hg,
+      componentDiagram_saturated X W δ hobj hwl hA hAB hW hs k hg,
+      componentClass X W δ hobj hwl hA hAB hW hi hc hs k hg, rfl⟩
+
+end HidingContraction
+
 end TranscendentalSyntax.SourceStellar
