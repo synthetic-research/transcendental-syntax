@@ -562,6 +562,48 @@ end Parts
 theorem contractionGluingIsomorphism : ContractionGluingIsomorphism (σ := σ) :=
   fun hMGU _ _ _ _ _ H hWobj => ⟨gluingIsomorphism hMGU H hWobj, fun _ => rfl, fun _ => rfl⟩
 
+/-! ## The round trip -/
+
+section Proofs
+
+variable (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists σ (Fin n))
+  {X W : EnrichedObject σ} {A B : Bool → Nat → Prop} {δ : PresentedDiagram (X.union W).values B}
+  (H : HidingContraction.ComponentHypotheses X W A B δ) (hWobj : W.values.Objective)
+
+/-- **Expanding `con(δ)` gives `δ` back**, up to isomorphism: the expansion of `con(δ)` and the
+widened decomposition are isomorphic gluings (`gluingIsomorphism`, `GluingIsomorphism.glued`), and
+the widened decomposition glues back to `δ`
+(`DiagramOver.PartPredicate.widen_decompose_isomorphism`). -/
+noncomputable def expansionContractionIsomorphism :
+    DiagramOverIsomorphism
+      (presentedDiagramOver (HidingExpansion.expansion X W hMGU H.subset
+        (HidingContraction.con hMGU H hWobj) (HidingContraction.con_rayInjective hMGU H hWobj)))
+      (presentedDiagramOver δ) :=
+  ((gluingIsomorphism hMGU H hWobj).glued rfl).trans
+    ((HidingContraction.hidingParts A δ).widen_decompose_isomorphism H.subset H.rayInjective
+      H.subset fun _ _ h => h)
+
+/-- **The round trip on classes**: the expansion of the class of `con(δ)` is the class that `δ`
+presents. Any diagram of a class expands into the expansion of the class
+(`HidingExpansion.expansionClass_spec`), and the expansion of `con(δ)` is isomorphic to `δ`
+(`expansionContractionIsomorphism`). -/
+theorem expansionClass_conClass (d : EnrichedClass (X.union W) B)
+    (hd : sourceDiagramOf (presentedDiagramOver δ) = d.val.val) :
+    HidingExpansion.expansionClass X W hMGU H.subset (conClass hMGU H hWobj) = d := by
+  apply Subtype.ext
+  apply Subtype.ext
+  exact (HidingExpansion.expansionClass_spec X W hMGU H.subset (conClass hMGU H hWobj)
+    (HidingContraction.con hMGU H hWobj) (HidingContraction.con_rayInjective hMGU H hWobj)
+    rfl).symm.trans ((sourceDiagram_eq_of_iso (expansionContractionIsomorphism hMGU H hWobj)).trans hd)
+
+end Proofs
+
+theorem expansionContraction : ExpansionContraction (σ := σ) :=
+  fun hMGU _ _ _ _ _ H hWobj => ⟨expansionContractionIsomorphism hMGU H hWobj⟩
+
+theorem roundTrip : RoundTrip (σ := σ) :=
+  fun hMGU _ _ _ _ _ H hWobj d hd => expansionClass_conClass hMGU H hWobj d hd
+
 end HidingRoundTrip
 
 end TranscendentalSyntax.SourceStellar
