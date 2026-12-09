@@ -105,6 +105,7 @@ TranscendentalSyntax.Diagrams	TranscendentalSyntax/Stellar/Diagrams	-
 TranscendentalSyntax.EnrichedExecution	TranscendentalSyntax/Stellar/Execution	-
 TranscendentalSyntax.EnrichedExecutionComponents	TranscendentalSyntax/Stellar/Execution	-
 TranscendentalSyntax.EnrichedExecutionContraction	TranscendentalSyntax/Stellar/Execution	-
+TranscendentalSyntax.EnrichedExecutionCorollaries	TranscendentalSyntax/Stellar/Execution	-
 TranscendentalSyntax.EnrichedExecutionEmbedding	TranscendentalSyntax/Stellar/Execution	-
 TranscendentalSyntax.EnrichedExecutionExpansion	TranscendentalSyntax/Stellar/Execution	-
 TranscendentalSyntax.EnrichedExecutionHiding	TranscendentalSyntax/Stellar/Execution	-
