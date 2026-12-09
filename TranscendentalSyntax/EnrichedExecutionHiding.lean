@@ -51,10 +51,11 @@ In `Hide_A(X) ⊎ W` the residual of a class `κ` of `X` for `A` is at index `2�
 - **At the free ports of a representative, in `X ⊎ W`.** The label of `X` at a free port of a
   diagram saturated for `A` is dual for `A` to no label of `X ⊎ W`
   (`EnrichedObject.portLabel_not_dual_union`), and the value of `X ⊎ W` there to no value
-  (`EnrichedObject.freePort_value_not_dual_union`). The expansion moves the edges of a diagram over
-  `Hide_A(X) ⊎ W` to these ports. Duality for `A` is not inherited by instances, so the values' form
-  over `Hide_A(X) ⊎ W` does not carry over to the moved edges; these lemmas do, as the labels' form
-  would with `edgeValueLabel` over `X ⊎ W`.
+  (`EnrichedObject.freePort_value_not_dual_union`). The expansion moves the edges of a diagram `δ′`
+  over `Hide_A(X) ⊎ W` to these ports, so these lemmas say directly that the moved edges are not
+  dual for `A`. The values' form over `Hide_A(X) ⊎ W` says it too: a link for `B` between instances
+  that is not dual for `A` leaves the rays it instantiates not dual for `A`
+  (`Dual.not_dual_of_subst`), and the residual values instantiate the values at the free ports.
 - **Example `ex:enriched`(1).** The interface applies to `ι(Ψ)` hiding `c` against `ι(T)`
   (`EnrichedExample.hide_module_hidingHypotheses`, `EnrichedExample.module_dualEdgeEven`,
   `EnrichedExample.hide_module_edgesNotDual`).
@@ -77,7 +78,8 @@ in both lemmas. The obligations give both lemmas' saturation ("the same obligati
 expansion's "`δ′` has no `A`-edge".
 
 **Hypotheses.** Of HA's hypotheses (`HidingHypotheses`), the results use:
-- the lookups, the residual as a plain instance, the obligations, and `not_dual_portLabel`: none;
+- the lookups, the residual as a plain instance, the obligations, `not_dual_portLabel` and
+  `Dual.not_dual_of_subst`: none;
 - `hide_objective`: objective values of `X`; `hide_wellLabelled`: (W1) for `X`;
   `hidingHypotheses_hide`: objective values, (W1) and objective templates for `X`;
 - Step 0: `W` avoiding `A`, only its values for the diagrams' form and its labels for the labels';
@@ -110,8 +112,8 @@ depends on it. The others do not: `Term.headColour_subst_of_plain`,
 `EnrichedObject.union_even_of_hasSelectedColour_diagram`, and the targets
 `EnrichedObject.UnionDualEdgeEven` and `EnrichedObject.UnionDualLabelsEven` with their proofs),
 `EnrichedObject.not_dual_portLabel`, `EnrichedObject.union_label_obligation_or`,
-`EnrichedObject.portLabel_not_dual_union`, `EnrichedObject.freePort_value_not_dual_union` and
-`EnrichedExample.module_dualEdgeEven`.
+`EnrichedObject.portLabel_not_dual_union`, `EnrichedObject.freePort_value_not_dual_union`,
+`Dual.not_dual_of_subst` and `EnrichedExample.module_dualEdgeEven`.
 
 Scope: the ray-injective reconstruction of ES2022's execution, with ES2022's correctness. New
 mathematics: the sources have no enriched calculus; the results are original (M2 of hiding
@@ -763,10 +765,11 @@ theorem hideUnionEdgesNotDual : HideUnionEdgesNotDual (σ := σ) := by
 
 /-! ### At the free ports of a representative, in `X ⊎ W`
 
-The expansion (Lemma 2.4) attaches an edge of a diagram over `Hide_A(X) ⊎ W` at a residual to the
-corresponding free port of a copy of the class's representative, over `X ⊎ W`, where the label is
-the same and the value is the value of `X`. Duality for `A` is not inherited by instances, so the
-values' form above does not transfer; the labels' does. -/
+The expansion (Lemma 2.4) attaches an edge of a diagram `δ′` over `Hide_A(X) ⊎ W` at a residual to
+the corresponding free port of a copy of the class's representative, over `X ⊎ W`, where the label
+is the same and the value is the value of `X`, of which the residual value is an instance. The two
+lemmas below say directly that the moved edge is not dual for `A`; the values' form above says it
+too, through `Dual.not_dual_of_subst`. -/
 
 variable {X}
 
@@ -801,6 +804,17 @@ theorem freePort_value_not_dual_union (W : EnrichedObject σ) {A : Bool → Nat 
     exact (hW.not_dual s' _).2.1 h
 
 end EnrichedObject
+
+/-- **A link for `B` between instances that is not dual for `A` leaves the rays it instantiates
+not dual for `A`.** Duality for `A` asks of a link for `B` only a colour of `A` at both ends, as the
+unification conjunct of `Dual` does not read the selection, and an instance keeps every colour
+(`HasSelectedColour.subst`). So "`δ′` has no `A`-edge" on the values of `Hide_A(X) ⊎ W`
+(`EnrichedObject.hideUnionEdgesNotDual`) reaches the edges that the expansion moves to the free
+ports of the representatives, whose values the residual values instantiate. -/
+theorem Dual.not_dual_of_subst {A B : Bool → Nat → Prop} {r s : Term σ} {μ ν : Nat → Term σ}
+    (hB : Dual B (Term.subst μ r) (Term.subst ν s))
+    (hA : ¬ Dual A (Term.subst μ r) (Term.subst ν s)) : ¬ Dual A r s :=
+  fun h => hA ⟨h.1.subst μ, h.2.1.subst ν, hB.2.2⟩
 
 /-! ## Example `ex:enriched`(1)
 
