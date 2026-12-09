@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Regression tests for migration_check.py: one test for each way a migration's module map can
-fail, on small trees, with git's own rename detection."""
+"""Regression tests for migration_check.py: one test for each way a migration's module map or a
+declaration move's list of moves can fail, on small trees, with git's own rename detection."""
 import contextlib
 import io
 import sys
