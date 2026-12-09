@@ -285,10 +285,12 @@ constellation records only values, so the obligation is lost.
   bounds for arbitrary interfaces.
 \end{enumerate}
 We regard the enriched execution, provisionally, as the paper's principal
-original contribution, and hiding adequacy (Theorem~\ref{thm:HA}) as its
-principal theorem. Its proof reuses the expansion and contraction of
-Section~\ref{sec:conditions}, in a calculus where none of the conditions can
-fail.
+contribution, and hiding adequacy (Theorem~\ref{thm:HA}) as its principal
+theorem. The pattern of the enriched execution, keeping what execution discards
+so that executing a part in advance changes nothing that a context observes,
+has precedents (Section~\ref{sec:related}). The proof of hiding adequacy
+reuses the expansion and contraction of Section~\ref{sec:conditions}, in a
+calculus where none of the conditions can fail.
 % The user's decision of 2026-12-08 makes enriched execution the principal
 % contribution provisionally (review.md; record 7524947836). Hiding adequacy
 % as its principal theorem was the coordinator's proposal (record
@@ -1555,7 +1557,12 @@ finite tree has no automorphism other than the identity.
 % of a tree.
 
 The $2$-cycle of Example~\ref{ex:symmetry} has a non-trivial automorphism, the
-exchange of its two copies; the lemma says that this needs a cycle.
+exchange of its two copies; the lemma says that this needs a cycle. The
+argument for the central edge below is close to one of Girard's: in a tree
+diagram, an automorphism that exchanges two free rays reverses the path between
+them, so that either the middle edge of the path would join two equal rays,
+which its colours forbid, or its middle star would have two equal rays
+\cite[p.~8]{Girard2017TS1}.
 
 \begin{proof}
 \emph{Outline.} Positions pin everything down once one vertex is fixed, and in
@@ -1939,12 +1946,17 @@ execution can be staged. Here we change what execution produces instead. The
 enriched calculus keeps two things that ordinary execution discards: the
 template of each exposed ray, as a \emph{label} that carries its obligations,
 and the templates met so far, as a \emph{support} that keeps other rays
-eligible. Its general operation is \emph{hiding}, which executes a selection of
+eligible. (The calculus is not enriched in the sense of enriched categories,
+and its support is a set of templates, not the set of locations of a behaviour,
+as in Eng's thesis \cite[\S33.22]{Eng2023}.) Its general operation is
+\emph{hiding}, which executes a selection of
 colours, updates values and keeps labels and support; the enriched execution of
 a module is hiding applied to the module seen as an enriched object.
 
-The principal theorem, hiding adequacy (Theorem~\ref{thm:HA}), says that hiding
-a selection changes nothing that a context free of that selection can observe:
+The principal theorem, hiding adequacy (Theorem~\ref{thm:HA}; the adequacy is
+to contexts, not the computational adequacy of a model
+\cite[Thm.~2.26]{AbramskyJagadeesanMalacaria}), says that hiding a selection
+changes nothing that a context free of that selection can observe:
 on sets of entries with no hypothesis beyond the discipline on colours, and on
 counts under rigidity of the hidden classes on their public ports, which is
 exactly what injectivity of the comparison needs in every context. Each
@@ -3516,11 +3528,17 @@ Eng's thesis is the most complete account of the calculus, and the source of
 two of our choices: it builds ray-injectivity into its diagrams and counts
 classes (Section~\ref{sec:calculus}). It also describes an implementation:
 ``I tried to implement it in Haskell'' \cite[\S51.1, p.~251]{Eng2023}.
+Maestracci's thesis \cite{Maestracci2025} studies ``the star model, defined in
+Eng's thesis'', and gives ``a new version of this model, correcting and
+refining essential definitions and properties, some of which, although present
+in Eng's thesis, were problematic''. We know it only from its abstract: we
+could not obtain it, and do not know how its corrections relate to
+Section~\ref{sec:audit}.
 
 \subsection{Girard's explicit forms}
 
-The nearest precedent for Section~\ref{sec:enriched} is inside transcendental
-syntax itself. Girard observes that normalising a constellation colour by
+A precedent for Section~\ref{sec:enriched} is inside transcendental syntax
+itself. Girard observes that normalising a constellation colour by
 colour can differ from normalising it at once, because of stars of arity
 greater than two, and proposes a repair: ``If the additional stars [\ldots] are
 systematically added to coloured stars, the normal forms thus obtained, the
@@ -3530,8 +3548,22 @@ extra symbols gr, mg, \ldots'' \cite[p.~9]{Girard2017TS1}. The compositionality
 of cut is then to follow: ``From this, it will be possible to show the
 compositionality of cut'' \cite[p.~13]{Girard2017TS1}. The second paper calls
 the repair ``technically correct'' but ``a sort of minor unknitting
-constat/performance'' \cite[p.~8]{Girard2016TS2}. The Eng--Seiller papers and
-the thesis do not mention explicit forms.
+constat/performance'', and goes on ``as if Church-Rosser were completely
+unproblematic. This is slightly incorrect'' \cite[p.~8]{Girard2016TS2}; among
+its open questions, ``Church-Rosser remains slightly awkward''
+\cite[p.~13]{Girard2016TS2}. We did not find a proof of the compositionality
+of cut in the four papers on transcendental syntax. In November 2026 Girard
+replaced the repair (``Ce qui suit remplace le bricolage peu satisfaisant de
+[3]'', where [3] is TS~I) by \emph{invisible stars}. A normal form keeps the
+residual stars of correct diagrams, including those that still carry the
+colours being eliminated; removing the rays of those colours leaves an
+invisible star, as does a diagram that uses invisible stars; and only the stars
+maximal for inclusion are retained. Girard states that this is ``exactement ce
+qu'il manquait pour obtenir Church-Rosser'', and that the proof that a normal
+form is a constellation can be adapted, ``mais je n'ai pas v\'erifi\'e les
+d\'etails'' \cite[p.~7]{Girard2026Wo}. We have not compared invisible stars
+with Section~\ref{sec:enriched}. The Eng--Seiller papers and the thesis do not
+mention explicit forms.
 % The extra stars are printed with coloured variables, which the text
 % extraction loses; we elide them ("[...]") rather than restore colours.
 
@@ -3542,8 +3574,10 @@ saturated diagrams, which may expose unlinkable coloured rays. Transplanted to
 the reconstruction of Section~\ref{sec:calculus}, with catch-all stars for
 every colour and arity, explicit forms make every coloured port linkable, so
 that their projection keeps exactly the classes with no free coloured port,
-the \emph{closed part} of execution; colour staging and star bracketing then
-agree on this closed part, the latter under \Sep{} alone. So explicit forms
+the \emph{closed part} of execution (closed for coloured ports only: Girard's
+closed diagrams have no free ray at all, and his strong normalisation excludes
+correct ones \cite[p.~8]{Girard2017TS1}); colour staging and star bracketing
+then agree on this closed part, the latter under \Sep{} alone. So explicit forms
 are a compositional reconstruction of the closed normal form of TS~I, not of
 ES2022's execution, and the stubs of Section~\ref{sec:enriched} are catch-all
 stars restricted to the module's own templates, with the deletion done by
@@ -3577,7 +3611,14 @@ single higher-dimensional associativity \cite{MaestracciSeiller2023}. In
 interaction graphs, paths consume nothing, and a
 three-way premise suffices; Remark~\ref{rem:inert} shows that no premise of
 that kind suffices for stellar execution, whose saturation is a maximality
-condition.
+condition. Seiller's habilitation has the closest precedent we found in this
+family for keeping what execution discards. When execution is restricted to
+paths that use no edge twice, the naive approach fails the adjunction: ``One
+therefore has to bookkeep some information to avoid using twice an edge once
+execution is performed'', and a symmetric relation on edges, which execution
+carries along, does so. For paths that visit no vertex twice, ``the mismatch
+comes from the fact that execution forgets about some information'', and a
+coherence relation repairs it again \cite[\S10.4, pp.~186--187]{Seiller2024HDR}.
 % The IG statements are paraphrased from the survey, which read IG-M
 % (Prop 12, and p. 8 on delocation); the survey notes an unresolved
 % mismatch between ES2022's "[99, Theorem 24]" and the numbering of IG-A.
@@ -3607,10 +3648,16 @@ wagers: ``By adjoining one to every program, one can get back the missing
 information'' \cite[p.~7]{MaestracciSeiller2026}, before asking: ``But why lose
 and then recover the data?'' \cite[p.~8]{MaestracciSeiller2026}. We take this as
 an analogy for Section~\ref{sec:enriched}, which also enriches, composes and
-then projects. The difference is structural: their paths consume nothing, so
-the saturation of a glued object is generated by the saturations of its parts,
-whereas stellar saturation is maximality, which consumption, drop-out and
-instantiation make non-monotone under union.
+then projects. Their hiding is not ours: after saturation it keeps only the
+paths whose ends lie on the boundary, a step ``only necessary if one wants a
+denotational semantics'' \cite[p.~10]{MaestracciSeiller2026}, whereas $\Hide_A$
+executes the colours of $A$. If anything, $\Hide_A$ is closer to their whole
+execution, saturation followed by hiding
+\cite[Def.~5.22, p.~14]{MaestracciSeiller2026}, applied to a selection, with
+labels and support kept. The difference is structural: their paths consume
+nothing, so the saturation of a glued object is generated by the saturations
+of its parts, whereas stellar saturation is maximality, which consumption,
+drop-out and instantiation make non-monotone under union.
 
 \subsection{Compositional semantics elsewhere}
 
@@ -3626,12 +3673,40 @@ analogies; we prove nothing about them.
   independence a call can be served from two specialised sources, as \Sep{}
   prevents. Compositional semantics of logic programs under union
   \cite{GaifmanShapiro1989,BossiGabbrielliLeviMeo1994} keep open programs or
-  sets of clauses as denotations.
-\item \emph{Maximal observables in CSP.} Traces with deadlocks, which keep only
-  maximal runs, are not a congruence for parallel composition; failures, which
-  record what a process can still refuse, repair this \cite{Roscoe1997}.
+  sets of clauses as denotations; in Etalle and Gabbrielli's restatement, the
+  resultants whose remaining calls are all to open predicates
+  \cite[pp.~6--7]{EtalleGabbrielli1995}. Etalle and Gabbrielli's
+  transformations of modules give the same answers as the original module in
+  every union with a module that shares only open predicates
+  \cite[Thm.~5.4]{EtalleGabbrielli1995}, the shape of Theorem~\ref{thm:HA} on
+  sets and of Proposition~\ref{prop:H}. The transformations never unfold a
+  call to an open predicate, and their examples show why: when the module does
+  not define the predicate, unfolding deletes the clause, and constraining the
+  call by the module's own answers is refuted by a module that defines the
+  predicate otherwise \cite[pp.~16--17]{EtalleGabbrielli1995}. The two
+  examples are analogues of drop-out and of instantiation, and the condition
+  is an analogue of Theorem~\ref{thm:C0}. The resultants semantics keeps an
+  open call next to its resolutions \cite[Ex.~3.11]{EtalleGabbrielli1995},
+  and we found there no counterpart of Theorems~\ref{thm:C1prime}
+  and~\ref{thm:C1star}.
+\item \emph{CSP.} Hiding makes events invisible without changing the
+  transition system \cite[p.~78]{Roscoe1997}, and its laws have the shape of
+  Theorem~\ref{thm:HA} on sets and of Theorem~\ref{thm:algebra}: hiding
+  distributes over a parallel composition that does not synchronise on the
+  hidden events, and hiding in stages agrees with hiding at once
+  \cite[laws (3.2), (3.3) and (3.8), pp.~79--82]{Roscoe1997}, in each of the
+  models of its Chapters~8 and~10 \cite[p.~274]{Roscoe1997}. CSP's hiding
+  executes nothing, so it has no counterpart of drop-out, instantiation or
+  rigidity; its known difficulty is divergence, which hiding can introduce
+  \cite[p.~83]{Roscoe1997}. Maximal observables are the closer analogue of
+  saturation: traces with deadlocks, which keep only maximal runs, are not a
+  congruence for parallel composition, and failures, which record what a
+  process can still refuse, repair this \cite[pp.~184--185]{Roscoe1997}.
   Saturation keeps only maximal diagrams, and the support of
-  Section~\ref{sec:enriched} records which rays can still be linked.
+  Section~\ref{sec:enriched} keeps the templates against which a free ray
+  counts as linkable, those of stars that dropped out included. Unlike a
+  refusal set, which depends on the trace, it is one set for the whole object,
+  since saturation is decided on templates (Fact~\ref{fact:sat}).
 \item \emph{Open systems.} For open Petri nets, the reachability semantics is
   only laxly compositional, because a token can cross the boundary back and
   forth, while the operational semantics composes strictly
@@ -3645,8 +3720,14 @@ analogies; we prove nothing about them.
   one partner (Section~\ref{sec:library-relation}). In Girard's geometry of
   interaction, staged execution needs only nilpotency \cite{Girard1995GoI3}.
 \item \emph{Game semantics.} Composition of strategies is parallel composition
-  followed by hiding \cite{AbramskyJagadeesanMalacaria}: interaction sequences
-  are the enriched object and hiding is the projection.
+  followed by hiding, after the trace semantics of CSP
+  \cite[p.~9]{AbramskyJagadeesanMalacaria}. Interaction sequences play the
+  role of diagrams, and hiding that of taking residuals. Associativity rests on
+  a zipping lemma, by which each play of a composite has a unique interaction
+  witness \cite[Lemma~B.7, Prop.~B.8]{CastellanClairambault2024}. With symmetry,
+  congruence relies on a condition on strategies, \emph{thin}, ``without which
+  congruence fails'' \cite[p.~24:46]{CastellanClairambault2024}, as counts rely
+  on rigidity here.
 \end{itemize}
 % Readings, from the survey: Leuschel--Bruynooghe, Roscoe (sections 3.3 and
 % 8.1), Baez--Master (sections 1 and 6), de Falco, Basaldella--Terui and
@@ -3654,6 +3735,13 @@ analogies; we prove nothing about them.
 % Shepherdson was not read (cited through Leuschel--Bruynooghe);
 % Gaifman--Shapiro and Bossi et al. were seen as abstracts only; GoI III
 % was read at its Theorem 1 ("transitivity of cut") and Remark 4.
+% The novelty audit of 2026-12-09 (agent NOV) added Etalle--Gabbrielli (CWI
+% report pp. 4-7 and 16-18), Roscoe pp. 77-83 and 274 (pages of the revised
+% edition), Castellan--Clairambault pp. 24:39, 24:46 and 24:112, Seiller's
+% habilitation pp. 185-188, Girard's Wo pp. 6-7 and the theses.fr record of
+% Maestracci's thesis; the coordinator checked every quotation above against
+% those texts. Not read: Abramsky--Jagadeesan's associativity proof, the
+% published version of Etalle--Gabbrielli, Maestracci's thesis itself.
 
 \subsection{Mechanisation}
 
