@@ -1,6 +1,6 @@
 import Experiments.LocalisedStellar.ContractionRelocation
 import Experiments.LocalisedStellar.WiredCut
-import TranscendentalSyntax.ContractionIteration
+import TranscendentalSyntax.ObjectiveFragment
 
 /-!
 # The localised stellar model: equality up to the sites of plain rays

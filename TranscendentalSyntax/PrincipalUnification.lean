@@ -126,6 +126,25 @@ theorem ScopedTerm.substAcross_var {σ : Signature} {V : Type}
       funext i
       exact ih i
 
+/-- **Reifying a substitution across scopes, from a finite scope**, is substituting into the
+reified term the reified images of the decoded variables (`ScopeCode.forFinDecode_encode`). -/
+theorem ScopedTerm.toSource_substAcross_forFin {σ : Signature} {W : Type} {n : Nat}
+    (hn : 0 < n) (μ : Fin n → Nat → ScopedTerm σ W) (code : ScopeCode W)
+    (t : ScopedTerm σ (Fin n)) :
+    (ScopedTerm.substAcross μ t).toSource code =
+      Term.subst (fun c => (μ (ScopeCode.forFinDecode n hn c).1
+        (ScopeCode.forFinDecode n hn c).2).toSource code) (t.toSource (ScopeCode.forFin n)) := by
+  induction t with
+  | var v x =>
+      show (μ v x).toSource code =
+        (μ (ScopeCode.forFinDecode n hn ((ScopeCode.forFin n).encode v x)).1
+          (ScopeCode.forFinDecode n hn ((ScopeCode.forFin n).encode v x)).2).toSource code
+      rw [ScopeCode.forFinDecode_encode]
+  | app head args ih =>
+      show Term.app head (fun i => (ScopedTerm.substAcross μ (args i)).toSource code) =
+        Term.app head (fun i => Term.subst _ ((args i).toSource (ScopeCode.forFin n)))
+      exact congrArg (Term.app head) (funext ih)
+
 /-- The variable `x` of scope `v` occurs in a scoped term. -/
 def ScopedTerm.HasVar {σ : Signature} {V : Type} (v : V) (x : Nat) :
     ScopedTerm σ V → Prop

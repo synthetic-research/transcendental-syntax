@@ -1,0 +1,100 @@
+name: Migration
+
+# On every pull request: decide its mode from the diff and the list of declaration moves,
+# validate a migration's module map or a declaration move's moves, and apply the ratchet on
+# the layering exceptions; for a pure migration, also check that the base's declarations,
+# under the map, are exactly the head's, and for a declaration move, that they are exactly
+# the head's once the listed declarations have moved (docs/architecture.md, §8). The
+# evidence, the moves included, is uploaded as the artifact `migration-evidence`, also when
+# a check fails.
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  migration:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # The merge commit and its first parent, the base.
+          fetch-depth: 2
+      - name: Check out the base
+        env:
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          git worktree add --detach "$RUNNER_TEMP/base" HEAD^1
+          mkdir "$RUNNER_TEMP/evidence"
+          printf 'base\t%s\nmerge\t%s\nhead\t%s\n' "$(git rev-parse HEAD^1)" "$(git rev-parse HEAD)" "$PR_HEAD" \
+            > "$RUNNER_TEMP/evidence/commits.tsv"
+      - name: Decide the mode, and validate a migration's module map
+        id: mode
+        run: |
+          python3 .github/scripts/migration_check.py "$RUNNER_TEMP/base" . "$RUNNER_TEMP/evidence" \
+            --github-output "$GITHUB_OUTPUT"
+      - name: Apply the ratchet on the layering exceptions, under the module map
+        if: ${{ !cancelled() && steps.mode.outputs.map == 'valid' }}
+        run: |
+          python3 .github/scripts/check_import_boundary.py . --base "$RUNNER_TEMP/base" \
+            --map "$RUNNER_TEMP/evidence/module-map.tsv" 2>&1 | tee "$RUNNER_TEMP/evidence/ratchet.txt"
+      - uses: leanprover/lean-action@v1
+        if: ${{ !cancelled() && (steps.mode.outputs.mode == 'migration' || steps.mode.outputs.mode == 'moves') && steps.mode.outputs.map == 'valid' }}
+        with:
+          test: false
+          lint: false
+      - name: Build every module of the head, and take its inventory
+        if: ${{ !cancelled() && (steps.mode.outputs.mode == 'migration' || steps.mode.outputs.mode == 'moves') && steps.mode.outputs.map == 'valid' }}
+        env:
+          MODE: ${{ steps.mode.outputs.mode }}
+        run: |
+          modules=$(lake env lean --run .github/scripts/DeclarationInventory.lean --modules)
+          lake build $modules
+          # A declaration move's head names its realised constants as the base's will.
+          realised=()
+          if [ "$MODE" = moves ]; then realised=(--realised); fi
+          lake env lean --run .github/scripts/DeclarationInventory.lean "${realised[@]}" \
+            > "$RUNNER_TEMP/evidence/head-inventory.tsv"
+      - name: Build every module of the base, and take its inventory under the module map
+        if: ${{ !cancelled() && (steps.mode.outputs.mode == 'migration' || steps.mode.outputs.mode == 'moves') && steps.mode.outputs.map == 'valid' }}
+        env:
+          MODE: ${{ steps.mode.outputs.mode }}
+        run: |
+          # Start from the head's build: Lake rebuilds every module whose trace differs.
+          cp -a .lake "$RUNNER_TEMP/base/.lake"
+          cd "$RUNNER_TEMP/base"
+          # The head's inventory script, so that both inventories are taken the same way.
+          modules=$(lake env lean --run "$GITHUB_WORKSPACE/.github/scripts/DeclarationInventory.lean" --modules)
+          lake build $modules
+          # A declaration move's base is taken as if the moves it validated had been made.
+          if [ "$MODE" = moves ]; then
+            transform=(--moves "$RUNNER_TEMP/evidence/declaration-moves.tsv")
+          else
+            transform=(--map "$RUNNER_TEMP/evidence/module-map.tsv")
+          fi
+          lake env lean --run "$GITHUB_WORKSPACE/.github/scripts/DeclarationInventory.lean" \
+            "${transform[@]}" > "$RUNNER_TEMP/evidence/base-inventory.tsv"
+      - name: Compare the inventories, with no allowed difference
+        if: ${{ !cancelled() && (steps.mode.outputs.mode == 'migration' || steps.mode.outputs.mode == 'moves') && steps.mode.outputs.map == 'valid' }}
+        env:
+          MODE: ${{ steps.mode.outputs.mode }}
+        run: |
+          # A declaration move compares the parents too, and not a realised constant's modules.
+          moves=()
+          if [ "$MODE" = moves ]; then moves=(--moves); fi
+          python3 .github/scripts/compare_declaration_inventories.py "${moves[@]}" \
+            "$RUNNER_TEMP/evidence/base-inventory.tsv" "$RUNNER_TEMP/evidence/head-inventory.tsv" \
+            | tee "$RUNNER_TEMP/evidence/comparison.txt"
+      - name: Upload the evidence
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: migration-evidence
+          path: ${{ runner.temp }}/evidence
+          overwrite: true

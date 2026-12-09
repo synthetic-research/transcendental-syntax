@@ -1,8 +1,9 @@
-# Module roles, as assigned in docs/module-ownership-blueprint.md §1.
+# Module roles, as defined in docs/architecture.md §1 since S0: by maturity, with the
+# library. They were first assigned by relation to the sources, as defined in
+# docs/module-ownership-blueprint.md §1, and no assignment changed at S0.
 # CI checks this file against the libraries (.github/scripts/check_import_boundary.py).
 # Columns: module, role, entry.
-#   role: P public theory, S supporting proof lemma, C source calibration,
-#         X experimental alternative.
+#   role: P public theory, S supporting lemma, C calibration, X experimental.
 #   entry: "root" if TranscendentalSyntax.lean imports the module directly.
 #          Every P module of the main library except the bridge is a root entry;
 #          an S module is one only by explicit exemption.
@@ -47,6 +48,7 @@ TranscendentalSyntax.Diagrams	P	root
 TranscendentalSyntax.DiagramCodes	P	root
 TranscendentalSyntax.DiagramGluing	P	root
 TranscendentalSyntax.DiagramDecomposition	P	root
+TranscendentalSyntax.DiagramParts	P	root
 TranscendentalSyntax.ExecutionConstellation	P	root
 TranscendentalSyntax.ExecutionEntries	P	root
 TranscendentalSyntax.ExecutedColours	P	root
@@ -65,6 +67,26 @@ TranscendentalSyntax.PartialExecutionNormalisation	P	root
 TranscendentalSyntax.PartialExecutionAbsorption	P	root
 TranscendentalSyntax.PartialExecutionTreeComponents	P	root
 TranscendentalSyntax.PartialExecutionTrees	P	root
+TranscendentalSyntax.BlockExpansion	P	root
+TranscendentalSyntax.StagedExecution	P	root
+TranscendentalSyntax.StagedExecutionContraction	P	root
+TranscendentalSyntax.StagedExecutionExpansion	P	root
+TranscendentalSyntax.StagedExecutionClasses	P	root
+TranscendentalSyntax.StagedExecutionCounts	P	root
+TranscendentalSyntax.CycleEmbeddings	P	root
+TranscendentalSyntax.StagedExecutionRigidity	P	root
+TranscendentalSyntax.EnrichedExecution	P	root
+TranscendentalSyntax.EnrichedExecutionLabels	P	root
+TranscendentalSyntax.EnrichedExecutionEmbedding	P	root
+TranscendentalSyntax.EnrichedExecutionHiding	P	root
+TranscendentalSyntax.EnrichedExecutionComponents	P	root
+TranscendentalSyntax.EnrichedExecutionContraction	P	root
+TranscendentalSyntax.EnrichedExecutionExpansion	P	root
+TranscendentalSyntax.EnrichedExecutionRoundTrip	P	root
+TranscendentalSyntax.DiagramAutomorphisms	P	root
+TranscendentalSyntax.EnrichedExecutionTrees	P	root
+TranscendentalSyntax.EnrichedExecutionRigidity	P	root
+TranscendentalSyntax.EnrichedExecutionCorollaries	P	root
 TranscendentalSyntax.ExecutionRecolouring	P	root
 TranscendentalSyntax.ExecutionSplitting	P	root
 TranscendentalSyntax.RayTruncation	P	root
@@ -420,6 +442,7 @@ Calibration.PartialExecutionTreesExamples	C
 Calibration.TwoParsExamples	C
 Calibration.TwoPlusTwo	C
 Calibration.UniquePartnersExamples	C
+Calibration.StagedExecutionWitnesses	C
 Experiments.ActiveColourErasure	X
 Experiments.CaseTyped.Sorts	X
 Experiments.CaseTyped.Patterns	X
@@ -689,9 +712,17 @@ Experiments.CaseTyped.Empty.ConventionProofs	X
 Experiments.CaseTyped.Empty.ContextCalibration	X
 Experiments.CaseTyped.Empty.HomSetProofs	X
 Experiments.CaseTyped.Empty.TrilemmaProofs	X
+Experiments.CaseTyped.Empty.TrilemmaPassingProofs	X
+Experiments.CaseTyped.Empty.BlankPairProofs	X
 Experiments.CaseTyped.ContextualPermutations	X
 Experiments.CaseTyped.ContextualPermutationsProofs	X
 Experiments.CaseTyped.ContextualPermutationsCalibration	X
+Experiments.CaseTyped.Recursion.Locations	X
+Experiments.CaseTyped.Recursion.Class	X
+Experiments.CaseTyped.Recursion.Universe	X
+Experiments.CaseTyped.Recursion.ParityDoubling	X
+Experiments.CaseTyped.Recursion.Contracts	X
+Experiments.CaseTyped.Recursion.Targets	X
 Experiments.ColouredResidualRealisation	X
 Experiments.ContextualSharingCounterexample	X
 Experiments.DynamicPortExposure	X

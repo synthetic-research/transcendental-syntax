@@ -299,7 +299,7 @@ grounding). `CaseTyped.Members`, for D1-a's shape over a signature
 import closure, both below this module, neither importing it. No naturals module is imported.
 `LocalisedStellar.AdmissibleCategory`, for R00's `rootOut` and `rootIn`.
 `TranscendentalSyntax.FreeTermLifts`, for `FreeTermLifts.hasVar_subst`. `PlainTerm.of_subst`
-(`TranscendentalSyntax.ContractionIteration`) and `pairIndex`'s arithmetic lemmas are in the
+(`TranscendentalSyntax.ObjectiveFragment`) and `pairIndex`'s arithmetic lemmas are in the
 import closure. No foundation module imports this one.
 -/
 

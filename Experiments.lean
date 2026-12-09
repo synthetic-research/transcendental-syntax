@@ -267,9 +267,17 @@ import Experiments.CaseTyped.Empty.ConventionProofs
 import Experiments.CaseTyped.Empty.ContextCalibration
 import Experiments.CaseTyped.Empty.HomSetProofs
 import Experiments.CaseTyped.Empty.TrilemmaProofs
+import Experiments.CaseTyped.Empty.TrilemmaPassingProofs
+import Experiments.CaseTyped.Empty.BlankPairProofs
 import Experiments.CaseTyped.ContextualPermutations
 import Experiments.CaseTyped.ContextualPermutationsProofs
 import Experiments.CaseTyped.ContextualPermutationsCalibration
+import Experiments.CaseTyped.Recursion.Locations
+import Experiments.CaseTyped.Recursion.Class
+import Experiments.CaseTyped.Recursion.Universe
+import Experiments.CaseTyped.Recursion.ParityDoubling
+import Experiments.CaseTyped.Recursion.Contracts
+import Experiments.CaseTyped.Recursion.Targets
 import Experiments.ColouredResidualRealisation
 import Experiments.ContextualSharingCounterexample
 import Experiments.DynamicPortExposure
