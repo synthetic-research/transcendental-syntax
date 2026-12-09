@@ -1469,8 +1469,9 @@ Let $S_e$ and $U_e$ be as in Corollary~\ref{cor:surjection}.
 % 7527128604); the note's Theorems 8.1(b) and 8.2, Theorem E(b) and (d) of
 % its "For the paper". Item 3 is the counting part of the note's Corollary
 % 8.3. Lean, open PR 595: item 1, and the injectivity under (Rig) in item
-% 2. The fibres of item 2 are not formalised, and item 3 is not stated in
-% Lean.
+% 2. The injection of item 1 is a section of q chosen through
+% presentations, which can depend on the choice when (Rig) fails. The
+% fibres of item 2 are not formalised, and item 3 is not stated in Lean.
 
 \begin{proof}
 (1) By Lemma~\ref{lem:contraction}, each union class $\delta$ has a
@@ -1710,8 +1711,13 @@ in which it fails, the others hold, and the conclusion fails.
 % adjunction failures: rows 1 and 3
 % (AssociativityWithoutSharingCounterexample.competitionClassesNotAssoc_holds,
 % .stuckNotAssoc_holds) and row 4 (LocatedBehavioursExamples.adjunction_fails,
-% which proves that U has one class and S does not). Rows 2, 5, 6 and 7:
-% Lean, open PR 594 (record 7533626445); row 2 is Example ex:competition(2).
+% which proves that U has one class and S does not). Rows 2, 5 and 6: Lean,
+% open PR 594 (record 7533626445); row 2 is Example ex:competition(2). Row
+% 7: Lean, open PR 594, only that the expansion is not injective, on the
+% sets of all classes, which are infinite. That alone does not give unequal
+% counts: the counts per entry in the table are a hand proof, checked
+% (record 7523996610), and computed, not Lean (the user's review of PR 594,
+% 2026-12-09).
 
 \begin{table}[ht]
 \centering
@@ -3579,9 +3585,18 @@ Six open pull requests, stacked in this order, formalise
 Section~\ref{sec:conditions}: PR~590 states the lemmas and the theorem and
 proves Proposition~\ref{prop:instantiation}; PR~591 proves the expansion lemma
 and PR~592 the contraction lemma; PR~593 proves Theorem~\ref{thm:surjection};
-PR~594 proves rows 2, 5, 6 and~7 of Table~\ref{tab:irredundance}; and PR~595
-proves the counts of Corollary~\ref{cor:surjection} and
-Proposition~\ref{prop:split}(1). Theorem~\ref{thm:HA} is in formalisation, on
+PR~594 proves rows 2, 5 and~6 of Table~\ref{tab:irredundance}, and of row~7
+that the expansion is not injective. PR~595 proves, under the hypotheses of
+Corollary~\ref{cor:surjection}, that for every entry $e$ the expansion maps
+$S_e$ onto $U_e$, that choosing a contraction of each union class gives an
+injection $U_e \to S_e$, and that under \Rig{} the expansion is a bijection
+with the contraction as its inverse. Without \Rig, the contraction is a
+section of the expansion that can depend on the choices. A map that is not
+injective does not by itself give unequal counts, since the sets of classes
+can be infinite: the stack does not formalise the counts of row~7, the exact
+fibres of Proposition~\ref{prop:split}(2), or rigidity in the tree and
+finite cases (Lemma~\ref{lem:rigidity}, Proposition~\ref{prop:rig-finite}
+and Corollary~\ref{cor:finite}). Theorem~\ref{thm:HA} is in formalisation, on
 sets and, under rigidity, on counts; its definitions and statements are in
 Lean, outside the main branch.
 
@@ -3645,8 +3660,10 @@ Proposition~\ref{prop:hbr}, Corollary~\ref{cor:ground} & hand proof, checked by
 Proposition~\ref{prop:colour} & hand proof, checked by the coordinator &
   compare \lean{rayInjectiveExecutionEntries\_confluence} \\
 Remark~\ref{rem:library-confluence} & hand, not checked & --- \\
-Proposition~\ref{prop:irredundance} & rows 1, 3, 4: Lean; rows 2, 5, 6, 7:
-  Lean, open PR~594 &
+Proposition~\ref{prop:irredundance} & rows 1, 3, 4: Lean; rows 2, 5, 6: Lean,
+  open PR~594; row 7: that the expansion is not injective, Lean, open
+  PR~594, and its counts, hand proof, checked by the coordinator, and
+  computed &
   as listed after the proposition \\
 Proposition~\ref{prop:classification} & hand proof, checked by the coordinator &
   --- \\
