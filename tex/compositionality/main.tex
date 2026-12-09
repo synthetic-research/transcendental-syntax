@@ -3672,8 +3672,8 @@ Section~\ref{sec:audit}.
 
 A precedent for Section~\ref{sec:enriched} is inside transcendental syntax
 itself. Girard observes that normalising a constellation colour by
-colour can differ from normalising it at once, because of stars of arity
-greater than two, and proposes a repair: ``If the additional stars [\ldots] are
+colour can terminate where normalising it at once does not, because of stars
+of arity greater than two, and proposes a repair: ``If the additional stars [\ldots] are
 systematically added to coloured stars, the normal forms thus obtained, the
 explicit forms, enjoy a full Church-Rosser property. Usual normal forms are
 just what remains of explicit forms when we remove all stars making use of the
@@ -3694,9 +3694,8 @@ invisible star, as does a diagram that uses invisible stars; and only the stars
 maximal for inclusion are retained. Girard states that this is ``exactement ce
 qu'il manquait pour obtenir Church-Rosser'', and that the proof that a normal
 form is a constellation can be adapted, ``mais je n'ai pas v\'erifi\'e les
-d\'etails'' \cite[p.~7]{Girard2024Wo}. We have not compared invisible stars
-with Section~\ref{sec:enriched}. The Eng--Seiller papers and the thesis do not
-mention explicit forms.
+d\'etails'' \cite[p.~7]{Girard2024Wo}. The Eng--Seiller papers and the
+thesis do not mention explicit forms.
 % The extra stars are printed with coloured variables, which the text
 % extraction loses; we elide them ("[...]") rather than restore colours.
 
@@ -3727,6 +3726,106 @@ right bracketing has one closed class where the union has two (computed
 % Computed by agent CMP (record 7523996610), not checked by hand: on A,
 % union {[] x2}, right bracketing {[] x1}, left agrees; on B, everything
 % is empty.
+
+Invisible stars and Section~\ref{sec:enriched} repair different defects
+(Table~\ref{tab:invisible}). By Girard's account, his three ways of
+eliminating two pairs of colours, at once or either pair first, agree on
+normal forms but not on strong normalisation \cite[pp.~6--7]{Girard2024Wo}.
+The star $\lb x, x, x\rb$, coloured blue, yellow and green, normalises to
+$\emptyset$ if green and magenta go first, but diverges if blue and yellow go
+first \cite[p.~7]{Girard2024Wo} or if all colours go at once
+\cite[p.~9]{Girard2017TS1}, since its copies chain through blue and yellow.
+With invisible stars, green first leaves $\cdot\lb x, x\rb$
+\cite[p.~7]{Girard2024Wo}, whose copies chain in turn, so all three ways
+diverge. Our execution needs no finiteness: read as $[+p(X), -p(X), +q(X)]$,
+with blue, yellow and green as $+p$, $-p$ and $+q$, the star has as classes,
+in every order, its cycles of $k \ge 1$ copies.
+% status: quoted: the three ways and their agreement on normal forms only
+% (Wo pp. 6-7, TS I p. 9); the star under green first and blue first (Wo
+% p. 7) and at once (TS I p. 9); the invisible star left by green first (Wo
+% p. 7). The colours of the star: computed from the page image of Wo p. 7,
+% checked by eye by the coordinator. That the copies chain, that all three
+% ways diverge with invisible stars, and our classes C_k: hand (agent IVS),
+% checked by the coordinator (record 7560811939, Section 2).
+
+Of our failure witnesses, in Sections~\ref{sec:obstructions}
+to~\ref{sec:enriched}, only two meet his restrictions: the instantiation
+example (Example~\ref{ex:eligibility}(3)) and the colour-bracketing witness of
+instantiation (Section~\ref{sec:mechanisms}). Each of the others has two rays
+that are not disjoint, a closed correct diagram, or infinitely many correct
+diagrams \cite[pp.~5--6]{Girard2024Wo}. Drop-out survives the restrictions:
+executing $\{c, d\}$ first in
+\[
+  [+c(X), +d(X), +e(X)] + [-c(a)] + [-d(b)] + [-e(Y), n(Y)],
+\]
+with $n$ uncoloured, leaves $[-e(Y), n(Y)]$, while executing everything gives
+no class. In these three constellations staging changes only entries with a
+coloured ray, which his normal forms discard, and his three ways agree, with
+or without invisible stars. Competition cannot occur in colour staging, since
+each ray has one colour (Section~\ref{sec:colour-staging}); colour staging is
+how Girard means to obtain the compositionality of cut
+\cite[pp.~12--13]{Girard2017TS1}, and hiding neutralises competition by colour
+too. In both instantiation witnesses, a residual of the first stage that keeps
+an eliminated ray has at most one other ray, so Girard discards the invisible
+star it would leave \cite[p.~7]{Girard2024Wo}, while our labels keep such a ray
+as a template. As his normal forms are sets, and strong normalisation excludes
+our correct cycles while trees are rigid (Lemma~\ref{lem:rigidity}), witness
+symmetry cannot arise for him. We compare definitions and prove none of his
+claims; the computations are in a note \cite{TSNoteInvisible}.
+% status: quoted: the restrictions (Wo pp. 5-6: sets of pairwise disjoint
+% rays with the same variables, trees, finitely many correct diagrams,
+% non-empty residuals), the one-ray exclusion (Wo p. 7), the compositionality
+% of cut from the three options (TS I pp. 12-13). Hand (agent IVS), checked by
+% the coordinator against this paper (record 7560811939, Sections 4-6): the
+% census of the failure witnesses of Sections 3-5, the drop-out example, the
+% agreement of his three ways on the three constellations with and without
+% invisible stars, the one-ray residuals of the instantiation witnesses, and
+% that strong normalisation excludes correct cycles (by unrolling a cycle into
+% correct chains of every length). The note's examples E1' (drop-out by
+% counting) and E4 (competition by star bracketing, where his own normal forms
+% also disagree) are not used here.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}X%
+  >{\raggedright\arraybackslash}X@{}}
+\toprule
+& Invisible stars & Enriched execution \\
+\midrule
+Kept & for each correct diagram whose residual has eliminated rays, the rest
+  of that residual, as an invisible star if at least two rays remain & for
+  each class, its residual with values and labels; the support keeps the
+  templates of stars that drop out \\
+\addlinespace
+Role & partners: invisible stars enter diagrams and make their residuals
+  invisible & obligations: labels and obligations decide edges and
+  saturation, values decide equations \\
+\addlinespace
+Selection & the residuals of all correct diagrams, then those maximal for
+  inclusion & the correct saturated diagrams \\
+\addlinespace
+Domain & finite sets; pairwise disjoint rays, relaxed for invisible stars; one
+  set of variables per star; trees, finitely many correct and none closed &
+  countable families of stars of objective rays; loops, parallel edges and
+  cycles; no finiteness \\
+\addlinespace
+Law & the three ways agree (Church--Rosser), with the compositionality of cut
+  to follow & hiding adequacy to contexts free of the hidden colours, and the
+  algebra of hiding \\
+\addlinespace
+Multiplicities & none: constellations and normal forms are sets & sets of
+  entries, and counts under rigidity \\
+\bottomrule
+\end{tabularx}
+\caption{Invisible stars \cite[pp.~5--7]{Girard2024Wo} and the enriched
+execution of Section~\ref{sec:enriched}.}
+\label{tab:invisible}
+\end{table}
+% status: Girard's column quoted or paraphrased from Wo pp. 5-7 and TS I
+% pp. 7-8 and 13; ours from Definitions def:stars, def:diagram, def:enriched
+% and def:enriched-execution, the introduction of Section sec:enriched, and
+% Theorems thm:HA and thm:algebra.
 
 \subsection{Interaction graphs and linear realisability}
 
