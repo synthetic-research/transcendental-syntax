@@ -88,6 +88,7 @@ import TranscendentalSyntax.StagedExecutionContraction
 import TranscendentalSyntax.StagedExecutionExpansion
 import TranscendentalSyntax.StagedExecutionClasses
 import TranscendentalSyntax.StagedExecutionCounts
+import TranscendentalSyntax.DiagramAutomorphisms
 import TranscendentalSyntax.ExecutionRecolouring
 import TranscendentalSyntax.ExecutionSplitting
 import TranscendentalSyntax.RayTruncation
