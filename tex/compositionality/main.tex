@@ -3958,17 +3958,29 @@ p.~128]{Maestracci2025}. So $[+c(a)] \uplus [-c(b)]$, whose two rays are not
 dual, executes to no star there and to both stars here
 (Definition~\ref{def:saturated}); with all colours selected, the diagrams kept
 there are those whose actualisations are uncoloured, as in Girard's normal
-forms (Section~\ref{sec:explicit-forms}). For this execution the thesis proves
+forms (Section~\ref{sec:explicit-forms}). For this execution the thesis states
 colour staging, $\Ex_D(\Ex_C(\Phi)) = \Ex_{C \cup D}(\Phi)$ for disjoint $C$
-and $D$, with no premise such as our \Lc{} (Proposition~\ref{prop:colour}),
-and $\Ex_D(\Ex_C(\Phi) \uplus \Phi') = \Ex_D(\Phi \uplus \Phi')$ for
+and $D$, and $\Ex_D(\Ex_C(\Phi) \uplus \Phi') = \Ex_D(\Phi \uplus \Phi')$ for
 $C \subseteq D$ when no edge of colour in $C$ of the dependency graph joins
 $\Phi$ and $\Phi'$ \cite[Def.~469, p.~141, and pp.~142--143]{Maestracci2025}.
-Its Figure~4.8, whose first example has the stars of ES2022's Figure~32, shows
-why that premise is needed: ``stars from two distinct constellations want to
-access the same ray'' \cite[p.~140]{Maestracci2025}, which is the competition
-and consumption of Section~\ref{sec:mechanisms}. So the thesis proves the laws
-for another saturation, whereas we keep ES2022's and ask when they hold. We
+Its proofs establish both laws for sets of entries, with no premise such as
+our \Lc{} (Proposition~\ref{prop:colour}). Its Figure~4.8, whose first example
+has the stars of ES2022's Figure~32, shows why the premise of the second law
+is needed: ``stars from two distinct constellations want to access the same
+ray'' \cite[p.~140]{Maestracci2025}, which is the competition and consumption
+of Section~\ref{sec:mechanisms}. Counting classes, as its multisets do, both
+laws fail, by witness symmetry. The stars of Example~\ref{ex:symmetry}, taken
+as one constellation, give the entry $[a, d]$ twice when executed for $b$ and
+then for $e$, and once when executed for $e$ and then for $b$, or for both
+colours at once. With $\Psi$ as $\Phi$, $\Psi'$ as $\Phi'$, $C = \{b\}$ and
+$D = \{b, e\}$, they meet the premise of the second law, whose two sides give
+$[a, d]$ twice and once. The step that fails is the claim that contraction and
+expansion are mutually inverse, ``these two processes, reduction and
+expansion, are dual to one another'' \cite[p.~143]{Maestracci2025}: expansion
+is onto, but it is one-to-one only under a rigidity condition such as our
+\Rig{} (Theorem~\ref{thm:surjection}). So the thesis proves the laws on sets
+for another saturation, whereas we keep ES2022's and ask when they hold, on
+sets and on counts. We
 found in its Chapter~4 no counterpart of the enriched execution, of hiding
 adequacy (Theorem~\ref{thm:HA}) or of the results of
 Sections~\ref{sec:rigidity} and~\ref{sec:limits}, nor the observations listed
@@ -3985,7 +3997,18 @@ not terminate, and cites Girard's invisible stars
 % free rays of colour in C are defined on p. 126, after Def. 424; staging is
 % the Theorem "Church-Rosser / Confluence" and the union law the Corollary
 % "Partial pre-execution", both on p. 143. Both proofs were checked by hand
-% for the thesis's saturation. Figure 4.8 prints values computed with
+% for the thesis's saturation, on sets of entries. Counting classes, both laws
+% fail (coordinator, 2026-12-09, on rereading pp. 122-125 and 142-143): a
+% diagram chooses a ray index for each edge end (Def. 405, p. 122), diagrams
+% are taken up to the equivalence of Def. 419 (p. 125), which keeps these
+% indices, and execution is the multiset of the correct diagrams (p. 130).
+% For Example ex:symmetry, b then e gives [a, d] from the two cappings of
+% [+e, +e]; e then b gives it from the one 2-cycle of [+b, -b, a] and
+% [+b, -b, d]; both at once give it from the one capped 2-cycle. If
+% equivalences could permute equal rays of a star, which Def. 419 does not
+% allow, the entry [a, a, d, d] would fail the other way: one staged class
+% against two at once (the two necklaces aadd and adad).
+% Figure 4.8 prints values computed with
 % ES2022's saturation: it keeps [-c(r.X)], whose c-ray is unlinked. Under
 % Def. 431, (a) gives [l.X] staged against [l.X] + [r.X] at once, and (b)
 % [X, a] against [X, a] + [X, b], so both remain counterexamples.
