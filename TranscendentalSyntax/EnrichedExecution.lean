@@ -1006,13 +1006,13 @@ theorem union_label_even (i pos : Nat) : (X.union Y).label (2 * i) pos = X.label
 theorem union_label_odd (i pos : Nat) : (X.union Y).label (2 * i + 1) pos = Y.label i pos := by
   rw [X.union_label_of_odd Y (by omega), show (2 * i + 1) / 2 = i by omega]
 
-/-- **The rays of `X ⊎ Y` at `2i` are those of `X` at `i`**: the same star, so the same values
-and positions, and the same labels (`union_label_even`). -/
+/-- **The rays of `X ⊎ Y` at `2i` are those of `X` at `i`**: the same star
+(`RawConstellation.disjointUnion_even`), each ray relabelled (`IndexedRay.relabel`), so the same
+values and positions, and the same labels (`union_label_even`). -/
 def unionRayEven (i : Nat) :
     IndexBijection (IndexedRay X.values i) (IndexedRay (X.union Y).values (2 * i)) where
-  forward r := ⟨r.count, r.star, (X.values.disjointUnion_even Y.values i).trans r.found, r.index⟩
-  backward r :=
-    ⟨r.count, r.star, (X.values.disjointUnion_even Y.values i).symm.trans r.found, r.index⟩
+  forward r := r.relabel (X.values.disjointUnion_even Y.values i)
+  backward r := r.relabel (X.values.disjointUnion_even Y.values i).symm
   leftInv _ := rfl
   rightInv _ := rfl
 
@@ -1020,9 +1020,8 @@ def unionRayEven (i : Nat) :
 (`union_label_odd`). -/
 def unionRayOdd (i : Nat) :
     IndexBijection (IndexedRay Y.values i) (IndexedRay (X.union Y).values (2 * i + 1)) where
-  forward r := ⟨r.count, r.star, (X.values.disjointUnion_odd Y.values i).trans r.found, r.index⟩
-  backward r :=
-    ⟨r.count, r.star, (X.values.disjointUnion_odd Y.values i).symm.trans r.found, r.index⟩
+  forward r := r.relabel (X.values.disjointUnion_odd Y.values i)
+  backward r := r.relabel (X.values.disjointUnion_odd Y.values i).symm
   leftInv _ := rfl
   rightInv _ := rfl
 
@@ -1058,20 +1057,17 @@ theorem unionRayOdd_label {i : Nat} (r : IndexedRay Y.values i) :
       Y.label i r.index.val :=
   X.union_label_odd Y i _
 
-/-- **A ray of `X ⊎ Y` at `k` is a ray of `X` or of `Y` at `k / 2`**, as `k` is even or odd,
-with the same value and position. -/
+/-- **A ray of `X ⊎ Y` at `k` is a ray of `X` or of `Y` at `k / 2`**, as `k` is even or odd
+(`RawConstellation.disjointUnion_of_even`, `RawConstellation.disjointUnion_of_odd`), with the
+same value and position. -/
 theorem union_ray_cases {k : Nat} (r : IndexedRay (X.union Y).values k) :
     (k % 2 = 0 ∧ ∃ r' : IndexedRay X.values (k / 2),
         r'.value = r.value ∧ r'.index.val = r.index.val) ∨
       (k % 2 = 1 ∧ ∃ r' : IndexedRay Y.values (k / 2),
         r'.value = r.value ∧ r'.index.val = r.index.val) := by
-  have hfound := r.found
-  change (if k % 2 = 0 then X.values (k / 2) else Y.values (k / 2)) = _ at hfound
   rcases Nat.mod_two_eq_zero_or_one k with hk | hk
-  · rw [ite_eq_left hk] at hfound
-    exact Or.inl ⟨hk, ⟨r.count, r.star, hfound, r.index⟩, rfl, rfl⟩
-  · rw [ite_eq_right (by omega)] at hfound
-    exact Or.inr ⟨hk, ⟨r.count, r.star, hfound, r.index⟩, rfl, rfl⟩
+  · exact Or.inl ⟨hk, r.relabel (X.values.disjointUnion_of_even Y.values hk).symm, rfl, rfl⟩
+  · exact Or.inr ⟨hk, r.relabel (X.values.disjointUnion_of_odd Y.values hk).symm, rfl, rfl⟩
 
 /-- **The labels of `X ⊎ Y` are those of `X` and those of `Y`.** -/
 theorem isLabel_union_iff {ℓ : Term σ} : (X.union Y).IsLabel ℓ ↔ X.IsLabel ℓ ∨ Y.IsLabel ℓ := by
