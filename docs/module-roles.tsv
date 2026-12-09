@@ -77,6 +77,8 @@ TranscendentalSyntax.EnrichedExecution	P	root
 TranscendentalSyntax.EnrichedExecutionLabels	P	root
 TranscendentalSyntax.EnrichedExecutionEmbedding	P	root
 TranscendentalSyntax.EnrichedExecutionHiding	P	root
+TranscendentalSyntax.EnrichedExecutionComponents	P	root
+TranscendentalSyntax.EnrichedExecutionContraction	P	root
 TranscendentalSyntax.DiagramAutomorphisms	P	root
 TranscendentalSyntax.ExecutionRecolouring	P	root
 TranscendentalSyntax.ExecutionSplitting	P	root
