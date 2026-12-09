@@ -11,15 +11,17 @@ every name before it, back to the previous group, under those modules:
 
 files `A` and `B` under `M`, and `C` under `N` and `O`. Prose after a
 group's module names, as in "(`M`, moved there from `P`)", is ignored. Module
-names are written without their library prefix; `Calibration` and
-`Experiments` file a name under any module of that library.
+names are written without their library prefix, unless two libraries have a
+module of that name; `Calibration` and `Experiments` file a name under any
+module of that library.
 
 The check fails if, in the declarations column of §2:
 - a backticked name matches no declaration and no module of the project's
   libraries, the bridge included;
 - it matches only declarations or modules outside the modules it is filed
   under, or it is filed under no module;
-- a group's module name names no module;
+- a group's module name names no module, or names modules in two libraries
+  (an ambiguous name is never resolved by preferring one library);
 - a row does not have three cells, as GitHub splits it, or the column has an
   unmatched backtick or parenthesis;
 - a table of §2 has any header other than the ledger's or
@@ -282,8 +284,12 @@ class Index:
         """A predicate on modules for a group's module name, or None if it names none."""
         if token in LIBRARIES:
             return lambda m: m == token or m.startswith(token + ".")
-        found = {token, *(p + token for p in MODULE_PREFIXES)} & self.modules
+        found = self.modules_named(token)
         return found.__contains__ if found else None
+
+    def modules_named(self, token):
+        """The modules a module token names: itself, or itself after one library prefix."""
+        return {token, *(p + token for p in MODULE_PREFIXES)} & self.modules
 
 
 def places(found):
@@ -302,6 +308,10 @@ def check_rows(index, rows):
         for token in module_names:
             if index.module_filter(token) is None:
                 violations.append((number, f"module `{token}` names no module"))
+            elif token not in LIBRARIES and len(index.modules_named(token)) > 1:
+                named = ", ".join(sorted(index.modules_named(token)))
+                violations.append((number, f"module `{token}` names more than one module "
+                                   f"({named}); write its full name"))
         for name, filed in names:
             checked += 1
             found = index.matches(name)

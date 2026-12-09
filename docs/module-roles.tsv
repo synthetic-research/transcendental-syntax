@@ -1,8 +1,9 @@
-# Module roles, as assigned in docs/module-ownership-blueprint.md §1.
+# Module roles, as defined in docs/architecture.md §1 since S0: by maturity, with the
+# library. They were first assigned by relation to the sources, as defined in
+# docs/module-ownership-blueprint.md §1, and no assignment changed at S0.
 # CI checks this file against the libraries (.github/scripts/check_import_boundary.py).
 # Columns: module, role, entry.
-#   role: P public theory, S supporting proof lemma, C source calibration,
-#         X experimental alternative.
+#   role: P public theory, S supporting lemma, C calibration, X experimental.
 #   entry: "root" if TranscendentalSyntax.lean imports the module directly.
 #          Every P module of the main library except the bridge is a root entry;
 #          an S module is one only by explicit exemption.
@@ -350,6 +351,7 @@ Calibration.StageTwoResidual	C
 Calibration.StuckStarCounterexample	C
 Calibration.TemplateSimpleCensus	C
 Calibration.TestMembershipExamples	C
+Calibration.TrefoilCounterexample	C
 Calibration.ProofStructureTestUnionExamples	C
 Calibration.ProofStructureAddressColourExamples	C
 Calibration.StableLocationsExamples	C
