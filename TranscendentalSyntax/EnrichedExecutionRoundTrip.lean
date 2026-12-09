@@ -604,6 +604,59 @@ theorem expansionContraction : ExpansionContraction (σ := σ) :=
 theorem roundTrip : RoundTrip (σ := σ) :=
   fun hMGU _ _ _ _ _ H hWobj d hd => expansionClass_conClass hMGU H hWobj d hd
 
+/-! ## The expansion on classes is onto -/
+
+/-- **The expansion on classes is onto**: a class `d` of `U = Cl_B(X ⊎ W)` has a representative,
+which, presented on the values of `X ⊎ W` (`DiagramOver.onRaw`), is ray-injective, correct and
+saturated as `d` is (`EnrichedClass.rayInjective_of_class`, `EnrichedClass.correct_of_class`,
+`EnrichedClass.saturatedAt_of_class`), so it meets the hypotheses of the contraction, and the
+expansion of the class of its contraction is `d` (`expansionClass_conClass`). It uses objective
+values and (W1) for `X`, `A` closed under `op` and contained in `B`, `W` avoiding `A`, and
+objective values for `W`. -/
+theorem expansionClass_surjective (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists σ (Fin n))
+    {X W : EnrichedObject σ} {A B : Bool → Nat → Prop} (hAB : ∀ p f, A p f → B p f)
+    (hobj : X.values.Objective) (hwl : X.WellLabelled) (hA : OpClosed A) (hW : W.Avoids A)
+    (hWobj : W.values.Objective) :
+    Function.Surjective (HidingExpansion.expansionClass X W hMGU hAB) := by
+  intro d
+  obtain ⟨δ₀, hδ₀⟩ := Quotient.exists_rep d.val.val
+  have hclass : sourceDiagramOf (presentedDiagramOver δ₀.onRaw) = d.val.val :=
+    (DiagramOver.onRaw_class δ₀).trans hδ₀
+  let H : HidingContraction.ComponentHypotheses X W A B δ₀.onRaw :=
+    ⟨hobj, hwl, hA, hAB, hW, d.rayInjective_of_class hclass, d.correct_of_class hclass,
+      d.saturatedAt_of_class hclass⟩
+  exact ⟨conClass hMGU H hWobj, expansionClass_conClass hMGU H hWobj d hclass⟩
+
+theorem expansionClassOnto : ExpansionClassOnto (σ := σ) :=
+  fun hMGU _ _ _ _ hAB hobj hwl hA hW hWobj =>
+    expansionClass_surjective hMGU hAB hobj hwl hA hW hWobj
+
 end HidingRoundTrip
+
+/-! ## HA(1) -/
+
+/-- **HA(1), for the expansion on classes** (`HidingExpansionClassSurjective`): the expansion on
+classes keeps entries and labelled entries in both directions
+(`HidingExpansion.expansionClass_entries`) and is onto
+(`HidingRoundTrip.expansionClass_surjective`). Of HA's hypotheses it uses objective values and (W1)
+for `X`, objective values for `W`, `A` closed under `op` and contained in `B`, and `W` avoiding
+`A`; not (W1) for `W`, the objective templates of `X` and `W`, or `B` closed under `op`. -/
+theorem hidingExpansionClassSurjective : HidingExpansionClassSurjective :=
+  fun hMGU _ _ _ _ hyp =>
+    ⟨fun κ => (HidingExpansion.expansionClass_entries _ _ hMGU hyp.subset κ).1,
+      fun κ => (HidingExpansion.expansionClass_entries _ _ hMGU hyp.subset κ).2,
+      HidingRoundTrip.expansionClass_surjective hMGU hyp.subset hyp.objective hyp.wellLabelled
+        hyp.opClosed_left hyp.avoids hyp.contextObjective⟩
+
+/-- **HA(1), the surjection** (`HidingExpansionSurjective`), with the expansion on classes as the
+map (`hidingExpansionClassSurjective`). -/
+theorem hidingExpansionSurjective : HidingExpansionSurjective :=
+  fun hMGU _ _ _ _ hyp =>
+    ⟨HidingExpansion.expansionClass _ _ hMGU hyp.subset, hidingExpansionClassSurjective hMGU hyp⟩
+
+/-- **HA(1), sets** (`HidingEntriesAgree`): `Ex_B(Hide_A(X) ⊎ W) ≃_E Ex_B(X ⊎ W)`, from the
+surjection (`hidingEntriesAgree_of_surjective`). -/
+theorem hidingEntriesAgree : HidingEntriesAgree :=
+  hidingEntriesAgree_of_surjective hidingExpansionSurjective
 
 end TranscendentalSyntax.SourceStellar
