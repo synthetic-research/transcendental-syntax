@@ -582,9 +582,9 @@ report §1.1 (c), ll. 94–113; ET record l. 70, "ET's hypothesis, for every loc
 refuted"): for every inhabited `B`,
 1. `[] ⊎ []` (`blanks 2`) is a member of `⊢ 0^⊥, B`, and not RA;
 2. it fails every interface test at `⊢ 0^⊥, B`;
-3. for every R_c-shaped `h : B → C`, at every relocations of a composite, every execution of the cut
-   of `[] ⊎ []` against `h` under Ex⁰ is `[] ⊎ []` on the nose (`~ps`), and GC's closure principle
-   holds at `([] ⊎ [], h)` for it, with the pole unchanged.
+3. for every R_c-shaped `h : B → C`, at every relocation of a composite, every execution of the cut
+   of `[] ⊎ []` against `h` under Ex⁰ is `[] ⊎ []` up to plain-site equivalence (`~ps`), and GC's
+   closure principle holds at `([] ⊎ [], h)` for it, with the pole unchanged.
 So ET's broader hypothesis, the trilemma for every located arrow out of `0`, is false; the trilemma
 stands for `∅` (`trilemmaAtEmpty`) and for the located arrows that pass some test
 (`trilemmaPassingArrows`). -/

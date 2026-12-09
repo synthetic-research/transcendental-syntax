@@ -29,10 +29,11 @@ statement.
   each with two rayless stars (`not_pSh_of_two_rayless`).
 
 **What it shows, and what does not follow.** ET's broader hypothesis, the trilemma at every located
-arrow out of `0`, is false: `[] ⊎ []` meets the identity law on the nose under the selected
-execution and the closure principle with the pole unchanged. It does so by failing every test, so
-the conjunction that `trilemmaPassingArrows` refutes, a located arrow out of `0` that passes a test,
-the `≃_c` identity law and (B2) at the ordinary wired cut with the pole unchanged, is untouched.
+arrow out of `0`, is false: `[] ⊎ []` meets the identity law up to plain-site equivalence (`~ps`)
+under the selected execution, and the closure principle with the pole unchanged. It does so by
+failing every test, so the conjunction that `trilemmaPassingArrows` refutes, a located arrow out
+of `0` that passes a test, the `≃_c` identity law and (B2) at the ordinary wired cut with the
+pole unchanged, is untouched.
 Nothing else follows: not that the unchanged pole cannot host an empty type, nor that empty fibres
 need a change of pole or of composition; no no-go theorem.
 
