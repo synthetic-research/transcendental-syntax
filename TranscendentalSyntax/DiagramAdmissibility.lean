@@ -12,7 +12,9 @@ per-incidence form.
 
 This module merges `RayLinkInterpretations`, `RayInjectivity`, `DiagramIncidence` (batch 3 of the
 ownership blueprint, #82). Their module docstrings follow as sections, and
-their declarations are unchanged.
+their declarations are unchanged. An isomorphism carries the use of a port by an
+edge (`DiagramOverIsomorphism.portUsedBy_forward`, moved here from `WireFusion`
+by #58 record 7552934197); the private `portUsedBy_iso_forward` repeats it.
 -/
 
 /-!
@@ -156,6 +158,19 @@ def DiagramRayInjective (δ : DiagramOver Ψ A) : Prop :=
   ∀ (p : RayPort δ.graph)
     (e f : Fin δ.graph.edgeCount),
     PortUsedBy δ p e → PortUsedBy δ p f → e = f
+
+/-- **An isomorphism carries the use of a port by an edge.** -/
+theorem DiagramOverIsomorphism.portUsedBy_forward {Ψ : Constellation σ} {A : Bool → Nat → Prop}
+    {δ ε : DiagramOver Ψ A} (f : DiagramOverIsomorphism δ ε) {p : RayPort δ.graph}
+    {e : Fin δ.graph.edgeCount} (hp : PortUsedBy δ p e) :
+    PortUsedBy ε (mapRayPort f.vertex p) (f.edge.forward e) := by
+  obtain ⟨hl, hr⟩ | ⟨hl, hr⟩ := f.rayLink e
+  · rcases hp with hp | hp
+    · exact Or.inl (hl.symm.trans (congrArg (mapRayPort f.vertex) hp))
+    · exact Or.inr (hr.symm.trans (congrArg (mapRayPort f.vertex) hp))
+  · rcases hp with hp | hp
+    · exact Or.inr (hl.symm.trans (congrArg (mapRayPort f.vertex) hp))
+    · exact Or.inl (hr.symm.trans (congrArg (mapRayPort f.vertex) hp))
 
 /-- Transport usage of a specific edge along a labelled, undirected
     graph isomorphism, including possible reversal of that edge. -/

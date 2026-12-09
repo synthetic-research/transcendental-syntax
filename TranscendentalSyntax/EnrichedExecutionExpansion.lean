@@ -53,16 +53,17 @@ star of `W`, at an odd index, the one-vertex diagram on it.
   `HidingExpansion.ExpansionFreePortLabels`, `HidingExpansion.ExpansionSaturated`,
   `HidingExpansion.ExpansionResidual`, `HidingExpansion.ExpansionClassMap`,
   `HidingExpansion.ExpansionAEdges` and `HidingExpansion.ExpansionAComponents`.
-- **Lemmas about the library's notions**, for their owners: `PresentedDiagram.PortMap.mono`,
+- **Lemmas about the library's notions** are in their owners, moved there by #58 record
+  7552934197: `StarBlock.cast` and `StarBlock.single` in `BlockExpansion`,
+  `PresentedDiagram.PortMap.mono` in `ExecutionConstellation`,
   `RawConstellation.PresentationEquiv.port_of_fixes` (the library's private `port_fixes`,
-  restated), and the components of a gluing along any property of the edges
+  restated) in `PresentationSaturation`, `EnrichedClass.rayInjective_of_class`,
+  `EnrichedClass.saturatedAt_of_class` and `EnrichedClass.correct_of_class` in
+  `EnrichedExecution`, and the components of a gluing along any property of the edges
   (`Gluing.vertexPart_eq_of_pWalk`, `Gluing.pWalk_of_part` and
   `Gluing.component_eq_iff_vertexPart`, the forms of `Gluing.vertexPart_eq_of_walk`,
-  `Gluing.walk_of_part` and `Gluing.partOf_eq_iff`, which read duality for the parts' selection).
-  The others are in their owners, moved there by #58 record 7552934197: `StarBlock.cast` and
-  `StarBlock.single` in `BlockExpansion`, and `EnrichedClass.rayInjective_of_class`,
-  `EnrichedClass.saturatedAt_of_class` and `EnrichedClass.correct_of_class` in
-  `EnrichedExecution`.
+  `Gluing.walk_of_part` and `Gluing.partOf_eq_iff`, which read duality for the parts' selection)
+  in `DiagramDecomposition`.
 
 **Source contract.** The "Expansion" paragraph of the proof, up to "This proves part 1". The blocks
 are "the inserted copies" of `δ_κ` and "the single vertices at stars of `W`" (`BlocksAttach`,
@@ -83,7 +84,7 @@ stars of `W`".
   `A`, through `EnrichedObject.hideUnionEdgesNotDual`.
 
 None uses `OpClosed A`, `OpClosed B`, objective templates, or the context's objective values or
-(W1). The lemmas about the library's notions use none of HA's hypotheses.
+(W1).
 
 **Not claimed.** That the map on classes is onto, which is M5's; the contraction (M3). That the
 blocks are the parts of the library's decomposition for `A` (`DiagramOver.decompose`): the
@@ -99,10 +100,10 @@ on the values (`DiagramOver.onRaw`).
 **`Classical.choice`.** Every declaration about `hide`, a class, a residual or a block depends on
 it: the blocks read hiding's chosen presentations, `StarBlock` reads the library's chosen free rays
 (`DiagramOver.freeRayTerm`), classes read `SourceDiagram.correct2022`, residuals read
-`DiagramOver.freePortList`, and components read `FiniteMultigraph.component`. So does
-`Gluing.component_eq_iff_vertexPart`. The others do not: `PresentedDiagram.PortMap.mono`,
+`DiagramOver.freePortList`, and components read `FiniteMultigraph.component`. Of the lemmas moved
+to their owners (above), `PresentedDiagram.PortMap.mono`,
 `RawConstellation.PresentationEquiv.port_of_fixes`, `Gluing.vertexPart_eq_of_pWalk` and
-`Gluing.pWalk_of_part`.
+`Gluing.pWalk_of_part` do not depend on it, and the others do.
 
 Scope: the ray-injective reconstruction of ES2022's execution, with ES2022's correctness. New
 mathematics: the sources have no enriched calculus; the results are original (M4 of hiding
@@ -112,102 +113,6 @@ adequacy, #58 records 7540076431 and 7542623622).
 namespace TranscendentalSyntax.SourceStellar
 
 variable {σ : Signature}
-
-/-! ## Port maps for a larger selection -/
-
-namespace PresentedDiagram.PortMap
-
-variable {R R' : RawConstellation σ} {S S' S'' : Bool → Nat → Prop} {δ : PresentedDiagram R S}
-
-/-- **A port map for a larger selection**: the same labels, and each edge for the larger
-selection (`DependencyEdge.mono`), with the same rays. -/
-def mono (m : δ.PortMap R' S') (h : ∀ p f, S' p f → S'' p f) : δ.PortMap R' S'' where
-  map :=
-    { vertex := m.map.vertex
-      vertexDefined := m.map.vertexDefined
-      edge := fun e => (m.map.edge e).mono h
-      preservesSource := m.map.preservesSource
-      preservesTarget := m.map.preservesTarget }
-  shape := m.shape
-  left_index := m.left_index
-  right_index := m.right_index
-
-end PresentedDiagram.PortMap
-
-/-! ## Ports of a transported presentation -/
-
-namespace RawConstellation.PresentationEquiv
-
-variable {R R' : RawConstellation σ} {S : Bool → Nat → Prop}
-
-/-- **An equivalence that fixes the rays leaves a port at a ray position where it is.** A public
-restatement of `PresentationSaturation`'s private `port_fixes`, with its proof. -/
-theorem port_of_fixes {E : R.PresentationEquiv R'} (hE : E.Fixes) {δ : DiagramPresentation R S}
-    {p : RayPort δ.graph} (hp : p.position < (R.starAt (vertexOccurrence δ.map p.vertex)).1) :
-    E.port δ p = p := by
-  obtain ⟨v, k⟩ := p
-  unfold port
-  rw [dite_eq_left hp]
-  exact congrArg (RayPort.mk v) (hE.rays _ _)
-
-end RawConstellation.PresentationEquiv
-
-/-! ## Components of a gluing, along any edges -/
-
-namespace Gluing
-
-variable {Φ : RawConstellation σ} {S₀ S : Bool → Nat → Prop} {G : Gluing Φ S₀ S}
-  {P : Fin G.graph.edgeCount → Prop}
-
-/-- **A walk along edges that no link satisfies stays in one part**: the form of
-`Gluing.vertexPart_eq_of_walk` for any property of the edges, not only duality for the parts'
-selection. -/
-theorem vertexPart_eq_of_pWalk (hlink : ∀ j, ¬ P (G.linkEdge j)) {u w : Fin G.graph.vertexCount}
-    (p : G.graph.PWalk P u w) : G.vertexPart u = G.vertexPart w := by
-  induction p with
-  | refl v => rfl
-  | @step e he u v w adj _ ih =>
-      refine Eq.trans ?_ ih
-      rcases G.edge_cases e with ⟨i, f, rfl⟩ | ⟨j, rfl⟩
-      · have hs : G.vertexPart (G.graph.source (G.embedEdge i f)) = i := by
-          rw [G.source_embedEdge]
-          exact G.vertexPart_embed i _
-        have ht : G.vertexPart (G.graph.target (G.embedEdge i f)) = i := by
-          rw [G.target_embedEdge]
-          exact G.vertexPart_embed i _
-        rcases adj with ⟨h1, h2⟩ | ⟨h1, h2⟩
-        · rw [h1, h2, hs, ht]
-        · rw [h1, h2, hs, ht]
-      · exact (hlink j he).elim
-
-/-- **The vertices of a part are joined by edges that every edge of a part satisfies**: the form
-of `Gluing.walk_of_part` for any such property. -/
-theorem pWalk_of_part (hpart : ∀ i f, P (G.embedEdge i f)) (i : Fin G.parts)
-    (a a' : Fin (G.vertexCount i)) : G.graph.PWalk P (G.embed i a) (G.embed i a') := by
-  have p := (G.part i).connected.2 a a'
-  induction p with
-  | refl a => exact .refl _
-  | step f adj _ ih =>
-      refine .step (G.embedEdge i f) (hpart i f) ?_ ih
-      rw [G.source_embedEdge, G.target_embedEdge]
-      rcases adj with ⟨h1, h2⟩ | ⟨h1, h2⟩
-      · exact Or.inl ⟨congrArg _ h1, congrArg _ h2⟩
-      · exact Or.inr ⟨congrArg _ h1, congrArg _ h2⟩
-
-/-- **Two vertices are in one component along edges that the links lack and the edges of the
-parts have exactly when they are in one part**: the form of `Gluing.partOf_eq_iff` for any such
-property. -/
-theorem component_eq_iff_vertexPart (hlink : ∀ j, ¬ P (G.linkEdge j))
-    (hpart : ∀ i f, P (G.embedEdge i f)) (u w : Fin G.graph.vertexCount) :
-    G.graph.component P u = G.graph.component P w ↔ G.vertexPart u = G.vertexPart w := by
-  refine FiniteMultigraph.component_eq_iff.trans ⟨vertexPart_eq_of_pWalk hlink, fun h => ?_⟩
-  obtain ⟨i, a, rfl⟩ := G.vertex_cases u
-  obtain ⟨i', a', rfl⟩ := G.vertex_cases w
-  rw [G.vertexPart_embed, G.vertexPart_embed] at h
-  subst h
-  exact pWalk_of_part hpart i a a'
-
-end Gluing
 
 /-! ## The blocks of the expansion -/
 

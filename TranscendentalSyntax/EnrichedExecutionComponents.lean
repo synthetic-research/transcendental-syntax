@@ -25,11 +25,11 @@ values, with value-dual edges, and `X ⊎ W` has the stars of `X` at the even in
   for `A` when the label of one has a colour of `A` (`EnrichedObject.union_dual_of_label_colour`),
   since the partner of a ray with a colour at its head has the opposite colour there
   (`Dual.opposite_head`); together, `EnrichedObject.union_dual_iff_label_colour`.
+  `DiagramOver.dualPredicate` is in `DiagramDecomposition`, `Dual.opposite_head` in `RayDuality`,
   `DiagramOverIsomorphism.edge_values_rename` and the rays of an edge, values renamed
-  (`EnrichedObject.edge_values_across`), are in `EnrichedExecutionLabels`, and the labels at its
-  ends, those of its rays (`EnrichedObject.portLabel_leftPort`,
-  `EnrichedObject.portLabel_rightPort`), in `EnrichedExecution`, moved there by #58 record
-  7552934197.
+  (`EnrichedObject.edge_values_across`), in `EnrichedExecutionLabels`, and the labels at its ends,
+  those of its rays (`EnrichedObject.portLabel_leftPort`, `EnrichedObject.portLabel_rightPort`),
+  in `EnrichedExecution`, all moved there by #58 record 7552934197.
 - **Labels with the colours of their values**, moved here from `EnrichedExecutionRigidity` by #58
   record 7552934197. For objective values meeting (W1), a ray's label has each selected colour
   that its value has (`EnrichedObject.label_colour_of_value`), and in `X ⊎ W` so does the label of
@@ -70,8 +70,7 @@ among those of `δ`, and a free port of `β` is either free in `δ`, and then du
 and then its label has no colour in `A`. [...] So `β` lies in a class `κ`."
 
 **Hypotheses.** Of HA's hypotheses (`HidingHypotheses`), the results use:
-- `dualPredicate_iso`, `Dual.opposite_head`, and Lemma 2.2's ray-injectivity and correctness:
-  none;
+- `dualPredicate_iso` and Lemma 2.2's ray-injectivity and correctness: none;
 - the labels with the colours of their values (`label_colour_of_value`,
   `union_label_colour_of_value_even`): objective values and (W1) for `X`, and of (W1) only the head
   colour;
@@ -103,13 +102,12 @@ hypotheses one by one, so that each result's use of them shows.
 **`Classical.choice`.** The library decides the walks along a part predicate classically
 (`FiniteMultigraph.reachable`), so the decomposition into parts, and every result about a component,
 depends on it; classes depend on it through the library's `SourceDiagram.correct2022`. These do
-not: `DiagramOver.dualPredicate`, `DiagramOver.dualPredicate_iso`, `Dual.opposite_head`,
-`EnrichedObject.union_label_colour_of_value`, `EnrichedObject.label_colour_of_value`,
-`EnrichedObject.union_label_colour_of_value_even`, `EnrichedObject.union_dual_of_label_colour`,
-`EnrichedObject.union_dual_iff_label_colour`, `EnrichedObject.dualPredicate_iff_label_colour`,
-`EnrichedObject.dualPredicate_ends_even`, `EnrichedObject.dualPredicate_walk`,
-`HidingContraction.hidingParts`, and the targets `HidingContraction.DualPredicateIso` and
-`HidingContraction.AEdgeIffLabelColour` with their proofs.
+not: `DiagramOver.dualPredicate_iso`, `EnrichedObject.union_label_colour_of_value`,
+`EnrichedObject.label_colour_of_value`, `EnrichedObject.union_label_colour_of_value_even`,
+`EnrichedObject.union_dual_of_label_colour`, `EnrichedObject.union_dual_iff_label_colour`,
+`EnrichedObject.dualPredicate_iff_label_colour`, `EnrichedObject.dualPredicate_ends_even`,
+`EnrichedObject.dualPredicate_walk`, `HidingContraction.hidingParts`, and the targets
+`HidingContraction.DualPredicateIso` and `HidingContraction.AEdgeIffLabelColour` with their proofs.
 
 Scope: the ray-injective reconstruction of ES2022's execution, with ES2022's correctness. New
 mathematics: the sources have no enriched calculus; the results are original (M3 of hiding
@@ -121,20 +119,6 @@ namespace TranscendentalSyntax.SourceStellar
 variable {σ : Signature}
 
 /-! ## The `A`-edges -/
-
-namespace DiagramOver
-
-variable {Ψ : Constellation σ} {S : Bool → Nat → Prop}
-
-/-- **The dual predicate** for a selection `S₀`: the edges whose two rays are dual for `S₀`
-(`DiagramOver.PartEdge`), as a part predicate. Its parts are the components along those edges, and
-its links the other edges (`PartPredicate.decompose`). For hiding adequacy, with `S₀ = A`, these
-are the paper's `A`-edges and `A`-components. -/
-def dualPredicate (S₀ : Bool → Nat → Prop) (δ : DiagramOver Ψ S) : δ.PartPredicate S₀ where
-  inPart := δ.PartEdge S₀
-  dual _ h := h
-
-end DiagramOver
 
 namespace HidingContraction
 
@@ -247,23 +231,6 @@ theorem dualPredicateIso : DualPredicateIso (σ := σ) := fun A _ _ h e =>
 end HidingContraction
 
 /-! ## The paper's `A`-edges: by the colours of their labels -/
-
-/-- **The partner of a ray with a colour at its head has the opposite colour at its head**: a
-unifier of the two keeps heads, and `opposite` flips the colour at the head. -/
-theorem Dual.opposite_head {S : Bool → Nat → Prop} {p : Bool} {f : Nat} {hf : σ.colourable f}
-    {args : Fin (σ.arity f) → Term σ} {s : Term σ} (h : Dual S (.app (.colour p f hf) args) s) :
-    ∃ args' : Fin (σ.arity f) → Term σ, s = .app (.colour (!p) f hf) args' := by
-  obtain ⟨-, hs, θ, heq⟩ := h
-  match s, hs, heq with
-  | .var _, hs, _ => exact hs.elim
-  | .app (.colour q g hg) args', _, heq =>
-      injection heq with hhead
-      injection hhead with h1 h2
-      subst h2
-      exact ⟨args', by rw [h1, Bool.not_not]⟩
-  | .app (.plain g) _, _, heq =>
-      injection heq with hhead
-      cases hhead
 
 namespace EnrichedObject
 

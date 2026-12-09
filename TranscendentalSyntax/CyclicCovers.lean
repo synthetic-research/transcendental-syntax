@@ -16,6 +16,13 @@ covers.
 - **Edges on a cycle** (`FiniteMultigraph.OnCycle`): an edge lies on a cycle when a walk
   that does not use it (`FiniteMultigraph.AvoidingWalk`) joins its two ends. A loop lies
   on a cycle. Every walk can then avoid the edge (`FiniteMultigraph.OnCycle.avoidingWalk`).
+- **Walks with no edge on a cycle**, moved here from `DiagramAutomorphisms` by #58 record
+  7552934197. In a multigraph with no edge on a cycle, a walk through a sequence of vertices
+  (`FiniteMultigraph.VertexWalk`) that never comes straight back (`x i ≠ x (i + 2)`) visits no
+  vertex twice (`FiniteMultigraph.VertexWalk.ne_of_not_onCycle`): the first edge of the walk
+  between two visits to one vertex would close a loop, or lie on a cycle with the rest of the
+  walk. So the walk is shorter than the number of vertices
+  (`FiniteMultigraph.VertexWalk.lt_vertexCount_of_not_onCycle`, by `fin_le_of_injective`).
 - **The cyclic cover** with `n` levels along an edge `e₀` (`FiniteMultigraph.cyclicCover`):
   `n` copies of the graph, in which the copy of `e₀` leaving a level arrives at the next,
   cyclically (`arrivalLevel`, `nextLevel`), and every other edge stays in its level. The
@@ -42,7 +49,10 @@ covers.
   (`RayInjectiveCorrectSaturatedDiagram.cyclicCover`,
   `RayInjectiveCorrectSaturatedDiagram.cyclicCover_injective`). So the classes lie in no
   list (`RawConstellation.not_finiteClasses_of_onCycle`), and `⊥^fin` counting classes
-  fails across such a cycle (`not_orthogonalFinClasses_of_onCycle`).
+  fails across such a cycle (`not_orthogonalFinClasses_of_onCycle`). Covers with different
+  numbers of levels are already different diagrams up to isomorphism, with no saturation
+  (`DiagramOver.sourceDiagramOf_cyclicCover_injective`, moved here from
+  `EnrichedExecutionTrees` by #58 record 7552934197).
 - **Infinitely many entries, through a free ray.** The entry of the cover with `k + 1`
   levels has `k + 1` rays for each free ray of the diagram
   (`rayInjectiveExecution_cyclicCover_size`; `UnorderedAlphaStar.size` counts the rays of
@@ -157,6 +167,102 @@ theorem OnCycle.avoidingWalk {g : FiniteMultigraph} {e₀ : Fin g.edgeCount} (h 
           rw [hv] at ih
           exact hc.symm.trans ih
       · exact .step e he adjacent ih
+
+variable {g : FiniteMultigraph}
+
+/-- **In a graph with no edge on a cycle, a walk that never comes straight back visits no
+vertex twice.** By induction on the distance between two visits: two visits one step apart
+are the ends of a loop, and two visits two steps apart a return. Further apart, the walk
+between them goes from the second vertex back to the first without the edge between those,
+since it visits no vertex twice in between, so that edge lies on a cycle. -/
+theorem VertexWalk.ne_of_not_onCycle (hT : ∀ e, ¬ g.OnCycle e) {x : Nat → Fin g.vertexCount}
+    {n : Nat} (hw : g.VertexWalk x n) (hr : ∀ i, i + 2 ≤ n → x i ≠ x (i + 2)) :
+    ∀ k i, i + k + 1 ≤ n → x i ≠ x (i + k + 1) := by
+  intro k
+  induction k using Nat.strongRecOn with
+  | ind k ih =>
+    intro i hle heq
+    obtain ⟨e₀, h₀⟩ := hw i (by omega)
+    match k, ih, hle, heq with
+    | 0, _, _, heq =>
+        apply hT e₀
+        have hloop : g.source e₀ = g.target e₀ := by
+          rcases h₀ with ⟨hs, ht⟩ | ⟨ht, hs⟩
+          · rw [← hs, ← ht]
+            exact heq
+          · rw [← hs, ← ht]
+            exact heq.symm
+        unfold OnCycle
+        rw [hloop]
+        exact .refl _
+    | 1, _, hle, heq => exact hr i (by omega) heq
+    | k + 2, ih, hle, heq =>
+        -- the walk from `x (i + 1)` on avoids `e₀`
+        have avoid : ∀ l, l ≤ k + 2 → g.AvoidingWalk e₀ (x (i + 1)) (x (i + 1 + l)) := by
+          intro l
+          induction l with
+          | zero => intro _; exact .refl _
+          | succ l ihl =>
+              intro hl
+              obtain ⟨e, he⟩ := hw (i + 1 + l) (by omega)
+              have hne : e ≠ e₀ := by
+                intro hee
+                subst hee
+                -- the ends of `e` are `x i` and `x (i + 1)`, and also `x p` and `x (p + 1)`
+                have key : x (i + 1 + l) = x i ∨
+                    (x (i + 1 + l) = x (i + 1) ∧ x (i + 1 + l + 1) = x i) := by
+                  rcases h₀ with ⟨a1, a2⟩ | ⟨a1, a2⟩ <;> rcases he with ⟨b1, b2⟩ | ⟨b1, b2⟩
+                  · exact Or.inl (b1.trans a1.symm)
+                  · exact Or.inr ⟨b1.trans a2.symm, b2.trans a1.symm⟩
+                  · exact Or.inr ⟨b1.trans a2.symm, b2.trans a1.symm⟩
+                  · exact Or.inl (b1.trans a1.symm)
+                rcases key with hk | ⟨hk1, hk2⟩
+                · have := ih l (by omega) i (by omega)
+                  rw [show i + l + 1 = i + 1 + l by omega] at this
+                  exact this hk.symm
+                · cases l with
+                  | zero =>
+                      apply hr i (by omega)
+                      rw [show i + 2 = i + 1 + 0 + 1 by omega]
+                      exact hk2.symm
+                  | succ l =>
+                      have := ih l (by omega) (i + 1) (by omega)
+                      rw [show i + 1 + l + 1 = i + 1 + (l + 1) by omega] at this
+                      exact this hk1.symm
+              refine (ihl (by omega)).trans (.step e hne ?_ (.refl _))
+              rw [show i + 1 + (l + 1) = i + 1 + l + 1 by omega]
+              exact he
+        have hcyc : g.AvoidingWalk e₀ (x (i + 1)) (x i) := by
+          have := avoid (k + 2) (Nat.le_refl _)
+          rw [show i + 1 + (k + 2) = i + (k + 2) + 1 by omega, ← heq] at this
+          exact this
+        apply hT e₀
+        unfold OnCycle
+        rcases h₀ with ⟨hs, ht⟩ | ⟨ht, hs⟩
+        · rw [← hs, ← ht]
+          exact hcyc.symm
+        · rw [← hs, ← ht]
+          exact hcyc
+
+/-- **So such a walk is shorter than the number of vertices**: its `n + 1` visits are to
+different vertices. -/
+theorem VertexWalk.lt_vertexCount_of_not_onCycle (hT : ∀ e, ¬ g.OnCycle e)
+    {x : Nat → Fin g.vertexCount} {n : Nat} (hw : g.VertexWalk x n)
+    (hr : ∀ i, i + 2 ≤ n → x i ≠ x (i + 2)) : n < g.vertexCount := by
+  have hinj : Function.Injective fun i : Fin (n + 1) => x i.val := by
+    intro a b hab
+    have ha := a.isLt
+    have hb := b.isLt
+    apply Fin.ext
+    rcases Nat.lt_trichotomy a.val b.val with h | h | h
+    · have := hw.ne_of_not_onCycle hT hr (b.val - a.val - 1) a.val (by omega)
+      rw [show a.val + (b.val - a.val - 1) + 1 = b.val by omega] at this
+      exact absurd hab this
+    · exact h
+    · have := hw.ne_of_not_onCycle hT hr (a.val - b.val - 1) b.val (by omega)
+      rw [show b.val + (a.val - b.val - 1) + 1 = a.val by omega] at this
+      exact absurd hab.symm this
+  exact fin_le_of_injective _ hinj
 
 end FiniteMultigraph
 
@@ -643,6 +749,19 @@ theorem DiagramOver.cyclicCover_freePortList_length :
 end Over
 
 /-! ## Infinitely many classes -/
+
+/-- **Covers with different numbers of levels are different diagrams**: an isomorphism keeps
+the number of vertices, `k + 1` times `δ`'s. -/
+theorem DiagramOver.sourceDiagramOf_cyclicCover_injective {Ψ : Constellation σ}
+    {A : Bool → Nat → Prop} (δ : DiagramOver Ψ A) (e₀ : Fin δ.graph.edgeCount)
+    (hcyc : δ.graph.OnCycle e₀) :
+    Function.Injective fun k => sourceDiagramOf (δ.cyclicCover e₀ hcyc k) := by
+  intro k k' h
+  obtain ⟨iso⟩ := Quotient.exact h
+  have hV : (k + 1) * δ.graph.vertexCount = (k' + 1) * δ.graph.vertexCount :=
+    iso.vertex.eq_of_fin
+  have := Nat.eq_of_mul_eq_mul_right δ.diagram.connected.1 hV
+  omega
 
 section Classes
 

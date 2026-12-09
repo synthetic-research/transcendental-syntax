@@ -13,7 +13,8 @@ of the classes with each entry, which gives `≃_#`: the target `HidingCountsOfR
 - **Port maps, back.** Diagrams moved by port maps that are isomorphic come from isomorphic
   diagrams, by the same bijections, when corresponding vertices had the same old label
   (`PresentedDiagram.PortMap.isomorphismBack`, the converse of
-  `PresentedDiagram.PortMap.isomorphism`). A copy is such a move (`HidingExpansion.copyMap`: a
+  `PresentedDiagram.PortMap.isomorphism`, in `ExecutionConstellation`, moved there by #58 record
+  7552934197). A copy is such a move (`HidingExpansion.copyMap`: a
   presentation on the values of `X`, moved to the even indices and from `A` to `B`), so this is the
   way back from the copies to the presentations that `Rig_pub` is about.
 - **The ports that carry edges at residual vertices.** For objective values meeting (W1), a ray's
@@ -63,11 +64,10 @@ of the classes with each entry, which gives `≃_#`: the target `HidingCountsOfR
 - **The targets**, each proved by the theorem of the same name in lower case:
   `HidingRigidity.ExpansionClassInjective`, `HidingExpansionSurjectivePerEntry` and
   `HidingExpansionBijectivePerEntry`; and the statements module's `HidingCountsOfRigid`.
-- **Lemmas about the library's notions**, for their owners:
-  `PresentedDiagram.PortMap.isomorphismBack`. The others are in their owners, moved there by #58
-  record 7552934197: the label lemmas in `EnrichedExecutionComponents`, and
-  `EnrichedClass.restrictEntry`, its two lemmas and `EnrichedObject.countsAgree_of_bijective` in
-  `EnrichedExecution`.
+- **Lemmas about the library's notions** are in their owners, moved there by #58 record
+  7552934197: `PresentedDiagram.PortMap.isomorphismBack` in `ExecutionConstellation`, the label
+  lemmas in `EnrichedExecutionComponents`, and `EnrichedClass.restrictEntry`, its two lemmas and
+  `EnrichedObject.countsAgree_of_bijective` in `EnrichedExecution`.
 
 **Source contract.** `ExpansionClassInjective` is the "if" of Theorem `thm:HA`(3)'s "`exp` is
 injective for every such `W` if and only if `Rig_pub(A, B)` holds", by the proof's "Fibres"
@@ -89,7 +89,6 @@ and `|S_e| ≥ |U_e|` the restriction of the surjection `exp`. `isomorphismBack`
 one entry and `countsAgree_of_bijective` are no step of the paper.
 
 **Hypotheses.** Of HA's hypotheses (`HidingHypotheses`), the results use:
-- the lemma about the library's notions: none;
 - `endRay_label_colour`: objective values and (W1) for `X`, `OpClosed A`, and `W` avoiding `A`.
   `OpClosed A` is what excludes a colour of `A` on the label of an edge's end: were there one, the
   partner, of the opposite colour, would make the edge dual for `A`. `Rig_pub` fixes only the ports
@@ -141,9 +140,9 @@ finite entries); the finiteness of automorphism groups; that `exp` is injective 
 depends on it: hiding's chosen presentations, the blocks' chosen free rays, classes'
 `SourceDiagram.correct2022`, `DiagramOver.onRaw`'s chosen renaming, and entries.
 `hidingCountsOfRigid` uses `EnrichedObject.countsAgree_of_bijective`, which takes each
-restriction's inverse from the library's `IndexBijection.ofBijective`, which chooses it. One
-declaration does not depend on choice: `PresentedDiagram.PortMap.isomorphismBack`; nor do the
-label lemmas, now in `EnrichedExecutionComponents`. No proof here calls a choice principle itself.
+restriction's inverse from the library's `IndexBijection.ofBijective`, which chooses it. The
+declarations that did not depend on choice, `PresentedDiagram.PortMap.isomorphismBack` and the
+label lemmas, are in their owners (above). No proof here calls a choice principle itself.
 
 Scope: the ray-injective reconstruction of ES2022's execution, with ES2022's correctness. New
 mathematics: the sources have no enriched calculus; the results are original (M6 of hiding
@@ -193,31 +192,6 @@ def HidingExpansionBijectivePerEntry : Prop :=
     X.RigPub A B → ∀ s : UnorderedAlphaStar σ,
       Function.Injective (HidingRigidity.expansionClassWithEntry X W hMGU hyp.subset s) ∧
         Function.Surjective (HidingRigidity.expansionClassWithEntry X W hMGU hyp.subset s)
-
-/-! ## Port maps, back -/
-
-namespace PresentedDiagram.PortMap
-
-variable {R R' : RawConstellation σ} {S S' : Bool → Nat → Prop} {δ ε : PresentedDiagram R S}
-
-/-- **Moved diagrams that are isomorphic come from isomorphic diagrams**, by the same bijections,
-when corresponding vertices had the same old label: the converse of `PortMap.isomorphism`. An
-isomorphism mentions only labels and ports, and a port map keeps the graph and the ports
-(`PortMap.leftPort`, `PortMap.rightPort`). -/
-def isomorphismBack (m : δ.PortMap R' S') (m' : ε.PortMap R' S')
-    (f : DiagramOverIsomorphism (presentedDiagramOver m.diagram) (presentedDiagramOver m'.diagram))
-    (hlabel : ∀ v, δ.presentation.map.vertex v = ε.presentation.map.vertex (f.vertex.forward v)) :
-    DiagramOverIsomorphism (presentedDiagramOver δ) (presentedDiagramOver ε) where
-  vertex := f.vertex
-  edge := f.edge
-  starLabel := hlabel
-  rayLink e := by
-    have h := f.rayLink e
-    rw [m.leftPort e, m.rightPort e, m'.leftPort (f.edge.forward e),
-      m'.rightPort (f.edge.forward e)] at h
-    exact h
-
-end PresentedDiagram.PortMap
 
 namespace HidingRigidity
 

@@ -13,13 +13,15 @@ contraction `con(δ)` (M3) is isomorphic to `δ`. So the expansion on classes
 - **The widening.** A diagram for a selection `S₀` is one for any larger selection `S₁`
   (`PresentedDiagram.mono`, by `PresentedDiagram.monoMap`: the same graph, labels and rays, each
   edge moved by `DependencyEdge.mono`), and isomorphisms move with it
-  (`DiagramOverIsomorphism.mono`). A gluing whose parts are for `S₀` is one whose parts are for any
+  (`DiagramOverIsomorphism.mono`); these are in `ExecutionConstellation`, moved there by #58
+  record 7552934197. A gluing whose parts are for `S₀` is one whose parts are for any
   `S₁` between `S₀` and the gluing's selection (`Gluing.widen`), with the parts moved
   (`Gluing.widen_part`) and the same link ends (`Gluing.widen_linkEnd`), and it glues to the same
   diagram (`Gluing.widen_glued`, `Gluing.widen_diagramOver`). That equation is not `rfl`: the glued
   graph's sources, targets and edges match on whether an edge is a part's or a link, and the two
   matches agree only case by case, which `PresentedDiagram.ext` (presented diagrams with the same
-  counts, sources, targets, labels and edges are equal) turns into the equation. So the widened
+  counts, sources, targets, labels and edges are equal; in `Diagrams`, moved there by #58 record
+  7552934197) turns into the equation. So the widened
   decomposition of a diagram glues back to it
   (`DiagramOver.PartPredicate.widen_decompose_isomorphism`). This bridges the selections: the
   `A`-decomposition of `δ` is a gluing whose parts are for `A`, the expansion's gluing one whose
@@ -61,10 +63,12 @@ contraction `con(δ)` (M3) is isomorphic to `δ`. So the expansion on classes
   `HidingRoundTrip.ExpansionContraction`, `HidingRoundTrip.RoundTrip`,
   `HidingRoundTrip.ExpansionClassOnto` and `HidingExpansionClassSurjective`; and the statements
   module's `HidingExpansionSurjective` and `HidingEntriesAgree`.
-- **Lemmas about the library's notions**, for their owners: `PresentedDiagram.monoMap`,
-  `PresentedDiagram.mono`, `PresentedDiagram.ext`, `DiagramOverIsomorphism.mono`, `Gluing.widen`,
-  `Gluing.widen_glued`, `Gluing.widen_part`, `Gluing.widen_linkEnd`, `Gluing.widen_diagramOver` and
-  `DiagramOver.PartPredicate.widen_decompose_isomorphism`.
+- **Lemmas about the library's notions**, for their owners: `Gluing.widen`, `Gluing.widen_glued`,
+  `Gluing.widen_part`, `Gluing.widen_linkEnd`, `Gluing.widen_diagramOver` and
+  `DiagramOver.PartPredicate.widen_decompose_isomorphism`. The others are in their owners, moved
+  there by #58 record 7552934197: `PresentedDiagram.monoMap`, `PresentedDiagram.mono` and
+  `DiagramOverIsomorphism.mono` in `ExecutionConstellation`, and `PresentedDiagram.ext` in
+  `Diagrams`.
 
 **Source contract.** The end of the "Expansion" paragraph of the proof, "It is onto, since
 `exp(con(δ)) ≅ δ` through the inverses of the `φ_β`. This proves part 1", with the statement of
@@ -121,11 +125,10 @@ it: the decomposition reads `FiniteMultigraph.component`, the contraction hiding
 presentations and M3's chosen isomorphisms `φ_β`, the blocks the library's chosen free rays,
 classes `SourceDiagram.correct2022`, and `DiagramOver.onRaw` the library's chosen renaming
 (`DiagramOver.represent`). So does `DiagramOver.PartPredicate.widen_decompose_isomorphism`, through
-the library's `decompose_isomorphism`. The others do not: `PresentedDiagram.monoMap`,
-`PresentedDiagram.mono`, `PresentedDiagram.ext`, `DiagramOverIsomorphism.mono`, `Gluing.widen`,
-`Gluing.widen_glued`, `Gluing.widen_part`, `Gluing.widen_linkEnd`, `Gluing.widen_diagramOver`,
-`HidingRoundTrip.GluingWidening` and `HidingRoundTrip.gluingWidening`. No proof here calls a choice
-principle itself.
+the library's `decompose_isomorphism`. The others do not: `Gluing.widen`, `Gluing.widen_glued`,
+`Gluing.widen_part`, `Gluing.widen_linkEnd`, `Gluing.widen_diagramOver`,
+`HidingRoundTrip.GluingWidening` and `HidingRoundTrip.gluingWidening`; nor do the lemmas moved to
+their owners (above). No proof here calls a choice principle itself.
 
 Scope: the ray-injective reconstruction of ES2022's execution, with ES2022's correctness. New
 mathematics: the sources have no enriched calculus; the results are original (M5 of hiding
@@ -137,30 +140,6 @@ namespace TranscendentalSyntax.SourceStellar
 variable {σ : Signature}
 
 /-! ## Larger selections -/
-
-namespace PresentedDiagram
-
-variable {R : RawConstellation σ} {S₀ S₁ : Bool → Nat → Prop}
-
-/-- **The port map of a diagram to a larger selection**: the same labels, and each edge for the
-larger selection (`DependencyEdge.mono`), with the same rays. -/
-def monoMap (δ : PresentedDiagram R S₀) (h : ∀ p f, S₀ p f → S₁ p f) : δ.PortMap R S₁ where
-  map :=
-    { vertex := δ.presentation.map.vertex
-      vertexDefined := δ.presentation.map.vertexDefined
-      edge := fun e => (δ.presentation.map.edge e).mono h
-      preservesSource := δ.presentation.map.preservesSource
-      preservesTarget := δ.presentation.map.preservesTarget }
-  shape _ := rfl
-  left_index _ := rfl
-  right_index _ := rfl
-
-/-- **A diagram for `S₀` is one for any larger selection `S₁`** (`monoMap`): the same graph,
-labels and rays. -/
-def mono (δ : PresentedDiagram R S₀) (h : ∀ p f, S₀ p f → S₁ p f) : PresentedDiagram R S₁ :=
-  (δ.monoMap h).diagram
-
-end PresentedDiagram
 
 namespace Gluing
 
@@ -295,31 +274,6 @@ def HidingExpansionClassSurjective : Prop :=
 
 /-! ## The widening -/
 
-/-- **Presented diagrams with the same graph and maps are equal**: the same counts, and at each
-index the same source, target, label and edge (the proofs of connectedness and of simple ray links
-are irrelevant). -/
-theorem PresentedDiagram.ext {R : RawConstellation σ} {S : Bool → Nat → Prop}
-    {δ ε : PresentedDiagram R S}
-    (hv : δ.presentation.graph.vertexCount = ε.presentation.graph.vertexCount)
-    (he : δ.presentation.graph.edgeCount = ε.presentation.graph.edgeCount)
-    (hsource : ∀ e, (δ.presentation.graph.source e).val =
-      (ε.presentation.graph.source (Fin.cast he e)).val)
-    (htarget : ∀ e, (δ.presentation.graph.target e).val =
-      (ε.presentation.graph.target (Fin.cast he e)).val)
-    (hlabel : ∀ v, δ.presentation.map.vertex v = ε.presentation.map.vertex (Fin.cast hv v))
-    (hedge : ∀ e, δ.presentation.map.edge e = ε.presentation.map.edge (Fin.cast he e)) :
-    δ = ε := by
-  obtain ⟨⟨⟨vc, ec, s, t⟩, ⟨l, ld, d, ds, dt⟩⟩, c, r⟩ := δ
-  obtain ⟨⟨⟨vc', ec', s', t'⟩, ⟨l', ld', d', ds', dt'⟩⟩, c', r'⟩ := ε
-  dsimp only at hv he
-  subst hv he
-  have hs : s = s' := funext fun e => Fin.ext (hsource e)
-  have ht : t = t' := funext fun e => Fin.ext (htarget e)
-  have hl : l = l' := funext hlabel
-  have hd : d = d' := funext hedge
-  subst hs ht hl hd
-  rfl
-
 namespace Gluing
 
 variable {Φ : RawConstellation σ} {S₀ S₁ S : Bool → Nat → Prop} (G : Gluing Φ S₀ S)
@@ -359,15 +313,6 @@ theorem widen_linkEnd (j : Fin G.links) (b : Bool) :
   rfl
 
 end Gluing
-
-/-- **Isomorphic diagrams for `S₀` are isomorphic for a larger selection**, by the same bijections
-(`PresentedDiagram.PortMap.isomorphism`, along `PresentedDiagram.monoMap`). -/
-def DiagramOverIsomorphism.mono {R : RawConstellation σ} {S₀ S₁ : Bool → Nat → Prop}
-    {δ ε : PresentedDiagram R S₀}
-    (φ : DiagramOverIsomorphism (presentedDiagramOver δ) (presentedDiagramOver ε))
-    (h : ∀ p f, S₀ p f → S₁ p f) :
-    DiagramOverIsomorphism (presentedDiagramOver (δ.mono h)) (presentedDiagramOver (ε.mono h)) :=
-  (δ.monoMap h).isomorphism φ (ε.monoMap h) φ.starLabel
 
 /-- **The widened decomposition glues back to the diagram**: it glues to the decomposition's
 diagram (`Gluing.widen_diagramOver`), which is isomorphic to the diagram

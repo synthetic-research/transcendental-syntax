@@ -28,6 +28,16 @@ A diagram for a selection `S`, and a smaller selection `S₀`, decompose into
   they are in one part of the gluing (`Gluing.partOf_eq_iff`), so the parts
   correspond (`Gluing.partCorrespondence`), each up to isomorphism
   (`Gluing.partIsomorphism`), and so do the links (`Gluing.linkCorrespondence`).
+- **Components of a gluing, along any edges**, moved here from
+  `EnrichedExecutionExpansion` by #58 record 7552934197. For a property of
+  the edges that no link has, a walk along edges that have it stays in one
+  part (`Gluing.vertexPart_eq_of_pWalk`); when every edge of a part has it,
+  the vertices of a part are joined by such edges (`Gluing.pWalk_of_part`);
+  so two vertices are in one component along those edges exactly when they
+  are in one part (`Gluing.component_eq_iff_vertexPart`). These are the forms
+  of `Gluing.vertexPart_eq_of_walk`, `Gluing.walk_of_part` and
+  `Gluing.partOf_eq_iff` for any such property. The third depends on
+  `Classical.choice`, through the components; the first two do not.
 - **Parts along any edge predicate.** A predicate on the edges of a diagram,
   each edge satisfying it being dual for `S₀` (`DiagramOver.PartPredicate`), cuts
   it the same way: into parts, the components along those edges, and links, the
@@ -50,6 +60,9 @@ A diagram for a selection `S`, and a smaller selection `S₀`, decompose into
   predicate classically. They were moved here from `StagedExecutionContraction`
   by #58 record 7540818610 (original: the staged-execution stack, PRs 590 to
   595); that their parts are correct when the diagram is, is in `DiagramParts`.
+  The edges dual for a selection form a part predicate
+  (`DiagramOver.dualPredicate`, which does not depend on `Classical.choice`),
+  moved here from `EnrichedExecutionComponents` by #58 record 7552934197.
 
 This is the contraction side of the correspondence behind partial execution,
 ES2022 Lemma 3.17 and thesis Lemma 64.9: the `B`-parts of a diagram over `Φ` are
@@ -1101,6 +1114,63 @@ theorem mem_links {e : Fin δ.graph.edgeCount} :
 
 end DiagramOver
 
+/-! ## Components of a gluing, along any edges -/
+
+namespace Gluing
+
+variable {σ : Signature} {Φ : RawConstellation σ} {S₀ S : Bool → Nat → Prop} {G : Gluing Φ S₀ S}
+  {P : Fin G.graph.edgeCount → Prop}
+
+/-- **A walk along edges that no link satisfies stays in one part**: the form of
+`Gluing.vertexPart_eq_of_walk` for any property of the edges, not only duality for the parts'
+selection. -/
+theorem vertexPart_eq_of_pWalk (hlink : ∀ j, ¬ P (G.linkEdge j)) {u w : Fin G.graph.vertexCount}
+    (p : G.graph.PWalk P u w) : G.vertexPart u = G.vertexPart w := by
+  induction p with
+  | refl v => rfl
+  | @step e he u v w adj _ ih =>
+      refine Eq.trans ?_ ih
+      rcases G.edge_cases e with ⟨i, f, rfl⟩ | ⟨j, rfl⟩
+      · have hs : G.vertexPart (G.graph.source (G.embedEdge i f)) = i := by
+          rw [G.source_embedEdge]
+          exact G.vertexPart_embed i _
+        have ht : G.vertexPart (G.graph.target (G.embedEdge i f)) = i := by
+          rw [G.target_embedEdge]
+          exact G.vertexPart_embed i _
+        rcases adj with ⟨h1, h2⟩ | ⟨h1, h2⟩
+        · rw [h1, h2, hs, ht]
+        · rw [h1, h2, hs, ht]
+      · exact (hlink j he).elim
+
+/-- **The vertices of a part are joined by edges that every edge of a part satisfies**: the form
+of `Gluing.walk_of_part` for any such property. -/
+theorem pWalk_of_part (hpart : ∀ i f, P (G.embedEdge i f)) (i : Fin G.parts)
+    (a a' : Fin (G.vertexCount i)) : G.graph.PWalk P (G.embed i a) (G.embed i a') := by
+  have p := (G.part i).connected.2 a a'
+  induction p with
+  | refl a => exact .refl _
+  | step f adj _ ih =>
+      refine .step (G.embedEdge i f) (hpart i f) ?_ ih
+      rw [G.source_embedEdge, G.target_embedEdge]
+      rcases adj with ⟨h1, h2⟩ | ⟨h1, h2⟩
+      · exact Or.inl ⟨congrArg _ h1, congrArg _ h2⟩
+      · exact Or.inr ⟨congrArg _ h1, congrArg _ h2⟩
+
+/-- **Two vertices are in one component along edges that the links lack and the edges of the
+parts have exactly when they are in one part**: the form of `Gluing.partOf_eq_iff` for any such
+property. -/
+theorem component_eq_iff_vertexPart (hlink : ∀ j, ¬ P (G.linkEdge j))
+    (hpart : ∀ i f, P (G.embedEdge i f)) (u w : Fin G.graph.vertexCount) :
+    G.graph.component P u = G.graph.component P w ↔ G.vertexPart u = G.vertexPart w := by
+  refine FiniteMultigraph.component_eq_iff.trans ⟨vertexPart_eq_of_pWalk hlink, fun h => ?_⟩
+  obtain ⟨i, a, rfl⟩ := G.vertex_cases u
+  obtain ⟨i', a', rfl⟩ := G.vertex_cases w
+  rw [G.vertexPart_embed, G.vertexPart_embed] at h
+  subst h
+  exact pWalk_of_part hpart i a a'
+
+end Gluing
+
 /-! ## Parts along an edge predicate -/
 
 namespace DiagramOver
@@ -1119,6 +1189,14 @@ structure PartPredicate (δ : DiagramOver Ψ S) (S₀ : Bool → Nat → Prop) w
   /-- Their rays are dual for `S₀`. -/
   dual : ∀ e, inPart e → Dual S₀ (δ.diagram.presentation.map.edge e).left.value
     (δ.diagram.presentation.map.edge e).right.value
+
+/-- **The dual predicate** for a selection `S₀`: the edges whose two rays are dual for `S₀`
+(`DiagramOver.PartEdge`), as a part predicate. Its parts are the components along those edges, and
+its links the other edges (`PartPredicate.decompose`). For hiding adequacy, with `S₀ = A`, these
+are the paper's `A`-edges and `A`-components. -/
+def dualPredicate (S₀ : Bool → Nat → Prop) (δ : DiagramOver Ψ S) : δ.PartPredicate S₀ where
+  inPart := δ.PartEdge S₀
+  dual _ h := h
 
 namespace PartPredicate
 
