@@ -22,8 +22,9 @@ labelled entries.
   part, at the occurrence of its star, and one edge per link (`PartContraction.contractionEdge`),
   attached at the positions of the stars that correspond to the link's ends
   (`PartContraction.contractedPort`, `PartContraction.linkEndPos`,
-  `PartContraction.contraction_port`). One substitution solves the links, with the parts' principal
-  solutions (`PartContraction.exists_linkSolution`, the paper's Fact F2), so the links are dual
+  `PartContraction.contraction_port`). A solution of `δ`, carried to the stars through the parts'
+  principal solutions, solves the links (`PartContraction.exists_contractedSolution`,
+  `PartContraction.exists_linkSolution`, the paper's Fact F2), so the links are dual
   (`PartContraction.contractionEdge_dual`) and the contraction is correct
   (`PartContraction.contraction_correct`); it is ray-injective
   (`PartContraction.contraction_rayInjective`). Its free ports are those of `δ`
