@@ -1,4 +1,5 @@
 import TranscendentalSyntax.Execution.Execution
+import TranscendentalSyntax.Interactions.Variants
 
 /-!
 # Executions do not depend on how a programme is presented
@@ -289,5 +290,200 @@ theorem Isomorphic.reindex (e : ι → ι') {δ δ' : Interaction ι} (h : δ.Is
   h.elim fun f => ⟨f.reindex e⟩
 
 end Interaction
+
+namespace Execution
+
+variable {ι : Type u} {ι' : Type u'} {ι'' : Type u''} {Symbol : Type v}
+
+/-- An accepted interaction covers the classes of a list when it is isomorphic to one of them.
+Finitely many classes can always be represented by accepted interactions. -/
+theorem finiteClasses_iff_accepted (P : ι → Clause Symbol) (A : Symbol → Prop) (c : Completion) :
+    FiniteClasses P A c ↔ ∃ L : List (Interaction ι), (∀ δ ∈ L, δ.Accepted P A c) ∧
+      ∀ δ : Interaction ι, δ.Accepted P A c → ∃ δ' ∈ L, δ.Isomorphic δ' := by
+  classical
+  constructor
+  · rintro ⟨L, hL⟩
+    let pick : Interaction ι → Option (Interaction ι) := fun δ₀ =>
+      if h : ∃ δ : Interaction ι, δ.Accepted P A c ∧ δ.Isomorphic δ₀ then some (Classical.choose h)
+      else none
+    refine ⟨L.filterMap pick, ?_, ?_⟩
+    · intro δ hδ
+      obtain ⟨δ₀, -, hpick⟩ := List.mem_filterMap.1 hδ
+      simp only [pick] at hpick
+      split at hpick
+      · rename_i h
+        cases hpick
+        exact (Classical.choose_spec h).1
+      · cases hpick
+    · intro δ hδ
+      obtain ⟨δ₀, hδ₀, hiso⟩ := hL δ hδ
+      have h : ∃ δ' : Interaction ι, δ'.Accepted P A c ∧ δ'.Isomorphic δ₀ := ⟨δ, hδ, hiso⟩
+      refine ⟨Classical.choose h, List.mem_filterMap.2 ⟨δ₀, hδ₀, by simp [pick, h]⟩, ?_⟩
+      exact hiso.trans (Classical.choose_spec h).2.symm
+  · rintro ⟨L, -, hL⟩
+    exact ⟨L, hL⟩
+
+/-- A correspondence between the executions of two programmes, on the same symbols and with the
+same completion: maps of interactions in both directions that preserve acceptance and
+isomorphism, are inverse to each other up to isomorphism on accepted interactions, and preserve
+resolvents up to variants. -/
+structure Correspondence [DecidableEq Symbol] (P : ι → Clause Symbol) (Q : ι' → Clause Symbol)
+    (A : Symbol → Prop) (c : Completion) where
+  /-- The map from interactions over `P` to interactions over `Q`. -/
+  toFun : Interaction ι → Interaction ι'
+  /-- The map back. -/
+  invFun : Interaction ι' → Interaction ι
+  accepted_toFun : ∀ δ, δ.Accepted P A c → (toFun δ).Accepted Q A c
+  accepted_invFun : ∀ δ, δ.Accepted Q A c → (invFun δ).Accepted P A c
+  isomorphic_toFun : ∀ δ δ', δ.Accepted P A c → δ'.Accepted P A c → δ.Isomorphic δ' →
+    (toFun δ).Isomorphic (toFun δ')
+  isomorphic_invFun : ∀ δ δ', δ.Accepted Q A c → δ'.Accepted Q A c → δ.Isomorphic δ' →
+    (invFun δ).Isomorphic (invFun δ')
+  invFun_toFun : ∀ δ, δ.Accepted P A c → (invFun (toFun δ)).Isomorphic δ
+  toFun_invFun : ∀ δ, δ.Accepted Q A c → (toFun (invFun δ)).Isomorphic δ
+  resolvent_toFun : ∀ δ, δ.Accepted P A c →
+    Clause.Variant ((toFun δ).resolvent Q) (δ.resolvent P)
+  resolvent_invFun : ∀ δ, δ.Accepted Q A c →
+    Clause.Variant ((invFun δ).resolvent P) (δ.resolvent Q)
+
+namespace Correspondence
+
+variable [DecidableEq Symbol] {P : ι → Clause Symbol} {Q : ι' → Clause Symbol}
+  {R : ι'' → Clause Symbol} {A : Symbol → Prop} {c : Completion}
+
+/-- The identity correspondence. -/
+def refl (P : ι → Clause Symbol) (A : Symbol → Prop) (c : Completion) :
+    Correspondence P P A c where
+  toFun := id
+  invFun := id
+  accepted_toFun _ h := h
+  accepted_invFun _ h := h
+  isomorphic_toFun _ _ _ _ h := h
+  isomorphic_invFun _ _ _ _ h := h
+  invFun_toFun δ _ := Interaction.Isomorphic.refl δ
+  toFun_invFun δ _ := Interaction.Isomorphic.refl δ
+  resolvent_toFun _ _ := Clause.Variant.refl _
+  resolvent_invFun _ _ := Clause.Variant.refl _
+
+/-- The inverse correspondence. -/
+def symm (C : Correspondence P Q A c) : Correspondence Q P A c where
+  toFun := C.invFun
+  invFun := C.toFun
+  accepted_toFun := C.accepted_invFun
+  accepted_invFun := C.accepted_toFun
+  isomorphic_toFun := C.isomorphic_invFun
+  isomorphic_invFun := C.isomorphic_toFun
+  invFun_toFun := C.toFun_invFun
+  toFun_invFun := C.invFun_toFun
+  resolvent_toFun := C.resolvent_invFun
+  resolvent_invFun := C.resolvent_toFun
+
+/-- The composite of two correspondences. -/
+def trans (C : Correspondence P Q A c) (D : Correspondence Q R A c) : Correspondence P R A c where
+  toFun δ := D.toFun (C.toFun δ)
+  invFun δ := C.invFun (D.invFun δ)
+  accepted_toFun δ h := D.accepted_toFun _ (C.accepted_toFun δ h)
+  accepted_invFun δ h := C.accepted_invFun _ (D.accepted_invFun δ h)
+  isomorphic_toFun δ δ' h h' hi :=
+    D.isomorphic_toFun _ _ (C.accepted_toFun δ h) (C.accepted_toFun δ' h')
+      (C.isomorphic_toFun δ δ' h h' hi)
+  isomorphic_invFun δ δ' h h' hi :=
+    C.isomorphic_invFun _ _ (D.accepted_invFun δ h) (D.accepted_invFun δ' h')
+      (D.isomorphic_invFun δ δ' h h' hi)
+  invFun_toFun δ h := by
+    have h₁ := C.accepted_toFun δ h
+    exact (C.isomorphic_invFun _ _ (D.accepted_invFun _ (D.accepted_toFun _ h₁)) h₁
+      (D.invFun_toFun _ h₁)).trans (C.invFun_toFun δ h)
+  toFun_invFun δ h := by
+    have h₁ := D.accepted_invFun δ h
+    exact (D.isomorphic_toFun _ _ (C.accepted_toFun _ (C.accepted_invFun _ h₁)) h₁
+      (C.toFun_invFun _ h₁)).trans (D.toFun_invFun δ h)
+  resolvent_toFun δ h :=
+    (D.resolvent_toFun _ (C.accepted_toFun δ h)).trans (C.resolvent_toFun δ h)
+  resolvent_invFun δ h :=
+    (C.resolvent_invFun _ (D.accepted_invFun δ h)).trans (D.resolvent_invFun δ h)
+
+/-- The map of executions a correspondence induces. -/
+def execution (C : Correspondence P Q A c) : Execution P A c → Execution Q A c :=
+  Quotient.lift (fun δ => Execution.mk Q A c (C.toFun δ.1) (C.accepted_toFun δ.1 δ.2))
+    (fun δ δ' h => Quotient.sound (C.isomorphic_toFun δ.1 δ'.1 δ.2 δ'.2 h))
+
+/-- The inverse map of executions. -/
+def executionInv (C : Correspondence P Q A c) : Execution Q A c → Execution P A c :=
+  C.symm.execution
+
+theorem execution_mk (C : Correspondence P Q A c) (δ : Interaction ι) (h : δ.Accepted P A c) :
+    C.execution (Execution.mk P A c δ h) = Execution.mk Q A c (C.toFun δ) (C.accepted_toFun δ h) :=
+  rfl
+
+theorem executionInv_execution (C : Correspondence P Q A c) (κ : Execution P A c) :
+    C.executionInv (C.execution κ) = κ := by
+  induction κ using Quotient.inductionOn with
+  | h δ => exact Quotient.sound (C.invFun_toFun δ.1 δ.2)
+
+theorem execution_executionInv (C : Correspondence P Q A c) (κ : Execution Q A c) :
+    C.execution (C.executionInv κ) = κ := by
+  induction κ using Quotient.inductionOn with
+  | h δ => exact Quotient.sound (C.toFun_invFun δ.1 δ.2)
+
+theorem execution_injective (C : Correspondence P Q A c) : Function.Injective C.execution :=
+  fun κ κ' h => by rw [← C.executionInv_execution κ, h, C.executionInv_execution]
+
+theorem execution_surjective (C : Correspondence P Q A c) : Function.Surjective C.execution :=
+  fun κ => ⟨C.executionInv κ, C.execution_executionInv κ⟩
+
+/-- A correspondence carries finitely many classes across. -/
+theorem finiteClasses (C : Correspondence P Q A c) (h : FiniteClasses P A c) :
+    FiniteClasses Q A c := by
+  obtain ⟨L, hacc, hL⟩ := (finiteClasses_iff_accepted P A c).1 h
+  refine ⟨L.map C.toFun, fun δ hδ => ?_⟩
+  obtain ⟨δ₀, hδ₀, hiso⟩ := hL _ (C.accepted_invFun δ hδ)
+  refine ⟨C.toFun δ₀, List.mem_map_of_mem hδ₀, ?_⟩
+  exact (C.toFun_invFun δ hδ).symm.trans
+    (C.isomorphic_toFun _ _ (C.accepted_invFun δ hδ) (hacc δ₀ hδ₀) hiso)
+
+theorem finiteClasses_iff (C : Correspondence P Q A c) :
+    FiniteClasses P A c ↔ FiniteClasses Q A c :=
+  ⟨C.finiteClasses, C.symm.finiteClasses⟩
+
+/-- A correspondence carries exactly one class across. -/
+theorem oneClass (C : Correspondence P Q A c) (h : OneClass P A c) : OneClass Q A c := by
+  obtain ⟨δ, hδ, hall⟩ := h
+  refine ⟨C.toFun δ, C.accepted_toFun δ hδ, fun δ' hδ' => ?_⟩
+  exact (C.isomorphic_toFun _ _ hδ (C.accepted_invFun δ' hδ') (hall _ (C.accepted_invFun δ' hδ'))).trans
+    (C.toFun_invFun δ' hδ')
+
+theorem oneClass_iff (C : Correspondence P Q A c) : OneClass P A c ↔ OneClass Q A c :=
+  ⟨C.oneClass, C.symm.oneClass⟩
+
+/-- **Reindexing.** A bijection of index types that carries one programme to the other gives a
+correspondence, which preserves resolvents exactly. -/
+def reindex (e : ι → ι') (e' : ι' → ι) (h₁ : ∀ i, e' (e i) = i) (h₂ : ∀ i', e (e' i') = i')
+    (he : ∀ i, Q (e i) = P i) (A : Symbol → Prop) (c : Completion) : Correspondence P Q A c :=
+  have he' : ∀ i', P (e' i') = Q i' := fun i' => by rw [← he, h₂]
+  have hs : ∀ i', ∃ i, e i = i' := fun i' => ⟨e' i', h₂ i'⟩
+  have hs' : ∀ i, ∃ i', e' i' = i := fun i => ⟨e i, h₁ i⟩
+  { toFun := Interaction.reindex e
+    invFun := Interaction.reindex e'
+    accepted_toFun := fun δ h => (Interaction.accepted_reindex_iff he hs A c δ).2 h
+    accepted_invFun := fun δ h => (Interaction.accepted_reindex_iff he' hs' A c δ).2 h
+    isomorphic_toFun := fun _ _ _ _ h => h.reindex e
+    isomorphic_invFun := fun _ _ _ _ h => h.reindex e'
+    invFun_toFun := fun δ _ => by
+      rw [Interaction.reindex_of_leftInverse h₁]
+      exact Interaction.Isomorphic.refl δ
+    toFun_invFun := fun δ _ => by
+      rw [Interaction.reindex_of_leftInverse h₂]
+      exact Interaction.Isomorphic.refl δ
+    resolvent_toFun := fun δ _ => by
+      rw [Interaction.resolvent_reindex he]
+      exact Clause.Variant.refl _
+    resolvent_invFun := fun δ _ => by
+      rw [Interaction.resolvent_reindex he']
+      exact Clause.Variant.refl _ }
+
+end Correspondence
+
+end Execution
 
 end TranscendentalSyntax
