@@ -1,7 +1,10 @@
 import TranscendentalSyntax.ConstellationLists
 import TranscendentalSyntax.CyclicCovers
 import TranscendentalSyntax.ExecutionIdempotence
+import TranscendentalSyntax.PartialExecutionContraction
 import TranscendentalSyntax.PartialExecutionFragment
+import TranscendentalSyntax.PartialExecutionUnion
+import TranscendentalSyntax.ScopedUnifierReification
 
 /-!
 # Enriched execution and hiding adequacy: definitions and targets
@@ -51,6 +54,36 @@ module states it on the library's execution and states the targets of hiding ade
   proved); HA(3)'s sufficiency, `Rig_pub(A, B)` giving `≃_#` (`HidingCountsOfRigid`); and its last
   clause, trees giving `Rig_pub(A, B)` (`HidingRigidOfTrees`) and finitely many classes giving
   trees (`HidingTreesOfFinite`).
+- **One entry per class** (M1, #58 record 7540076431). `LabelledStar.Iso` is an equivalence
+  (`LabelledStar.Iso.refl`, `LabelledStar.Iso.symm`, `LabelledStar.Iso.trans`). Every two
+  presentations of a class give equivalent outputs
+  (`EnrichedClass.Presentation.output_equivalent`), so the same entry, by the library's output
+  variants (`EnrichedClass.Presentation.entry_eq`), and isomorphic residuals
+  (`EnrichedClass.Presentation.residual_iso`). Both hold for any two presentations of one source
+  diagram, with neither saturation nor correctness
+  (`DiagramOver.actualisation_outputEquivalent_of_sourceDiagramOf_eq`, the core of the library's
+  `RayInjectiveCorrectSaturatedDiagram.Presentation.output_equivalent`, and
+  `DiagramOver.labelledResidual_iso_of_sourceDiagramOf_eq`). For residuals, the free ports of
+  isomorphic diagrams correspond at the same star index and position, so with the same labels,
+  and with variant values (`DiagramOverIsomorphism.labelledResidual_iso`, by the library's
+  `DiagramOverIsomorphism.outputVariantMap`). Two principal solutions of one diagram give values
+  renamed by one permutation at each position (`DiagramOver.labelledResidual_iso`), as finitely
+  many mutual instances are renamings (`Term.exists_rename_of_mutual_instances`,
+  `Term.subst_roundTrip_var`): the library's output variants leave their bijection of the free
+  ports unnamed, and labels need it. So any one presentation determines `HasEntry` and
+  `HasLabelledEntry` (`EnrichedClass.hasEntry_iff`, `EnrichedClass.hasLabelledEntry_iff`), a
+  class has one entry (`EnrichedClass.HasEntry.unique`), and its labelled entries are closed under
+  isomorphism, isomorphic to each other, and have its entry as values
+  (`EnrichedClass.HasLabelledEntry.of_iso`, `EnrichedClass.HasLabelledEntry.iso`,
+  `EnrichedClass.HasLabelledEntry.hasEntry`).
+- **The union's lookups** (M1). The rays of `X ⊎ Y` at `2i` and `2i + 1` are those of `X` and of
+  `Y` at `i` (`EnrichedObject.unionRayEven`, `EnrichedObject.unionRayOdd`), with the same labels
+  (`EnrichedObject.union_label_even`, `EnrichedObject.union_label_odd`); at any index, by its
+  parity (`EnrichedObject.union_ray_cases`, `EnrichedObject.union_label_of_even`,
+  `EnrichedObject.union_label_of_odd`). The labels of a union are its sides'
+  (`EnrichedObject.isLabel_union_iff`), and a union keeps objective values, (W1), objective
+  templates and `Avoids` (`EnrichedObject.union_objective`, `EnrichedObject.union_wellLabelled`,
+  `EnrichedObject.union_supportObjective`, `EnrichedObject.union_avoids`).
 - **Sanity checks**, proved, that the definitions are not vacuous. The embedding meets (W1)
   (`EnrichedObject.embed_wellLabelled`) and avoids the colours none of its rays has
   (`EnrichedObject.embed_avoids`). Obligations are as Defs `enriched` and `hiding` note
@@ -106,15 +139,17 @@ module states it on the library's execution and states the targets of hiding ade
 
 **Not claimed.** Nothing about hiding adequacy is proved: the targets are statements. In
 particular, not that edges read on values and on labels give the same correct diagrams, that
-classes of `embed Φ` are the library's classes (Prop `embedding`), that every presentation of a
-class gives one entry, or HA(2) and HA(3)'s necessity, which need the expansion as a definition
-and the reattachments of Def `rigidity`. Nor that `RawConstellation.enrich` computes the example's
-`Exh_c(Ψ)`, which is given by hand, or that the labelled stars of `Hide_∅(X)` are the stars of
-`X` up to renaming: `EnrichedObject.hideNoneOccurrences` matches occurrences only. Nor that hiding
-adequacy needs objective templates: they are hypotheses because the paper's templates are rays,
-and no step of HAP's proof map of HA(1) and of HA(3)'s sufficiency reads a template's colour.
-On templates that are not objective, which the paper does not have, the readings of inertness
-at the head and anywhere differ, and neither is claimed to be the right one.
+classes of `embed Φ` are the library's classes (Prop `embedding`), or HA(2) and HA(3)'s
+necessity, which need the expansion as a definition and the reattachments of Def `rigidity`.
+Nor that `RawConstellation.enrich` computes the example's `Exh_c(Ψ)`, which is given by hand, or
+that the labelled stars of `Hide_∅(X)` are the stars of `X` up to renaming:
+`EnrichedObject.hideNoneOccurrences` matches occurrences only. Nor that two presentations of a
+class give equal residuals: their residuals are isomorphic, with the free ports perhaps in other
+orders and the values and labels renamed. Nor that hiding adequacy needs objective templates:
+they are hypotheses because the paper's templates are rays, and no step of HAP's proof map of
+HA(1) and of HA(3)'s sufficiency reads a template's colour. On templates that are not objective,
+which the paper does not have, the readings of inertness at the head and anywhere differ, and
+neither is claimed to be the right one.
 
 **`Classical.choice`.** `EnrichedObject.hide` and `RawConstellation.enrich` read each class off a
 chosen presentation (`EnrichedClass.chosenPresentation`, the library's
@@ -125,13 +160,18 @@ choose data. `EnrichedObject.unlinkedStar`, and so `EnrichedObject.unlinkedClass
 classes depends on `Classical.choice` through `EnrichedClass`: the library's
 `SourceDiagram.correct2022` does, by its proof of invariance
 (`DiagramOverIsomorphism.equationsSolvable_iff`), as the library's own classes
-(`RayInjectiveCorrectSaturatedDiagram`) do. The notions on objects, rays and diagrams, saturation
-among them, and `≈`, `≈_set` and `HidingHypotheses`, do not depend on it.
+(`RayInjectiveCorrectSaturatedDiagram`) do. So does the labelled residual
+(`DiagramOver.labelledResidual`), through the library's free-port order and actualisation, and
+with it M1's results on residuals, and `EnrichedObject.hide_supportObjective` and
+`RawConstellation.enrich_supportObjective`, through hiding and enrichment. The notions on objects
+and rays, saturation, `≈`, `≈_set` and `HidingHypotheses` do not depend on it, nor do the other
+facts on objective templates, the facts on mutual instances, or the union's lookups.
 
 Scope: the ray-injective reconstruction of ES2022's execution, with ES2022's correctness, in the
 objective fragment, with selections closed under `op`. New mathematics: the sources have no
 enriched calculus; the definitions and the targets are original (#58 records 7527128604 and
-7529192664).
+7529192664), and so are the objective templates, the head reading of inertness and M1's
+results here (#58 record 7540076431).
 -/
 
 namespace TranscendentalSyntax.SourceStellar
@@ -670,6 +710,409 @@ tree. -/
 def HidingTreesOfFinite : Prop :=
   ∀ {σ : Signature} {X : EnrichedObject σ} {A : Bool → Nat → Prop},
     X.FiniteClasses A → ∀ κ : EnrichedClass X A, κ.Tree
+
+/-! ## Isomorphisms of labelled stars -/
+
+namespace LabelledStar
+
+/-- **An isomorphism of labelled stars is symmetric**: the inverse bijection of the positions,
+the inverse renaming of the values, and the inverse renaming of each label. -/
+theorem Iso.symm {a b : LabelledStar σ} (h : a.Iso b) : b.Iso a := by
+  obtain ⟨π, ρ, hv, hl⟩ := h
+  refine ⟨π.symm, ρ.symm, fun k => ?_, fun k => ?_⟩
+  · have h' := hv (π.backward k)
+    rw [π.rightInv] at h'
+    change Term.rename ρ.backward (b.value k) = a.value (π.backward k)
+    rw [← h', Term.rename_backward_forward]
+  · obtain ⟨τ, hτ⟩ := hl (π.backward k)
+    rw [π.rightInv] at hτ
+    refine ⟨τ.symm, ?_⟩
+    change Term.rename τ.backward (b.label k) = a.label (π.backward k)
+    rw [← hτ, Term.rename_backward_forward]
+
+/-- **And transitive**: the composed bijections and renamings. -/
+theorem Iso.trans {a b c : LabelledStar σ} (h : a.Iso b) (h' : b.Iso c) : a.Iso c := by
+  obtain ⟨π, ρ, hv, hl⟩ := h
+  obtain ⟨π', ρ', hv', hl'⟩ := h'
+  refine ⟨π.trans π', ρ.trans ρ', fun k => ?_, fun k => ?_⟩
+  · change Term.rename (ρ'.forward ∘ ρ.forward) (a.value k) = c.value (π'.forward (π.forward k))
+    rw [← Term.rename_comp, hv k, hv']
+  · obtain ⟨τ, hτ⟩ := hl k
+    obtain ⟨τ', hτ'⟩ := hl' (π.forward k)
+    refine ⟨τ.trans τ', ?_⟩
+    change Term.rename (τ'.forward ∘ τ.forward) (a.label k) = c.label (π'.forward (π.forward k))
+    rw [← Term.rename_comp, hτ, hτ']
+
+/-- **Isomorphic labelled stars have variant values**: the bijection of the positions and the
+renaming of the values. -/
+theorem Iso.values_variant {a b : LabelledStar σ} (h : a.Iso b) : a.values.Variant b.values :=
+  let ⟨π, ρ, hv, _⟩ := h
+  ⟨π, ρ, hv⟩
+
+end LabelledStar
+
+/-! ## Mutual instances are renamings
+
+Two principal solutions of one diagram give actualisations each an instance of the other
+(`DiagramOver.PrincipalProblemSolution.actualisations_mutual_instances`). The library makes
+them variant outputs (`OutputEquivalent.variant`, `OutputVariant.outputRawStar_variant`), along a
+bijection of the free ports that those statements leave unnamed. Labels sit at free ports, so a
+residual needs that bijection to be the identity: the two facts below give one renaming of the
+reified values, position by position. -/
+
+/-- **A round trip of substitutions sends each variable to a variable and back**: if `s` then
+`t` gives `a` back, `s` sends each variable of `a` to a variable that `t` sends back. The form,
+on terms, of `ScopedTerm.substAcross_roundTrip_var`. -/
+theorem Term.subst_roundTrip_var (s t : Nat → Term σ) {a : Term σ}
+    (h : Term.subst t (Term.subst s a) = a) {x : Nat} (hx : a.HasVar x) :
+    ∃ y, s x = .var y ∧ t y = .var x := by
+  induction a with
+  | var x' =>
+      change x' = x at hx
+      subst hx
+      change Term.subst t (s x') = .var x' at h
+      cases hs : s x' with
+      | var y =>
+          rw [hs] at h
+          exact ⟨y, rfl, h⟩
+      | app head args =>
+          rw [hs] at h
+          cases h
+  | app head args ih =>
+      obtain ⟨i, hi⟩ := hx
+      have hargs : (fun i => Term.subst t (Term.subst s (args i))) = args :=
+        eq_of_heq (Term.app.inj h).2
+      exact ih i (congrFun hargs i) hi
+
+/-- **Mutual instances are renamings, position by position**: if one substitution carries each
+term of a finite family to the term at the same position of another, and one carries each back,
+then one permutation of the variables carries the first family to the second. The first
+substitution sends the variables that occur to variables, injectively
+(`Term.subst_roundTrip_var`), and that finite partial bijection extends to a permutation
+(`VariablePermutation.exists_extending`). The form, on terms and along the identity of the
+positions, of `OutputEquivalent.variant` and `OutputVariant.outputRawStar_variant`. -/
+theorem Term.exists_rename_of_mutual_instances {n : Nat} {a b : Fin n → Term σ}
+    {s t : Nat → Term σ} (hs : ∀ k, Term.subst s (a k) = b k)
+    (ht : ∀ k, Term.subst t (b k) = a k) :
+    ∃ ρ : VariablePermutation, ∀ k, Term.rename ρ.forward (a k) = b k := by
+  let code : Term σ → Nat := fun
+    | .var y => y
+    | .app _ _ => 0
+  have hvar : ∀ k x, (a k).HasVar x → s x = .var (code (s x)) ∧ t (code (s x)) = .var x := by
+    intro k x hx
+    obtain ⟨y, hy, hty⟩ := Term.subst_roundTrip_var s t (by rw [hs, ht]) hx
+    rw [hy]
+    exact ⟨rfl, hty⟩
+  let L : List (Nat × Nat) := (List.finRange n).flatMap fun k =>
+    (a k).varList.map fun x => (x, code (s x))
+  have hmem : ∀ p ∈ L, ∃ k, (a k).HasVar p.1 ∧ p.2 = code (s p.1) := by
+    intro p hp
+    obtain ⟨k, -, hk⟩ := List.mem_flatMap.mp hp
+    obtain ⟨x, hx, rfl⟩ := List.mem_map.mp hk
+    exact ⟨k, Term.hasVar_of_mem_varList hx, rfl⟩
+  have hL : ∀ p ∈ L, ∀ q ∈ L, p.1 = q.1 ↔ p.2 = q.2 := by
+    intro p hp q hq
+    obtain ⟨k, hk, hpc⟩ := hmem p hp
+    obtain ⟨k', hk', hqc⟩ := hmem q hq
+    constructor
+    · intro h
+      rw [hpc, hqc, h]
+    · intro h
+      have h1 := (hvar k _ hk).2
+      have h2 := (hvar k' _ hk').2
+      rw [← hpc, h] at h1
+      rw [← hqc] at h2
+      exact Term.var.inj (h1.symm.trans h2)
+  obtain ⟨ρ, hρ⟩ := VariablePermutation.exists_extending L hL
+  refine ⟨ρ, fun k => ?_⟩
+  rw [Term.rename_eq_subst, ← hs k]
+  refine Term.subst_congr_hasVar _ _ fun x hx => ?_
+  have hp : (x, code (s x)) ∈ L := List.mem_flatMap.mpr
+    ⟨k, List.mem_finRange k, List.mem_map.mpr ⟨x, Term.mem_varList hx, rfl⟩⟩
+  have hρx : ρ.forward x = code (s x) := hρ _ hp
+  show Term.var (ρ.forward x) = s x
+  rw [hρx]
+  exact (hvar k x hx).1.symm
+
+/-! ## Residuals of presentations -/
+
+section Residuals
+
+variable {Ψ : Constellation σ} {B : Bool → Nat → Prop}
+
+/-- **Two principal solutions of one diagram give isomorphic labelled residuals**: the labels
+are the same, and the values are mutual instances
+(`DiagramOver.PrincipalProblemSolution.actualisations_mutual_instances`, reified by
+`ScopedTerm.toSource_subst`), so one permutation of the variables renames the ones into the
+others (`Term.exists_rename_of_mutual_instances`). The positions stay. -/
+theorem DiagramOver.labelledResidual_iso (label : Nat → Nat → Term σ) (δ : DiagramOver Ψ B)
+    (u v : δ.PrincipalProblemSolution) :
+    (δ.labelledResidual label u).Iso (δ.labelledResidual label v) := by
+  obtain ⟨⟨μ, hμ⟩, ⟨ν, hν⟩⟩ := u.actualisations_mutual_instances v
+  obtain ⟨ρ, hρ⟩ := Term.exists_rename_of_mutual_instances
+    (a := (δ.labelledResidual label u).value) (b := (δ.labelledResidual label v).value)
+    (fun k => (ScopedTerm.toSource_subst _ μ _).symm.trans
+      (congrArg (ScopedTerm.toSource _) (hμ _)))
+    (fun k => (ScopedTerm.toSource_subst _ ν _).symm.trans
+      (congrArg (ScopedTerm.toSource _) (hν _)))
+  exact ⟨IndexBijection.identity _, ρ, hρ,
+    fun _ => ⟨VariablePermutation.identity, Term.rename_id _⟩⟩
+
+/-- **Isomorphic diagrams give isomorphic labelled residuals**, with the first's principal
+solution transported to the second (`DiagramOverIsomorphism.principalProblemSolution_transport`):
+the free ports correspond along the isomorphism, with variant values
+(`DiagramOverIsomorphism.outputVariantMap`), at the same star index (the isomorphism's
+`starLabel`) and position, so with the same labels. -/
+theorem DiagramOverIsomorphism.labelledResidual_iso {δ ε : DiagramOver Ψ B}
+    (h : DiagramOverIsomorphism δ ε) (ρ : Nat → VariablePermutation)
+    (hraw : renameRawConstellation ρ δ.raw = ε.raw) (label : Nat → Nat → Term σ)
+    (u : δ.PrincipalProblemSolution) :
+    (δ.labelledResidual label u).Iso
+      (ε.labelledResidual label (h.principalProblemSolution_transport ρ hraw u)) := by
+  let m := h.outputVariantMap ρ hraw u δ.freePortOrder ε.freePortOrder
+  refine ⟨m.rays, m.permutation, m.maps, fun k => ⟨VariablePermutation.identity, ?_⟩⟩
+  change Term.rename id
+      (label (δ.diagram.presentation.map.vertex (δ.freePortOrder.forward k).val.vertex)
+        (δ.freePortOrder.forward k).val.position) =
+    label (ε.diagram.presentation.map.vertex (ε.freePortOrder.forward (ε.freePortOrder.backward
+      (h.freePortBijection.forward (δ.freePortOrder.forward k)))).val.vertex)
+      (ε.freePortOrder.forward (ε.freePortOrder.backward
+        (h.freePortBijection.forward (δ.freePortOrder.forward k)))).val.position
+  rw [Term.rename_id, ε.freePortOrder.rightInv]
+  exact congrArg (fun v => label v (δ.freePortOrder.forward k).val.position)
+    (h.starLabel (δ.freePortOrder.forward k).val.vertex)
+
+/-- **Two presentations of one source diagram give equivalent outputs**: diagrams with the same
+source diagram are isomorphic, keeping star indices and positions, and their raw presentations
+differ by renaming each star (`quotientOfRaw_eq_iff_renaming`); a principal solution transported
+along the isomorphism has an equivalent actualisation
+(`DiagramOverIsomorphism.actualisation_outputEquivalent`), and two principal solutions of one
+diagram have equivalent ones
+(`DiagramOver.PrincipalProblemSolution.actualisation_outputEquivalent`). The presentation-level
+core of the library's
+`RayInjectiveCorrectSaturatedDiagram.Presentation.output_equivalent`, which needs neither
+saturation nor correctness. -/
+theorem DiagramOver.actualisation_outputEquivalent_of_sourceDiagramOf_eq {δ ε : DiagramOver Ψ B}
+    (hclass : sourceDiagramOf δ = sourceDiagramOf ε) (u : δ.PrincipalProblemSolution)
+    (v : ε.PrincipalProblemSolution) : OutputEquivalent u.actualisation v.actualisation := by
+  obtain ⟨h⟩ := Quotient.exact hclass
+  obtain ⟨ρ, hraw⟩ := (quotientOfRaw_eq_iff_renaming δ.raw ε.raw).mp
+    (δ.identifies.trans ε.identifies.symm)
+  exact (h.actualisation_outputEquivalent ρ hraw u).trans
+    ((h.principalProblemSolution_transport ρ hraw u).actualisation_outputEquivalent v)
+
+/-- **Two presentations of one source diagram give isomorphic labelled residuals**, for labels
+read at star indices and positions: the first residual is isomorphic to the second diagram's
+under the transported solution (`DiagramOverIsomorphism.labelledResidual_iso`), and that to the
+second residual (`DiagramOver.labelledResidual_iso`). The labelled form of
+`DiagramOver.actualisation_outputEquivalent_of_sourceDiagramOf_eq`. -/
+theorem DiagramOver.labelledResidual_iso_of_sourceDiagramOf_eq (label : Nat → Nat → Term σ)
+    {δ ε : DiagramOver Ψ B} (hclass : sourceDiagramOf δ = sourceDiagramOf ε)
+    (u : δ.PrincipalProblemSolution) (v : ε.PrincipalProblemSolution) :
+    (δ.labelledResidual label u).Iso (ε.labelledResidual label v) := by
+  obtain ⟨h⟩ := Quotient.exact hclass
+  obtain ⟨ρ, hraw⟩ := (quotientOfRaw_eq_iff_renaming δ.raw ε.raw).mp
+    (δ.identifies.trans ε.identifies.symm)
+  exact (h.labelledResidual_iso ρ hraw label u).trans (ε.labelledResidual_iso label _ v)
+
+end Residuals
+
+namespace EnrichedClass
+
+variable {X : EnrichedObject σ} {B : Bool → Nat → Prop} {κ : EnrichedClass X B}
+
+/-- **Every two presentations of a class give equivalent outputs**
+(`DiagramOver.actualisation_outputEquivalent_of_sourceDiagramOf_eq`). -/
+theorem Presentation.output_equivalent (P Q : κ.Presentation) :
+    OutputEquivalent P.solution.actualisation Q.solution.actualisation :=
+  DiagramOver.actualisation_outputEquivalent_of_sourceDiagramOf_eq
+    (P.represents.trans Q.represents.symm) P.solution Q.solution
+
+/-- **Every two presentations of a class give the same entry**: the values of a residual are
+the library's output star (`DiagramOver.labelledResidual_values`), and equivalent outputs give
+variant stars (`OutputEquivalent.variant`, `OutputVariant.outputRawStar_variant`). -/
+theorem Presentation.entry_eq (P Q : κ.Presentation) :
+    (Quotient.mk _ P.residual.values : UnorderedAlphaStar σ) = Quotient.mk _ Q.residual.values :=
+  Quotient.sound ((P.output_equivalent Q).variant.outputRawStar_variant
+    P.diagram.freePortOrder Q.diagram.freePortOrder _ _)
+
+/-- **Every two presentations of a class give isomorphic residuals**
+(`DiagramOver.labelledResidual_iso_of_sourceDiagramOf_eq`). Not equal ones: their free ports may
+be listed in other orders, and their values and labels renamed. -/
+theorem Presentation.residual_iso (P Q : κ.Presentation) : P.residual.Iso Q.residual :=
+  DiagramOver.labelledResidual_iso_of_sourceDiagramOf_eq X.label
+    (P.represents.trans Q.represents.symm) P.solution Q.solution
+
+/-- **Any one presentation determines the entry.** -/
+theorem hasEntry_iff (P : κ.Presentation) {s : UnorderedAlphaStar σ} :
+    κ.HasEntry s ↔ (Quotient.mk _ P.residual.values : UnorderedAlphaStar σ) = s :=
+  ⟨fun ⟨Q, hQ⟩ => (P.entry_eq Q).trans hQ, fun h => ⟨P, h⟩⟩
+
+/-- **A class has one entry.** -/
+theorem HasEntry.unique {s s' : UnorderedAlphaStar σ} (h : κ.HasEntry s) (h' : κ.HasEntry s') :
+    s = s' :=
+  let ⟨P, hP⟩ := h
+  hP.symm.trans ((hasEntry_iff P).mp h')
+
+/-- **Any one presentation determines the labelled entries**: they are the labelled stars
+isomorphic to its residual. -/
+theorem hasLabelledEntry_iff (P : κ.Presentation) {s : LabelledStar σ} :
+    κ.HasLabelledEntry s ↔ P.residual.Iso s :=
+  ⟨fun ⟨Q, hQ⟩ => (P.residual_iso Q).trans hQ, fun h => ⟨P, h⟩⟩
+
+/-- **Labelled entries are closed under isomorphism.** -/
+theorem HasLabelledEntry.of_iso {s s' : LabelledStar σ} (h : κ.HasLabelledEntry s)
+    (h' : s.Iso s') : κ.HasLabelledEntry s' :=
+  let ⟨P, hP⟩ := h
+  ⟨P, hP.trans h'⟩
+
+/-- **A class's labelled entries are isomorphic.** -/
+theorem HasLabelledEntry.iso {s s' : LabelledStar σ} (h : κ.HasLabelledEntry s)
+    (h' : κ.HasLabelledEntry s') : s.Iso s' :=
+  let ⟨P, hP⟩ := h
+  hP.symm.trans ((hasLabelledEntry_iff P).mp h')
+
+/-- **The values of a labelled entry are the entry.** -/
+theorem HasLabelledEntry.hasEntry {s : LabelledStar σ} (h : κ.HasLabelledEntry s) :
+    κ.HasEntry (Quotient.mk _ s.values) :=
+  let ⟨P, hP⟩ := h
+  ⟨P, Quotient.sound hP.values_variant⟩
+
+end EnrichedClass
+
+/-! ## The union's lookups -/
+
+namespace EnrichedObject
+
+variable (X Y : EnrichedObject σ)
+
+/-- **At an even index, the label of `X ⊎ Y` is `X`'s at half of it.** -/
+theorem union_label_of_even {k : Nat} (hk : k % 2 = 0) (pos : Nat) :
+    (X.union Y).label k pos = X.label (k / 2) pos := by
+  show (if k % 2 = 0 then X.label (k / 2) pos else Y.label (k / 2) pos) = _
+  rw [ite_eq_left hk]
+
+/-- **At an odd index, it is `Y`'s.** -/
+theorem union_label_of_odd {k : Nat} (hk : k % 2 = 1) (pos : Nat) :
+    (X.union Y).label k pos = Y.label (k / 2) pos := by
+  show (if k % 2 = 0 then X.label (k / 2) pos else Y.label (k / 2) pos) = _
+  rw [ite_eq_right (by omega)]
+
+/-- **The label of `X ⊎ Y` at `2i` is `X`'s at `i`.** -/
+theorem union_label_even (i pos : Nat) : (X.union Y).label (2 * i) pos = X.label i pos := by
+  rw [X.union_label_of_even Y (by omega), show 2 * i / 2 = i by omega]
+
+/-- **The label of `X ⊎ Y` at `2i + 1` is `Y`'s at `i`.** -/
+theorem union_label_odd (i pos : Nat) : (X.union Y).label (2 * i + 1) pos = Y.label i pos := by
+  rw [X.union_label_of_odd Y (by omega), show (2 * i + 1) / 2 = i by omega]
+
+/-- **The rays of `X ⊎ Y` at `2i` are those of `X` at `i`**: the same star, so the same values
+and positions, and the same labels (`union_label_even`). -/
+def unionRayEven (i : Nat) :
+    IndexBijection (IndexedRay X.values i) (IndexedRay (X.union Y).values (2 * i)) where
+  forward r := ⟨r.count, r.star, (X.values.disjointUnion_even Y.values i).trans r.found, r.index⟩
+  backward r :=
+    ⟨r.count, r.star, (X.values.disjointUnion_even Y.values i).symm.trans r.found, r.index⟩
+  leftInv _ := rfl
+  rightInv _ := rfl
+
+/-- **The rays of `X ⊎ Y` at `2i + 1` are those of `Y` at `i`**, with the same labels
+(`union_label_odd`). -/
+def unionRayOdd (i : Nat) :
+    IndexBijection (IndexedRay Y.values i) (IndexedRay (X.union Y).values (2 * i + 1)) where
+  forward r := ⟨r.count, r.star, (X.values.disjointUnion_odd Y.values i).trans r.found, r.index⟩
+  backward r :=
+    ⟨r.count, r.star, (X.values.disjointUnion_odd Y.values i).symm.trans r.found, r.index⟩
+  leftInv _ := rfl
+  rightInv _ := rfl
+
+/-- The ray of `X ⊎ Y` at `2i` that a ray of `X` gives has its value. -/
+theorem unionRayEven_value {i : Nat} (r : IndexedRay X.values i) :
+    ((X.unionRayEven Y i).forward r).value = r.value :=
+  rfl
+
+/-- And its position. -/
+theorem unionRayEven_index {i : Nat} (r : IndexedRay X.values i) :
+    ((X.unionRayEven Y i).forward r).index.val = r.index.val :=
+  rfl
+
+/-- And its label. -/
+theorem unionRayEven_label {i : Nat} (r : IndexedRay X.values i) :
+    (X.union Y).label (2 * i) ((X.unionRayEven Y i).forward r).index.val =
+      X.label i r.index.val :=
+  X.union_label_even Y i _
+
+/-- The ray of `X ⊎ Y` at `2i + 1` that a ray of `Y` gives has its value. -/
+theorem unionRayOdd_value {i : Nat} (r : IndexedRay Y.values i) :
+    ((X.unionRayOdd Y i).forward r).value = r.value :=
+  rfl
+
+/-- And its position. -/
+theorem unionRayOdd_index {i : Nat} (r : IndexedRay Y.values i) :
+    ((X.unionRayOdd Y i).forward r).index.val = r.index.val :=
+  rfl
+
+/-- And its label. -/
+theorem unionRayOdd_label {i : Nat} (r : IndexedRay Y.values i) :
+    (X.union Y).label (2 * i + 1) ((X.unionRayOdd Y i).forward r).index.val =
+      Y.label i r.index.val :=
+  X.union_label_odd Y i _
+
+/-- **A ray of `X ⊎ Y` at `k` is a ray of `X` or of `Y` at `k / 2`**, as `k` is even or odd,
+with the same value and position. -/
+theorem union_ray_cases {k : Nat} (r : IndexedRay (X.union Y).values k) :
+    (k % 2 = 0 ∧ ∃ r' : IndexedRay X.values (k / 2),
+        r'.value = r.value ∧ r'.index.val = r.index.val) ∨
+      (k % 2 = 1 ∧ ∃ r' : IndexedRay Y.values (k / 2),
+        r'.value = r.value ∧ r'.index.val = r.index.val) := by
+  have hfound := r.found
+  change (if k % 2 = 0 then X.values (k / 2) else Y.values (k / 2)) = _ at hfound
+  rcases Nat.mod_two_eq_zero_or_one k with hk | hk
+  · rw [ite_eq_left hk] at hfound
+    exact Or.inl ⟨hk, ⟨r.count, r.star, hfound, r.index⟩, rfl, rfl⟩
+  · rw [ite_eq_right (by omega)] at hfound
+    exact Or.inr ⟨hk, ⟨r.count, r.star, hfound, r.index⟩, rfl, rfl⟩
+
+/-- **The labels of `X ⊎ Y` are those of `X` and those of `Y`.** -/
+theorem isLabel_union_iff {ℓ : Term σ} : (X.union Y).IsLabel ℓ ↔ X.IsLabel ℓ ∨ Y.IsLabel ℓ := by
+  constructor
+  · rintro ⟨k, r, rfl⟩
+    rcases X.union_ray_cases Y r with ⟨hk, r', -, hi⟩ | ⟨hk, r', -, hi⟩
+    · exact Or.inl ⟨k / 2, r', by rw [hi, X.union_label_of_even Y hk]⟩
+    · exact Or.inr ⟨k / 2, r', by rw [hi, X.union_label_of_odd Y hk]⟩
+  · rintro (⟨i, r, rfl⟩ | ⟨i, r, rfl⟩)
+    · exact ⟨2 * i, (X.unionRayEven Y i).forward r, X.union_label_even Y i _⟩
+    · exact ⟨2 * i + 1, (X.unionRayOdd Y i).forward r, X.union_label_odd Y i _⟩
+
+variable {X Y}
+
+/-- **A union of objects with objective values has objective values**
+(`RawConstellation.Objective.disjointUnion`). -/
+theorem union_objective (hX : X.values.Objective) (hY : Y.values.Objective) :
+    (X.union Y).values.Objective :=
+  RawConstellation.Objective.disjointUnion hX hY
+
+/-- **A union of objects meeting (W1) meets (W1)**: each ray is one of a side, with its label. -/
+theorem union_wellLabelled (hX : X.WellLabelled) (hY : Y.WellLabelled) :
+    (X.union Y).WellLabelled := by
+  intro k r
+  rcases X.union_ray_cases Y r with ⟨hk, r', hv, hi⟩ | ⟨hk, r', hv, hi⟩
+  · rw [X.union_label_of_even Y hk, ← hv, ← hi]
+    exact hX r'
+  · rw [X.union_label_of_odd Y hk, ← hv, ← hi]
+    exact hY r'
+
+/-- **A union of objects in which no colour of `A` occurs has none.** -/
+theorem union_avoids {A : Bool → Nat → Prop} (hX : X.Avoids A) (hY : Y.Avoids A) :
+    (X.union Y).Avoids A := by
+  refine ⟨fun r => ?_, fun t ht => ht.elim (hX.2 t) (hY.2 t)⟩
+  rcases X.union_ray_cases Y r with ⟨hk, r', hv, hi⟩ | ⟨hk, r', hv, hi⟩
+  · rw [X.union_label_of_even Y hk, ← hv, ← hi]
+    exact hX.1 r'
+  · rw [X.union_label_of_odd Y hk, ← hv, ← hi]
+    exact hY.1 r'
+
+end EnrichedObject
 
 /-! ## Sanity checks
 
