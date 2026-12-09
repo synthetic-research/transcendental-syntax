@@ -2633,14 +2633,23 @@ in $B$. Then
   \Ex_{A \cup B}(\Hide_B(\iota(\Phi)) \uplus \iota(\Phi')) \eqE
   \Ex_{A \cup B}(\Phi \uplus \Phi'),
 \]
-with no hypothesis on $\Phi$, and $\eqN$ holds under \RigP{B}{A \cup B}.
+with no hypothesis on $\Phi$ beyond objectivity (in particular, no semantic
+separation or normalisation for $B$), and $\eqN$ holds under
+\RigP{B}{A \cup B}.
 \end{proposition}
 % status: an instance of Theorem thm:HA, with X = iota(Phi), hidden
 % selection B, final selection A union B and W = iota(Phi'), and of
 % Proposition prop:embedding; checked as such by the coordinator, and
 % confirmed by an adversarial check (record 7529192664). The note's Proposition
 % 9.2, Proposition H of its "For the paper". It replaces this draft's
-% earlier remark (MS, no record).
+% earlier remark (MS, no record). Lean, main branch (#607, record
+% 7554208649): entries_hide_embed_union on sets and
+% classesWithEntry_hide_embed_union on counts, in EnrichedExecutionCorollaries,
+% with the library's plain execution of Phi + Phi' on the right, by that route.
+% They use neither the disjointness of A and B nor any hypothesis on Phi
+% beyond objectivity. The wording "beyond objectivity" follows the review of
+% #607 (comment 7554368506): Phi is objective by hypothesis, and what Phi does
+% not need is the plain law's semantic separation and normalisation.
 
 This is an analogue, in the enriched calculus, of ES2022's Lemma~3.17. It shows
 that the law can be recovered by changing how execution is represented, not by
@@ -2875,7 +2884,16 @@ labelled stars.
 % status: immediate from Theorem thm:HA, applied three times, which the
 % coordinator checked (record 7527128604); the same chain is SPEC's proof of
 % Theorem thm:algebra(ii) on sets. This draft's earlier conditional remark
-% (MS, no record), now unconditional.
+% (MS, no record), now unconditional. Lean, main branch (#607, record
+% 7554208649), in EnrichedExecutionCorollaries: hide_hide_entriesAgree (the
+% chain, for every W admissible for A union D), hide_hide_contextEquivE (the
+% two hidings are equivalent on sets for A union D), and ContextEquivE.hide
+% and ContextEquivE.hide_colour (the congruence, for any selection closed
+% under op and for one colour with both polarities). They take X with
+% objective values, (W1) and objective templates, which Definition
+% def:enriched gives, and need neither A and D disjoint nor the counts. The
+% admissible contexts of Definition def:ctx-equiv carry the context's side of
+% HA's hypotheses, so the equivalence is concluded as defined.
 
 Plain contexts are as strong as enriched ones when they may use fresh colours:
 then the equivalences of Definition~\ref{def:ctx-equiv} are the same whether
