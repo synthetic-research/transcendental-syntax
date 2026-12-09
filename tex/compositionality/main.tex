@@ -6,11 +6,12 @@
 % 5991ff9d by the coordinator, 2026-12-09).
 %
 % Conventions of this draft.
-% - The preamble uses only standard packages (amsmath, amssymb, amsthm,
-%   booktabs, array, longtable, tabularx, hyperref). The file is plain ASCII.
-%   It compiles with pdfLaTeX and BibTeX from Debian 13's TeX Live packages
-%   (pdfTeX 1.40.26) with no error, no warning and no overfull box; five
-%   lines are slightly loose (underfull, badness at most 1810).
+% - The preamble uses only standard packages (mathpazo, microtype, amsmath,
+%   amssymb, amsthm, booktabs, array, longtable, tabularx, cite, hyperref).
+%   The file is plain ASCII. It compiles with pdfLaTeX and BibTeX from Debian
+%   13's TeX Live packages (pdfTeX 1.40.26) with no error, no warning and no
+%   overfull box, and embeds outline fonts only; two lines are slightly loose
+%   (underfull, badness at most 1448).
 % - After each theorem, proposition, lemma, corollary, fact, claim and
 %   conjecture, a comment gives its status:
 %     % status: Lean <declaration>
@@ -37,6 +38,13 @@
 %   thesis and for Maestracci--Seiller 2026 they are the PDF page minus one.
 
 \documentclass[11pt,a4paper]{article}
+% Palatino for text and mathematics, with true small capitals, and a little
+% more leading for its larger letters. Its text-companion symbols (the
+% section sign, the bullet) are outline fonts, unlike Computer Modern's in
+% this installation. microtype evens out the spacing.
+\usepackage[sc]{mathpazo}
+\linespread{1.05}
+\usepackage{microtype}
 
 \usepackage{amsmath}
 \usepackage{amssymb}
@@ -2857,9 +2865,9 @@ object. Then
 \[
   \Hide_D(\Hide_A(X)) \approx_{\mathrm{set}} \Hide_{A \cup D}(X),
 \]
-and both have the obligations $O(X)$. Moreover,
-$\Hide_D(\Hide_A(X)) \approx \Hide_{A \cup D}(X)$ if and only if the expansion
-of Theorem~\ref{thm:HA}, for $B = A \cup D$ and $W$ empty, is injective over
+and both have the obligations $O(X)$. Moreover, the two are $\approx$ if and
+only if the expansion of Theorem~\ref{thm:HA}, for $B = A \cup D$ and $W$
+empty, is injective over
 each labelled entry that only finitely many classes in $\Cl_{A \cup D}(X)$
 have. In particular they are $\approx$ when every automorphism of every class
 in $\Cl_A(X)$ fixes its free ports with a colour in $D$. The same holds with
@@ -2903,10 +2911,12 @@ under $\op$.
   $P \cup \{c\}$; the same holds for $\equivN$ when $X$ and $Y$ both satisfy
   \RigP{\{c\}}{\mathcal{C}}, where $\mathcal{C}$ is the set of all colours.
 \item[(iii)] \emph{Coherence.} If $A \cap D = \emptyset$, then
-  $\Hide_D(\Hide_A(X)) \approx_{\mathrm{set}} \Hide_{A \cup D}(X)
-  \approx_{\mathrm{set}} \Hide_A(\Hide_D(X))$, with the same obligations; the
-  first relation is $\approx$ when the classes in $\Cl_A(X)$ are rigid on their
-  free ports with a colour in $D$.
+  \[
+    \Hide_D(\Hide_A(X)) \approx_{\mathrm{set}} \Hide_{A \cup D}(X)
+    \approx_{\mathrm{set}} \Hide_A(\Hide_D(X)),
+  \]
+  with the same obligations; the first relation is $\approx$ when the classes
+  in $\Cl_A(X)$ are rigid on their free ports with a colour in $D$.
 \item[(iv)] \emph{Staging.} For a module $\Psi$ with private colours $P$ and a
   public colour $c$, $\Hide_c(\Exh_P(\Psi)) \approx_{\mathrm{set}}
   \Exh_{P \cup \{c\}}(\Psi)$, hence the two are $\equivE$, and they are $\approx$
@@ -2921,10 +2931,14 @@ under $\op$.
   $\approx$ when the classes of $X \uplus Y \uplus Z$ for $C$ are rigid on their
   free ports with a colour in $D$, and those for $D$ on their free ports with a
   colour in $C$.
-\item[(vi)] \emph{Idempotence.} $\Hide_A(\Hide_A(X)) = \Hide_A(X)$. For a
-  module, $\Hide_P(\Exh_P(\Psi)) \approx \Exh_P(\Psi)$, with the same
-  obligations: hiding the private colours again adds only inert templates to
-  the support.
+\item[(vi)] \emph{Idempotence.}
+  \[
+    \Hide_A(\Hide_A(X)) = \Hide_A(X)
+    \qquad\text{and}\qquad
+    \Hide_P(\Exh_P(\Psi)) \approx \Exh_P(\Psi)
+  \]
+  for a module $\Psi$, the second with the same obligations: hiding the
+  private colours again adds only inert templates to the support.
 \end{enumerate}
 Without the rigidity hypotheses, the relations of (iii) to (v) need not be
 $\approx$ (Example~\ref{ex:hiding-twice}). Whether $\equivN$ is a congruence
@@ -3046,8 +3060,11 @@ exhibit, competition being another (Proposition~\ref{prop:classification}).
 
 \begin{remark}[What adequacy gives by itself]\label{rem:adequacy-gives}
 Three applications of Theorem~\ref{thm:HA} give
-$\Ex(\Hide_D(\Hide_A(X)) \uplus W) \eqE \Ex(X \uplus W) \eqE
-\Ex(\Hide_{A \cup D}(X) \uplus W)$ for every $W$ free of $A \cup D$, so
+\[
+  \Ex(\Hide_D(\Hide_A(X)) \uplus W) \eqE \Ex(X \uplus W) \eqE
+  \Ex(\Hide_{A \cup D}(X) \uplus W)
+\]
+for every $W$ free of $A \cup D$, so
 $\Hide_D \circ \Hide_A$ and $\Hide_{A \cup D}$ are $\equivE$; and, as in the
 proof of Theorem~\ref{thm:algebra}(ii), $\equivE$ is a congruence for hiding.
 Proposition~\ref{prop:coherence} is stronger: the two hidings have the same
@@ -3399,11 +3416,15 @@ Theorem~\ref{thm:C1star} separates it on counts. On sets both outcomes occur.
   $\Ex(E_\ell^{\mathrm{lab}} \uplus \iota(T))$ have the same entries for every
   context $T$.
 \item \emph{The swap wire is separated.} Let
-  $\Psi := [-c(X, Y), +b(Y, X)] + [-b(U, V), +c(U, V)]$, with $b$ private, $c$
-  public, and $\ell$ the link between $+c(U, V)$ and $-c(X, Y)$; every class
-  of $\Psi$ is a closed cycle. Against
-  $T := [+c(Z_1, Z_2), m(Z_1, Z_2)] + [-c(W_1, W_2), n(W_1, W_2)]$, with $m$ and
-  $n$ uncoloured, a chain through an odd number of copies of $\Psi$ swaps the
+  \[
+    \Psi := [-c(X, Y), +b(Y, X)] + [-b(U, V), +c(U, V)],
+  \]
+  with $b$ private, $c$ public, and $\ell$ the link between $+c(U, V)$ and
+  $-c(X, Y)$; every class of $\Psi$ is a closed cycle. Against
+  \[
+    T := [+c(Z_1, Z_2), m(Z_1, Z_2)] + [-c(W_1, W_2), n(W_1, W_2)],
+  \]
+  with $m$ and $n$ uncoloured, a chain through an odd number of copies of $\Psi$ swaps the
   two arguments, so the union has the entry
   $[m(Z_1, Z_2), n(Z_2, Z_1)]$. On the executed sides the two rays of $T$ can
   only be linked directly, which gives $[m(Z_1, Z_2), n(Z_1, Z_2)]$ and not
