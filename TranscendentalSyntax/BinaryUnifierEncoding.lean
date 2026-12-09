@@ -1,5 +1,5 @@
 import TranscendentalSyntax.ScopedReification
-import TranscendentalSyntax.FiniteModel.TotalExecutableUnifier
+import TranscendentalSyntax.Terms.TotalExecutableUnifier
 
 /-!
 # Compiling source terms for the certified binary unifier
@@ -10,7 +10,7 @@ bridge): encoding, substitution compatibility, and transfer to the solver.
 The finite model's total unifier accepts a binary free term algebra,
 not Eng–Seiller's arbitrary-arity scoped first-order terms. We
 compile each application to a tagged head and an exact-length list of
-encoded children, using a DISTINCT terminator atom. Distinct source
+encoded children, using a DISTINCT terminator symbol. Distinct source
 colours/polarities are retained in the tag.
 
 The variable encoder is any injective ScopeCode, including the existing
@@ -36,7 +36,7 @@ binary spine, terminated by a tag DISTINCT from every source head. -/
 def ScopedTerm.encodeBinaryArgs (xs : List (BinarySyntax σ)) :
     BinarySyntax σ :=
   xs.foldr TranscendentalSyntax.Term.pair
-    (TranscendentalSyntax.Term.atom none)
+    (TranscendentalSyntax.Term.symbol none)
 
 /-- Exact source-head tagging plus an arity-length list of encoded
 children. This retains all signed-head polarity, arbitrary arity,
@@ -45,7 +45,7 @@ def ScopedTerm.encodeBinary (code : ScopeCode V) :
     ScopedTerm σ V → BinarySyntax σ
   | .var v x => .var (code.encode v x)
   | .app head args =>
-      .pair (.atom (some head))
+      .pair (.symbol (some head))
         (encodeBinaryArgs (List.ofFn
           (fun i : Fin head.arity => encodeBinary code (args i))))
 
@@ -116,18 +116,18 @@ theorem ScopedTerm.encodeBinary_subst
       exact (encodeBinarySubstitution_on code θ v x).symm
   | app head args ih =>
       change TranscendentalSyntax.Term.pair
-        (TranscendentalSyntax.Term.atom (some head))
+        (TranscendentalSyntax.Term.symbol (some head))
         (encodeBinaryArgs (List.ofFn
           (fun i : Fin head.arity =>
             encodeBinary code (ScopedTerm.subst θ (args i))))) =
         TranscendentalSyntax.Term.pair
-          (TranscendentalSyntax.Term.atom (some head))
+          (TranscendentalSyntax.Term.symbol (some head))
           (TranscendentalSyntax.Term.subst
             (encodeBinarySubstitution code θ)
             (encodeBinaryArgs (List.ofFn
               (fun i : Fin head.arity => encodeBinary code (args i)))))
       apply congrArg (TranscendentalSyntax.Term.pair
-        (TranscendentalSyntax.Term.atom (some head)))
+        (TranscendentalSyntax.Term.symbol (some head)))
       rw [binarySubst_encodeArgs]
       simp only [List.map_ofFn]
       apply congrArg encodeBinaryArgs

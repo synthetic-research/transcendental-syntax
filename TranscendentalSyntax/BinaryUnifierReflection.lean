@@ -84,7 +84,7 @@ theorem ScopedTerm.reflect_binarySubst_of_encodedResult
       cases u with
       | var w y =>
           change TranscendentalSyntax.Term.pair
-            (.atom (some head))
+            (.symbol (some head))
             (TranscendentalSyntax.Term.subst ν
               (encodeBinaryArgs (List.ofFn
                 (fun i : Fin head.arity => encodeBinary code (args i))))) =
@@ -92,12 +92,12 @@ theorem ScopedTerm.reflect_binarySubst_of_encodedResult
           cases h
       | app other rest =>
           change TranscendentalSyntax.Term.pair
-            (.atom (some head))
+            (.symbol (some head))
             (TranscendentalSyntax.Term.subst ν
               (encodeBinaryArgs (List.ofFn
                 (fun i : Fin head.arity => encodeBinary code (args i))))) =
             TranscendentalSyntax.Term.pair
-              (.atom (some other))
+              (.symbol (some other))
               (encodeBinaryArgs (List.ofFn
                 (fun i : Fin other.arity => encodeBinary code (rest i)))) at h
           injection h with hh hr

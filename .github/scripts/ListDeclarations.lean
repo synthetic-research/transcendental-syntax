@@ -4,14 +4,12 @@ import Lean
 # Declarations of the project, for the blueprint ledger check
 
 Prints every module of the project's three libraries (`TranscendentalSyntax.…`,
-`Calibration.…` and `Experiments.…`, the bridge and the FiniteModel modules it
-imports included) on a line of its own, followed by one line
+`Calibration.…` and `Experiments.…`) on a line of its own, followed by one line
 `module<TAB>declaration` for each declaration the module adds. A private
 declaration is listed under its user-facing name, with a third field
 `private`. `check_blueprint_ledger.py` reads this list.
 
-Run from the repository root after `lake build` and
-`lake build TranscendentalSyntax.BinaryUnifierCorrespondence`:
+Run from the repository root after `lake build`:
 
     lake env lean --run .github/scripts/ListDeclarations.lean > declarations.tsv
 -/
@@ -26,7 +24,7 @@ def inProject (n : Name) : Bool :=
 def main : IO UInt32 := do
   initSearchPath (← findSysroot)
   let env ← importModules #[{ module := `TranscendentalSyntax }, { module := `Calibration },
-    { module := `Experiments }, { module := `TranscendentalSyntax.BinaryUnifierCorrespondence }] {} 0
+    { module := `Experiments }] {} 0
   let names := env.header.moduleNames
   let out ← IO.getStdout
   for i in [0:names.size] do

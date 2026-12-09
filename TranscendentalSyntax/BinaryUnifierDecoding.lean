@@ -17,7 +17,7 @@ namespace TranscendentalSyntax.SourceStellar
 variable {σ : Signature} {V : Type}
 
 /-- A binary pair-list spine is injective, because its nil sentinel
-is an atom and every nonempty list has an outer pair constructor. -/
+is an symbol and every nonempty list has an outer pair constructor. -/
 theorem ScopedTerm.encodeBinaryArgs_injective
     (xs ys : List (BinarySyntax σ))
     (h : encodeBinaryArgs xs = encodeBinaryArgs ys) :
@@ -27,7 +27,7 @@ theorem ScopedTerm.encodeBinaryArgs_injective
       cases ys with
       | nil => rfl
       | cons y ys =>
-          change TranscendentalSyntax.Term.atom none =
+          change TranscendentalSyntax.Term.symbol none =
             TranscendentalSyntax.Term.pair y (encodeBinaryArgs ys) at h
           cases h
   | cons x xs ih =>
@@ -35,7 +35,7 @@ theorem ScopedTerm.encodeBinaryArgs_injective
       | nil =>
           change TranscendentalSyntax.Term.pair x
             (encodeBinaryArgs xs) =
-            TranscendentalSyntax.Term.atom none at h
+            TranscendentalSyntax.Term.symbol none at h
           cases h
       | cons y ys =>
           change TranscendentalSyntax.Term.pair x
@@ -68,23 +68,23 @@ theorem ScopedTerm.encodeBinary_injective
       | app head args =>
           change TranscendentalSyntax.Term.var (code.encode v x) =
             TranscendentalSyntax.Term.pair
-              (.atom (some head)) _ at hu
+              (.symbol (some head)) _ at hu
           cases hu
   | app head args ih =>
       intro u hu
       cases u with
       | var w y =>
           change TranscendentalSyntax.Term.pair
-            (.atom (some head)) _ =
+            (.symbol (some head)) _ =
             TranscendentalSyntax.Term.var (code.encode w y) at hu
           cases hu
       | app other rest =>
           change TranscendentalSyntax.Term.pair
-            (.atom (some head))
+            (.symbol (some head))
             (encodeBinaryArgs (List.ofFn
               (fun i => encodeBinary code (args i)))) =
             TranscendentalSyntax.Term.pair
-              (.atom (some other))
+              (.symbol (some other))
               (encodeBinaryArgs (List.ofFn
                 (fun i => encodeBinary code (rest i)))) at hu
           injection hu with hh hr
@@ -108,7 +108,7 @@ theorem ScopedTerm.encodeBinary_injective
 
 /-- A binary term lies inside the arity-correct source grammar
 exactly when it is the image of a source term. This is a substantive
-restriction: bare binary atoms and malformed pair spines do not
+restriction: bare binary symbols and malformed pair spines do not
 automatically belong to the source grammar. -/
 def ScopedTerm.BinaryRepresentable
     (code : ScopeCode V) (b : BinarySyntax σ) : Prop :=
@@ -176,17 +176,17 @@ theorem ScopedTerm.binarySubst_of_encodedImages
       exact hμ v x
   | app head args ih =>
       change TranscendentalSyntax.Term.pair
-        (.atom (some head))
+        (.symbol (some head))
         (TranscendentalSyntax.Term.subst μ
           (encodeBinaryArgs (List.ofFn
             (fun i : Fin head.arity => encodeBinary code (args i))))) =
         TranscendentalSyntax.Term.pair
-          (.atom (some head))
+          (.symbol (some head))
           (encodeBinaryArgs (List.ofFn
             (fun i : Fin head.arity =>
               encodeBinary code (ScopedTerm.subst θ (args i)))))
       apply congrArg (TranscendentalSyntax.Term.pair
-        (TranscendentalSyntax.Term.atom (some head)))
+        (TranscendentalSyntax.Term.symbol (some head)))
       rw [binarySubst_encodeArgs]
       simp only [List.map_ofFn]
       apply congrArg encodeBinaryArgs
@@ -235,23 +235,23 @@ theorem ScopedEquation.binarySolves_reflectRepresentable
         ScopedTerm.binarySubst_of_encodedImages code μ θ hθ q.rhs
   exact ⟨θ, ScopedTerm.encodeBinary_injective code hs⟩
 
-/-- The binary atom used as the argument-list terminator is
+/-- The binary symbol used as the argument-list terminator is
 NOT a well-formed source term, for any source signature or scope.
 Even surjectivity of the variable code cannot remove this genuine
 constructor-grammar obstruction. -/
 theorem ScopedTerm.not_representable_terminator
     (code : ScopeCode V) :
     ¬ BinaryRepresentable code
-      (TranscendentalSyntax.Term.atom none : BinarySyntax σ) := by
+      (TranscendentalSyntax.Term.symbol none : BinarySyntax σ) := by
   rintro ⟨t, ht⟩
   cases t with
   | var v x =>
       change TranscendentalSyntax.Term.var (code.encode v x) =
-        TranscendentalSyntax.Term.atom none at ht
+        TranscendentalSyntax.Term.symbol none at ht
       cases ht
   | app head args =>
-      change TranscendentalSyntax.Term.pair (.atom (some head)) _ =
-        TranscendentalSyntax.Term.atom none at ht
+      change TranscendentalSyntax.Term.pair (.symbol (some head)) _ =
+        TranscendentalSyntax.Term.symbol none at ht
       cases ht
 
 
@@ -366,7 +366,7 @@ theorem ScopedEquation.binarySolution_not_necessarily_representable
   let v : Fin 1 := ⟨0, by omega⟩
   let q : ScopedEquation σ (Fin 1) := ⟨.var v 0, .var v 0⟩
   let μ : Nat → BinarySyntax σ := fun _ =>
-    TranscendentalSyntax.Term.atom none
+    TranscendentalSyntax.Term.symbol none
   refine ⟨q, μ, ?_, ?_⟩
   · intro e he
     have hh : e =
