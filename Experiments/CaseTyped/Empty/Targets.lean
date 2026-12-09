@@ -24,8 +24,10 @@ committed before any proof; some are now proved, elsewhere: conservativity, in
 `CaseTyped.InputEquality.ProbeInclusion`; the empty-sort convention's two, in
 `CaseTyped.Empty.ConventionProofs` (`contextComparison_holds`, `normalisedInstances_holds`); E6 and
 strictness, in `CaseTyped.Empty.HomSetProofs` (`zeroTypeEmpty_holds`, `noTestOutOfEmpty_holds`,
-`relaxedMemberIffExhaustive_holds`, `homSets_holds`, `strictness_holds`); and the trilemma at `∅`,
-in `CaseTyped.Empty.TrilemmaProofs` (`trilemmaAtEmpty_holds`). The others are not proved.
+`relaxedMemberIffExhaustive_holds`, `homSets_holds`, `strictness_holds`); the trilemma at `∅`,
+in `CaseTyped.Empty.TrilemmaProofs` (`trilemmaAtEmpty_holds`); VET's proposition, in
+`CaseTyped.Empty.TrilemmaPassingProofs` (`trilemmaPassingArrows_holds`); and the two blank stars, in
+`CaseTyped.Empty.BlankPairProofs` (`blankPairMeetsAll_holds`). The others are not proved.
 
 **The targets, in the plan's P2 order.**
 0. *Conservativity on the overlap with the base* (`conservativity`; ET's record ll. 85–93; ET's
@@ -58,7 +60,9 @@ in `CaseTyped.Empty.TrilemmaProofs` (`trilemmaAtEmpty_holds`). The others are no
 5. *The trilemma and VET's proposition* (l. 663): `trilemmaAtEmpty` (ET's obstruction R7 at `∅`),
    `trilemmaPassingArrows` (VET's proposition, for every located arrow out of `0` that passes some
    test) and `blankPairMeetsAll` (`[] ⊎ []` refutes ET's broader hypothesis). `trilemmaAtEmpty`
-   is proved, in `CaseTyped.Empty.TrilemmaProofs`.
+   is proved, in `CaseTyped.Empty.TrilemmaProofs`, `trilemmaPassingArrows`, in
+   `CaseTyped.Empty.TrilemmaPassingProofs`, and `blankPairMeetsAll`, in
+   `CaseTyped.Empty.BlankPairProofs`.
 6. *The D1 re-test, from E10* (l. 664's first half), `emptyFibrePullbacks`, **depending on the
    composition chosen**: in M⁰ under Ex⁰, the diagonal of `2` has its pullbacks, with fibre `0` off
    the diagonal, over `(a, b)` and `(b, a)`; and #562's `d1Test` family `ι₁ : 1 → 2` is admitted.
@@ -234,8 +238,8 @@ relocate (`SiteRelocation.relocate`), and the other statements mention a relocat
 `contextComparison`, `normalisedInstances` and `zeroTypeEmpty` (G2.T0; proved);
 `noTestOutOfEmpty`, `relaxedMemberIffExhaustive` and `homSets` (G2.notest; proved);
 `strictness` (G2.strict; proved) and `zeroStrictInitial` (G2.strict);
-`concealedIsSelected`, `absorption` and `zeroCategory` (G2.absorb); `trilemmaAtEmpty`
-(G2.trilemma; proved), `trilemmaPassingArrows` and `blankPairMeetsAll` (G2.trilemma);
+`concealedIsSelected`, `absorption` and `zeroCategory` (G2.absorb); `trilemmaAtEmpty`,
+`trilemmaPassingArrows` and `blankPairMeetsAll` (G2.trilemma; proved);
 `emptyFibrePullbacks` (G2.FinSet, E10). Each row's `given` is the supplied items its statement
 reads. Support (lean target): `zeroLocation` (G2.notest), `closureLocation`, `closureTest` and
 `ClosurePrinciple` (G2.trilemma). Supplied here: nothing.
@@ -542,17 +546,18 @@ def trilemmaAtEmpty : Prop :=
           ClosurePrinciple zero B B ρ₀ ρ₁ (emptyConstellation signature) Fixtures.idArrow E)
 
 /-- **The statement: VET's proposition, the trilemma for every located arrow out of `0` that passes
-some test** (target; ledger G2.trilemma, given S0.*, S1.syntax, S1.wire and S2.zero; VET record
-ll. 42–51: "Let B be inhabited, and let e be a located typed member of ⊢ 0^⊥, B. Assume: id_B ∘ e
-≃_c e and const_a ∘ e ≃_c const_b ∘ e …; (B2) at e, for id_B and for the two constants B → 2, with
-P_sh unchanged. Then e fails every test"; VET report §1.1 (c), ll. 115–131, the hand proof in three
-cases; ET record l. 70): for every inhabited `B`, every member `e` of `⊢ 0^⊥, B` (located and typed,
-with finite support), every relocations of a composite, and constellations `Eid`, `Ea` and `Eb`
-standing for `id_B ∘ e`, `const_a ∘ e` and `const_b ∘ e` under any execution, `a = inl ⋆` and
-`b = inr ⋆` in `2 = 1 + 1`: if `Eid ≃_c e` and `Ea ≃_c Eb`, and GC's closure principle holds at
-`(e, id_B)`, `(e, const_a)` and `(e, const_b)` for those composites with the pole unchanged, then
-`e` fails every interface test at `⊢ 0^⊥, B`. So the three requirements fail together at every
-located arrow out of `0` that passes some test. Not proved here. -/
+some test** (target, proved in `CaseTyped.Empty.TrilemmaPassingProofs`:
+`trilemmaPassingArrows_holds`; ledger G2.trilemma, given S0.*, S1.syntax, S1.wire and S2.zero;
+VET record ll. 42–51: "Let B be inhabited, and let e be a located typed member of ⊢ 0^⊥, B.
+Assume: id_B ∘ e ≃_c e and const_a ∘ e ≃_c const_b ∘ e …; (B2) at e, for id_B and for the two
+constants B → 2, with P_sh unchanged. Then e fails every test"; VET report §1.1 (c), ll. 115–131,
+the hand proof in three cases; ET record l. 70): for every inhabited `B`, every member `e` of
+`⊢ 0^⊥, B` (located and typed, with finite support), every relocations of a composite, and
+constellations `Eid`, `Ea` and `Eb` standing for `id_B ∘ e`, `const_a ∘ e` and `const_b ∘ e` under
+any execution, `a = inl ⋆` and `b = inr ⋆` in `2 = 1 + 1`: if `Eid ≃_c e` and `Ea ≃_c Eb`, and
+GC's closure principle holds at `(e, id_B)`, `(e, const_a)` and `(e, const_b)` for those composites
+with the pole unchanged, then `e` fails every interface test at `⊢ 0^⊥, B`. So the three
+requirements fail together at every located arrow out of `0` that passes some test. -/
 def trilemmaPassingArrows : Prop :=
   ∀ B : ZeroSort, inhabited B = true → ∀ e : RawConstellation signature,
     arrowSequent (arrowQuotientTyping zero B) 0 1 e →
@@ -567,8 +572,9 @@ def trilemmaPassingArrows : Prop :=
         (CoproductContexts.constArrow (inrTerm unitTerm)) Eb →
       ∀ T, TestUniverse (zeroLocation zero B) T → ¬ PSh (zeroLocation zero B) e T
 
-/-- **The statement: `[] ⊎ []` meets all three requirements, and fails every observation** (target;
-ledger G2.trilemma, given S0.*, S1.wire, S2.zero, S2.RA and S2.Ex0; VET record ll. 37–40: "ET's open
+/-- **The statement: `[] ⊎ []` meets all three requirements, and fails every observation** (target,
+proved in `CaseTyped.Empty.BlankPairProofs`: `blankPairMeetsAll_holds`; ledger G2.trilemma, given
+S0.*, S1.wire, S2.zero, S2.RA and S2.Ex0; VET record ll. 37–40: "ET's open
 problem 1 is refuted as stated. Take e = [] ⊎ [], two blank stars. It is a member out of 0 … E8
 holds on the nose, under Ex⁰: h ∘ e = e … (B2) holds under the unchanged pole. Both sides contain
 the two blank stars, so both always fail"; l. 56, corner D: "It is neither RA nor material"; VET
@@ -576,12 +582,12 @@ report §1.1 (c), ll. 94–113; ET record l. 70, "ET's hypothesis, for every loc
 refuted"): for every inhabited `B`,
 1. `[] ⊎ []` (`blanks 2`) is a member of `⊢ 0^⊥, B`, and not RA;
 2. it fails every interface test at `⊢ 0^⊥, B`;
-3. for every R_c-shaped `h : B → C`, at every relocations of a composite, every execution of the cut
-   of `[] ⊎ []` against `h` under Ex⁰ is `[] ⊎ []` on the nose (`~ps`), and GC's closure principle
-   holds at `([] ⊎ [], h)` for it, with the pole unchanged.
+3. for every R_c-shaped `h : B → C`, at every relocation of a composite, every execution of the cut
+   of `[] ⊎ []` against `h` under Ex⁰ is `[] ⊎ []` up to plain-site equivalence (`~ps`), and GC's
+   closure principle holds at `([] ⊎ [], h)` for it, with the pole unchanged.
 So ET's broader hypothesis, the trilemma for every located arrow out of `0`, is false; the trilemma
 stands for `∅` (`trilemmaAtEmpty`) and for the located arrows that pass some test
-(`trilemmaPassingArrows`). Not proved here. -/
+(`trilemmaPassingArrows`). -/
 def blankPairMeetsAll : Prop :=
   ∀ B : ZeroSort, inhabited B = true →
     (arrowSequent (arrowQuotientTyping zero B) 0 1 (blanks 2) ∧

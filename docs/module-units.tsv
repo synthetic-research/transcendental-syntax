@@ -582,6 +582,7 @@ Experiments.CaseTyped.DeterminacyCriterion	deferred	-
 Experiments.CaseTyped.Diagrams	deferred	-
 Experiments.CaseTyped.DirectWitnesses	deferred	-
 Experiments.CaseTyped.DirectWitnessesProofs	deferred	-
+Experiments.CaseTyped.Empty.BlankPairProofs	deferred	-
 Experiments.CaseTyped.Empty.Category	deferred	-
 Experiments.CaseTyped.Empty.Conservativity	deferred	-
 Experiments.CaseTyped.Empty.ContextCalibration	deferred	-
@@ -589,6 +590,7 @@ Experiments.CaseTyped.Empty.ConventionProofs	deferred	-
 Experiments.CaseTyped.Empty.HomSetProofs	deferred	-
 Experiments.CaseTyped.Empty.Regime	deferred	-
 Experiments.CaseTyped.Empty.Targets	deferred	-
+Experiments.CaseTyped.Empty.TrilemmaPassingProofs	deferred	-
 Experiments.CaseTyped.Empty.TrilemmaProofs	deferred	-
 Experiments.CaseTyped.EmptySortCalibration	deferred	-
 Experiments.CaseTyped.EmptyTypeCalibration	deferred	-
