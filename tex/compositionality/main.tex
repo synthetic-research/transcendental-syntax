@@ -45,9 +45,24 @@
 \usepackage{array}
 \usepackage{longtable}
 \usepackage{tabularx}
+% Citations as superscripts, kept before punctuation.
+\usepackage[super,nomove]{cite}
 % Let long addresses break after hyphens too.
 \PassOptionsToPackage{hyphens}{url}
 \usepackage{hyperref}
+\makeatletter
+% cite.sty prints a citation with a note on the line, in brackets: set it
+% as a superscript too, so that [9, p. 17] reads as a superscript 9, p. 17,
+% with the space before it removed as for a citation without a note.
+\def\@cite#1#2{\begingroup\leavevmode
+  \@if@fillglue\lastskip\relax\unskip
+  \@tempcnta\spacefactor\/%
+  \@citess{#1\if@tempswa\@safe@activesfalse\citemid{#2}\fi}%
+  \spacefactor\@tempcnta
+  \endgroup\@restore@auxhandle}
+% The list of references is numbered 1., 2., ... to match.
+\renewcommand\@biblabel[1]{#1.}
+\makeatother
 
 % Table columns: paragraphs set ragged right, of the given width.
 \newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
@@ -115,9 +130,6 @@
   }
 \ExplSyntaxOff
 \newcommand{\leanbreak}{\penalty50\relax}
-% A pointer to the project's research notes: comment #1 on issue 58 of the
-% library's repository.
-\newcommand{\notescite}[1]{\cite[comment~#1]{TSNotes}}
 % A link drawn in words: two linked stars joined by a dash marked with the
 % colour of the link.
 \newcommand{\lk}[1]{\mathrel{\overset{#1}{\text{---}}}}
@@ -509,9 +521,9 @@ and edges that preserves incidence, the labels of vertices and the labels of
 edges, hence positions. A \emph{class} is an isomorphism class of diagrams.
 \end{definition}
 
-This is ES2022's Definition~2.16, which presents a diagram as a graph
-homomorphism into the dependency graph of Definition~2.14
-\cite[pp.~11--12]{EngSeiller2022}.
+This is ES2022's definition of a diagram
+\cite[Def.~2.16, pp.~11--12]{EngSeiller2022}, a graph homomorphism into the
+dependency graph of its Definition~2.14.
 
 \begin{definition}[Ray-injectivity]\label{def:ri}
 A diagram is \emph{ray-injective} when each of its ports carries at most one
@@ -531,7 +543,7 @@ vertices)'' \cite[p.~13]{EngSeiller2022}, whose vertices are the rays of the
 diagram tagged with their stars. Read with occurrences of rays as vertices,
 this leaves no saturated diagram with an edge
 (\lean{not\_structurallySaturated\_of\_edge}); the other literal readings are
-analysed in our audit of the sources \notescite{7522064441} and contradict
+analysed in our audit of the sources \cite{TSNoteSources} and contradict
 the paper's own examples of infinite executions. All diagrams in this paper are
 ray-injective.
 % The source audit's analysis (record 7522064441) of the other literal
@@ -554,8 +566,7 @@ These are Definitions~2.21 and~2.23 of ES2022 \cite[pp.~14--15]{EngSeiller2022},
 whose problem erases colours before unifying, which comes to the same for
 dual objective rays (\lean{DiagramOver.correct2022}). A correct diagram with
 no free port is kept: its actualisation is the empty star $[\,]$. ES2020's
-notion of correctness also asks for a free ray (Definition~25)
-\cite{EngSeiller2020}.
+notion of correctness also asks for a free ray \cite[Def.~25]{EngSeiller2020}.
 
 \begin{definition}[Saturation]\label{def:saturated}
 ES2022 orders diagrams by extension: ``$\delta \sqsubseteq \delta'$ if there
@@ -583,8 +594,8 @@ source of the mechanism we call instantiation (Section~\ref{sec:mechanisms}).
 ES2022 defines execution as
 ``$\Ex_A(\Phi) := \act\mathrm{CSatDiags}_A(\Phi)$, where
 $\act\mathrm{CSatDiags}_A(\Phi) := \{\act\delta \mid \delta \in
-\mathrm{CSatDiags}_A(\Phi)\}$'' \cite[Def.~2.27, p.~17]{EngSeiller2022}, the
-actualisations of the correct saturated diagrams. We write $\Ex(\Phi)$ when
+\mathrm{CSatDiags}_A(\Phi)\}$'', the actualisations of the correct saturated
+diagrams \cite[Def.~2.27, p.~17]{EngSeiller2022}. We write $\Ex(\Phi)$ when
 $A$ is the set of all colour names, and use two presentations.
 \begin{enumerate}
 \item \emph{As a constellation.} For each class $\kappa$ of correct saturated
@@ -763,9 +774,10 @@ same union, $\Ex(\Phi_1 \uplus \Phi_2 \uplus \Phi_3)$. So associativity holds
 when both bracketings are faithful, and fails when exactly one of them is.
 The invariance of orthogonality under execution
 \cite[Lemma~5.2, p.~45]{EngSeiller2022} compares the same observable of $U$
-and $S$ for $\Psi = \Phi$, since ES2022's orthogonalities are properties of
+and $S$ for $\Psi = \Phi$, since ES2022's orthogonalities
+\cite[Def.~5.1, p.~44]{EngSeiller2022} are properties of
 $\Ex(\Phi_1 \uplus \Phi_2)$, and for $\perp^R$ of
-$\mathrm{Roots}(\Phi_1 \uplus \Phi_2)$ \cite[Def.~5.1, p.~44]{EngSeiller2022}.
+$\mathrm{Roots}(\Phi_1 \uplus \Phi_2)$.
 Finally,
 \emph{colour bracketing} compares $\Ex_B(\Ex_A(\Phi))$ with
 $\Ex_{A \cup B}(\Phi)$ for disjoint selections, as in the confluence theorem
@@ -797,8 +809,8 @@ associativity fails. Section~\ref{sec:mechanisms} calls this consumption.
 % Triple A is from the source audit (record 7522064441) and record 7523996610;
 % the table is computed by hand in this draft.
 
-The sources' premises restrict sharing. ES2022's Definition~3.15
-\cite[p.~28]{EngSeiller2022} defines the set $\Phi_1 \Cap_A \Phi_2$ of
+The sources' premises restrict sharing. ES2022
+\cite[Def.~3.15, p.~28]{EngSeiller2022} defines the set $\Phi_1 \Cap_A \Phi_2$ of
 variables accessible, through paths in the dependency graph, from both
 constellations, and extends it to $n$ constellations by intersection; it is
 empty when the constellations have no variables. The thesis's premises are on
@@ -916,7 +928,7 @@ position~2 with $d$, or the converse, gives two classes.
 % Ragged right: the long Lean names leave justified lines too loose.
 \begin{leanpar}
 These examples are checked by hand, and by bounded enumeration, in the
-project's notes \notescite{7523996610}. In Lean, the triples $A'$ and $B$
+project's notes \cite{TSNoteCMP}. In Lean, the triples $A'$ and $B$
 (\lean{AssociativityWithoutSharingCounterexample.competitionClassesNotAssoc\_holds},
 \lean{AssociativityWithoutSharingCounterexample.stuckNotAssoc\_holds}) give
 items~1 of Example~\ref{ex:competition} and~2 of Example~\ref{ex:eligibility} as
@@ -969,8 +981,9 @@ of $\Psi'$ is itself stuck, as in Lemma~\ref{lem:stuck}.
 Table~\ref{tab:audit} lists the compositional statements of ES2022 and of the
 thesis that fail as printed, on the reconstruction of
 Section~\ref{sec:calculus}, with witnesses that meet their premises. It is
-drawn from our audit of the sources \notescite{7522064441} and from the
-library's index of findings (\nolinkurl{docs/findings.md} in \cite{TSRepo}). A
+drawn from our audit of the sources \cite{TSNoteSources} and from the
+library's index of findings (\nolinkurl{docs/findings.md} in the repository
+\cite{TSRepo}). A
 dagger marks the premises whose satisfaction
 we check by hand: neither Definition~3.15 of ES2022 nor \S64.7 of the thesis is
 formalised as such.
@@ -1136,7 +1149,7 @@ empties the set of \S64.7 is our reading. The two-party premise of \S69.46,
 $\Cap_C(\Phi_a, \Phi_b) = \emptyset$, read over $\Phi_a \uplus \Phi_b$ as its
 notation suggests, holds for the witnesses of Corollary~5.22 under every
 reading, since their $\Phi_a$ and $\Phi_b$ do not link to each other
-\notescite{7522064441}; read over $\Phi_f \uplus \Phi_a \uplus \Phi_b$ with
+\cite{TSNoteSources}; read over $\Phi_f \uplus \Phi_a \uplus \Phi_b$ with
 walks, it would exclude them. For the two consumption triples Lean proves that
 no ray of $\Phi_a$ is dual to a ray of $\Phi_b$
 (\lean{RawConstellation.NoLinkAcross}),
@@ -1170,7 +1183,9 @@ required by another constellation'' \cite[\S64.1, p.~300]{Eng2023}. For
 associativity, ES2022 notes: ``We need a restriction on the interaction between
 constellations as in Seiller's works [98, Proposition 12][99, Theorem 24] where
 the same problem exists'' \cite[p.~50]{EngSeiller2022}, where [98] and [99] are
-\cite{Seiller2012IGM} and \cite{Seiller2016IGA}. In the sources searched by our
+Seiller's \emph{Interaction graphs: multiplicatives} \cite{Seiller2012IGM} and
+\emph{Interaction graphs: additives} \cite{Seiller2016IGA}. In the sources
+searched by our
 survey of the literature (Section~\ref{sec:related}), we did not find
 drop-out or instantiation as separate routes, the failure of confluence at
 $\Phi' = \emptyset$, the effect on multiplicities, or the observation that
@@ -1184,7 +1199,7 @@ Some further statements fail only under particular readings (thesis
 \S\S69.8 and~69.31 under the narrow reading of \S64.7, a signed-selection
 instance of Theorem~3.18) or for reasons unrelated to composition (ES2022's
 Lemmas~6.5 and~6.6, which concern divergent tests). Our audit of the sources
-lists them \notescite{7522064441}; we do not discuss them here.
+lists them \cite{TSNoteSources}; we do not discuss them here.
 
 % ===========================================================================
 \section{Conditions for compositionality}\label{sec:conditions}
@@ -1759,7 +1774,7 @@ satisfies associativity up to presentation.
 % step of its proof: Lean groundInstancesKeepLinks_holds.
 
 Corollary~\ref{cor:ground} proves, without any locatedness hypothesis, a
-claim of an earlier hand sketch in the project's notes \notescite{7413578980},
+claim of an earlier hand sketch in the project's notes \cite{TSNoteBridge},
 which assumed locatedness and finitely many classes on each side.
 With variables, \Sep{} and \Htwo{} do not suffice: the instantiation example of
 Example~\ref{ex:eligibility} satisfies both, but not \Inst. Replacing its
@@ -2056,7 +2071,7 @@ A \emph{module} is a constellation $\Psi$ in the objective fragment with a
 selection $P$ closed under $\op$, its \emph{private} colours; every other colour
 is \emph{public}. A \emph{context} is a constellation in which no colour of $P$
 occurs; it may use any other colour, fresh ones included, and uncoloured rays.
-The contexts of the project's earlier notes \notescite{7523996610} use only
+The contexts of the project's earlier notes \cite{TSNoteCMP} use only
 uncoloured rays and the public colours that occur in $\Psi$; we call them
 \emph{narrow}. We write $\Ex_P(\Psi)$ for the execution of $\Psi$ with the
 selection $P$: it
@@ -2066,7 +2081,7 @@ cases stated there, executing one in advance changes what some context
 observes.
 
 The candidates were judged against four criteria, fixed before any
-construction \notescite{7523996610}. For an enrichment $\Exh$, with a
+construction \cite{TSNoteCMP}. For an enrichment $\Exh$, with a
 composition with contexts and a projection that executes an enriched object
 with no context:
 \begin{description}
@@ -2663,7 +2678,7 @@ colour $z$, which occur only in stubs.
 The hypothesis that $z$ is selected is needed: with $z$ unselected, the stub of
 a template that nothing links to would be a class on its own. So stubs encode
 the support for a final execution, and hiding is defined on the pair
-$(R, \Sigma)$ itself. In the project's earlier notes \notescite{7523996610},
+$(R, \Sigma)$ itself. In the project's earlier notes \cite{TSNoteCMP},
 contextual adequacy was proved directly for two stub encodings, against narrow
 contexts.
 
@@ -2692,7 +2707,7 @@ and $\eqN$ holds when every class of $\Psi$ for $P$ is a tree.
 % status: hand proof, checked (record 7523996610)
 
 The proofs of Theorems~\ref{thm:B1} and~\ref{thm:B2} in those notes
-\notescite{7523996610} are those of Section~\ref{sec:conditions}, with
+\cite{TSNoteCMP} are those of Section~\ref{sec:conditions}, with
 the components of the private links as blocks and the context added at the
 second stage. In the present terms, $\Exlab$ is the execution of
 Definition~\ref{def:enriched-execution}, Theorem~\ref{thm:B2} is
@@ -2745,9 +2760,8 @@ not survive this, and must be read on values.
 
 \paragraph{Plain constellations with private links.}
 For instantiated labels a plain constellation can do the same job at the price
-of private links. A gadget from the project's notes
-(\notescite{7523996610} and \cite[Section~7]{TSSpec}) replaces a labelled
-star $s$ whose labels
+of private links. A gadget from the project's notes \cite{TSNoteCMP}
+replaces a labelled star $s$ whose labels
 $\ell_1, \ldots, \ell_n$ have values $v_1, \ldots, v_n$, not all renamings of
 them, by two plain stars
 \[
@@ -2762,7 +2776,8 @@ private colour. In a saturated diagram each $G_s$ is linked to one $M_s$, and
 merging the pair gives back $s$. Together with stubs for the support, this
 plain constellation has classes in bijection, class for class and with the
 same entries, with those of $(R, \Sigma)$, against every admissible context
-that avoids the fresh colours; every class that uses a gadget contains its
+that avoids the fresh colours \cite[Thm.~7.1]{TSSpec}; every class that uses a
+gadget contains its
 private $d_s$-link, so the gadget fails N1-obs. For the plain constellations
 considered in Section~\ref{sec:variables}, some internal link is
 unavoidable.
@@ -3299,7 +3314,7 @@ cases the sets of entries differ from the union's.
 \end{proof}
 
 The triple $A^* = ([-c, d], [+c] + [-c], G)$ of our audit of the sources
-\notescite{7522064441} is
+\cite{TSNoteSources} is
 Theorem~\ref{thm:C1prime} in miniature. The union gives $\{[d], [\,], G\}$.
 Sealing $[+c] + [-c]$ with a stub, next to $G$, and testing against $[-c, d]$
 gives $\{[\,], G\}$: keeping eligibility does not repair competition, even on
@@ -3482,7 +3497,7 @@ does the enriched execution, whose hidden class $C_2$ has a rotation that moves
 its public ports (Example~\ref{ex:hiding-twice}). Keeping
 the symmetry would need data about the automorphisms of the boundary, as in
 the project's earlier notes, which summarise boundaries by their automorphism
-groups \notescite{7417029025}; we defer this reconstruction.
+groups \cite{TSNoteBoundary}; we defer this reconstruction.
 
 \subsection{With variables, a plain constellation needs an internal link}\label{sec:variables}
 
@@ -3580,7 +3595,7 @@ the solution, diverge, and a constellation records only values.
 % read in full, read in part, or saw as an abstract only.
 
 This section relies on a survey of the literature made for this paper
-\notescite{7522065264}. Its
+\cite{TSNoteRelated}. Its
 verdicts concern the sources it searched: the stellar sources (ES2020,
 ES2022, Eng's thesis and his other papers and prototypes, Girard's
 \emph{Transcendental Syntax} series), the neighbouring work on interaction
@@ -3686,8 +3701,8 @@ saturation itself.
 On the triples of Section~\ref{sec:mechanisms}, the two bracketings of the
 triple $B$ and its union all have an empty closed part, so explicit forms agree
 there but lose $G$; in the triple $A$, whose right bracketing fails \Sep, the
-right bracketing has one closed class where the union has two (computed,
-\notescite{7523996610}).
+right bracketing has one closed class where the union has two (computed
+\cite{TSNoteCMP}).
 % Computed by agent CMP (record 7523996610), not checked by hand: on A,
 % union {[] x2}, right bracketing {[] x1}, left agrees; on B, everything
 % is empty.
@@ -3726,9 +3741,10 @@ Several abstract frameworks for linear realisability take an associative
 execution as an axiom: Seiller's habilitation \cite[Def.~10.1.1]{Seiller2024HDR},
 Lucquin, Pellissier and Seiller \cite[Def.~10]{LucquinPellissierSeiller2026},
 and Gastaldi, Jarvis, Seiller and Terilla
-\cite[Def.~11]{GastaldiJarvisSeillerTerilla2026}. The first two list
-transcendental syntax among their examples
-\cite[Ch.~10]{Seiller2024HDR}, \cite{LucquinPellissierSeiller2026}. Our
+\cite[Def.~11]{GastaldiJarvisSeillerTerilla2026}. The habilitation
+\cite[Ch.~10]{Seiller2024HDR} and the paper of Lucquin, Pellissier and Seiller
+\cite{LucquinPellissierSeiller2026} list transcendental syntax among their
+examples. Our
 results qualify that use: on the reconstruction of
 Section~\ref{sec:calculus}, stellar execution is associative on the
 bracketings that meet conditions such as those of
@@ -3794,8 +3810,9 @@ analogies; we prove nothing about them.
   Theorem~\ref{thm:HA} on sets and of Theorem~\ref{thm:algebra}: hiding
   distributes over a parallel composition that does not synchronise on the
   hidden events, and hiding in stages agrees with hiding at once
-  \cite[laws (3.2), (3.3) and (3.8), pp.~79--82]{Roscoe1997}, in each of the
-  models of its Chapters~8 and~10 \cite[p.~274]{Roscoe1997}. CSP's hiding
+  \cite[laws (3.2), (3.3) and (3.8), pp.~79--82]{Roscoe1997}. These laws hold
+  in each of the models of the book's Chapters~8 and~10, as it records
+  \cite[p.~274]{Roscoe1997}. CSP's hiding
   executes nothing, so it has no counterpart of drop-out, instantiation or
   rigidity; its known difficulty is divergence, which hiding can introduce
   \cite[p.~83]{Roscoe1997}. Maximal observables are the closer analogue of
@@ -3899,10 +3916,10 @@ Tables~\ref{tab:corr-a} and~\ref{tab:corr-b} give the status of each result.
 ``Lean'' names a declaration on the main branch of the library
 \cite{TSRepo} at commit \texttt{5991ff9d}; every Lean proof we cite is there.
 ``Hand proof, checked by the coordinator'' means a proof on paper by one of the
-project's agents, checked by hand by the project's coordinator; ``hand'' alone
+project's agents that the project's coordinator checked by hand; ``hand'' alone
 means a proof on paper not yet checked, and ``hand, reported'' a proof given
 in an agent's note and not reproduced or checked here. Two notes hold these
-proofs, \notescite{7523996610} and~\cite{TSSpec}. ``Computed'' means a run of
+proofs \cite{TSNoteCMP,TSSpec}. ``Computed'' means a run of
 the enumeration scripts kept with these notes on the branches
 \nolinkurl{research/compositionality-cmp} and
 \nolinkurl{research/compositionality-spec} of the repository~\cite{TSRepo}.
@@ -4180,7 +4197,7 @@ counting classes needs data about the symmetries of hidden classes, which
 neither labels nor support provide: a plain constellation needs a private
 cycle, and hiding in stages loses the rotation of a hidden class. The project's
 earlier notes summarised boundaries by their automorphism groups
-\notescite{7417029025}. A reconstruction that preserves symmetries is
+\cite{TSNoteBoundary}. A reconstruction that preserves symmetries is
 deferred to later work.
 
 \paragraph{Open problems.}
