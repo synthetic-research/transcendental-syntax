@@ -274,6 +274,7 @@ TranscendentalSyntax.StableRelocation	TranscendentalSyntax/Logic/Located	-
 TranscendentalSyntax.StagedExecution	TranscendentalSyntax/Stellar/Execution	-
 TranscendentalSyntax.StagedExecutionClasses	TranscendentalSyntax/Stellar/Execution	-
 TranscendentalSyntax.StagedExecutionContraction	TranscendentalSyntax/Stellar/Execution	-
+TranscendentalSyntax.StagedExecutionCounts	TranscendentalSyntax/Stellar/Execution	-
 TranscendentalSyntax.StagedExecutionExpansion	TranscendentalSyntax/Stellar/Execution	-
 TranscendentalSyntax.StellarCorrectness	TranscendentalSyntax/Logic/Tests	-
 TranscendentalSyntax.StellarCorrectnessMix	TranscendentalSyntax/Logic/Tests	-

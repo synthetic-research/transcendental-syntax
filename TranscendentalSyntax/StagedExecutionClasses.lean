@@ -78,8 +78,9 @@ and (L2), and is one-to-one under (L1), (L2) and (Rig).
   classes of the reattachments of `ε`, and injectivity at `ε` exactly under (Rig′) at `ε`. It
   needs reattachments, and their correctness and saturation, which rest on the blocks' principal
   solutions being invariant under their automorphisms.
-- Anything about the counts (`cor:surjection`, `prop:split`(1) and (3)), or about the
-  contraction on classes beyond the round trip.
+- The counts per entry (`cor:surjection`(2) and (3), `prop:split`(1) and the count of
+  `prop:split`(2)), and the contraction on classes beyond the round trip:
+  `StagedExecutionCounts` proves them. `prop:split`(3) is not formalised.
 
 **Choices.**
 - (Rig)'s premise, "`x_κ` labels a vertex of some correct saturated diagram over `Ψ′ ⊎ Ex(Ψ)`",
