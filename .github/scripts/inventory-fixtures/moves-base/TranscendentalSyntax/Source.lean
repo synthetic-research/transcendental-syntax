@@ -46,4 +46,25 @@ notation (name := wrapNotation) "⟪" x "⟫" => wrap x
 /-- Moves into `Existing`. -/
 def triple (n : Nat) : Nat := 3 * n
 
+/-- Moves into `Existing`, where `existingFin`'s auxiliary proof replaces its first one, so
+that its second one takes the first one's number. -/
+def movedFin (n : Nat) : Fin (n + 2) × Fin (n + 5) :=
+  (⟨1, Nat.lt_of_le_of_lt (Nat.le_refl 1) (Nat.lt_of_lt_of_le Nat.one_lt_two (Nat.le_add_left 2 n))⟩,
+   ⟨4, Nat.lt_of_lt_of_le (Nat.lt_succ_self 4) (Nat.le_add_left 5 n)⟩)
+
+/-- Moves into `Existing`, where `existingSign`'s matcher replaces its own. -/
+def movedSign : Nat → Bool
+  | 0 => true
+  | _ => false
+
+/-- Moves into `Target`; `staysFin` used its auxiliary proof, and gets its own. -/
+def leavingFin (n : Nat) : Fin (n + 3) := ⟨2, Nat.lt_of_lt_of_le (Nat.lt_succ_self 2) (Nat.le_add_left 3 n)⟩
+
+/-- Stays. In `moves-base`, it reuses the auxiliary proof of `leavingFin`. -/
+def staysFin (n : Nat) : Fin (n + 3) := ⟨2, Nat.lt_of_lt_of_le (Nat.lt_succ_self 2) (Nat.le_add_left 3 n)⟩
+
+/-- Moves into `Target` in `moved`, and into `Existing`, after `existingClassical`, in
+`moved-changed`. Its proof uses no axiom. -/
+def classicalFin (n : Nat) : Fin (n + 4) := ⟨3, Nat.lt_of_lt_of_le (Nat.lt_succ_self 3) (Nat.le_add_left 4 n)⟩
+
 end Fixture

@@ -22,11 +22,18 @@ For declaration moves, `moves-base` has a module `Source` and `moved` moves most
 declarations into a new module `Target`, and one into the existing module `Existing`: a
 theorem, a definition with equation lemmas, a structure with derived instances, a private
 theorem and its user, a theorem that realises the equation lemmas of `fib`, which stays, and
-a notation, whose auxiliary names write the module. Under the list of these moves
-(`--moves`), the base's inventory equals the head's (`--realised`). It does not under a list
-that leaves a move out or lists a declaration that stays, and `moved-changed` changes a moved
-theorem's type (a binder's name), a moved definition's value and a moved theorem's attributes.
-The tests also check each kind of parent, and that the inventory rejects a list that names a
+a notation, whose auxiliary names write the module. Three moves change which auxiliaries Lean
+shares: `movedFin` and `movedSign` move into `Existing` after `existingFin` and `existingSign`,
+whose auxiliary proof (of the same statement, by another proof) and matcher replace their own,
+so that `movedFin`'s second auxiliary proof takes the first one's number, and `leavingFin`
+leaves `staysFin`, which used its auxiliary proof and gets its own. Under the
+list of these moves (`--moves`), the base's inventory equals the head's (`--realised`), but for
+those auxiliaries, each with a twin on the other side. It does not under a list that leaves a
+move out or lists a declaration that stays, and `moved-changed` changes a moved theorem's type
+(a binder's name), a moved definition's value and a moved theorem's attributes, and moves
+`classicalFin` into `Existing` after `existingClassical`, whose auxiliary proof of the same
+statement is classical: `classicalFin`'s axioms change, and its own auxiliary has no twin. The
+tests also check each kind of parent, and that the inventory rejects a list that names a
 constant that is not a declaration of its own, is not in the module it leaves, or is listed
 twice.
 
@@ -42,7 +49,7 @@ from pathlib import Path
 SCRIPTS = Path(__file__).resolve().parent
 sys.path.insert(0, str(SCRIPTS))
 
-from compare_declaration_inventories import compare, read_inventory  # noqa: E402
+from compare_declaration_inventories import compare, read_inventory, twins  # noqa: E402
 
 REPOSITORY = SCRIPTS.parent.parent
 FIXTURES = SCRIPTS / "inventory-fixtures"
@@ -66,8 +73,11 @@ HELPER_B = "_private.TranscendentalSyntax.Moved.B.0.Fixture.helper"
 SOURCE, TARGET, EXISTING = "TranscendentalSyntax.Source", "TranscendentalSyntax.Target", "TranscendentalSyntax.Existing"
 MOVES = [(declaration, SOURCE, TARGET) for declaration in (
     "Fixture.add_zero'", "Fixture.double", "Fixture.double_succ", "Fixture.Point", "Fixture.helper",
-    "Fixture.uses_helper", "Fixture.fib_add_two", "Fixture.wrap", "Fixture.wrapNotation")]
-MOVES.append(("Fixture.triple", SOURCE, EXISTING))
+    "Fixture.uses_helper", "Fixture.fib_add_two", "Fixture.wrap", "Fixture.wrapNotation", "Fixture.leavingFin",
+    "Fixture.classicalFin")]
+MOVES += [(declaration, SOURCE, EXISTING) for declaration in ("Fixture.triple", "Fixture.movedFin", "Fixture.movedSign")]
+# `moved-changed` moves `classicalFin` into `Existing` instead.
+MOVES_CHANGED = [(d, SOURCE, EXISTING if d == "Fixture.classicalFin" else to) for d, _, to in MOVES]
 
 
 def moves_text(rows):
@@ -239,6 +249,21 @@ class InventoryFixtureTest(unittest.TestCase):
         self.assertEqual(base["Fixture.triple"]["modules"], EXISTING)
         self.assertEqual(base["Fixture.keep"]["modules"], SOURCE)
 
+    def test_shared_auxiliaries_may_have_twins(self):
+        base, head = self.moved_base(MOVES), self.moved[("moved", True)]
+        self.assertEqual(twins(base, head), {
+            ("added", "Fixture.movedFin._proof_1"): "Fixture.movedFin._proof_2",
+            ("added", "Fixture.staysFin._proof_1"): "Fixture.leavingFin._proof_1",
+            ("removed", "Fixture.movedFin._proof_1"): "Fixture.existingFin._proof_1",
+            ("removed", "Fixture.movedFin._proof_2"): "Fixture.movedFin._proof_1",
+            ("removed", "Fixture.movedSign.match_1"): "Fixture.existingSign.match_1"})
+        # Lean shares an auxiliary proof by its statement: `movedFin` now uses a different proof.
+        self.assertNotEqual(base["Fixture.movedFin._proof_1"]["value"], head["Fixture.existingFin._proof_1"]["value"])
+        self.assertEqual(base["Fixture.movedFin"]["value"], head["Fixture.movedFin"]["value"])
+        # Only a declaration move hashes shared auxiliaries by their content.
+        self.assertTrue(head["Fixture.existingFin._proof_1"]["type"].startswith("shared:"))
+        self.assertFalse(self.moved[("moved", False)]["Fixture.existingFin._proof_1"]["type"].startswith("shared:"))
+
     def test_realised_constants_may_change_modules(self):
         # `fib` stays in `Source`, and its equation lemmas are realised where `fib_add_two` is.
         base, head = self.moved_base(MOVES), self.moved[("moved", True)]
@@ -265,8 +290,9 @@ class InventoryFixtureTest(unittest.TestCase):
                          [("modules", "Fixture.keep")])
 
     def test_a_moved_declaration_that_changes_fails(self):
-        self.assertEqual(self.move_differences(MOVES, head="moved-changed"),
-                         [("type", "Fixture.add_zero'"), ("value", "Fixture.triple"),
+        self.assertEqual(self.move_differences(MOVES_CHANGED, head="moved-changed"),
+                         [("removed", "Fixture.classicalFin._proof_1"), ("type", "Fixture.add_zero'"),
+                          ("value", "Fixture.triple"), ("axioms", "Fixture.classicalFin"),
                           ("attributes", "Fixture.double_succ")])
 
     def test_invalid_moves_are_rejected(self):

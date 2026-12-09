@@ -19,7 +19,8 @@ bridge and the FiniteModel modules it imports included), sorted by name:
   `theorem`, `opaque`, `quotient`, `inductive`, `constructor` or `recursor`.
 - The type hash covers the universe parameters and the type, binder names and
   binder kinds included. A binder name's macro scopes name the module it was
-  written in, so they are erased first.
+  written in, so they are erased first. With `--moves` or `--realised`, the type
+  of a shared auxiliary is `shared:<key>` instead (see below).
 - The value hash covers the value of a definition, theorem or opaque constant,
   and is `-` for the other kinds. It is Lean's own `Expr.hash`, which ignores
   binder names and binder kinds: they do not change what a value is.
@@ -118,6 +119,25 @@ their modules joined, and the inventory fails if they differ in another column. 
 realised constant of a private parent keeps its name: only its own module can
 realise it. `compare_declaration_inventories.py --moves` compares a realised
 constant's every column but its modules.
+
+Lean also reuses an auxiliary within a module: an auxiliary theorem (`_proof_<n>`,
+`_simp_<n>`) for any later proof of its statement, whatever the proof, and a matcher
+(`match_<n>`) or a sparse case split (`_sparseCasesOn_<n>`) for an identical one,
+binder names aside; further `_<n>` suffixes may follow. So a move can change which
+of two such auxiliaries a declaration uses, and which of them exist: one that moves
+into a module after a declaration with the same auxiliary uses that one, and one that
+stays gets its own when the declaration whose auxiliary it used moves away. With
+`--moves` or `--realised`, these shared auxiliaries, and the constants realised from
+them, are hashed by content: the key of a theorem covers its universe parameters and
+its statement, and that of a definition its value too, each as the value hash takes
+it, without binder names. A shared auxiliary's type column is `shared:<key>`, and
+wherever a type or value uses one, the hashes take `_shared.<key>` for its name. The
+comparison then accepts a shared auxiliary that one side lacks, if the other side has
+one with the same kind, type, axioms, reducibility and attributes, its twin; a name
+that is a shared auxiliary on both sides with different keys counts as one that each
+side lacks, since a declaration's next auxiliary takes the number of one shared away
+(`compare_declaration_inventories.py`). Every declaration's axioms are still
+compared: an auxiliary theorem whose proof uses other axioms changes them.
 
 The modules are those whose source files lie in the current directory's tree:
 each library's aggregate root `L.lean` and every file under `L/`. They are found
@@ -700,6 +720,80 @@ def resolveMoves (file : System.FilePath) (rows : Array (Nat × String × Name �
     moves := moves.push { line, declaration := c, source, target, map }
   return moves
 
+/-- Whether `c`'s name, without its private prefix, ends like an auxiliary that Lean reuses
+within a module: `some true` for an auxiliary theorem, `_proof_<n>` or `_simp_<n>`, which Lean
+reuses for any proof of its statement, and `some false` for a matcher, `match_<n>`, or a sparse
+case split, `_sparseCasesOn_<n>`, which it reuses for an identical one. Further `_<n>` suffixes
+may follow. -/
+def sharedKind? (c : Name) : Option Bool :=
+  match privateToUserName? c |>.getD c with
+  | .str _ s =>
+    let numbers (ps : List String) : Bool := !ps.isEmpty && ps.all fun p => !p.isEmpty && p.all Char.isDigit
+    match s.splitOn "_" with
+    | "" :: "proof" :: ns | "" :: "simp" :: ns => if numbers ns then some true else none
+    | "match" :: ns | "" :: "sparseCasesOn" :: ns => if numbers ns then some false else none
+    | _ => none
+  | _ => none
+
+/-- The project's shared auxiliaries: each auxiliary theorem or matcher that `sharedKind?`
+recognises, if it is a theorem or a definition as its name says, and each constant realised from
+one, through realised constants. -/
+def sharedAuxiliaries (env : Environment) (project : Array (Name × Array Name))
+    (parents : Std.HashMap Name Parent) : Std.HashSet Name := Id.run do
+  let direct (c : Name) : Bool :=
+    match sharedKind? c, env.find? c with
+    | some true, some (.thmInfo _) | some false, some (.defnInfo _) => true
+    | _, _ => false
+  let mut shared : Std.HashSet Name := {}
+  for (c, _) in project do
+    let mut r := c
+    for _ in [0:256] do
+      if direct r then
+        shared := shared.insert c
+        break
+      match parents[r]? with
+      | some { parent := some p, origin := "realised" } => r := p
+      | _ => break
+  return shared
+
+/-- The content key of each constant of `shared`: a hash of its universe parameters and its type,
+and for a definition its value too, each as the value hash takes it (`Expr.hash`, without binder
+names), with the constants in `renamed` renamed and each shared constant that it uses replaced by
+`_shared.<its key>`. The keys are computed after those of the shared constants they use. Returns
+`renamed` with each shared constant mapped to `_shared.<its key>`, for the hashes, and the
+keys. -/
+def contentKeys (env : Environment) (shared : Std.HashSet Name)
+    (renamed : Std.HashMap Name Name) (literal : Name → Name) (builders : Std.HashSet Name) :
+    Std.HashMap Name Name × Std.HashMap Name UInt64 := Id.run do
+  let mut keyed := renamed
+  let mut keys : Std.HashMap Name UInt64 := {}
+  let mut visiting : Std.HashSet Name := {}
+  for root in shared do
+    let mut stack : Array (Name × Bool) := #[(root, false)]
+    while h : stack.size > 0 do
+      let (c, expanded) := stack[stack.size - 1]
+      stack := stack.pop
+      if keys.contains c then continue
+      let some ci := env.find? c | continue
+      if expanded then
+        let hashOf (e : Expr) : UInt64 := (normaliseExpr keyed literal builders e).hash
+        let content := match ci with
+          | .thmInfo _ => hashOf ci.type
+          | _ => mixHash (hashOf ci.type) ((value? ci).map hashOf |>.getD 0)
+        let k := mixHash (hash ci.levelParams) content
+        keys := keys.insert c k
+        keyed := keyed.insert c (Name.mkStr `_shared (hex k))
+      else if !visiting.contains c then
+        -- On the stack below the shared constants it uses: each is keyed first, unless it is
+        -- being keyed already, which only a cycle could make it.
+        visiting := visiting.insert c
+        stack := stack.push (c, true)
+        let uses := ci.type.getUsedConstants ++ ((value? ci).map (·.getUsedConstants) |>.getD #[])
+        for d in uses do
+          if shared.contains d && !keys.contains d && !visiting.contains d then
+            stack := stack.push (d, false)
+  return (keyed, keys)
+
 /-- With no argument, print the inventory; with `--map FILE`, print it as if the modules
 had been renamed by the map in FILE; with `--moves FILE`, as if the declarations had been
 moved as the list of moves in FILE says; with `--realised`, with the realised constants
@@ -793,13 +887,20 @@ unsafe def main (args : List String) : IO UInt32 := do
   for (c, _) in project do
     let some ci := env.find? c | throw <| IO.userError s!"{c} is not in the environment"
     infos := infos.push ci
+  -- In a declaration move, a use of a shared auxiliary is hashed by its content, and its own
+  -- type column is its content key.
+  let shared := if realised then sharedAuxiliaries env project parents else {}
+  let (keyed, keys) := contentKeys env shared renamed literal builders
+  let sharedDone ← IO.monoMsNow
   let mut types := #[]
   for ci in infos do
-    types := types.push (mixHash (hash ci.levelParams) (typeHash renamed literal builders ci.type))
+    types := types.push <| match keys[ci.name]? with
+      | some k => s!"shared:{hex k}"
+      | none => hex (mixHash (hash ci.levelParams) (typeHash keyed literal builders ci.type))
   let typesDone ← IO.monoMsNow
   let mut values := #[]
   for ci in infos do
-    values := values.push ((value? ci).map (valueHash renamed literal builders))
+    values := values.push ((value? ci).map (valueHash keyed literal builders))
   let valuesDone ← IO.monoMsNow
   let simps := simpExtension.getState env
   -- Each constant's modules, as the map or its move maps them, and its other columns.
@@ -817,7 +918,7 @@ unsafe def main (args : List String) : IO UInt32 := do
     let parent := match entry.parent with
       | some p => (renamed.getD p p).toString
       | none => "-"
-    (ms, s!"{kind infos[i]!}\t{hex types[i]!}\t{value}\t{axs}\t{reducibility env infos[i]!}\t\
+    (ms, s!"{kind infos[i]!}\t{types[i]!}\t{value}\t{axs}\t{reducibility env infos[i]!}\t\
       {attributes env simps c}\t{parent}\t{entry.origin}")
   let out ← IO.getStdout
   let mut declaring : Std.HashSet Name := {}
@@ -841,7 +942,9 @@ unsafe def main (args : List String) : IO UInt32 := do
   IO.eprintln s!"Inventory: {project.size} constants in {declaring.size} modules; {shared} \
     declared by several modules, {μ.modules.size} modules mapped and {renamed.size} names \
     renamed by the map. Moves: {moves.size}, carrying {carried.size} constants; {merged} rows \
-    of realised constants merged. Import {loaded - start} ms, axioms {axiomsDone - loaded} ms \
-    ({axioms.index.size} constants reached), types {typesDone - axiomsDone} ms, values \
-    {valuesDone - typesDone} ms, output {finish - valuesDone} ms, total {finish - start} ms."
+    of realised constants merged; {keys.size} shared auxiliaries hashed by content. Import \
+    {loaded - start} ms, axioms {axiomsDone - loaded} ms ({axioms.index.size} constants \
+    reached), shared auxiliaries {sharedDone - axiomsDone} ms, types {typesDone - sharedDone} ms, \
+    values {valuesDone - typesDone} ms, output {finish - valuesDone} ms, total \
+    {finish - start} ms."
   return 0

@@ -34,4 +34,11 @@ def wrap (n : Nat) : Nat := n
 
 notation (name := wrapNotation) "⟪" x "⟫" => wrap x
 
+/-- Moves into `Target`; `staysFin` used its auxiliary proof, and gets its own. -/
+def leavingFin (n : Nat) : Fin (n + 3) := ⟨2, Nat.lt_of_lt_of_le (Nat.lt_succ_self 2) (Nat.le_add_left 3 n)⟩
+
+/-- Moves into `Target` in `moved`, and into `Existing`, after `existingClassical`, in
+`moved-changed`. Its proof uses no axiom. -/
+def classicalFin (n : Nat) : Fin (n + 4) := ⟨3, Nat.lt_of_lt_of_le (Nat.lt_succ_self 3) (Nat.le_add_left 4 n)⟩
+
 end Fixture

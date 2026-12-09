@@ -41,6 +41,17 @@ moved without a row then shows as a change of modules, or for a private one as a
 removed and an added name, and a listed declaration that did not move as the
 reverse change. An allow-file may also name the parent and origin columns.
 
+With `--moves`, a shared auxiliary, one that Lean reuses within a module, has the
+type `shared:<key>`, its content key, and the values that use it hash that key
+instead of its name (`DeclarationInventory.lean`). One that only one side has is
+not a difference if the other side has one with the same kind, type, axioms,
+reducibility and attributes, its twin: Lean kept one of the two, and nothing that
+uses it can tell which. A name that is a shared auxiliary on both sides, with
+different keys, counts as one that each side has and the other lacks: Lean numbers
+a declaration's auxiliaries as it creates them, so when one is shared away, the
+next takes its number. The report lists each such auxiliary with its twin. One with
+no twin is a difference, as any other.
+
 Usage: compare_declaration_inventories.py [--moves] BEFORE AFTER [ALLOW]
 """
 import sys
@@ -53,6 +64,8 @@ MOVE_COLUMNS = COLUMNS + ORIGIN_FIELDS
 CHANGES = ("added", "removed") + COLUMNS
 MOVE_CHANGES = CHANGES + ORIGIN_FIELDS
 SHOWN = ("modules", "kind", "axioms", "reducibility", "attributes") + ORIGIN_FIELDS  # old -> new
+SHARED = "shared:"  # the type of a shared auxiliary, under --moves, starts with this
+TWIN_COLUMNS = ("kind", "type", "axioms", "reducibility", "attributes")  # what twins agree on
 
 
 class InventoryError(Exception):
@@ -76,13 +89,54 @@ def read_inventory(path, moves=False):
     return rows
 
 
+def renumbered(before, after):
+    """The names that both inventories have as shared auxiliaries (their type is
+    `shared:<key>`), with different keys."""
+    return {name for name in before.keys() & after.keys()
+            if before[name]["type"].startswith(SHARED) and after[name]["type"].startswith(SHARED)
+            and before[name]["type"] != after[name]["type"]}
+
+
+def one_sided(before, after, moves=False):
+    """The names that only `before` has, and, with `moves`, those of `renumbered`."""
+    return (before.keys() - after.keys()) | (renumbered(before, after) if moves else set())
+
+
+def twins(before, after):
+    """The shared auxiliaries that one inventory has and the other lacks (`one_sided`, under
+    `--moves`), each with its twin in the other: a shared auxiliary that agrees with it on
+    `TWIN_COLUMNS`, the first by name. Returns {(change, name): twin}, where the change is
+    `removed` or `added`."""
+    found = {}
+    for change, rows, others in (("removed", before, after), ("added", after, before)):
+        index = {}
+        for name in sorted(others):
+            row = others[name]
+            if row["type"].startswith(SHARED):
+                index.setdefault(tuple(row[column] for column in TWIN_COLUMNS), name)
+        for name in one_sided(rows, others, moves=True):
+            row = rows[name]
+            twin = index.get(tuple(row[column] for column in TWIN_COLUMNS))
+            if row["type"].startswith(SHARED) and twin is not None:
+                found[(change, name)] = twin
+    return found
+
+
 def compare(before, after, moves=False):
     """The differences between two inventories, given by name, sorted: (change, name,
     detail), where the detail shows the old and the new value of a short column. With `moves`,
-    the parent and origin columns are compared too, and a realised constant's modules are not."""
-    changes = [("removed", name, "") for name in before.keys() - after.keys()]
-    changes += [("added", name, "") for name in after.keys() - before.keys()]
-    for name in before.keys() & after.keys():
+    the parent and origin columns are compared too, a realised constant's modules are not, and a
+    shared auxiliary that one side lacks is not a difference if it has a twin (`twins`)."""
+    twinned = twins(before, after) if moves else {}
+    changes = []
+    for change, rows, others in (("removed", before, after), ("added", after, before)):
+        for name in one_sided(rows, others, moves):
+            if (change, name) in twinned:
+                continue
+            shared = moves and rows[name]["type"].startswith(SHARED)
+            changes.append((change, name, "a shared auxiliary, with no twin" if shared else ""))
+    split = renumbered(before, after) if moves else set()
+    for name in (before.keys() & after.keys()) - split:
         realised = moves and before[name]["origin"] == after[name]["origin"] == "realised"
         for column in MOVE_COLUMNS if moves else COLUMNS:
             if realised and column == "modules":
@@ -118,8 +172,12 @@ def report(before, after, allowed=(), moves=False):
     unallowed = [c for c in changes if (c[0], c[1]) not in allowed_set]
     lines = ["Compared as a declaration move: every column, parent and origin included, but the "
              "modules of a realised constant."] if moves else []
-    lines += [f"Declarations: {len(before)} before, {len(after)} after.",
-              f"Differences: {len(changes)}, of which {len(changes) - len(unallowed)} allowed."]
+    lines += [f"Declarations: {len(before)} before, {len(after)} after."]
+    if moves:
+        twinned = twins(before, after)
+        lines.append(f"Shared auxiliaries that one side lacks, each with a twin on the other: {len(twinned)}.")
+        lines += [f"  {change}\t{name}\tlike {twin}" for (change, name), twin in sorted(twinned.items())]
+    lines.append(f"Differences: {len(changes)}, of which {len(changes) - len(unallowed)} allowed.")
     for change, name, detail in changes:
         mark = "" if (change, name) in allowed_set else "  (not allowed)"
         shown = f"\t{detail}" if detail else ""

@@ -10,7 +10,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from compare_declaration_inventories import (  # noqa: E402
-    FIELDS, ORIGIN_FIELDS, InventoryError, compare, main, read_inventory)
+    FIELDS, ORIGIN_FIELDS, InventoryError, compare, main, read_inventory, report, twins)
 
 
 def row(name, modules="TranscendentalSyntax.Syntax", kind="theorem", type_="a1", value="b1",
@@ -204,6 +204,53 @@ class MovesCompareTest(unittest.TestCase):
         self.assertEqual(self.run_main(MOVED, after, "--moves"), 1)
         # An inventory as earlier versions printed it compares with one that has the columns.
         self.assertEqual(self.run_main(MOVED, MOVED, fields=FIELDS), 0)
+
+    def test_a_shared_auxiliary_that_one_side_lacks_needs_a_twin(self):
+        # The base's `gluing` had its own auxiliary proof; in the head, it uses `user`'s, whose
+        # statement (the content key in the type column) is the same, and whose proof differs.
+        own = moved_row("TranscendentalSyntax.SourceStellar.gluing._proof_1", type_="shared:k1", value="p1",
+                        parent="TranscendentalSyntax.SourceStellar.gluing", origin="prefix")
+        other = moved_row("TranscendentalSyntax.SourceStellar.user._proof_1", type_="shared:k1", value="p2",
+                          parent="TranscendentalSyntax.SourceStellar.user", origin="prefix")
+        before, after = by_name(MOVED + [own, other]), by_name(MOVED + [other])
+        self.assertEqual(twins(before, after), {("removed", own["name"]): other["name"]})
+        self.assertEqual(compare(before, after, moves=True), [])
+        lines, ok = report(before, after, moves=True)
+        self.assertTrue(ok)
+        self.assertIn(f"  removed\t{own['name']}\tlike {other['name']}", lines)
+        # Likewise the other way round: the head has an auxiliary that the base shared.
+        self.assertEqual(twins(after, before), {("added", own["name"]): other["name"]})
+        self.assertEqual(compare(after, before, moves=True), [])
+        # A twin must agree in kind, type, axioms, reducibility and attributes.
+        for column, value in (("kind", "definition"), ("type", "shared:k2"), ("axioms", "Classical.choice"),
+                              ("reducibility", "irreducible"), ("attributes", "simp")):
+            with self.subTest(column=column):
+                changed = dict(other, **{column: value})
+                before, after = by_name(MOVED + [own, changed]), by_name(MOVED + [changed])
+                self.assertEqual(compare(before, after, moves=True),
+                                 [("removed", own["name"], "a shared auxiliary, with no twin")])
+        # An auxiliary that is not shared, and any constant without --moves, has no twin.
+        plain_own, plain_other = dict(own, type="k1"), dict(other, type="k1")
+        before, after = by_name(MOVED + [plain_own, plain_other]), by_name(MOVED + [plain_other])
+        self.assertEqual(compare(before, after, moves=True), [("removed", own["name"], "")])
+        before, after = by_name(MOVED + [own, other]), by_name(MOVED + [other])
+        self.assertEqual(compare(before, after), [("removed", own["name"], "")])
+        # A name that both sides have, with different keys, needs a twin on each side: when Lean
+        # shares a declaration's first auxiliary away, its second takes the first one's number.
+        second = dict(own, name="TranscendentalSyntax.SourceStellar.gluing._proof_2", type="shared:k2")
+        renumbered = dict(second, name=own["name"])
+        before, after = by_name(MOVED + [own, second, other]), by_name(MOVED + [renumbered, other])
+        self.assertEqual(twins(before, after), {("removed", own["name"]): other["name"],
+                                                ("removed", second["name"]): own["name"],
+                                                ("added", own["name"]): second["name"]})
+        self.assertEqual(compare(before, after, moves=True), [])
+        before = by_name(MOVED + [own, dict(second, axioms="Classical.choice"), other])
+        self.assertEqual(compare(before, after, moves=True),
+                         [("added", own["name"], "a shared auxiliary, with no twin"),
+                          ("removed", second["name"], "a shared auxiliary, with no twin")])
+        # Both sides having it, with one key, it is compared in full, its value included.
+        self.assertEqual([(c[0], c[1]) for c in compare(by_name(MOVED + [own]), by_name(MOVED + [dict(own, value="p3")]),
+                                                         moves=True)], [("value", own["name"])])
 
     def test_moves_need_the_new_columns(self):
         self.assertEqual(self.run_main(MOVED, MOVED, "--moves", fields=FIELDS), 2)

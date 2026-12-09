@@ -14,4 +14,7 @@ def fib : Nat → Nat
 /-- Stays. -/
 theorem keep : True := trivial
 
+/-- Stays. In `moves-base`, it reuses the auxiliary proof of `leavingFin`. -/
+def staysFin (n : Nat) : Fin (n + 3) := ⟨2, Nat.lt_of_lt_of_le (Nat.lt_succ_self 2) (Nat.le_add_left 3 n)⟩
+
 end Fixture
