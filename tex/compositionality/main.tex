@@ -260,6 +260,18 @@ constellation records only values, so the obligation is lost.
   rigidity, and without it witness symmetry is the precise obstruction.
   Contextual adequacy for a module, and recovery of ordinary execution, are
   instances.
+\item \emph{Partial pre-execution, recovered}
+  (Section~\ref{sec:representations}). ES2022's partial pre-execution lemma,
+  its Lemma~3.17, fails as printed, but its enriched analogue holds
+  (Proposition~\ref{prop:H}): for objective constellations $\Phi$ and
+  $\Phi'$ and disjoint selections $A$ and $B$ closed under $\op$, if no ray
+  of $\Phi'$ has a colour in $B$, then hiding $B$ in $\Phi$ and then
+  executing $A \cup B$ with $\Phi'$ gives the entries of the execution of
+  $A \cup B$ on the union, with no further hypothesis on $\Phi$, and its
+  counts under \RigP{B}{A \cup B} (Definition~\ref{def:rigidity}). This
+  recovers the law by changing how execution is represented, not by
+  strengthening its hypotheses: it is not unrestricted compositionality, and
+  it does not vindicate Lemma~3.17 for plain execution.
 \item \emph{Limits} (Section~\ref{sec:limits}). Without stubs, no interface that
   is compositional on sets of entries can execute a public link in advance.
   With stubs, or with labels and support, none compositional on counts can
@@ -3915,6 +3927,23 @@ compose. This is an interpretation, not a theorem. It rests on results
 specific to stellar resolution, whose execution keeps saturated diagrams, a
 maximality condition decided on templates, and we do not claim it for other
 calculi.
+
+\paragraph{A law recovered.}
+Ordinary execution keeps only actualisations, the values of exposed rays, and
+a first stage can discard information that later interaction needs
+(Section~\ref{sec:obstructions}). Hiding updates values as execution does,
+but keeps labels and obligations, $O(\Hide_A(X)) = O(X)$, and against every
+context free of the hidden colours it keeps the entries with no hypothesis
+beyond the discipline on colours (Theorem~\ref{thm:HA}). So ES2022's
+Lemma~3.17, which fails as printed, has an enriched analogue
+(Proposition~\ref{prop:H}): for objective $\Phi$ and $\Phi'$ and disjoint
+selections $A$ and $B$ closed under $\op$, if no ray of $\Phi'$ has a colour
+in $B$, then hiding $B$ in $\iota(\Phi)$ before executing $A \cup B$ with
+$\iota(\Phi')$ gives the entries of $\Ex_{A \cup B}(\Phi \uplus \Phi')$, and
+its counts under \RigP{B}{A \cup B}. This recovers a compositional law by
+changing how execution is represented, not by strengthening its hypotheses;
+it is not unrestricted compositionality, and it does not vindicate
+Lemma~3.17 for plain execution.
 
 \paragraph{Symmetries.}
 Section~\ref{sec:symmetric} and Remark~\ref{rem:counting-obstruction} show that
