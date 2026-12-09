@@ -6,8 +6,11 @@
 % 5991ff9d by the coordinator, 2026-12-09).
 %
 % Conventions of this draft.
-% - No LaTeX compiler was available when it was written, so the preamble
-%   uses only standard packages. The file is plain ASCII.
+% - The preamble uses only standard packages (amsmath, amssymb, amsthm,
+%   booktabs, array, longtable, tabularx, hyperref). The file is plain ASCII.
+%   It compiles with pdfLaTeX and BibTeX from Debian 13's TeX Live packages
+%   (pdfTeX 1.40.26) with no error, no warning and no overfull box; five
+%   lines are slightly loose (underfull, badness at most 1810).
 % - After each theorem, proposition, lemma, corollary, fact, claim and
 %   conjecture, a comment gives its status:
 %     % status: Lean <declaration>
@@ -39,7 +42,22 @@
 \usepackage{amssymb}
 \usepackage{amsthm}
 \usepackage{booktabs}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{tabularx}
 \usepackage{hyperref}
+
+% Table columns: paragraphs set ragged right, of the given width.
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+% Long tables: captions as wide as the text, as in floating tables.
+\setlength{\LTcapwidth}{\textwidth}
+% Allow a little extra stretch before a line is left overfull.
+\setlength{\emergencystretch}{2em}
+% Paragraphs dense with Lean names, set ragged right with the usual indent.
+\newenvironment{leanpar}
+  {\par\edef\leanparindent{\the\parindent}\raggedright
+   \parindent=\leanparindent\relax}
+  {\par}
 
 \newcommand{\papertitle}{Compositionality and Information Loss in Stellar Resolution}
 
@@ -79,7 +97,22 @@
 \newcommand{\act}{{\Downarrow}}
 \newcommand{\lb}{[\![}
 \newcommand{\rb}{]\!]}
-\newcommand{\lean}[1]{\texttt{#1}}
+% A Lean declaration name, in typewriter type. Lines may break after a dot or
+% an underscore, and between a lower-case letter or digit and an upper-case
+% letter; no hyphen is added.
+\ExplSyntaxOn
+\tl_new:N \l__paper_lean_tl
+\NewDocumentCommand{\lean}{m}
+  {
+    \tl_set:Nn \l__paper_lean_tl {#1}
+    \regex_replace_all:nnN { \. } { . \c{leanbreak} } \l__paper_lean_tl
+    \regex_replace_all:nnN { \c{_} } { \c{_} \c{leanbreak} } \l__paper_lean_tl
+    \regex_replace_all:nnN { ([a-z0-9]) ([A-Z]) } { \1 \c{leanbreak} \2 }
+      \l__paper_lean_tl
+    \texttt { \tl_use:N \l__paper_lean_tl }
+  }
+\ExplSyntaxOff
+\newcommand{\leanbreak}{\penalty50\relax}
 % A link drawn in words: two linked stars joined by a dash marked with the
 % colour of the link.
 \newcommand{\lk}[1]{\mathrel{\overset{#1}{\text{---}}}}
@@ -206,7 +239,7 @@ $G := [+b, +b']$.
 \begin{table}[ht]
 \centering
 \small
-\begin{tabular}{p{0.21\textwidth}p{0.25\textwidth}p{0.24\textwidth}p{0.20\textwidth}}
+\begin{tabular}{@{}L{0.21\textwidth}L{0.24\textwidth}L{0.24\textwidth}L{0.20\textwidth}@{}}
 \toprule
 Information discarded & Mechanism & Smallest witness ($\Psi$; $\Psi'$) &
   Response \\
@@ -542,7 +575,8 @@ some ray, even if every extension at that port is incorrect. This is the
 source of the mechanism we call instantiation (Section~\ref{sec:mechanisms}).
 
 \begin{definition}[Execution]\label{def:execution}
-ES2022 defines ``$\Ex_A(\Phi) := \act\mathrm{CSatDiags}_A(\Phi)$, where
+ES2022 defines execution as
+``$\Ex_A(\Phi) := \act\mathrm{CSatDiags}_A(\Phi)$, where
 $\act\mathrm{CSatDiags}_A(\Phi) := \{\act\delta \mid \delta \in
 \mathrm{CSatDiags}_A(\Phi)\}$'' \cite[Def.~2.27, p.~17]{EngSeiller2022}, the
 actualisations of the correct saturated diagrams. We write $\Ex(\Phi)$ when
@@ -576,7 +610,7 @@ constants, and
 Each star has one coloured ray, so in a ray-injective diagram each vertex
 carries at most one edge, and there are three diagrams up to isomorphism.
 \begin{center}
-\begin{tabular}{lll}
+\begin{tabularx}{\textwidth}{@{}ll>{\raggedright\arraybackslash}X@{}}
 \toprule
 Diagram & Correct & Saturated \\
 \midrule
@@ -585,7 +619,7 @@ $[-c(a)]$ alone & yes & no: $-c(a)$ is linkable to $+c(X)$ \\
 $[+c(X), d(X)] \lk{c} [-c(a)]$ & yes, by $X \mapsto a$ & yes: its free ray
   $d(X)$ is uncoloured \\
 \bottomrule
-\end{tabular}
+\end{tabularx}
 \end{center}
 So $\Phi$ has one class; its actualisation is $[d(a)]$, the exposed value of
 the template $d(X)$, and $\Ex(\Phi) = [d(a)]$. Adding the star $[-c(b)]$ adds
@@ -874,6 +908,8 @@ $[+e, +e]$, whose two positions are distinct: capping position~1 with $a$ and
 position~2 with $d$, or the converse, gives two classes.
 \end{example}
 
+% Ragged right: the long Lean names leave justified lines too loose.
+\begin{leanpar}
 These examples are checked by hand, and by bounded enumeration, in record
 7523996610. In Lean, the triples $A'$ and $B$
 (\lean{AssociativityWithoutSharingCounterexample.competitionClassesNotAssoc\_holds},
@@ -897,6 +933,7 @@ one side and not of the other
 Example~\ref{ex:symmetry}, Lean proves only that the expansion is not
 injective (\lean{StagedExecutionWitnesses.rigidIrredundant\_holds}); its
 multiplicities are checked by hand and by bounded enumeration only.
+\end{leanpar}
 % Lean at main 5991ff9d (landed with PR 594, record 7533626445). Record
 % 7524947836 names
 % "the witnesses W1-W3 for (Sep), (L1) and (L2)" on the Lean track; PR 594
@@ -932,13 +969,30 @@ repository's index of findings. A dagger marks the premises whose satisfaction
 we check by hand: neither Definition~3.15 of ES2022 nor \S64.7 of the thesis is
 formalised as such.
 
-\begin{table}[ht]
-\centering
+\begingroup
 \small
-\begin{tabular}{p{0.16\textwidth}p{0.13\textwidth}p{0.25\textwidth}p{0.33\textwidth}}
+\begin{longtable}{@{}L{0.16\textwidth}L{0.13\textwidth}L{0.25\textwidth}L{0.33\textwidth}@{}}
 \toprule
 Statement & Premise & Witness and mechanism & Lean (main 5991ff9d) \\
 \midrule
+\endfirsthead
+\multicolumn{4}{@{}l}{\emph{Table~\ref{tab:audit}, continued}} \\
+\toprule
+Statement & Premise & Witness and mechanism & Lean (main 5991ff9d) \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\bottomrule
+\caption{Compositional statements that fail as printed. All witnesses are
+ground except the instantiation witnesses. Mechanisms as in
+Section~\ref{sec:mechanisms}; $\perp^1$, $\perp^R$ and $\perp^{\mathrm{fin}}$ are
+the orthogonalities of ES2022's Definition~5.1 (for the thesis, those of its
+\S69.4, on $\mathrm{AEx}$), read on sets of entries or counting classes, and
+``both counts'' means both readings. In $[d]$, the ray $d$ is uncoloured; in
+$\pm d$, $d$ is a colour.}
+\label{tab:audit}
+\endlastfoot
 ES2022 Lemma~3.17 (p.~28) & Def.~3.15$^\dagger$; at $\Phi' = \emptyset$ for
   the colour-bracketing witnesses &
   $[+c] + [-c]$ against $[-c]$: consumption; the colour-bracketing
@@ -991,8 +1045,9 @@ ES2022 Thm.~5.21 (p.~50) & Def.~3.15$^\dagger$ &
   \lean{TrefoilCounterexample.trefoil\_roots\_fails\_holds},
   \lean{TrefoilCounterexample.trefoil\_fin\_fails\_holds} \\
 ES2022 Cor.~5.22 (p.~51) & Def.~3.15$^\dagger$ &
-  $([+c], [-c], [-c])$, on sets, and $([+c, +d], [-c], [-c, -d])$:
-  consumption; the instantiation example: instantiation &
+  $([+c], [-c], [-c])$, on sets, and
+  $([+c, +d],\allowbreak [-c],\allowbreak [-c, -d])$: consumption; the
+  instantiation example: instantiation &
   \lean{AdjunctionCounterexample.Sets.adjunction\_fails},
   \lean{AdjunctionCounterexample.Classes.adjunction\_fails\_fin},
   \lean{AdjunctionCounterexample.Classes.adjunction\_fails\_one},
@@ -1012,17 +1067,8 @@ Thesis \S69.46 (p.~331) & \S64.7$^\dagger$, read over
   consumption triples, with no link across $\Phi_a$ and $\Phi_b$ as a
   surrogate for the premise; for the instantiation example, as for
   Cor.~5.22 \\
-\bottomrule
-\end{tabular}
-\caption{Compositional statements that fail as printed. All witnesses are
-ground except the instantiation witnesses. Mechanisms as in
-Section~\ref{sec:mechanisms}; $\perp^1$, $\perp^R$ and $\perp^{\mathrm{fin}}$ are
-the orthogonalities of ES2022's Definition~5.1 (for the thesis, those of its
-\S69.4, on $\mathrm{AEx}$), read on sets of entries or counting classes, and
-``both counts'' means both readings. In $[d]$, the ray $d$ is uncoloured; in
-$\pm d$, $d$ is a colour.}
-\label{tab:audit}
-\end{table}
+\end{longtable}
+\endgroup
 % Lean's W (TrefoilCounterexample.starW) is [+b, -b, -e], over the signature
 % of StuckStarCounterexample, where G is not part of that triple; we keep the
 % source audit's [+f, -f, -e]. The two differ by a renaming of colours.
@@ -1453,14 +1499,14 @@ so does the conclusion.
 
 \begin{table}[ht]
 \centering
-\begin{tabular}{lll}
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}Xl@{}}
 \toprule
 Hypotheses & Result & Where \\
 \midrule
 \Lone{} and \Ltwo & entry-preserving expansion $S \to U$ &
   Lemma~\ref{lem:expansion} \\
-\Sep & entry-preserving contraction: every union class & \\
-  & \quad is the expansion of a staged class & Lemma~\ref{lem:contraction} \\
+\Sep & entry-preserving contraction: every union class is the expansion of
+  a staged class & Lemma~\ref{lem:contraction} \\
 \Sep & an injection $U_e \to S_e$, so $|U_e| \le |S_e|$ &
   Proposition~\ref{prop:split} \\
 \Lone{} and \Ltwo & expansion injective at $\varepsilon$ iff \Rigx{} at
@@ -1470,7 +1516,7 @@ Hypotheses & Result & Where \\
 \Sep, \Lone{} and \Ltwo & surjective expansion & Theorem~\ref{thm:surjection} \\
 \Sep, \Lone, \Ltwo{} and \Rig & bijective expansion & Theorem~\ref{thm:surjection} \\
 \bottomrule
-\end{tabular}
+\end{tabularx}
 \caption{What each hypothesis gives, for a star bracketing with union classes
 $U$ and staged classes $S$.}
 \label{tab:hypotheses}
@@ -1809,21 +1855,22 @@ in which it fails, the others hold, and the conclusion fails.
 \begin{table}[ht]
 \centering
 \small
-\begin{tabular}{p{0.12\textwidth}p{0.21\textwidth}p{0.16\textwidth}p{0.16\textwidth}p{0.18\textwidth}}
+\begin{tabular}{@{}L{0.13\textwidth}L{0.22\textwidth}L{0.15\textwidth}L{0.15\textwidth}L{0.20\textwidth}@{}}
 \toprule
 Fails & $\Psi$ & $\Psi'$ & $U$ & $S$ \\
 \midrule
 \Sep, counts & $[+c] + [-c]$ & $[-c] + [+c]$ & $[\,]$, 4 classes &
   $[\,]$, 2 classes \\
 \Sep, sets & $[+c, d] + [-c]$ & $[-c, e] + [+c]$ &
-  $\{[\,], [d], [e], [d, e]\}$ & $\{[d], [e]\}$ \\
+  $\{[\,], [d],\allowbreak [e], [d, e]\}$ & $\{[d], [e]\}$ \\
 \Ltwo, by drop-out & $K + G$ & $[-e]$ & $\{G\}$ & $\{[-e], G\}$ \\
 \Lone{} and \Ltwo, by instantiation & $[-c(X), +e(X)] + [+c(a)]$ &
-  $[-e(b)] + [d]$ & $\{[d]\}$ & $\{[+e(a)], [-e(b)], [d]\}$ \\
+  $[-e(b)] + [d]$ & $\{[d]\}$ & $\{[+e(a)],\allowbreak [-e(b)],\allowbreak [d]\}$ \\
 \Lone{} only & $[-c(X), +e(X)] + [+c(a)] + [+e(b)]$ & $[-e(b)] + [d]$ &
-  $\{[\,], [d]\}$ & $\{[\,], [+e(a)], [d]\}$ \\
+  $\{[\,], [d]\}$ & $\{[\,], [+e(a)],\allowbreak [d]\}$ \\
 \Ltwo{} only, by instantiation & $[-c(X), +e(X)] + [+c(a)]$ &
-  $[-e(b)] + [-e(a)] + [d]$ & $\{[\,], [d]\}$ & $\{[\,], [-e(b)], [d]\}$ \\
+  $[-e(b)] + [-e(a)] + [d]$ & $\{[\,], [d]\}$ &
+  $\{[\,], [-e(b)],\allowbreak [d]\}$ \\
 \Rig, counts & $[+b, -b, +e]$ & $[-e, a] + [-e, d]$ &
   $[a, d]$ once, $[a, a, d]$ once & $[a, d]$ twice, $[a, a, d]$ three times \\
 \bottomrule
@@ -2352,8 +2399,8 @@ $e$.
   $\exp$ is injective at $\delta'$ if and only if \Rigx{} holds at $\delta'$,
   and $\Ex_B(\Hide_A(X) \uplus W) \eqN \Ex_B(X \uplus W)$ if and only if $\exp$
   is injective over every entry $e$ for which $U_e$ is finite.
-\item \emph{Rigidity.} $\exp$ is injective for every such $W$ if and only if
-  \RigP{A}{B} holds. This is the case when every class in $\Cl_A(X)$ is a tree,
+\item \emph{Rigidity.} \RigP{A}{B} holds if and only if $\exp$ is injective
+  for every such $W$. This is the case when every class in $\Cl_A(X)$ is a tree,
   in particular when $\Cl_A(X)$ is finite. So \RigP{A}{B} gives $\eqN$ against
   every such $W$; it is not necessary for that
   (Remark~\ref{rem:rig-not-necessary}).
@@ -3813,6 +3860,8 @@ experimental proof of concept.
 
 \subsection{What is formalised}\label{sec:lean}
 
+% Ragged right: the long Lean names leave justified lines too loose.
+\begin{leanpar}
 The reconstruction of Section~\ref{sec:calculus} is formalised in Lean~4, in the
 library that accompanies this paper: objective rays and constellations,
 selections closed under $\op$, ray-injective diagrams, ES2022's correctness,
@@ -3827,6 +3876,7 @@ with a second constellation that avoids the first stage's colours
 associativity and the trefoil property for colour-separated linear pairs
 (\lean{Locations.LinearPair.executionAssoc\_entries},
 \lean{Locations.LinearPair.trefoil\_orthogonalFin}).
+\end{leanpar}
 
 Tables~\ref{tab:corr-a} and~\ref{tab:corr-b} give the status of each result.
 ``Lean'' names a declaration on the library's main branch at commit
@@ -3893,13 +3943,25 @@ computable normal form. The formalisation of Theorem~\ref{thm:HA} is of the
 same kind; hiding reads each class off a representative fixed by choice, as
 Definition~\ref{def:hiding} fixes one.
 
-\begin{table}[p]
-\centering
+\begingroup
 \small
-\begin{tabular}{p{0.30\textwidth}p{0.30\textwidth}p{0.32\textwidth}}
+\begin{longtable}{@{}L{0.30\textwidth}L{0.30\textwidth}L{0.32\textwidth}@{}}
 \toprule
 Result & Status & Lean declaration \\
 \midrule
+\endfirsthead
+\multicolumn{3}{@{}l}{\emph{Table~\ref{tab:corr-a}, continued}} \\
+\toprule
+Result & Status & Lean declaration \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\bottomrule
+\caption{The status of the results of Sections~\ref{sec:calculus}
+to~\ref{sec:conditions}.}
+\label{tab:corr-a}
+\endlastfoot
 Fact~\ref{fact:F1} & Lean & \lean{SourceDualDescent.dual\_of\_subst} \\
 Fact~\ref{fact:sat} & Lean &
   \lean{rayInjectiveSaturated\_iff\_freePort\_not\_linkable} \\
@@ -3961,20 +4023,28 @@ Proposition~\ref{prop:irredundance} & rows 1 to 6: Lean; row 7: that the
   as listed after the proposition \\
 Proposition~\ref{prop:classification} & hand proof, checked by the coordinator &
   --- \\
-\bottomrule
-\end{tabular}
-\caption{The status of the results of Sections~\ref{sec:calculus}
-to~\ref{sec:conditions}.}
-\label{tab:corr-a}
-\end{table}
+\end{longtable}
+\endgroup
 
-\begin{table}[p]
-\centering
+\begingroup
 \small
-\begin{tabular}{p{0.30\textwidth}p{0.30\textwidth}p{0.32\textwidth}}
+\begin{longtable}{@{}L{0.30\textwidth}L{0.30\textwidth}L{0.32\textwidth}@{}}
 \toprule
 Result & Status & Lean declaration \\
 \midrule
+\endfirsthead
+\multicolumn{3}{@{}l}{\emph{Table~\ref{tab:corr-b}, continued}} \\
+\toprule
+Result & Status & Lean declaration \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\bottomrule
+\caption{The status of the results of Sections~\ref{sec:enriched}
+and~\ref{sec:limits}.}
+\label{tab:corr-b}
+\endlastfoot
 Proposition~\ref{prop:embedding} & hand proof, checked by the coordinator and
   by an adversarial check; Lean, for every constellation, objective or not &
   \lean{EnrichedObject.embedDiagrams}, \lean{EnrichedObject.embedClasses},
@@ -4041,12 +4111,8 @@ Question~\ref{q:cycle} & open & --- \\
 Propositions~\ref{prop:symmetric} and~\ref{prop:variables} & hand proof,
   checked by the coordinator & --- \\
 Proposition~\ref{prop:LB} & hand, reported, not checked & --- \\
-\bottomrule
-\end{tabular}
-\caption{The status of the results of Sections~\ref{sec:enriched}
-and~\ref{sec:limits}.}
-\label{tab:corr-b}
-\end{table}
+\end{longtable}
+\endgroup
 
 \subsection{Discussion}\label{sec:discussion}
 
