@@ -1,4 +1,5 @@
 import TranscendentalSyntax.EnrichedExecutionRoundTrip
+import TranscendentalSyntax.EnrichedExecutionTrees
 
 /-!
 # Enriched execution: injectivity under `Rig_pub` and HA(3)'s sufficiency (M6 of hiding adequacy)
@@ -51,6 +52,11 @@ of the classes with each entry, which gives `≃_#`: the target `HidingCountsOfR
   (`hidingExpansionSurjectivePerEntry`), injective under `Rig_pub(A, B)`
   (`HidingRigidity.expansionClassWithEntry_injective`), so a bijection
   (`hidingExpansionBijectivePerEntry`), and `HidingCountsOfRigid` holds (`hidingCountsOfRigid`).
+- **Trees and finitely many classes.** When every class of `Cl_A(X)` is a tree, or `Cl_A(X)` is
+  finite, `Rig_pub(A, B)` holds (M6's first part: `EnrichedObject.rigPub_of_trees`,
+  `EnrichedObject.rigPub_of_finiteClasses`), so the counts agree against every such `W`
+  (`hidingCountsOfTrees`, `hidingCountsOfFinite`): finitely many hidden classes keep
+  multiplicities.
 - **The targets**, each proved by the theorem of the same name in lower case:
   `HidingRigidity.ExpansionClassInjective`, `HidingExpansionSurjectivePerEntry` and
   `HidingExpansionBijectivePerEntry`; and the statements module's `HidingCountsOfRigid`.
@@ -72,7 +78,9 @@ sufficiency". `endRay_label_colour` is that first sentence. `vertexPart_iso_iff`
 `position_eq` are "every `α_v` fixes these ports", and `isoOfExpansions` is the induced
 isomorphism, with no reattachment, since `δ′^α = δ′`. `HidingCountsOfRigid` is (3)'s "So
 `Rig_pub(A, B)` gives `≃_#` against every such `W`", and `HidingExpansionBijectivePerEntry` the
-same for the named map. `HidingExpansionSurjectivePerEntry` is part 1's "`|S_e| ≥ |U_e|` for every
+same for the named map. `hidingCountsOfTrees` and `hidingCountsOfFinite` are (3)'s "This is the
+case when every class in `Cl_A(X)` is a tree, in particular when `Cl_A(X)` is finite", followed
+by its "So". `HidingExpansionSurjectivePerEntry` is part 1's "`|S_e| ≥ |U_e|` for every
 entry `e`", in the design's reading R-count: `≃_#` is a bijection of the classes with each entry,
 and `|S_e| ≥ |U_e|` the restriction of the surjection `exp`. `isomorphismBack`, the restriction to
 one entry and `countsAgree_of_bijective` are no step of the paper.
@@ -98,7 +106,9 @@ one entry and `countsAgree_of_bijective` are no step of the paper.
   and `contextObjective`;
 - the bijection per entry and `HidingCountsOfRigid`: those six fields and `Rig_pub(A, B)`. They do
   not use (W1) for `W` (`contextWellLabelled`), the objective templates of `X` and `W`
-  (`supportObjective`, `contextSupportObjective`), or `OpClosed B` (`opClosed_right`).
+  (`supportObjective`, `contextSupportObjective`), or `OpClosed B` (`opClosed_right`);
+- `hidingCountsOfTrees` and `hidingCountsOfFinite`: the same six fields, with trees or finitely
+  many classes in place of `Rig_pub(A, B)`.
 
 **Not claimed.** The "only if" of `thm:HA`(3), that is the necessity of `Rig_pub` and its probe
 context; reattachments, the fibres of `exp` and part 2 (`≃_#` exactly under injectivity over the
@@ -842,5 +852,28 @@ theorem hidingCountsOfRigid : HidingCountsOfRigid :=
       (HidingRigidity.expansionClass_injective _ _ hMGU hyp.subset hyp.objective hyp.wellLabelled
         hyp.opClosed_left hyp.avoids hRig)
       (hidingExpansionClassSurjective hMGU hyp).2.2
+
+/-! ## Trees and finitely many classes -/
+
+/-- **HA(3), trees** (Theorem `thm:HA`(3), "This is the case when every class in `Cl_A(X)` is a
+tree [...] So `Rig_pub(A, B)` gives `≃_#` against every such `W`"): under HA's hypotheses, when
+every class of `Cl_A(X)` is a tree, `Ex_B(Hide_A(X) ⊎ W) ≃_# Ex_B(X ⊎ W)`
+(`hidingCountsOfRigid`, with `EnrichedObject.rigPub_of_trees`). -/
+theorem hidingCountsOfTrees (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists σ (Fin n))
+    {X W : EnrichedObject σ} {A B : Bool → Nat → Prop} (hyp : HidingHypotheses X W A B)
+    (htree : ∀ κ : EnrichedClass X A, κ.Tree) :
+    ((X.hide hMGU A).union W).CountsAgree (X.union W) B :=
+  hidingCountsOfRigid hMGU hyp (EnrichedObject.rigPub_of_trees htree B)
+
+/-- **HA(3), finitely many classes: finite hidden execution keeps multiplicities** (Theorem
+`thm:HA`(3), "in particular when `Cl_A(X)` is finite. So `Rig_pub(A, B)` gives `≃_#` against
+every such `W`"): under HA's hypotheses, when `Cl_A(X)` has finitely many classes,
+`Ex_B(Hide_A(X) ⊎ W) ≃_# Ex_B(X ⊎ W)` (`hidingCountsOfRigid`, with
+`EnrichedObject.rigPub_of_finiteClasses`). -/
+theorem hidingCountsOfFinite (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists σ (Fin n))
+    {X W : EnrichedObject σ} {A B : Bool → Nat → Prop} (hyp : HidingHypotheses X W A B)
+    (hfin : X.FiniteClasses A) :
+    ((X.hide hMGU A).union W).CountsAgree (X.union W) B :=
+  hidingCountsOfRigid hMGU hyp (EnrichedObject.rigPub_of_finiteClasses hfin B)
 
 end TranscendentalSyntax.SourceStellar
