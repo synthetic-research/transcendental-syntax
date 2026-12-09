@@ -1,4 +1,5 @@
 import TranscendentalSyntax.CyclicCovers
+import TranscendentalSyntax.DiagramAutomorphisms -- import-check: keep
 import TranscendentalSyntax.StagedExecutionCounts
 
 /-!
@@ -9,7 +10,8 @@ The paper's Section 4 (T1) asks for (Rig) to make the expansion on classes injec
 finitely many classes of `Ψ`, or of `Ψ′ ⊎ Ψ` under (L1) and (L2) (Proposition `prop:rig-finite`),
 which give the counts per entry (Corollary `cor:finite`). This module states these as targets,
 in advance, as propositions: `StagedRigidOfTrees`, `StagedRigidOfFinite`,
-`StagedRigidOfUnionFinite` and `StagedExpansionBijectiveOfFinite`. They are not proved yet.
+`StagedRigidOfUnionFinite` and `StagedExpansionBijectiveOfFinite`. The first is proved
+(`stagedRigidOfTrees`, by `RawConstellation.rigid_of_trees`); the others are not proved yet.
 
 Scope: the ray-injective reconstruction of ES2022's execution (Def 2.27), with ES2022's
 correctness and saturation as maximality, under `hMGU`. The results are original, not a source's
@@ -56,5 +58,40 @@ def StagedExpansionBijectiveOfFinite : Prop :=
     ∀ e : UnorderedAlphaStar σ,
       Function.Injective (stagedExpansionWithEntry hMGU hL1 hL2 e) ∧
         Function.Surjective (stagedExpansionWithEntry hMGU hL1 hL2 e)
+
+/-! ## (Rig) for trees -/
+
+section Trees
+
+variable {σ : Signature} (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists σ (Fin n))
+  {Ψ Ψ' : RawConstellation σ} {S : Bool → Nat → Prop}
+
+/-- **(Rig) from trees at the classes it quantifies over**: if no edge of the aligned diagram of a
+class of `Ψ` whose star labels a vertex of some correct saturated diagram over `Ψ′ ⊎ Ex(Ψ)` lies
+on a cycle, (Rig) holds. Such a diagram is ray-injective, as its class is
+(`RayInjectiveCorrectSaturatedDiagram.aligned_rayInjective`), so its only automorphism is the
+identity (Lemma `lem:rigidity`, `DiagramOverIsomorphism.eq_refl_of_not_onCycle`), which fixes
+every free port (`mapRayPort_identity`). -/
+theorem RawConstellation.rigid_of_trees
+    (h : ∀ κ : RayInjectiveCorrectSaturatedDiagram (quotientOfRaw Ψ) S,
+      (∃ (e : RayInjectiveCorrectSaturatedDiagram
+            (quotientOfRaw (Ψ'.disjointUnion (rayInjectiveExecutionRaw hMGU Ψ S))) S)
+          (δ : PresentedDiagram (Ψ'.disjointUnion (rayInjectiveExecutionRaw hMGU Ψ S)) S),
+          sourceDiagramOf (presentedDiagramOver δ) = e.val.val ∧
+            ∃ v, δ.presentation.map.vertex v =
+              2 * ((rayInjectiveExecutionRaw_occurrences hMGU).backward κ).val + 1) →
+        ∀ e, ¬ (κ.aligned hMGU).diagram.graph.OnCycle e) :
+    Ψ.Rigid hMGU Ψ' S := by
+  intro κ hκ α p _
+  rw [α.eq_refl_of_not_onCycle (κ.aligned_rayInjective hMGU) (h κ hκ)]
+  exact mapRayPort_identity p
+
+end Trees
+
+/-- **(Rig) for trees** (`StagedRigidOfTrees`): `RawConstellation.rigid_of_trees`, with no edge on
+a cycle at every class of `Ψ`. -/
+theorem stagedRigidOfTrees : StagedRigidOfTrees := by
+  intro _ hMGU _ _ _ h
+  exact RawConstellation.rigid_of_trees hMGU fun κ _ => h κ
 
 end TranscendentalSyntax.SourceStellar
