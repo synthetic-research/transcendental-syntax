@@ -469,6 +469,26 @@ The last two rows show that a failing condition need not show up as a difference
 
 SPEC adds that T1 and its counting form subsume #341's associativity for colour-separated linear pairs, with locatedness supplying (Inst) [hand, reported (SPEC, 7527128604)].
 
+### 2.12 Map: T1 in Lean
+
+This is for finding your way into the Lean proofs; the argument above does not need it. The modules are in the folder `TranscendentalSyntax`. Each module's docstring gives its plan, the hypotheses each lemma uses, and what it does not claim.
+- Every theorem takes `hMGU`. None uses `OpClosed S`, which the targets carry.
+- Lean has no cardinals: a count is an injection, surjection or bijection between the classes with one entry.
+- "Objectivity" means that Ψ and Ψ′ are objective.
+
+| Step | Module | Main theorems | Uses |
+|---|---|---|---|
+| Conditions and targets (§2.1) | `StagedExecution` | `RawConstellation.SeparatedFrom`, `RawConstellation.ExposedLinkable`, `RawConstellation.PartnersSurvive`; targets `StagedContractionLift`, `StagedExpansionLift`, `StagedEntriesAgree` | |
+| Expansion lift, E1 to E5 (§2.4) | `StagedExecutionExpansion`; blocks as data in `BlockExpansion` | E1 `StagedExpansion.dependencyEdge_even`; `stagedExpansion_correct`, `rayInjectiveExecution_stagedExpansion`, `stagedExpansion_saturated`; the lift `stagedExpansionLift_holds` | (L1) and (L2), for saturation only |
+| Contraction lift, C1 to C5 (§2.5) | `StagedExecutionContraction`; parts in `DiagramDecomposition` and `DiagramParts` | C1 `blockDiagram_saturated`; C3 `StagedContraction.contractionEdge_dual`; C4 `StagedContraction.contraction_correct`; C5 `StagedContraction.contraction_saturated`; the lift `stagedContractionLift_holds` | (Sep), for C1 only; objectivity, for C3 only |
+| T1, E6, C6 and the surjection (§2.4 to §2.6) | `StagedExecutionClasses` | T1 `stagedEntriesAgree_holds`; E6 `stagedExpansionClass_eq`; C6 `stagedRoundTrip_holds`; `stagedExpansionClassSurjective_holds` | the lifts'; E6 none; C6 objectivity and (Sep), with (L1) and (L2) to define the expansion on classes; the surjection objectivity, (Sep), (L1), (L2) |
+| C7 and Corollary `cor:surjection` (§2.5, §2.6) | `StagedExecutionCounts` | C7 `stagedContractionClassInjective_holds`; `stagedExpansionSurjectivePerEntry_holds`, `stagedExpansionBijectivePerEntry_holds` | C7 objectivity and (Sep); (2) objectivity, (Sep), (L1), (L2); (3) also (Rig) |
+| J1 to J4: (Rig) suffices (§2.8) | `StagedExecutionClasses`, `StagedExecutionCounts` | `stagedExpansionInjective_holds`, `stagedExpansionInjectivePerEntry_holds` | (L1), (L2), (Rig); no (Sep), no objectivity |
+| Instances (§2.10) | `StagedExecution` | `stagedConditionsOfInstances_holds`, `groundInstancesKeepLinks_holds` | (Sep), (H2′) and (Inst); the second, ground rays |
+| Trees and finite cases (§3.2, Corollary `cor:finite`) | `StagedExecutionRigidity` | `stagedRigidOfTrees`, `stagedRigidOfFinite`, `stagedRigidOfUnionFinite`, `stagedExpansionBijectiveOfFinite` | trees; finitely many classes of Ψ; finitely many union classes, with (L1) and (L2); objectivity, (Sep), (L1), (L2) and either finiteness |
+
+Not stated in Lean: reattachments and the exact fibres of Proposition `prop:split`(2), its (3), Corollary `cor:inclusions`, whose two inclusions are the lifts, and the counts of row 7 of Table `tab:irredundance`.
+
 ### Check yourself 2
 
 1. In W1, find each union class whose block is not saturated in Ψ. Which lift fails, and which half of the diagnostic does it trigger?
@@ -1032,7 +1052,29 @@ The table is (spec_lib.py: S2). The coordinator reran SPEC's computation of it a
   - item 3, enriched contextual adequacy, with T7 as the instance X = ι(Ψ);
   - item 4, hiding resolved.
 
-  The adversarial check confirmed both (record 7529192664). Lean now proves HA(1) and the sufficiency half of HA(3), on which both rest; T7 itself, HA(2) and the necessity of (Rig_pub) stay on paper (§5.9).
+  The adversarial check confirmed both (record 7529192664). Lean now proves HA(1) and the sufficiency half of HA(3); T7 itself, HA(2), the necessity of (Rig_pub) and most of Theorem `thm:algebra` stay on paper (§5.9).
+
+### 5.11 Map: HA in Lean
+
+As §2.12, for navigation only, following the milestones of the Lean proof. The modules are in `TranscendentalSyntax`, and their docstrings give the plan, the hypotheses each lemma uses, and what is not claimed. The contraction reuses T1's, with the parts made parameters (`PartContraction.contraction`), and the expansion reuses the module `BlockExpansion`.
+- Every theorem takes `hMGU`. "HA's" hypotheses are the fields of `HidingHypotheses` (§5.4); "X's" are objective values and (W1) for X.
+- HA's proofs use neither (W1) for W, nor objective templates, nor `OpClosed B`.
+
+| Milestone | Module | Main theorems | Uses |
+|---|---|---|---|
+| Definitions and targets (§5.2, §5.4) | `EnrichedExecution` | `EnrichedObject.hide`, `EnrichedObject.RigPub`, `HidingHypotheses`; targets `HidingEntriesAgree`, `HidingExpansionSurjective`, `HidingCountsOfRigid`, `HidingRigidOfTrees`, `HidingTreesOfFinite` | |
+| Diagrams read on labels (§5.2) | `EnrichedExecutionLabels` | `EnrichedObject.correctDiagramsCorrespond`, `EnrichedObject.classesCorrespond` | objective values, (W1) |
+| Embedding (§5.2) | `EnrichedExecutionEmbedding` | `EnrichedObject.embedClasses`, `EnrichedObject.embedEntries`, `EnrichedObject.embedUnionExecution` | none on Φ |
+| Hiding's interface: H1, H2, H5 (§5.5) | `EnrichedExecutionHiding` | H1 `EnrichedObject.obligation_hide_union_iff`; H2 `EnrichedObject.union_even_of_hasSelectedColour_diagram`; H5 `EnrichedObject.hideUnionEdgesNotDual`; `EnrichedObject.hidingHypotheses_hide` | H1 none; H2 W free of A; H5 also X's |
+| A-components: H3 (§5.5) | `EnrichedExecutionComponents` | `HidingContraction.componentLemma`, `HidingContraction.componentDiagram_saturated` | X's, `OpClosed A`, A ⊆ B, W free of A |
+| Contraction: K1, H4 (§5.5) | `EnrichedExecutionContraction` | `HidingContraction.con_correct`, `HidingContraction.con_saturated`, `HidingContraction.contractionLemma`, `HidingContraction.contractionClasses` | the same, and objective values for W |
+| Expansion: H4 again, H5's components, K3 (§5.5) | `EnrichedExecutionExpansion` | `HidingExpansion.expansion_saturatedAt`, `HidingExpansion.expansionAComponents`, `HidingExpansion.expansionClassMap` | A ⊆ B; the A-components also X's and W free of A |
+| Round trip and HA(1) (§5.5, step 7) | `EnrichedExecutionRoundTrip` | `HidingRoundTrip.roundTrip`, `HidingRoundTrip.expansionClass_surjective`, `hidingExpansionClassSurjective`, `hidingEntriesAgree` | X's, `OpClosed A`, A ⊆ B, W free of A, objective values for W |
+| Trees and finite cases (§5.6) | `EnrichedExecutionTrees` | `EnrichedClass.eq_refl_of_tree`, `EnrichedObject.rigPub_of_trees`, `EnrichedObject.tree_of_finiteClasses`, `hidingRigidOfTrees`, `hidingTreesOfFinite` | none of HA's |
+| Rigidity: H6 and sufficiency (§5.6) | `EnrichedExecutionRigidity` | `HidingRigidity.expansionClass_injective`, `hidingExpansionSurjectivePerEntry`, `hidingCountsOfRigid`, `hidingCountsOfTrees`, `hidingCountsOfFinite` | as for HA(1); the counts also (Rig_pub(A, B)), trees or finitely many A-classes |
+| Corollaries (§5.4, §5.8) | `EnrichedExecutionCorollaries` | Proposition `prop:H`: `EnrichedObject.entries_hide_embed_union`; Remark `rem:adequacy-gives`: `EnrichedObject.hide_hide_contextEquivE`; Theorem `thm:algebra`(ii), the congruence of ≡_E for hiding only: `EnrichedObject.ContextEquivE.hide` | Proposition `prop:H`: Φ and Φ′ objective, A and B closed under `op`, Φ′ free of B; the others: objects with objective values, (W1) and objective templates, contexts admissible (`hidingHypotheses_of_admissible`) |
+
+§5.9 lists what stays on paper.
 
 ### Check yourself 5
 
