@@ -76,14 +76,15 @@ is injective when the blocks have only trivial automorphisms; anything about mul
 - Each lemma takes only the hypotheses it uses. Objectivity and `OpClosed S`, which
   `StagedExpansionLift` carries, are used nowhere.
 
-**`Classical.choice`.** Every declaration depends on it except `IndexBijection.finCast`,
-`RawStar.ray_cast` and `StagedExpansion.InnerEdge`. It enters through the library's notions the
-declarations mention: `presentedDiagramOver`, the ray at a free port (`DiagramOver.freeRay`), the
-classes and their presentations, the execution, and the expansion along blocks, whose own uses
-(`BlockExpansion.portPosition`, `BlockExpansion.expansion_output_instance`) moved with it to
-`BlockExpansion`. The representative of a class, and the identification of a star of `Ex(Ψ)`
-with it, come from the library's choices (`RayInjectiveCorrectSaturatedDiagram.aligned`,
-`execClass`, `execVariant`, `execPort`).
+**`Classical.choice`.** Every declaration depends on it except `StagedExpansion.InnerEdge`. It
+enters through the library's notions the declarations mention: `presentedDiagramOver`, the ray at a
+free port (`DiagramOver.freeRay`), the classes and their presentations, the execution, and the
+expansion along blocks, whose own uses (`BlockExpansion.portPosition`,
+`BlockExpansion.expansion_output_instance`) moved with it to `BlockExpansion`. The representative
+of a class, and the identification of a star of `Ex(Ψ)` with it, come from the library's choices
+(`RayInjectiveCorrectSaturatedDiagram.aligned`, `execClass`, `execVariant`, `execPort`). The
+helpers `IndexBijection.finCast` and `RawStar.ray_cast`, which use no axiom, are now in `Indexing`
+and `Syntax`, moved there by #58 record 7540818610.
 
 Scope: the ray-injective reconstruction of ES2022's execution (Def 2.27), with ES2022's
 correctness and saturation as maximality (`rayInjectiveSaturated_iff_freePort_not_linkable`),
@@ -95,21 +96,6 @@ original, not a source's claim (#58 record 7523996610).
 namespace TranscendentalSyntax.SourceStellar
 
 variable {σ : Signature}
-
-/-! ## Helpers -/
-
-/-- **The positions of two stars with as many rays**, matched by `Fin.cast`. -/
-def IndexBijection.finCast {n m : Nat} (h : n = m) : IndexBijection (Fin n) (Fin m) where
-  forward := Fin.cast h
-  backward := Fin.cast h.symm
-  leftInv _ := rfl
-  rightInv _ := rfl
-
-/-- **Equal stars have equal rays at matched positions.** -/
-theorem RawStar.ray_cast {s t : RawStar σ} (h : s = t) (k : Fin s.1) :
-    t.2 (Fin.cast (congrArg Sigma.fst h) k) = s.2 k := by
-  subst h
-  rfl
 
 /-! ## The blocks of the staged constellation -/
 

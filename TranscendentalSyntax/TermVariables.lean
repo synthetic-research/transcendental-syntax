@@ -4,7 +4,7 @@ import TranscendentalSyntax.Syntax
 # Variables and groundness of a term
 
 Two predicates on the library's terms, for any signature, with three lemmas on the first and
-three on the second:
+four on the second:
 - **Occurrence** (`Term.HasVar`): the variable `x` occurs in a term, at any depth, below plain
   and coloured heads alike.
 - **Renaming** (`Term.HasVar.rename`): if `x` occurs in `t`, then `ρ x` occurs in
@@ -20,14 +20,17 @@ three on the second:
 - **Ground terms are fixed** (`Term.subst_of_ground`): no substitution moves a ground term.
 - **Ground substitutions** (`Term.ground_subst`): if every value of `α` is ground, then so is
   `Term.subst α t`, for every term `t`.
+- **Ground before renaming** (`Term.Ground.of_rename`): if `Term.rename ρ t` is ground, then so
+  is `t`, as renaming keeps every variable occurrence.
 
-These eight are the module's public interface; it has no other declarations.
+These nine are the module's public interface; it has no other declarations.
 
 **Hypotheses.** None beyond the signature `σ` and those each statement names, for all terms,
 renamings and substitutions: `t.HasVar x` in `Term.HasVar.rename`,
 `(Term.underlying t).HasVar x` in `Term.HasVar.of_underlying`, agreement on the variables of `t`
 (`∀ x, t.HasVar x → θ x = η x`) in `Term.subst_congr_hasVar`, `Term.Ground t` in
-`Term.subst_of_ground`, and `∀ x, Term.Ground (α x)` in `Term.ground_subst`. Equality is
+`Term.subst_of_ground`, `∀ x, Term.Ground (α x)` in `Term.ground_subst`, and
+`Term.Ground (Term.rename ρ t)` in `Term.Ground.of_rename`. Equality is
 syntactic equality of terms.
 
 **Sources.** The terms are ES2022's rays as `Syntax` defines them (Defs 2.1–2.2, colours as
@@ -41,8 +44,9 @@ and its three lemmas from `PartialExecutionFragment` (#184), and `Term.Ground` f
 Lemma U and R00's term category among them, use these names without either module's
 imports. The move is PR G1 of the promotion package of review 32, planned in #58
 (issuecomment-7236523004) and approved by review 33 (issuecomment-7236752909).
+`Term.Ground.of_rename` was moved here, unchanged, from `StagedExecution` by #58 record 7540818610.
 
-The last three are properties of syntax that came with Lemma U (`FreeTermLifts`, PR G2 of the
+Three of them are properties of syntax that came with Lemma U (`FreeTermLifts`, PR G2 of the
 same package), proved from `Syntax` and this module alone:
 - `Term.ground_iff_forall_not_hasVar` is new. It gives `Term.Ground` in the form that the
   research probes defined groundness, `∀ x, ¬ t.HasVar x`.
@@ -135,5 +139,11 @@ theorem Term.ground_subst {α : Nat → Term σ} (hα : ∀ x, Term.Ground (α x
     ∀ t : Term σ, Term.Ground (Term.subst α t)
   | .var x => hα x
   | .app _ args => fun i => Term.ground_subst hα (args i)
+
+/-- **A term whose renaming is ground is ground**: renaming keeps every variable occurrence. -/
+theorem Term.Ground.of_rename {ρ : Nat → Nat} {t : Term σ} (h : Term.Ground (Term.rename ρ t)) :
+    Term.Ground t :=
+  Term.ground_iff_forall_not_hasVar.mpr fun x hx =>
+    Term.ground_iff_forall_not_hasVar.mp h (ρ x) (hx.rename ρ)
 
 end TranscendentalSyntax.SourceStellar
