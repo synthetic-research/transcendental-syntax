@@ -36,4 +36,10 @@ def movedSign : Nat → Bool
 `moved-changed`. Its proof uses no axiom. -/
 def classicalFin (n : Nat) : Fin (n + 4) := ⟨3, Nat.lt_of_lt_of_le (Nat.lt_succ_self 3) (Nat.le_add_left 4 n)⟩
 
+/-- `moves-base` and `moved` also have `written.match_1` and `written._proof_1`, with the same
+content as these: deleting them fails, as they are declarations of their own. -/
+def written.match_2 : Nat := 0
+
+theorem written._proof_2 : 1 = 1 := rfl
+
 end Fixture

@@ -32,4 +32,14 @@ def movedSign : Nat → Bool
   | 0 => true
   | _ => false
 
+/-- Written by hand under auxiliaries' names, so declarations of their own: `moved-changed`
+deletes the first of each pair, and that fails although the second has the same content. -/
+def written.match_1 : Nat := 0
+
+def written.match_2 : Nat := 0
+
+theorem written._proof_1 : 1 = 1 := rfl
+
+theorem written._proof_2 : 1 = 1 := rfl
+
 end Fixture
