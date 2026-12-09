@@ -3,11 +3,61 @@ import TranscendentalSyntax.EnrichedExecutionLabels
 /-!
 # Enriched execution: hiding's interface (M2 of hiding adequacy)
 
-What the contraction and the expansion of the paper's proof of hiding adequacy (Theorem `thm:HA`,
-Lemmas 2.2 to 2.4) read off `Hide_A(X)`, on HAP's representation R2 of `EnrichedExecution`. This
-step states the targets; the proofs follow.
+What the paper's proof of hiding adequacy (Theorem `thm:HA`) reads off `Hide_A(X)` in its Step 0,
+its contraction (Lemmas 2.2 and 2.3) and its expansion (Lemma 2.4), on HAP's representation R2 of
+`EnrichedExecution`: the values form the library's raw constellation, with a label at each star
+index and position, and diagrams are the library's diagrams over the values, with value-dual edges.
+In `Hide_A(X) ⊎ W` the residual of a class `κ` of `X` for `A` is at index `2·natCode κ`.
 
-- **The targets**, each to be proved by the theorem of the same name in lower case:
+- **The residual lookups.** The star of `Hide_A(X)` at a class's code is the class's chosen
+  residual, values and labels (`EnrichedObject.hide_values_natCode`,
+  `EnrichedObject.hide_label_natCode`), and an index carries a star exactly when it is a class's
+  code (`EnrichedObject.hide_values_isSome_iff`, by `EnrichedObject.hideOccurrences_natCode`). The
+  rays there are the free ports of the chosen presentation (`EnrichedObject.hideRay`, through
+  `EnrichedObject.hideRayAt`, `EnrichedObject.hide_ray_count` and `EnrichedObject.hide_ray_lt`), at
+  their places in `freePortOrder` (`EnrichedObject.hideRay_position`), with the residual's value,
+  the free port's ray under the chosen principal solution (`EnrichedObject.hideRay_value`), and the
+  label of `X` at the free port (`EnrichedObject.hideRay_label`). The same holds at `2·natCode κ` in
+  `Hide_A(X) ⊎ W` (`EnrichedObject.unionHideRay`, `EnrichedObject.unionHideRay_position`,
+  `EnrichedObject.unionHideRay_value`, `EnrichedObject.unionHideRay_label`), whose stars are at
+  twice a code or at an odd index over a star of `W`
+  (`EnrichedObject.union_hide_values_isSome_iff`).
+- **Objective values and (W1).** A residual value is a plain instance of the value of `X` at its
+  free port, and its label is the label of `X` there
+  (`EnrichedClass.Presentation.residual_plainInstance`): the raw presentation renames the values,
+  and principal solutions are plain. So residual values are objective when the values are
+  (`EnrichedClass.Presentation.residual_objective`), and instances of their labels with the same
+  head colour under (W1) (`EnrichedClass.Presentation.residual_labelled`, by
+  `Term.headColour_subst_of_plain`). Hiding keeps both (`EnrichedObject.hide_objective`,
+  `EnrichedObject.hide_wellLabelled`, by `EnrichedObject.hide_ray_residual`), and with
+  `hide_supportObjective`, `Hide_{A′}(X)` meets HA's hypotheses when `X` does
+  (`EnrichedObject.hidingHypotheses_hide`).
+- **The obligations.** `O(Hide_A(X) ⊎ W) = O(X ⊎ W)` (`EnrichedObject.obligation_hide_union_iff`).
+- **Step 0.** When no colour of `A` occurs in `W`, a ray of `X ⊎ W` with a colour of `A` in its value
+  or its label is at an even index (`EnrichedObject.union_even_of_hasSelectedColour`,
+  `EnrichedObject.union_even_of_hasSelectedColour_label`), and so is a ray of a diagram over
+  `X ⊎ W` with one (`EnrichedObject.union_even_of_hasSelectedColour_diagram`): an edge dual for `A`
+  joins two stars of `X`. HAP's design cites a lemma `Avoids.not_dual`, which did not exist: it is
+  `EnrichedObject.Avoids.not_dual`.
+- **No edge dual for `A` over `Hide_A(X) ⊎ W`.** At a free port of a diagram saturated for `A`, the
+  label is dual for `A` to no obligation and to nothing without a colour of `A`
+  (`EnrichedObject.not_dual_portLabel`); a presentation of a class is saturated
+  (`EnrichedClass.Presentation.saturatedAt`). So a label of `Hide_A(X)` is dual for `A` to no
+  obligation of `X` (`EnrichedObject.hide_label_not_dual`). A label of `X ⊎ W` is an obligation of
+  `X` or has no colour of `A` (`EnrichedObject.union_label_obligation_or`). Hence no two labels of
+  `Hide_A(X) ⊎ W` are dual for `A` (`EnrichedObject.hide_union_label_not_dual`), nor, through the
+  edge lemma `edgeValueLabel`, two values (`EnrichedObject.hide_union_value_not_dual`).
+- **At the free ports of a representative, in `X ⊎ W`.** The label of `X` at a free port of a
+  diagram saturated for `A` is dual for `A` to no label of `X ⊎ W`
+  (`EnrichedObject.portLabel_not_dual_union`), and the value of `X ⊎ W` there to no value
+  (`EnrichedObject.freePort_value_not_dual_union`). The expansion moves the edges of a diagram over
+  `Hide_A(X) ⊎ W` to these ports. Duality for `A` is not inherited by instances, so the values' form
+  over `Hide_A(X) ⊎ W` does not carry over to the moved edges; these lemmas do, as the labels' form
+  would with `edgeValueLabel` over `X ⊎ W`.
+- **Example `ex:enriched`(1).** The interface applies to `ι(Ψ)` hiding `c` against `ι(T)`
+  (`EnrichedExample.hide_module_hidingHypotheses`, `EnrichedExample.module_dualEdgeEven`,
+  `EnrichedExample.hide_module_edgesNotDual`).
+- **The targets**, each proved by the theorem of the same name in lower case:
   `EnrichedObject.HideStarAtCode`, `EnrichedObject.HideStarsAtCodes`, `EnrichedObject.HideRays`,
   `EnrichedObject.UnionHideRays`, `EnrichedObject.UnionHideStars`,
   `EnrichedObject.ResidualPlainInstance`, `EnrichedObject.HideObjective`,
@@ -16,9 +66,55 @@ step states the targets; the proofs follow.
   `EnrichedObject.UnionDualLabelsEven`, `EnrichedObject.HideUnionLabelsNotDual` and
   `EnrichedObject.HideUnionEdgesNotDual`.
 
+**Source contract.** The lookups read Def `hiding`'s `L′` ("one labelled star for each class in
+`Cl_A(X)`, its residual, read off a fixed representative with a fixed order on its free ports")
+where the contraction (Lemma 2.3) puts the vertex of an `A`-component and reattaches its edges, and
+where the expansion (Lemma 2.4) attaches the copy of a representative. Objective values and (W1) for
+`Hide_A(X)` let the edge lemmas of `EnrichedExecutionLabels` read the edges over `Hide_A(X) ⊎ W`
+in both lemmas. The obligations give both lemmas' saturation ("the same obligations:
+`O(Hide_A(X) ⊎ W) = O(X ⊎ W)`"). Step 0 is the proof's Step 0, and the last two items are the
+expansion's "`δ′` has no `A`-edge".
+
+**Hypotheses.** Of HA's hypotheses (`HidingHypotheses`), the results use:
+- the lookups, the residual as a plain instance, the obligations, and `not_dual_portLabel`: none;
+- `hide_objective`: objective values of `X`; `hide_wellLabelled`: (W1) for `X`;
+  `hidingHypotheses_hide`: objective values, (W1) and objective templates for `X`;
+- Step 0: `W` avoiding `A`, only its values for the diagrams' form and its labels for the labels';
+- `hide_union_label_not_dual` and `portLabel_not_dual_union`: `W` avoiding `A`, its labels only;
+- `hide_union_value_not_dual`, the edges' form and `freePort_value_not_dual_union`: objective values
+  and (W1) for `X`, and `W` avoiding `A`, its values only.
+
+None uses `OpClosed A`, `OpClosed B`, `A ⊆ B`, or the context's objective values, (W1) or
+objective templates.
+
+**Not claimed.** The contraction and the expansion themselves (M3 and M4). That no edge of a
+diagram over `Hide_A(X) ⊎ W` has a colour of `A` at an end: that needs `OpClosed A` and objective
+values on both sides, as `B`-dual objective rays have opposite colours
+(`ObjectiveRay.dual_prefix`). In the example, the classes of `ι(Ψ)` for `c`, or that
+`Hide_c(ι(Ψ))` is the hand-computed `Exh_c(Ψ)`.
+
+**Choices.** As for HAP's targets, each target quantifies over the unification hypothesis `hMGU`,
+the objects and the selections; the bijections of rays are definitions (`hideRay`,
+`unionHideRay`), and the targets state that one exists. A ray's free port is named by its place in
+`freePortOrder`: the backward image of the free port is the ray's position. Step 0 concludes that
+the two star indices are even, the stars of `X`.
+
+**`Classical.choice`.** Hiding chooses a presentation of each class
+(`EnrichedClass.chosenPresentation`) and places the residuals by `RawConstellation.ofFamily`; classes
+depend on it through the library's `SourceDiagram.correct2022`, and residuals through its order of
+the free ports (`DiagramOver.freePortList`). So every result about `hide`, a class or a residual
+depends on it. The others do not: `Term.headColour_subst_of_plain`,
+`EnrichedObject.Avoids.not_dual`, Step 0 (`EnrichedObject.union_even_of_hasSelectedColour`,
+`EnrichedObject.union_even_of_hasSelectedColour_label`,
+`EnrichedObject.union_even_of_hasSelectedColour_diagram`, and the targets
+`EnrichedObject.UnionDualEdgeEven` and `EnrichedObject.UnionDualLabelsEven` with their proofs),
+`EnrichedObject.not_dual_portLabel`, `EnrichedObject.union_label_obligation_or`,
+`EnrichedObject.portLabel_not_dual_union`, `EnrichedObject.freePort_value_not_dual_union` and
+`EnrichedExample.module_dualEdgeEven`.
+
 Scope: the ray-injective reconstruction of ES2022's execution, with ES2022's correctness. New
-mathematics: the sources have no enriched calculus; the results are original (#58 records
-7540076431 and 7541654458).
+mathematics: the sources have no enriched calculus; the results are original (M2 of hiding
+adequacy, #58 records 7540076431 and 7541654458).
 -/
 
 namespace TranscendentalSyntax.SourceStellar
@@ -231,7 +327,7 @@ theorem hideStarsAtCodes : HideStarsAtCodes (σ := σ) := fun hMGU X A k =>
 
 variable {X hMGU}
 
-/-- A ray of `Hide_A(X)` at a class's code has as many neighbours as the residual has positions. -/
+/-- The star of a ray of `Hide_A(X)` at a class's code has the residual's number of rays. -/
 theorem hide_ray_count {A : Bool → Nat → Prop} {κ : EnrichedClass X A}
     (r : IndexedRay (X.hide hMGU A).values κ.val.val.natCode) :
     r.count = (κ.chosenPresentation hMGU).residual.size :=
