@@ -107,6 +107,7 @@ TranscendentalSyntax.EnrichedExecutionEmbedding	TranscendentalSyntax/Stellar/Exe
 TranscendentalSyntax.EnrichedExecutionExpansion	TranscendentalSyntax/Stellar/Execution	-
 TranscendentalSyntax.EnrichedExecutionHiding	TranscendentalSyntax/Stellar/Execution	-
 TranscendentalSyntax.EnrichedExecutionLabels	TranscendentalSyntax/Stellar/Execution	-
+TranscendentalSyntax.EnrichedExecutionRoundTrip	TranscendentalSyntax/Stellar/Execution	-
 TranscendentalSyntax.EquationInvariance	TranscendentalSyntax/Stellar/Diagrams	-
 TranscendentalSyntax.EquationOrderIndependence	TranscendentalSyntax/Unification	-
 TranscendentalSyntax.EquationReduction	TranscendentalSyntax/Unification	-
