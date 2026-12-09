@@ -10,8 +10,9 @@ The paper's Section 4 (T1) asks for (Rig) to make the expansion on classes injec
 finitely many classes of `Ψ`, or of `Ψ′ ⊎ Ψ` under (L1) and (L2) (Proposition `prop:rig-finite`),
 which give the counts per entry (Corollary `cor:finite`). This module states these as targets,
 in advance, as propositions: `StagedRigidOfTrees`, `StagedRigidOfFinite`,
-`StagedRigidOfUnionFinite` and `StagedExpansionBijectiveOfFinite`. The first is proved
-(`stagedRigidOfTrees`, by `RawConstellation.rigid_of_trees`); the others are not proved yet.
+`StagedRigidOfUnionFinite` and `StagedExpansionBijectiveOfFinite`. The first two are proved
+(`stagedRigidOfTrees`, by `RawConstellation.rigid_of_trees`, and `stagedRigidOfFinite`); the
+others are not proved yet.
 
 Scope: the ray-injective reconstruction of ES2022's execution (Def 2.27), with ES2022's
 correctness and saturation as maximality, under `hMGU`. The results are original, not a source's
@@ -93,5 +94,19 @@ a cycle at every class of `Ψ`. -/
 theorem stagedRigidOfTrees : StagedRigidOfTrees := by
   intro _ hMGU _ _ _ h
   exact RawConstellation.rigid_of_trees hMGU fun κ _ => h κ
+
+/-! ## (Rig) when `Ex(Ψ)` is finite -/
+
+/-- **(Rig) when `Ex(Ψ)` is finite** (`StagedRigidOfFinite`), the paper's proof of
+`prop:rig-finite`(1): an edge on a cycle of the aligned diagram of a class would give `Ψ`
+infinitely many classes (Fact `fact:F3`, `RawConstellation.not_finiteClasses_of_onCycle`), as that
+diagram is ray-injective, saturated and correct, as its class is. So every class is a tree, and
+`stagedRigidOfTrees` applies. -/
+theorem stagedRigidOfFinite : StagedRigidOfFinite := by
+  intro _ hMGU _ _ _ hfin
+  exact stagedRigidOfTrees hMGU fun κ e hcyc =>
+    RawConstellation.not_finiteClasses_of_onCycle (κ.aligned hMGU).diagram
+      (κ.aligned_rayInjective hMGU) (κ.aligned_saturated hMGU)
+      (κ.correct_of_class (κ.aligned hMGU).represents) e hcyc hfin
 
 end TranscendentalSyntax.SourceStellar
