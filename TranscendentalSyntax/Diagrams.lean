@@ -10,7 +10,11 @@ construction schedule.
 Finite multigraphs come with walks, traversals of an edge in either direction
 (`FiniteMultigraph.dartTail`, `FiniteMultigraph.dartHead`) and walks that do not
 go back (`FiniteMultigraph.NonBacktracking`), which the acyclicity argument in
-`AcyclicConstellation` and the cycle argument in `DependencyCycles` use.
+`AcyclicConstellation` and the cycle argument in `DependencyCycles` use. A walk
+of length `n` through `x 0, x 1, …, x n` (`FiniteMultigraph.VertexWalk`, each
+vertex `FiniteMultigraph.Adjacent` to the next) has a length and vertices to
+read, and every walk passes through one (`FiniteMultigraph.Walk.exists_vertexWalk`);
+these were moved here from `DiagramAutomorphisms` by #58 record 7552934197.
 
 A presented diagram chooses concrete alpha representatives of its
 constellation. Its ray links are occurrence-simple (`SimpleRayLinks`), the
@@ -18,7 +22,9 @@ library's own reading of Definition 2.16, which no source defines, though
 ES2022's Figure 11(c) supports links between occurrences (`SimpleRayLinks`). This
 module does not treat the choice of representatives, the isomorphism
 quotient or saturation: `DiagramQuotient` (`DiagramOver`, `SourceDiagram`),
-`DiagramExtension` and `DiagramAdmissibility` do.
+`DiagramExtension` and `DiagramAdmissibility` do. Presented diagrams with the
+same graph and maps are equal (`PresentedDiagram.ext`, moved here from
+`EnrichedExecutionRoundTrip` by #58 record 7552934197).
 -/
 
 namespace TranscendentalSyntax.SourceStellar
@@ -168,6 +174,38 @@ theorem Connected.vertex_endpoint_of_uniqueIncidentEdge {g : FiniteMultigraph}
     (hc : g.Connected) (hu : g.UniqueIncidentEdge) (e₀ : Fin g.edgeCount)
     (v : Fin g.vertexCount) : v = g.source e₀ ∨ v = g.target e₀ :=
   hu.walk_endpoint e₀ (hc.2 (g.source e₀) v) (Or.inl rfl)
+
+/-! ## Walks through sequences of vertices -/
+
+section VertexWalks
+
+variable {g : FiniteMultigraph}
+
+/-- Two vertices are **adjacent** when an edge joins them, either way round. -/
+def Adjacent (g : FiniteMultigraph) (u v : Fin g.vertexCount) : Prop :=
+  ∃ e, (u = g.source e ∧ v = g.target e) ∨ (u = g.target e ∧ v = g.source e)
+
+/-- **The walk of length `n` through `x 0, x 1, …, x n`**: each vertex is adjacent to the next.
+The values of `x` beyond `n` are not read. -/
+def VertexWalk (g : FiniteMultigraph) (x : Nat → Fin g.vertexCount) (n : Nat) : Prop :=
+  ∀ i, i < n → g.Adjacent (x i) (x (i + 1))
+
+/-- **A walk passes through a sequence of vertices.** -/
+theorem Walk.exists_vertexWalk {u v : Fin g.vertexCount} (p : g.Walk u v) :
+    ∃ (n : Nat) (x : Nat → Fin g.vertexCount), g.VertexWalk x n ∧ x 0 = u ∧ x n = v := by
+  induction p with
+  | refl v => exact ⟨0, fun _ => v, fun i hi => absurd hi (Nat.not_lt_zero i), rfl, rfl⟩
+  | @step e u v w adjacent _ ih =>
+      obtain ⟨n, x, hx, h0, hn⟩ := ih
+      refine ⟨n + 1, fun | 0 => u | i + 1 => x i, fun i hi => ?_, rfl, hn⟩
+      cases i with
+      | zero =>
+          show g.Adjacent u (x 0)
+          rw [h0]
+          exact ⟨e, adjacent⟩
+      | succ i => exact hx i (by omega)
+
+end VertexWalks
 
 /-! ## Traversals of edges, and walks that do not go back -/
 
@@ -353,5 +391,38 @@ structure PresentedDiagram {σ : Signature}
   presentation : DiagramPresentation Φ A
   connected : presentation.graph.Connected
   rayLinksSimple : SimpleRayLinks presentation
+
+/-! ## Equality of presented diagrams -/
+
+section Ext
+
+variable {σ : Signature}
+
+/-- **Presented diagrams with the same graph and maps are equal**: the same counts, and at each
+index the same source, target, label and edge (the proofs of connectedness and of simple ray links
+are irrelevant). -/
+theorem PresentedDiagram.ext {R : RawConstellation σ} {S : Bool → Nat → Prop}
+    {δ ε : PresentedDiagram R S}
+    (hv : δ.presentation.graph.vertexCount = ε.presentation.graph.vertexCount)
+    (he : δ.presentation.graph.edgeCount = ε.presentation.graph.edgeCount)
+    (hsource : ∀ e, (δ.presentation.graph.source e).val =
+      (ε.presentation.graph.source (Fin.cast he e)).val)
+    (htarget : ∀ e, (δ.presentation.graph.target e).val =
+      (ε.presentation.graph.target (Fin.cast he e)).val)
+    (hlabel : ∀ v, δ.presentation.map.vertex v = ε.presentation.map.vertex (Fin.cast hv v))
+    (hedge : ∀ e, δ.presentation.map.edge e = ε.presentation.map.edge (Fin.cast he e)) :
+    δ = ε := by
+  obtain ⟨⟨⟨vc, ec, s, t⟩, ⟨l, ld, d, ds, dt⟩⟩, c, r⟩ := δ
+  obtain ⟨⟨⟨vc', ec', s', t'⟩, ⟨l', ld', d', ds', dt'⟩⟩, c', r'⟩ := ε
+  dsimp only at hv he
+  subst hv he
+  have hs : s = s' := funext fun e => Fin.ext (hsource e)
+  have ht : t = t' := funext fun e => Fin.ext (htarget e)
+  have hl : l = l' := funext hlabel
+  have hd : d = d' := funext hedge
+  subst hs ht hl hd
+  rfl
+
+end Ext
 
 end TranscendentalSyntax.SourceStellar

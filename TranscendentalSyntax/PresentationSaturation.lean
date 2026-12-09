@@ -10,7 +10,10 @@ diagram along one equivalence of presentations. To compare classes of diagrams
 the transports of different representatives must fit together:
 - equivalences that **fix** the occurrences and rays (`PresentationEquiv.Fixes`),
   such as renaming each star's variables, and equivalences that **agree** on
-  them (`PresentationEquiv.Agree`);
+  them (`PresentationEquiv.Agree`); one that fixes the rays leaves a port at a
+  ray position where it is (`RawConstellation.PresentationEquiv.port_of_fixes`,
+  which does not depend on `Classical.choice`, moved here from
+  `EnrichedExecutionExpansion` by #58 record 7552934197);
 - isomorphic diagrams, and embedded ones, transported along agreeing
   equivalences, stay isomorphic (`DiagramOverIsomorphism.transport`) and
   embedded (`DiagramEmbedding.transport`);
@@ -294,6 +297,22 @@ private theorem port_trans (e₁ : R.PresentationEquiv Φ') (e₂ : Φ'.Presenta
       (port_of_lt (e₁.trans e₂) δ v k hp).symm
 
 end Ports
+
+namespace RawConstellation.PresentationEquiv
+
+variable {R R' : RawConstellation σ} {S : Bool → Nat → Prop}
+
+/-- **An equivalence that fixes the rays leaves a port at a ray position where it is.** A public
+restatement of `PresentationSaturation`'s private `port_fixes`, with its proof. -/
+theorem port_of_fixes {E : R.PresentationEquiv R'} (hE : E.Fixes) {δ : DiagramPresentation R S}
+    {p : RayPort δ.graph} (hp : p.position < (R.starAt (vertexOccurrence δ.map p.vertex)).1) :
+    E.port δ p = p := by
+  obtain ⟨v, k⟩ := p
+  unfold port
+  rw [dite_eq_left hp]
+  exact congrArg (RayPort.mk v) (hE.rays _ _)
+
+end RawConstellation.PresentationEquiv
 
 /-! ## Isomorphisms and embeddings, transported -/
 

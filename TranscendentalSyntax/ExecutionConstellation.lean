@@ -1,4 +1,5 @@
 import TranscendentalSyntax.DiagramCodes
+import TranscendentalSyntax.DiagramGluing
 import TranscendentalSyntax.PresentationExecution
 
 /-!
@@ -63,7 +64,17 @@ the map keeps:
   same entry when principal solutions correspond and actualise each free ray alike
   (`rayInjectiveExecution_portMap`), as they do when the equations have the same
   solutions and the free rays the same values
-  (`rayInjectiveExecution_portMap_of_solutions`).
+  (`rayInjectiveExecution_portMap_of_solutions`);
+- larger selections and the way back, moved here from the hiding-adequacy stack
+  (PRs 598 to 606) by #58 record 7552934197: a port map for a larger selection
+  (`PortMap.mono`, from `EnrichedExecutionExpansion`); a diagram for `S₀` is one
+  for any larger selection, by the port map that keeps its graph, labels and rays
+  (`PresentedDiagram.monoMap`, `PresentedDiagram.mono`), and isomorphisms move with
+  it (`DiagramOverIsomorphism.mono`), from `EnrichedExecutionRoundTrip`; and
+  diagrams moved by port maps that are isomorphic come from isomorphic diagrams,
+  when corresponding vertices had the same old label (`PortMap.isomorphismBack`,
+  the converse of `PortMap.isomorphism`, from `EnrichedExecutionRigidity`). None
+  depends on `Classical.choice`.
 This is implementation mathematics, not in the sources.
 -/
 
@@ -455,6 +466,87 @@ theorem rayInjectiveExecution_portMap_of_solutions (m : δ.PortMap R' S')
     congrArg (ScopedTerm.subst u.substitution) (m.freeRayTerm p hp hp' (hray p hp))
 
 end PortMaps
+
+/-! ## Port maps for a larger selection -/
+
+namespace PresentedDiagram.PortMap
+
+variable {R R' : RawConstellation σ} {S S' S'' : Bool → Nat → Prop} {δ : PresentedDiagram R S}
+
+/-- **A port map for a larger selection**: the same labels, and each edge for the larger
+selection (`DependencyEdge.mono`), with the same rays. -/
+def mono (m : δ.PortMap R' S') (h : ∀ p f, S' p f → S'' p f) : δ.PortMap R' S'' where
+  map :=
+    { vertex := m.map.vertex
+      vertexDefined := m.map.vertexDefined
+      edge := fun e => (m.map.edge e).mono h
+      preservesSource := m.map.preservesSource
+      preservesTarget := m.map.preservesTarget }
+  shape := m.shape
+  left_index := m.left_index
+  right_index := m.right_index
+
+end PresentedDiagram.PortMap
+
+/-! ## Larger selections -/
+
+namespace PresentedDiagram
+
+variable {R : RawConstellation σ} {S₀ S₁ : Bool → Nat → Prop}
+
+/-- **The port map of a diagram to a larger selection**: the same labels, and each edge for the
+larger selection (`DependencyEdge.mono`), with the same rays. -/
+def monoMap (δ : PresentedDiagram R S₀) (h : ∀ p f, S₀ p f → S₁ p f) : δ.PortMap R S₁ where
+  map :=
+    { vertex := δ.presentation.map.vertex
+      vertexDefined := δ.presentation.map.vertexDefined
+      edge := fun e => (δ.presentation.map.edge e).mono h
+      preservesSource := δ.presentation.map.preservesSource
+      preservesTarget := δ.presentation.map.preservesTarget }
+  shape _ := rfl
+  left_index _ := rfl
+  right_index _ := rfl
+
+/-- **A diagram for `S₀` is one for any larger selection `S₁`** (`monoMap`): the same graph,
+labels and rays. -/
+def mono (δ : PresentedDiagram R S₀) (h : ∀ p f, S₀ p f → S₁ p f) : PresentedDiagram R S₁ :=
+  (δ.monoMap h).diagram
+
+end PresentedDiagram
+
+/-- **Isomorphic diagrams for `S₀` are isomorphic for a larger selection**, by the same bijections
+(`PresentedDiagram.PortMap.isomorphism`, along `PresentedDiagram.monoMap`). -/
+def DiagramOverIsomorphism.mono {R : RawConstellation σ} {S₀ S₁ : Bool → Nat → Prop}
+    {δ ε : PresentedDiagram R S₀}
+    (φ : DiagramOverIsomorphism (presentedDiagramOver δ) (presentedDiagramOver ε))
+    (h : ∀ p f, S₀ p f → S₁ p f) :
+    DiagramOverIsomorphism (presentedDiagramOver (δ.mono h)) (presentedDiagramOver (ε.mono h)) :=
+  (δ.monoMap h).isomorphism φ (ε.monoMap h) φ.starLabel
+
+/-! ## Port maps, back -/
+
+namespace PresentedDiagram.PortMap
+
+variable {R R' : RawConstellation σ} {S S' : Bool → Nat → Prop} {δ ε : PresentedDiagram R S}
+
+/-- **Moved diagrams that are isomorphic come from isomorphic diagrams**, by the same bijections,
+when corresponding vertices had the same old label: the converse of `PortMap.isomorphism`. An
+isomorphism mentions only labels and ports, and a port map keeps the graph and the ports
+(`PortMap.leftPort`, `PortMap.rightPort`). -/
+def isomorphismBack (m : δ.PortMap R' S') (m' : ε.PortMap R' S')
+    (f : DiagramOverIsomorphism (presentedDiagramOver m.diagram) (presentedDiagramOver m'.diagram))
+    (hlabel : ∀ v, δ.presentation.map.vertex v = ε.presentation.map.vertex (f.vertex.forward v)) :
+    DiagramOverIsomorphism (presentedDiagramOver δ) (presentedDiagramOver ε) where
+  vertex := f.vertex
+  edge := f.edge
+  starLabel := hlabel
+  rayLink e := by
+    have h := f.rayLink e
+    rw [m.leftPort e, m.rightPort e, m'.leftPort (f.edge.forward e),
+      m'.rightPort (f.edge.forward e)] at h
+    exact h
+
+end PresentedDiagram.PortMap
 
 /-! ## The execution -/
 

@@ -13,6 +13,11 @@ family, the theorem `quotientOfRaw_eq_iff_renaming` ensures independent
 bijective source-star renamings between them, and earlier theorems
 transport dependency and diagram validity along those renamings.
 
+An isomorphism that fixes every vertex and every edge is the identity
+(`DiagramOverIsomorphism.eq_refl`), and an isomorphism keeps adjacency
+(`DiagramOverIsomorphism.adjacent`); both were moved here from
+`DiagramAutomorphisms` by #58 record 7552934197.
+
 No specific representative is chosen to define the quotient itself.
 No implementation semantics or FiniteModel imports occur here.
 
@@ -102,6 +107,41 @@ def trans {δ ε ζ : DiagramOver Ψ A}
       (mapRayPort k.vertex) (h.rayLink e)
     exact SameUndirectedLink.trans hk
       (k.rayLink (h.edge.forward e))
+
+/-- **An isomorphism that fixes every vertex and every edge is the identity.** -/
+theorem eq_refl {δ : DiagramOver Ψ A} (α : DiagramOverIsomorphism δ δ)
+    (hv : ∀ v, α.vertex.forward v = v) (he : ∀ e, α.edge.forward e = e) :
+    α = DiagramOverIsomorphism.refl δ := by
+  cases α with
+  | mk vertex edge starLabel rayLink =>
+      have h1 : vertex = IndexBijection.identity _ := vertex.eq_identity hv
+      have h2 : edge = IndexBijection.identity _ := edge.eq_identity he
+      subst h1
+      subst h2
+      rfl
+
+/-- **An isomorphism keeps adjacency**: it sends the ends of an edge to the ends of its
+image, up to reversal. -/
+theorem adjacent {δ ε : DiagramOver Ψ A} (h : DiagramOverIsomorphism δ ε)
+    {u v : Fin δ.graph.vertexCount} (huv : δ.graph.Adjacent u v) :
+    ε.graph.Adjacent (h.vertex.forward u) (h.vertex.forward v) := by
+  obtain ⟨e, he⟩ := huv
+  refine ⟨h.edge.forward e, ?_⟩
+  rcases h.rayLink e with ⟨h1, h2⟩ | ⟨h1, h2⟩
+  · have e1 : h.vertex.forward (δ.graph.source e) = ε.graph.source (h.edge.forward e) :=
+      congrArg RayPort.vertex h1
+    have e2 : h.vertex.forward (δ.graph.target e) = ε.graph.target (h.edge.forward e) :=
+      congrArg RayPort.vertex h2
+    rcases he with ⟨a1, a2⟩ | ⟨a1, a2⟩
+    · exact Or.inl ⟨(congrArg h.vertex.forward a1).trans e1, (congrArg h.vertex.forward a2).trans e2⟩
+    · exact Or.inr ⟨(congrArg h.vertex.forward a1).trans e2, (congrArg h.vertex.forward a2).trans e1⟩
+  · have e1 : h.vertex.forward (δ.graph.source e) = ε.graph.target (h.edge.forward e) :=
+      congrArg RayPort.vertex h1
+    have e2 : h.vertex.forward (δ.graph.target e) = ε.graph.source (h.edge.forward e) :=
+      congrArg RayPort.vertex h2
+    rcases he with ⟨a1, a2⟩ | ⟨a1, a2⟩
+    · exact Or.inr ⟨(congrArg h.vertex.forward a1).trans e1, (congrArg h.vertex.forward a2).trans e2⟩
+    · exact Or.inl ⟨(congrArg h.vertex.forward a1).trans e2, (congrArg h.vertex.forward a2).trans e1⟩
 
 end DiagramOverIsomorphism
 

@@ -10,7 +10,10 @@ inverse (`IndexBijection.ofBijective`); the other constructors here give the
 inverse explicitly, among them those of sums and subtypes (`IndexBijection.sumMap`,
 `sumAssoc`, `sumEmpty`, `subtypeCongr`), and `IndexBijection.finCast`, which
 matches `Fin n` with `Fin m` along `n = m` (moved here from
-`StagedExecutionExpansion` by #58 record 7540818610).
+`StagedExecutionExpansion` by #58 record 7540818610). A bijection of a type
+onto itself that fixes every element is the identity
+(`IndexBijection.eq_identity`, moved here from `DiagramAutomorphisms` by #58
+record 7552934197).
 
 Also the pigeonhole principle for `Fin` (`no_injection_fin_succ`), which both
 saturation modules use to rule out a strict extension that is an isomorphism,
@@ -193,6 +196,18 @@ def subtypeCongr {α : Type} {P Q : α → Prop} (h : ∀ a, P a ↔ Q a) :
   rightInv _ := rfl
 
 end IndexBijection
+
+/-- **A bijection of a type onto itself that fixes every element is the identity**: its
+inverse fixes every element too. -/
+theorem IndexBijection.eq_identity {α : Type} (f : IndexBijection α α) (h : ∀ x, f.forward x = x) :
+    f = IndexBijection.identity α := by
+  cases f with
+  | mk forward backward leftInv rightInv =>
+      have hf : forward = id := funext h
+      subst hf
+      have hb : backward = id := funext leftInv
+      subst hb
+      rfl
 
 /-- Every element of every member of a finite family, listed member by member:
 `⟨0, 0⟩, …, ⟨0, n 0 - 1⟩, ⟨1, 0⟩, …`. -/

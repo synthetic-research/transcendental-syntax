@@ -19,6 +19,9 @@ differently; `Dual`'s docstring compares them.
 - **ES2022 Prop 2.12.** Duality is symmetric (`Dual.symm`), and no ray is
   dual to itself (`not_dual_self`), which is stronger than the printed
   "not reflexive".
+- **The head of a partner.** The partner of a ray with a colour at its head
+  has the opposite colour at its head (`Dual.opposite_head`), moved here from
+  `EnrichedExecutionComponents` by #58 record 7552934197.
 -/
 
 namespace TranscendentalSyntax.SourceStellar
@@ -394,5 +397,30 @@ theorem not_dual_self {σ : Signature} (A : Bool → Nat → Prop) (r : Term σ)
   rintro ⟨hr, -, θ, hθ⟩
   rw [Term.opposite_rename] at hθ
   exact subst_rename_ne_opposite θ _ _ r hr hθ
+
+/-! ## The head of a partner -/
+
+section OppositeHead
+
+variable {σ : Signature}
+
+/-- **The partner of a ray with a colour at its head has the opposite colour at its head**: a
+unifier of the two keeps heads, and `opposite` flips the colour at the head. -/
+theorem Dual.opposite_head {S : Bool → Nat → Prop} {p : Bool} {f : Nat} {hf : σ.colourable f}
+    {args : Fin (σ.arity f) → Term σ} {s : Term σ} (h : Dual S (.app (.colour p f hf) args) s) :
+    ∃ args' : Fin (σ.arity f) → Term σ, s = .app (.colour (!p) f hf) args' := by
+  obtain ⟨-, hs, θ, heq⟩ := h
+  match s, hs, heq with
+  | .var _, hs, _ => exact hs.elim
+  | .app (.colour q g hg) args', _, heq =>
+      injection heq with hhead
+      injection hhead with h1 h2
+      subst h2
+      exact ⟨args', by rw [h1, Bool.not_not]⟩
+  | .app (.plain g) _, _, heq =>
+      injection heq with hhead
+      cases hhead
+
+end OppositeHead
 
 end TranscendentalSyntax.SourceStellar

@@ -1,5 +1,5 @@
 import TranscendentalSyntax.DiagramAutomorphisms -- import-check: keep
-import TranscendentalSyntax.EnrichedExecutionExpansion
+import TranscendentalSyntax.EnrichedExecution
 
 /-!
 # Enriched execution: trees and finitely many classes (M6 of hiding adequacy, in part)
@@ -21,8 +21,9 @@ The last sentence of HA(3) in the paper's Theorem `thm:HA`, "This is the case wh
   the cover copies a free port of the presentation (`DiagramOver.cyclicCover_freePort_iff`), at
   the same star and position, so with the same label (`EnrichedObject.portLabel_cyclicCover`).
   Covers with different numbers of levels have different numbers of vertices, so they are
-  different diagrams up to isomorphism (`DiagramOver.sourceDiagramOf_cyclicCover_injective`) and
-  different classes (`EnrichedClass.cyclicCover_injective`).
+  different diagrams up to isomorphism (`DiagramOver.sourceDiagramOf_cyclicCover_injective`, in
+  `CyclicCovers`, moved there by #58 record 7552934197) and different classes
+  (`EnrichedClass.cyclicCover_injective`).
 - **Finitely many classes.** A class with an edge on a cycle gives infinitely many classes, which
   lie in no list (`EnrichedObject.not_finiteClasses_of_onCycle`, by
   `List.not_forall_mem_of_injective`). So when `Cl_A(X)` is finite every class in it is a tree
@@ -30,10 +31,11 @@ The last sentence of HA(3) in the paper's Theorem `thm:HA`, "This is the case wh
   (`EnrichedObject.rigPub_of_finiteClasses`).
 - **The targets** `HidingRigidOfTrees` and `HidingTreesOfFinite`, proved by `hidingRigidOfTrees`
   and `hidingTreesOfFinite`.
-- **Lemmas about the library's notions**, for their owners: the injectivity of covers on diagrams
-  up to isomorphism (`DiagramOver.sourceDiagramOf_cyclicCover_injective`, the step of
-  `RayInjectiveCorrectSaturatedDiagram.cyclicCover_injective` that needs no saturation, for
-  `CyclicCovers`) and the labels of a cover (`EnrichedObject.portLabel_cyclicCover`).
+- **Lemmas about the library's notions**, for their owners: the labels of a cover
+  (`EnrichedObject.portLabel_cyclicCover`). The injectivity of covers on diagrams up to
+  isomorphism (`DiagramOver.sourceDiagramOf_cyclicCover_injective`, the step of
+  `RayInjectiveCorrectSaturatedDiagram.cyclicCover_injective` that needs no saturation) is in
+  `CyclicCovers`, moved there by #58 record 7552934197.
 
 **Source contract.** The end of the proof of Theorem `thm:HA`. "Finally, a tree has only the
 identity automorphism, by the proof of Lemma `lem:rigidity` read on labels" is
@@ -59,8 +61,9 @@ converse of the finiteness clause, that trees are finitely many.
 **Choices.** As for `HidingRigidOfTrees`, the trees clause takes every class of `Cl_A(X)` to be a
 tree and gives `Rig_pub(A, B)` for every `B`. A class is a tree on every presentation
 (`EnrichedClass.Tree`), and its covers are taken of a presentation, as in `CyclicCovers`, with the
-class's properties read off the presentation by M4's `EnrichedClass.rayInjective_of_class`,
-`EnrichedClass.saturatedAt_of_class` and `EnrichedClass.correct_of_class`. The cover's class is
+class's properties read off the presentation by `EnrichedClass.rayInjective_of_class`,
+`EnrichedClass.saturatedAt_of_class` and `EnrichedClass.correct_of_class` (in `EnrichedExecution`,
+moved there from M4's `EnrichedExecutionExpansion` by #58 record 7552934197). The cover's class is
 built from the cover itself, so no representative is chosen. The import of `DiagramAutomorphisms`
 is marked `import-check: keep`: `CheckImports` counts a use of a declaration whose last component
 starts with `eq_` as a use of its namespace's declaration, taking it for an equation lemma, so it
@@ -71,8 +74,7 @@ counts the use of `DiagramOverIsomorphism.eq_refl_of_not_onCycle` for `DiagramQu
 `hidingRigidOfTrees`, `EnrichedClass.cyclicCover`, `EnrichedClass.cyclicCover_injective`,
 `EnrichedObject.not_finiteClasses_of_onCycle`, `EnrichedObject.tree_of_finiteClasses`,
 `EnrichedObject.rigPub_of_finiteClasses` and `hidingTreesOfFinite`. The others do not:
-`DiagramOver.sourceDiagramOf_cyclicCover_injective`, `EnrichedObject.portLabel_cyclicCover` and
-`EnrichedObject.saturatedAt_cyclicCover`.
+`EnrichedObject.portLabel_cyclicCover` and `EnrichedObject.saturatedAt_cyclicCover`.
 
 Scope: the ray-injective reconstruction of ES2022's execution, with ES2022's correctness. New
 mathematics: the sources have no enriched calculus; the results are original (M6 of hiding
@@ -116,19 +118,6 @@ theorem hidingRigidOfTrees : HidingRigidOfTrees :=
   fun h => EnrichedObject.rigPub_of_trees h _
 
 /-! ## Covers -/
-
-/-- **Covers with different numbers of levels are different diagrams**: an isomorphism keeps
-the number of vertices, `k + 1` times `δ`'s. -/
-theorem DiagramOver.sourceDiagramOf_cyclicCover_injective {Ψ : Constellation σ}
-    {A : Bool → Nat → Prop} (δ : DiagramOver Ψ A) (e₀ : Fin δ.graph.edgeCount)
-    (hcyc : δ.graph.OnCycle e₀) :
-    Function.Injective fun k => sourceDiagramOf (δ.cyclicCover e₀ hcyc k) := by
-  intro k k' h
-  obtain ⟨iso⟩ := Quotient.exact h
-  have hV : (k + 1) * δ.graph.vertexCount = (k' + 1) * δ.graph.vertexCount :=
-    iso.vertex.eq_of_fin
-  have := Nat.eq_of_mul_eq_mul_right δ.diagram.connected.1 hV
-  omega
 
 namespace EnrichedObject
 

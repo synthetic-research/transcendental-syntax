@@ -1589,19 +1589,6 @@ section Isomorphisms
 
 variable {R R' : RawConstellation σ} {S : Bool → Nat → Prop}
 
-/-- **An isomorphism carries the use of a port by an edge.** -/
-theorem DiagramOverIsomorphism.portUsedBy_forward {Ψ : Constellation σ} {A : Bool → Nat → Prop}
-    {δ ε : DiagramOver Ψ A} (f : DiagramOverIsomorphism δ ε) {p : RayPort δ.graph}
-    {e : Fin δ.graph.edgeCount} (hp : PortUsedBy δ p e) :
-    PortUsedBy ε (mapRayPort f.vertex p) (f.edge.forward e) := by
-  obtain ⟨hl, hr⟩ | ⟨hl, hr⟩ := f.rayLink e
-  · rcases hp with hp | hp
-    · exact Or.inl (hl.symm.trans (congrArg (mapRayPort f.vertex) hp))
-    · exact Or.inr (hr.symm.trans (congrArg (mapRayPort f.vertex) hp))
-  · rcases hp with hp | hp
-    · exact Or.inr (hl.symm.trans (congrArg (mapRayPort f.vertex) hp))
-    · exact Or.inl (hr.symm.trans (congrArg (mapRayPort f.vertex) hp))
-
 namespace PresentedDiagram
 
 /-- The vertex bijection of an isomorphism of diagrams presented on one raw constellation,
