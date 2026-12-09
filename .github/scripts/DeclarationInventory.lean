@@ -7,7 +7,7 @@ Prints one line for every constant declared in a module of the project's three
 libraries (`TranscendentalSyntax.…`, `Calibration.…` and `Experiments.…`, the
 bridge and the FiniteModel modules it imports included), sorted by name:
 
-    name<TAB>modules<TAB>kind<TAB>type hash<TAB>value hash<TAB>axioms<TAB>reducibility<TAB>attributes
+    name<TAB>modules<TAB>kind<TAB>type hash<TAB>value hash<TAB>axioms<TAB>reducibility<TAB>attributes<TAB>parent<TAB>origin
 
 - `name` is the constant's full name as Lean stores it, so a private name reads
   `_private.<Module>.0.<name>`.
@@ -37,12 +37,39 @@ bridge and the FiniteModel modules it imports included), sorted by name:
   `abbrev` or `regular <height>`).
 - `attributes` holds `instance` for an instance and `simp` for a simp lemma or a
   definition that simp unfolds, separated by a comma, or is `-`.
+- `parent` is the constant that a generated constant comes from, or `-`, and
+  `origin` says how it was found, from the environment:
+  - `declaration`: the constant has a declaration range, and it lies in no other
+    constant's range in its module. It is a declaration of its own, and its parent
+    is `-`.
+  - `realised`: Lean realises the constant on demand (`isReservedName`: an equation
+    lemma `eq_<n>` or `eq_def`, `congr_simp`, a matcher's equations and splitter,
+    ...), or generated it while realising its parent. The parent is the constant
+    whose name is the nearest proper prefix of the constant's, in any module; for a
+    private name `_private.<m>.0.<n>`, each prefix `p` of `n` is tried as
+    `_private.<m>.0.<p>` and then as `p`.
+  - `constructor` and `projection`: the parent is the inductive type, or the
+    structure.
+  - `range`: the constant's declaration range lies in another's, as for an instance
+    that a `deriving` clause generates, a `where` clause's auxiliary definition or a
+    notation's macro: the parent is the constant with the outermost such range. Of
+    constants with one range, the first that is not internal (no component starting
+    with `_`), then by name, is the outer one.
+  - `prefix`: the constant has no range, and its parent is the constant whose name
+    is the nearest proper prefix of its own, among those of its module (tried as for
+    `realised`), as for `f._proof_1`, `f.match_1` or `T.rec`.
+  - `orphan`: none of these applies. The parent is `-`.
+
+  A constant's owner is the end of its chain of parents among the project's
+  constants: a declaration of its own, an orphan, or, for a constant realised from
+  one outside the project, that constant.
 
 The inventory does not record any other attribute (such as `@[ext]`), compiled
 code or the attributes that steer it (such as `@[implemented_by]`), notations,
 macros and parsers beyond the constants that declare them, or other environment
 extensions. It is not a complete equivalence check: for a pure move, the source
-check covers the syntax (`docs/architecture.md`, §8).
+check covers the syntax, and for a declaration move nothing does
+(`docs/architecture.md`, §8).
 
 **The module map.** With `--map FILE`, the inventory is taken as if the modules
 had been renamed as the map says: the base of a move, so that its inventory
@@ -63,16 +90,46 @@ that it leaves in place, names a module that is not in the tree, or maps a modul
 whose written form an auxiliary name could confuse with another module's; or if
 two constants would get one name. Without a map, no name is rewritten.
 
+**Declaration moves.** With `--moves FILE`, the inventory is taken as if the
+declarations had moved as the list of moves in FILE says: the base of a
+declaration move (`docs/architecture.md`, §8), so that its inventory compares line
+by line with the head's, which is taken with `--realised`. CI passes only moves that
+`migration_check.py` has validated. FILE is the list's header
+`declaration<TAB>from<TAB>to`, then one row per move: a declaration, the module it
+leaves and the module it enters. Each row must name a declaration of its own
+(origin `declaration`) of the module it leaves, by its name as the inventory prints
+it, or a private one also without its prefix `_private.<from>.0.`; no declaration may
+be listed twice. A move carries the declaration and every constant it owns. Each
+constant a move carries is renamed as `--map` would rename it under the map that
+takes the module it leaves to the module it enters, and its modules column is mapped
+likewise; no other constant is renamed. A literal name in a type or value is renamed
+if it is the name of a constant that is renamed. The inventory fails if a row does
+not name such a declaration, if a module it leaves is written like another in
+auxiliary names, or if a constant that a move carries, other than a realised one, is
+declared in a module other than the one the move leaves.
+
+Lean realises a constant in each module that needs it, so its modules record where it
+was needed, and the name of a privately realised one, `_private.<m>.0.<n>`, records
+the module `m` that realised it, which the values of other realised constants use.
+With `--moves` or `--realised`, a realised constant whose realised ancestors end at a
+public parent, and that has a private name, is named `_private.«*».0.<n>`, in its row
+and wherever it is used; its realisations in several modules then give one row, with
+their modules joined, and the inventory fails if they differ in another column. A
+realised constant of a private parent keeps its name: only its own module can
+realise it. `compare_declaration_inventories.py --moves` compares a realised
+constant's every column but its modules.
+
 The modules are those whose source files lie in the current directory's tree:
 each library's aggregate root `L.lean` and every file under `L/`. They are found
 from the files, not from what the roots import, so the same script takes the
 inventory of a commit before a move and of one after it. CI does so for every
-pure migration (`.github/workflows/migration.yaml`), and
-`compare_declaration_inventories.py` compares the two. Run from the
+pure migration and every declaration move (`.github/workflows/migration.yaml`),
+and `compare_declaration_inventories.py` compares the two. Run from the
 repository root, after building every module, which `--modules` lists:
 
     lake build $(lake env lean --run .github/scripts/DeclarationInventory.lean --modules)
-    lake env lean --run .github/scripts/DeclarationInventory.lean [--map FILE] > inventory.tsv
+    lake env lean --run .github/scripts/DeclarationInventory.lean \
+      [--map FILE | --moves FILE | --realised] > inventory.tsv
 
 The counts and run times go to standard error.
 -/
@@ -176,9 +233,18 @@ partial def ModuleMap.rename (μ : ModuleMap) (n : Name) : Name :=
       | [] => n
     mapStrings μ.renameAux n
 
-/-- A failure to read the module map `file`. -/
+/-- A failure to read the module map `file`, or the list of moves `file`. -/
 def mapError {α : Type} (file : System.FilePath) (message : String) : IO α :=
   throw <| IO.userError s!"{file}: {message}"
+
+/-- A module of `modules`, other than `old`, that an auxiliary name could write so that it
+is confused with `old`. An auxiliary name writes a module after `_aux_` or `_private_`,
+and before `___` or `_0_`: where another module's written form could match there,
+renaming `old` is ambiguous. -/
+def confusableWith? (old : Name) (modules : Array Name) : Option Name :=
+  let confusable (a b : String) : Bool :=
+    ["___", "_0_"].any fun t => (a ++ t).startsWith (b ++ t) || (b ++ t).startsWith (a ++ t)
+  modules.find? fun m => m != old && confusable (mangle old) (mangle m)
 
 /-- The module map in `file`, checked against `modules`, the project's modules in the
 current tree, before the move. -/
@@ -200,22 +266,46 @@ def readModuleMap (file : System.FilePath) (modules : Array Name) : IO ModuleMap
   for new in images do
     if present.contains new && !map.contains new then
       mapError file s!"a module is mapped to {new}, which stays in place: the map is not injective"
-  -- An auxiliary name writes a module after `_aux_` or `_private_`, and before `___` or
-  -- `_0_`. Where another module's written form could match there, the renaming is
-  -- ambiguous.
-  let confusable (a b : String) : Bool :=
-    ["___", "_0_"].any fun t => (a ++ t).startsWith (b ++ t) || (b ++ t).startsWith (a ++ t)
   for (old, _) in map do
-    let o := mangle old
-    for m in modules do
-      let w := mangle m
-      if m != old && confusable o w then
-        mapError file s!"{old} and {m} are written alike in auxiliary names ({o}, {w}), so \
-          their names cannot be renamed without ambiguity"
+    if let some m := confusableWith? old modules then
+      mapError file s!"{old} and {m} are written alike in auxiliary names ({mangle old}, \
+        {mangle m}), so their names cannot be renamed without ambiguity"
   let patterns := map.fold (init := #[]) fun ps old new =>
     ps ++ #[(s!"_aux_{mangle old}___", s!"_aux_{mangle new}___"),
             (s!"_private_{mangle old}_0_", s!"_private_{mangle new}_0_")]
   return { modules := map, patterns }
+
+/-- A declaration move: the row of the list that gives it, the declaration it moves, the
+modules it leaves and enters, and the module map that takes the one to the other alone,
+for the names of the constants it carries. -/
+structure Move where
+  line : Nat
+  declaration : Name
+  source : Name
+  target : Name
+  map : ModuleMap
+
+/-- The header of a list of declaration moves. -/
+def movesHeader : String := "declaration\tfrom\tto"
+
+/-- The rows of the list of moves in `file`: after the header, each line is
+`<declaration><TAB><from><TAB><to>`. Gives each row's line number with its fields. -/
+def readMoves (file : System.FilePath) : IO (Array (Nat × String × Name × Name)) := do
+  let lines ← IO.FS.lines file
+  unless lines[0]? == some movesHeader do
+    mapError file s!"line 1: expected the header {movesHeader}"
+  let mut rows := #[]
+  for h : i in [1:lines.size] do
+    let line := lines[i]
+    let [declaration, source, target] := line.splitOn "\t"
+      | mapError file s!"line {i + 1}: expected <declaration><TAB><from><TAB><to>: {line}"
+    rows := rows.push (i + 1, declaration, source.toName, target.toName)
+  return rows
+
+/-- The name under which `--moves` and `--realised` list a privately realised constant
+`_private.<m>.0.<n>`: `_private.«*».0.<n>`, whichever module realised it. -/
+def anyModule (n : Name) : Name :=
+  (((Name.anonymous.str "_private").str "*").num 0) ++ (privateToUserName? n |>.getD n)
 
 /-- The functions that build a literal name. -/
 def nameBuilders : Std.HashSet Name :=
@@ -288,9 +378,9 @@ def nodeHash (renamed : Std.HashMap Name Name) (e : Expr) (sub : Array UInt64) :
 
 /-- The type hash of `e`: structural, with binder names and kinds, with the constants in
 `renamed` renamed, and with each literal name hashed as the name it builds, renamed by
-`μ`. Each shared subterm is hashed once, found by its address, and the walk is iterative,
-so deep terms do not exhaust the stack. -/
-unsafe def typeHash (renamed : Std.HashMap Name Name) (μ : ModuleMap)
+`literal`. Each shared subterm is hashed once, found by its address, and the walk is
+iterative, so deep terms do not exhaust the stack. -/
+unsafe def typeHash (renamed : Std.HashMap Name Name) (literal : Name → Name)
     (builders : Std.HashSet Name) (e : Expr) : UInt64 := Id.run do
   let mut done : Std.HashMap USize UInt64 := {}
   let mut stack : Array (Expr × Bool) := #[(e, false)]
@@ -300,7 +390,7 @@ unsafe def typeHash (renamed : Std.HashMap Name Name) (μ : ModuleMap)
     let key := ptrAddrUnsafe e
     if done.contains key then continue
     if let some n := nameLiteral? builders e then
-      done := done.insert key (mixHash 53 (hash (μ.rename n)))
+      done := done.insert key (mixHash 53 (hash (literal n)))
       continue
     let cs := children e
     if expanded then
@@ -312,19 +402,19 @@ unsafe def typeHash (renamed : Std.HashMap Name Name) (μ : ModuleMap)
   return done.getD (ptrAddrUnsafe e) 0
 
 /-- `e` with the constants and projected structures in `renamed` renamed, and each
-literal name replaced by the name it builds, renamed by `μ`. -/
-partial def normaliseExpr (renamed : Std.HashMap Name Name) (μ : ModuleMap)
+literal name replaced by the name it builds, renamed by `literal`. -/
+partial def normaliseExpr (renamed : Std.HashMap Name Name) (literal : Name → Name)
     (builders : Std.HashSet Name) (e : Expr) : Expr :=
   e.replace fun
     | .const n us => (renamed.get? n).map (.const · us)
-    | .proj s i x => (renamed.get? s).map (.proj · i (normaliseExpr renamed μ builders x))
-    | e@(.app ..) => (nameLiteral? builders e).map (literalName ∘ μ.rename)
+    | .proj s i x => (renamed.get? s).map (.proj · i (normaliseExpr renamed literal builders x))
+    | e@(.app ..) => (nameLiteral? builders e).map (literalName ∘ literal)
     | _ => none
 
 /-- The value hash of `e`: Lean's own `Expr.hash`, after `normaliseExpr`. -/
-def valueHash (renamed : Std.HashMap Name Name) (μ : ModuleMap) (builders : Std.HashSet Name)
-    (e : Expr) : UInt64 :=
-  (normaliseExpr renamed μ builders e).hash
+def valueHash (renamed : Std.HashMap Name Name) (literal : Name → Name)
+    (builders : Std.HashSet Name) (e : Expr) : UInt64 :=
+  (normaliseExpr renamed literal builders e).hash
 
 /-- `h` as 16 hexadecimal digits. -/
 def hex (h : UInt64) : String :=
@@ -460,46 +550,244 @@ def AxiomState.names (s : AxiomState) (bits : Nat) : Array String :=
   ((List.range s.axiomNames.size).filter (fun i => bits &&& (1 <<< i) != 0)
     |>.map (fun i => s.axiomNames[i]!.toString)).toArray.qsort (· < ·)
 
+/-- A constant's parent, the constant it comes from, if any, and its origin: how the parent
+was found (see the module docstring). -/
+structure Parent where
+  parent : Option Name
+  origin : String
+  deriving Inhabited
+
+/-- Whether the position `a` comes before `b`. -/
+def precedes (a b : Position) : Bool :=
+  a.line < b.line || (a.line == b.line && a.column < b.column)
+
+/-- Whether `n`, without its private prefix, is internal: one of its components starts with
+`_`, as in an auxiliary definition. -/
+def internal (n : Name) : Bool :=
+  (privateToUserName? n |>.getD n).isInternal
+
+/-- The nearest proper prefix of `c`'s name that `ok` accepts. For a private name
+`_private.<m>.0.<n>`, each prefix `p` of `n` is tried as `_private.<m>.0.<p>` and then as
+`p`. -/
+def prefixParent? (ok : Name → Bool) (c : Name) : Option Name := Id.run do
+  let (pre, user) := match privatePrefix? c, privateToUserName? c with
+    | some pre, some user => (some pre, user)
+    | _, _ => (none, c)
+  let mut p := user.getPrefix
+  while !p.isAnonymous do
+    if let some pre := pre then
+      if ok (pre ++ p) then return some (pre ++ p)
+    if ok p then return some p
+    p := p.getPrefix
+  return none
+
+/-- The parent and origin of each of the project's constants, given with the modules that
+declare them. -/
+def parents (env : Environment) (project : Array (Name × Array Name)) :
+    Std.HashMap Name Parent := Id.run do
+  let declares : Std.HashMap Name (Array Name) :=
+    project.foldl (init := {}) fun m (c, ms) => m.insert c ms
+  let position : Std.HashMap Name Nat :=
+    env.header.moduleNames.foldl (init := {}) fun m n => m.insert n m.size
+  -- The constants with a declaration range, with their module's position. A realised
+  -- constant has none, and would not be compared with the module's other ranges if it had.
+  let mut ranged : Array (Nat × Name × DeclarationRange) := #[]
+  for (c, ms) in project do
+    if isReservedName env c then continue
+    if let some r := declRangeExt.find? env c then
+      ranged := ranged.push (position.getD ms[0]! 0, c, r.range)
+  -- The outermost range around each one. Sorted by module, then by start, the longer range
+  -- first, then the constant that is not internal, then by name, each range either lies in
+  -- the last outermost one of its module or is outermost itself.
+  let sorted := ranged.qsort fun (ma, a, ra) (mb, b, rb) =>
+    if ma != mb then ma < mb
+    else if precedes ra.pos rb.pos then true
+    else if precedes rb.pos ra.pos then false
+    else if precedes rb.endPos ra.endPos then true
+    else if precedes ra.endPos rb.endPos then false
+    else if internal a != internal b then !internal a
+    else a.toString < b.toString
+  let mut outer : Std.HashMap Name Name := {}
+  let mut current : Option (Nat × Name × DeclarationRange) := none
+  for (m, c, r) in sorted do
+    if let some (tm, t, tr) := current then
+      if tm == m && !precedes r.pos tr.pos && !precedes tr.endPos r.endPos then
+        outer := outer.insert c t
+        continue
+    current := some (m, c, r)
+    outer := outer.insert c c
+  let mut result : Std.HashMap Name Parent := {}
+  for (c, ms) in project do
+    let inModule (p : Name) : Bool := (declares[p]?.map (·.contains ms[0]!)).getD false
+    let entry : Parent :=
+      if isReservedName env c then ⟨prefixParent? env.contains c, "realised"⟩
+      else match env.find? c with
+        | some (.ctorInfo v) => ⟨some v.induct, "constructor"⟩
+        | _ => match env.getProjectionFnInfo? c >>= (env.find? ·.ctorName) with
+          | some (.ctorInfo v) => ⟨some v.induct, "projection"⟩
+          | _ => match outer[c]? with
+            | some t => if t == c then ⟨none, "declaration"⟩ else ⟨some t, "range"⟩
+            | none => match prefixParent? inModule c with
+              | some p => ⟨some p, "prefix"⟩
+              | none => ⟨none, "orphan"⟩
+    result := result.insert c entry
+  -- A constant generated while realising another is realised too: its chain of parents
+  -- by prefix reaches a realised constant.
+  let mut realisedToo := #[]
+  for (c, _) in project do
+    let some { parent := some p, origin := "prefix" } := result[c]? | continue
+    let mut q := p
+    for _ in [0:256] do
+      match result[q]? with
+      | some { origin := "realised", .. } =>
+        realisedToo := realisedToo.push c
+        break
+      | some { parent := some q', origin := "prefix" } => q := q'
+      | _ => break
+  for c in realisedToo do
+    result := result.insert c { result[c]! with origin := "realised" }
+  return result
+
+/-- The owner of `c`: the end of its chain of parents among the project's constants, or the
+constant outside the project that the chain reaches; none if the chain is too long. -/
+def owner? (parents : Std.HashMap Name Parent) (c : Name) : Option Name := Id.run do
+  let mut x := c
+  for _ in [0:256] do
+    match parents[x]? with
+    | some { parent := some p, .. } => x := p
+    | _ => return some x
+  return none
+
+/-- The moves that the list in `file` gives, for the project's constants `project`, with
+their parents `parents`, and the project's modules `modules`. Each row must name a
+declaration of its own (origin `declaration`) of the module it leaves, by its name as the
+inventory prints it, or a private one also without its prefix `_private.<from>.0.`; and no
+declaration may be listed twice. -/
+def resolveMoves (file : System.FilePath) (rows : Array (Nat × String × Name × Name))
+    (project : Array (Name × Array Name)) (parents : Std.HashMap Name Parent)
+    (modules : Array Name) : IO (Array Move) := do
+  let declares : Std.HashMap Name (Array Name) :=
+    project.foldl (init := {}) fun m (c, ms) => m.insert c ms
+  let byPrinted : Std.HashMap String Name :=
+    project.foldl (init := {}) fun m (c, _) => m.insert c.toString c
+  let mut listed : Std.HashMap Name Nat := {}
+  let mut moves := #[]
+  for (line, declaration, source, target) in rows do
+    let fail {α : Type} (message : String) : IO α := mapError file s!"line {line}: {message}"
+    if source == target then fail s!"{declaration} moves from {source} to itself"
+    let found := [declaration, s!"_private.{source}.0.{declaration}"].filterMap fun s =>
+      byPrinted[s]?.filter fun c => (declares[c]?.map (·.contains source)).getD false
+    let c ← match found with
+      | [c] => pure c
+      | [] => fail s!"{declaration} is not a constant of {source}"
+      | _ => fail s!"{declaration} names two constants of {source}: {found}"
+    match parents[c]? with
+    | some { origin := "declaration", .. } => pure ()
+    | some { parent := some p, origin } =>
+      fail s!"{c} is not a declaration of its own: its origin is {origin}, from {p}, and it \
+        moves with the declaration that owns it"
+    | _ => fail s!"{c} is not a declaration of its own: it has no declaration range, and no \
+        parent"
+    if let some other := listed[c]? then fail s!"{c} is listed twice, on lines {other} and {line}"
+    listed := listed.insert c line
+    if let some m := confusableWith? source modules then
+      fail s!"{source} and {m} are written alike in auxiliary names ({mangle source}, \
+        {mangle m}), so the names of what moves cannot be renamed without ambiguity"
+    let map : ModuleMap :=
+      { modules := ({} : Std.HashMap Name Name).insert source target,
+        patterns := #[(s!"_aux_{mangle source}___", s!"_aux_{mangle target}___"),
+                      (s!"_private_{mangle source}_0_", s!"_private_{mangle target}_0_")] }
+    moves := moves.push { line, declaration := c, source, target, map }
+  return moves
+
 /-- With no argument, print the inventory; with `--map FILE`, print it as if the modules
-had been renamed by the map in FILE; with `--modules`, print the modules it covers, one
-per line, for `lake build`. -/
+had been renamed by the map in FILE; with `--moves FILE`, as if the declarations had been
+moved as the list of moves in FILE says; with `--realised`, with the realised constants
+named as `--moves` names them; with `--modules`, print the modules it covers, one per line,
+for `lake build`. -/
 unsafe def main (args : List String) : IO UInt32 := do
   let start ← IO.monoMsNow
   let modules ← projectModules
   let mut mapFile : Option System.FilePath := none
+  let mut movesFile : Option System.FilePath := none
+  let mut realised := false
   match args with
   | [] => pure ()
   | ["--map", file] => mapFile := some file
+  | ["--moves", file] =>
+    movesFile := some file
+    realised := true
+  | ["--realised"] => realised := true
   | ["--modules"] =>
     for m in modules do
       IO.println m
     return 0
   | _ =>
-    IO.eprintln "usage: lake env lean --run DeclarationInventory.lean [--map FILE | --modules]"
+    IO.eprintln "usage: lake env lean --run DeclarationInventory.lean \
+      [--map FILE | --moves FILE | --realised | --modules]"
     return 2
   let μ ← match mapFile with
     | some file => readModuleMap file modules
     | none => pure {}
+  let rows ← match movesFile with
+    | some file => readMoves file
+    | none => pure #[]
   enableInitializersExecution
   initSearchPath (← findSysroot)
   let env ← importModules (modules.map ({ module := · })) {} (loadExts := true)
   let loaded ← IO.monoMsNow
   let builders := nameBuilders
   let project := projectConstants env
+  let parents := parents env project
+  let moves ← match movesFile with
+    | some file => resolveMoves file rows project parents modules
+    | none => pure #[]
+  -- The move that carries each constant: the one that lists the constant's owner.
+  let byDeclaration : Std.HashMap Name Move :=
+    moves.foldl (init := {}) fun m mv => m.insert mv.declaration mv
+  let mut carried : Std.HashMap Name Move := {}
+  for (c, ms) in project do
+    if byDeclaration.isEmpty then break
+    let some o := owner? parents c
+      | throw <| IO.userError s!"{c}: its chain of parents does not end"
+    let some mv := byDeclaration[o]? | continue
+    if (parents[c]?.map (·.origin)) != some "realised" && ms != #[mv.source] then
+      throw <| IO.userError s!"{c} moves with {o}, from {mv.source}, but is declared in {ms}"
+    carried := carried.insert c mv
+  -- A privately realised constant, whose realised parent is public, and the constants
+  -- generated while realising it, are named without their module.
+  let anonymised (c : Name) : Bool := Id.run do
+    if !realised || !isPrivateName c then return false
+    let mut r := c
+    for _ in [0:256] do
+      match parents[r]? with
+      | some { parent := some p, origin := "realised" } =>
+        if (parents[p]?.map (·.origin)) == some "realised" then r := p
+        else return !isPrivateName p
+      | _ => return false
+    return false
   let renamed : Std.HashMap Name Name := project.foldl (init := {}) fun renamed (c, _) =>
-    let c' := μ.rename c
+    let c' := if anonymised c then anyModule c else match carried[c]? with
+      | some mv => mv.map.rename c
+      | none => μ.rename c
     if c' == c then renamed else renamed.insert c c'
-  let mut owner : Std.HashMap Name Name := {}
-  for (c, _) in project do
+  let literal : Name → Name := if realised then (fun n => renamed.getD n n) else μ.rename
+  -- The rows, by name: the realisations of an anonymised constant share one.
+  let mut groups : Std.HashMap Name (Array Nat) := {}
+  for h : i in [0:project.size] do
+    let c := project[i].1
     let c' := renamed.getD c c
-    if let some other := owner[c']? then
-      throw <| IO.userError s!"{other} and {c} would both be named {c'}: the names are not one to one"
-    owner := owner.insert c' c
-  let keyed := project.map fun (c, ms) => ((renamed.getD c c).toString, c, ms)
-  let project := (keyed.qsort (·.1 < ·.1)).map (·.2)
+    let group := groups.getD c' #[]
+    if let some j := group[0]? then
+      unless anonymised c && anonymised project[j]!.1 do
+        throw <| IO.userError s!"{project[j]!.1} and {c} would both be named {c'}: the names \
+          are not one to one"
+    groups := groups.insert c' (group.push i)
+  let order := (groups.toArray.map fun (c', is) => (c'.toString, is)).qsort (·.1 < ·.1)
   let mut axioms : AxiomState := {}
-  for (c, _) in project do
-    axioms := axioms.visit env c
+  for (_, is) in order do
+    for i in is do
+      axioms := axioms.visit env project[i]!.1
   let axiomsDone ← IO.monoMsNow
   let mut infos := #[]
   for (c, _) in project do
@@ -507,33 +795,53 @@ unsafe def main (args : List String) : IO UInt32 := do
     infos := infos.push ci
   let mut types := #[]
   for ci in infos do
-    types := types.push (mixHash (hash ci.levelParams) (typeHash renamed μ builders ci.type))
+    types := types.push (mixHash (hash ci.levelParams) (typeHash renamed literal builders ci.type))
   let typesDone ← IO.monoMsNow
   let mut values := #[]
   for ci in infos do
-    values := values.push ((value? ci).map (valueHash renamed μ builders))
+    values := values.push ((value? ci).map (valueHash renamed literal builders))
   let valuesDone ← IO.monoMsNow
   let simps := simpExtension.getState env
-  let out ← IO.getStdout
-  let mut declaring : Std.HashSet Name := {}
-  let mut shared := 0
-  for h : i in [0:project.size] do
-    let (c, ms) := project[i]
-    let ms := (ms.map μ.module).qsort (·.toString < ·.toString)
-    declaring := ms.foldl (·.insert ·) declaring
-    if ms.size > 1 then shared := shared + 1
+  -- Each constant's modules, as the map or its move maps them, and its other columns.
+  let columns (i : Nat) : Array Name × String :=
+    let (c, ms) := project[i]!
+    let ms := ms.map fun m => match carried[c]? with
+      | some mv => mv.map.module m
+      | none => μ.module m
     let value := match values[i]! with
       | some v => hex v
       | none => "-"
     let axs := axioms.names (axioms.axiomsOf.getD c 0)
     let axs := if axs.isEmpty then "-" else ",".intercalate axs.toList
-    out.putStrLn s!"{renamed.getD c c}\t{",".intercalate (ms.toList.map toString)}\t\
-      {kind infos[i]!}\t{hex types[i]!}\t{value}\t{axs}\t{reducibility env infos[i]!}\t\
-      {attributes env simps c}"
+    let entry := parents[c]?.getD ⟨none, "orphan"⟩
+    let parent := match entry.parent with
+      | some p => (renamed.getD p p).toString
+      | none => "-"
+    (ms, s!"{kind infos[i]!}\t{hex types[i]!}\t{value}\t{axs}\t{reducibility env infos[i]!}\t\
+      {attributes env simps c}\t{parent}\t{entry.origin}")
+  let out ← IO.getStdout
+  let mut declaring : Std.HashSet Name := {}
+  let mut shared := 0
+  let mut merged := 0
+  for (name, is) in order do
+    let (first, rest) := columns is[0]!
+    let mut joined := first
+    for i in is[1:] do
+      let (ms, rest') := columns i
+      if rest' != rest then
+        throw <| IO.userError s!"{project[is[0]!]!.1} and {project[i]!.1}, both listed as \
+          {name}, differ: {rest} and {rest'}"
+      joined := joined ++ ms.filter (!joined.contains ·)
+    if is.size > 1 then merged := merged + 1
+    let ms := joined.qsort (·.toString < ·.toString)
+    declaring := ms.foldl (·.insert ·) declaring
+    if ms.size > 1 then shared := shared + 1
+    out.putStrLn s!"{name}\t{",".intercalate (ms.toList.map toString)}\t{rest}"
   let finish ← IO.monoMsNow
   IO.eprintln s!"Inventory: {project.size} constants in {declaring.size} modules; {shared} \
     declared by several modules, {μ.modules.size} modules mapped and {renamed.size} names \
-    renamed by the map. Import {loaded - start} ms, axioms {axiomsDone - loaded} ms \
+    renamed by the map. Moves: {moves.size}, carrying {carried.size} constants; {merged} rows \
+    of realised constants merged. Import {loaded - start} ms, axioms {axiomsDone - loaded} ms \
     ({axioms.index.size} constants reached), types {typesDone - axiomsDone} ms, values \
     {valuesDone - typesDone} ms, output {finish - valuesDone} ms, total {finish - start} ms."
   return 0
