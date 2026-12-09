@@ -216,10 +216,9 @@ cycles of closed classes only, both outcomes occur.
 For the plain constellations we specify, counting classes across a symmetric
 boundary needs a private cycle, and variables need an internal link. The
 failures of the published laws are proved in Lean, on the reconstruction.
-The other results are proved by hand, and some of them, positive results and
-limits alike, are not yet checked. The main theorem on conditions is also
-proved in Lean, and so is hiding adequacy, on sets and, under rigidity, on
-counts.
+The other results are proved by hand, and the paper records how each proof
+was checked. The main theorem on conditions is also proved in Lean, and so is
+hiding adequacy, on sets and, under rigidity, on counts.
 \end{abstract}
 
 \tableofcontents
@@ -389,9 +388,13 @@ choices where the sources leave room (Section~\ref{sec:calculus}): the objective
 fragment, selections closed under $\op$, and ray-injective diagrams. Each result
 states the reading of execution it covers, sets of entries or counting classes.
 The reconstruction and the witnesses of Section~\ref{sec:obstructions} are
-formalised in Lean; the positive results of Sections~\ref{sec:conditions}
-to~\ref{sec:limits} are proved by hand, most of them checked by a second
-reader and some only reported. The main theorem of
+formalised in Lean; the results of Sections~\ref{sec:conditions}
+to~\ref{sec:limits} are proved by hand and checked by a second reader, who
+wrote out in full, in Appendices~\ref{app:representations}
+and~\ref{app:limits}, the proofs that the project's notes only reported. A
+sketch that relates Section~\ref{sec:conditions} to the library's results on
+linear pairs is not checked (Section~\ref{sec:library-relation}). The main
+theorem of
 Section~\ref{sec:conditions} and its lemmas are also proved in Lean, and so
 are rigidity in the tree and finite cases of Section~\ref{sec:conditions},
 hiding adequacy (Theorem~\ref{thm:HA}) on sets, the sufficiency of rigidity
@@ -1205,13 +1208,19 @@ its rays shared, so the premise forbids all interaction between the parties.
 
 \begin{remark}[An inert third party]\label{rem:inert}
 A premise that restricts only what all three constellations share holds as
-soon as one of them is empty or inert. Associativity then contains the
-two-party comparison of $\Ex(\Phi_1 \uplus \Ex(\Phi_2))$ with
-$\Ex(\Ex(\Phi_1 \uplus \Phi_2))$, which is Lemma~3.17 without a premise; the
-triples $A$, $A'$ and $B$ are of this form. So no premise of the three-way kind
-can make associativity hold.
+soon as one of them is empty or inert. When $\Phi_3$ is empty, associativity is
+exactly the two-party comparison of $\Ex(\Phi_1 \uplus \Ex(\Phi_2))$ with
+$\Ex(\Ex(\Phi_1 \uplus \Phi_2))$, which, as $\Ex(\Ex(\Phi)) \eqN \Ex(\Phi)$ by
+Corollary~\ref{cor:exposed}, is Lemma~3.17 without a premise. When $\Phi_3$ is
+inert, both sides gain the same stars $\Ex(\Phi_3)$. The triple $A'$ has an
+empty third party, and $A$ and $B$ an inert one. So no premise of the three-way
+kind can make associativity hold.
 \end{remark}
-% status: hand result, reported (PSR, record 7522064441); immediate
+% status: hand result, reported (PSR, record 7522064441); immediate.
+% Checked by the coordinator on 2026-12-09, who separated the two cases: an
+% empty third party gives exactly the two-party law; an inert one adds the
+% same stars Ex(Phi_3) to both sides, which on sets could hide a difference,
+% so the conclusion rests on A' (Lean), whose third party is empty.
 
 \paragraph{What the sources diagnose.}
 Both sources identify competition and consumption between two parties. ES2022
@@ -1892,7 +1901,12 @@ $+a(0)$, so semantic separation fails.
 % status: hand, reported (SPEC, record 7527128604): the note's Proposition
 % 9.1 and its counterexample, there in the library's order of stages and
 % here with A executed first. This draft's earlier argument for the
-% implication (MS, no record) is the same.
+% implication (MS, no record) is the same. Checked by the coordinator on
+% 2026-12-09, with the Lean hypotheses read on main 5991ff9d: for the order
+% A first, rayInjectiveExecutionEntries_confluence uses
+% RenamesSelected B A (executing A only renames the free rays with a colour
+% in B) and Normalising A, as the remark says; the counterexample computed
+% by hand.
 
 \subsection{Irredundance}\label{sec:irredundance}
 
@@ -2020,15 +2034,20 @@ The library already proves a form of partial pre-execution with a second
 constellation $\Phi'$, on sets of entries, when no ray of $\Phi'$ has a colour
 in the first stage's selection, under semantic separation and normalisation
 (\lean{rayInjectiveExecutionEntries\_expansion\_disjointUnion}). When the
-internal links of $\Psi$ use only colours of the first stage and its links
-with $\Psi'$ only other colours, that theorem gives the faithfulness of the
-star bracketing on sets. Theorem~\ref{thm:surjection} adds the case where one
-colour links both inside $\Psi$ and across, and replaces the library's
-hypotheses by semantic conditions that are irredundant
-(Proposition~\ref{prop:irredundance}).
+internal links of $\Psi$ use only colours that no ray of $\Psi'$ has, that
+theorem, with those colours as the first stage's selection, gives the
+faithfulness of the star bracketing on sets, under its hypotheses: then
+$\Ex(\Psi)$ is the execution of $\Psi$ for those colours, since every ray of
+$\Psi$ with another colour has no partner in $\Psi$.
+Theorem~\ref{thm:surjection} adds the case where one colour links both inside
+$\Psi$ and across, and replaces the library's hypotheses by semantic
+conditions that are irredundant (Proposition~\ref{prop:irredundance}).
 % status: hand result, reported (coordinator, record 7524947836); agent
 % SPEC's relation to the library (record 7527128604, the note's Section 9)
-% is reported, not checked by the coordinator.
+% is reported. Checked by the coordinator on 2026-12-09 against the Lean
+% statement on main 5991ff9d (Phi' with no ray coloured in the first
+% stage's selection, H1' and H2 for it); the earlier wording, "its links
+% with Psi' only other colours", was weaker than the theorem's hypothesis.
 The library also proves associativity, the trefoil property and the
 adjunction on colour-separated linear pairs, where each ray has at most one
 partner (\lean{Locations.LinearPair.executionAssoc\_entries},
@@ -2723,22 +2742,33 @@ templates (Section~\ref{sec:related}).
 % proof, checked (record 7523996610).
 
 \begin{theorem}[Stubs encode the support]\label{thm:stubs}
-Let $X = (L, \Sigma)$ be an enriched object and $W$ an admissible context, in
-neither of which $z$ occurs, and let $B$ be a selection containing $z$. The
+Let $X = (L, \Sigma)$ and $W$ be enriched objects in neither of which $z$
+occurs, and let $B$ be a selection containing $z$. The
 correct diagrams over $(L, \emptyset) \uplus \iota(\Stub(\Sigma)) \uplus W$ for
 $B$ that are saturated relative to their obligations are exactly the correct
 diagrams over $(L, \emptyset) \uplus W$ that are saturated relative to
 $O(X \uplus W)$, and they have the same residuals.
 \end{theorem}
-% status: hand, reported (SPEC, record 7527128604); not checked by the
-% coordinator. The note's Theorem 3.1. It replaces this draft's earlier
-% argument for the stub encoding (MS, no record).
+% status: hand, reported (SPEC, record 7527128604), the note's Theorem 3.1.
+% It replaces this draft's earlier argument for the stub encoding (MS, no
+% record). Checked by the coordinator on 2026-12-09, who wrote the proof
+% below in full; stated for every enriched W, as the proof uses only that z
+% occurs in neither object (the earlier statement asked for an admissible
+% context, and Appendix app:representations applies it to other objects).
 
-\begin{proof}[Proof sketch]
-No saturated diagram contains a stub, by the count above. For diagrams without
-stubs, the obligations are $\labels(L) \cup \Sigma \cup \{+z, -z\} \cup O(W)$,
-since a stub's rays are their own labels, and $\pm z$ is dual only to rays of
-colour $z$, which occur only in stubs.
+\begin{proof}
+Let $Y := (L, \emptyset) \uplus \iota(\Stub(\Sigma)) \uplus W$. A stub's rays
+are their own labels, so up to renaming
+$O(Y) = O(X \uplus W) \cup \{+z, -z\}$. Let $\delta$ be a correct diagram over
+$Y$ for $B$, saturated relative to $O(Y)$, with $n$ vertices labelled by stubs.
+Each port of colour $z$ is dual to $+z$ or to $-z$, which are obligations, so
+it is linked, and only to a port of colour $z$ and the opposite polarity,
+since $z$ occurs only in stubs. The $n$ stubs have $2n$ ports $+z$ and $n$ ports
+$-z$, and the edges of colour $z$ pair them one to one, so $n = 0$. For a
+diagram over $(L, \emptyset) \uplus W$, edges and equations are the same in
+both settings, and a free port, which has no colour $z$, is dual to an element
+of $O(Y)$ if and only if it is dual to one of $O(X \uplus W)$. So the two sets
+of diagrams coincide, and residuals are read off the same diagrams.
 \end{proof}
 
 The hypothesis that $z$ is selected is needed: with $z$ unselected, the stub of
@@ -2778,15 +2808,18 @@ the components of the private links as blocks and the context added at the
 second stage. In the present terms, $\Exlab$ is the execution of
 Definition~\ref{def:enriched-execution}, Theorem~\ref{thm:B2} is
 Corollary~\ref{cor:T7} read through Theorem~\ref{thm:stubs}, and that reading
-extends it to all contexts; Theorem~\ref{thm:B1} is its case where each value is
-its own label. The support is needed even then, because of drop-out
-(Example~\ref{ex:enriched}(2)). More generally, when each value at a public port
-is a renaming of its label, the plain residuals with the support, or with
-stubs, are adequate against every context.
+extends it to all contexts in which $z$ does not occur; Theorem~\ref{thm:B1} is
+its case where each value is its own label. The support is needed even then,
+because of drop-out (Example~\ref{ex:enriched}(2)). More generally, when each
+value at a public port is a renaming of its label, the plain residuals with the
+support, or with stubs, are adequate against every such context
+(Proposition~\ref{prop:plain-residuals}).
 % status of the reading through thm:stubs: it rests on Theorem thm:stubs,
-% hand, reported (SPEC, record 7527128604). Status of the last sentence:
-% hand, reported (SPEC, record 7527128604), the note's Corollary 6.1, which
-% the coordinator's check does not mention.
+% hand, reported (SPEC, record 7527128604), checked by the coordinator on
+% 2026-12-09. Status of the last sentence: hand, reported (SPEC, record
+% 7527128604), the note's Corollary 6.1; proved in Appendix
+% app:representations (Proposition prop:plain-residuals) by the coordinator
+% on 2026-12-09.
 
 \paragraph{The criterion (N1), restated.}
 Taken literally, (N1) fails for the stub encodings: the stub $[t, +z, +z, -z]$
@@ -2798,11 +2831,13 @@ obligation. It holds for $\Exh_P(\Psi)$, and it gives idempotence
 representation $K$, says that no correct saturated diagram over $K$ and an
 admissible context contains an edge with a private colour. N1-obs holds for
 $(R, \Sigma)$ and for the two stub encodings, and fails for the module itself,
-whose private links are executed again, and for the gadget below.
+whose private links are executed again, and for the gadget below
+(Appendix~\ref{app:representations}).
 % status: the structural form and idempotence: hand proof (SPEC), checked
 % by the coordinator (record 7527128604). N1-obs for (R, Sigma), for the
 % stub encodings and for the gadget: hand, reported (SPEC, record
-% 7527128604), the note's Section 3. The correction that the literal (N1)
+% 7527128604), the note's Section 3; proved in Appendix app:representations
+% by the coordinator on 2026-12-09. The correction that the literal (N1)
 % fails for stubs is the review's, recorded in 7524947836.
 
 \paragraph{Labels and sharing.}
@@ -2818,7 +2853,10 @@ Conditions that inspect the variables shared inside a star, such as \Hbr, do
 not survive this, and must be read on values.
 % status: hand proof (SPEC), checked by the coordinator by inspection of
 % each definition (record 7527128604, as edited on 2026-12-08); the note's
-% Proposition 4.1. Its row for the gadget K4 is reported, not checked. This
+% Proposition 4.1. Its row for the gadget K4 was reported; checked by the
+% coordinator on 2026-12-09: the gadget renames the labels apart and
+% matches them to the values, so it reads each label only up to its own
+% renaming (Proposition prop:gadget). This
 % meets the user's condition (record 7525354140) that the labels argument
 % not be extended to repeated execution until it is proved. Confirmed by an
 % adversarial check, which found the two reads up to a label's own renaming
@@ -2841,19 +2879,21 @@ variables, $\sigma$ is the matcher with $\sigma(\ell'_i) = v_i$, which exists by
 private colour, a different one for each such star $s$. So the encoding needs
 one fresh colour for each labelled star it replaces, possibly infinitely many,
 and they can be supplied as in Section~\ref{sec:rays}; $R$ is countable, so the
-encoding is a constellation. In a saturated diagram each $G_s$ is linked to
-one $M_s$, and
-merging the pair gives back $s$. Together with stubs for the support, this
-plain constellation has classes in bijection, class for class and with the
-same entries, with those of $(R, \Sigma)$, against every admissible context
-that avoids the fresh colours \cite[Thm.~7.1]{TSSpec}; every class that uses a
-gadget contains its
-private $d_s$-link, so the gadget fails N1-obs. For the plain constellations
+encoding is a constellation. The other labelled stars are replaced by the
+plain stars of their values. In a saturated diagram each $G_s$ is linked to
+one $M_s$, and merging the pair gives back $s$. Together with stubs for the
+support, this plain constellation has classes in bijection, class for class
+and with the same entries, with those of $(R, \Sigma)$, against every object
+in which the fresh colours do not occur (Proposition~\ref{prop:gadget}, after
+\cite[Thm.~7.1]{TSSpec}); every class that uses a gadget contains its private
+$d_s$-link, so the gadget fails N1-obs. For the plain constellations
 considered in Section~\ref{sec:variables}, some internal link is
 unavoidable.
 % status: hand, reported (SPEC, record 7527128604); the note's Theorem 7.1,
 % which completes the earlier sketch of agent CMP (record 7523996610). The
 % note calls the second star W_s; it is M_s here, as W names contexts.
+% Proved in Appendix app:representations (Proposition prop:gadget) by the
+% coordinator on 2026-12-09.
 
 \paragraph{An enriched analogue of Lemma~3.17.}
 Read with the context as a second constellation, hiding adequacy is a partial
@@ -2898,14 +2938,17 @@ Section~\ref{sec:public-links}. Under the library's hypotheses, semantic
 separation and normalisation for $B$, labels and support are redundant, and
 plain and enriched execution agree: semantic separation guards against
 instantiation, and normalisation against drop-out. This explains the library's
-theorem (\lean{rayInjectiveExecutionEntries\_expansion\_disjointUnion}).
+theorem (\lean{rayInjectiveExecutionEntries\_expansion\_disjointUnion};
+Proposition~\ref{prop:redundancy}).
 % status: the counterexample: hand, reported (SPEC, record 7527128604, the
 % note's Section 9.2), recomputed by hand by MS (no record), and computed
 % by the adversarial check (record 7529192664), which also checked that it
 % meets the printed premise of ES2022's Lemma 3.17 (Def. 3.15, no shared
 % variables, which holds for ground constellations). The
 % redundancy under the library's hypotheses: hand, reported (SPEC, record
-% 7527128604), the note's Proposition 9.3.
+% 7527128604), the note's Proposition 9.3; proved in Appendix
+% app:representations (Proposition prop:redundancy) by the coordinator on
+% 2026-12-09.
 
 When $\Phi'$ does use colours executed first, labels and support do not
 suffice, because they do not undo competition:
@@ -2914,10 +2957,12 @@ suffice, because they do not undo competition:
 If the first stage executes every colour of $\Psi$ and stubs are added for all
 templates of $\Psi$, the labelled staged execution of $\Psi' \uplus \Psi$ agrees
 with $\Ex(\Psi' \uplus \Psi)$ on sets under \Sep{} alone, and on counts under
-\Rig: labels and support remove lost eligibility, and competition remains.
+\Sep{} and \Rig: labels and support remove lost eligibility, and competition
+remains (Appendix~\ref{app:representations}).
 \end{remark}
-% status: hand result, reported (CMP, record 7523996610); not separately
-% checked by the coordinator.
+% status: hand result, reported (CMP, record 7523996610); proved in Appendix
+% app:representations by the coordinator on 2026-12-09, who added Sep to
+% the counts clause, which said "under Rig".
 
 \subsection{The algebra of hiding}\label{sec:algebra}
 
@@ -3171,13 +3216,15 @@ Plain contexts are as strong as enriched ones when they may use fresh colours,
 as many as the gadget and the stubs need (Section~\ref{sec:rays}): then the
 equivalences of Definition~\ref{def:ctx-equiv} are the same whether they
 quantify over plain or over enriched contexts, through the gadget and the
-stubs. If contexts are confined to narrow ones, this is open.
-Theorem~\ref{thm:HA} does not depend on it, since it is proved for enriched
-contexts directly.
+stubs (Corollary~\ref{cor:plain-contexts}). If contexts are confined to narrow
+ones, this is open. Theorem~\ref{thm:HA} does not depend on it, since it is
+proved for enriched contexts directly.
 % status: hand, reported (SPEC, record 7527128604); the note's Proposition
-% 5.3, not checked by the coordinator. An adversarial check confirmed it,
-% given the stub encoding and the gadget (the note's Theorems 3.1 and 7.1),
-% which remain reported (record 7529192664).
+% 5.3. An adversarial check confirmed it, given the stub encoding and the
+% gadget (the note's Theorems 3.1 and 7.1; record 7529192664). Proved in
+% Appendix app:representations (Corollary cor:plain-contexts) by the
+% coordinator on 2026-12-09, with the gadget and the stubs proved there and
+% in Theorem thm:stubs.
 
 \paragraph{What hiding gives.}
 Enriched objects are reusable interfaces on sets of entries: hiding can be
@@ -3441,9 +3488,10 @@ $E_\ell^{\mathrm{lab}}$ in place of $E_\ell$.
 \end{theorem}
 % status: hand, reported (SPEC, record 7527128604): the note's C1* and C1''
 % (Section 8.4, Theorem F of its "For the paper"), and its extension of
-% C1' to E_l^lab; not checked by the coordinator.
+% C1' to E_l^lab. Proved in full in Appendix app:limits by the coordinator
+% on 2026-12-09.
 
-\begin{proof}[Proof sketch]
+\begin{proof}[Proof sketch; the full proof is in Appendix~\ref{app:limits}]
 \emph{Executed sides.} By Lemma~\ref{lem:probes}(2), no ray or label that comes
 from $\Psi^{\ell}$ is dual to a probe. The probe $p_r$ is dual to the template
 $r$, which is in the support of $E_\ell^{\mathrm{lab}}$ and has a stub in
@@ -3476,10 +3524,10 @@ $[-c]$ on its own.
 \end{remark}
 % status: the claim on [+c] + [-c]: hand result, reported (CMP, record
 % 7523996610), computed by bounded enumeration (272 one-sided contexts, all
-% with equal counts, 88 with equal entries), not checked by the
-% coordinator. The note's second example uses the context
-% [-c] + [-e, +x, +x] (computed); the smaller context [-c] is MS's hand
-% computation in this draft (no record), not checked.
+% with equal counts, 88 with equal entries). The note's second example uses
+% the context [-c] + [-e, +x, +x] (computed); the smaller context [-c] is
+% MS's hand computation in this draft (no record). Both proved in Appendix
+% app:limits by the coordinator on 2026-12-09.
 
 What remains on sets is a live public link $\ell$ such that every class
 containing $\ell$ has no free port and has $\ell$ on a cycle. Such a link forces
@@ -3512,8 +3560,9 @@ Theorem~\ref{thm:C1star} separates it on counts. On sets both outcomes occur.
   the swapped entry.
 \end{itemize}
 % status: hand, reported (SPEC, record 7527128604, the note's Section 8.4),
-% computed by SPEC's scripts (its Section 11 E); not checked by the
-% coordinator. MS rechecked both by hand in this draft (no record).
+% computed by SPEC's scripts (its Section 11 E). MS rechecked both by hand
+% in this draft (no record). Proved in Appendix app:limits by the
+% coordinator on 2026-12-09.
 
 \begin{question}\label{q:cycle}
 Let $\ell$ be a live public link such that every class containing $\ell$ has
@@ -3657,14 +3706,19 @@ private ones included.
 \end{proposition}
 % status: hand, reported (SPEC, record 7527128604): the note's Theorem 7.2
 % (LB-link) and Proposition 6.2 (LB-support), Theorem D of its "For the
-% paper"; not checked by the coordinator.
+% paper". Checked by the coordinator on 2026-12-09, who wrote the proof
+% below in full; the hypothesis Ex(Xi) eqE Ex(Psi) of (1) is not used.
 
-\begin{proof}[Proof sketch]
-(1) A class of $\Xi$ with no edge is a single star whose rays are those of $e$
-and are unlinkable in $\Xi$. No ray of $T_0$ is dual to them, so the star is
-still a class of $\Xi \uplus T_0$, and $e \in \Ex(\Xi \uplus T_0)$, against
-$e \notin \Ex(\Psi \uplus T_0)$. (2) Otherwise $[s]$ is a class of
-$\Xi \uplus [s]$, with entry $[s]$.
+\begin{proof}
+(1) A diagram with no edge has one vertex, since diagrams are connected, and
+its actualisation is its star, renamed. So a class of $\Xi$ with entry $e$ and
+no edge is a single star of $\Xi$ whose rays are those of $e$, up to renaming,
+all unlinkable in $\Xi$. No ray of $T_0$ is dual to them, so in
+$\Xi \uplus T_0$ the star alone is still correct and saturated, and
+$e \in \Ex(\Xi \uplus T_0)$, against $e \notin \Ex(\Psi \uplus T_0)$. (2) If
+no ray of $\Xi$ were dual to $s$, then, as no objective ray is dual to itself,
+$s$ would be unlinkable in $\Xi \uplus [s]$, and the star $[s]$ alone would be
+a class with entry $[s]$, against $[s] \notin \Ex(\Psi \uplus [s])$.
 \end{proof}
 
 Proposition~\ref{prop:variables} is the case $e = [+c(0)]$ and
@@ -4119,8 +4173,11 @@ Tables~\ref{tab:corr-a} and~\ref{tab:corr-b} give the status of each result.
 ``Hand proof, checked by the coordinator'' means a proof on paper by one of the
 project's agents that the project's coordinator checked by hand; ``hand'' alone
 means a proof on paper not yet checked, and ``hand, reported'' a proof given
-in an agent's note and not reproduced or checked here. Two notes hold these
-proofs \cite{TSNoteCMP,TSSpec}. ``Computed'' means a run of
+in an agent's note and not reproduced or checked here. ``Reported; hand proof
+by the coordinator'' means a result reported in an agent's note whose proof
+the coordinator wrote out in full for this version, in
+Appendices~\ref{app:representations} and~\ref{app:limits}. Two notes hold the
+agents' proofs \cite{TSNoteCMP,TSSpec}. ``Computed'' means a run of
 the enumeration scripts kept with these notes on the branches
 \nolinkurl{research/compositionality-cmp} and
 \nolinkurl{research/compositionality-spec} of the repository~\cite{TSRepo}.
@@ -4255,7 +4312,9 @@ Proposition~\ref{prop:hbr}, Corollary~\ref{cor:ground} & hand proof, checked by
   \lean{groundInstancesKeepLinks\_holds} \\
 Proposition~\ref{prop:colour} & hand proof, checked by the coordinator &
   compare \lean{rayInjectiveExecutionEntries\_confluence} \\
-Remark~\ref{rem:library-confluence} & hand, not checked & --- \\
+Remark~\ref{rem:library-confluence} & hand proof, checked by the coordinator,
+  with the library's hypotheses read in Lean &
+  compare \lean{rayInjectiveExecutionEntries\_confluence} \\
 Proposition~\ref{prop:irredundance} & rows 1 to 6: Lean; row 7: that the
   expansion is not injective, Lean, and its counts, hand proof, checked by
   the coordinator, and computed &
@@ -4326,30 +4385,34 @@ Remark~\ref{rem:adequacy-gives} & immediate from Theorem~\ref{thm:HA},
   \lean{EnrichedObject.ContextEquivE.hide},
   \lean{EnrichedObject.ContextEquivE.hide\_colour} \\
 Labels and sharing (Section~\ref{sec:representations}) & hand proof, checked by
-  the coordinator, except its case for the gadget, and by an adversarial
-  check & --- \\
+  the coordinator and by an adversarial check & --- \\
 Proposition~\ref{prop:H} & an instance of Theorem~\ref{thm:HA}, checked by
   the coordinator and by an adversarial check; Lean, the counts as a
   bijection for each entry &
   \lean{EnrichedObject.entries\_hide\_embed\_union},
   \lean{EnrichedObject.classesWithEntry\_hide\_embed\_union} \\
-Plain against enriched contexts (Section~\ref{sec:algebra}) & hand, confirmed
-  by an adversarial check given Theorem~\ref{thm:stubs} and the gadget & --- \\
-Theorem~\ref{thm:stubs}; the gadget (Section~\ref{sec:representations}) &
-  hand, reported, not checked & --- \\
+Theorem~\ref{thm:stubs} & hand proof, checked by the coordinator & --- \\
+Propositions~\ref{prop:plain-residuals}, \ref{prop:gadget}
+  and~\ref{prop:redundancy}, Corollary~\ref{cor:plain-contexts}, N1-obs &
+  reported in the project's notes; hand proofs by the coordinator
+  (Appendix~\ref{app:representations}); the corollary also confirmed by an
+  adversarial check & --- \\
 Theorems~\ref{thm:B1} and~\ref{thm:B2} & hand proof, checked by the coordinator
   & --- \\
-Remark~\ref{rem:B2prime} & hand, reported, not checked & --- \\
+Remark~\ref{rem:B2prime} & reported; hand proof by the coordinator
+  (Appendix~\ref{app:representations}) & --- \\
 Theorems~\ref{thm:C0}, \ref{thm:C1} and~\ref{thm:C1prime},
   Lemma~\ref{lem:probes} & hand proof, checked by the coordinator & --- \\
-Theorem~\ref{thm:C1star} & hand, reported, not checked & --- \\
-Remark~\ref{rem:C2} & computed, not checked & --- \\
-The identity and swap wires before Question~\ref{q:cycle} & hand, reported,
-  and computed; not checked & --- \\
+Theorem~\ref{thm:C1star} & reported; hand proof by the coordinator
+  (Appendix~\ref{app:limits}) & --- \\
+Remark~\ref{rem:C2}, and the identity and swap wires before
+  Question~\ref{q:cycle} & computed; hand proofs by the coordinator
+  (Appendix~\ref{app:limits}) & --- \\
 Question~\ref{q:cycle} & open & --- \\
 Propositions~\ref{prop:symmetric} and~\ref{prop:variables} & hand proof,
   checked by the coordinator & --- \\
-Proposition~\ref{prop:LB} & hand, reported, not checked & --- \\
+Proposition~\ref{prop:LB} & reported; hand proof, checked by the
+  coordinator & --- \\
 \end{longtable}
 \endgroup
 
@@ -4442,5 +4505,363 @@ that; we do not pursue logical or type-theoretic interpretations here.
 \bibliographystyle{plain}
 \bibliography{references}
 \endgroup
+
+% ===========================================================================
+\appendix
+\section{Proofs of the representation results}\label{app:representations}
+% ===========================================================================
+% Written by the coordinator on 2026-12-09, as the hand check of the results
+% that the project's notes reported without a checked proof (the external
+% review's request; record of the check on issue 58). Each proof re-derives
+% the reported argument from the definitions of this paper.
+
+This appendix proves the results of Section~\ref{sec:enriched} that the
+project's notes report \cite{TSSpec,TSNoteCMP} and that the main text states
+without a full proof. As in Section~\ref{sec:enriched}, rays are objective,
+selections are closed under $\op$, diagrams are ray-injective, and all colours
+are selected in a final execution. Two facts recur. A template at a free port
+of a class of $\Psi$ for a selection $A$, with a colour in $A$, is dual for
+$A$ to no ray of $\Psi$, by saturation. And by Fact~\ref{fact:F1}, if a value
+is dual to a ray, or to another value, then its template is dual to that ray,
+or to the other value's template.
+
+\begin{proposition}[Plain residuals]\label{prop:plain-residuals}
+Let $\Psi$ be a module with private colours $P$, and suppose that in
+$\Exh_P(\Psi) = (R, \Sigma_\Psi)$ every value with a public colour is a
+renaming of its label. Let $R^\circ$ be $R$ with each label replaced by its
+value. Then, for every admissible context $W$, a diagram is correct and
+saturated over $(R^\circ, \Sigma_\Psi) \uplus W$ if and only if it is over
+$\Exh_P(\Psi) \uplus W$, and its residual values are the same. Hence
+Corollary~\ref{cor:T7} holds with $(R^\circ, \Sigma_\Psi)$ in place of
+$\Exh_P(\Psi)$, and with the plain constellation $\Ex_P(\Psi) \uplus
+\Stub(\Psi)$ in its place against every context in which the colour $z$ of the
+stubs does not occur.
+\end{proposition}
+% status: hand proof by the coordinator (2026-12-09) of the note's Corollary
+% 6.1 (TSSpec, reported in record 7527128604).
+
+\begin{proof}
+The two objects have the same stars, indexed alike, the same values and the
+same support; their labels differ only at ports where a value is not a
+renaming of its label, which are private or uncoloured. A private port, with
+template $r$, is a free port of a class of $\Psi$ for $P$, so $r$ is dual to no
+ray of $\Psi$. Hence its label $r$ is dual to no label or template of either
+object, and by Fact~\ref{fact:F1} its value is dual to no value of $R$; the
+templates of $\Sigma_\Psi$ are public, and $W$ has no colour of $P$. So private
+ports are dual to nothing on either side, and uncoloured ports never are. At a
+public port, label and value are renamings of each other, so they are dual to
+the same rays. Hence the same pairs of ports are dual, and the two objects
+have the same diagrams over them and $W$. Equations read values, which are the
+same, so correctness and residual values agree. For saturation, the
+obligations are $\labels(R) \cup \Sigma_\Psi \cup O(W)$ on one side and the
+same with the values of $R$ in place of $\labels(R)$ on the other. Their
+elements with a public colour agree up to renaming, and a private port is dual
+to no element of either. So a free port is dual to an obligation on one side
+if and only if it is on the other. The rest follows from
+Corollary~\ref{cor:T7}, and for stubs from Theorem~\ref{thm:stubs}, applied to
+$(R^\circ, \Sigma_\Psi)$ and $\iota(T)$, and Proposition~\ref{prop:embedding}.
+\end{proof}
+
+\begin{proposition}[The gadget]\label{prop:gadget}
+Let $X = (L, \Sigma)$ be an enriched object. For each labelled star $s$ of $L$
+whose values are not all renamings of their labels, let $G_s$ and $M_s$ be the
+plain stars of Section~\ref{sec:representations}, with a fresh colour $d_s$,
+different for different $s$; for every other labelled star $s$ of $L$, let
+$s^\circ$ be the plain star of its values. Let $K(X)$ be the plain
+constellation of these stars and of $\Stub(\Sigma)$. Then, for every enriched
+object $W$ in which none of the colours $d_s$ and $z$ occurs, there is a
+bijection from the classes of $X \uplus W$ to those of $\iota(K(X)) \uplus W$
+that preserves entries. Every class that uses some $G_s$ contains an edge of
+colour $d_s$.
+\end{proposition}
+% status: hand proof by the coordinator (2026-12-09) of the note's Theorem 7.1
+% (TSSpec, reported in record 7527128604); the distinctness of the d_s, which
+% the proof needs, is now in the statement.
+
+\begin{proof}
+Let $L_K$ be the stars $G_s$, $M_s$ and $s^\circ$, each labelled by itself, and
+$Y := (L_K, \Sigma)$. By Theorem~\ref{thm:stubs}, applied to $Y$ and $W$, the
+classes of $\iota(K(X)) \uplus W$ are those of $Y \uplus W$, so it suffices to
+compare $Y \uplus W$ with $X \uplus W$. For a star $s$ with a gadget, write
+$\ell_1, \ldots, \ell_n$ for its labels, $\ell'_i$ for their renamings apart,
+$\bar x$ for the variables of the $\ell'_i$, and $v_i = \sigma(\ell'_i)$ for
+its values, so that $G_s = [\ell'_1, \ldots, \ell'_n, +d_s(\bar x)]$ and
+$M_s = [-d_s(\sigma(\bar x))]$.
+
+\emph{Matching.} Let $\delta$ be a correct diagram over $Y \uplus W$, saturated
+relative to its obligations. Once renamed apart, $+d_s(\bar x)$ and
+$-d_s(\sigma(\bar x))$ are dual, so each of these ports is dual to an
+obligation and is linked in $\delta$. A port of colour $d_s$ can only be linked
+to one of the same colour and the opposite polarity, and, as the $d_s$ are
+fresh and distinct, those are the ports of the vertices labelled $M_s$, or
+$G_s$. So the $d_s$-edges match the vertices labelled $G_s$ with those
+labelled $M_s$, one to one. In particular every class that uses $G_s$ contains
+a $d_s$-edge.
+
+\emph{Merging.} Replace each matched pair by one vertex labelled $s$, whose
+ports are those of the $G_s$-vertex other than its last, and relabel each
+vertex labelled $s^\circ$ by $s$. An edge at position $i$ of the $G_s$-vertex
+joins a port with template $\ell'_i$, a renaming of $\ell_i$, so after merging
+it joins dual labels; so does an edge at a vertex $s^\circ$, whose rays are
+renamings of the labels of $s$. Conversely, splitting each vertex labelled $s$
+into a $G_s$-vertex linked to a new $M_s$-vertex, and relabelling the others
+by $s^\circ$, inverts merging. Two matchings of the same vertices differ by a
+permutation of the $M_s$-vertices, which are leaves with one label, and such a
+permutation is an isomorphism. Isomorphisms preserve the labels of vertices,
+hence the $d_s$-edges, so merging and splitting are inverse on classes.
+
+\emph{Correctness.} In the problem of $\delta$, the $d_s$-edge of a pair $(v, w)$
+gives the equations $\bar x_v = \sigma(\bar x)_w$, and the variables $\bar x_v$
+occur elsewhere only in the equations at the ports of $v$. Eliminating them
+replaces each $(\ell'_i)_v$ by $\sigma(\ell'_i)_w = (v_i)_w$, the value $v_i$
+renamed apart at $w$. What remains is the problem of the merged diagram, whose
+equations read values, and the exposed value at a free port $i$ of $v$ is that
+of the merged vertex. At a vertex $s^\circ$ the rays are the values. So the
+two problems have solutions together, and the residual values agree.
+
+\emph{Saturation.} Every $d_s$-port is linked, so $\delta$ and its merge have
+the same free ports, with templates $\ell'_i$ or rays of $s^\circ$, which are
+renamings of labels of $X$. The obligations of $Y \uplus W$ are those of
+$X \uplus W$ up to renaming, together with rays of colour $d_s$, which are dual
+only to rays of colour $d_s$. So a free port is dual to an obligation in one
+if and only if it is in the other.
+\end{proof}
+
+\begin{corollary}[Plain contexts suffice]\label{cor:plain-contexts}
+Let $P$ be a selection of private colours and $X$ and $Y$ enriched objects.
+Suppose that for every admissible context $W$ there are colours outside $P$
+that occur in none of $X$, $Y$ and $W$, as many as $K(W)$ needs. Then
+$X \equivE Y$ if and only if $\Ex(X \uplus \iota(T)) \eqE \Ex(Y \uplus
+\iota(T))$ for every plain admissible context $\iota(T)$, and likewise for
+$\equivN$ and $\eqN$.
+\end{corollary}
+% status: hand proof by the coordinator (2026-12-09) of the note's Proposition
+% 5.3 (TSSpec, reported in record 7527128604; confirmed by the adversarial
+% check of record 7529192664, given the stubs and the gadget).
+
+\begin{proof}
+Plain admissible contexts are admissible, which gives one direction.
+Conversely, let $W$ be admissible, and build $K(W)$ with colours outside $P$
+that occur in none of $X$, $Y$ and $W$. The colours of $K(W)$ are those of $W$
+and these, so $\iota(K(W))$ is a plain admissible context. By
+Proposition~\ref{prop:gadget}, with $W$ in the role of $X$ and $X$, then $Y$,
+in that of $W$, the classes of $X \uplus W$ and of $X \uplus \iota(K(W))$ are
+in a bijection that preserves entries, and so are those of $Y \uplus W$ and of
+$Y \uplus \iota(K(W))$. The hypothesis at $\iota(K(W))$ therefore gives the
+conclusion at $W$, on sets and on counts.
+\end{proof}
+
+\paragraph{N1-obs.}
+Against an admissible context $W$, an edge of a diagram over
+$\Exh_P(\Psi) \uplus W$ with a colour in $P$ joins two ports of $R$, since $W$
+has no colour of $P$, whose labels are dual. This contradicts \textup{(WF2)},
+as $\labels(R) \subseteq O(\Exh_P(\Psi))$. In the two stub encodings, no
+saturated diagram contains a stub, so no edge has the colour $z$, and the other
+stars are those of $\Exh_P(\Psi)$, with their labels or, for a ground module,
+with their values, which are their labels; the same argument applies. A class
+that uses a gadget contains its $d_s$-edge (Proposition~\ref{prop:gadget}).
+% status: hand proof by the coordinator (2026-12-09) of the note's Section 3
+% (TSSpec, reported in record 7527128604).
+
+\begin{proposition}[Redundancy under the library's hypotheses]\label{prop:redundancy}
+In the setting of Proposition~\ref{prop:H}, suppose that executing $\Phi$ for
+$B$ only renames the free rays with a colour in $A$ (semantic separation), and
+that every star of $\Phi$ labels a vertex of some correct saturated diagram
+over $\Phi$ for $B$ (normalisation). Each of $\Hide_B(\iota(\Phi)) \uplus
+\iota(\Phi')$ and $\iota(\Ex_B(\Phi)) \uplus \iota(\Phi')$ has one star for each
+class in $\Cl_B(\Phi)$ and one for each star of $\Phi'$, and they have the
+same correct saturated diagrams for $A \cup B$, with the same residual values.
+So Proposition~\ref{prop:H} gives
+$\Ex_{A \cup B}(\Ex_B(\Phi) \uplus \Phi') \eqE \Ex_{A \cup B}(\Phi \uplus \Phi')$,
+which is the library's theorem
+(\lean{rayInjectiveExecutionEntries\_expansion\_disjointUnion}).
+\end{proposition}
+% status: hand proof by the coordinator (2026-12-09) of the note's Proposition
+% 9.3 (TSSpec, reported in record 7527128604).
+
+\begin{proof}
+Consider a free port of the representative $\delta_\kappa$ of a class
+$\kappa \in \Cl_B(\Phi)$, with template $r$ and value $u_\kappa(r)$. If $r$ has
+a colour in $A$, then $u_\kappa(r)$ is a renaming of
+$r$, by semantic separation. If $r$ has a colour in $B$, then $r$ is dual for
+$B$ to no ray of $\Phi$, by saturation, so by Fact~\ref{fact:F1} $u_\kappa(r)$
+is dual to no value of $\Ex_B(\Phi)$; and no ray of $\Phi'$ has a colour in
+$B$. Other ports are not dual for $A \cup B$ to anything. So the same pairs of
+ports are dual on both sides, and the two objects have the same diagrams.
+Equations read values, so correctness and residual values agree. The
+obligations are the rays of $\Phi$ and of $\Phi'$ on the hiding side, since
+hiding keeps obligations, and the values of $\Ex_B(\Phi)$ and the rays of
+$\Phi'$ on the plain side. A free port with a colour in $B$ is dual to no
+obligation on either side, as above. Every ray $t$ of $\Phi$ with a colour in
+$A$ lies, by normalisation, at a vertex of some $\delta_\kappa$, where its port
+is free, since a ray with a colour in $A$ carries no edge for $B$; so a
+renaming of $t$ is a value of $\Ex_B(\Phi)$, by semantic separation.
+Conversely, every value with a colour in $A$ is a renaming of a ray of $\Phi$.
+So the obligations with a colour in $A$ agree up to renaming, and a free port
+is dual to an obligation on one side if and only if it is on the other.
+Proposition~\ref{prop:embedding} turns the plain side into the library's
+execution.
+\end{proof}
+
+Semantic separation thus makes the labels redundant, as it rules out
+instantiation, and normalisation makes the support redundant, as it rules out
+drop-out.
+
+\paragraph{Proof of Remark~\ref{rem:B2prime}.}
+Let $X := \Hide_{\mathcal{C}}(\iota(\Psi)) = (R, \Sigma)$, with $\mathcal{C}$
+the set of all colours: $R$ has one labelled star $\rho_\kappa$ for each class
+$\kappa$ of $\Psi$, with its templates as labels, and $\Sigma$ is the set of
+rays of $\Psi$. By Theorem~\ref{thm:stubs}, whose proof uses only that $z$ occurs
+in neither object, the labelled staged execution of the Remark is
+$\Ex(X \uplus \iota(\Psi'))$. No edge of a diagram over $X \uplus \iota(\Psi')$
+joins two residual vertices: their labels are templates of free ports of
+classes of $\Psi$, dual to no ray of $\Psi$.
+
+\emph{Expansion.} Let $\delta'$ be a correct diagram over $X \uplus
+\iota(\Psi')$, saturated relative to its obligations, and replace each residual
+vertex labelled $\rho_\kappa$ by a fresh copy of $\delta_\kappa$, attaching each
+edge at position $p$ to the free port $p$ of the copy. The edges join ports
+with the same templates as before, so the result is a diagram over
+$\Psi \uplus \Psi'$. It is correct, with the same residual, by
+Fact~\ref{fact:F2}. Its free ports are those of $\delta'$, with the same
+templates, and the obligations of $X \uplus \iota(\Psi')$ are the rays of
+$\Psi \uplus \Psi'$, so it is saturated, by Fact~\ref{fact:sat}. This gives an
+entry-preserving map from the labelled classes to the classes of
+$\Psi \uplus \Psi'$, under no hypothesis.
+
+\emph{Contraction, under \Sep.} Let $\delta$ be a correct saturated diagram over
+$\Psi \uplus \Psi'$, and $\beta$ one of its blocks
+(Definition~\ref{def:blocks}). A free port of $\beta$ is either free in
+$\delta$, and then unlinkable in $\Psi \uplus \Psi'$, or attached by a cross
+edge, and then its template is dual to a ray of $\Psi'$, hence, by \Sep, to no
+ray of $\Psi$. So $\beta$ is correct and saturated over $\Psi$, and lies in a
+class $\kappa$. Replacing each block by a vertex labelled $\rho_\kappa$,
+through an isomorphism to $\delta_\kappa$, gives a correct diagram over
+$X \uplus \iota(\Psi')$ by Fact~\ref{fact:F2}, with the same free ports and
+labels, hence saturated, whose expansion is isomorphic to $\delta$. So the map
+is onto, and the sets of entries agree.
+
+\emph{Counts, under \Sep{} and \Rig.} As in the proof of Theorem~\ref{thm:HA},
+an isomorphism between two expansions preserves the labels of vertices, hence
+the blocks, which are the inserted copies; on each copy it is an automorphism
+of $\delta_\kappa$, and it induces an isomorphism between the two labelled
+diagrams after the reattachment of their edges by these automorphisms. If
+every such automorphism fixes each free port, the reattachment changes
+nothing, and the map is injective. \Rig{} gives this for every class whose
+residual labels a vertex of a correct saturated labelled diagram. Indeed,
+such a diagram, with values in place of labels, is a correct saturated diagram
+over $\Psi' \uplus \Ex(\Psi)$: its edges join values that unify, hence dual
+ones, and a free port whose value were dual to a ray of $\Psi'$ or of
+$\Ex(\Psi)$ would, by Fact~\ref{fact:F1}, have a template dual to a ray of
+$\Psi'$ or of $\Psi$. So under \Sep{} and \Rig{} the map is a bijection that
+preserves entries. \Sep{} cannot be dropped, since competition remains: for
+the triple $A^*$ of Section~\ref{sec:public-links}, with $\Psi = [+c] + [-c] + G$
+and $\Psi' = [-c, d]$, the labelled staged execution gives $\{[\,], G\}$, as
+$-c$ is dual to the template $+c$ and has no partner among the labels, while
+the union gives $\{[d], [\,], G\}$.
+% status: hand proof by the coordinator (2026-12-09) of CMP's reported result
+% (record 7523996610). The Remark said "on counts under Rig"; the proof needs
+% Sep as well, which the Remark now states.
+
+% ===========================================================================
+\section{Proofs of the limit results}\label{app:limits}
+% ===========================================================================
+
+\paragraph{Proof of Theorem~\ref{thm:C1star}.}
+Let $u$ be the principal solution of $\delta_\kappa$, so that $p_s$ and
+$\op(p_r)$ are renamings of $u(r)$, and $p_r \dual p_s$
+(Lemma~\ref{lem:probes}(1)).
+
+\emph{The side with stubs.} The stars of $E_\ell \uplus T$ are those of
+$\Ex(\Psi^{\ell})$, the stubs, $[p_r, m]$ and $[p_s]$. A ray of
+$\Ex(\Psi^{\ell})$ is dual to no probe (Lemma~\ref{lem:probes}(2)), to no ray of
+$\Ex(\Psi^{\ell})$ (Corollary~\ref{cor:exposed}), and to no ray of a stub. For
+the last, if it were dual to the template $t$ of a stub, then its template $q$,
+a free template of a class of $\Psi^{\ell}$, would be dual to $t$ by
+Fact~\ref{fact:F1}. If $t \notin R_\ell$, then $t$ is a ray of $\Psi^{\ell}$,
+against saturation. If $t \in R_\ell$, then $q$, as a ray of $\Psi$, is a
+partner of $t$, hence in $R_\ell$, so in $\Psi^{\ell}$ it has the fresh colour,
+which $t$ does not have. So each star of $\Ex(\Psi^{\ell})$ is a class by itself,
+without $m$. No saturated diagram contains a stub. The probe $p_r$ is dual to
+$r$, a public template with a stub, so it is linked in every saturated
+diagram; its only partner outside the stubs is $p_s$, since $p_r$ is not dual
+to itself. The two probe stars have one coloured ray each, so the only
+saturated diagram that contains $[p_r, m]$ is $[p_r, m] \lk{} [p_s]$. It is
+correct, and saturated since its only free port is $m$. So exactly one class
+contains $m$, with entry $[m]$.
+
+\emph{The side with labels and support.} The labels of $E_\ell^{\mathrm{lab}}$
+are rays of $\Psi^{\ell}$, so none is dual to a probe
+(Lemma~\ref{lem:probes}(2)), and the support contains $r$ and $s$. So $p_r$ is
+dual to an obligation, hence linked, and only to $p_s$; as before, exactly one
+class contains $m$, with entry $[m]$.
+
+\emph{The union.} The pair $[p_r, m] \lk{} [p_s]$ is a class of
+$\Psi \uplus T$. Let $D$ be $\delta_\kappa$ without the edge $\ell$, with
+$[p_r, m]$ attached at the port of $r$ and $[p_s]$ at the port of $s$, if $\ell$
+lies on a cycle of $\kappa$; and, if $\ell$ is a bridge, the part $\kappa_r$ of
+$\delta_\kappa$ without $\ell$ that contains the port of $r$, with $[p_r, m]$
+attached there. $D$ is connected. It is correct: $u$, extended to the variables
+of the probes by inverting their renamings, solves its equations. It is
+saturated: its free ports are free ports of $\delta_\kappa$, which are
+unlinkable in $\Psi$ and dual to no probe (Lemma~\ref{lem:probes}(3)), and the
+port $m$. And it contains $m$ and a star of $\Psi$, so it is not the pair. So
+at least two classes of the union contain $m$.
+
+\emph{Conclusion.} If the entry of $D$ is $[m]$, that entry has multiplicity at
+least two in the union and one on each executed side. Otherwise the entry of
+$D$ contains $m$ and another ray, and no entry of an executed side does, so
+the sets of entries differ. When $\ell$ lies on a cycle of $\kappa$ and
+$\kappa$ has a free port, $D$ keeps that port, so its entry contains $m$ and
+another ray. For Theorem~\ref{thm:C1prime} with $E_\ell^{\mathrm{lab}}$, take
+$T := [p_r, m]$: the union has the class $\kappa_r$ with $[p_r, m]$, as above,
+whose entry contains $m$, while on the executed side $p_r$ must be linked and
+has no partner, so no entry contains $m$.
+% status: hand proof by the coordinator (2026-12-09) of the note's C1*, C1''
+% and the extension of C1' to E_l^lab (TSSpec, reported in record
+% 7527128604).
+
+\paragraph{The claims of Remark~\ref{rem:C2}.}
+Let $\Psi = [+c] + [-c]$, with $c$ public and nullary, and let $T$ be a context
+whose coloured rays are negative and public. No two rays of $T$ are dual, and a
+ray of $T$ is dual to a ray of $\Psi$ exactly when it is $-c$. In
+$\Psi \uplus T$, each port $-c$ of a star $S$ of $T$ is linkable, hence linked,
+to a vertex $[+c]$, which has no other port; the other rays of $S$ are
+unlinkable. So the classes of the union are the pair of $\Psi$ and, for each
+star $S$ of $T$, the star $S$ with each $-c$ capped by its own $[+c]$. In
+$\Psi^{\ell} = [+h] + [-h]$ with $T$, no ray of $T$ is linkable, and the
+classes are the pair and each star of $T$ alone. So the numbers of classes
+agree, and the entries differ as soon as a star of $T$ has a ray $-c$. For
+$\Psi = [+c] + [+c] + [-c]$, the set $R_\ell$ contains all three rays, so
+$\Psi^{\ell} = [+h] + [+h] + [-h]$. Against $[-c]$, each of the four pairs of a
+$+c$ with a $-c$ is a class of the union, while the sealed module has its two
+pairs and $[-c]$ alone.
+% status: hand proof by the coordinator (2026-12-09); the remark's first
+% claim was computed by CMP (record 7523996610), the second is MS's.
+
+\paragraph{The two wires.}
+For the identity wire $[+c, -c]$, every port of a wire is linkable, so in a
+saturated diagram the wires form closed cycles, which are classes by
+themselves with entry $[\,]$, or chains that join a ray $-c$ of the context to
+a ray $+c$ of the context. Over $E_\ell^{\mathrm{lab}} \uplus \iota(T)$, the
+support $\{+c, -c\}$ makes the rays $\pm c$ of the context linkable, hence
+linked, and only to each other, directly. Contracting each chain to a direct
+link maps the classes of the union that contain stars of $T$ onto those of the
+other side, and every class of the other side is itself a class of the union,
+with chains of length zero. As $c$ is nullary, links of colour $c$ add no
+equation, so correctness and entries are kept; the free ports, all of $T$, are
+the same, and so are the obligations, $\pm c$ and the rays of $T$. The closed
+cycles match the empty stars. For the swap wire, a copy
+$[-c(X, Y), +b(Y, X)] \lk{b} [-b(U, V), +c(U, V)]$ gives $U = Y$ and $V = X$, so
+it exposes $-c(X, Y)$ and $+c(Y, X)$; a chain of $k$ copies from
+$+c(Z_1, Z_2)$ to $-c(W_1, W_2)$ forces $(W_1, W_2)$ to be $(Z_1, Z_2)$ with
+its arguments exchanged $k$ times. On the executed sides, $R_\ell$ consists of
+the two rays of colour $c$, every class of $\Psi^{\ell}$ is a closed cycle and
+leaves an empty star, and the rays of $T$, linkable through the stubs or the
+support, can only be linked to each other, which gives $W_1 = Z_1$ and
+$W_2 = Z_2$. So for odd $k$ the union has the entry
+$[m(Z_1, Z_2), n(Z_2, Z_1)]$, and the executed sides do not.
+% status: hand proof by the coordinator (2026-12-09) of SPEC's reported
+% computations (TSSpec, record 7527128604).
 
 \end{document}
