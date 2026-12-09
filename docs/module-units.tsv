@@ -271,6 +271,7 @@ TranscendentalSyntax.SharedVariables	TranscendentalSyntax/Behaviours	-
 TranscendentalSyntax.SignedPairFlip	TranscendentalSyntax/Logic/Located	-
 TranscendentalSyntax.SplittingTensor	TranscendentalSyntax/ProofTheory/ProofNets	-
 TranscendentalSyntax.StableRelocation	TranscendentalSyntax/Logic/Located	-
+TranscendentalSyntax.StagedExecution	TranscendentalSyntax/Stellar/Execution	-
 TranscendentalSyntax.StellarCorrectness	TranscendentalSyntax/Logic/Tests	-
 TranscendentalSyntax.StellarCorrectnessMix	TranscendentalSyntax/Logic/Tests	-
 TranscendentalSyntax.StructureIsomorphism	TranscendentalSyntax/ProofTheory/ProofNets	-
