@@ -1,5 +1,6 @@
 import TranscendentalSyntax.EnrichedExecution
 import TranscendentalSyntax.PartialExecutionContraction
+import TranscendentalSyntax.ExecutionRecolouring
 
 /-!
 # Enriched execution: the paper's diagrams, read on labels
@@ -212,6 +213,546 @@ theorem DiagramOverCorrespondence.familySolvable_equationOn_iff {Ψ Ψ' : Conste
       (fun e => ε.equationOn R (f.edge.forward e)) (f.equationOn_map R)).trans
       (ScopedEquation.familySolvable_reindex_iff f.edge.symm (ε.equationOn R)))
 
+/-! ## Correspondences: inverse, composite, and what they keep -/
+
+namespace DiagramOverCorrespondence
+
+variable {Ψ Ψ' Ψ'' : Constellation σ} {A A' A'' : Bool → Nat → Prop}
+  {δ : DiagramOver Ψ A} {ε : DiagramOver Ψ' A'}
+
+/-- **The inverse correspondence.** -/
+def symm (f : DiagramOverCorrespondence δ ε) : DiagramOverCorrespondence ε δ where
+  vertex := f.vertex.symm
+  edge := f.edge.symm
+  starLabel v := by
+    have k := f.starLabel (f.vertex.backward v)
+    rw [f.vertex.rightInv] at k
+    exact k.symm
+  rayLink e := by
+    have k := f.rayLink (f.edge.backward e)
+    have k' := SameUndirectedLink.map (mapRayPort f.vertex.symm) k
+    have k'' := SameUndirectedLink.symm k'
+    simp [mapRayPort_symm, f.edge.rightInv] at k''
+    exact k''
+
+/-- **The composite of two correspondences.** -/
+def trans {ζ : DiagramOver Ψ'' A''} (f : DiagramOverCorrespondence δ ε)
+    (g : DiagramOverCorrespondence ε ζ) : DiagramOverCorrespondence δ ζ where
+  vertex := f.vertex.trans g.vertex
+  edge := f.edge.trans g.edge
+  starLabel v := (f.starLabel v).trans (g.starLabel (f.vertex.forward v))
+  rayLink e := SameUndirectedLink.trans
+    (SameUndirectedLink.map (mapRayPort g.vertex) (f.rayLink e)) (g.rayLink (f.edge.forward e))
+
+/-- An edge uses a port exactly when its image uses the image port. -/
+theorem portUsedBy_forward (f : DiagramOverCorrespondence δ ε) (p : RayPort δ.graph)
+    (e : Fin δ.graph.edgeCount) (hp : PortUsedBy δ p e) :
+    PortUsedBy ε (mapRayPort f.vertex p) (f.edge.forward e) := by
+  obtain ⟨hl, hr⟩ | ⟨hl, hr⟩ := f.rayLink e
+  · rcases hp with hp | hp
+    · exact Or.inl (hl.symm.trans (congrArg (mapRayPort f.vertex) hp))
+    · exact Or.inr (hr.symm.trans (congrArg (mapRayPort f.vertex) hp))
+  · rcases hp with hp | hp
+    · exact Or.inr (hl.symm.trans (congrArg (mapRayPort f.vertex) hp))
+    · exact Or.inl (hr.symm.trans (congrArg (mapRayPort f.vertex) hp))
+
+/-- Ray-injectivity moves forward along a correspondence. -/
+theorem rayInjective_forward (f : DiagramOverCorrespondence δ ε) (hi : DiagramRayInjective δ) :
+    DiagramRayInjective ε := by
+  intro p e e' he he'
+  have hsame := hi (mapRayPort f.vertex.symm p) (f.edge.backward e) (f.edge.backward e')
+    (f.symm.portUsedBy_forward p e he) (f.symm.portUsedBy_forward p e' he')
+  have hforward := congrArg f.edge.forward hsame
+  rwa [f.edge.rightInv, f.edge.rightInv] at hforward
+
+/-- **A correspondence keeps ray-injectivity.** -/
+theorem rayInjective_iff (f : DiagramOverCorrespondence δ ε) :
+    DiagramRayInjective δ ↔ DiagramRayInjective ε :=
+  ⟨f.rayInjective_forward, f.symm.rayInjective_forward⟩
+
+/-- **A correspondence keeps the ports that edges use.** -/
+theorem portIncident_iff (f : DiagramOverCorrespondence δ ε) (p : RayPort δ.graph) :
+    PortIncident δ p ↔ PortIncident ε (mapRayPort f.vertex p) := by
+  constructor
+  · rintro ⟨e, he⟩
+    exact ⟨f.edge.forward e, f.portUsedBy_forward p e he⟩
+  · rintro ⟨e, he⟩
+    have h := f.symm.portUsedBy_forward _ e he
+    change PortUsedBy δ (mapRayPort f.vertex.symm (mapRayPort f.vertex p)) _ at h
+    rw [mapRayPort_symm] at h
+    exact ⟨_, h⟩
+
+/-- **Between constellations of one shape, a correspondence keeps the available ports**: a
+vertex and its image are at one star index. -/
+theorem portAvailable_iff (f : DiagramOverCorrespondence δ ε)
+    (hshape : ∀ i, (Ψ i).map Sigma.fst = (Ψ' i).map Sigma.fst) (p : RayPort δ.graph) :
+    PortAvailable δ p ↔ PortAvailable ε (mapRayPort f.vertex p) := by
+  have key : ∀ (C : Constellation σ) (k : Nat),
+      (∃ s : IndexedAlphaStar σ, C k = some s ∧ p.position < s.1) ↔
+        ∃ n, (C k).map Sigma.fst = some n ∧ p.position < n := by
+    intro C k
+    cases C k with
+    | none => simp
+    | some a => simp
+  change (∃ s : IndexedAlphaStar σ,
+      Ψ (δ.diagram.presentation.map.vertex p.vertex) = some s ∧ p.position < s.1) ↔
+    ∃ s : IndexedAlphaStar σ,
+      Ψ' (ε.diagram.presentation.map.vertex (f.vertex.forward p.vertex)) = some s ∧
+        p.position < s.1
+  rw [key, key, ← f.starLabel p.vertex, hshape]
+
+/-- **And so the free ports.** -/
+theorem freePort_iff (f : DiagramOverCorrespondence δ ε)
+    (hshape : ∀ i, (Ψ i).map Sigma.fst = (Ψ' i).map Sigma.fst) (p : RayPort δ.graph) :
+    FreePort δ p ↔ FreePort ε (mapRayPort f.vertex p) :=
+  and_congr (f.portAvailable_iff hshape p) (not_congr (f.portIncident_iff p))
+
+/-- **A correspondence keeps the ray of `R` at each port**: a vertex and its image are at one
+star index, and the position stays. -/
+theorem rayTermOn_map (f : DiagramOverCorrespondence δ ε) (R : RawConstellation σ)
+    (p : RayPort δ.graph) : δ.rayTermOn R p = ε.rayTermOn R (mapRayPort f.vertex p) := by
+  change R.rayTermAt (δ.diagram.presentation.map.vertex p.vertex) p.position =
+    R.rayTermAt (ε.diagram.presentation.map.vertex (f.vertex.forward p.vertex)) p.position
+  rw [f.starLabel p.vertex]
+
+end DiagramOverCorrespondence
+
+/-! ## Finite choice, shapes and renamings -/
+
+/-- **Choice over a finite index**, by induction on its size, with no axiom. -/
+theorem exists_fin_family {α : Type} :
+    ∀ {n : Nat} {P : Fin n → α → Prop}, (∀ i, ∃ a, P i a) → ∃ f : Fin n → α, ∀ i, P i (f i)
+  | 0, _, _ => ⟨fun i => i.elim0, fun i => i.elim0⟩
+  | _ + 1, P, h => by
+      obtain ⟨a, ha⟩ := h 0
+      obtain ⟨f, hf⟩ := exists_fin_family (P := fun i => P i.succ) fun i => h i.succ
+      exact ⟨Fin.cases a f, fun i => Fin.cases ha hf i⟩
+
+/-- The number of rays at each index of the constellation that `R` presents is that of `R`. -/
+theorem quotientOfRaw_map_fst (R : RawConstellation σ) (i : Nat) :
+    (quotientOfRaw R i).map Sigma.fst = (R i).map Sigma.fst := by
+  unfold quotientOfRaw
+  cases R i <;> rfl
+
+/-- **Two presentations of one constellation have one shape.** -/
+theorem shape_of_quotientOfRaw_eq {R R' : RawConstellation σ}
+    (h : quotientOfRaw R = quotientOfRaw R') (i : Nat) :
+    (R i).map Sigma.fst = (R' i).map Sigma.fst := by
+  rw [← quotientOfRaw_map_fst, ← quotientOfRaw_map_fst, h]
+
+/-- **At each index, two presentations of one constellation differ by one renaming**
+(`renameRawStar_of_alphaClassEq`); no renaming of all indices is chosen. -/
+theorem quotientOfRaw_eq_rename_at {R R' : RawConstellation σ}
+    (h : quotientOfRaw R = quotientOfRaw R') (i : Nat) :
+    ∃ ρ : VariablePermutation, (R i).map (renameRawStar ρ) = R' i := by
+  have hi : (R i).map alphaClassOfRaw = (R' i).map alphaClassOfRaw := congrFun h i
+  cases ha : R i with
+  | none =>
+      cases hb : R' i with
+      | none => exact ⟨VariablePermutation.identity, rfl⟩
+      | some b => rw [ha, hb] at hi; cases hi
+  | some a =>
+      cases hb : R' i with
+      | none => rw [ha, hb] at hi; cases hi
+      | some b =>
+          rw [ha, hb] at hi
+          obtain ⟨ρ, hρ⟩ := renameRawStar_of_alphaClassEq a b (Option.some.inj hi)
+          exact ⟨ρ, congrArg some hρ⟩
+
+/-- At the position of a ray, the star renamed has the ray renamed. -/
+theorem RawConstellation.rayTermAt_rename {R R' : RawConstellation σ} {i : Nat}
+    {ρ : VariablePermutation} (h : (R i).map (renameRawStar ρ) = R' i) (r : IndexedRay R i) :
+    R'.rayTermAt i r.index.val = Term.rename ρ.forward r.value := by
+  unfold RawConstellation.rayTermAt
+  rw [← h, r.found]
+  change (if hk : r.index.val < r.count then renameStar ρ.forward r.star ⟨r.index.val, hk⟩
+    else .var 0) = _
+  rw [dite_eq_left r.index.isLt]
+  rfl
+
+/-- A ray of a star renamed is the ray of the star at its position, renamed. -/
+theorem IndexedRay.value_eq_rename {R R' : RawConstellation σ} {i : Nat}
+    {ρ : VariablePermutation} (h : (R i).map (renameRawStar ρ) = R' i) (r : IndexedRay R' i) :
+    r.value = Term.rename ρ.forward (R.rayTermAt i r.index.val) := by
+  obtain ⟨count, star, found, index⟩ := r
+  cases hR : R i with
+  | none =>
+      rw [hR] at h
+      rw [← h] at found
+      cases found
+  | some s =>
+      rw [hR] at h
+      rw [← h] at found
+      obtain ⟨n, t⟩ := s
+      change some (⟨n, renameStar ρ.forward t⟩ : RawStar σ) = some ⟨count, star⟩ at found
+      injection found with h'
+      cases h'
+      unfold RawConstellation.rayTermAt
+      rw [hR]
+      dsimp only
+      rw [dite_eq_left index.isLt]
+      rfl
+
+/-! ## Ports, rays and equations on presentations -/
+
+section Ports
+
+variable {Ψ : Constellation σ} {A : Bool → Nat → Prop}
+
+/-- **A port at a ray of the raw presentation is available.** -/
+theorem DiagramOver.portAvailable_of_ray (δ : DiagramOver Ψ A) {p : RayPort δ.graph}
+    (r : IndexedRay δ.raw (δ.diagram.presentation.map.vertex p.vertex))
+    (hr : r.index.val = p.position) : PortAvailable δ p := by
+  refine ⟨alphaClassOfRaw ⟨r.count, r.star⟩, ?_, ?_⟩
+  · refine (congrFun δ.identifies _).symm.trans ?_
+    change (δ.raw _).map alphaClassOfRaw = _
+    rw [r.found]
+    rfl
+  · rw [← hr]
+    exact r.index.isLt
+
+/-- The left end of an edge is an available port. -/
+theorem DiagramOver.portAvailable_leftPort (δ : DiagramOver Ψ A) (e : Fin δ.graph.edgeCount) :
+    PortAvailable δ (δ.diagram.presentation.leftPort e) :=
+  δ.portAvailable_of_ray
+    ((δ.diagram.presentation.map.edge e).left.castOcc
+      (δ.diagram.presentation.map.preservesSource e)) rfl
+
+/-- The right end of an edge is an available port. -/
+theorem DiagramOver.portAvailable_rightPort (δ : DiagramOver Ψ A) (e : Fin δ.graph.edgeCount) :
+    PortAvailable δ (δ.diagram.presentation.rightPort e) :=
+  δ.portAvailable_of_ray
+    ((δ.diagram.presentation.map.edge e).right.castOcc
+      (δ.diagram.presentation.map.preservesTarget e)) rfl
+
+/-- **An available port has a ray in every presentation of the constellation.** -/
+theorem DiagramOver.rayAt_of_portAvailable (δ : DiagramOver Ψ A) {R : RawConstellation σ}
+    (hR : quotientOfRaw R = Ψ) {p : RayPort δ.graph} (hp : PortAvailable δ p) :
+    ∃ r : IndexedRay R (δ.diagram.presentation.map.vertex p.vertex), r.index.val = p.position := by
+  obtain ⟨s, hs, hlt⟩ := hp
+  have hq : (R (δ.diagram.presentation.map.vertex p.vertex)).map alphaClassOfRaw = some s :=
+    (congrFun hR _).trans hs
+  cases hraw : R (δ.diagram.presentation.map.vertex p.vertex) with
+  | none => rw [hraw] at hq; cases hq
+  | some raw =>
+      obtain ⟨n, star⟩ := raw
+      rw [hraw] at hq
+      have hn : n = s.1 := congrArg Sigma.fst (Option.some.inj hq)
+      have hlt' : p.position < n := by rw [hn]; exact hlt
+      exact ⟨⟨n, star, hraw, ⟨p.position, hlt'⟩⟩, rfl⟩
+
+/-- The ray at the left end of an edge, read on the diagram's raw presentation, is the edge's
+left ray. -/
+theorem DiagramOver.rayTermOn_raw_leftPort (δ : DiagramOver Ψ A) (e : Fin δ.graph.edgeCount) :
+    δ.rayTermOn δ.raw (δ.diagram.presentation.leftPort e) =
+      (δ.diagram.presentation.map.edge e).left.value := by
+  unfold DiagramOver.rayTermOn
+  change δ.raw.rayTermAt (δ.diagram.presentation.map.vertex (δ.graph.source e)) _ = _
+  rw [← δ.diagram.presentation.map.preservesSource e]
+  exact RawConstellation.rayTermAt_eq _
+
+/-- The ray at the right end of an edge, read on the diagram's raw presentation, is the edge's
+right ray. -/
+theorem DiagramOver.rayTermOn_raw_rightPort (δ : DiagramOver Ψ A) (e : Fin δ.graph.edgeCount) :
+    δ.rayTermOn δ.raw (δ.diagram.presentation.rightPort e) =
+      (δ.diagram.presentation.map.edge e).right.value := by
+  unfold DiagramOver.rayTermOn
+  change δ.raw.rayTermAt (δ.diagram.presentation.map.vertex (δ.graph.target e)) _ = _
+  rw [← δ.diagram.presentation.map.preservesTarget e]
+  exact RawConstellation.rayTermAt_eq _
+
+/-- **Read on the diagram's raw presentation, the equations are its underlying equations.** -/
+theorem DiagramOver.equationOn_raw (δ : DiagramOver Ψ A) (e : Fin δ.graph.edgeCount) :
+    δ.equationOn δ.raw e = δ.underlyingEquation e := by
+  apply ScopedEquation.ext
+  · change ScopedTerm.fromTerm (δ.graph.source e)
+      (Term.underlying (δ.rayTermOn δ.raw (δ.diagram.presentation.leftPort e))) = _
+    rw [δ.rayTermOn_raw_leftPort]
+    rfl
+  · change ScopedTerm.fromTerm (δ.graph.target e)
+      (Term.underlying (δ.rayTermOn δ.raw (δ.diagram.presentation.rightPort e))) = _
+    rw [δ.rayTermOn_raw_rightPort]
+    rfl
+
+/-- **Read on two presentations of the diagram's constellation, the rays and equations differ by
+a renaming at each vertex**: at an available port, and at each edge. The renamings are chosen
+for the finitely many vertices only (`exists_fin_family`). -/
+theorem DiagramOver.equationOn_renameLocal (δ : DiagramOver Ψ A) {R R' : RawConstellation σ}
+    (hR : quotientOfRaw R = Ψ) (hR' : quotientOfRaw R' = Ψ) :
+    ∃ ν : Fin δ.graph.vertexCount → VariablePermutation,
+      (∀ p, PortAvailable δ p →
+        δ.rayTermOn R' p = Term.rename (ν p.vertex).forward (δ.rayTermOn R p)) ∧
+      ∀ e, δ.equationOn R' e = ScopedEquation.renameLocal ν (δ.equationOn R e) := by
+  obtain ⟨ν, hν⟩ := exists_fin_family fun v =>
+    quotientOfRaw_eq_rename_at (hR.trans hR'.symm) (δ.diagram.presentation.map.vertex v)
+  have hray : ∀ p, PortAvailable δ p →
+      δ.rayTermOn R' p = Term.rename (ν p.vertex).forward (δ.rayTermOn R p) := by
+    intro p hp
+    obtain ⟨r, hr⟩ := δ.rayAt_of_portAvailable hR hp
+    unfold DiagramOver.rayTermOn
+    rw [← hr, RawConstellation.rayTermAt_rename (hν p.vertex) r, RawConstellation.rayTermAt_eq]
+  refine ⟨ν, hray, fun e => ?_⟩
+  apply ScopedEquation.ext
+  · change ScopedTerm.fromTerm (δ.graph.source e)
+      (Term.underlying (δ.rayTermOn R' (δ.diagram.presentation.leftPort e))) =
+      ScopedTerm.renameLocal ν (ScopedTerm.fromTerm (δ.graph.source e)
+        (Term.underlying (δ.rayTermOn R (δ.diagram.presentation.leftPort e))))
+    rw [hray _ (δ.portAvailable_leftPort e), ScopedTerm.renameLocal_fromTerm,
+      Term.underlying_rename]
+    rfl
+  · change ScopedTerm.fromTerm (δ.graph.target e)
+      (Term.underlying (δ.rayTermOn R' (δ.diagram.presentation.rightPort e))) =
+      ScopedTerm.renameLocal ν (ScopedTerm.fromTerm (δ.graph.target e)
+        (Term.underlying (δ.rayTermOn R (δ.diagram.presentation.rightPort e))))
+    rw [hray _ (δ.portAvailable_rightPort e), ScopedTerm.renameLocal_fromTerm,
+      Term.underlying_rename]
+    rfl
+
+/-- **A free port's ray is the ray of the raw presentation at the port.** -/
+theorem DiagramOver.freeRayTerm_eq_rayTermOn (δ : DiagramOver Ψ A)
+    (p : {p : RayPort δ.graph // FreePort δ p}) :
+    δ.freeRayTerm p = ScopedTerm.fromTerm p.val.vertex (δ.rayTermOn δ.raw p.val) := by
+  obtain ⟨r, hr⟩ := δ.rawRayAtAvailablePort p.val p.property.1
+  refine (DiagramOver.freeRayTerm_witness (δ := δ) ⟨p.val, r, hr, p.property⟩).trans ?_
+  unfold DiagramOver.FreeRayWitness.scopedTerm DiagramOver.rayTermOn
+  change ScopedTerm.fromTerm p.val.vertex r.value = _
+  rw [← hr, RawConstellation.rayTermAt_eq]
+
+end Ports
+
+/-! ## More on rays read on presentations -/
+
+section Rays
+
+variable {Ψ : Constellation σ} {A : Bool → Nat → Prop}
+
+/-- The ray of `R` at the left end of an edge, at the edge's star index. -/
+theorem DiagramOver.rayTermOn_leftPort (R : RawConstellation σ) (δ : DiagramOver Ψ A)
+    (e : Fin δ.graph.edgeCount) :
+    δ.rayTermOn R (δ.diagram.presentation.leftPort e) =
+      R.rayTermAt (δ.diagram.presentation.map.edge e).source
+        (δ.diagram.presentation.map.edge e).left.index.val := by
+  change R.rayTermAt (δ.diagram.presentation.map.vertex (δ.graph.source e)) _ = _
+  rw [← δ.diagram.presentation.map.preservesSource e]
+  rfl
+
+/-- The ray of `R` at the right end of an edge, at the edge's star index. -/
+theorem DiagramOver.rayTermOn_rightPort (R : RawConstellation σ) (δ : DiagramOver Ψ A)
+    (e : Fin δ.graph.edgeCount) :
+    δ.rayTermOn R (δ.diagram.presentation.rightPort e) =
+      R.rayTermAt (δ.diagram.presentation.map.edge e).target
+        (δ.diagram.presentation.map.edge e).right.index.val := by
+  change R.rayTermAt (δ.diagram.presentation.map.vertex (δ.graph.target e)) _ = _
+  rw [← δ.diagram.presentation.map.preservesTarget e]
+  rfl
+
+/-- **Read on two presentations with the same rays at a diagram's available ports, up to a
+renaming at each vertex, the labelled residuals are equal** for principal solutions related by the
+renamings. -/
+theorem DiagramOver.labelledResidualOn_rename (δ : DiagramOver Ψ A) {R R' : RawConstellation σ}
+    (label : Nat → Nat → Term σ) (ν : Fin δ.graph.vertexCount → VariablePermutation)
+    (hray : ∀ p, PortAvailable δ p →
+      δ.rayTermOn R' p = Term.rename (ν p.vertex).forward (δ.rayTermOn R p))
+    (u : ScopedEquation.PrincipalFamilySolution (δ.equationOn R))
+    (u' : ScopedEquation.PrincipalFamilySolution (δ.equationOn R'))
+    (hu : ∀ v x, u.substitution v x = u'.substitution v ((ν v).forward x)) :
+    δ.labelledResidualOn R label u = δ.labelledResidualOn R' label u' := by
+  unfold DiagramOver.labelledResidualOn
+  congr 1
+  funext k
+  rw [hray _ (δ.freePortOrder.forward k).property.1, ← ScopedTerm.renameLocal_fromTerm ν,
+    ScopedTerm.subst_renameLocal_forward]
+  have hfun : (fun v x => u'.substitution v ((ν v).forward x)) = u.substitution := by
+    funext v x
+    exact (hu v x).symm
+  rw [hfun]
+
+end Rays
+
+/-! ## Principal solutions of equal and renamed families -/
+
+namespace ScopedEquation.PrincipalFamilySolution
+
+variable {ι κ : Type}
+
+/-- **A principal solution of a family is one of an equal family**, with the same
+substitution. -/
+def ofEq {P Q : κ → ScopedEquation σ ι} (h : ∀ e, P e = Q e)
+    (u : ScopedEquation.PrincipalFamilySolution P) : ScopedEquation.PrincipalFamilySolution Q where
+  substitution := u.substitution
+  solves e := by rw [← h e]; exact u.solves e
+  principal η hη := u.principal η fun e => by rw [h e]; exact hη e
+
+/-- **A principal solution of a locally renamed family, read through the renamings, is one of
+the family**: each scope's variables are renamed back. -/
+def unrenameLocal (ν : ι → VariablePermutation) {P : κ → ScopedEquation σ ι}
+    (u : ScopedEquation.PrincipalFamilySolution fun e => ScopedEquation.renameLocal ν (P e)) :
+    ScopedEquation.PrincipalFamilySolution P where
+  substitution v x := u.substitution v ((ν v).forward x)
+  solves e := by
+    have h := u.solves e
+    unfold ScopedEquation.Satisfied ScopedEquation.renameLocal at h
+    unfold ScopedEquation.Satisfied
+    rw [ScopedTerm.subst_renameLocal_forward, ScopedTerm.subst_renameLocal_forward] at h
+    exact h
+  principal η hη := by
+    have hη' : ∀ e, ScopedEquation.Satisfied (fun v x => η v ((ν v).backward x))
+        (ScopedEquation.renameLocal ν (P e)) := by
+      intro e
+      unfold ScopedEquation.Satisfied ScopedEquation.renameLocal
+      rw [ScopedTerm.subst_renameLocal, ScopedTerm.subst_renameLocal]
+      exact hη e
+    obtain ⟨μ, hμ⟩ := u.principal _ hη'
+    refine ⟨μ, fun v x => ?_⟩
+    have h := hμ v ((ν v).forward x)
+    rwa [(ν v).leftInv] at h
+
+end ScopedEquation.PrincipalFamilySolution
+
+/-! ## Port maps from duality at the same positions -/
+
+section PortMaps
+
+variable {R R' : RawConstellation σ} {S S' : Bool → Nat → Prop}
+
+/-- **A port map from duality at the same positions.** For constellations with one shape, a
+diagram over `R` moves to `R'`, with the same vertex labels and the same ports, when the rays of
+`R'` at the positions of each edge's two rays are dual for `S'`. `PresentedDiagram.acrossMap` is
+the case where a link correspondence gives every such duality. -/
+def PresentedDiagram.portMapOfDual (h : ∀ i, (R i).map Sigma.fst = (R' i).map Sigma.fst)
+    (δ : PresentedDiagram R S)
+    (hdual : ∀ e, Dual S' ((δ.presentation.map.edge e).left.across h).value
+      ((δ.presentation.map.edge e).right.across h).value) :
+    δ.PortMap R' S' where
+  map :=
+    { vertex := δ.presentation.map.vertex
+      vertexDefined := fun v =>
+        RawConstellation.occurs_of_shape h (δ.presentation.map.vertexDefined v)
+      edge := fun e =>
+        { source := (δ.presentation.map.edge e).source
+          target := (δ.presentation.map.edge e).target
+          left := (δ.presentation.map.edge e).left.across h
+          right := (δ.presentation.map.edge e).right.across h
+          dual := hdual e }
+      preservesSource := δ.presentation.map.preservesSource
+      preservesTarget := δ.presentation.map.preservesTarget }
+  shape _ := h _
+  left_index _ := rfl
+  right_index _ := rfl
+
+variable {Ψ : Constellation σ} {A : Bool → Nat → Prop}
+
+/-- **A port map that keeps the vertex labels is a correspondence**, by the identity on vertices
+and edges. -/
+def PresentedDiagram.PortMap.correspondence (δ : DiagramOver Ψ A)
+    (m : δ.diagram.PortMap R' S') (hv : ∀ v, δ.diagram.presentation.map.vertex v = m.map.vertex v) :
+    DiagramOverCorrespondence δ (presentedDiagramOver m.diagram) where
+  vertex := IndexBijection.identity _
+  edge := IndexBijection.identity _
+  starLabel := hv
+  rayLink e := Or.inl ⟨(m.leftPort e).symm, (m.rightPort e).symm⟩
+
+/-- **A port map that keeps the vertex labels keeps the equations read on any `R`.** -/
+theorem PresentedDiagram.PortMap.equationOn_eq (δ : DiagramOver Ψ A)
+    (m : δ.diagram.PortMap R' S') (hv : ∀ v, m.map.vertex v = δ.diagram.presentation.map.vertex v)
+    (R : RawConstellation σ) (e : Fin δ.graph.edgeCount) :
+    (presentedDiagramOver m.diagram).equationOn R e = δ.equationOn R e := by
+  have hport : ∀ p : RayPort δ.graph,
+      (presentedDiagramOver m.diagram).rayTermOn R p = δ.rayTermOn R p := by
+    intro p
+    change R.rayTermAt (m.map.vertex p.vertex) p.position = _
+    rw [hv]
+    rfl
+  have hl : (presentedDiagramOver m.diagram).diagram.presentation.leftPort e =
+      δ.diagram.presentation.leftPort e := m.leftPort e
+  have hr : (presentedDiagramOver m.diagram).diagram.presentation.rightPort e =
+      δ.diagram.presentation.rightPort e := m.rightPort e
+  apply ScopedEquation.ext
+  · change ScopedTerm.fromTerm _ (Term.underlying ((presentedDiagramOver m.diagram).rayTermOn R
+      ((presentedDiagramOver m.diagram).diagram.presentation.leftPort e))) = _
+    rw [hl, hport]
+    rfl
+  · change ScopedTerm.fromTerm _ (Term.underlying ((presentedDiagramOver m.diagram).rayTermOn R
+      ((presentedDiagramOver m.diagram).diagram.presentation.rightPort e))) = _
+    rw [hr, hport]
+    rfl
+
+/-- **A port map keeps the list of free ports.** -/
+theorem PresentedDiagram.PortMap.freePortList_eq (δ : DiagramOver Ψ A)
+    (m : δ.diagram.PortMap R' S') :
+    (presentedDiagramOver m.diagram).freePortList = δ.freePortList := by
+  rcases δ with ⟨raw, rfl, d⟩
+  unfold DiagramOver.freePortList
+  have hbound : ∀ v, (match quotientOfRaw R' (m.map.vertex v) with
+      | some s => s.1 | none => 0) =
+      (match quotientOfRaw raw (d.presentation.map.vertex v) with
+      | some s => s.1 | none => 0) := by
+    intro v
+    have h : (raw (d.presentation.map.vertex v)).map Sigma.fst =
+        (R' (m.map.vertex v)).map Sigma.fst := m.shape v
+    unfold quotientOfRaw
+    cases hR : raw (d.presentation.map.vertex v) with
+    | none =>
+        cases hR' : R' (m.map.vertex v) with
+        | none => rfl
+        | some b => rw [hR, hR'] at h; cases h
+    | some a =>
+        cases hR' : R' (m.map.vertex v) with
+        | none => rw [hR, hR'] at h; cases h
+        | some b =>
+            rw [hR, hR'] at h
+            exact (Option.some.inj h).symm
+  congr 1
+  case e_p =>
+    funext p
+    exact decide_eq_decide.mpr (m.freePort_iff p)
+  case e_l =>
+    congr 1
+    funext v
+    congr 2
+    exact hbound v
+
+/-- **A port map that keeps the vertex labels keeps the labelled residual read on any `R`**, for
+principal solutions with one substitution. -/
+theorem PresentedDiagram.PortMap.labelledResidualOn_eq (δ : DiagramOver Ψ A)
+    (m : δ.diagram.PortMap R' S') (hv : m.map.vertex = δ.diagram.presentation.map.vertex)
+    (R : RawConstellation σ) (label : Nat → Nat → Term σ)
+    (u : ScopedEquation.PrincipalFamilySolution ((presentedDiagramOver m.diagram).equationOn R))
+    (u' : ScopedEquation.PrincipalFamilySolution (δ.equationOn R))
+    (hu : u.substitution = u'.substitution) :
+    (presentedDiagramOver m.diagram).labelledResidualOn R label u =
+      δ.labelledResidualOn R label u' := by
+  have key : ∀ (l l' : List (RayPort δ.graph)) (vertex vertex' : Fin δ.graph.vertexCount → Nat)
+      (θ θ' : Fin δ.graph.vertexCount → Nat → ScopedTerm σ (Fin δ.graph.vertexCount)),
+      l = l' → vertex = vertex' → θ = θ' →
+      (⟨l.length, fun k => (ScopedTerm.subst θ (ScopedTerm.fromTerm l[k].vertex
+          (R.rayTermAt (vertex l[k].vertex) l[k].position))).toSource (ScopeCode.forFin _),
+        fun k => label (vertex l[k].vertex) l[k].position⟩ : LabelledStar σ) =
+        ⟨l'.length, fun k => (ScopedTerm.subst θ' (ScopedTerm.fromTerm l'[k].vertex
+          (R.rayTermAt (vertex' l'[k].vertex) l'[k].position))).toSource (ScopeCode.forFin _),
+        fun k => label (vertex' l'[k].vertex) l'[k].position⟩ := by
+    intro l l' vertex vertex' θ θ' hl hvx hθ
+    subst hl hvx hθ
+    rfl
+  exact key (presentedDiagramOver m.diagram).freePortList δ.freePortList m.map.vertex
+    δ.diagram.presentation.map.vertex u.substitution u'.substitution
+    (PresentedDiagram.PortMap.freePortList_eq δ m) hv hu
+
+end PortMaps
+
+/-- **The labelled residual is the one read on the diagram's raw presentation.** -/
+theorem DiagramOver.labelledResidual_eq_labelledResidualOn {Ψ : Constellation σ}
+    {A : Bool → Nat → Prop} (label : Nat → Nat → Term σ) (δ : DiagramOver Ψ A)
+    (u : δ.PrincipalProblemSolution) :
+    δ.labelledResidual label u = δ.labelledResidualOn δ.raw label
+      (u.ofEq fun e => (δ.equationOn_raw e).symm) := by
+  unfold DiagramOver.labelledResidual DiagramOver.labelledResidualOn
+  congr 1
+  funext k
+  unfold DiagramOver.PrincipalProblemSolution.actualisation
+  rw [DiagramOver.freeRayTerm_eq_rayTermOn]
+  rfl
+
 /-! ## The paper's diagrams -/
 
 namespace EnrichedObject
@@ -412,6 +953,7 @@ def ClassesCorrespond : Prop :=
         Nonempty (DiagramOverCorrespondence δ ε)
 
 end EnrichedObject
+
 /-! ## The edge lemmas -/
 
 /-- **Forget the scopes** of a scoped term, sending every variable to `0`. It commutes with the
@@ -539,5 +1081,247 @@ theorem edgeLabelValue (hobj : X.values.Objective) (hwl : X.WellLabelled) :
 
 end EnrichedObject
 
+
+/-! ## The diagram maps -/
+
+namespace EnrichedObject
+
+variable (X : EnrichedObject σ)
+
+/-- The label constellation has the shape of the values. -/
+theorem labelConstellation_shape (i : Nat) :
+    (X.labelConstellation i).map Sigma.fst = (X.values i).map Sigma.fst := by
+  unfold labelConstellation
+  cases X.values i <;> rfl
+
+/-- **A ray of the label constellation is the label** at its star index and position. -/
+theorem labelConstellation_value {i : Nat} (r : IndexedRay X.labelConstellation i) :
+    r.value = X.label i r.index.val := by
+  obtain ⟨count, star, found, index⟩ := r
+  unfold labelConstellation at found
+  cases hv : X.values i with
+  | none => rw [hv] at found; cases found
+  | some s =>
+      rw [hv] at found
+      change some (⟨s.1, fun k => X.label i k.val⟩ : RawStar σ) = some ⟨count, star⟩ at found
+      injection found with h
+      cases h
+      rfl
+
+variable {B : Bool → Nat → Prop}
+
+/-- The raw presentation of a diagram over `X` has the shape of the values. -/
+theorem labelDiagram_raw_shape (δ : X.LabelDiagram B) (i : Nat) :
+    (δ.raw i).map Sigma.fst = (X.values i).map Sigma.fst :=
+  (shape_of_quotientOfRaw_eq δ.identifies i).trans (X.labelConstellation_shape i)
+
+/-- The raw presentation of a diagram over the values has the shape of the labels. -/
+theorem valueDiagram_raw_shape (ε : DiagramOver (quotientOfRaw X.values) B) (i : Nat) :
+    (ε.raw i).map Sigma.fst = (X.labelConstellation i).map Sigma.fst :=
+  (shape_of_quotientOfRaw_eq ε.identifies i).trans (X.labelConstellation_shape i).symm
+
+/-- **The rays of a diagram over `X` are its labels, renamed** by one permutation at each star
+index. -/
+theorem labelDiagram_ray (δ : X.LabelDiagram B) (i : Nat) :
+    ∃ ρ : VariablePermutation, ∀ r : IndexedRay δ.raw i,
+      r.value = Term.rename ρ.forward (X.label i r.index.val) := by
+  obtain ⟨ρ, hρ⟩ := quotientOfRaw_eq_rename_at δ.identifies.symm i
+  refine ⟨ρ, fun r => ?_⟩
+  rw [IndexedRay.value_eq_rename hρ r]
+  have hL : X.labelConstellation.rayTermAt i r.index.val =
+      (r.across (shape_of_quotientOfRaw_eq δ.identifies)).value :=
+    RawConstellation.rayTermAt_eq (r.across (shape_of_quotientOfRaw_eq δ.identifies))
+  rw [hL, X.labelConstellation_value]
+  rfl
+
+/-- **The rays of a diagram over the values are the values, renamed** by one permutation at each
+star index. -/
+theorem valueDiagram_ray (ε : DiagramOver (quotientOfRaw X.values) B) (i : Nat) :
+    ∃ ρ : VariablePermutation, ∀ r : IndexedRay ε.raw i,
+      r.value = Term.rename ρ.forward (X.values.rayTermAt i r.index.val) := by
+  obtain ⟨ρ, hρ⟩ := quotientOfRaw_eq_rename_at ε.identifies.symm i
+  exact ⟨ρ, fun r => IndexedRay.value_eq_rename hρ r⟩
+
+/-- **The values at the positions of a correct diagram's edges are dual**, for objective values
+meeting (W1): its labels there are dual, as the rays of its raw presentation are
+(`dual_rename_iff`), and a solution of its equations solves each edge's (`edgeLabelValue`). -/
+theorem valueDual (hobj : X.values.Objective) (hwl : X.WellLabelled) (δ : X.LabelDiagram B)
+    (hc : X.LabelCorrectAt δ) (e : Fin δ.graph.edgeCount) :
+    Dual B ((δ.diagram.presentation.map.edge e).left.across (X.labelDiagram_raw_shape δ)).value
+      ((δ.diagram.presentation.map.edge e).right.across (X.labelDiagram_raw_shape δ)).value := by
+  obtain ⟨θ, hθ⟩ := hc
+  obtain ⟨ρ₁, h₁⟩ := X.labelDiagram_ray δ (δ.diagram.presentation.map.edge e).source
+  obtain ⟨ρ₂, h₂⟩ := X.labelDiagram_ray δ (δ.diagram.presentation.map.edge e).target
+  have hlab : Dual B
+      (X.label (δ.diagram.presentation.map.edge e).source
+        (δ.diagram.presentation.map.edge e).left.index.val)
+      (X.label (δ.diagram.presentation.map.edge e).target
+        (δ.diagram.presentation.map.edge e).right.index.val) := by
+    have hd := (δ.diagram.presentation.map.edge e).dual
+    rw [h₁, h₂] at hd
+    exact (dual_rename_iff B _ _ ρ₁ ρ₂).mp hd
+  refine X.edgeLabelValue B hobj hwl θ (δ.graph.source e) (δ.graph.target e) _ _ hlab ?_
+  have h := hθ e
+  unfold ScopedEquation.Satisfied at h
+  change ScopedTerm.subst θ (ScopedTerm.fromTerm (δ.graph.source e)
+      (Term.underlying (δ.rayTermOn X.values (δ.diagram.presentation.leftPort e)))) =
+    ScopedTerm.subst θ (ScopedTerm.fromTerm (δ.graph.target e)
+      (Term.underlying (δ.rayTermOn X.values (δ.diagram.presentation.rightPort e)))) at h
+  rw [DiagramOver.rayTermOn_leftPort, DiagramOver.rayTermOn_rightPort] at h
+  rw [← RawConstellation.rayTermAt_eq ((δ.diagram.presentation.map.edge e).left.across
+      (X.labelDiagram_raw_shape δ)),
+    ← RawConstellation.rayTermAt_eq ((δ.diagram.presentation.map.edge e).right.across
+      (X.labelDiagram_raw_shape δ))]
+  exact h
+
+/-- **The labels at the positions of a diagram's edges over the values are dual**, for objective
+values meeting (W1): its values there are dual, as the rays of its raw presentation are
+(`dual_rename_iff`), so their labels are (`edgeValueLabel`). -/
+theorem labelDual (hobj : X.values.Objective) (hwl : X.WellLabelled)
+    (ε : DiagramOver (quotientOfRaw X.values) B) (e : Fin ε.graph.edgeCount) :
+    Dual B ((ε.diagram.presentation.map.edge e).left.across (X.valueDiagram_raw_shape ε)).value
+      ((ε.diagram.presentation.map.edge e).right.across (X.valueDiagram_raw_shape ε)).value := by
+  obtain ⟨ρ₁, h₁⟩ := X.valueDiagram_ray ε (ε.diagram.presentation.map.edge e).source
+  obtain ⟨ρ₂, h₂⟩ := X.valueDiagram_ray ε (ε.diagram.presentation.map.edge e).target
+  have hs := shape_of_quotientOfRaw_eq ε.identifies
+  have hv : Dual B ((ε.diagram.presentation.map.edge e).left.across hs).value
+      ((ε.diagram.presentation.map.edge e).right.across hs).value := by
+    have hd := (ε.diagram.presentation.map.edge e).dual
+    rw [h₁, h₂] at hd
+    rw [← RawConstellation.rayTermAt_eq ((ε.diagram.presentation.map.edge e).left.across hs),
+      ← RawConstellation.rayTermAt_eq ((ε.diagram.presentation.map.edge e).right.across hs)]
+    exact (dual_rename_iff B _ _ ρ₁ ρ₂).mp hd
+  rw [X.labelConstellation_value, X.labelConstellation_value]
+  exact X.edgeValueLabel B hobj hwl _ _ hv
+
+/-- **The port map of a correct diagram over `X` to the values**: the same vertex labels and
+ports, each edge between the values at the positions of its labels (`valueDual`). -/
+def valuePortMap (hobj : X.values.Objective) (hwl : X.WellLabelled) (δ : X.LabelDiagram B)
+    (hc : X.LabelCorrectAt δ) : δ.diagram.PortMap X.values B :=
+  δ.diagram.portMapOfDual (X.labelDiagram_raw_shape δ) (X.valueDual hobj hwl δ hc)
+
+/-- **The diagram over the values of a correct diagram over `X`.** -/
+def valueDiagramOf (hobj : X.values.Objective) (hwl : X.WellLabelled) (δ : X.LabelDiagram B)
+    (hc : X.LabelCorrectAt δ) : DiagramOver (quotientOfRaw X.values) B :=
+  presentedDiagramOver (X.valuePortMap hobj hwl δ hc).diagram
+
+/-- It corresponds to the diagram, by the identity on vertices and edges. -/
+def valueCorrespondence (hobj : X.values.Objective) (hwl : X.WellLabelled)
+    (δ : X.LabelDiagram B) (hc : X.LabelCorrectAt δ) :
+    DiagramOverCorrespondence δ (X.valueDiagramOf hobj hwl δ hc) :=
+  (X.valuePortMap hobj hwl δ hc).correspondence δ fun _ => rfl
+
+/-- **The port map of a diagram over the values to the labels**: the same vertex labels and
+ports, each edge between the labels at the positions of its values (`labelDual`). -/
+def labelPortMap (hobj : X.values.Objective) (hwl : X.WellLabelled)
+    (ε : DiagramOver (quotientOfRaw X.values) B) : ε.diagram.PortMap X.labelConstellation B :=
+  ε.diagram.portMapOfDual (X.valueDiagram_raw_shape ε) (X.labelDual hobj hwl ε)
+
+/-- **The diagram over `X` of a diagram over the values.** -/
+def labelDiagramOf (hobj : X.values.Objective) (hwl : X.WellLabelled)
+    (ε : DiagramOver (quotientOfRaw X.values) B) : X.LabelDiagram B :=
+  presentedDiagramOver (X.labelPortMap hobj hwl ε).diagram
+
+/-- It corresponds to the diagram, by the identity on vertices and edges. -/
+def labelCorrespondence (hobj : X.values.Objective) (hwl : X.WellLabelled)
+    (ε : DiagramOver (quotientOfRaw X.values) B) :
+    DiagramOverCorrespondence (X.labelDiagramOf hobj hwl ε) ε :=
+  ((X.labelPortMap hobj hwl ε).correspondence ε fun _ => rfl).symm
+
+/-- **Saturation is carried by a correspondence between constellations of one shape**: free
+ports correspond, at the same star index and position, hence with the same label. -/
+theorem saturatedOn_of_correspondence (B : Bool → Nat → Prop) {Ψ Ψ' : Constellation σ}
+    {A A' : Bool → Nat → Prop} {δ : DiagramOver Ψ A} {ε : DiagramOver Ψ' A'}
+    (f : DiagramOverCorrespondence δ ε) (hshape : ∀ i, (Ψ i).map Sigma.fst = (Ψ' i).map Sigma.fst)
+    (hδ : X.SaturatedOn B δ) : X.SaturatedOn B ε := by
+  intro p hp t ht
+  have hlabel : X.labelAtPort δ (mapRayPort f.vertex.symm p) = X.labelAtPort ε p := by
+    change X.label (δ.diagram.presentation.map.vertex (f.vertex.backward p.vertex)) p.position =
+      X.label (ε.diagram.presentation.map.vertex p.vertex) p.position
+    rw [f.symm.starLabel p.vertex]
+    rfl
+  rw [← hlabel]
+  exact hδ _ ((f.symm.freePort_iff (fun i => (hshape i).symm) p).mp hp) t ht
+
+/-- The constellations of the labels and of the values have one shape. -/
+theorem quotient_shape (i : Nat) :
+    (quotientOfRaw X.labelConstellation i).map Sigma.fst =
+      (quotientOfRaw X.values i).map Sigma.fst := by
+  rw [quotientOfRaw_map_fst, quotientOfRaw_map_fst, X.labelConstellation_shape]
+
+variable (B)
+
+/-- **A correspondence keeps what the paper reads** (`CorrespondenceKeeps`), with no hypothesis
+on `X`. Ray-injectivity and the free ports are read on the ports; the rays and labels on the
+star indices and positions; correctness, read on the values on both sides, up to the renaming of
+the value side's raw presentation at each vertex (`DiagramOver.equationOn_renameLocal`). -/
+theorem correspondenceKeeps : X.CorrespondenceKeeps B := by
+  intro δ ε f
+  refine ⟨f.rayInjective_iff, f.freePort_iff X.quotient_shape,
+    fun p => ⟨f.rayTermOn_map X.values p, ?_⟩, ?_,
+    ⟨X.saturatedOn_of_correspondence B f X.quotient_shape,
+      X.saturatedOn_of_correspondence B f.symm fun i => (X.quotient_shape i).symm⟩⟩
+  · change X.label (δ.diagram.presentation.map.vertex p.vertex) p.position =
+      X.label (ε.diagram.presentation.map.vertex (f.vertex.forward p.vertex)) p.position
+    rw [f.starLabel p.vertex]
+  · refine (f.familySolvable_equationOn_iff X.values).trans ?_
+    obtain ⟨ν, -, hν⟩ := ε.equationOn_renameLocal (R := X.values) (R' := ε.raw) rfl ε.identifies
+    have h : ε.underlyingEquation = fun e => ScopedEquation.renameLocal ν (ε.equationOn X.values e) :=
+      funext fun e => (ε.equationOn_raw e).symm.trans (hν e)
+    change _ ↔ ScopedEquation.FamilySolvable ε.underlyingEquation
+    rw [h, ScopedEquation.familySolvable_renameLocal_iff]
+
+/-- **A correspondence determines each side up to isomorphism, and isomorphisms carry it**
+(`CorrespondenceUnique`), with no hypothesis on `X`: correspondences compose and invert, and over
+one constellation they are isomorphisms. -/
+theorem correspondenceUnique : X.CorrespondenceUnique B :=
+  ⟨fun _ _ _ f g => ⟨(f.trans g.symm).toIso⟩, fun _ _ _ f g => ⟨(f.symm.trans g).toIso⟩,
+    fun _ _ _ _ h k f =>
+      ⟨((DiagramOverCorrespondence.ofIso h.symm).trans f).trans (DiagramOverCorrespondence.ofIso k)⟩⟩
+
+/-- **The correct diagrams correspond** (`CorrectDiagramsCorrespond`), for objective values
+meeting (W1): a correct diagram over `X` moves to the values, and a diagram over the values to the
+labels, keeping the graph, the star indices and the positions (`valueDiagramOf`,
+`labelDiagramOf`); correctness is kept (`correspondenceKeeps`). -/
+theorem correctDiagramsCorrespond (hobj : X.values.Objective) (hwl : X.WellLabelled) :
+    X.CorrectDiagramsCorrespond B :=
+  ⟨fun δ hc => ⟨X.valueDiagramOf hobj hwl δ hc,
+      (X.correspondenceKeeps B δ _ (X.valueCorrespondence hobj hwl δ hc)).2.2.2.1.mp hc,
+      ⟨X.valueCorrespondence hobj hwl δ hc⟩⟩,
+    fun ε hε => ⟨X.labelDiagramOf hobj hwl ε,
+      (X.correspondenceKeeps B _ ε (X.labelCorrespondence hobj hwl ε)).2.2.2.1.mpr hε,
+      ⟨X.labelCorrespondence hobj hwl ε⟩⟩⟩
+
+/-- **Presentations correspond with the same residual** (`PresentationsCorrespond`), for
+objective values meeting (W1). A principal solution of a diagram over `X` is one of its diagram
+over the values, whose equations are the same; one of a diagram over the values, read through the
+renaming of its raw presentation at each vertex, is one of its diagram over `X`
+(`ScopedEquation.PrincipalFamilySolution.unrenameLocal`). The residuals are equal: the same free
+ports in the same order, the same values, and the same labels. -/
+theorem presentationsCorrespond (hobj : X.values.Objective) (hwl : X.WellLabelled) :
+    X.PresentationsCorrespond B := by
+  refine ⟨fun δ u => ?_, fun ε u => ?_⟩
+  · have hc : X.LabelCorrectAt δ := ⟨u.substitution, u.solves⟩
+    let m := X.valuePortMap hobj hwl δ hc
+    have heq : ∀ e, δ.equationOn X.values e = (X.valueDiagramOf hobj hwl δ hc).underlyingEquation e :=
+      fun e => (m.equationOn_eq δ (fun _ => rfl) X.values e).symm.trans
+        ((X.valueDiagramOf hobj hwl δ hc).equationOn_raw e)
+    refine ⟨X.valueDiagramOf hobj hwl δ hc, u.ofEq heq, ⟨X.valueCorrespondence hobj hwl δ hc⟩, ?_⟩
+    rw [DiagramOver.labelledResidual_eq_labelledResidualOn]
+    exact m.labelledResidualOn_eq δ rfl X.values X.label _ u rfl
+  · let m := X.labelPortMap hobj hwl ε
+    obtain ⟨ν, hray, hν⟩ := ε.equationOn_renameLocal (R := X.values) (R' := ε.raw) rfl ε.identifies
+    let u₁ : ScopedEquation.PrincipalFamilySolution
+        fun e => ScopedEquation.renameLocal ν (ε.equationOn X.values e) :=
+      u.ofEq fun e => (ε.equationOn_raw e).symm.trans (hν e)
+    let u₂ := u₁.unrenameLocal ν
+    refine ⟨X.labelDiagramOf hobj hwl ε,
+      u₂.ofEq fun e => (m.equationOn_eq ε (fun _ => rfl) X.values e).symm,
+      ⟨X.labelCorrespondence hobj hwl ε⟩, ?_⟩
+    rw [DiagramOver.labelledResidual_eq_labelledResidualOn]
+    refine (m.labelledResidualOn_eq ε rfl X.values X.label _ u₂ rfl).trans ?_
+    exact ε.labelledResidualOn_rename X.label ν hray u₂ _ fun _ _ => rfl
+
+end EnrichedObject
 
 end TranscendentalSyntax.SourceStellar
