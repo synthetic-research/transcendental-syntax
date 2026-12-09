@@ -119,8 +119,10 @@ module states it on the library's execution and states the targets of hiding ade
 
 **Readings.** Where the paper is open, the reading chosen:
 - Edges are read on values, as the library's diagrams read rays, where the paper reads them on
-  labels. For objective values meeting (W1) the two readings have the same correct diagrams
-  (`design.md`, §2.2; a lemma to prove), and classes are correct diagrams.
+  labels. For objective values meeting (W1) the two readings have the same correct diagrams and
+  the same classes, with the same entries and labelled entries
+  (`EnrichedExecutionLabels`: `EnrichedObject.correctDiagramsCorrespond`,
+  `EnrichedObject.classesCorrespond`), and classes are correct diagrams.
 - (W1)'s "same colour and polarity, or both uncoloured" is read on the head colour
   (`Term.headColour`), the paper's text for objective rays.
 - "No colour of `A` occurs" in a context is read anywhere in a term (`HasSelectedColour`).
@@ -138,9 +140,9 @@ module states it on the library's execution and states the targets of hiding ade
 - `Rig_pub(A, B)`'s "free ports with a colour in `B ∖ A`" are read on the labels there.
 
 **Not claimed.** Nothing about hiding adequacy is proved: the targets are statements. In
-particular, not that edges read on values and on labels give the same correct diagrams, that
-classes of `embed Φ` are the library's classes (Prop `embedding`), or HA(2) and HA(3)'s
-necessity, which need the expansion as a definition and the reattachments of Def `rigidity`.
+particular, not HA(2) and HA(3)'s necessity, which need the expansion as a definition and the
+reattachments of Def `rigidity`. (The two readings of edges, and Prop `embedding`, are proved
+in `EnrichedExecutionLabels` and `EnrichedExecutionEmbedding`.)
 Nor that `RawConstellation.enrich` computes the example's `Exh_c(Ψ)`, which is given by hand, or
 that the labelled stars of `Hide_∅(X)` are the stars of `X` up to renaming:
 `EnrichedObject.hideNoneOccurrences` matches occurrences only. Nor that two presentations of a
