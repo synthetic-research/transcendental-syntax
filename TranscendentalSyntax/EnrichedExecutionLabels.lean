@@ -1324,4 +1324,149 @@ theorem presentationsCorrespond (hobj : X.values.Objective) (hwl : X.WellLabelle
 
 end EnrichedObject
 
+/-! ## The class bijection -/
+
+namespace LabelClass
+
+variable {X : EnrichedObject σ} {B : Bool → Nat → Prop}
+
+/-- A class of `Cl_B(X)` and a class of `EnrichedClass X B` **correspond** when some
+presentations of them do. -/
+def Corresponds (c : LabelClass X B) (κ : EnrichedClass X B) : Prop :=
+  ∃ (δ : X.LabelDiagram B) (ε : DiagramOver (quotientOfRaw X.values) B),
+    sourceDiagramOf δ = c.val.val ∧ sourceDiagramOf ε = κ.val.val ∧
+      Nonempty (DiagramOverCorrespondence δ ε)
+
+/-- **Corresponding classes: all their presentations correspond**, as isomorphisms carry
+correspondences. -/
+theorem Corresponds.correspondence {c : LabelClass X B} {κ : EnrichedClass X B}
+    (h : c.Corresponds κ) (δ : X.LabelDiagram B) (ε : DiagramOver (quotientOfRaw X.values) B)
+    (hδ : sourceDiagramOf δ = c.val.val) (hε : sourceDiagramOf ε = κ.val.val) :
+    Nonempty (DiagramOverCorrespondence δ ε) := by
+  obtain ⟨δ₀, ε₀, hδ₀, hε₀, ⟨f⟩⟩ := h
+  obtain ⟨i⟩ : Nonempty (DiagramOverIsomorphism δ δ₀) := Quotient.exact (hδ.trans hδ₀.symm)
+  obtain ⟨k⟩ : Nonempty (DiagramOverIsomorphism ε₀ ε) := Quotient.exact (hε₀.trans hε.symm)
+  exact ⟨((DiagramOverCorrespondence.ofIso i).trans f).trans (DiagramOverCorrespondence.ofIso k)⟩
+
+/-- A diagram over the values that corresponds to a presentation of `c` presents the class that
+`c` corresponds to. -/
+theorem Corresponds.represents_right {c : LabelClass X B} {κ : EnrichedClass X B}
+    (h : c.Corresponds κ) {δ : X.LabelDiagram B} {ε : DiagramOver (quotientOfRaw X.values) B}
+    (hδ : sourceDiagramOf δ = c.val.val) (f : DiagramOverCorrespondence δ ε) :
+    sourceDiagramOf ε = κ.val.val := by
+  obtain ⟨ε₀, hε₀⟩ := Quotient.exists_rep κ.val.val
+  obtain ⟨g⟩ := h.correspondence δ ε₀ hδ hε₀
+  exact (sourceDiagram_eq_of_iso (f.symm.trans g).toIso).trans hε₀
+
+/-- A diagram over `X` that corresponds to a presentation of `κ` presents the class that
+corresponds to `κ`. -/
+theorem Corresponds.represents_left {c : LabelClass X B} {κ : EnrichedClass X B}
+    (h : c.Corresponds κ) {δ : X.LabelDiagram B} {ε : DiagramOver (quotientOfRaw X.values) B}
+    (hε : sourceDiagramOf ε = κ.val.val) (f : DiagramOverCorrespondence δ ε) :
+    sourceDiagramOf δ = c.val.val := by
+  obtain ⟨δ₀, hδ₀⟩ := Quotient.exists_rep c.val.val
+  obtain ⟨g⟩ := h.correspondence δ₀ ε hδ₀ hε
+  exact (sourceDiagram_eq_of_iso (f.trans g.symm).toIso).trans hδ₀
+
+/-- **A class corresponds to at most one class.** -/
+theorem Corresponds.unique_right {c : LabelClass X B} {κ κ' : EnrichedClass X B}
+    (h : c.Corresponds κ) (h' : c.Corresponds κ') : κ = κ' := by
+  obtain ⟨δ, ε, hδ, hε, ⟨f⟩⟩ := h
+  exact Subtype.ext (Subtype.ext (hε.symm.trans (h'.represents_right hδ f)))
+
+/-- **A class is corresponded to by at most one class.** -/
+theorem Corresponds.unique_left {c c' : LabelClass X B} {κ : EnrichedClass X B}
+    (h : c.Corresponds κ) (h' : c'.Corresponds κ) : c = c' := by
+  obtain ⟨δ, ε, hδ, hε, ⟨f⟩⟩ := h
+  exact Subtype.ext (Subtype.ext (hδ.symm.trans (h'.represents_left hε f)))
+
+end LabelClass
+
+namespace EnrichedObject
+
+variable (X : EnrichedObject σ) (B : Bool → Nat → Prop)
+
+/-- **Every class of `Cl_B(X)` corresponds to a class**, for objective values meeting (W1): a
+presentation moves to the values (`valueDiagramOf`), keeping ray-injectivity, saturation and
+correctness (`correspondenceKeeps`). -/
+theorem exists_corresponds (hobj : X.values.Objective) (hwl : X.WellLabelled)
+    (c : LabelClass X B) : ∃ κ : EnrichedClass X B, c.Corresponds κ := by
+  obtain ⟨δ, hδ⟩ := Quotient.exists_rep c.val.val
+  have hri : DiagramRayInjective δ := by
+    have h := c.val.property
+    rw [← hδ] at h
+    exact h
+  have hsat : X.LabelSaturatedAt B δ := by
+    have h := c.property.1
+    rw [← hδ] at h
+    exact h
+  have hc : X.LabelCorrectAt δ := by
+    have h := c.property.2
+    rw [← hδ] at h
+    exact h
+  have keeps := X.correspondenceKeeps B δ _ (X.valueCorrespondence hobj hwl δ hc)
+  exact ⟨⟨⟨sourceDiagramOf (X.valueDiagramOf hobj hwl δ hc), keeps.1.mp hri⟩,
+      keeps.2.2.2.2.mp hsat, keeps.2.2.2.1.mp hc⟩,
+    δ, _, hδ, rfl, ⟨X.valueCorrespondence hobj hwl δ hc⟩⟩
+
+/-- **Every class corresponds to a class of `Cl_B(X)`**, for objective values meeting (W1): a
+presentation moves to the labels (`labelDiagramOf`). -/
+theorem exists_corresponded (hobj : X.values.Objective) (hwl : X.WellLabelled)
+    (κ : EnrichedClass X B) : ∃ c : LabelClass X B, c.Corresponds κ := by
+  obtain ⟨ε, hε⟩ := Quotient.exists_rep κ.val.val
+  have hri : DiagramRayInjective ε := by
+    have h := κ.val.property
+    rw [← hε] at h
+    exact h
+  have hsat : X.SaturatedAt B ε := by
+    have h := κ.property.1
+    rw [← hε] at h
+    exact h
+  have hc : ε.correct2022 := by
+    have h := κ.property.2
+    rw [← hε] at h
+    exact h
+  have keeps := X.correspondenceKeeps B _ ε (X.labelCorrespondence hobj hwl ε)
+  exact ⟨⟨⟨sourceDiagramOf (X.labelDiagramOf hobj hwl ε), keeps.1.mpr hri⟩,
+      keeps.2.2.2.2.mpr hsat, keeps.2.2.2.1.mpr hc⟩,
+    _, ε, rfl, hε, ⟨X.labelCorrespondence hobj hwl ε⟩⟩
+
+/-- **The classes correspond** (`ClassesCorrespond`), for objective values meeting (W1): the
+correspondence of classes is a bijection (`exists_corresponds`, `exists_corresponded`,
+`LabelClass.Corresponds.unique_right`, `LabelClass.Corresponds.unique_left`), and corresponding
+classes have presentations with equal residuals (`presentationsCorrespond`), hence the same
+entries and labelled entries. The bijection is chosen (`Classical.choose`). -/
+theorem classesCorrespond (hobj : X.values.Objective) (hwl : X.WellLabelled) :
+    X.ClassesCorrespond B := by
+  have hex := X.exists_corresponds B hobj hwl
+  have hsurj := X.exists_corresponded B hobj hwl
+  let F : IndexBijection (LabelClass X B) (EnrichedClass X B) :=
+    { forward := fun c => Classical.choose (hex c)
+      backward := fun κ => Classical.choose (hsurj κ)
+      leftInv := fun c => (Classical.choose_spec (hsurj _)).unique_left (Classical.choose_spec (hex c))
+      rightInv := fun κ =>
+        (Classical.choose_spec (hex _)).unique_right (Classical.choose_spec (hsurj κ)) }
+  refine ⟨F, fun c => ?_⟩
+  have hF : c.Corresponds (F.forward c) := Classical.choose_spec (hex c)
+  have hto : ∀ P : c.Presentation, ∃ P' : (F.forward c).Presentation, P'.residual = P.residual := by
+    intro P
+    obtain ⟨ε, u', ⟨f⟩, hres⟩ := (X.presentationsCorrespond B hobj hwl).1 P.diagram P.solution
+    exact ⟨⟨ε, hF.represents_right P.represents f, u'⟩, hres⟩
+  have hfrom : ∀ P : (F.forward c).Presentation, ∃ P' : c.Presentation, P'.residual = P.residual := by
+    intro P
+    obtain ⟨δ, u', ⟨f⟩, hres⟩ := (X.presentationsCorrespond B hobj hwl).2 P.diagram P.solution
+    exact ⟨⟨δ, hF.represents_left P.represents f, u'⟩, hres⟩
+  refine ⟨fun s => ⟨fun ⟨P, hP⟩ => ?_, fun ⟨P, hP⟩ => ?_⟩,
+    fun s => ⟨fun ⟨P, hP⟩ => ?_, fun ⟨P, hP⟩ => ?_⟩, hF.correspondence⟩
+  · obtain ⟨P', hP'⟩ := hto P
+    exact ⟨P', by rw [hP']; exact hP⟩
+  · obtain ⟨P', hP'⟩ := hfrom P
+    exact ⟨P', by rw [hP']; exact hP⟩
+  · obtain ⟨P', hP'⟩ := hto P
+    exact ⟨P', by rw [hP']; exact hP⟩
+  · obtain ⟨P', hP'⟩ := hfrom P
+    exact ⟨P', by rw [hP']; exact hP⟩
+
+end EnrichedObject
+
 end TranscendentalSyntax.SourceStellar
