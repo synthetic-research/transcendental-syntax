@@ -794,7 +794,7 @@ SPEC extends the argument to every class whose entry a context witnesses in this
 
 Coherence, staging, associativity and congruence for hiding then follow from HA, on sets (Theorem `thm:algebra`, §5.8).
 
-**Where it stands.** **The adversarial check confirmed HA and the algebra of hiding** (record 7529192664). It found three side statements false as SPEC states them, and this part states them corrected: uncoloured templates are inert (§5.2), the counting clause of (iii), and (vi). Since then, PRs 598 to 605 and 607 have proved on main HA(1), the sufficiency half of HA(3) with its tree and finite cases, Propositions `prop:embedding` and `prop:H`, and the sets part of Remark `rem:adequacy-gives`. The scope is frozen: §5.9 gives what stays on paper, and §5.11 maps the proof to Lean.
+**Where it stands.** **The adversarial check confirmed HA and the algebra of hiding** (record 7529192664). It found three side statements false as SPEC states them, and this part states them corrected: uncoloured templates are inert (§5.2), the counting clause of (iii), and (vi). Since then, Lean has proved on main (aece8687) HA(1), the sufficiency half of HA(3) with its tree and finite cases, Propositions `prop:embedding` and `prop:H`, the sets part of Remark `rem:adequacy-gives`, and, of Theorem `thm:algebra`, only the congruence of ≡_E for hiding. The scope is frozen: §5.9 gives what stays on paper, and §5.11 maps the proof to Lean.
 
 ### 5.2 Definitions
 
@@ -1002,7 +1002,7 @@ The table is (spec_lib.py: S2). The coordinator reran SPEC's computation of it a
    - **For hiding, on sets.** If X ≡_E Y for P, then hide_c(X) ≡_E hide_c(Y) for P ∪ {c}. For W free of P ∪ {c}, Ex(hide_c(X) ⊎ W) ≃_E Ex(X ⊎ W) ≃_E Ex(Y ⊎ W) ≃_E Ex(hide_c(Y) ⊎ W): by HA, the hypothesis, and HA again [Lean `EnrichedObject.ContextEquivE.hide`, for any selection closed under `op` in place of {c}; `EnrichedObject.ContextEquivE.hide_colour`, with c read as both its polarities, `fun _ f => f = c`].
    - **On counts.** The same chain holds with ≃_# when X and Y both satisfy (Rig_pub({c}, all colours)).
    - **Without rigidity,** whether ≡_# is a congruence for hiding is **open**.
-   - **What adequacy gives by itself** (Remark `rem:adequacy-gives`). HA three times gives Ex(hide_D(hide_A(X)) ⊎ W) ≃_E Ex(X ⊎ W) ≃_E Ex(hide_{A∪D}(X) ⊎ W) for every W free of A ∪ D, so hide_D ∘ hide_A and hide_{A∪D} are ≡_E; with the chain above, ≡_E is a congruence for hiding [Lean `EnrichedObject.hide_hide_entriesAgree`, `EnrichedObject.hide_hide_contextEquivE`, for W admissible for A ∪ D, with no need of A ∩ D = ∅]. Coherence, (iii), is stronger: the same labelled stars.
+   - **What adequacy gives by itself** (Remark `rem:adequacy-gives`). HA three times gives Ex(hide_D(hide_A(X)) ⊎ W) ≃_E Ex(X ⊎ W) ≃_E Ex(hide_{A∪D}(X) ⊎ W) for every W free of A ∪ D, so hide_D ∘ hide_A and hide_{A∪D} are ≡_E [Lean `EnrichedObject.hide_hide_entriesAgree`, the chain, and `EnrichedObject.hide_hide_contextEquivE`, for W admissible for A ∪ D, with no need of A ∩ D = ∅]; and, by the chain above, ≡_E is a congruence for hiding [Lean, as above]. Coherence, (iii), is stronger: the same labelled stars.
 3. **(iii) Coherence** (Proposition `prop:coherence`, SPEC's Proposition 5.4). If A ∩ D = ∅, then hide_D(hide_A(X)) ≈_set hide_{A∪D}(X) ≈_set hide_A(hide_D(X)), all with the obligations O(X).
    - The D-classes of Y := hide_A(X) are its (A ∪ D)-classes. A diagram over L′ has no A-edge (H5), and O(Y) = O(X) (H1), so the two saturation conditions coincide.
    - HA with B = A ∪ D and W = ∅: expansion maps the (A ∪ D)-classes of Y onto those of X, keeping residuals.
@@ -1052,7 +1052,7 @@ The table is (spec_lib.py: S2). The coordinator reran SPEC's computation of it a
   - item 3, enriched contextual adequacy, with T7 as the instance X = ι(Ψ);
   - item 4, hiding resolved.
 
-  The adversarial check confirmed both (record 7529192664). Lean now proves HA(1) and the sufficiency half of HA(3); T7 itself, HA(2), the necessity of (Rig_pub) and most of Theorem `thm:algebra` stay on paper (§5.9).
+  The adversarial check confirmed both (record 7529192664). Lean now proves HA(1) and the sufficiency half of HA(3); T7 itself, HA(2), the necessity of (Rig_pub), and all of Theorem `thm:algebra` but the congruence of ≡_E for hiding stay on paper (§5.9).
 
 ### 5.11 Map: HA in Lean
 
