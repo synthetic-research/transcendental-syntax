@@ -1,4 +1,4 @@
-import TranscendentalSyntax.CyclicCovers
+import TranscendentalSyntax.CycleEmbeddings
 import TranscendentalSyntax.DiagramAutomorphisms -- import-check: keep
 import TranscendentalSyntax.StagedExecutionCounts
 
@@ -10,9 +10,10 @@ The paper's Section 4 (T1) asks for (Rig) to make the expansion on classes injec
 finitely many classes of `Ψ`, or of `Ψ′ ⊎ Ψ` under (L1) and (L2) (Proposition `prop:rig-finite`),
 which give the counts per entry (Corollary `cor:finite`). This module states these as targets,
 in advance, as propositions: `StagedRigidOfTrees`, `StagedRigidOfFinite`,
-`StagedRigidOfUnionFinite` and `StagedExpansionBijectiveOfFinite`. The first two are proved
-(`stagedRigidOfTrees`, by `RawConstellation.rigid_of_trees`, and `stagedRigidOfFinite`); the
-others are not proved yet.
+`StagedRigidOfUnionFinite` and `StagedExpansionBijectiveOfFinite`. The first three are proved
+(`stagedRigidOfTrees`, by `RawConstellation.rigid_of_trees`, `stagedRigidOfFinite`, and
+`stagedRigidOfUnionFinite`, by `stagedExpansion_onCycle_of_aligned` and `CycleEmbeddings`); the
+last is not proved yet.
 
 Scope: the ray-injective reconstruction of ES2022's execution (Def 2.27), with ES2022's
 correctness and saturation as maximality, under `hMGU`. The results are original, not a source's
@@ -108,5 +109,68 @@ theorem stagedRigidOfFinite : StagedRigidOfFinite := by
     RawConstellation.not_finiteClasses_of_onCycle (κ.aligned hMGU).diagram
       (κ.aligned_rayInjective hMGU) (κ.aligned_saturated hMGU)
       (κ.correct_of_class (κ.aligned hMGU).represents) e hcyc hfin
+
+/-! ## (Rig) when `Ex(Ψ′ ⊎ Ψ)` is finite -/
+
+section UnionFinite
+
+variable {σ : Signature} (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists σ (Fin n))
+  {Ψ Ψ' : RawConstellation σ} {S : Bool → Nat → Prop}
+
+/-- **The staged expansion keeps the cycles of the classes at its vertices**: if a vertex `v` of a
+ray-injective diagram over `Ψ′ ⊎ Ex(Ψ)` is at the star of a class `κ` of `Ψ`, the index
+`2o + 1` of `κ`'s occurrence `o`, and an edge of `κ`'s aligned diagram lies on a cycle, then an
+edge of the staged expansion lies on a cycle. The block at `v` is `κ`'s aligned diagram, moved
+into the union (`stagedBlock_odd`, `StagedExpansion.oddBlock`), on the same graph, as the class
+at the occurrence `o` is `κ` (`execClass`); it is a part of the expansion
+(`BlockExpansion.gluing_part`), whose edges on a cycle stay on a cycle
+(`GluingData.onCycle_embedEdge`). -/
+theorem stagedExpansion_onCycle_of_aligned
+    {δ : PresentedDiagram (Ψ'.disjointUnion (rayInjectiveExecutionRaw hMGU Ψ S)) S}
+    (hi : DiagramRayInjective (presentedDiagramOver δ))
+    {κ : RayInjectiveCorrectSaturatedDiagram (quotientOfRaw Ψ) S}
+    {v : Fin δ.presentation.graph.vertexCount}
+    (hv : δ.presentation.map.vertex v =
+      2 * ((rayInjectiveExecutionRaw_occurrences hMGU).backward κ).val + 1)
+    {e₀ : Fin (κ.aligned hMGU).diagram.graph.edgeCount}
+    (hcyc : (κ.aligned hMGU).diagram.graph.OnCycle e₀) :
+    ∃ e, (presentedDiagramOver (stagedExpansion hMGU δ hi)).graph.OnCycle e := by
+  have hodd : (BlockExpansion.occ δ v).val % 2 = 1 := by
+    show δ.presentation.map.vertex v % 2 = 1
+    omega
+  have hocc : StagedExpansion.execOcc hMGU (BlockExpansion.occ δ v) hodd =
+      (rayInjectiveExecutionRaw_occurrences hMGU).backward κ :=
+    Subtype.ext (show δ.presentation.map.vertex v / 2 = _ by omega)
+  have hclass : execClass hMGU ((rayInjectiveExecutionRaw_occurrences hMGU).backward κ) = κ :=
+    (rayInjectiveExecutionRaw_occurrences hMGU).rightInv κ
+  have hblock : ∃ f,
+      (stagedBlock hMGU (BlockExpansion.occ δ v)).diagram.presentation.graph.OnCycle f := by
+    rw [stagedBlock_odd hMGU _ hodd]
+    show ∃ f, ((execClass hMGU (StagedExpansion.execOcc hMGU (BlockExpansion.occ δ v) hodd)).aligned
+      hMGU).diagram.graph.OnCycle f
+    rw [hocc, hclass]
+    exact ⟨e₀, hcyc⟩
+  obtain ⟨f, hf⟩ := hblock
+  exact ⟨_, (BlockExpansion.gluing (stagedBlock hMGU) δ hi).onCycle_embedEdge v hf⟩
+
+end UnionFinite
+
+/-- **(Rig) when `Ex(Ψ′ ⊎ Ψ)` is finite** (`StagedRigidOfUnionFinite`), the paper's proof of
+`prop:rig-finite`(2), with (L1) and (L2). Let `κ` be a class of `Ψ` whose star labels a vertex of
+a presentation `δ`, on the raw `Ψ′ ⊎ Ex(Ψ)`, of a correct saturated class. If an edge of `κ`'s
+aligned diagram lay on a cycle, so would an edge of the staged expansion of `δ`
+(`stagedExpansion_onCycle_of_aligned`), which is ray-injective, correct, and saturated under (L1)
+and (L2) (`stagedExpansion_rayInjective`, `stagedExpansion_correct`, `stagedExpansion_saturated`),
+so `Ψ′ ⊎ Ψ` would have infinitely many classes (`RawConstellation.not_finiteClasses_of_onCycle`).
+So `RawConstellation.rigid_of_trees` applies. -/
+theorem stagedRigidOfUnionFinite : StagedRigidOfUnionFinite := by
+  intro _ hMGU _ _ _ hL1 hL2 hfin
+  refine RawConstellation.rigid_of_trees hMGU ?_
+  rintro κ ⟨c, δ, hδ, v, hv⟩ e₀ hcyc
+  have hi := c.rayInjective_of_class hδ
+  obtain ⟨e, he⟩ := stagedExpansion_onCycle_of_aligned hMGU hi hv hcyc
+  exact RawConstellation.not_finiteClasses_of_onCycle _ (stagedExpansion_rayInjective hMGU δ hi)
+    (stagedExpansion_saturated hMGU δ hi hL1 hL2 (c.saturated_of_class hδ))
+    (stagedExpansion_correct hMGU δ hi (c.correct_of_class hδ)) e he hfin
 
 end TranscendentalSyntax.SourceStellar

@@ -88,6 +88,7 @@ import TranscendentalSyntax.StagedExecutionContraction
 import TranscendentalSyntax.StagedExecutionExpansion
 import TranscendentalSyntax.StagedExecutionClasses
 import TranscendentalSyntax.StagedExecutionCounts
+import TranscendentalSyntax.CycleEmbeddings
 import TranscendentalSyntax.StagedExecutionRigidity
 import TranscendentalSyntax.EnrichedExecution
 import TranscendentalSyntax.EnrichedExecutionLabels

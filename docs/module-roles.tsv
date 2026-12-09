@@ -73,6 +73,7 @@ TranscendentalSyntax.StagedExecutionContraction	P	root
 TranscendentalSyntax.StagedExecutionExpansion	P	root
 TranscendentalSyntax.StagedExecutionClasses	P	root
 TranscendentalSyntax.StagedExecutionCounts	P	root
+TranscendentalSyntax.CycleEmbeddings	P	root
 TranscendentalSyntax.StagedExecutionRigidity	P	root
 TranscendentalSyntax.EnrichedExecution	P	root
 TranscendentalSyntax.EnrichedExecutionLabels	P	root
