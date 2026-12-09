@@ -18,10 +18,11 @@ In `Hide_A(X) ⊎ W` the residual of a class `κ` of `X` for `A` is at index `2�
   their places in `freePortOrder` (`EnrichedObject.hideRay_position`), with the residual's value,
   the free port's ray under the chosen principal solution (`EnrichedObject.hideRay_value`), and the
   label of `X` at the free port (`EnrichedObject.hideRay_label`). The same holds at `2·natCode κ` in
-  `Hide_A(X) ⊎ W` (`EnrichedObject.unionHideRay`, `EnrichedObject.unionHideRay_position`,
-  `EnrichedObject.unionHideRay_value`, `EnrichedObject.unionHideRay_label`), whose stars are at
-  twice a code or at an odd index over a star of `W`
-  (`EnrichedObject.union_hide_values_isSome_iff`).
+  `Hide_A(X) ⊎ W` (`EnrichedObject.union_hide_values_natCode`,
+  `EnrichedObject.union_hide_label_natCode`, `EnrichedObject.unionHideRay`,
+  `EnrichedObject.unionHideRay_position`, `EnrichedObject.unionHideRay_value`,
+  `EnrichedObject.unionHideRay_label`), whose stars are at twice a code or at an odd index over a
+  star of `W` (`EnrichedObject.union_hide_values_isSome_iff`).
 - **Objective values and (W1).** A residual value is a plain instance of the value of `X` at its
   free port, and its label is the label of `X` there
   (`EnrichedClass.Presentation.residual_plainInstance`): the raw presentation renames the values,
@@ -438,6 +439,20 @@ theorem unionHideRays : UnionHideRays (σ := σ) := fun hMGU X W _ κ =>
 
 variable (X hMGU)
 
+/-- **The star of `Hide_A(X) ⊎ W` at twice a class's code is its chosen residual's values.** -/
+theorem union_hide_values_natCode (W : EnrichedObject σ) {A : Bool → Nat → Prop}
+    (κ : EnrichedClass X A) :
+    ((X.hide hMGU A).union W).values (2 * κ.val.val.natCode) =
+      some (κ.chosenPresentation hMGU).residual.values :=
+  ((X.hide hMGU A).values.disjointUnion_even W.values _).trans (X.hide_values_natCode hMGU κ)
+
+/-- **Its labels are the residual's.** -/
+theorem union_hide_label_natCode (W : EnrichedObject σ) {A : Bool → Nat → Prop}
+    (κ : EnrichedClass X A) (pos : Nat) :
+    ((X.hide hMGU A).union W).label (2 * κ.val.val.natCode) pos =
+      (κ.chosenPresentation hMGU).residual.labelAt pos :=
+  ((X.hide hMGU A).union_label_even W _ pos).trans (X.hide_label_natCode hMGU κ pos)
+
 /-- **An index of `Hide_A(X) ⊎ W` carries a star exactly when it is twice a class's code, or odd
 and at a star of `W`.** -/
 theorem union_hide_values_isSome_iff (W : EnrichedObject σ) (A : Bool → Nat → Prop) (k : Nat) :
@@ -457,9 +472,7 @@ theorem union_hide_values_isSome_iff (W : EnrichedObject σ) (A : Bool → Nat �
         exact h
       exact Or.inr ⟨k / 2, by omega, h'⟩
   · rintro (⟨κ, rfl⟩ | ⟨i, rfl, h⟩)
-    · change ((X.hide hMGU A).values.disjointUnion W.values
-        (2 * κ.val.val.natCode)).isSome = true
-      rw [RawConstellation.disjointUnion_even, X.hide_values_natCode hMGU κ]
+    · rw [X.union_hide_values_natCode hMGU W κ]
       rfl
     · change ((X.hide hMGU A).values.disjointUnion W.values (2 * i + 1)).isSome = true
       rw [RawConstellation.disjointUnion_odd]
