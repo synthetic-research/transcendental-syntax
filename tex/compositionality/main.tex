@@ -79,11 +79,18 @@
 \setlength{\LTcapwidth}{\textwidth}
 % Allow a little extra stretch before a line is left overfull.
 \setlength{\emergencystretch}{2em}
-% Paragraphs dense with Lean names, set ragged right with the usual indent.
-\newenvironment{leanpar}
-  {\par\edef\leanparindent{\the\parindent}\raggedright
-   \parindent=\leanparindent\relax}
-  {\par}
+% Lean declarations are listed in Appendix app:lean and cited there and in
+% the text as F1, F2, ..., in the order of first citation.
+\newcounter{leanentry}
+\renewcommand{\theleanentry}{F\arabic{leanentry}}
+\newcommand{\leanref}[1]{\ref{lean:#1}}
+\newenvironment{leanindex}
+  {\begin{list}{}{\setlength{\leftmargin}{2.8em}\setlength{\labelwidth}{2.4em}%
+     \setlength{\labelsep}{0.4em}\setlength{\itemsep}{4pt plus 1pt}%
+     \setlength{\parsep}{0pt}}\raggedright}
+  {\end{list}}
+\newcommand{\leanitem}[3]{\refstepcounter{leanentry}%
+  \item[\theleanentry]\label{lean:#1}#2\par\nopagebreak{\small #3\par}}
 
 \newcommand{\papertitle}{Compositionality and Information Loss in Stellar Resolution}
 
@@ -400,7 +407,9 @@ Section~\ref{sec:conditions} and its lemmas are also proved in Lean, and so
 are rigidity in the tree and finite cases of Section~\ref{sec:conditions},
 hiding adequacy (Theorem~\ref{thm:HA}) on sets, the sufficiency of rigidity
 on counts, Proposition~\ref{prop:H}, and Remark~\ref{rem:adequacy-gives},
-which is on sets. Every Lean proof we cite is on the library's main branch.
+which is on sets. Every Lean proof we cite is on the library's main branch;
+Appendix~\ref{app:lean} lists the declarations, which we cite as F1, F2, and
+so on.
 Section~\ref{sec:formal} gives the status of each result. When we say that
 something was not found in the literature, we mean in the sources searched
 by our survey (Section~\ref{sec:related}).
@@ -470,7 +479,7 @@ uncoloured'' \cite[p.~9]{EngSeiller2022}. Eng's thesis calls a ray
 \emph{objective} ``if it is either uncoloured or it is a coloured ray
 $r = c(r_1, \ldots, r_n)$ such that $c$ is coloured and $r_1, \ldots, r_n$ are
 uncoloured'' \cite[\S48.7, p.~229]{Eng2023}. Definition~\ref{def:rays} keeps
-to this fragment (\lean{ObjectiveRay}, \lean{RawConstellation.Objective}).
+to this fragment (\leanref{kObjectiveRay}).
 Every witness in this paper lies in it.
 
 \begin{definition}[Duality]\label{def:dual}
@@ -491,13 +500,13 @@ If the elements of $A$ are signed colours, a selection may contain $+a$ without
 $-a$. We read selections as sets of colour names, that is, as sets of signed
 colours closed under $\op$, which is how Example~2.13 uses them: ``We have
 $+c(X) \bowtie_{\{c\}} -c(0)$'' \cite[p.~11]{EngSeiller2022}
-(\lean{OpClosed}). Signed selections that are not closed under $\op$ allow a
+(\leanref{kOpClosed}). Signed selections that are not closed under $\op$ allow a
 further failure of confluence, a link that is dual for $A \cup B$ but for
-neither $A$ nor $B$ (\lean{ConfluenceCounterexample.Prefix.theorem3\_18\_fails});
+neither $A$ nor $B$ (\leanref{kConfluenceCounterexamplePrefixtheorem318fails});
 it lies outside our scope.
 
 Duality is symmetric, and no objective ray is dual to itself, since its
-polarity would have to face itself (\lean{not\_dual\_self}). We use one further
+polarity would have to face itself (\leanref{knotdualself}). We use one further
 property throughout.
 
 \begin{fact}[Duality descends from instances]\label{fact:F1}
@@ -580,7 +589,7 @@ graph without loop on vertices and without multiple edges between two
 vertices)'' \cite[p.~13]{EngSeiller2022}, whose vertices are the rays of the
 diagram tagged with their stars. Read with occurrences of rays as vertices,
 this leaves no saturated diagram with an edge
-(\lean{not\_structurallySaturated\_of\_edge}); the other literal readings are
+(\leanref{knotstructurallySaturatedofedge}); the other literal readings are
 analysed in our audit of the sources \cite{TSNoteSources} and contradict
 the paper's own examples of infinite executions. All diagrams in this paper are
 ray-injective.
@@ -602,7 +611,7 @@ $r$ at $v$, the ray $u_\delta(r_v)$ is its \emph{exposed value}.
 
 In ES2022 these are Definitions~2.21 and~2.23, whose unification
 problem \cite[pp.~14--15]{EngSeiller2022} erases colours first, which comes to the same for
-dual objective rays (\lean{DiagramOver.correct2022}). A correct diagram with
+dual objective rays (\leanref{kDiagramOvercorrect2022}). A correct diagram with
 no free port is kept: its actualisation is the empty star $[\,]$. ES2020's
 notion of correctness also asks for a free ray \cite[Def.~25]{EngSeiller2020}.
 
@@ -640,12 +649,12 @@ $A$ is the set of all colour names, and use two presentations.
   ray-injective diagrams over $\Phi$, fix a representative $\delta_\kappa$ with
   principal solution $u_\kappa$. Then $\Ex(\Phi)$ has one star for each class,
   $\act\delta_\kappa$ with its variables renamed apart
-  (\lean{rayInjectiveExecutionRaw}). The ray at the position of a free port
+  (\leanref{krayInjectiveExecutionRaw}). The ray at the position of a free port
   with template $r$ is $u_\kappa(r)$; we say that $r$ is its template.
 \item \emph{As a set of entries.} An \emph{entry} is a star up to renaming of
   variables and reordering of rays. The entries of $\Ex(\Phi)$ are those of the
   stars $\act\delta$ for correct saturated $\delta$
-  (\lean{rayInjectiveExecutionEntries}).
+  (\leanref{krayInjectiveExecutionEntries}).
 \end{enumerate}
 We write $\Cl(\Phi)$ for the set of classes of correct saturated ray-injective
 diagrams over $\Phi$, so that $\Ex(\Phi)$ has one star for each element of
@@ -719,8 +728,7 @@ executions differ. The thesis's example above is of the same kind.
 We say that $\Ex(\Phi)$ is \emph{finite} when $\Cl(\Phi)$ is finite. A finite set
 of entries is not enough for what follows: the star $[+b(X), -b(X)]$ has
 infinitely many classes, its cyclic covers, and the single entry $[\,]$
-(\lean{CyclicCoversExamples.loop\_not\_finiteClasses},
-\lean{CyclicCoversExamples.loop\_singleEntry}).
+(\leanref{kCyclicCoversExamplesloopnotfiniteClasses}).
 \end{remark}
 
 \subsection{Two facts about solutions and cycles}\label{sec:facts}
@@ -964,31 +972,26 @@ position~2 with $d$, or the converse, gives two classes.
 \end{example}
 
 % Ragged right: the long Lean names leave justified lines too loose.
-\begin{leanpar}
 These examples are checked by hand, and by bounded enumeration, in the
 project's notes \cite{TSNoteCMP}. In Lean, the triples $A'$ and $B$
-(\lean{AssociativityWithoutSharingCounterexample.competitionClassesNotAssoc\_holds},
-\lean{AssociativityWithoutSharingCounterexample.stuckNotAssoc\_holds}) give
+(\leanref{kAssociativityWithoutSharingCounterexamplecompetitionNotAssocholds}) give
 items~1 of Example~\ref{ex:competition} and~2 of Example~\ref{ex:eligibility} as
 failures of associativity, the constellations of
-\lean{SharedRayCounterexample.lemma3\_17\_fails} give the consumption example,
-and those of \lean{LocatedBehavioursExamples.adjunction\_fails} the
+\leanref{kSharedRayCounterexamplelemma317fails} give the consumption example,
+and those of \leanref{kLocatedBehavioursExamplesadjunctionfails} the
 instantiation example, where Lean proves that $U$ has exactly one class and $S$
 does not. The automorphism groups of the covers of the loop
 $[+b(X), -b(X)]$ are cyclic
-(\lean{WitnessSymmetry.loopCoverAutCyclic\_holds}, in the library's
+(\leanref{kWitnessSymmetryloopCoverAutCyclicholds}, in the library's
 experiments). Example~\ref{ex:competition}(2) and the two separations of
 Section~\ref{sec:irredundance} are rows 2, 5 and~6 of
 Table~\ref{tab:irredundance}. For each, Lean proves that the conditions hold
 and fail as the row says, and that the row's differing entry is an entry of
 one side and not of the other
-(\lean{StagedExecutionWitnesses.separationIrredundant\_holds},
-\lean{StagedExecutionWitnesses.exposedLinkableIrredundant\_holds},
-\lean{StagedExecutionWitnesses.partnersSurviveIrredundant\_holds}). Of
+(\leanref{kStagedExecutionWitnessesseparationIrredundantholds}). Of
 Example~\ref{ex:symmetry}, Lean proves only that the expansion is not
-injective (\lean{StagedExecutionWitnesses.rigidIrredundant\_holds}); its
+injective (\leanref{kStagedExecutionWitnessesrigidIrredundantholds}); its
 multiplicities are checked by hand and by bounded enumeration only.
-\end{leanpar}
 % Lean at main 5991ff9d (landed with PR 594, record 7533626445). Record
 % 7524947836 names
 % "the witnesses W1-W3 for (Sep), (L1) and (L2)" on the Lean track; PR 594
@@ -1001,10 +1004,10 @@ $[+a(X), +b(X)] \uplus [-b(0)] \uplus [-a(Y), +c(Y)] \uplus [-c(1)]$, executing 
 leaves $[+a(0)] \uplus [-a(1)]$, which no longer link, while executing everything
 at once gives no class, since the one saturated diagram needs $X = 0$, $X = Y$
 and $Y = 1$: this is instantiation
-(\lean{PreExecutionCounterexample.theorem3\_18\_fails}). Another constellation
+(\leanref{kPreExecutionCounterexampletheorem318fails}). Another constellation
 has two staged classes that expand to one class, through an automorphism of a
 $2$-cycle: witness symmetry
-(\lean{MultiplicityCounterexample.theorem3\_18\_fails}).
+(\leanref{kMultiplicityCounterexampletheorem318fails}).
 
 \begin{remark}[Mechanisms without disagreement]\label{rem:coincidence}
 A mechanism can be present while the two sides agree. In
@@ -1037,14 +1040,14 @@ particular readings are listed at the end of this section, not in the table.
 
 \begingroup
 \small
-\begin{longtable}{@{}L{0.16\textwidth}L{0.13\textwidth}L{0.25\textwidth}L{0.33\textwidth}@{}}
+\begin{longtable}{@{}L{0.17\textwidth}L{0.16\textwidth}L{0.42\textwidth}L{0.12\textwidth}@{}}
 \toprule
-Statement & Premise & Witness and mechanism & Lean (main 5991ff9d) \\
+Statement & Premise & Witness and mechanism & Lean \\
 \midrule
 \endfirsthead
 \multicolumn{4}{@{}l}{\emph{Table~\ref{tab:audit}, continued}} \\
 \toprule
-Statement & Premise & Witness and mechanism & Lean (main 5991ff9d) \\
+Statement & Premise & Witness and mechanism & Lean \\
 \midrule
 \endhead
 \bottomrule
@@ -1063,13 +1066,12 @@ ES2022 Lemma~3.17 (p.~28) & Def.~3.15$^\dagger$; at $\Phi' = \emptyset$ for
   the colour-bracketing witnesses &
   $[+c] \uplus [-c]$ against $[-c]$: consumption; the colour-bracketing
   witnesses above: instantiation, witness symmetry &
-  \lean{SharedRayCounterexample.lemma3\_17\_fails},
-  \lean{PreExecutionCounterexample.lemma3\_17\_fails},
-  \lean{MultiplicityCounterexample.lemma3\_17\_fails} \\
+  \leanref{kSharedRayCounterexamplelemma317fails};
+  \leanref{kPreExecutionCounterexamplelemma317fails} \\
 ES2022 Thm.~3.18 (p.~29) & unbound $\Phi'$; the proof sets $\Phi' := \emptyset$ &
   instantiation; witness symmetry &
-  \lean{PreExecutionCounterexample.theorem3\_18\_fails},
-  \lean{MultiplicityCounterexample.theorem3\_18\_fails} \\
+  \leanref{kPreExecutionCounterexampletheorem318fails};
+  \leanref{kMultiplicityCounterexampletheorem318fails} \\
 Thesis Lemma~64.9 (p.~302), Thm.~64.10 (p.~304) & \S64.7$^\dagger$ at
   $\Phi' = \emptyset$; none &
   as for Thm.~3.18 & as for Thm.~3.18 \\
@@ -1079,60 +1081,41 @@ ES2022 Lemma~5.2 (p.~45) & Def.~3.15$^\dagger$ &
   $\perp^R$ alone, on sets; $K \uplus [d]$ against $[-e]$: drop-out, for $\perp^1$
   and $\perp^R$ in both counts; $G \uplus K$ against $[-b, -b', -e]$: drop-out, for
   $\perp^{\mathrm{fin}}$ in both counts &
-  \lean{SharedRayCounterexample.lemma5\_2\_fails},
-  \lean{TrefoilCounterexample.lemma5\_2\_roots\_fails\_holds};
-  \lean{TrefoilCounterexample.lemma5\_2\_roots\_fails\_twoColour\_holds};
-  \lean{TrefoilCounterexample.lemma5\_2\_oneClasses\_fails\_holds},
-  \lean{TrefoilCounterexample.lemma5\_2\_rootsClasses\_fails\_holds},
-  \lean{TrefoilCounterexample.lemma5\_2\_dropOut\_sets};
-  \lean{StuckStarCounterexample.lemma5\_2\_fails},
-  \lean{StuckStarCounterexample.lemma5\_2\_fails\_classes} \\
+  \leanref{kSharedRayCounterexamplelemma52fails} \\
 ES2022 Lemma~5.12 (p.~48) & none &
   the same, through behaviours &
-  \lean{BehavioursExamples.sharedRay\_lemma5\_12\_fails},
-  \lean{BehavioursClassesExamples.finClasses\_lemma5\_12\_fails},
-  \lean{BehavioursClassesExamples.oneClasses\_lemma5\_12\_fails},
-  \lean{StuckStarCounterexample.lemma5\_12\_fails},
-  \lean{StuckStarCounterexample.lemma5\_12\_fails\_classes} \\
+  \leanref{kBehavioursExamplessharedRaylemma512fails} \\
 ES2022 Thm.~5.20 (p.~50) & Def.~3.15$^\dagger$ &
   $([+c], [-c], [-c])$: consumption; $A = ([-c], [+c] \uplus [-c], G)$ and $A'$:
   competition; $B = ([-e], K, G)$: drop-out &
-  \lean{AssociativityCounterexample.associativity\_fails},
-  \lean{AssociativityWithoutSharingCounterexample.competitionNotAssoc\_holds},
-  \lean{AssociativityWithoutSharingCounterexample.competitionClassesNotAssoc\_holds},
-  \lean{AssociativityWithoutSharingCounterexample.stuckNotAssoc\_holds} \\
+  \leanref{kAssociativityCounterexampleassociativityfails};
+  \leanref{kAssociativityWithoutSharingCounterexamplecompetitionNotAssocholds} \\
 ES2022 Thm.~5.21 (p.~50) & Def.~3.15$^\dagger$ &
   $([+c], [-c], [-c])$: consumption, for $\perp^1$ on sets; $([-e], K, G)$ for
   $\perp^1$, $([-e], K, [d])$ for $\perp^R$ and $([+f, -f, -e], K, \emptyset)$
   for $\perp^{\mathrm{fin}}$: drop-out, in both counts, with an inert third
   party &
-  \lean{AssociativityCounterexample.trefoil\_fails};
-  \lean{TrefoilCounterexample.trefoil\_one\_fails\_holds},
-  \lean{TrefoilCounterexample.trefoil\_roots\_fails\_holds},
-  \lean{TrefoilCounterexample.trefoil\_fin\_fails\_holds} \\
+  \leanref{kAssociativityCounterexampletrefoilfails};
+  \leanref{kTrefoilCounterexampletrefoilonefailsholds} \\
 ES2022 Cor.~5.22 (p.~51) & Def.~3.15$^\dagger$ &
   $([+c], [-c], [-c])$, on sets, and
   $([+c, +d],\allowbreak [-c],\allowbreak [-c, -d])$: consumption; the
   instantiation example: instantiation &
-  \lean{AdjunctionCounterexample.Sets.adjunction\_fails},
-  \lean{AdjunctionCounterexample.Classes.adjunction\_fails\_fin},
-  \lean{AdjunctionCounterexample.Classes.adjunction\_fails\_one},
-  \lean{LocatedBehavioursExamples.adjunction\_fails} \\
+  \leanref{kAdjunctionCounterexampleSetsadjunctionfails};
+  \leanref{kLocatedBehavioursExamplesadjunctionfails} \\
 Thesis \S69.43 (p.~330) & \S64.7$^\dagger$ &
-  $A$, $A'$, $B$ & as for Thm.~5.20, the last three \\
+  $A$, $A'$, $B$ & \leanref{kAssociativityWithoutSharingCounterexamplecompetitionNotAssocholds} \\
 Thesis \S69.44 (p.~331) & \S64.7$^\dagger$ &
   $([-e], K, G)$ for $\perp^1$, $([-e], K, [d])$ for $\perp^R$ and
   $([+f, -f, -e], K, \emptyset)$ for $\perp^{\mathrm{fin}}$: drop-out, in both
   counts, with an inert third party &
-  as for Thm.~5.21, the last three \\
+  \leanref{kTrefoilCounterexampletrefoilonefailsholds} \\
 Thesis \S69.46 (p.~331) & \S64.7$^\dagger$, read over
   $\Phi_a \uplus \Phi_b$ & as for Cor.~5.22, except that $([+c], [-c], [-c])$
   separates the two sides only on sets, while the thesis counts classes
   (\S\S69.3--69.4) &
-  \lean{TrefoilCounterexample.adjunction69\_46\_fails\_holds}, for the two
-  consumption triples, with no link across $\Phi_a$ and $\Phi_b$ as a
-  surrogate for the premise; for the instantiation example, as for
-  Cor.~5.22 \\
+  \leanref{kTrefoilCounterexampleadjunction6946failsholds};
+  \leanref{kLocatedBehavioursExamplesadjunctionfails} \\
 \end{longtable}
 \endgroup
 % Lean's W (TrefoilCounterexample.starW) is [+b, -b, -e], over the signature
@@ -1191,7 +1174,7 @@ triples of Table~\ref{tab:audit}, the third constellation links nothing
 outside itself or is empty, so no ray is reachable from all three, whether
 reachability is read with walks, paths or single links. Lean proves that the
 third constellation is inert
-(\lean{AssociativityWithoutSharingCounterexample.ThirdInert}); that this
+(\leanref{kAssociativityWithoutSharingCounterexampleThirdInert}); that this
 empties the set of \S64.7 is our reading. The two-party premise of \S69.46,
 $\Cap_C(\Phi_a, \Phi_b) = \emptyset$, read over $\Phi_a \uplus \Phi_b$ as its
 notation suggests, holds for the witnesses of Corollary~5.22 under every
@@ -1199,7 +1182,7 @@ reading, since their $\Phi_a$ and $\Phi_b$ do not link to each other
 \cite{TSNoteSources}; read over $\Phi_f \uplus \Phi_a \uplus \Phi_b$ with
 walks, it would exclude them. For the two consumption triples Lean proves that
 no ray of $\Phi_a$ is dual to a ray of $\Phi_b$
-(\lean{RawConstellation.NoLinkAcross}),
+(\leanref{kRawConstellationNoLinkAcross}),
 again as a surrogate for the premise. Two-party premises are delicate in
 general: read with walks, a single link between $\Phi$ and $\Phi'$ makes both of
 its rays shared, so the premise forbids all interaction between the parties.
@@ -1728,7 +1711,7 @@ star, and $\alpha(e)$ is an edge between $u$ and $w$, hence $e$ itself, as a
 tree has no parallel edges. Since $\alpha$ preserves positions, $\alpha(e)$
 occupies the ports $(w, i)$ and $(u, j)$; so $i = j$, and the two ends of $e$
 carry the same template $r$. Then $r \dual r$, which is impossible for an
-objective ray (\lean{not\_dual\_self}).
+objective ray (\leanref{knotdualself}).
 \end{proof}
 
 \begin{proposition}[Rigidity from finiteness]\label{prop:rig-finite}
@@ -1886,7 +1869,7 @@ witness fails the rigidity hypothesis.
 
 \begin{remark}[The library's hypotheses]\label{rem:library-confluence}
 The library proves colour-staged confluence on sets of entries
-(\lean{rayInjectiveExecutionEntries\_confluence}) under two hypotheses for
+(\leanref{krayInjectiveExecutionEntriesconfluence}) under two hypotheses for
 each order of the stages: \emph{semantic separation}, that executing for the
 first selection only renames the free rays coloured in the second, and
 \emph{normalisation}, that every star lies in a class for the first
@@ -2035,7 +2018,7 @@ failures on sets are failures of \Lc, by drop-out or instantiation.
 The library already proves a form of partial pre-execution with a second
 constellation $\Phi'$, on sets of entries, when no ray of $\Phi'$ has a colour
 in the first stage's selection, under semantic separation and normalisation
-(\lean{rayInjectiveExecutionEntries\_expansion\_disjointUnion}). When the
+(\leanref{krayInjectiveExecutionEntriesexpansiondisjointUnion}). When the
 internal links of $\Psi$ use only colours that no ray of $\Psi'$ has, that
 theorem, with those colours as the first stage's selection, gives the
 faithfulness of the star bracketing on sets, under its hypotheses: then
@@ -2052,8 +2035,7 @@ conditions that are irredundant (Proposition~\ref{prop:irredundance}).
 % with Psi' only other colours", was weaker than the theorem's hypothesis.
 The library also proves associativity, the trefoil property and the
 adjunction on colour-separated linear pairs, where each ray has at most one
-partner (\lean{Locations.LinearPair.executionAssoc\_entries},
-\lean{Locations.LinearPair.trefoil\_orthogonalFin}). A sketch in one of the
+partner (\leanref{kLocationsLinearPairexecutionAssocentries}). A sketch in one of the
 project's notes \cite[Section~9.1]{TSSpec}, not checked here, argues that
 items~(1) and~(3) of Corollary~\ref{cor:surjection} subsume the results on
 entries and on counts for linear pairs. Colour separation with at
@@ -2940,7 +2922,7 @@ Section~\ref{sec:public-links}. Under the library's hypotheses, semantic
 separation and normalisation for $B$, labels and support are redundant, and
 plain and enriched execution agree: semantic separation guards against
 instantiation, and normalisation against drop-out. This explains the library's
-theorem (\lean{rayInjectiveExecutionEntries\_expansion\_disjointUnion};
+theorem (\leanref{krayInjectiveExecutionEntriesexpansiondisjointUnion};
 Proposition~\ref{prop:redundancy}).
 % status: the counterexample: hand, reported (SPEC, record 7527128604, the
 % note's Section 9.2), recomputed by hand by MS (no record), and computed
@@ -4150,8 +4132,6 @@ experimental proof of concept.
 
 \subsection{What is formalised}\label{sec:lean}
 
-% Ragged right: the long Lean names leave justified lines too loose.
-\begin{leanpar}
 The reconstruction of Section~\ref{sec:calculus} is formalised in Lean~4, in the
 library that accompanies this paper \cite{TSRepo}: objective rays and
 constellations, selections closed under $\op$, ray-injective diagrams,
@@ -4161,17 +4141,16 @@ actualisations and as a set of entries. The witnesses of
 Section~\ref{sec:obstructions} are proved against these definitions. The
 library also proves positive results that this paper uses or extends:
 colour-staged confluence on sets of entries under semantic separation and
-normalisation (\lean{rayInjectiveExecutionEntries\_confluence}), pre-execution
+normalisation (\leanref{krayInjectiveExecutionEntriesconfluence}), pre-execution
 with a second constellation that avoids the first stage's colours
-(\lean{rayInjectiveExecutionEntries\_expansion\_disjointUnion}), and
+(\leanref{krayInjectiveExecutionEntriesexpansiondisjointUnion}), and
 associativity and the trefoil property for colour-separated linear pairs
-(\lean{Locations.LinearPair.executionAssoc\_entries},
-\lean{Locations.LinearPair.trefoil\_orthogonalFin}).
-\end{leanpar}
+(\leanref{kLocationsLinearPairexecutionAssocentries}).
 
 Tables~\ref{tab:corr-a} and~\ref{tab:corr-b} give the status of each result.
-``Lean'' names a declaration on the main branch of the library
-\cite{TSRepo} at commit \texttt{5991ff9d}; every Lean proof we cite is there.
+``Lean'' gives entries of the index of Lean declarations in
+Appendix~\ref{app:lean}, all on the main branch of the library \cite{TSRepo}
+at commit \texttt{5991ff9d}.
 ``Hand proof, checked by the coordinator'' means a proof on paper by one of the
 project's agents that the project's coordinator checked by hand; ``hand'' alone
 means a proof on paper not yet checked, and ``hand, reported'' a proof given
@@ -4243,14 +4222,14 @@ Definition~\ref{def:hiding} fixes one.
 
 \begingroup
 \small
-\begin{longtable}{@{}L{0.30\textwidth}L{0.30\textwidth}L{0.32\textwidth}@{}}
+\begin{longtable}{@{}L{0.30\textwidth}L{0.50\textwidth}L{0.12\textwidth}@{}}
 \toprule
-Result & Status & Lean declaration \\
+Result & Status & Lean \\
 \midrule
 \endfirsthead
 \multicolumn{3}{@{}l}{\emph{Table~\ref{tab:corr-a}, continued}} \\
 \toprule
-Result & Status & Lean declaration \\
+Result & Status & Lean \\
 \midrule
 \endhead
 \bottomrule
@@ -4260,67 +4239,62 @@ Result & Status & Lean declaration \\
 to~\ref{sec:conditions}.}
 \label{tab:corr-a}
 \endlastfoot
-Fact~\ref{fact:F1} & Lean & \lean{SourceDualDescent.dual\_of\_subst} \\
+Fact~\ref{fact:F1} & Lean & \leanref{kSourceDualDescentdualofsubst} \\
 Fact~\ref{fact:sat} & Lean &
-  \lean{rayInjectiveSaturated\_iff\_freePort\_not\_linkable} \\
+  \leanref{krayInjectiveSaturatedifffreePortnotlinkable} \\
 Fact~\ref{fact:F2}(1) & Lean &
-  \lean{ScopedEquation.PrincipalFamilySolution.factor\_substAcross} \\
+  \leanref{kScopedEquationPrincipalFamilySolutionfactorsubstAcross} \\
 Fact~\ref{fact:F2}(2) & standard; proved in the text & --- \\
 Fact~\ref{fact:F3} & Lean &
-  \lean{RawConstellation.not\_finiteClasses\_of\_onCycle} \\
+  \leanref{kRawConstellationnotfiniteClassesofonCycle} \\
 Corollary~\ref{cor:exposed} & hand proof, checked by the coordinator & --- \\
-Lemma~\ref{lem:stuck} & Lean & \lean{StuckStarCounterexample.K\_stuck} \\
+Lemma~\ref{lem:stuck} & Lean & \leanref{kStuckStarCounterexampleKstuck} \\
 Examples~\ref{ex:competition}(1) and~\ref{ex:eligibility} & Lean, as failures of
-  associativity, pre-execution or adjunction & as listed in
-  Section~\ref{sec:mechanisms} \\
+  associativity, pre-execution or adjunction &
+  \leanref{kAssociativityWithoutSharingCounterexamplecompetitionNotAssocholds}, \leanref{kSharedRayCounterexamplelemma317fails}, \leanref{kLocatedBehavioursExamplesadjunctionfails} \\
 Example~\ref{ex:competition}(2) & Lean, that $[\,]$ is an entry of $U$ and
   not of $S$ (row~2 of Table~\ref{tab:irredundance}) &
-  \lean{StagedExecutionWitnesses.separationIrredundant\_holds} \\
+  \leanref{kStagedExecutionWitnessesseparationIrredundantholds} \\
 Example~\ref{ex:symmetry} & hand proof, checked by the coordinator; bounded
-  enumeration & cyclic automorphisms of the loop's covers:
-  \lean{WitnessSymmetry.loopCoverAutCyclic\_holds} \\
+  enumeration; Lean, that the covers of the loop have cyclic automorphism
+  groups & \leanref{kWitnessSymmetryloopCoverAutCyclicholds} \\
 Table~\ref{tab:audit} & Lean; premises marked with a dagger read by hand,
-  with Lean surrogates for \S64.7 & as listed in the table \\
+  with Lean surrogates for \S64.7 & in Table~\ref{tab:audit} \\
 Lemmas~\ref{lem:expansion} and~\ref{lem:contraction} & hand proof, checked by
   the coordinator, re-derived by a second agent; Lean &
-  \lean{stagedExpansionLift\_holds}, \lean{stagedContractionLift\_holds} \\
+  \leanref{kstagedExpansionLiftholds} \\
 Theorem~\ref{thm:surjection} & hand proof, checked by the coordinator; Lean &
-  \lean{stagedExpansionSurjective\_holds},
-  \lean{stagedExpansionBijective\_holds} \\
+  \leanref{kstagedExpansionSurjectiveholds} \\
 Corollary~\ref{cor:surjection} & hand proof, checked by the coordinator; Lean,
-  item~(2) as a surjection $S_e \to U_e$ & \lean{stagedEntriesAgree\_holds},
-  \lean{stagedExpansionSurjectivePerEntry\_holds},
-  \lean{stagedExpansionBijectivePerEntry\_holds} \\
+  item~(2) as a surjection $S_e \to U_e$ & \leanref{kstagedEntriesAgreeholds} \\
 Corollary~\ref{cor:inclusions} & hand proof, checked by the coordinator,
-  re-derived by a second agent; immediate from the two lemmas, in Lean & as for
-  Lemmas~\ref{lem:expansion} and~\ref{lem:contraction} \\
+  re-derived by a second agent; immediate from the two lemmas, in Lean &
+  \leanref{kstagedExpansionLiftholds} \\
 Proposition~\ref{prop:split} & hand proof, checked by the coordinator; Lean
   for item~(1) and the injectivity under \Rig{} in item~(2) &
-  \lean{stagedContractionInjectivePerEntry\_holds},
-  \lean{stagedExpansionInjectivePerEntry\_holds} \\
+  \leanref{kstagedContractionInjectivePerEntryholds} \\
 Lemma~\ref{lem:rigidity} & hand proof, checked by the coordinator; Lean,
   over every constellation, objective or not &
-  \lean{DiagramOverIsomorphism.eq\_refl\_of\_not\_onCycle} \\
+  \leanref{kDiagramOverIsomorphismeqreflofnotonCycle} \\
 Proposition~\ref{prop:rig-finite} & hand proof, checked by the coordinator;
-  Lean, both cases, without objectivity & \lean{stagedRigidOfFinite},
-  \lean{stagedRigidOfUnionFinite} \\
+  Lean, both cases, without objectivity & \leanref{kstagedRigidOfFinite} \\
 Corollary~\ref{cor:finite} & hand proof, checked by the coordinator; Lean,
   as a bijection $S_e \to U_e$ for every entry $e$ &
-  \lean{stagedExpansionBijectiveOfFinite} \\
+  \leanref{kstagedExpansionBijectiveOfFinite} \\
 Proposition~\ref{prop:instantiation} & hand proof, checked by the coordinator;
-  Lean & \lean{stagedConditionsOfInstances\_holds} \\
+  Lean & \leanref{kstagedConditionsOfInstancesholds} \\
 Proposition~\ref{prop:hbr}, Corollary~\ref{cor:ground} & hand proof, checked by
   the coordinator; \Inst{} for ground $\Psi$: Lean &
-  \lean{groundInstancesKeepLinks\_holds} \\
+  \leanref{kgroundInstancesKeepLinksholds} \\
 Proposition~\ref{prop:colour} & hand proof, checked by the coordinator &
-  compare \lean{rayInjectiveExecutionEntries\_confluence} \\
+  compare \leanref{krayInjectiveExecutionEntriesconfluence} \\
 Remark~\ref{rem:library-confluence} & hand proof, checked by the coordinator,
   with the library's hypotheses read in Lean &
-  compare \lean{rayInjectiveExecutionEntries\_confluence} \\
+  compare \leanref{krayInjectiveExecutionEntriesconfluence} \\
 Proposition~\ref{prop:irredundance} & rows 1 to 6: Lean; row 7: that the
   expansion is not injective, Lean, and its counts, hand proof, checked by
   the coordinator, and computed &
-  as listed after the proposition \\
+  \leanref{kAssociativityWithoutSharingCounterexamplecompetitionNotAssocholds}, \leanref{kLocatedBehavioursExamplesadjunctionfails}, \leanref{kStagedExecutionWitnessesseparationIrredundantholds}, \leanref{kStagedExecutionWitnessesrigidIrredundantholds} \\
 Proposition~\ref{prop:classification} & hand proof, checked by the coordinator &
   --- \\
 \end{longtable}
@@ -4328,14 +4302,14 @@ Proposition~\ref{prop:classification} & hand proof, checked by the coordinator &
 
 \begingroup
 \small
-\begin{longtable}{@{}L{0.30\textwidth}L{0.30\textwidth}L{0.32\textwidth}@{}}
+\begin{longtable}{@{}L{0.30\textwidth}L{0.50\textwidth}L{0.12\textwidth}@{}}
 \toprule
-Result & Status & Lean declaration \\
+Result & Status & Lean \\
 \midrule
 \endfirsthead
 \multicolumn{3}{@{}l}{\emph{Table~\ref{tab:corr-b}, continued}} \\
 \toprule
-Result & Status & Lean declaration \\
+Result & Status & Lean \\
 \midrule
 \endhead
 \bottomrule
@@ -4347,21 +4321,13 @@ and~\ref{sec:limits}.}
 \endlastfoot
 Proposition~\ref{prop:embedding} & hand proof, checked by the coordinator and
   by an adversarial check; Lean, for every constellation, objective or not &
-  \lean{EnrichedObject.embedDiagrams}, \lean{EnrichedObject.embedClasses},
-  \lean{EnrichedObject.embedEntries},
-  \lean{EnrichedObject.embedResidualLabels},
-  \lean{EnrichedObject.embed\_disjointUnion},
-  \lean{EnrichedObject.embedUnionExecution} \\
+  \leanref{kEnrichedObjectembedDiagrams} \\
 Proposition~\ref{prop:enrichment-hiding}, Lemmas~\ref{lem:pruning}
   and~\ref{lem:support-after-hiding} & hand proof, checked by the coordinator
   and by an adversarial check, with uncoloured templates inert & --- \\
 Theorem~\ref{thm:HA} & hand proof, checked by the coordinator and by an
   adversarial check; Lean: (1), and, of (3), the sufficiency of \RigP{A}{B}
-  and the tree and finite cases & \lean{hidingExpansionClassSurjective},
-  \lean{hidingEntriesAgree}, \lean{hidingExpansionSurjectivePerEntry},
-  \lean{HidingRigidity.expansionClass\_injective},
-  \lean{hidingExpansionBijectivePerEntry}, \lean{hidingCountsOfRigid},
-  \lean{hidingRigidOfTrees}, \lean{hidingTreesOfFinite} \\
+  and the tree and finite cases & \leanref{khidingExpansionClassSurjective} \\
 Remark~\ref{rem:rig-not-necessary} & hand proof, checked by the coordinator
   and by an adversarial check & --- \\
 Corollaries~\ref{cor:T7} and~\ref{cor:N2} & instances of
@@ -4373,26 +4339,22 @@ Proposition~\ref{prop:coherence}, Remark~\ref{rem:counting-obstruction} & hand
 Theorem~\ref{thm:algebra} & hand proof, checked by the coordinator and by an
   adversarial check, which corrected idempotence in (vi); of (ii), the
   congruence of $\equivE$ for hiding: Lean &
-  \lean{EnrichedObject.ContextEquivE.hide},
-  \lean{EnrichedObject.ContextEquivE.hide\_colour} \\
+  \leanref{kEnrichedObjectContextEquivEhide} \\
 Example~\ref{ex:enriched}(3), Example~\ref{ex:hiding-twice} & computed, and
   checked by hand by the coordinator & --- \\
 Example~\ref{ex:enriched}(1) and~(2) & hand, checked by the coordinator; of
   (1), with $\Exh_P(\Psi)$ as computed by hand, that $[d]$ is the only class
-  against $\iota(T)$: Lean & \lean{EnrichedExample.class\_eq\_dClass} \\
+  against $\iota(T)$: Lean & \leanref{kEnrichedExampleclasseqdClass} \\
 Remark~\ref{rem:adequacy-gives} & immediate from Theorem~\ref{thm:HA},
   checked by the coordinator; Lean &
-  \lean{EnrichedObject.hide\_hide\_entriesAgree},
-  \lean{EnrichedObject.hide\_hide\_contextEquivE},
-  \lean{EnrichedObject.ContextEquivE.hide},
-  \lean{EnrichedObject.ContextEquivE.hide\_colour} \\
+  \leanref{kEnrichedObjecthidehideentriesAgree};
+  \leanref{kEnrichedObjectContextEquivEhide} \\
 Labels and sharing (Section~\ref{sec:representations}) & hand proof, checked by
   the coordinator and by an adversarial check & --- \\
 Proposition~\ref{prop:H} & an instance of Theorem~\ref{thm:HA}, checked by
   the coordinator and by an adversarial check; Lean, the counts as a
   bijection for each entry &
-  \lean{EnrichedObject.entries\_hide\_embed\_union},
-  \lean{EnrichedObject.classesWithEntry\_hide\_embed\_union} \\
+  \leanref{kEnrichedObjectentrieshideembedunion} \\
 Theorem~\ref{thm:stubs} & hand proof, checked by the coordinator & --- \\
 Propositions~\ref{prop:plain-residuals}, \ref{prop:gadget}
   and~\ref{prop:redundancy}, Corollary~\ref{cor:plain-contexts}, N1-obs &
@@ -4676,7 +4638,7 @@ same correct saturated diagrams for $A \cup B$, with the same residual values.
 So Proposition~\ref{prop:H} gives
 $\Ex_{A \cup B}(\Ex_B(\Phi) \uplus \Phi') \eqE \Ex_{A \cup B}(\Phi \uplus \Phi')$,
 which is the library's theorem
-(\lean{rayInjectiveExecutionEntries\_expansion\_disjointUnion}).
+(\leanref{krayInjectiveExecutionEntriesexpansiondisjointUnion}).
 \end{proposition}
 % status: hand proof by the coordinator (2026-12-09) of the note's Proposition
 % 9.3 (TSSpec, reported in record 7527128604).
@@ -4865,5 +4827,115 @@ $W_2 = Z_2$. So for odd $k$ the union has the entry
 $[m(Z_1, Z_2), n(Z_2, Z_1)]$, and the executed sides do not.
 % status: hand proof by the coordinator (2026-12-09) of SPEC's reported
 % computations (TSSpec, record 7527128604).
+
+\section{Lean declarations}\label{app:lean}
+The declarations below are on the main branch of the library \cite{TSRepo}
+at commit \texttt{5991ff9d}. The text cites them by the numbers on the left,
+which follow the order of first citation. Each entry says what the text uses
+the declarations for; Tables~\ref{tab:corr-a} and~\ref{tab:corr-b} say how
+much of each result they cover.
+
+\begin{leanindex}
+\leanitem{kObjectiveRay}{Objective rays and objective constellations, the fragment of Definition~\ref{def:rays}.}
+  {\lean{ObjectiveRay}, \lean{RawConstellation.Objective}}
+\leanitem{kOpClosed}{Selections closed under $\op$ (Section~\ref{sec:rays}).}
+  {\lean{OpClosed}}
+\leanitem{kConfluenceCounterexamplePrefixtheorem318fails}{With signed selections that are not closed under $\op$, a link that is dual for $A \cup B$ but for neither $A$ nor $B$ gives a further failure of ES2022's Theorem~3.18 (Section~\ref{sec:rays}).}
+  {\lean{ConfluenceCounterexample.Prefix.theorem3\_18\_fails}}
+\leanitem{knotdualself}{No objective ray is dual to itself.}
+  {\lean{not\_dual\_self}}
+\leanitem{knotstructurallySaturatedofedge}{Read with occurrences of rays as vertices, ES2022's condition that the ray linking graph be simple leaves no saturated diagram with an edge (Section~\ref{sec:diagrams}).}
+  {\lean{not\_structurallySaturated\_of\_edge}}
+\leanitem{kDiagramOvercorrect2022}{ES2022's correctness, whose unification problem erases colours first; for dual objective rays it comes to the same as Definition~\ref{def:correct}.}
+  {\lean{DiagramOver.correct2022}}
+\leanitem{krayInjectiveExecutionRaw}{Execution as a constellation, one star for each class (Definition~\ref{def:execution}(1)).}
+  {\lean{rayInjectiveExecutionRaw}}
+\leanitem{krayInjectiveExecutionEntries}{Execution as a set of entries (Definition~\ref{def:execution}(2)).}
+  {\lean{rayInjectiveExecutionEntries}}
+\leanitem{kCyclicCoversExamplesloopnotfiniteClasses}{The star $[+b(X), -b(X)]$ has infinitely many classes and the single entry $[\,]$ (Remark~\ref{rem:finite}).}
+  {\lean{CyclicCoversExamples.loop\_not\_finiteClasses}, \lean{CyclicCoversExamples.loop\_singleEntry}}
+\leanitem{kAssociativityWithoutSharingCounterexamplecompetitionNotAssocholds}{The triples $A$ and $A'$ (competition) and $B$ (drop-out) as failures of associativity: ES2022's Theorem~5.20 and the thesis's \S69.43 (Table~\ref{tab:audit}). Through $A'$ and $B$ they give Examples~\ref{ex:competition}(1) and~\ref{ex:eligibility}(2), and rows~1 and~3 of Table~\ref{tab:irredundance}.}
+  {\lean{AssociativityWithoutSharingCounterexample.competitionNotAssoc\_holds}, \lean{AssociativityWithoutSharingCounterexample.competitionClassesNotAssoc\_holds}, \lean{AssociativityWithoutSharingCounterexample.stuckNotAssoc\_holds}}
+\leanitem{kSharedRayCounterexamplelemma317fails}{The consumption example, $[+c] \uplus [-c]$ against $[-c]$, as a failure of ES2022's Lemma~3.17 (Section~\ref{sec:mechanisms}, Table~\ref{tab:audit}).}
+  {\lean{SharedRayCounterexample.lemma3\_17\_fails}}
+\leanitem{kLocatedBehavioursExamplesadjunctionfails}{The instantiation example as a failure of the adjunction: $U$ has exactly one class and $S$ does not. It serves ES2022's Corollary~5.22 and the thesis's \S69.46 (Table~\ref{tab:audit}) and row~4 of Table~\ref{tab:irredundance}.}
+  {\lean{LocatedBehavioursExamples.adjunction\_fails}}
+\leanitem{kWitnessSymmetryloopCoverAutCyclicholds}{The automorphism groups of the covers of the loop $[+b(X), -b(X)]$ are cyclic (Example~\ref{ex:symmetry}); in the library's experiments.}
+  {\lean{WitnessSymmetry.loopCoverAutCyclic\_holds}}
+\leanitem{kStagedExecutionWitnessesseparationIrredundantholds}{Rows 2, 5 and~6 of Table~\ref{tab:irredundance}, in this order: the conditions hold and fail as the row says, and the row's differing entry is an entry of one side and not of the other. Row~2 is Example~\ref{ex:competition}(2).}
+  {\lean{StagedExecutionWitnesses.separationIrredundant\_holds}, \lean{StagedExecutionWitnesses.exposedLinkableIrredundant\_holds}, \lean{StagedExecutionWitnesses.partnersSurviveIrredundant\_holds}}
+\leanitem{kStagedExecutionWitnessesrigidIrredundantholds}{Row~7 of Table~\ref{tab:irredundance}, Example~\ref{ex:symmetry}: the expansion is not injective. Its counts are not formalised.}
+  {\lean{StagedExecutionWitnesses.rigidIrredundant\_holds}}
+\leanitem{kPreExecutionCounterexampletheorem318fails}{The witness of colour bracketing by instantiation, as a failure of ES2022's Theorem~3.18 (Section~\ref{sec:mechanisms}, Table~\ref{tab:audit}).}
+  {\lean{PreExecutionCounterexample.theorem3\_18\_fails}}
+\leanitem{kMultiplicityCounterexampletheorem318fails}{The witness of colour bracketing by witness symmetry, as a failure of ES2022's Theorem~3.18 (Section~\ref{sec:mechanisms}, Table~\ref{tab:audit}).}
+  {\lean{MultiplicityCounterexample.theorem3\_18\_fails}}
+\leanitem{kPreExecutionCounterexamplelemma317fails}{The two witnesses of colour bracketing, by instantiation and by witness symmetry, as failures of ES2022's Lemma~3.17 at $\Phi' = \emptyset$ (Table~\ref{tab:audit}).}
+  {\lean{PreExecutionCounterexample.lemma3\_17\_fails}, \lean{MultiplicityCounterexample.lemma3\_17\_fails}}
+\leanitem{kSharedRayCounterexamplelemma52fails}{ES2022's Lemma~5.2 (Table~\ref{tab:audit}): one group of declarations, separated by semicolons, for each witness of its row, in order.}
+  {\lean{SharedRayCounterexample.lemma5\_2\_fails}, \lean{TrefoilCounterexample.lemma5\_2\_roots\_fails\_holds}; \lean{TrefoilCounterexample.lemma5\_2\_roots\_fails\_twoColour\_holds}; \lean{TrefoilCounterexample.lemma5\_2\_oneClasses\_fails\_holds}, \lean{TrefoilCounterexample.lemma5\_2\_rootsClasses\_fails\_holds}, \lean{TrefoilCounterexample.lemma5\_2\_dropOut\_sets}; \lean{StuckStarCounterexample.lemma5\_2\_fails}, \lean{StuckStarCounterexample.lemma5\_2\_fails\_classes}}
+\leanitem{kBehavioursExamplessharedRaylemma512fails}{ES2022's Lemma~5.12 (Table~\ref{tab:audit}): the witnesses of Lemma~5.2, through behaviours.}
+  {\lean{BehavioursExamples.sharedRay\_lemma5\_12\_fails}, \lean{BehavioursClassesExamples.finClasses\_lemma5\_12\_fails}, \lean{BehavioursClassesExamples.oneClasses\_lemma5\_12\_fails}, \lean{StuckStarCounterexample.lemma5\_12\_fails}, \lean{StuckStarCounterexample.lemma5\_12\_fails\_classes}}
+\leanitem{kAssociativityCounterexampleassociativityfails}{The consumption triple $([+c], [-c], [-c])$ as a failure of associativity, ES2022's Theorem~5.20 (Table~\ref{tab:audit}).}
+  {\lean{AssociativityCounterexample.associativity\_fails}}
+\leanitem{kAssociativityCounterexampletrefoilfails}{The consumption triple $([+c], [-c], [-c])$ as a failure of ES2022's Theorem~5.21, for $\perp^1$ on sets (Table~\ref{tab:audit}).}
+  {\lean{AssociativityCounterexample.trefoil\_fails}}
+\leanitem{kTrefoilCounterexampletrefoilonefailsholds}{The drop-out triples, for $\perp^1$, $\perp^R$ and $\perp^{\mathrm{fin}}$ in both counts, with an inert third party, as failures of ES2022's Theorem~5.21 and of the thesis's \S69.44 (Table~\ref{tab:audit}).}
+  {\lean{TrefoilCounterexample.trefoil\_one\_fails\_holds}, \lean{TrefoilCounterexample.trefoil\_roots\_fails\_holds}, \lean{TrefoilCounterexample.trefoil\_fin\_fails\_holds}}
+\leanitem{kAdjunctionCounterexampleSetsadjunctionfails}{ES2022's Corollary~5.22 (Table~\ref{tab:audit}): its consumption witnesses.}
+  {\lean{AdjunctionCounterexample.Sets.adjunction\_fails}, \lean{AdjunctionCounterexample.Classes.adjunction\_fails\_fin}, \lean{AdjunctionCounterexample.Classes.adjunction\_fails\_one}}
+\leanitem{kTrefoilCounterexampleadjunction6946failsholds}{The thesis's \S69.46 (Table~\ref{tab:audit}), for the two consumption triples, with no link across $\Phi_a$ and $\Phi_b$ (\leanref{kRawConstellationNoLinkAcross}) as a surrogate for the premise.}
+  {\lean{TrefoilCounterexample.adjunction69\_46\_fails\_holds}}
+\leanitem{kAssociativityWithoutSharingCounterexampleThirdInert}{The third constellation is inert, as a surrogate for the premise of the thesis's \S64.7 (Section~\ref{sec:audit}, \emph{Premises read by hand}).}
+  {\lean{AssociativityWithoutSharingCounterexample.ThirdInert}}
+\leanitem{kRawConstellationNoLinkAcross}{For the two consumption triples, no ray of $\Phi_a$ is dual to a ray of $\Phi_b$, as a surrogate for the premise of the thesis's \S69.46 (Section~\ref{sec:audit}, \emph{Premises read by hand}).}
+  {\lean{RawConstellation.NoLinkAcross}}
+\leanitem{krayInjectiveExecutionEntriesconfluence}{The library's colour-staged confluence on sets of entries, under semantic separation and normalisation for each order of the stages (Remark~\ref{rem:library-confluence}); compare Proposition~\ref{prop:colour}.}
+  {\lean{rayInjectiveExecutionEntries\_confluence}}
+\leanitem{krayInjectiveExecutionEntriesexpansiondisjointUnion}{The library's partial pre-execution with a second constellation that has no ray with a colour of the first stage, on sets of entries, under semantic separation and normalisation (Section~\ref{sec:library-relation}, Proposition~\ref{prop:redundancy}).}
+  {\lean{rayInjectiveExecutionEntries\_expansion\_disjointUnion}}
+\leanitem{kLocationsLinearPairexecutionAssocentries}{The library's associativity and trefoil property for colour-separated linear pairs, where each ray has at most one partner (Section~\ref{sec:library-relation}).}
+  {\lean{Locations.LinearPair.executionAssoc\_entries}, \lean{Locations.LinearPair.trefoil\_orthogonalFin}}
+\leanitem{kSourceDualDescentdualofsubst}{Fact~\ref{fact:F1}, duality descends from instances.}
+  {\lean{SourceDualDescent.dual\_of\_subst}}
+\leanitem{krayInjectiveSaturatedifffreePortnotlinkable}{Fact~\ref{fact:sat}, saturation is the absence of linkable free ports.}
+  {\lean{rayInjectiveSaturated\_iff\_freePort\_not\_linkable}}
+\leanitem{kScopedEquationPrincipalFamilySolutionfactorsubstAcross}{Fact~\ref{fact:F2}(1), staged unification.}
+  {\lean{ScopedEquation.PrincipalFamilySolution.factor\_substAcross}}
+\leanitem{kRawConstellationnotfiniteClassesofonCycle}{Fact~\ref{fact:F3}, covers.}
+  {\lean{RawConstellation.not\_finiteClasses\_of\_onCycle}}
+\leanitem{kStuckStarCounterexampleKstuck}{Lemma~\ref{lem:stuck}, a stuck star.}
+  {\lean{StuckStarCounterexample.K\_stuck}}
+\leanitem{kstagedExpansionLiftholds}{Lemmas~\ref{lem:expansion} and~\ref{lem:contraction}, expansion and contraction; Corollary~\ref{cor:inclusions} is immediate from them.}
+  {\lean{stagedExpansionLift\_holds}, \lean{stagedContractionLift\_holds}}
+\leanitem{kstagedExpansionSurjectiveholds}{Theorem~\ref{thm:surjection}, expansion is a surjection.}
+  {\lean{stagedExpansionSurjective\_holds}, \lean{stagedExpansionBijective\_holds}}
+\leanitem{kstagedEntriesAgreeholds}{Corollary~\ref{cor:surjection}, item~(2) as a surjection $S_e \to U_e$.}
+  {\lean{stagedEntriesAgree\_holds}, \lean{stagedExpansionSurjectivePerEntry\_holds}, \lean{stagedExpansionBijectivePerEntry\_holds}}
+\leanitem{kstagedContractionInjectivePerEntryholds}{Proposition~\ref{prop:split}: item~(1), and the injectivity under \Rig{} in item~(2).}
+  {\lean{stagedContractionInjectivePerEntry\_holds}, \lean{stagedExpansionInjectivePerEntry\_holds}}
+\leanitem{kDiagramOverIsomorphismeqreflofnotonCycle}{Lemma~\ref{lem:rigidity}, rigidity, over every constellation, objective or not.}
+  {\lean{DiagramOverIsomorphism.eq\_refl\_of\_not\_onCycle}}
+\leanitem{kstagedRigidOfFinite}{Proposition~\ref{prop:rig-finite}, rigidity from finiteness, in both cases, without objectivity.}
+  {\lean{stagedRigidOfFinite}, \lean{stagedRigidOfUnionFinite}}
+\leanitem{kstagedExpansionBijectiveOfFinite}{Corollary~\ref{cor:finite}, the finite case, as a bijection $S_e \to U_e$ for every entry~$e$.}
+  {\lean{stagedExpansionBijectiveOfFinite}}
+\leanitem{kstagedConditionsOfInstancesholds}{Proposition~\ref{prop:instantiation}.}
+  {\lean{stagedConditionsOfInstances\_holds}}
+\leanitem{kgroundInstancesKeepLinksholds}{Proposition~\ref{prop:hbr} and Corollary~\ref{cor:ground}: \Inst{} for ground $\Psi$.}
+  {\lean{groundInstancesKeepLinks\_holds}}
+\leanitem{kEnrichedObjectembedDiagrams}{Proposition~\ref{prop:embedding}, for every constellation, objective or not.}
+  {\lean{EnrichedObject.embedDiagrams}, \lean{EnrichedObject.embedClasses}, \lean{EnrichedObject.embedEntries}, \lean{EnrichedObject.embedResidualLabels}, \lean{EnrichedObject.embed\_disjointUnion}, \lean{EnrichedObject.embedUnionExecution}}
+\leanitem{khidingExpansionClassSurjective}{Theorem~\ref{thm:HA}, hiding adequacy: item~(1), and, of~(3), the sufficiency of \RigP{A}{B} and the tree and finite cases.}
+  {\lean{hidingExpansionClassSurjective}, \lean{hidingEntriesAgree}, \lean{hidingExpansionSurjectivePerEntry}, \lean{HidingRigidity.expansionClass\_injective}, \lean{hidingExpansionBijectivePerEntry}, \lean{hidingCountsOfRigid}, \lean{hidingRigidOfTrees}, \lean{hidingTreesOfFinite}}
+\leanitem{kEnrichedObjectContextEquivEhide}{Theorem~\ref{thm:algebra}(ii), the congruence of $\equivE$ for hiding; also used in Remark~\ref{rem:adequacy-gives}.}
+  {\lean{EnrichedObject.ContextEquivE.hide}, \lean{EnrichedObject.ContextEquivE.hide\_colour}}
+\leanitem{kEnrichedExampleclasseqdClass}{Example~\ref{ex:enriched}(1): with $\Exh_P(\Psi)$ as computed by hand, $[d]$ is the only class against $\iota(T)$.}
+  {\lean{EnrichedExample.class\_eq\_dClass}}
+\leanitem{kEnrichedObjecthidehideentriesAgree}{Remark~\ref{rem:adequacy-gives}, hiding twice, on sets.}
+  {\lean{EnrichedObject.hide\_hide\_entriesAgree}, \lean{EnrichedObject.hide\_hide\_contextEquivE}}
+\leanitem{kEnrichedObjectentrieshideembedunion}{Proposition~\ref{prop:H}, the counts as a bijection for each entry.}
+  {\lean{EnrichedObject.entries\_hide\_embed\_union}, \lean{EnrichedObject.classesWithEntry\_hide\_embed\_union}}
+\end{leanindex}
 
 \end{document}
