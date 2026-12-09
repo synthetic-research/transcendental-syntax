@@ -98,6 +98,7 @@ import TranscendentalSyntax.EnrichedExecutionExpansion
 import TranscendentalSyntax.EnrichedExecutionRoundTrip
 import TranscendentalSyntax.DiagramAutomorphisms
 import TranscendentalSyntax.EnrichedExecutionTrees
+import TranscendentalSyntax.EnrichedExecutionRigidity
 import TranscendentalSyntax.ExecutionRecolouring
 import TranscendentalSyntax.ExecutionSplitting
 import TranscendentalSyntax.RayTruncation
