@@ -1489,40 +1489,6 @@ theorem values_isSome_of_vertex (ε : DiagramOver (quotientOfRaw X.values) B)
           exact absurd hq (by simp)
   | some _ => rfl
 
-/-- With no link, a diagram has one vertex. -/
-private theorem vertex_eq_of_unlinked (hR : DependencyEdge X.values B → False)
-    (ε : DiagramOver (quotientOfRaw X.values) B) (v w : Fin ε.graph.vertexCount) : v = w :=
-  Fin.ext (by
-    have h := DiagramOver.vertexCount_eq_one_of_unlinked hR ε
-    have hv := v.isLt
-    have hw := w.isLt
-    omega)
-
-/-- With no link, a diagram whose vertex is at `o` is the one on `o`: the library's private
-`singleIso` (`ExecutionIdempotence`), restated. -/
-private def singleIsoOfUnlinked (hR : DependencyEdge X.values B → False)
-    (o : X.values.Occurrence) (ε : DiagramOver (quotientOfRaw X.values) B)
-    (hlabel : ∀ v, ε.diagram.presentation.map.vertex v = o.val) :
-    DiagramOverIsomorphism (DiagramOver.single B o) ε where
-  vertex :=
-    { forward := fun _ => ⟨0, by
-        have := DiagramOver.vertexCount_eq_one_of_unlinked hR ε
-        omega⟩
-      backward := fun _ => ⟨0, Nat.zero_lt_one⟩
-      leftInv := fun v => Fin.ext (by
-        have := v.isLt
-        change v.val < 1 at this
-        change 0 = v.val
-        omega)
-      rightInv := fun v => vertex_eq_of_unlinked X hR ε _ _ }
-  edge :=
-    { forward := fun f => Fin.elim0 f
-      backward := fun f => (DiagramOver.no_edge_of_unlinked hR ε f).elim
-      leftInv := fun f => Fin.elim0 f
-      rightInv := fun f => (DiagramOver.no_edge_of_unlinked hR ε f).elim }
-  starLabel := fun _ => (hlabel _).symm
-  rayLink := fun f => Fin.elim0 f
-
 /-- **The star of a class with no link**: the star at the one vertex of its representative. -/
 noncomputable def unlinkedStar (hR : DependencyEdge X.values B → False)
     (κ : EnrichedClass X B) : X.values.Occurrence :=
@@ -1531,12 +1497,14 @@ noncomputable def unlinkedStar (hR : DependencyEdge X.values B → False)
       exact Nat.zero_lt_one⟩,
     X.values_isSome_of_vertex _ _⟩
 
-/-- With no link, the representative of a class is the one-vertex diagram on its star. -/
+/-- With no link, the representative of a class is the one-vertex diagram on its star
+(`DiagramOver.singleIsoOfUnlinked`). -/
 private noncomputable def unlinkedIso (hR : DependencyEdge X.values B → False)
     (κ : EnrichedClass X B) :
     DiagramOverIsomorphism (DiagramOver.single B (X.unlinkedStar hR κ)) κ.val.val.rep :=
-  singleIsoOfUnlinked X hR _ κ.val.val.rep fun _ =>
-    congrArg κ.val.val.rep.diagram.presentation.map.vertex (vertex_eq_of_unlinked X hR _ _ _)
+  DiagramOver.singleIsoOfUnlinked hR _ κ.val.val.rep fun _ =>
+    congrArg κ.val.val.rep.diagram.presentation.map.vertex
+      (DiagramOver.vertex_eq_of_unlinked hR _ _ _)
 
 /-- **With no link, the classes are the saturated stars**: each class is the one-vertex diagram
 on its star, and that diagram is a class exactly when it is saturated. -/

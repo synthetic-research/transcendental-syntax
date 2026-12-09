@@ -22,8 +22,10 @@ proved without the centre of a tree.
   record 7552934197.
 - **An automorphism that fixes a vertex** of a ray-injective diagram is the identity
   (`DiagramOverIsomorphism.eq_refl_of_fixes`). Fixing an end of an edge, it fixes the port where
-  the edge meets that end, since it keeps positions; the edge is the only edge at that port, so it
-  is fixed, with its other end (`DiagramOverIsomorphism.fixes_edge_of_fixes_end`). The diagram is
+  the edge meets that end, since it keeps positions; the image of the edge uses the image of the
+  port (`DiagramOverIsomorphism.portUsedBy_forward`, in `DiagramAdmissibility`, moved there from
+  `WireFusion` by #58 record 7552934197), and the edge is the only edge at that port, so it is
+  fixed, with its other end (`DiagramOverIsomorphism.fixes_edge_of_fixes_end`). The diagram is
   connected, so every vertex is fixed (`FiniteMultigraph.Connected.forall_of_closed`).
 - **Automorphisms of trees.** No automorphism exchanges the ends of an edge on no cycle
   (`DiagramOverIsomorphism.not_exchanges_ends`): it would fix the edge, whose ends would then be
@@ -33,10 +35,11 @@ proved without the centre of a tree.
   `x` from `x 0` to `α (x 0)`. A walk of length `0` ends at a fixed vertex, and a walk that comes
   straight back somewhere shortens by two. If `α (x 1) = x (d - 1)`, the walk from `x 1` to
   `x (d - 1)` is shorter by two, or, for `d = 1`, `α` exchanges the ends of an edge. Otherwise the
-  walk, followed by its image under `α`, by the image of that, and so on, makes walks that never
-  come straight back, of every length (`DiagramOverIsomorphism.exists_vertexWalk_of_not_turn`),
-  against the count of vertices. So a ray-injective diagram with no edge on a cycle has no
-  automorphism other than the identity (`DiagramOverIsomorphism.eq_refl_of_not_onCycle`).
+  walk, followed by its image under `α`, by the image of that, and so on, makes arbitrarily long
+  walks that never come straight back, of length `(k + 1) * d` for every `k`
+  (`DiagramOverIsomorphism.exists_vertexWalk_of_not_turn`), against the count of vertices. So a
+  ray-injective diagram with no edge on a cycle has no automorphism other than the identity
+  (`DiagramOverIsomorphism.eq_refl_of_not_onCycle`).
 
 **Source contract.** Lemma `lem:rigidity` and its proof. `eq_refl_of_fixes` is the step "An
 automorphism `α` that fixes a vertex `v` is the identity", with `fixes_edge_of_fixes_end` its
@@ -67,10 +70,7 @@ repeated removal of leaves, which the library lacks. The induction is on the len
 from a vertex to its image, rather than on a vertex of least displacement with a shortest walk, so
 no minimum is taken. The long walks are built without powers of `α`: the walk of `k + 2` copies is
 the walk, followed by the image of the walk of `k + 1` copies. Walks are sequences
-`Nat → Fin g.vertexCount` with a length, read up to the length. `fixes_edge_of_fixes_end` repeats
-the four cases of `DiagramOverIsomorphism.portUsedBy_forward`, to keep this module off the imports
-of `WireFusion`, where that theorem was; it is in `DiagramAdmissibility` now, moved there by #58
-record 7552934197.
+`Nat → Fin g.vertexCount` with a length, read up to the length.
 
 **`Classical.choice`.** None: every declaration depends on `propext` and `Quot.sound` at most.
 
@@ -92,7 +92,8 @@ variable {δ : DiagramOver Ψ A}
 
 /-- **An automorphism of a ray-injective diagram that fixes an end of an edge fixes the edge
 and both its ends.** It fixes the port where the edge meets that end, since it keeps
-positions; by ray-injectivity the edge is the only one there, so the edge's image is the edge.
+positions, so the edge's image uses that port too (`portUsedBy_forward`); by ray-injectivity the
+edge is the only one there, so the edge's image is the edge.
 Its other end then goes to an end of the edge, which is the other end, or the fixed end when
 the edge is a loop. -/
 theorem fixes_edge_of_fixes_end (hi : DiagramRayInjective δ) (α : DiagramOverIsomorphism δ δ)
@@ -112,12 +113,9 @@ theorem fixes_edge_of_fixes_end (hi : DiagramRayInjective δ) (α : DiagramOverI
         show (⟨α.vertex.forward (δ.graph.target e), _⟩ : RayPort δ.graph) = ⟨δ.graph.target e, _⟩
         rw [h]
         rfl
-    refine hi p _ _ ?_ hpe
-    rcases α.rayLink e with ⟨hl, hr⟩ | ⟨hl, hr⟩ <;> rcases hpe with hpe | hpe
-    · exact Or.inl (hl.symm.trans ((congrArg (mapRayPort α.vertex) hpe).trans hp))
-    · exact Or.inr (hr.symm.trans ((congrArg (mapRayPort α.vertex) hpe).trans hp))
-    · exact Or.inr (hl.symm.trans ((congrArg (mapRayPort α.vertex) hpe).trans hp))
-    · exact Or.inl (hr.symm.trans ((congrArg (mapRayPort α.vertex) hpe).trans hp))
+    have himage := α.portUsedBy_forward hpe
+    rw [hp] at himage
+    exact hi p _ _ himage hpe
   refine ⟨hfix, ?_⟩
   rcases α.rayLink e with ⟨h1, h2⟩ | ⟨h1, h2⟩
   · have e1 : α.vertex.forward (δ.graph.source e) = δ.graph.source (α.edge.forward e) :=
@@ -207,11 +205,11 @@ theorem not_exchanges_ends (α : DiagramOverIsomorphism δ δ) {e : Fin δ.graph
     rw [hval] at hd
     exact not_dual_self A _ hd
 
-/-- **Walks of every length that never come straight back**, from a walk `x` from `x 0` to
-`α (x 0)` that never comes straight back, when `α` does not send `x 1` back to `x (d - 1)`:
-the walk, followed by its image under `α`, by the image of that under `α`, and so on. Where
-two copies meet, the vertices before and after the meeting are `αᵏ (x (d - 1))` and
-`αᵏ (α (x 1))`, which differ. -/
+/-- **Arbitrarily long walks that never come straight back**, of length `(k + 1) * d`, from a
+walk `x` of length `d` from `x 0` to `α (x 0)` that never comes straight back, when `α` does not
+send `x 1` back to `x (d - 1)`: the walk, followed by its image under `α`, by the image of that
+under `α`, and so on, `k + 1` copies in all. Where two copies meet, the vertices before and after
+the meeting are `αʲ (x (d - 1))` and `αʲ (α (x 1))`, which differ. -/
 theorem exists_vertexWalk_of_not_turn (α : DiagramOverIsomorphism δ δ) {d : Nat} (hd : 1 ≤ d)
     {x : Nat → Fin δ.graph.vertexCount} (hw : δ.graph.VertexWalk x d)
     (hr : ∀ i, i + 2 ≤ d → x i ≠ x (i + 2)) (hend : x d = α.vertex.forward (x 0))
@@ -258,12 +256,13 @@ theorem exists_vertexWalk_of_not_turn (α : DiagramOverIsomorphism δ δ) {d : N
             exact fun h => hyr (m - d) (by omega) (α.vertex.forward_injective h)
 
 /-- **An automorphism of a diagram with no edge on a cycle fixes a vertex.** By induction on
-the length of a walk `x` from `x 0` to `α (x 0)`. A walk of length `0` ends at a fixed vertex.
+the length `d` of a walk `x` from `x 0` to `α (x 0)`. A walk of length `0` ends at a fixed vertex.
 A walk that comes straight back somewhere shortens by two. Otherwise, if `α` sends `x 1` to
 `x (d - 1)`, the walk from `x 1` to `x (d - 1)` is shorter by two, or, for `d = 1`, `α`
 exchanges the ends of an edge, which `not_exchanges_ends` excludes. If not, the walk and its
-images under `α` make walks of every length that never come straight back
-(`exists_vertexWalk_of_not_turn`), longer than the number of vertices allows
+images under `α` make arbitrarily long walks that never come straight back, of length
+`(k + 1) * d` for every `k` (`exists_vertexWalk_of_not_turn`). The one for `k` the number of
+vertices is longer than the number of vertices allows
 (`FiniteMultigraph.VertexWalk.lt_vertexCount_of_not_onCycle`). This replaces the centre of
 the tree in the proof of Lemma `lem:rigidity`. -/
 theorem exists_fixed_of_not_onCycle (hT : ∀ e, ¬ δ.graph.OnCycle e)

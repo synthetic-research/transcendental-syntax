@@ -12,9 +12,10 @@ per-incidence form.
 
 This module merges `RayLinkInterpretations`, `RayInjectivity`, `DiagramIncidence` (batch 3 of the
 ownership blueprint, #82). Their module docstrings follow as sections, and
-their declarations are unchanged. An isomorphism carries the use of a port by an
-edge (`DiagramOverIsomorphism.portUsedBy_forward`, moved here from `WireFusion`
-by #58 record 7552934197); the private `portUsedBy_iso_forward` repeats it.
+their declarations are unchanged, except for a private copy in `RayInjectivity` of
+`DiagramOverIsomorphism.portUsedBy_forward`, which was removed. That theorem, moved here from
+`WireFusion` by #58 record 7552934197, says that an isomorphism carries the use of a port by an
+edge; the invariance of ray-injectivity under isomorphism (`rayInjective_iso_iff`) uses it.
 -/
 
 /-!
@@ -172,22 +173,6 @@ theorem DiagramOverIsomorphism.portUsedBy_forward {Ψ : Constellation σ} {A : B
     · exact Or.inr (hl.symm.trans (congrArg (mapRayPort f.vertex) hp))
     · exact Or.inl (hr.symm.trans (congrArg (mapRayPort f.vertex) hp))
 
-/-- Transport usage of a specific edge along a labelled, undirected
-    graph isomorphism, including possible reversal of that edge. -/
-private theorem portUsedBy_iso_forward
-    {δ ε : DiagramOver Ψ A} (h : DiagramOverIsomorphism δ ε)
-    (p : RayPort δ.graph)
-    (e : Fin δ.graph.edgeCount)
-    (hp : PortUsedBy δ p e) :
-    PortUsedBy ε (mapRayPort h.vertex p) (h.edge.forward e) := by
-  obtain ⟨hl, hr⟩ | ⟨hl, hr⟩ := h.rayLink e
-  · rcases hp with hp | hp
-    · exact Or.inl (hl.symm.trans (congrArg (mapRayPort h.vertex) hp))
-    · exact Or.inr (hr.symm.trans (congrArg (mapRayPort h.vertex) hp))
-  · rcases hp with hp | hp
-    · exact Or.inr (hl.symm.trans (congrArg (mapRayPort h.vertex) hp))
-    · exact Or.inl (hr.symm.trans (congrArg (mapRayPort h.vertex) hp))
-
 /-- Injectivity depends on ray-occurrence incidence, not on graph
     presentation or edge orientation. -/
 private theorem rayInjective_iso_forward
@@ -195,8 +180,8 @@ private theorem rayInjective_iso_forward
     (hi : DiagramRayInjective δ) :
     DiagramRayInjective ε := by
   intro p e f he hf
-  have he' := portUsedBy_iso_forward h.symm p e he
-  have hf' := portUsedBy_iso_forward h.symm p f hf
+  have he' := h.symm.portUsedBy_forward he
+  have hf' := h.symm.portUsedBy_forward hf
   have hsame := hi (mapRayPort h.vertex.symm p)
     (h.edge.backward e) (h.edge.backward f) he' hf'
   have hforward := congrArg h.edge.forward hsame
