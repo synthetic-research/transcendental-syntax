@@ -1,4 +1,5 @@
-import TranscendentalSyntax.Terms.UnificationInduction
+import TranscendentalSyntax.Terms.UnificationDecision
+import TranscendentalSyntax.Terms.ExecutableUnifier
 
 /-!
 # Study 21 — Decisive fuel survives each certified reduction

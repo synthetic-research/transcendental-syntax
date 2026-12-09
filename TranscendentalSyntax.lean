@@ -1,4 +1,5 @@
 import TranscendentalSyntax.Terms.TotalExecutableUnifier
+import TranscendentalSyntax.Terms.UnificationStableStatus
 import TranscendentalSyntax.Interactions.Literals
 import TranscendentalSyntax.Interactions.Interaction
 import TranscendentalSyntax.Interactions.Solvability

@@ -1,4 +1,4 @@
-import TranscendentalSyntax.Terms.UnificationFuel
+import TranscendentalSyntax.Terms.UnificationDecision
 
 /-!
 # Study 21 — Fuel stability of the executable three-way unifier
@@ -20,7 +20,6 @@ universe u
 variable {Symbol : Type u} [DecidableEq Symbol]
 
 open FiniteUnification UnificationDecision ExecutableUnifier
-open UnificationFuelLifting
 
 theorem check_reflexive (fuel : Nat) (t : Term Symbol)
     (rest : List (Equation Symbol)) :

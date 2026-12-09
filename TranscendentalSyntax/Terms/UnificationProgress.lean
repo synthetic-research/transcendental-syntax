@@ -1,4 +1,4 @@
-import TranscendentalSyntax.Terms.UnificationDecision
+import TranscendentalSyntax.Terms.UnificationObstructions
 
 /-!
 # Study 21 — Variable support decreases under occurs-checked elimination
