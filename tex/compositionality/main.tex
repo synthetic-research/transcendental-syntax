@@ -1,7 +1,9 @@
 % Compositionality and Information Loss in Stellar Resolution.
 % Draft, written on branch paper/compositionality; Lean statuses at main
-% aece8687, where the scope of the formalisation is frozen (record
-% 7554687492).
+% 5991ff9d (PR 610). The scope of the formalisation was frozen at aece8687
+% (record 7554687492); PRs 608 to 610 moved or consolidated declarations
+% and changed no cited name or statement (all 94 cited names checked at
+% 5991ff9d by the coordinator, 2026-12-09).
 %
 % Conventions of this draft.
 % - No LaTeX compiler was available when it was written, so the preamble
@@ -17,7 +19,7 @@
 %       (a Lean proof that landed on main after this draft's first
 %       statuses; the records are its proof record and its landing record)
 %   Record numbers are comments on issue #58 of the repository.
-% - Lean names are declarations at main aece8687, in the namespace
+% - Lean names are declarations at main 5991ff9d, in the namespace
 %   TranscendentalSyntax.SourceStellar unless stated otherwise. Nothing
 %   that is not in Lean at that commit is given a Lean name.
 % - Comments "% TODO(author-walkthrough)" mark places where a worked example
@@ -895,7 +897,8 @@ one side and not of the other
 Example~\ref{ex:symmetry}, Lean proves only that the expansion is not
 injective (\lean{StagedExecutionWitnesses.rigidIrredundant\_holds}); its
 multiplicities are checked by hand and by bounded enumeration only.
-% Lean at main aece8687 (PR 594, record 7533626445). Record 7524947836 names
+% Lean at main 5991ff9d (landed with PR 594, record 7533626445). Record
+% 7524947836 names
 % "the witnesses W1-W3 for (Sep), (L1) and (L2)" on the Lean track; PR 594
 % proves Example competition (2), MS's reading of W1, as row 2, and the two
 % #290 separations as rows 5 and 6.
@@ -934,7 +937,7 @@ formalised as such.
 \small
 \begin{tabular}{p{0.16\textwidth}p{0.13\textwidth}p{0.25\textwidth}p{0.33\textwidth}}
 \toprule
-Statement & Premise & Witness and mechanism & Lean (main aece8687) \\
+Statement & Premise & Witness and mechanism & Lean (main 5991ff9d) \\
 \midrule
 ES2022 Lemma~3.17 (p.~28) & Def.~3.15$^\dagger$; at $\Phi' = \emptyset$ for
   the colour-bracketing witnesses &
@@ -3549,8 +3552,8 @@ sources searched is listed at the end of Section~\ref{sec:audit}: drop-out and
 instantiation as separate routes, the failure of confluence at
 $\Phi' = \emptyset$, the effect on multiplicities, and the observation that a
 three-way premise is vacuous when one party is inert. ES2020 states
-associativity under a premise on locations \cite[Thm.~68]{EngSeiller2020}; we have not checked whether our
-witnesses meet that premise.
+associativity under a premise on locations \cite[Thm.~68]{EngSeiller2020}; we
+have not checked whether our witnesses meet that premise.
 % The survey records an unchecked reading that triple A meets ES2020
 % Thm 68's premise; it asks for a check before the paper cites it, so the
 % paper makes no claim about ES2020 Thm 68.
@@ -3796,7 +3799,9 @@ experimental proof of concept.
 % ===========================================================================
 \section{Formal verification and discussion}\label{sec:formal}
 % ===========================================================================
-% DRAFT. Statuses as at main aece8687: PRs 590-595 (records 7531049716,
+% DRAFT. Statuses as at main 5991ff9d, which adds to aece8687 only PRs 608
+% to 610 (wording, a pure relocation and near-copy removal; records
+% 7556782747 and 7557704584): PRs 590-595 (records 7531049716,
 % 7533626445 and 7534205527); records 7527128604 and 7529192664, the
 % adversarial check of Section 5; records 7540076431 and 7548160363, the
 % formalisation of hiding adequacy and its completion through milestone M6,
@@ -3825,7 +3830,7 @@ associativity and the trefoil property for colour-separated linear pairs
 
 Tables~\ref{tab:corr-a} and~\ref{tab:corr-b} give the status of each result.
 ``Lean'' names a declaration on the library's main branch at commit
-\texttt{aece8687}; every Lean proof we cite is there. ``Hand proof, checked
+\texttt{5991ff9d}; every Lean proof we cite is there. ``Hand proof, checked
 by the coordinator'' means a proof on paper by one of the project's agents,
 checked by hand by the project's coordinator; ``hand'' alone means a proof on
 paper not yet checked, and ``hand, reported'' a proof given in an agent's
