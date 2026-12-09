@@ -1,14 +1,17 @@
 #!/usr/bin/env python3
-"""Decide a pull request's mode, and validate a migration's module map.
+"""Decide a pull request's mode, and validate a migration's module map or a declaration
+move's list of moves.
 
 Git proposes which `.lean` files a pull request renames; the checks here are the
 authority (`docs/architecture.md`, §8). The script compares the `.lean` files of
 two trees, BASE before the pull request and HEAD after it, outside `.git` and
-`.lake`, and decides the mode:
+`.lake`, and its list of declaration moves, and decides the mode:
 
-- a **pure migration** if git detects a rename of a `.lean` file, or if the pull
-  request both deletes a `.lean` file and adds another, which may be a rename that
-  git did not detect;
+- a **declaration move** if the pull request adds rows to the list of declaration
+  moves. Its module map is the identity;
+- otherwise a **pure migration** if git detects a rename of a `.lean` file, or if
+  the pull request both deletes a `.lean` file and adds another, which may be a
+  rename that git did not detect;
 - **ordinary development** otherwise. Its module map is the identity.
 
 For a pure migration, git's rename detection (`git diff --no-index -M75%`)
@@ -39,21 +42,46 @@ a renamed module and the new word names its image: in full
 (`TranscendentalSyntax.Syntax`), without the library (`Syntax`), or as a path
 (`TranscendentalSyntax/Syntax.lean`, with or without `.lean`, or `Syntax.lean`).
 
+The list of declaration moves, `docs/declaration-moves.tsv`, records every
+declaration that a pull request moved from one module to another while both files
+stayed in place. Its first line is the header `declaration<TAB>from<TAB>to`, and
+each row is a move: the declaration's full name, as Lean prints it, the module it
+leaves and the module it enters. The list is cumulative, so in every mode the check
+fails if the pull request deletes the list, removes or changes one of its rows, or
+writes a line that is neither the header nor a row. The rows it adds are its moves,
+compared as a multiset, so their order does not matter. For a declaration move:
+
+1. **Files.** The pull request renames and deletes no `.lean` file: file moves and
+   declaration moves go in separate pull requests. Every `.lean` file it adds is a
+   module that one of its moves enters.
+2. **Rows.** Each move leaves a module of BASE and enters a module of HEAD, other
+   than the one it leaves. A declaration written as a private name,
+   `_private.<module>.0.<name>`, leaves that module. No declaration is listed twice,
+   with or without its private prefix.
+
+These checks look at files and names only. That the listed declarations moved, and
+that nothing else changed, is the inventories' check:
+`DeclarationInventory.lean --moves` takes BASE's inventory as if the moves had been
+made, and `compare_declaration_inventories.py --moves` compares it with HEAD's.
+
 Usage: migration_check.py BASE HEAD OUT [--github-output FILE]
 
 Writes to the directory OUT:
-- `migration-check.txt`, the report: the mode, the renames git proposes with their
-  similarity, the module map, and every failure;
+- `migration-check.txt`, the report: the mode, the size of the list of moves and
+  the moves, the renames git proposes with their similarity, the module map, and
+  every failure;
 - `renames.tsv`, the renames git proposes: `<similarity><TAB><old path><TAB><new path>`;
 - `module-map.tsv`, the validated map: `<old module><TAB><new module>`, empty for
-  ordinary development, and not written if a check fails.
+  ordinary development and for a declaration move, and not written if a check fails;
+- `declaration-moves.tsv`, for a declaration move whose checks pass, the moves: the
+  list's header and the rows the pull request adds, in the head's order.
 
-With `--github-output FILE`, appends `mode=migration` or `mode=ordinary`, and
-`map=valid` or `map=invalid`, to FILE. Exits with 0 if the checks pass, 1 if one
-fails, and 2 on a usage or git error, including a BASE or HEAD that is not a
-directory and a directory under them that cannot be read. Before checking, it
-removes the map an earlier run left in OUT, so a later step never reads a map that
-this run did not validate.
+With `--github-output FILE`, appends `mode=moves`, `mode=migration` or
+`mode=ordinary`, and `map=valid` or `map=invalid`, to FILE. Exits with 0 if the
+checks pass, 1 if one fails, and 2 on a usage or git error, including a BASE or
+HEAD that is not a directory and a directory under them that cannot be read. Before
+checking, it removes the map and the moves an earlier run left in OUT, so a later
+step never reads a map or moves that this run did not validate.
 """
 import os
 import re
@@ -65,6 +93,8 @@ from pathlib import Path
 
 LIBRARIES = ("TranscendentalSyntax", "Calibration", "Experiments")
 SKIPPED_DIRECTORIES = {".git", ".lake"}
+MOVES_FILE = "docs/declaration-moves.tsv"  # the list of declaration moves, relative to a tree
+MOVES_HEADER = "declaration\tfrom\tto"
 THRESHOLD = 75  # percent, as in git's -M75%
 MAX_SCORE = 60000.0  # git's scale for similarity (diffcore.h)
 MINIMUM_SCORE = int(MAX_SCORE * THRESHOLD / 100)
@@ -282,9 +312,115 @@ def source_difference(old_text, new_text, forms):
     return None
 
 
+def read_moves(tree):
+    """The list of declaration moves in `tree`, or None if it has none: (rows, problems), where
+    the rows are (line number, (declaration, from, to)) and the problems describe the lines that
+    are neither the header, on the first line, nor a row."""
+    path = Path(tree, MOVES_FILE)
+    if not path.exists():
+        return None
+    lines = path.read_text(encoding="utf-8").splitlines()
+    rows, problems = [], []
+    if not lines or lines[0] != MOVES_HEADER:
+        problems.append(f"line 1: expected the header {MOVES_HEADER!r}")
+    for number, line in enumerate(lines[1:], 2):
+        fields = line.split("\t")
+        if len(fields) != 3 or not all(fields) or any(f != f.strip() for f in fields):
+            problems.append(f"line {number}: expected <declaration><TAB><from><TAB><to>: {line!r}")
+        else:
+            rows.append((number, tuple(fields)))
+    return rows, problems
+
+
+def declaration_moves(base, head):
+    """The rows that the pull request from `base` to `head` adds to the list of declaration
+    moves, its failures on the list, and report lines: (moves, failures, lines). The moves are
+    (line number in the head's list, (declaration, from, to)). The list is cumulative: the head
+    must keep every row of the base's, and the rows it gains are the moves. Rows are compared as
+    a multiset, so their order does not matter."""
+    before, after = read_moves(base), read_moves(head)
+    if before is None and after is None:
+        return [], [], []
+    failures = []
+    if after is None:
+        return [], [f"list: {MOVES_FILE} is deleted, and it records every declaration move"], [
+            f"List of moves ({MOVES_FILE}): {len(before[0])} rows in the base, none in the head."]
+    failures += [f"list: {MOVES_FILE}: {problem}" for problem in after[1]]
+    base_rows = before[0] if before is not None else []
+    unmatched = {}  # each row of the base, with the number of its copies the head has not matched
+    for _, row in base_rows:
+        unmatched[row] = unmatched.get(row, 0) + 1
+    moves = []
+    for number, row in after[0]:
+        if unmatched.get(row, 0):
+            unmatched[row] -= 1
+        else:
+            moves.append((number, row))
+    for number, row in base_rows:
+        if unmatched.get(row, 0):
+            unmatched[row] -= 1
+            failures.append(f"list: the base's row on line {number}, {' '.join(row)}, is removed or "
+                            f"changed: rows are only ever added")
+    counted = "no list" if before is None else f"{len(base_rows)} rows"
+    lines = [f"List of moves ({MOVES_FILE}): {counted} in the base, {len(after[0])} rows in the head; "
+             f"{len(moves)} added."]
+    return moves, failures, lines
+
+
+def private_module(declaration):
+    """The module of a declaration written as a private name, `_private.<module>.0.<name>`, or
+    None."""
+    parts = declaration.split(".")
+    if len(parts) > 3 and parts[0] == "_private" and "0" in parts[2:-1]:
+        return ".".join(parts[1:parts.index("0", 2)])
+    return None
+
+
+def check_moves(moves, base_files, head_files, deleted, added, renames):
+    """The failures of a declaration move: the pull request adds the rows `moves` to the list,
+    renames or deletes no `.lean` file, and adds only the modules that moves enter."""
+    failures = []
+    renamed = {old: (score, new) for score, old, new in renames}
+    for path in deleted:
+        if path in renamed:
+            score, new = renamed[path]
+            failures.append(f"moves: {path} is renamed to {new} (R{score:03d}): file moves and "
+                            f"declaration moves go in separate pull requests")
+        else:
+            failures.append(f"moves: {path} is deleted: a declaration move only adds and changes "
+                            f".lean files")
+    base_modules = {module_name(path) for path in base_files} - {None}
+    head_modules = {module_name(path) for path in head_files} - {None}
+    listed = {}
+    for number, (declaration, source, target) in moves:
+        if source not in base_modules:
+            failures.append(f"moves: line {number}: {source} is not a module of the base")
+        if target not in head_modules:
+            failures.append(f"moves: line {number}: {target} is not a module of the head")
+        if source == target:
+            failures.append(f"moves: line {number}: {declaration} moves from {source} to itself")
+        owner = private_module(declaration)
+        if owner is not None and owner != source:
+            failures.append(f"moves: line {number}: {declaration} is private to {owner}, but moves "
+                            f"from {source}")
+        # A private declaration may be written with its prefix `_private.<from>.0.` or without.
+        key = (declaration[len(f"_private.{source}.0."):] if owner == source else declaration, source)
+        if key in listed:
+            failures.append(f"moves: line {number}: {declaration} is listed twice, on lines "
+                            f"{listed[key]} and {number}")
+        listed.setdefault(key, number)
+    targets = {target for _, (_, _, target) in moves}
+    for path in added:
+        if module_name(path) not in targets:
+            failures.append(f"moves: {path} is added, but no move enters it: a declaration move "
+                            f"adds only the modules its moves enter")
+    return failures
+
+
 def check(base, head):
     """The mode, report lines, renames, module map and failures for the trees `base` and
-    `head`: (mode, lines, renames, module map, failures)."""
+    `head`: (mode, lines, renames, module map, failures). The module map of ordinary development
+    and of a declaration move is the identity."""
     base_files, head_files = lean_files(base), lean_files(head)
     deleted = sorted(set(base_files) - set(head_files))
     added = sorted(set(head_files) - set(base_files))
@@ -293,15 +429,22 @@ def check(base, head):
     lines = [f"Base: {base}", f"Head: {head}",
              f".lean files: {len(base_files)} before, {len(head_files)} after; {len(deleted)} deleted, "
              f"{len(added)} added, {len(modified)} changed in place."]
+    moves, failures, list_lines = declaration_moves(base, head)
+    lines += list_lines
     renames, unpaired = [], (deleted, added)
     if deleted and added:
         renames, unpaired = git_renames(base_files, head_files, deleted, added)
+    if moves:
+        lines.append("Mode: declaration moves.")
+        lines.append(f"Moves the pull request adds: {len(moves)}.")
+        lines += [f"  {declaration}\t{source}\t{target}" for _, (declaration, source, target) in moves]
+        failures += check_moves(moves, base_files, head_files, deleted, added, renames)
+        return "moves", lines, renames, {}, failures
     mode = "migration" if renames or (deleted and added) else "ordinary"
     lines.append(f"Mode: {'pure migration' if mode == 'migration' else 'ordinary development'}.")
     if mode == "ordinary":
-        return mode, lines, renames, {}, []
+        return mode, lines, renames, {}, failures
 
-    failures = []
     lines.append(f"Renames git proposes at {THRESHOLD}%: {len(renames)}.")
     lines += [f"  R{score:03d}\t{old}\t{new}" for score, old, new in renames]
 
@@ -373,13 +516,15 @@ def main(argv):
         print(USAGE, file=sys.stderr)
         return 2
     base, head, out = (Path(a).resolve() for a in args)
-    map_file = out / "module-map.tsv"
+    map_file, moves_file = out / "module-map.tsv", out / "declaration-moves.tsv"
     try:
-        map_file.unlink(missing_ok=True)  # never leave an earlier run's map behind
+        for stale in (map_file, moves_file):
+            stale.unlink(missing_ok=True)  # never leave an earlier run's map or moves behind
         for tree in (base, head):
             if not tree.is_dir():
                 raise NotADirectoryError(f"{tree} is not a directory")
         mode, lines, renames, module_map, failures = check(base, head)
+        moves = declaration_moves(base, head)[0] if mode == "moves" else []
     except (GitError, OSError, UnicodeDecodeError) as err:
         print(f"migration_check.py: {err}", file=sys.stderr)
         return 2
@@ -387,11 +532,18 @@ def main(argv):
     valid = not failures
     lines.append(f"Failures: {len(failures)}.")
     lines += [f"  {failure}" for failure in failures]
-    lines.append("The module map is valid." if valid else "The module map is not valid, so it is not written.")
+    if mode == "moves":
+        lines.append("The moves are valid, and the module map is the identity." if valid else
+                     "The moves are not valid, so neither they nor the module map are written.")
+    else:
+        lines.append("The module map is valid." if valid else "The module map is not valid, so it is not written.")
     (out / "migration-check.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
     (out / "renames.tsv").write_text("".join(f"{s}\t{o}\t{n}\n" for s, o, n in renames), encoding="utf-8")
     if valid:
         map_file.write_text("".join(f"{o}\t{n}\n" for o, n in sorted(module_map.items())), encoding="utf-8")
+        if mode == "moves":
+            moves_file.write_text(MOVES_HEADER + "\n" + "".join("\t".join(row) + "\n" for _, row in moves),
+                                  encoding="utf-8")
     if github_output:
         with open(github_output, "a", encoding="utf-8") as stream:
             stream.write(f"mode={mode}\nmap={'valid' if valid else 'invalid'}\n")
