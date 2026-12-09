@@ -74,6 +74,8 @@ TranscendentalSyntax.StagedExecutionExpansion	P	root
 TranscendentalSyntax.StagedExecutionClasses	P	root
 TranscendentalSyntax.StagedExecutionCounts	P	root
 TranscendentalSyntax.EnrichedExecution	P	root
+TranscendentalSyntax.EnrichedExecutionLabels	P	root
+TranscendentalSyntax.EnrichedExecutionEmbedding	P	root
 TranscendentalSyntax.DiagramAutomorphisms	P	root
 TranscendentalSyntax.ExecutionRecolouring	P	root
 TranscendentalSyntax.ExecutionSplitting	P	root
