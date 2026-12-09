@@ -89,6 +89,7 @@ import TranscendentalSyntax.StagedExecutionCounts
 import TranscendentalSyntax.EnrichedExecution
 import TranscendentalSyntax.EnrichedExecutionLabels
 import TranscendentalSyntax.EnrichedExecutionEmbedding
+import TranscendentalSyntax.EnrichedExecutionHiding
 import TranscendentalSyntax.ExecutionRecolouring
 import TranscendentalSyntax.ExecutionSplitting
 import TranscendentalSyntax.RayTruncation
