@@ -24,6 +24,7 @@ TranscendentalSyntax.BinaryUnifierDecoding	TranscendentalSyntax/Unification/Cert
 TranscendentalSyntax.BinaryUnifierEncoding	TranscendentalSyntax/Unification/Certified	-
 TranscendentalSyntax.BinaryUnifierGrammar	TranscendentalSyntax/Unification/Certified	-
 TranscendentalSyntax.BinaryUnifierReflection	TranscendentalSyntax/Unification/Certified	-
+TranscendentalSyntax.BlockExpansion	TranscendentalSyntax/Stellar/Execution	-
 TranscendentalSyntax.CanonicalPortDecoder	TranscendentalSyntax/Stellar/Contraction	-
 TranscendentalSyntax.CellDerivationCommutation	TranscendentalSyntax/ProofTheory/CellNets	-
 TranscendentalSyntax.CellDerivationExchange	TranscendentalSyntax/ProofTheory/CellNets	-
@@ -96,6 +97,7 @@ TranscendentalSyntax.DiagramDecomposition	TranscendentalSyntax/Stellar/Diagrams	
 TranscendentalSyntax.DiagramExtension	TranscendentalSyntax/Stellar/Diagrams	-
 TranscendentalSyntax.DiagramGluing	TranscendentalSyntax/Stellar/Diagrams	-
 TranscendentalSyntax.DiagramIdentity	TranscendentalSyntax/Stellar/Diagrams	-
+TranscendentalSyntax.DiagramParts	TranscendentalSyntax/Stellar/Diagrams	-
 TranscendentalSyntax.DiagramQuotient	TranscendentalSyntax/Stellar/Diagrams	-
 TranscendentalSyntax.Diagrams	TranscendentalSyntax/Stellar/Diagrams	-
 TranscendentalSyntax.EquationInvariance	TranscendentalSyntax/Stellar/Diagrams	-
@@ -271,6 +273,11 @@ TranscendentalSyntax.SharedVariables	TranscendentalSyntax/Behaviours	-
 TranscendentalSyntax.SignedPairFlip	TranscendentalSyntax/Logic/Located	-
 TranscendentalSyntax.SplittingTensor	TranscendentalSyntax/ProofTheory/ProofNets	-
 TranscendentalSyntax.StableRelocation	TranscendentalSyntax/Logic/Located	-
+TranscendentalSyntax.StagedExecution	TranscendentalSyntax/Stellar/Execution	-
+TranscendentalSyntax.StagedExecutionClasses	TranscendentalSyntax/Stellar/Execution	-
+TranscendentalSyntax.StagedExecutionContraction	TranscendentalSyntax/Stellar/Execution	-
+TranscendentalSyntax.StagedExecutionCounts	TranscendentalSyntax/Stellar/Execution	-
+TranscendentalSyntax.StagedExecutionExpansion	TranscendentalSyntax/Stellar/Execution	-
 TranscendentalSyntax.StellarCorrectness	TranscendentalSyntax/Logic/Tests	-
 TranscendentalSyntax.StellarCorrectnessMix	TranscendentalSyntax/Logic/Tests	-
 TranscendentalSyntax.StructureIsomorphism	TranscendentalSyntax/ProofTheory/ProofNets	-
@@ -423,6 +430,7 @@ Calibration.SplittingExamples	Calibration/Stellar	TranscendentalSyntax.Execution
 Calibration.SplittingTensorExamples	Calibration/Logic	TranscendentalSyntax.SplittingTensor
 Calibration.StableLocationsExamples	Calibration/Logic	TranscendentalSyntax.ProofStructureStableLocations, TranscendentalSyntax.StableRelocation
 Calibration.StageTwoResidual	Calibration/Stellar	claim: Correct one-edge diagram over the literal SECOND-STAGE candidate input
+Calibration.StagedExecutionWitnesses	Calibration/Behaviours	TranscendentalSyntax.StagedExecution, TranscendentalSyntax.StagedExecutionClasses
 Calibration.StellarCorrectnessExamples	Calibration/Logic	TranscendentalSyntax.StellarCorrectness
 Calibration.StellarCorrectnessMixExamples	Calibration/Logic	TranscendentalSyntax.StellarCorrectnessMix
 Calibration.StructureIsomorphismExamples	Calibration/Logic	TranscendentalSyntax.StructureIsomorphism
@@ -695,6 +703,12 @@ Experiments.CaseTyped.ProductUniversal	deferred	-
 Experiments.CaseTyped.ProvenanceCalibration	deferred	-
 Experiments.CaseTyped.Ramsey	deferred	-
 Experiments.CaseTyped.Realisation	deferred	-
+Experiments.CaseTyped.Recursion.Class	deferred	-
+Experiments.CaseTyped.Recursion.Contracts	deferred	-
+Experiments.CaseTyped.Recursion.Locations	deferred	-
+Experiments.CaseTyped.Recursion.ParityDoubling	deferred	-
+Experiments.CaseTyped.Recursion.Targets	deferred	-
+Experiments.CaseTyped.Recursion.Universe	deferred	-
 Experiments.CaseTyped.RefinementCounterexamples	deferred	-
 Experiments.CaseTyped.RelationalInvariance	deferred	-
 Experiments.CaseTyped.Roles	deferred	-

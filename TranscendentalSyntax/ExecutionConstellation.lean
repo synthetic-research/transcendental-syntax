@@ -56,7 +56,9 @@ the map keeps:
   (`PortMap.isomorphism`), and a map back that restores the labels
   (`PortMap.backIsomorphism`);
 - correctness and principal solutions, when the equations have the same solutions
-  (`PortMap.SameSolutions`, `PortMap.correct_iff`, `PortMap.principalProblemSolution`);
+  (`PortMap.SameSolutions`, `PortMap.correct_iff`, `PortMap.principalProblemSolution`,
+  and back, `PortMap.principalProblemSolutionBack`, moved here from
+  `StagedExecutionContraction` by #58 record 7540818610);
 - entries: a class and the class of a representative moved by a port map have the
   same entry when principal solutions correspond and actualise each free ray alike
   (`rayInjectiveExecution_portMap`), as they do when the equations have the same
@@ -397,6 +399,18 @@ theorem freeRayTerm (p : RayPort δ.presentation.graph) (hp : FreePort (presente
   exact congrArg (ScopedTerm.fromTerm p.vertex) hv
 
 end PresentedDiagram.PortMap
+
+/-- A principal solution of the diagram a port map moves `δ` to is one of `δ`, when the
+equations have the same solutions: the converse of
+`PresentedDiagram.PortMap.principalProblemSolution`. -/
+def PresentedDiagram.PortMap.principalProblemSolutionBack {σ : Signature}
+    {R R' : RawConstellation σ} {S S' : Bool → Nat → Prop} {δ : PresentedDiagram R S}
+    (m : δ.PortMap R' S') (hsol : m.SameSolutions)
+    (u : (presentedDiagramOver m.diagram).PrincipalProblemSolution) :
+    (presentedDiagramOver δ).PrincipalProblemSolution where
+  substitution := u.substitution
+  solves e := (hsol _ e).mp (u.solves e)
+  principal η hη := u.principal η fun e => (hsol η e).mpr (hη e)
 
 variable (hMGU : ∀ n : Nat, ScopedEquation.SingleEquationMGUExists σ (Fin n))
   {δ : PresentedDiagram R S}

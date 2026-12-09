@@ -48,6 +48,7 @@ TranscendentalSyntax.Diagrams	P	root
 TranscendentalSyntax.DiagramCodes	P	root
 TranscendentalSyntax.DiagramGluing	P	root
 TranscendentalSyntax.DiagramDecomposition	P	root
+TranscendentalSyntax.DiagramParts	P	root
 TranscendentalSyntax.ExecutionConstellation	P	root
 TranscendentalSyntax.ExecutionEntries	P	root
 TranscendentalSyntax.ExecutedColours	P	root
@@ -66,6 +67,12 @@ TranscendentalSyntax.PartialExecutionNormalisation	P	root
 TranscendentalSyntax.PartialExecutionAbsorption	P	root
 TranscendentalSyntax.PartialExecutionTreeComponents	P	root
 TranscendentalSyntax.PartialExecutionTrees	P	root
+TranscendentalSyntax.BlockExpansion	P	root
+TranscendentalSyntax.StagedExecution	P	root
+TranscendentalSyntax.StagedExecutionContraction	P	root
+TranscendentalSyntax.StagedExecutionExpansion	P	root
+TranscendentalSyntax.StagedExecutionClasses	P	root
+TranscendentalSyntax.StagedExecutionCounts	P	root
 TranscendentalSyntax.ExecutionRecolouring	P	root
 TranscendentalSyntax.ExecutionSplitting	P	root
 TranscendentalSyntax.RayTruncation	P	root
@@ -421,6 +428,7 @@ Calibration.PartialExecutionTreesExamples	C
 Calibration.TwoParsExamples	C
 Calibration.TwoPlusTwo	C
 Calibration.UniquePartnersExamples	C
+Calibration.StagedExecutionWitnesses	C
 Experiments.ActiveColourErasure	X
 Experiments.CaseTyped.Sorts	X
 Experiments.CaseTyped.Patterns	X
@@ -695,6 +703,12 @@ Experiments.CaseTyped.Empty.BlankPairProofs	X
 Experiments.CaseTyped.ContextualPermutations	X
 Experiments.CaseTyped.ContextualPermutationsProofs	X
 Experiments.CaseTyped.ContextualPermutationsCalibration	X
+Experiments.CaseTyped.Recursion.Locations	X
+Experiments.CaseTyped.Recursion.Class	X
+Experiments.CaseTyped.Recursion.Universe	X
+Experiments.CaseTyped.Recursion.ParityDoubling	X
+Experiments.CaseTyped.Recursion.Contracts	X
+Experiments.CaseTyped.Recursion.Targets	X
 Experiments.ColouredResidualRealisation	X
 Experiments.ContextualSharingCounterexample	X
 Experiments.DynamicPortExposure	X

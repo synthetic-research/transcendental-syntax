@@ -24,7 +24,9 @@ ES2022 uses only rays whose colours are prefixes (p. 9): a coloured
 head over uncoloured arguments, the objective fragment of thesis §48.7.
 `PlainTerm` is the uncoloured part. Colour erasure and polarity
 reversal leave a plain term unchanged, and substituting plain terms
-keeps it plain.
+keeps it plain. Conversely, a term is plain when one of its instances
+is (`PlainTerm.of_subst`, moved here from `ContractionIteration` by #58
+record 7540818610).
 
 For two rays with opposite coloured heads and plain arguments, any
 unifier of their erased pair also unifies the full left ray with the
@@ -76,6 +78,29 @@ theorem PlainTerm.subst_closed {σ : Signature}
   | app f args h ih =>
       exact PlainTerm.app f (fun i => Term.subst θ (args i))
         (fun i => ih i)
+
+section Reflection
+
+variable {σ : Signature}
+
+/-- If an instance of a first-order term is entirely plain, the
+original term was entirely plain. Substitution can introduce colours
+at variables, but it cannot remove an existing coloured constructor. -/
+theorem PlainTerm.of_subst (μ : Nat → Term σ)
+    (t : Term σ) (h : PlainTerm (Term.subst μ t)) :
+    PlainTerm t := by
+  induction t with
+  | var x => exact .var x
+  | app head args ih =>
+      cases head with
+      | plain f =>
+          have hp : ∀ i, PlainTerm (Term.subst μ (args i)) := by
+            cases h with
+            | app _ _ hx => exact hx
+          exact .app f args (fun i => ih i (hp i))
+      | colour pol f hf => cases h
+
+end Reflection
 
 
 /-- For outer-opposite, internally plain rays, equality after
