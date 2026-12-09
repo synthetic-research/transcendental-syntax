@@ -99,8 +99,10 @@ without its hypothesis on `Φ′`.
 
 **Choices.** Where the brief was silent:
 - Proposition `H`'s right side is the library's plain execution of `Φ ⊎ Φ′`, not `ι(Φ ⊎ Φ′)`: on
-  sets an equality of sets of entries, as the plain analogue
-  `rayInjectiveExecutionEntries_expansion_disjointUnion` states ES2022's Lemma 3.17; on counts a
+  sets an equality of sets of entries, in the form in which
+  `rayInjectiveExecutionEntries_expansion_disjointUnion` states ES2022's Lemma 3.17 for plain
+  execution, in the fragment and under H1′ and H2 for `B` on `Φ`, which Proposition `H` does not
+  assume (the manuscript: Lemma 3.17 fails as printed for plain execution); on counts a
   bijection, for each entry, with the library's classes over `Φ ⊎ Φ′` whose execution is that
   entry, the plain `U_e` of `StagedExecutionCounts`' `UnionClassesWithEntry`.
 - The Remark's chain is the conjunction of its two `≃_E`, each against `Ex(X ⊎ W)`.
