@@ -40,7 +40,7 @@
   - ES2022 works there: "only rays with colours as prefix will be used, hence rays c(t1, ..., tn) such that c ∈ C and the terms ti are uncoloured" (p. 9).
   - But its definitions allow internal colours, and the thesis "choose[s] to omit the case of subjective constellations" (§64.1, p. 300). The repository restricts every definition to the fragment.
 - A *star* is a finite indexed family of rays, written [r1, …, rn]. Its variables are bound to it.
-- A *constellation* is an indexed family of stars, written as a sum φ1 + … + φn. Φ ⊎ Φ′ (disjoint union) puts two constellations side by side.
+- A *constellation* is a countable indexed family of stars, in which a star may occur several times, written as a sum φ1 + … + φn. Φ ⊎ Φ′ (disjoint union) puts two constellations side by side.
 
 **Duality.**
 - ES2022 Def 2.11 (p. 11): "Two rays r and r′ are dual w.r.t. a set of colours A ⊆ C, written r ⋈_A r′, when both have at least one colour c ∈ A and {r =? op(r′)} has a solution."
@@ -92,7 +92,7 @@
 ### 1.3 The one fact behind every failure
 
 Saturation is maximality *relative to the ambient constellation*: whether a free port may stay free depends on which templates surround it. Executing Ψ first changes what surrounds the rest, in three ways.
-1. **Competition.** Ψ's internal links are spent, so a context ray that could have taken the same partner finds it taken (*consumption*).
+1. **Competition.** Ψ's internal links are spent, so a context ray that could have taken the same partner finds it taken. When that leaves the context ray with no partner, the manuscript calls it *consumption*, a kind of lost eligibility (§1.9).
 2. **Drop-out.** Stars of Ψ that lie in no class disappear, and their templates go with them.
 3. **Instantiation.** Exposed rays are instances of their templates, and an instance is Dual to fewer rays.
 
@@ -138,7 +138,7 @@ So a diagram can be saturated on one side and not on the other, and then the two
 
 ### 1.5 Competition: W1 and #194
 
-**W1, the competition witness.** Ψ = [+c, d] + [−c] and Ψ′ = [−c, e] + [+c], with d and e neutral.
+**W1, the competition witness** (the manuscript's Example `ex:competition`(2)). Ψ = [+c, d] + [−c] and Ψ′ = [−c, e] + [+c], with d and e neutral.
 - **Ex(Ψ) = {[d]}.** The one class is [+c, d] linked to [−c].
 - **S = Ex([−c, e] + [+c] + [d]) = {[d], [e]}.**
 - **U = {[], [d], [e], [d, e]}.** Every star has one c-port, so every class is one edge from a +c star to a −c star:
@@ -194,12 +194,12 @@ A different mechanism, **witness symmetry**, changes counts even when nothing is
   - A three-party premise holds whenever one party is inert, as Φ3 is in triple B (Fact G2). That it holds on #582's triples is [hand, checked by the coordinator (7522064441)].
 - **Neither source diagnoses** drop-out, instantiation or multiplicities (PSR, 7522064441).
 
-**The printed statements, and the mechanism of each witness.** Each failure below is a Lean theorem at 30a17c6e (findings I.2–I.4, I.19).
+**The printed statements, and the mechanism of each witness.** Each failure below is a Lean theorem at 30a17c6e (findings I.2–I.4, I.19). The manuscript's Table `tab:audit` names them, and has more rows and witnesses: thesis Lemma 64.9 and Thm 64.10, ES2022 Lemma 5.12, and consumption triples under Thms 5.20 and 5.21 and Cor 5.22.
 
 | Statement | Witness | Mechanism |
 |---|---|---|
-| ES2022 Lemma 3.17 (p. 28) | #194; #180; #192 | competition with consumption; instantiation at Φ′ = ∅; counting |
-| ES2022 Thm 3.18 (p. 29) | #180; #192 | instantiation; counting |
+| ES2022 Lemma 3.17 (p. 28) | #194; #180; #192 | competition with consumption; instantiation at Φ′ = ∅; witness symmetry |
+| ES2022 Thm 3.18 (p. 29) | #180; #192 | instantiation; witness symmetry |
 | ES2022 Thm 5.20 (p. 50) | #282; #582's B | competition with consumption; drop-out |
 | ES2022 Cor 5.22 (p. 51) | #290 | instantiation, with no competition |
 | thesis §69.43 (p. 330) | #582's A, A′ and B | competition; counting; drop-out |
@@ -243,14 +243,14 @@ Read the conditions as the three ways of §1.3: (Sep) forbids competition, (L1) 
 
 ### 2.2 Three facts
 
-- **(F1) Duality descends from instances.** If u(r) is Dual to s, then r is Dual to s [Lean `SourceDualDescent.dual_of_subst` at 30a17c6e].
-  - The proof, (M): if θ unifies u(r) with op(s), the two renamed apart, then θ∘u unifies r with op(s).
+- **(F1) Duality descends from instances** (Fact `fact:F1`). For coloured rays r and s and substitutions μ and ν: if μ(r) is Dual to ν(s), then r is Dual to s [Lean `SourceDualDescent.dual_of_subst` at 30a17c6e]. In particular, if u(r) is Dual to s, so is r.
+  - The proof, (M): a common instance of μ(r) and op(ν(s)) is a common instance of r and op(s).
   - The converse fails: +e(X) is Dual to −e(b), but +e(a) is not.
 - **(F2) Staged unification.** Let u be a principal solution of a problem P, and E further equations [Lean `PrincipalFamilySolution.factor_substAcross`, `PrincipalProblemSolution.actualisation_factor` at 30a17c6e; standard for most general unifiers]:
   - (a) every solution of P ∪ E is θ∘u, for some solution θ of u(E);
   - (b) if v is a principal solution of u(E), then v∘u is a principal solution of P ∪ E.
-- **(F2′) Two exposed values are never Dual** [hand, checked by the coordinator (7523996610)].
-  - The proof, (M): if u_κ(r) were Dual to u_λ(r′), then r would be Dual to r′, by (F1) applied twice. But r is a free port's template in a saturated class of Ψ, so r is Dual to no ray of Ψ.
+- **(F2′) Two exposed values are never Dual** (Corollary `cor:exposed`, "Exposed values never link") [hand, checked by the coordinator (7523996610)].
+  - The proof, (M): if u_κ(r) were Dual to u_λ(r′), then r would be Dual to r′, by (F1). But r is a free port's template in a saturated class of Ψ, so r is Dual to no ray of Ψ.
   - The thesis's idempotence of execution, §49.55 (p. 246), rests on the same observation.
 - **(F3) Covers.** A correct saturated diagram with an edge on a cycle has correct saturated covers of every degree, pairwise non-isomorphic [Lean `RawConstellation.not_finiteClasses_of_onCycle` at 30a17c6e]. So if Ex(X) has finitely many classes, every class of X is a tree. Part 3 explains it.
 
@@ -283,7 +283,7 @@ Read the conditions as the three ways of §1.3: (Sep) forbids competition, (L1) 
 
 **Contrast with #290.** There, X occurs in −c(X), which Ψ links internally, and in +e(X), which faces Ψ′. The internal link then instantiates the ray the context needs. Here Y occurs only in +e(Y). §2.10 makes this a condition, (H1-br).
 
-### 2.4 The expansion lift, under (L1) and (L2)
+### 2.4 The expansion lift, under (L1) and (L2) (Lemma `lem:expansion`)
 
 Let ε (epsilon) be a correct saturated diagram over Ψ′ ⊎ Ex(Ψ).
 
@@ -305,7 +305,7 @@ So expansion induces a map **q** from staged classes to union classes that keeps
 
 **Status.** The construction: [hand, checked by the coordinator (7523996610)]. That it needs only (L1) and (L2): first reported by the coordinator (7525354140), now [hand, SPEC; checked by the coordinator (7527128604)]. The statement: [Lean, open PR 590: `StagedExpansionLift`].
 
-### 2.5 The contraction lift, under (Sep)
+### 2.5 The contraction lift, under (Sep) (Lemma `lem:contraction`)
 
 Let δ be a correct saturated diagram over Ψ′ ⊎ Ψ.
 
@@ -338,7 +338,9 @@ Let δ be a correct saturated diagram over Ψ′ ⊎ Ψ.
 
 ### 2.6 The surjection, and T1
 
-**Theorem (T1).** Under (Sep), (L1) and (L2), q is an entry-preserving map from the staged classes *onto* the union classes. Onto is C6.
+**Theorem (T1; the manuscript's Theorem `thm:surjection`, "Expansion is a surjection").** Under (Sep), (L1) and (L2), q is an entry-preserving map from the staged classes *onto* the union classes. Onto is C6. If (Rig) holds as well, q is a bijection (§2.8).
+
+**Corollary `cor:surjection`.** Under (Sep), (L1) and (L2): (1) U ≃_E S; (2) |S_e| ≥ |U_e| for every entry e, as cardinals, finite or countably infinite; (3) under (Rig), U ≃_# S.
 
 **The split, condition by condition** (SPEC's Theorem E):
 
@@ -385,17 +387,17 @@ Assume (L1) and (L2), so that q is defined.
 - **J3 (M).** Read through the two copies, φ restricted to B is an automorphism α_v of D_κ.
 - **J4 (B).** So φ induces an isomorphism ε′ ≅ ε^α: send B's vertex to B′'s vertex, and each port k to port α_v(k).
 
-So the fibre of q over the class of δ is the set of classes of the reattachments of ε. Hence, with or without (Sep): **q is injective if and only if every reattachment of every staged class is isomorphic to the original.** SPEC calls this (Rig^exact).
+So the fibre of q over the class of δ is the set of classes of the reattachments of ε, and it is finite, since a finite diagram has finitely many automorphisms (Proposition `prop:split`(2)). Hence, with or without (Sep): **q is injective if and only if every reattachment of every staged class is isomorphic to the original.** SPEC calls this (Rig^exact).
 
 **(Rig) suffices.** If every automorphism of D_κ fixes the free ports of κ, then every α_v acts as the identity on ports, and ε^α = ε. Then, under all three conditions, q is a bijection and U ≃_# S.
 
-(Rig) holds when Ex(Ψ) or Ex(Ψ′ ⊎ Ψ) has *finitely many classes*, not merely finitely many entries (Part 3).
+(Rig) holds when Ex(Ψ) has *finitely many classes*, and also when Ex(Ψ′ ⊎ Ψ) has finitely many classes and (L1) and (L2) hold; finitely many entries are not enough (Proposition `prop:rig-finite`, Part 3).
 
 **Status.**
 - The injectivity of q under (Rig): [hand, checked by the coordinator (7523996610)], as corrected in 7524947836.
 - The criterion (Rig^exact), and that (Sep) is not needed: [hand, SPEC; checked by the coordinator (7527128604)].
 
-### 2.9 The directional diagnostic
+### 2.9 The directional diagnostic (Corollary `cor:inclusions`)
 
 - **E_U ∖ E_S ≠ ∅ ⇒ ¬(Sep).** Under (Sep), contraction sends every union class to a staged class with the same entry, so E_U ⊆ E_S.
 - **E_S ∖ E_U ≠ ∅ ⇒ ¬(L1) ∨ ¬(L2).** Under (L1) and (L2), expansion sends every staged class to a union class with the same entry, so E_S ⊆ E_U.
@@ -405,7 +407,7 @@ So competition can only add union entries, and lost eligibility can only add sta
 **Class by class.**
 - **A union-only entry** is carried by a union class that does not contract. C1 fails there at a *competing port*: a block port attached to Ψ′ whose template also has a partner in Ψ.
 - **A staged-only entry** is carried by a staged class whose expansion has a linkable free port: an exposed port whose template is Dual to a ray of Ψ′ but whose value is not, an (L1) failure; or a Ψ′ port Dual to a template of Ψ but to no exposed value and no ray of Ψ′, an (L2) failure by consumption, drop-out or instantiation.
-- **On counts,** |U_e| > |S_e| needs a competing port, and |S_e| > |U_e| needs a staged class of that kind or witness symmetry: a block automorphism that moves an attached port.
+- **On counts** (Proposition `prop:split`(3)), |U_e| > |S_e| needs a competing port, and |S_e| > |U_e| needs a staged class of that kind or witness symmetry: a block automorphism that moves an attached port.
 
 **Status.**
 - The two implications: first reported by the coordinator (7525354140), now [hand, SPEC; checked by the coordinator (7527128604)], with the class-by-class form.
@@ -429,7 +431,7 @@ The last two rows show that a failing condition need not show up as a difference
 - **(H2′)** Every star of Ψ with a ray Dual to a ray of Ψ′ lies in some class of Ψ [Lean, open PR 590: `RawConstellation.BoundaryNormalising`].
 - **(Inst)** At every free port of every class, the exposed value is Dual to every ray of Ψ′ that its template is Dual to [Lean, open PR 590: `RawConstellation.InstancesKeepLinks`].
 
-**Proposition 1.4.** (Sep), (H2′) and (Inst) give (L1) and (L2).
+**Proposition 1.4** (the manuscript's Proposition `prop:instantiation`). (Sep), (H2′) and (Inst) give (L1) and (L2).
 - (L1) follows at once from (Inst).
 - For (L2), let s ∈ Ψ′ have no partner in Ψ′ and a partner r in Ψ, in a star S_r.
   - By (Sep), r has no partner in Ψ, so it is free in every class.
@@ -438,9 +440,9 @@ The last two rows show that a failing condition need not show up as a difference
 - **Status:** [hand, checked by the coordinator (7523996610)]. Open PR 590 also proves it, as `stagedConditionsOfInstances_holds`.
 
 **Ground case.** For ground Ψ, u_κ(r) = r, so (Inst) holds trivially. Open PR 590 proves this too, as `groundInstancesKeepLinks_holds`.
-- With F3 and the rigidity lemma, this recovers agent B14S's ground claim without its locatedness hypothesis: for ground Ψ, (Sep) and (H2′) give U ≃_E S, and U ≃_# S when Ex(Ψ) has finitely many classes [hand, checked by the coordinator (7523996610)].
+- With F3 and the rigidity lemma, this recovers agent B14S's ground claim without its locatedness hypothesis (Corollary `cor:ground`): for ground Ψ, (Sep) and (H2′) give U ≃_E S, and U ≃_# S when Ex(Ψ) or Ex(Ψ′ ⊎ Ψ) has finitely many classes. So a ground triple whose two bracketings both satisfy (Sep) and (H2′), and whose union has finitely many classes, is associative up to presentation [hand, checked by the coordinator (7523996610)].
 
-**A syntactic test for (Inst), (H1-br).** In no star of Ψ does a variable occur both in a ray Dual to a ray of Ψ′ and in a ray Dual to a ray of Ψ.
+**A syntactic test for (Inst), (H1-br)** (Proposition `prop:hbr`: (H1-br) gives (Inst)). In no star of Ψ does a variable occur both in a ray Dual to a ray of Ψ′ and in a ray Dual to a ray of Ψ.
 - Then the variables of a ray facing Ψ′ occur in no equation of any class, so u_κ fixes them.
 - The repaired pair meets (H1-br); #290's pair does not.
 - **Status:** [hand, checked by the coordinator (7523996610)].
@@ -448,11 +450,12 @@ The last two rows show that a failing condition need not show up as a difference
 ### 2.11 What kind of result this is
 
 - **Sufficient.**
-- **Irredundant (T4):** no condition can be dropped while the others are kept. One witness fails each condition alone:
+- **Irredundant (T4; Proposition `prop:irredundance`):** none of (Sep), (L1) and (L2) can be dropped from U ≃_E S while the other two are kept, and (Rig) cannot be dropped from U ≃_# S. One witness fails each condition alone:
   - (Sep): W1;
   - (L1): #290's Ψ + [+e(b)] against [−e(b)] + [d], where S has [+e(a)] and U does not;
   - (L2): #290's Ψ against [−e(b)] + [−e(a)] + [d], where S has [−e(b)] and U does not;
-  - (L2) by drop-out: K or B.
+  - (L2) by drop-out: K or B;
+  - (Rig): Part 3's symmetric block (§3.4), row 7 of the manuscript's Table `tab:irredundance`.
 
   These are the note's table rows (stellar.py: P1.2, P2.2, P2.3) [hand, checked by the coordinator (7523996610)]. T1L's witnesses W1–W3 (7524947836) are, as I read them, the first three.
 - **Not necessary.**
@@ -460,7 +463,7 @@ The last two rows show that a failing condition need not show up as a difference
   - The two sides can agree by coincidence when a condition fails: A′ on sets, and Ψ = [−c, +c, +c, +e] against [−e, +q, +q, −q], where (L2) fails and both sides are empty (stellar.py: P2.4).
   - So T4 is irredundance, not necessity (7524947836).
 
-**Relation to the library** [hand, reported (coordinator, 7524947836)]. The library's repaired Lemma 3.17 with a second constellation (`PartialExecutionUnion`, under H1′ and H2) already gives star bracketing when Ψ's internal links and its cross links use different colours. T1 adds two things:
+**Relation to the library** [hand, reported (coordinator, 7524947836)]. The library's repaired Lemma 3.17 with a second constellation Φ′ [Lean `rayInjectiveExecutionEntries_expansion_disjointUnion`, module PartialExecutionUnion] holds on sets of entries when no ray of Φ′ has a colour of the first stage, under H1′ and H2, semantic separation and normalisation. It already gives star bracketing when Ψ's internal links and its cross links use different colours. T1 adds two things:
 - star bracketing when one colour links both inside Ψ and across;
 - semantic conditions in place of H1′ and H2.
 
@@ -485,7 +488,7 @@ SPEC adds that T1 and its counting form subsume #341's associativity for colour-
 
 ### 3.2 Why trees are rigid
 
-**Rigidity lemma.** A finite tree-shaped ray-injective diagram has no automorphism except the identity [hand, checked by the coordinator (7523996610)]. Record 7418249191 states the same lemma.
+**Rigidity lemma** (Lemma `lem:rigidity`). A ray-injective diagram over an objective constellation whose multigraph is a finite tree has no automorphism except the identity [hand, checked by the coordinator (7523996610)]. Record 7418249191 states the same lemma.
 
 - **R1 (M). An automorphism that fixes one vertex fixes everything.**
   - It fixes each port of that vertex, since positions are kept.
@@ -509,7 +512,7 @@ SPEC adds that T1 and its counting form subsume #341's associativity for colour-
 
 ### 3.4 Worked example: a symmetric block
 
-**The data.** L = [+b, −b, +e], against the context Ψ′ = A + D, with A = [−e, a] and D = [−e, d]; a and d are neutral. (PSR's W = [+f, −f, −e] has the same shape, with the polarity of e reversed.)
+**The data** (the manuscript's Example `ex:symmetry`). L = [+b, −b, +e], against the context Ψ′ = A + D, with A = [−e, a] and D = [−e, d]; a and d are neutral. (PSR's W = [+f, −f, −e] has the same shape, with the polarity of e reversed.)
 
 **Ψ = L.**
 - The b-ports are linkable, so each must be linked. Each copy has one +b and one −b, so the b-links form a permutation of the copies, and connectedness makes it one cycle.
@@ -572,7 +575,7 @@ For the loop, the covers of C_1 are the C_n. [Lean `RawConstellation.not_finiteC
 2. Witness symmetry needs a block that is not rigid, hence not a tree, hence containing a cycle. Then:
    - by (F3), Ψ has infinitely many classes;
    - the cycle also lies in the union class that contains the block, so the union has infinitely many classes too.
-3. So under (Sep), (L1) and (L2), U ≃_# S as soon as Ex(Ψ) *or* Ex(Ψ′ ⊎ Ψ) has finitely many classes.
+3. So under (Sep), (L1) and (L2), U ≃_# S as soon as Ex(Ψ) *or* Ex(Ψ′ ⊎ Ψ) has finitely many classes (Corollary `cor:finite`).
 4. Finitely many *entries* is not enough: the loop has one entry and infinitely many classes (correction 1 of 7523996610).
 
 **Status.** [hand, checked by the coordinator (7523996610)], with corrections 1 and 2: it is the union, not the staged side, whose finiteness counts.
@@ -597,8 +600,8 @@ For the loop, the covers of C_1 are the C_n. [Lean `RawConstellation.not_finiteC
 
 ### 4.1 Definitions
 
-- **A module.** A constellation Ψ whose colours are split into *private* colours P, which no context uses, and *public* colours Q.
-- **A context.** A constellation T over Q, together with neutral rays. SPEC allows any colour outside P, fresh ones included (Part 5); CMP's contexts are a special case.
+- **A module.** A constellation Ψ whose colours are split into *private* colours P, a selection closed under `op` that no context uses, and *public* colours Q, all the others.
+- **A context.** A constellation T in which no colour of P occurs. It may use any other colour, fresh ones included, and neutral rays. CMP's contexts, over Q and neutral rays only, are the manuscript's *narrow* contexts.
 - **Private execution.** Ex_P(Ψ) is execution with the selection P, closed under `op`. It executes private links only, and leaves every public ray open.
 - **A labelled ray** is a pair (value, label), where the label is the original template up to α.
   - Labels decide linkability: Dual is computed on labels.
@@ -630,14 +633,14 @@ For the loop, the covers of C_1 are the C_n. [Lean `RawConstellation.not_finiteC
 
 **I.2's module** Ψ = [+a(X), +b(X)] + [−b(0)] + [−a(Y), +c(Y)], with a and b private and c public. Ex(Ψ) = {[+c(0)]}, but Ex(Ψ ⊎ [−c(1)]) = ∅ (stellar.py: P4.4).
 
-**Claim** [hand, checked by the coordinator (7523996610), note §2.4]. Let K be any constellation over the signature and fresh private colours, with Ex(K) ≃_# {[+c(0)]} and Ex(K ⊎ [−c(1)]) = ∅. Then K's one class has a link.
+**Claim** (Proposition `prop:variables`) [hand, checked by the coordinator (7523996610), note §2.4]. Let K be any constellation over the signature and fresh private colours, with Ex(K) ≃_# {[+c(0)]} and Ex(K ⊎ [−c(1)]) = ∅. Then K's one class has a link.
 1. (M) The class κ has one free port, with value +c(0) and some template q.
 2. (M) Against [−c(1)], κ must stop being saturated. q is Dual to no ray of K, since κ is saturated in K. So q is Dual to −c(1).
 3. (M) So q = +c(t), with t unifiable with 1 and u_κ(t) = 0. Then u_κ is not the identity, so κ has an equation, that is, a link.
 
 **Scope.** The bound concerns plain constellations over the signature and fresh private colours (T8's qualification in the user's first review). It shows that one link is needed. One link for each instantiated class is the cost of the gadget K4, not a proved lower bound (correction 4 of 7523996610).
 
-SPEC extends the argument to every class whose entry a context witnesses in this way, and leaves a bound on the number of distinct links open (Theorem 7.2, LB-link) [hand, reported (SPEC, 7527128604)].
+SPEC extends the argument to every class whose entry a context witnesses in this way, and leaves a bound on the number of distinct links open (Theorem 7.2, LB-link; the manuscript's Proposition `prop:LB`(1)) [hand, reported (SPEC, 7527128604)].
 
 **A stub cannot do the job** [hand, checked by the coordinator (7523996610)].
 - A stub that "re-obliges" the value, [−c(Z), +z, +z, −z], makes the residual +c(0) linkable unconditionally. So with no context, Ex = ∅ ≠ {[+c(0)]}.
@@ -678,13 +681,14 @@ SPEC extends the argument to every class whose entry a context witnesses in this
 
 ### 4.6 Why labels and support restore eligibility
 
-**Theorem (T7, contextual adequacy).** For every module Ψ, variables allowed, and every admissible context T:
-- Ex(Êx_P(Ψ) ⊎ T) ≃_E Ex(Ψ ⊎ T);
-- ≃_# also holds when every automorphism of every class of Ψ for P fixes its free public ports. In particular it holds when every such class is a tree, and so when Ex_P(Ψ) has finitely many classes.
+**Corollary (T7, contextual adequacy; the manuscript's Corollary `cor:T7`).** For every module Ψ, variables allowed, and every context T, read as the enriched object ι(T) (§5.2):
+- Ex(Êx_P(Ψ) ⊎ ι(T)) ≃_E Ex(Ψ ⊎ T), and the same holds against any admissible enriched context;
+- expansion is injective for every T if and only if every automorphism of every class of Ψ for P fixes its free public ports. Then ≃_# holds for every T; in particular when every such class is a tree, and so when Ex_P(Ψ) has finitely many classes;
+- at a given T, ≃_# holds exactly when expansion is injective over the entries with finitely many union classes; otherwise the enriched side has more classes.
 
 **Status.**
-- CMP proved this for the stub encoding, as B2 [hand, checked by the coordinator (7523996610)].
-- SPEC proves it for (R, Σ), as the instance X = ι(Ψ), A = P of Part 5's hiding adequacy [hand, SPEC; checked by the coordinator (7527128604)].
+- CMP proved this for the stub encoding against narrow contexts, as B2 (Theorem `thm:B2`, "Labelled stubs") [hand, checked by the coordinator (7523996610)].
+- SPEC proves it for (R, Σ), as the instance X = ι(Ψ), A = P, B all colours, W = ι(T) of Part 5's hiding adequacy [hand, SPEC; checked by the coordinator (7527128604)].
 - **The setting** (T7's qualification in the user's first review): the objective fragment, ray-injective diagrams, selections closed under `op`, and the private/public discipline.
 
 **The argument** is Part 2's, with private components as blocks; Part 5 gives it in full. Each condition of T1 is replaced by an ingredient:
@@ -693,11 +697,11 @@ SPEC extends the argument to every class whose entry a context witnesses in this
 3. **(M) (L2), by the support.** In the expansion, take a free context port that is unlinkable relative to Σ. It is Dual to no public template of Ψ and to no private ray, so it is unlinkable in Ψ ⊎ T. The same holds for a free residual port whose partner dropped out (§4.3).
 4. **(B)** Entries, correctness and counting are as in Part 2.
 
-**The ground case, B1** [hand, checked by the coordinator (7523996610)]. Plain residuals with the support, or with stubs, suffice, since without variables there is no instantiation (stellar.py: P4.2, P4.5). The support is still needed, because of drop-out.
+**The ground case, B1** (Theorem `thm:B1`, "Ground stubs") [hand, checked by the coordinator (7523996610)]. For a ground module, plain residuals with stubs are adequate against narrow contexts, on counts when every class of Ψ for P is a tree: without variables there is no instantiation (stellar.py: P4.2, P4.5). The support, here as stubs, is still needed, because of drop-out. Against every context, plain residuals with the support, or with stubs, suffice when each public value is a renaming of its label [hand, reported (SPEC, 7527128604)].
 
 **N1, corrected (7524947836).** The note's criterion N1, "no private link left", fails for the stub encoding, because +z and −z are linkable private rays. Hence the move to (R, Σ) with relative saturation, which has no linkable private ray.
 
-**Stubs encode the support** [hand, reported (SPEC, 7527128604)]. For the final execution, with z selected, (R, Σ) and R ⊎ Stub(Σ) have literally the same correct saturated diagrams against every admissible context. No saturated diagram contains a stub (n stubs have 2n ports +z and n ports −z), so a stub's only effect is to make its template an obligation.
+**Stubs encode the support** (Theorem `thm:stubs`) [hand, reported (SPEC, 7527128604)]. For the final execution, with z selected, (R, Σ) and R ⊎ Stub(Σ) have literally the same correct saturated diagrams against every admissible context. No saturated diagram contains a stub (n stubs have 2n ports +z and n ports −z), so a stub's only effect is to make its template an obligation.
 
 **A precedent.** Girard's explicit forms (TS I §2.4) add catch-all stars, so every coloured port becomes linkable and saturation becomes closure. They recover only the closed part of Ex. Stubs are those catch-alls restricted to the module's own templates (EF1, EF5) [hand, checked by the coordinator (7523996610)].
 
@@ -713,28 +717,28 @@ SPEC extends the argument to every class whose entry a context witnesses in this
 
 **Status.**
 - For one stage: [hand, reported (coordinator, 7524947836)].
-- **For any number of hidings and compositions:** SPEC's Proposition 4.1 [hand, SPEC; checked by the coordinator (7527128604)], except its row for the gadget K4, which is reported, and confirmed by the adversarial check (7529192664). It checks that every definition reads a label only through Dual of two labels renamed apart, through its colour, or by copying it. The adversarial check found two more reads, both of a label up to α on its own, so the conclusion stands: condition (W1), that the value is an instance of the label, and labelled entries.
+- **For any number of hidings and compositions:** SPEC's Proposition 4.1, the manuscript's paragraph "Labels and sharing" [hand, SPEC; checked by the coordinator (7527128604)], except its row for the gadget K4, which is reported, and confirmed by the adversarial check (7529192664). It checks that every definition reads a label only through Dual of two labels renamed apart, through its colour, or by copying it. The adversarial check found two more reads, both of a label up to α on its own, so the conclusion stands: condition (W1), that the value is an instance of the label, and labelled entries.
 - The user ruled that the argument "is not to be extended to repeated execution until it is proved" (7525354140). Proposition 4.1 is that proof. Part 5's theorems use only the basic fact: Dual renames its two arguments apart.
 
 ### 4.8 What enrichment cannot do
 
 **Execute public links (T6)** [hand, checked by the coordinator (7523996610)].
-- Sealing a public link (r, s), by recolouring it privately so that it is executed early, is never compositional without stubs (C0). One probe, an instance of s Dual to r, separates the sets of entries.
-- With stubs, it is not compositional when the link is a bridge of a class containing it (C1′); this is automatic when Ex(Ψ) has finitely many classes.
-- With stubs, a link that lies on a cycle in every class containing it was left **open** (7524947836). SPEC narrows it [hand, reported (SPEC, 7527128604)]: with stubs, or with labels and support, early execution of a live public link is separated on counts with no finiteness hypothesis (C1*), and on sets when the link lies on a cycle of a class with a free port (C1″). When every class containing the link is closed and has it on a cycle, both outcomes occur, and a criterion is **open**.
+- Sealing a public link (r, s), by recolouring it privately so that it is executed early, is never compositional without stubs (C0, Theorem `thm:C0`). One probe, an instance of s Dual to r, separates the sets of entries.
+- With stubs, it is not compositional when the link is a bridge of a class containing it (C1′, Theorem `thm:C1prime`); this is automatic when Ex(Ψ) has finitely many classes.
+- With stubs, a link that lies on a cycle in every class containing it was left **open** (7524947836). SPEC narrows it [hand, reported (SPEC, 7527128604)]: with stubs, or with labels and support, early execution of a live public link is separated on counts with no finiteness hypothesis (C1*, Theorem `thm:C1star`), and on sets when the link lies on a cycle of a class with a free port (C1″, that theorem's last clause). When every class containing the link is closed and has it on a cycle, both outcomes occur, and a criterion is **open** (Question `q:cycle`).
 - So "no internal link left" can only mean "no private link left", and enrichment executes only private colours. Public links are executed only by hiding (Part 5).
 
-**Count classes with a symmetric private boundary.** With b private and e public, [+b, −b, +e] has no representation that counts classes correctly unless some class keeps a private cycle (note §2.3) [hand, checked by the coordinator (7523996610)].
+**Count classes with a symmetric private boundary.** With b private and e public, [+b, −b, +e] has no representation that counts classes correctly unless some class keeps a private cycle (note §2.3; Proposition `prop:symmetric`) [hand, checked by the coordinator (7523996610)].
 - The scope, from correction 5: any K over nullary b and e and fresh private colours, with a and d absent from K.
 - So counting with symmetric boundaries needs finite private execution, or boundary-group data, which the user deferred.
 
 ### 4.9 What was open about the enriched object, and what still is
 
-- **The (R, Σ) form** is now defined exactly (SPEC's D1–D4). Êx_P(Ψ) = hide_P(ι(Ψ)) up to inert templates [hand, SPEC; checked by the coordinator (7527128604)]; Part 5 defines both sides. Its equivalence with stubs is reported, not checked (§4.6).
+- **The (R, Σ) form** is now defined exactly (SPEC's D1–D4). Êx_P(Ψ) = hide_P(ι(Ψ)) up to inert templates (Proposition `prop:enrichment-hiding`) [hand, SPEC; checked by the coordinator (7527128604)]; Part 5 defines both sides. Its equivalence with stubs is reported, not checked (§4.6).
 - **Labels up to α under repeated execution:** proved by SPEC, and checked by the coordinator apart from K4 (§4.7).
 - **The kinds of compositionality, taken separately** (the user's first review; 7524947836): adequacy, projection, union, hiding, associativity, idempotence.
   - T7 gives adequacy. Part 5 gives projection, hiding, associativity and idempotence.
-  - For union with disjoint private alphabets, SPEC shows Êx_{P1∪P2}(Ψ1 ⊎ Ψ2) = Êx_{P1}(Ψ1) ⊎ Êx_{P2}(Ψ2), literally (Proposition 5.1) [hand, reported (SPEC, 7527128604)]. The public links inside and between the modules stay unexecuted, as §4.8 requires.
+  - For union with disjoint private alphabets, when no colour of P2 occurs in Ψ1 and none of P1 in Ψ2, Êx_{P1∪P2}(Ψ1 ⊎ Ψ2) = Êx_{P1}(Ψ1) ⊎ Êx_{P2}(Ψ2), literally, with the union of the supports (SPEC's Proposition 5.1, the manuscript's Proposition `prop:union`) [hand, SPEC; checked by the coordinator (7527128604)]. The public links inside and between the modules stay unexecuted, as §4.8 requires.
 - **Still open:** N3, "economy", is informal. A theorem about economy needs a definition first (correction 6 of 7523996610).
 
 ### Check yourself 4
@@ -768,7 +772,7 @@ SPEC extends the argument to every class whose entry a context witnesses in this
 - **on counts,** a theorem under one hypothesis, (Rig_pub): every automorphism of a hidden class fixes its attached ports;
 - **without that hypothesis,** a precise obstruction: witness symmetry, Part 3's mechanism (§5.7).
 
-Coherence, staging, associativity and congruence for hiding then follow from HA, on sets (Theorem B, §5.8).
+Coherence, staging, associativity and congruence for hiding then follow from HA, on sets (Theorem `thm:algebra`, §5.8).
 
 **Where it stands.** Everything in Part 5 is on paper, and none of it is in Lean; the coordinator has drafted no Lean plan for it. **The adversarial check confirmed HA and Theorem B** (record 7529192664). It found three side statements false as SPEC states them, and this part states them corrected: uncoloured templates are inert (§5.2), the counting clause of (iii), and (vi).
 
@@ -786,7 +790,7 @@ Coherence, staging, associativity and congruence for hiding then follow from HA,
 - **Enriched object.** X = (L, Σ): a countable list L of labelled stars, and a set Σ of templates, the *support*. In this part, L is a list of stars, not a condition of Part 2.
 - **Obligations.** O(X) := labels(L) ∪ Σ.
 - **Union.** X ⊎ Y concatenates the lists and unites the supports, so O(X ⊎ Y) = O(X) ∪ O(Y).
-- **Plain constellations.** ι(Φ) (iota) labels each ray of Φ by itself, with empty support. Ex(ι(Φ)) = Ex(Φ), literally.
+- **Plain constellations.** ι(Φ) (iota) labels each ray of Φ by itself, with empty support. Ex_B(ι(Φ)) and Ex_B(Φ) have the same diagrams, classes and residual values, and the residuals' labels are their templates; so Ex(ι(Ψ) ⊎ ι(T)) = Ex(Ψ ⊎ T) (Proposition `prop:embedding`).
 
 **Execution, Ex_B(X), for a selection B.**
 - Edges join ports whose *labels* are Dual_B.
@@ -799,7 +803,7 @@ Coherence, staging, associativity and congruence for hiding then follow from HA,
   - L′ has one residual for each class of the A-execution of L, saturated relative to O(X). Labels are kept and values updated.
   - So hiding executes A, and keeps as obligations every label the object had, including those of stars that drop out.
 - **Enrichment is the first hiding.** Êx_P(Ψ) = hide_P(ι(Ψ)), up to *inert* templates: uncoloured templates, and templates of a private colour to which no label is Dual. Removing them never changes a class.
-  - *Correction, 2026-12-08.* SPEC's note counts only the second kind as inert. But hiding puts every label into the support, uncoloured ones included, while Σ_Ψ holds only the public templates. So with SPEC's wording, Proposition 1.3 fails as soon as Ψ has an uncoloured ray, and so do Lemma 1.4 and the clauses "up to inert templates". The manuscript agent found it; the coordinator's check had missed it. An uncoloured template is Dual to nothing, so counting it as inert repairs all of them, and nothing else changes. The adversarial check confirmed the gap and the repair (record 7529192664). It also found that the other repair, adding the uncoloured templates to Σ_Ψ, would not restore Lemma 1.4: take X = ([+c, n], {+c}) with P = {a}. These are SPEC's Proposition 1.3 and Lemma 1.2 [hand, SPEC; checked by the coordinator (7527128604)].
+  - *Correction, 2026-12-08.* SPEC's note counts only the second kind as inert. But hiding puts every label into the support, uncoloured ones included, while Σ_Ψ holds only the public templates. So with SPEC's wording, Proposition 1.3 fails as soon as Ψ has an uncoloured ray, and so do Lemma 1.4 and the clauses "up to inert templates". The manuscript agent found it; the coordinator's check had missed it. An uncoloured template is Dual to nothing, so counting it as inert repairs all of them, and nothing else changes. The adversarial check confirmed the gap and the repair (record 7529192664). It also found that the other repair, adding the uncoloured templates to Σ_Ψ, would not restore Lemma 1.4: take X = ([+c, n], {+c}) with P = {a}. These are SPEC's Proposition 1.3 and Lemma 1.2, the manuscript's Proposition `prop:enrichment-hiding` and Lemma `lem:pruning`; SPEC's Lemma 1.4 is Lemma `lem:support-after-hiding` [hand, SPEC; checked by the coordinator (7527128604)].
 - **Composition.** X ;_C Y := hide_C(X ⊎ Y).
 
 **Contexts and equivalences.**
@@ -880,13 +884,13 @@ Coherence, staging, associativity and congruence for hiding then follow from HA,
      - This replaces (L1) and (L2).
    - **H5 (heart). Residual A-ports never link.**
      - A residual A-port's label is that of a free port of an A-class saturated relative to O(X), and O(X) contains every label of L′. And W has no A-label.
-     - So δ′ has no A-edge, and the A-components of the expansion are exactly the inserted copies.
+     - So δ′ has no A-edge, and the A-components of the expansion are exactly the inserted copies and the single vertices at stars of W.
      - This is Part 2's (F2′), obtained without (F1).
 6. **K3 (bookkeeping). Expansion is well defined on classes.** An isomorphism of hidden-side diagrams preserves star indices, so it maps ρ_κ to ρ_κ. Extend it by the identity on the inserted copies.
 7. **Onto.** For a union class δ, the inverses of the φ_β give exp(con(δ)) ≅ δ. So the entry sets agree, and the surjection from S_e onto U_e gives |S_e| ≥ |U_e|.
    - K5 (bookkeeping): countability, for this per-entry statement.
    - K2 covers connectedness and ray-injectivity throughout.
-   - K4, the pruning of inert templates, is needed only for Theorem B's staging.
+   - K4, the pruning of inert templates, is needed only for the staging of Theorem `thm:algebra`(iv).
 
 So the proof is Part 2's with every link decided on labels. Steps 3, 4 and 5 are Part 2's C1, C2–C5 and E2–E5, and step 7 is C6.
 
@@ -899,7 +903,7 @@ So the proof is Part 2's with every link decided on labels. Steps 3, 4 and 5 are
 2. (B) exp(δ′^α) ≅ exp(δ′), by α_v on each copy.
 3. **H6 (heart, counting).** Conversely, let ψ (psi) be an isomorphism from the expansion of δ′1 to that of δ′2.
    - ψ preserves labels, hence edge colours, so it maps A-components onto A-components.
-   - By H5 these are the inserted copies, so ψ restricts to an automorphism α_v on each.
+   - By H5 these are the inserted copies and single vertices of W, so ψ restricts to an automorphism α_v on each copy.
    - So ψ induces δ′2 ≅ δ′1^α.
 
 So **the fibre of expansion over a union class is the set of reattachments of any preimage.** It is finite, since a finite diagram has finitely many automorphisms (§3.2, R1). This is §3.5's "fibres of q are orbits" in general form [hand, SPEC; checked by the coordinator (7527128604)].
@@ -912,20 +916,20 @@ So **the fibre of expansion over a union class is the set of reattachments of an
 - **(Rig_pub(A, B)) suffices.** In δ′, only ports with a colour in B ∖ A can carry an edge: A-ports never link (H5), unselected colours do not link, and neutral rays never do. If each α_v fixes those ports, then δ′^α = δ′.
 - **(Rig_pub(A, B)) is necessary for injectivity in every context: the probe.**
   1. Suppose an automorphism α of an A-class κ moves a free port p, with a colour in B ∖ A, to p′ ≠ p.
-  2. For each such free port q of κ, the probe context has a star [op(v_q)′, m_q]. Here op(v_q)′ is q's value with the opposite polarity and fresh variables, and m_q is a fresh neutral marker.
+  2. For each such free port q of κ, the probe context has a star [op(v_q)′, m_q]. Here op(v_q)′ is q's value with the opposite polarity and fresh variables, and m_q is a fresh neutral marker. By (W1), op(v_q)′ is Dual to the label at q.
   3. Attach every probe to ρ_κ. The diagram is correct, because the probes' variables are fresh, and it is saturated.
   4. Its reattachment by α attaches p's probe at p′. An isomorphism must fix each probe vertex, since the probes are distinct stars, and must keep positions. So the two diagrams are not isomorphic, yet they have isomorphic expansions.
 - **Trees are rigid** (§3.2). The rigidity lemma holds verbatim for labelled diagrams. Automorphisms keep positions, hence labels, and swapping the ends of a central edge needs Dual(ℓ, ℓ), which `not_dual_self` excludes.
 - **Finitely many A-classes give trees,** by (F3) for labelled diagrams: a k-fold cover is solved by copying the principal solution to each sheet. (F3) itself is in Lean only for plain constellations.
-- **Sufficient, but not necessary for ≃_#.** Take Ψ = [+b, −b, +e] + [+b, −b], with b private and both colours nullary.
+- **Sufficient, but not necessary for ≃_#** (Remark `rem:rig-not-necessary`). Take X = ι(Ψ) with Ψ = [+b, −b, +e] + [+b, −b], both colours nullary, A = {b} and B all colours.
   - The 2-cycle of [+b, −b, +e] has a rotation that swaps its free e-ports, so (Rig_pub) fails.
-  - Yet ≃_# holds against every admissible T. A union class containing a star of Ψ links every b-port of it, and only to stars of Ψ, since T has no b. So those stars form b-cycles.
+  - Yet ≃_# holds against every admissible context, enriched ones included. A union class containing a star of Ψ links every b-port of it, and only to stars of Ψ, since the context has no b. So those stars form b-cycles.
   - Inserting a copy of [+b, −b] into a b-edge keeps correctness (everything is ground), saturation and the entry, and adds a vertex. So the entry of such a class has infinitely many classes.
   - So over the entries with finitely many classes, expansion is the identity, hence injective. Non-injectivity is invisible where multiplicities are infinite.
 
 ### 5.7 Worked example: the obstruction on counts
 
-**The data.** Part 3's symmetric block with its context, as an enriched object: X = ι([+b, −b, +e] + [−e, a] + [−e, d]). Hide b and e in different orders. A and D below are the leaves [−e, a] and [−e, d].
+**The data** (Example `ex:hiding-twice`). Part 3's symmetric block with its context, as an enriched object: X = ι([+b, −b, +e] + [−e, a] + [−e, d]). Hide b and e in different orders. A and D below are the leaves [−e, a] and [−e, d].
 
 | object | its classes | residual [a, d] |
 |---|---|---|
@@ -944,42 +948,39 @@ The table is (spec_lib.py: S2). The coordinator reran SPEC's computation of it a
 4. **hide_e first.** Each e-class is [+b, −b, +e] with one leaf: a two-vertex tree, hence rigid. Hiding b then makes the 2-cycle of [+b, −b, a] and [+b, −b, d] once.
 
 **What it shows.**
-- **On sets,** the three agree, with the same obligations, as Theorem B(iii) says (spec_lib.py: S2, residuals of up to three rays).
+- **On sets,** the three agree, with the same obligations, as Theorem `thm:algebra`(iii) says (spec_lib.py: S2, residuals of up to three rays).
 - **On counts,** hide_e ∘ hide_b differs from the other two, so the order of hidings matters.
   - The cause is the swap of C_2, which exchanges its two free e-ports: (Rig_pub({b}, {b, e})) fails.
   - Hiding e first is harmless, because the e-classes are trees.
-- **No change of labels or support can repair it.**
+- **No change of labels or support can repair it** (Remark `rem:counting-obstruction`).
   - The two classes of step 2 differ only in which of the residual's two e-positions each leaf is attached to. The labels and the support are the same at both positions.
   - What would repair counts is each class's automorphism group acting on its boundary. That is symmetry-preserving reconstruction, which the user deferred (7525354140).
 - **The same numbers appear in HA itself.** Against the empty context, Ex(X) has [a, d] once and Ex(hide_b(X)) twice; it has [a, a, d] once and three times (spec_lib.py: S2). This is §3.4's table, with "executed first" read as "hidden".
 
-### 5.8 Theorem B: the algebra of hiding, from HA
+### 5.8 The algebra of hiding, from HA (Theorem `thm:algebra`, SPEC's Theorem B)
 
-**Status.** [hand, SPEC; checked by the coordinator (7527128604) and by the adversarial check (7529192664)], with corrections to (iii) and (vi). Throughout, A and D are disjoint selections closed under `op`.
+**Status.** [hand, SPEC; checked by the coordinator (7527128604) and by the adversarial check (7529192664)], with corrections to (iii) and (vi). X, Y and Z are enriched objects, and A, C and D selections closed under `op`; (iii) assumes A ∩ D = ∅, and (v) C ∩ D = ∅.
 
-1. **(i) Union.**
-   - ⊎ is associative and commutative with unit (∅, ∅), literally: lists are concatenated and supports united.
-   - ≡_E and ≡_# are congruences for ⊎. If X ≡ Y for P, and Z avoids P, then for every W admissible for X ⊎ Z, Z ⊎ W is admissible for X.
-   - Enriched contexts are needed here: Z ⊎ W is enriched even when W is plain.
-2. **(ii) Hiding respects equivalence.**
-   - **On sets.** If X ≡_E Y for private colours P, and W avoids P ∪ {c}, then Ex(hide_c(X) ⊎ W) ≃_E Ex(X ⊎ W) ≃_E Ex(Y ⊎ W) ≃_E Ex(hide_c(Y) ⊎ W): by HA, the hypothesis, and HA again.
+1. **(i) Union.** ⊎ is associative and commutative with unit (∅, ∅), up to reindexing: lists are concatenated and supports united.
+2. **(ii) Congruence.**
+   - **For union.** For private colours P, ≡_E and ≡_# are congruences for ⊎ with objects in which no colour of P occurs. If X ≡ Y for P, and Z avoids P, then for every W admissible for X ⊎ Z, Z ⊎ W is admissible for X. Enriched contexts are needed here: Z ⊎ W is enriched even when W is plain.
+   - **For hiding, on sets.** If X ≡_E Y for P, then hide_c(X) ≡_E hide_c(Y) for P ∪ {c}. For W free of P ∪ {c}, Ex(hide_c(X) ⊎ W) ≃_E Ex(X ⊎ W) ≃_E Ex(Y ⊎ W) ≃_E Ex(hide_c(Y) ⊎ W): by HA, the hypothesis, and HA again.
    - **On counts.** The same chain holds with ≃_# when X and Y both satisfy (Rig_pub({c}, all colours)).
    - **Without rigidity,** whether ≡_# is a congruence for hiding is **open**.
-3. **(iii) Coherence** (SPEC's Proposition 5.4). hide_D(hide_A(X)) ≈_set hide_{A∪D}(X), and both have obligations O(X).
+3. **(iii) Coherence** (Proposition `prop:coherence`, SPEC's Proposition 5.4). If A ∩ D = ∅, then hide_D(hide_A(X)) ≈_set hide_{A∪D}(X) ≈_set hide_A(hide_D(X)), all with the obligations O(X).
    - The D-classes of Y := hide_A(X) are its (A ∪ D)-classes. A diagram over L′ has no A-edge (H5), and O(Y) = O(X) (H1), so the two saturation conditions coincide.
    - HA with B = A ∪ D and W = ∅: expansion maps the (A ∪ D)-classes of Y onto those of X, keeping residuals.
    - hide_D(Y) lists the residuals of the former, and hide_{A∪D}(X) those of the latter. The supports are O(Y) = O(X).
-   - **Counts.** The two are ≈ if expansion is injective there, in particular when every automorphism of every A-class fixes its free D-ports. They are ≈ *only if* expansion is injective over every labelled entry with finitely many classes. The coordinator added this qualifier: on an entry with infinitely many classes, non-injectivity is invisible. The adversarial check showed that the qualifier is needed. Add the star [+b, −b] to §5.7's object: every labelled entry then has infinitely many classes on both sides, so the two hidings are ≈, while expansion is still not injective (record 7529192664).
-   - The same holds for hide_A ∘ hide_D, by symmetry. §5.7 is the counterexample on counts.
-4. **(iv) Staging.** hide_c(Êx_P(Ψ)) ≈_set Êx_{P∪{c}}(Ψ), hence ≡_E.
+   - **Counts.** hide_D(hide_A(X)) ≈ hide_{A∪D}(X) *if and only if* that expansion is injective over each labelled entry that only finitely many classes in Cl_{A∪D}(X) have; in particular they are ≈ when every automorphism of every A-class fixes its free D-ports. The coordinator added the restriction to finitely many classes: on an entry with infinitely many classes, non-injectivity is invisible. The adversarial check showed that the qualifier is needed. Add the star [+b, −b] to §5.7's object: every labelled entry then has infinitely many classes on both sides, so the two hidings are ≈, while expansion is still not injective (record 7529192664).
+   - The same holds with A and D exchanged. §5.7 is the counterexample on counts.
+4. **(iv) Staging.** For a public colour c, hide_c(Êx_P(Ψ)) ≈_set Êx_{P∪{c}}(Ψ), hence ≡_E; they are ≈ when the P-classes are rigid on their free c-ports.
    - **Proof:** enrichment is the first hiding (§5.2). Apply (iii) with A = P and D = {c}, and prune inert templates.
    - The c-execution must be saturated relative to labels(R) ∪ Σ (§5.3).
-   - Afterwards Σ′ = Σ ∪ labels(R). That is Σ minus its c-templates, up to inert templates (SPEC's Lemma 1.4; K4).
-   - Counts agree when the P-classes are rigid on their free c-ports.
-5. **(v) Associativity of composition.** If Z avoids C and X avoids D, then (X ;_C Y) ;_D Z ≈_set X ;_C (Y ;_D Z), hence ≡_E.
+   - Afterwards Σ′ = Σ ∪ labels(R). That is Σ minus its c-templates, up to inert templates, by Lemma `lem:support-after-hiding` (SPEC's Lemma 1.4; K4). The lemma assumes the object *well formed*: (WF1) every label with a public colour is in Σ, and (WF2) no label with a colour in P is Dual to an obligation. Êx_P(Ψ) is.
+5. **(v) Associativity of composition.** If C ∩ D = ∅, Z avoids C and X avoids D, then (X ;_C Y) ;_D Z ≈_set X ;_C (Y ;_D Z), hence ≡_E.
    - Hiding C commutes with union with an object that avoids C (SPEC's Lemma 5.6). So the left side is ≈ hide_D(hide_C(X ⊎ Y ⊎ Z)), and the right side is ≈ hide_C(hide_D(X ⊎ Y ⊎ Z)).
    - Both are ≈_set hide_{C∪D}(X ⊎ Y ⊎ Z), by (iii).
-   - They are ≈ under the rigidity of (iii), both ways.
+   - They are ≈ when the classes of X ⊎ Y ⊎ Z for C are rigid on their free ports with a colour in D, and those for D on their free ports with a colour in C.
 6. **(vi) Idempotence.** hide_A(hide_A(X)) = hide_A(X), literally (spec_lib.py: S2, for hide_b). Exercise 5.3 asks for the proof.
    - For a module, hide_P(Êx_P(Ψ)) ≈ Êx_P(Ψ), with the same obligations, but not literally: the support gains the labels of R that are uncoloured or have a colour in P, and these are inert.
    - *Correction, 2026-12-08.* SPEC's note says "Êx_P ∘ Êx_P = Êx_P literally". The adversarial check refuted it with Ψ = [+a(0), +c] and P = {a}: the support gains +a(0) (record 7529192664).
@@ -1005,7 +1006,7 @@ The table is (spec_lib.py: S2). The coordinator reran SPEC's computation of it a
 
 ### 5.10 Why it matters
 
-- **Composition is union followed by hiding.** HA makes each hiding invisible to every context that avoids the hidden colours. Theorem B makes composition associative, coherent and congruent. All of this holds on sets, and on counts wherever the hidden classes are rigid. Before SPEC, the findings index called this "the open question that decides that contribution's reach".
+- **Composition is union followed by hiding.** HA makes each hiding invisible to every context that avoids the hidden colours. Theorem `thm:algebra` makes composition associative, coherent and congruent. All of this holds on sets, and on counts wherever the hidden classes are rigid. Before SPEC, the findings index called this "the open question that decides that contribution's reach".
 - **The contrast with Part 2.** For plain execution, star bracketing needs (Sep), (L1) and (L2). Here colour, labels and support take their places, with no hypothesis on the module. In SPEC's wording for Proposition H, the law is recovered "by changing how execution is represented, not by strengthening its hypotheses".
 - **What remains is symmetry.** The user's first review (§8) asks that a representation "retain appropriate information about the possibilities, obligations and symmetries of future interactions". Labels keep the possibilities and the support keeps the obligations. The only obstruction left is the symmetries: Part 3's witness symmetry.
 - **The stopping rule** (7526177933). On paper, this meets two items:
@@ -1018,7 +1019,7 @@ The table is (spec_lib.py: S2). The coordinator reran SPEC's computation of it a
 
 1. In §5.3, the object without the support gives [−c, n] against the empty context. Which steps of §5.5 fail for it, and why?
 2. In §5.7, list the reattachments of the class "[+e, +e] with A at position 0 and D at position 1", and use them to find the fibre of expansion over its union class. Why does hiding e first give [a, d] only once?
-3. Derive idempotence, Theorem B(vi), from H1 and H5.
+3. Derive idempotence, Theorem `thm:algebra`(vi), from H1 and H5.
 
 ---
 
@@ -1092,7 +1093,7 @@ SPEC's Theorem 7.2 (LB-link) is this argument in general, for every class whose 
 **5.2.**
 - **The reattachments.** Aut(C_2) has two elements, the identity and the swap. The identity gives the class itself. The swap moves A to position 1 and D to position 0, which is the word DA.
 - **The fibre.** The two are not isomorphic: an isomorphism must fix the centre, a single vertex, and keep positions. So the fibre over the necklace has two elements, AD and DA.
-- **Hiding e first.** Each e-class is a two-vertex tree, so its only automorphism is the identity, and (Rig_pub({e}, {b, e})) holds. By Theorem B(iii), with A = {e} and D = {b}, hide_b ∘ hide_e ≈ hide_{b,e}. So [a, d] occurs once, as in hide_{b,e}(X).
+- **Hiding e first.** Each e-class is a two-vertex tree, so its only automorphism is the identity, and (Rig_pub({e}, {b, e})) holds. By Theorem `thm:algebra`(iii), with A = {e} and D = {b}, hide_b ∘ hide_e ≈ hide_{b,e}. So [a, d] occurs once, as in hide_{b,e}(X).
 
 **5.3.**
 - By H1, O(hide_A(X)) = O(X).
