@@ -506,6 +506,191 @@ theorem obligation_hide_union_iff (W : EnrichedObject σ) (A : Bool → Nat → 
 theorem hideUnionObligations : HideUnionObligations (σ := σ) := fun hMGU X W A _ =>
   X.obligation_hide_union_iff hMGU W A
 
+/-! ## Step 0 -/
+
+/-- **A ray of an object in which no colour of `A` occurs is dual for `A` to nothing**, by its
+value or by its label, on either side: duality for `A` needs a colour of `A` at both ends (`Dual`'s
+first two conjuncts). HAP's design cites this as `Avoids.not_dual`. -/
+theorem Avoids.not_dual {W : EnrichedObject σ} {A : Bool → Nat → Prop} (hW : W.Avoids A)
+    {i : Nat} (r : IndexedRay W.values i) (t : Term σ) :
+    ¬ Dual A r.value t ∧ ¬ Dual A t r.value ∧ ¬ Dual A (W.label i r.index.val) t ∧
+      ¬ Dual A t (W.label i r.index.val) :=
+  ⟨fun h => (hW.1 r).1 h.1, fun h => (hW.1 r).1 h.2.1, fun h => (hW.1 r).2 h.1,
+    fun h => (hW.1 r).2 h.2.1⟩
+
+/-- **A ray of `X ⊎ W` whose value has a colour of `A` is at a star of `X`**, an even index, when
+no colour of `A` occurs in `W`. -/
+theorem union_even_of_hasSelectedColour (W : EnrichedObject σ) {A : Bool → Nat → Prop}
+    (hW : W.Avoids A) {k : Nat} (r : IndexedRay (X.union W).values k)
+    (h : HasSelectedColour A r.value) : k % 2 = 0 := by
+  rcases X.union_ray_cases W r with ⟨hk, -⟩ | ⟨-, r', hv, -⟩
+  · exact hk
+  · rw [← hv] at h
+    exact ((hW.1 r').1 h).elim
+
+/-- **So is one whose label has a colour of `A`.** -/
+theorem union_even_of_hasSelectedColour_label (W : EnrichedObject σ) {A : Bool → Nat → Prop}
+    (hW : W.Avoids A) {k : Nat} (r : IndexedRay (X.union W).values k)
+    (h : HasSelectedColour A ((X.union W).label k r.index.val)) : k % 2 = 0 := by
+  rcases X.union_ray_cases W r with ⟨hk, -⟩ | ⟨hk, r', -, hi⟩
+  · exact hk
+  · rw [X.union_label_of_odd W hk, ← hi] at h
+    exact ((hW.1 r').2 h).elim
+
+/-- **A ray of a diagram over `X ⊎ W` with a colour of `A` is at a star of `X`**: the rays of the
+diagram's raw presentation are the values renamed (`valueDiagram_ray`), and renaming keeps colours
+(`hasSelectedColour_rename`). -/
+theorem union_even_of_hasSelectedColour_diagram (W : EnrichedObject σ) {A B : Bool → Nat → Prop}
+    (hW : W.Avoids A) (δ : DiagramOver (quotientOfRaw (X.union W).values) B) {k : Nat}
+    (r : IndexedRay δ.raw k) (h : HasSelectedColour A r.value) : k % 2 = 0 := by
+  obtain ⟨ρ, hρ⟩ := (X.union W).valueDiagram_ray δ k
+  rw [hρ r, hasSelectedColour_rename] at h
+  refine X.union_even_of_hasSelectedColour W hW (r.across (shape_of_quotientOfRaw_eq δ.identifies)) ?_
+  rw [← RawConstellation.rayTermAt_eq]
+  exact h
+
+theorem unionDualEdgeEven : UnionDualEdgeEven (σ := σ) := fun X W _ _ δ _ hW h =>
+  ⟨X.union_even_of_hasSelectedColour_diagram W hW δ _ h.1,
+    X.union_even_of_hasSelectedColour_diagram W hW δ _ h.2.1⟩
+
+theorem unionDualLabelsEven : UnionDualLabelsEven (σ := σ) := fun X W _ _ _ r s hW h =>
+  ⟨X.union_even_of_hasSelectedColour_label W hW r h.1,
+    X.union_even_of_hasSelectedColour_label W hW s h.2.1⟩
+
+/-! ## No edge dual for `A` over `Hide_A(X) ⊎ W` -/
+
+/-- **At a free port of a diagram saturated for `A`, the label is dual for `A` to no obligation,
+and to nothing without a colour of `A`.** -/
+theorem not_dual_portLabel {A : Bool → Nat → Prop} {δ : DiagramOver (quotientOfRaw X.values) A}
+    (hδ : X.SaturatedAt A δ) {p : RayPort δ.graph} (hp : FreePort δ p) {t : Term σ}
+    (ht : X.Obligation t ∨ ¬ HasSelectedColour A t) : ¬ Dual A (X.portLabel δ p) t :=
+  fun h => ht.elim (fun ho => hδ p hp t ho h) fun hc => hc h.2.1
+
+/-- **A label of `X ⊎ W` is an obligation of `X`, or has no colour of `A`**, when no colour of `A`
+occurs in `W`. -/
+theorem union_label_obligation_or (W : EnrichedObject σ) {A : Bool → Nat → Prop}
+    (hW : W.Avoids A) {j : Nat} (s : IndexedRay (X.union W).values j) :
+    X.Obligation ((X.union W).label j s.index.val) ∨
+      ¬ HasSelectedColour A ((X.union W).label j s.index.val) := by
+  rcases X.union_ray_cases W s with ⟨hj, s', -, hi⟩ | ⟨hj, s', -, hi⟩
+  · rw [X.union_label_of_even W hj, ← hi]
+    exact Or.inl (Or.inl ⟨_, s', rfl⟩)
+  · rw [X.union_label_of_odd W hj, ← hi]
+    exact Or.inr (hW.1 s').2
+
+variable {X hMGU}
+
+/-- **A label of `Hide_A(X)` is dual for `A` to no obligation of `X`, and to nothing without a
+colour of `A`**: it is the label of `X` at a free port of the chosen presentation of an `A`-class
+(`hide_ray_residual`), which is saturated for `A` against `O(X)`. -/
+theorem hide_label_not_dual {A : Bool → Nat → Prop} {k : Nat}
+    (r : IndexedRay (X.hide hMGU A).values k) {t : Term σ}
+    (ht : X.Obligation t ∨ ¬ HasSelectedColour A t) :
+    ¬ Dual A ((X.hide hMGU A).label k r.index.val) t := by
+  obtain ⟨κ, j, rfl, -, hl⟩ := hide_ray_residual r
+  rw [hl]
+  exact X.not_dual_portLabel (κ.chosenPresentation hMGU).saturatedAt
+    ((κ.chosenPresentation hMGU).diagram.freePortOrder.forward j).property ht
+
+variable (X hMGU)
+
+/-- **No two labels of `Hide_A(X) ⊎ W` are dual for `A`**, when no colour of `A` occurs in `W`:
+the first is a label of `W`, with no colour of `A`, or a residual label (`hide_label_not_dual`),
+and the second is a label of `X` (`isLabel_of_isLabel_hide`) or of `W`
+(`union_label_obligation_or`). -/
+theorem hide_union_label_not_dual (W : EnrichedObject σ) {A : Bool → Nat → Prop}
+    (hW : W.Avoids A) {i j : Nat} (r : IndexedRay ((X.hide hMGU A).union W).values i)
+    (s : IndexedRay ((X.hide hMGU A).union W).values j) :
+    ¬ Dual A (((X.hide hMGU A).union W).label i r.index.val)
+      (((X.hide hMGU A).union W).label j s.index.val) := by
+  have ht := ((X.hide hMGU A).union_label_obligation_or W hW s).imp_left
+    (X.obligation_hide_iff hMGU A).mp
+  rcases (X.hide hMGU A).union_ray_cases W r with ⟨hi, r', -, hri⟩ | ⟨hi, r', -, hri⟩
+  · rw [(X.hide hMGU A).union_label_of_even W hi r.index.val, ← hri]
+    exact hide_label_not_dual r' ht
+  · rw [(X.hide hMGU A).union_label_of_odd W hi r.index.val, ← hri]
+    exact (hW.not_dual r' _).2.2.1
+
+theorem hideUnionLabelsNotDual : HideUnionLabelsNotDual (σ := σ) := fun hMGU X W _ _ _ r s hW =>
+  X.hide_union_label_not_dual hMGU W hW r s
+
+/-- **No two values of `Hide_A(X) ⊎ W` are dual for `A`**, for `X` with objective values meeting
+(W1), when no colour of `A` occurs in `W`: a value of `W` has no colour of `A`, and two dual
+residual values have dual labels (`edgeValueLabel`, as hiding keeps objective values and (W1)),
+which `hide_label_not_dual` excludes. -/
+theorem hide_union_value_not_dual (W : EnrichedObject σ) {A : Bool → Nat → Prop}
+    (hobj : X.values.Objective) (hwl : X.WellLabelled) (hW : W.Avoids A) {i j : Nat}
+    (r : IndexedRay ((X.hide hMGU A).union W).values i)
+    (s : IndexedRay ((X.hide hMGU A).union W).values j) : ¬ Dual A r.value s.value := by
+  intro h
+  rcases (X.hide hMGU A).union_ray_cases W r with ⟨-, r', hrv, -⟩ | ⟨-, r', hrv, -⟩
+  · rcases (X.hide hMGU A).union_ray_cases W s with ⟨-, s', hsv, -⟩ | ⟨-, s', hsv, -⟩
+    · rw [← hrv, ← hsv] at h
+      exact hide_label_not_dual r'
+        (Or.inl (Or.inl (X.isLabel_of_isLabel_hide hMGU A ⟨_, s', rfl⟩)))
+        ((X.hide hMGU A).edgeValueLabel A (X.hide_objective hMGU A hobj)
+          (X.hide_wellLabelled hMGU A hwl) r' s' h)
+    · rw [← hsv] at h
+      exact (hW.not_dual s' _).2.1 h
+  · rw [← hrv] at h
+    exact (hW.not_dual r' _).1 h
+
+/-- The edges of a diagram over `Hide_A(X) ⊎ W` join renamed values (`valueDiagram_ray`), and
+duality is invariant under renaming (`dual_rename_iff`). -/
+theorem hideUnionEdgesNotDual : HideUnionEdgesNotDual (σ := σ) := by
+  intro hMGU X W A B δ e hobj hwl hW h
+  have hs := shape_of_quotientOfRaw_eq δ.identifies
+  obtain ⟨ρ₁, h₁⟩ := ((X.hide hMGU A).union W).valueDiagram_ray δ
+    (δ.diagram.presentation.map.edge e).source
+  obtain ⟨ρ₂, h₂⟩ := ((X.hide hMGU A).union W).valueDiagram_ray δ
+    (δ.diagram.presentation.map.edge e).target
+  rw [h₁, h₂, dual_rename_iff] at h
+  apply X.hide_union_value_not_dual hMGU W hobj hwl hW
+    ((δ.diagram.presentation.map.edge e).left.across hs)
+    ((δ.diagram.presentation.map.edge e).right.across hs)
+  rw [← RawConstellation.rayTermAt_eq ((δ.diagram.presentation.map.edge e).left.across hs),
+    ← RawConstellation.rayTermAt_eq ((δ.diagram.presentation.map.edge e).right.across hs)]
+  exact h
+
+/-! ### At the free ports of a representative, in `X ⊎ W`
+
+The expansion (Lemma 2.4) attaches an edge of a diagram over `Hide_A(X) ⊎ W` at a residual to the
+corresponding free port of a copy of the class's representative, over `X ⊎ W`, where the label is
+the same and the value is the value of `X`. Duality for `A` is not inherited by instances, so the
+values' form above does not transfer; the labels' does. -/
+
+variable {X}
+
+/-- **At a free port of a diagram saturated for `A`, the label of `X` is dual for `A` to no label of
+`X ⊎ W`**, when no colour of `A` occurs in `W`. -/
+theorem portLabel_not_dual_union (W : EnrichedObject σ) {A : Bool → Nat → Prop}
+    {δ : DiagramOver (quotientOfRaw X.values) A} (hδ : X.SaturatedAt A δ) {p : RayPort δ.graph}
+    (hp : FreePort δ p) (hW : W.Avoids A) {j : Nat} (s : IndexedRay (X.union W).values j) :
+    ¬ Dual A (X.portLabel δ p) ((X.union W).label j s.index.val) :=
+  X.not_dual_portLabel hδ hp (X.union_label_obligation_or W hW s)
+
+/-- **And the value of `X ⊎ W` there is dual for `A` to no value of `X ⊎ W`**, for `X` with
+objective values meeting (W1): value duality with a value of `X` would give label duality
+(`edgeValueLabel`), and a value of `W` has no colour of `A`. -/
+theorem freePort_value_not_dual_union (W : EnrichedObject σ) {A : Bool → Nat → Prop}
+    (hobj : X.values.Objective) (hwl : X.WellLabelled)
+    {δ : DiagramOver (quotientOfRaw X.values) A} (hδ : X.SaturatedAt A δ) {p : RayPort δ.graph}
+    (hp : FreePort δ p) (hW : W.Avoids A)
+    (r : IndexedRay (X.union W).values (2 * δ.diagram.presentation.map.vertex p.vertex))
+    (hr : r.index.val = p.position) {j : Nat} (s : IndexedRay (X.union W).values j) :
+    ¬ Dual A r.value s.value := by
+  intro h
+  rcases X.union_ray_cases W s with ⟨-, s', hsv, -⟩ | ⟨-, s', hsv, -⟩
+  · rw [← hsv] at h
+    have hl : Dual A (X.portLabel δ p) (X.label (j / 2) s'.index.val) := by
+      have h' := X.edgeValueLabel A hobj hwl ((X.unionRayEven W _).backward r) s' h
+      unfold portLabel
+      rw [← hr]
+      exact h'
+    exact X.not_dual_portLabel hδ hp (Or.inl (Or.inl ⟨_, s', rfl⟩)) hl
+  · rw [← hsv] at h
+    exact (hW.not_dual s' _).2.1 h
+
 end EnrichedObject
 
 end TranscendentalSyntax.SourceStellar
