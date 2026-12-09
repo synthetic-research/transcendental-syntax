@@ -56,7 +56,11 @@ be the image of an exception of the base under the module map. So a new
 prohibited import that comes with a matching exception fails, and so does
 swapping one exception for another. The map is the file `--map MAP_FILE`, with
 lines `<old module><TAB><new module>` as `migration_check.py` writes them after
-validating a migration; without it, the map is the identity. A base without any
+validating a migration; without it, the map is the identity. For ordinary
+development and for a declaration move, `migration_check.py` writes an empty map,
+which is the identity too: a declaration move renames no module, so an exception of
+the head must be an exception of the base as it stands, and a move that needs a new
+prohibited import fails like any other change. A base without any
 S0 metadata (unit map, exceptions file and contract) predates the ratchet, and is
 reported and skipped; a base with only some of them fails. A BASE_ROOT that is not
 a directory is a usage error, so that a mistyped path is never read as a base that
