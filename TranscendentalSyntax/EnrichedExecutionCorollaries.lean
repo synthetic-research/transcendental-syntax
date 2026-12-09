@@ -49,8 +49,8 @@ part of Remark `adequacy-gives` (#58 record 7552934197). Each is an instance of 
 with no hypothesis on `Φ`" is `entries_hide_embed_union`, and its "`≃_#` holds under
 `Rig_pub(B, A ∪ B)`" is `classesWithEntry_hide_embed_union`, both by the route of its status
 comment, "an instance of Theorem `thm:HA`, with `X = ι(Φ)`, hidden selection `B`, final selection
-`A ∪ B` and `W = ι(Φ′)`, and of Proposition `embedding`". Remark `adequacy-gives`'s "Three
-applications of Theorem `thm:HA` give `Ex(Hide_D(Hide_A(X)) ⊎ W) ≃_E Ex(X ⊎ W) ≃_E
+`A ∪ B` and `W = ι(Φ′)`, and of Proposition `prop:embedding`". Remark `adequacy-gives`'s
+"Three applications of Theorem `thm:HA` give `Ex(Hide_D(Hide_A(X)) ⊎ W) ≃_E Ex(X ⊎ W) ≃_E
 Ex(Hide_{A∪D}(X) ⊎ W)` for every `W` free of `A ∪ D`" is `hide_hide_entriesAgree`; its "so
 `Hide_D ∘ Hide_A` and `Hide_{A∪D}` are `≡_E`" is `hide_hide_contextEquivE`; and its "as in the proof
 of Theorem `thm:algebra`(ii), `≡_E` is a congruence for hiding" is `ContextEquivE.hide` and
