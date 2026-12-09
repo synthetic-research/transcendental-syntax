@@ -1,5 +1,6 @@
 % Compositionality and Information Loss in Stellar Resolution.
-% Draft, written on branch paper/compositionality, at main e947a025.
+% Draft, written on branch paper/compositionality; Lean statuses at main
+% b4439b06.
 %
 % Conventions of this draft.
 % - No LaTeX compiler was available when it was written, so the preamble
@@ -14,8 +15,7 @@
 %     % status: ...; Lean, open PR <n> (a Lean proof in an open pull
 %       request, not yet on main, so no Lean name is given)
 %   Record numbers are comments on issue #58 of the repository.
-% - Lean names are declarations at main d738766f (whose library is that of
-%   e947a025), in the namespace
+% - Lean names are declarations at main b4439b06, in the namespace
 %   TranscendentalSyntax.SourceStellar unless stated otherwise. Nothing
 %   that is not in Lean at that commit is given a Lean name.
 % - Comments "% TODO(author-walkthrough)" mark places where a worked example
@@ -845,13 +845,20 @@ does not. The automorphism groups of the covers of the loop
 $[+b(X), -b(X)]$ are cyclic
 (\lean{WitnessSymmetry.loopCoverAutCyclic\_holds}, in the library's
 experiments). Example~\ref{ex:competition}(2) and the two separations of
-Section~\ref{sec:irredundance} are being formalised together with the
-theorems of Section~\ref{sec:conditions} (record 7524947836);
-Example~\ref{ex:symmetry} is checked by hand and by bounded enumeration only.
-% Not in Lean at main e947a025: Example competition (2), the two #290
-% separations and the witness-symmetry example. Record 7524947836 names
-% "the witnesses W1-W3 for (Sep), (L1) and (L2)" on the Lean track; that W1
-% is Example competition (2) is MS's reading.
+Section~\ref{sec:irredundance} are rows 2, 5 and~6 of
+Table~\ref{tab:irredundance}. For each, Lean proves that the conditions hold
+and fail as the row says, and that the row's differing entry is an entry of
+one side and not of the other
+(\lean{StagedExecutionWitnesses.separationIrredundant\_holds},
+\lean{StagedExecutionWitnesses.exposedLinkableIrredundant\_holds},
+\lean{StagedExecutionWitnesses.partnersSurviveIrredundant\_holds}). Of
+Example~\ref{ex:symmetry}, Lean proves only that the expansion is not
+injective (\lean{StagedExecutionWitnesses.rigidIrredundant\_holds}); its
+multiplicities are checked by hand and by bounded enumeration only.
+% Lean at main b4439b06 (PR 594, record 7533626445). Record 7524947836 names
+% "the witnesses W1-W3 for (Sep), (L1) and (L2)" on the Lean track; PR 594
+% proves Example competition (2), MS's reading of W1, as row 2, and the two
+% #290 separations as rows 5 and 6.
 
 For colour bracketing, the same mechanisms appear without competition. In the
 constellation
@@ -887,7 +894,7 @@ formalised as such.
 \small
 \begin{tabular}{p{0.16\textwidth}p{0.13\textwidth}p{0.25\textwidth}p{0.33\textwidth}}
 \toprule
-Statement & Premise & Witness and mechanism & Lean (main e947a025) \\
+Statement & Premise & Witness and mechanism & Lean (main b4439b06) \\
 \midrule
 ES2022 Lemma~3.17 (p.~28) & Def.~3.15$^\dagger$ &
   $[+c] + [-c]$ against $[-c]$: consumption; the colour-bracketing
@@ -1175,10 +1182,10 @@ Hence, under \Lone{} and \Ltwo{}, expansion induces an entry-preserving map
 \]
 \end{lemma}
 % status: hand proof, checked by the coordinator (record 7525354140),
-% re-derived by SPEC (record 7527128604, the note's Theorem 8.1(a)); Lean,
-% open PR 591, with item 2 in open PR 593. Items 1 and 2 are steps of the
-% proof of Theorem A1 checked in record 7523996610; what is new is that item 3
-% needs only (L1) and (L2).
+% re-derived by SPEC (record 7527128604, the note's Theorem 8.1(a)); Lean
+% stagedExpansionLift_holds, with item 2 as stagedExpansionClass_eq. Items 1
+% and 2 are steps of the proof of Theorem A1 checked in record 7523996610;
+% what is new is that item 3 needs only (L1) and (L2).
 
 \begin{proof}
 \emph{Outline.} The expansion is solved in two stages: first inside each copy,
@@ -1243,10 +1250,10 @@ $\Psi' \uplus \Psi$.
 \end{enumerate}
 \end{lemma}
 % status: hand proof, checked by the coordinator (record 7525354140),
-% re-derived by SPEC (record 7527128604, the note's Theorem 8.1(b)); Lean,
-% open PR 592, with item 3 in open PR 593. The contraction is the half of
-% Theorem A1 checked in record 7523996610; what is new is that it needs only
-% (Sep).
+% re-derived by SPEC (record 7527128604, the note's Theorem 8.1(b)); Lean
+% stagedContractionLift_holds, with item 3 as stagedRoundTrip_holds. The
+% contraction is the half of Theorem A1 checked in record 7523996610; what is
+% new is that it needs only (Sep).
 
 \begin{proof}
 \emph{Outline.} Cut the union diagram along its cross edges. Each block is a
@@ -1314,10 +1321,11 @@ surjection
 from the staged classes onto the union classes. If moreover \Rig{} holds, $q$
 is a bijection.
 \end{theorem}
-% status: hand proof, checked (records 7523996610 and 7524947836); Lean,
-% open PR 593, for objective Psi and Psi' (every ray is objective, by
-% Definition def:rays); closure of the selection under op is not used. The
-% surjection is the coordinator's check of CMP's
+% status: hand proof, checked (records 7523996610 and 7524947836); Lean
+% stagedExpansionSurjective_holds and stagedExpansionBijective_holds, for
+% objective Psi and Psi' (every ray is objective, by Definition def:rays);
+% closure of the selection under op is not used. The surjection is the
+% coordinator's check of CMP's
 % Theorem A1, corrected in record 7524947836 (no inverse claimed without
 % (Rig)); the injectivity under (Rig) is CMP's Theorem A2, checked in record
 % 7523996610.
@@ -1364,13 +1372,13 @@ of staged and of union classes with entry $e$.
 \item If \Rig{} holds, $U \eqN S$.
 \end{enumerate}
 \end{corollary}
-% status: (1) hand proof, checked (record 7523996610), CMP's Theorem A1;
-% Lean, open PR 593. (2) hand result of the coordinator (record 7524947836),
-% re-derived by SPEC (the note's Theorem 8.1(c)) and checked by the
-% coordinator (record 7527128604); it is immediate from Theorem
-% thm:surjection; Lean, open PR 595, as a surjection from S_e onto U_e.
-% (3) hand proof, checked (record 7523996610), CMP's Theorem A2; Lean, open
-% PR 595.
+% status: (1) hand proof, checked (record 7523996610), CMP's Theorem A1; Lean
+% stagedEntriesAgree_holds. (2) hand result of the coordinator (record
+% 7524947836), re-derived by SPEC (the note's Theorem 8.1(c)) and checked by the
+% coordinator (record 7527128604); it is immediate from Theorem thm:surjection;
+% Lean stagedExpansionSurjectivePerEntry_holds, as a surjection from S_e onto
+% U_e. (3) hand proof, checked (record 7523996610), CMP's Theorem A2; Lean
+% stagedExpansionBijectivePerEntry_holds.
 
 \begin{proof}
 The surjection $q$ restricts to surjections $S_e \to U_e$. So $S_e$ is
@@ -1419,8 +1427,8 @@ Let $E_U$ and $E_S$ be the sets of entries of $U$ and of $S$.
 % status: hand proof, checked by the coordinator (record 7525354140),
 % re-derived by SPEC (record 7527128604, the note's Corollary 8.3); it is
 % immediate from Lemmas lem:expansion and lem:contraction. In Lean, its two
-% items are the contrapositives of the contraction and expansion lemmas,
-% open PRs 592 and 591.
+% items are the contrapositives of stagedContractionLift_holds and
+% stagedExpansionLift_holds.
 
 \begin{proof}
 By Lemma~\ref{lem:expansion}, \Lone{} and \Ltwo{} give $E_S \subseteq E_U$; by
@@ -1468,10 +1476,11 @@ Let $S_e$ and $U_e$ be as in Corollary~\ref{cor:surjection}.
 % status: hand proof (SPEC), checked by the coordinator (record
 % 7527128604); the note's Theorems 8.1(b) and 8.2, Theorem E(b) and (d) of
 % its "For the paper". Item 3 is the counting part of the note's Corollary
-% 8.3. Lean, open PR 595: item 1, and the injectivity under (Rig) in item
-% 2. The injection of item 1 is a section of q chosen through
-% presentations, which can depend on the choice when (Rig) fails. The
-% fibres of item 2 are not formalised, and item 3 is not stated in Lean.
+% 8.3. Lean: item 1, stagedContractionInjectivePerEntry_holds, and the
+% injectivity under (Rig) in item 2, stagedExpansionInjectivePerEntry_holds.
+% The injection of item 1 is a section of q chosen through presentations,
+% which can depend on the choice when (Rig) fails. The fibres of item 2 are
+% not formalised, and item 3 is not stated in Lean.
 
 \begin{proof}
 (1) By Lemma~\ref{lem:contraction}, each union class $\delta$ has a
@@ -1585,7 +1594,7 @@ stars form a correct diagram with a $2$-cycle of $a$- and $b$-edges.
 \Sep, \Htwo{} and \Inst{} imply \Lone{} and \Ltwo.
 \end{proposition}
 % status: hand proof, checked (record 7523996610). This is the note's
-% Proposition 1.4. Lean, open PR 590.
+% Proposition 1.4. Lean stagedConditionsOfInstances_holds.
 
 \begin{proof}
 \Lone{} is a special case of \Inst. For \Ltwo, let $s$ be a ray of $\Psi'$ with
@@ -1618,7 +1627,7 @@ particular, a ground triple whose two bracketings both satisfy \Sep{} and
 satisfies associativity up to presentation.
 \end{corollary}
 % status: hand proof, checked (record 7523996610); (Inst) for ground Psi, a
-% step of its proof: Lean, open PR 590.
+% step of its proof: Lean groundInstancesKeepLinks_holds.
 
 Corollary~\ref{cor:ground} proves, without any locatedness hypothesis, a
 claim of an earlier hand sketch on the repository's issue tracker (record
@@ -1706,18 +1715,20 @@ dropped from~(1) while the other two are kept, and \Rig{} cannot be dropped
 from~(3). Table~\ref{tab:irredundance} gives, for each condition, a bracketing
 in which it fails, the others hold, and the conclusion fails.
 \end{proposition}
-% status: hand proof, checked (record 7523996610), every row, also computed
-% by bounded enumeration (CMP's scripts). Lean, as associativity or
-% adjunction failures: rows 1 and 3
+% status: hand proof, checked (record 7523996610), every row, also computed by
+% bounded enumeration (CMP's scripts). Lean, as associativity or adjunction
+% failures: rows 1 and 3
 % (AssociativityWithoutSharingCounterexample.competitionClassesNotAssoc_holds,
 % .stuckNotAssoc_holds) and row 4 (LocatedBehavioursExamples.adjunction_fails,
-% which proves that U has one class and S does not). Rows 2, 5 and 6: Lean,
-% open PR 594 (record 7533626445); row 2 is Example ex:competition(2). Row
-% 7: Lean, open PR 594, only that the expansion is not injective, on the
-% sets of all classes, which are infinite. That alone does not give unequal
-% counts: the counts per entry in the table are a hand proof, checked
-% (record 7523996610), and computed, not Lean (the user's review of PR 594,
-% 2026-12-09).
+% which proves that U has one class and S does not). Rows 2, 5 and 6: Lean
+% (StagedExecutionWitnesses.separationIrredundant_holds,
+% .exposedLinkableIrredundant_holds and .partnersSurviveIrredundant_holds;
+% record 7533626445); row 2 is Example ex:competition(2). Row 7: Lean
+% (StagedExecutionWitnesses.rigidIrredundant_holds), only that the expansion is
+% not injective, on the sets of all classes, which are infinite. That alone does
+% not give unequal counts: the counts per entry in the table are a hand proof,
+% checked (record 7523996610), and computed, not Lean (the user's review of PR
+% 594, 2026-12-09).
 
 \begin{table}[ht]
 \centering
@@ -3546,10 +3557,10 @@ experimental proof of concept.
 % ===========================================================================
 \section{Formal verification and discussion}\label{sec:formal}
 % ===========================================================================
-% DRAFT. Statuses as at main d738766f, with the open PRs 590-595 (records
+% DRAFT. Statuses as at main b4439b06, after PRs 590-595 landed (records
 % 7531049716, 7533626445 and 7534205527); records 7527128604 and
 % 7529192664, the adversarial check of Section 5; and record 7540076431, the
-% formalisation of hiding adequacy. To be updated as the PRs land.
+% formalisation of hiding adequacy.
 
 \emph{This section is a draft.}
 
@@ -3572,16 +3583,14 @@ associativity and the trefoil property for colour-separated linear pairs
 
 Tables~\ref{tab:corr-a} and~\ref{tab:corr-b} give the status of each result.
 ``Lean'' names a declaration on the library's main branch at commit
-\texttt{d738766f}. ``Hand proof, checked by the coordinator'' means a proof on
+\texttt{b4439b06}. ``Hand proof, checked by the coordinator'' means a proof on
 paper by one of the project's agents, checked by hand by the project's
 coordinator; ``hand'' alone means a proof on paper not yet checked, and
 ``hand, reported'' a proof given in an agent's note and not reproduced or
 checked here. ``Computed'' means a run of the project's enumeration scripts.
-``Lean, open PR~$n$'' means a Lean proof in the open pull request~$n$, not yet
-on the main branch; we give no Lean names for its contents. ``In
-formalisation'' means that a Lean proof is in progress. The counterexamples
+``In formalisation'' means that a Lean proof is in progress. The counterexamples
 added by PR~588 are on the main branch and are cited in Table~\ref{tab:audit}.
-Six open pull requests, stacked in this order, formalise
+Six pull requests, all on the main branch, formalise
 Section~\ref{sec:conditions}: PR~590 states the lemmas and the theorem and
 proves Proposition~\ref{prop:instantiation}; PR~591 proves the expansion lemma
 and PR~592 the contraction lemma; PR~593 proves Theorem~\ref{thm:surjection};
@@ -3630,40 +3639,45 @@ Lemma~\ref{lem:stuck} & Lean & \lean{StuckStarCounterexample.K\_stuck} \\
 Examples~\ref{ex:competition}(1) and~\ref{ex:eligibility} & Lean, as failures of
   associativity, pre-execution or adjunction & as listed in
   Section~\ref{sec:mechanisms} \\
-Example~\ref{ex:competition}(2) & Lean, open PR~594, that $[\,]$ is an entry
-  of $U$ and not of $S$ (row~2 of Table~\ref{tab:irredundance}) & --- \\
+Example~\ref{ex:competition}(2) & Lean, that $[\,]$ is an entry of $U$ and
+  not of $S$ (row~2 of Table~\ref{tab:irredundance}) &
+  \lean{StagedExecutionWitnesses.separationIrredundant\_holds} \\
 Example~\ref{ex:symmetry} & hand proof, checked by the coordinator; bounded
   enumeration & cyclic automorphisms of the loop's covers:
   \lean{WitnessSymmetry.loopCoverAutCyclic\_holds} \\
 Table~\ref{tab:audit} & Lean; premises marked with a dagger read by hand,
   with Lean surrogates for \S64.7 & as listed in the table \\
 Lemmas~\ref{lem:expansion} and~\ref{lem:contraction} & hand proof, checked by
-  the coordinator, re-derived by agent SPEC; Lean, open PRs~591 to~593 & ---
-  \\
-Theorem~\ref{thm:surjection} & hand proof, checked by the coordinator; Lean,
-  open PR~593 & --- \\
+  the coordinator, re-derived by agent SPEC; Lean &
+  \lean{stagedExpansionLift\_holds}, \lean{stagedContractionLift\_holds} \\
+Theorem~\ref{thm:surjection} & hand proof, checked by the coordinator; Lean &
+  \lean{stagedExpansionSurjective\_holds},
+  \lean{stagedExpansionBijective\_holds} \\
 Corollary~\ref{cor:surjection} & hand proof, checked by the coordinator; Lean,
-  open PRs~593 and~595, item~(2) as a surjection $S_e \to U_e$ & --- \\
+  item~(2) as a surjection $S_e \to U_e$ & \lean{stagedEntriesAgree\_holds},
+  \lean{stagedExpansionSurjectivePerEntry\_holds},
+  \lean{stagedExpansionBijectivePerEntry\_holds} \\
 Corollary~\ref{cor:inclusions} & hand proof, checked by the coordinator,
-  re-derived by agent SPEC; immediate from the lemmas of open PRs~591
-  and~592 & --- \\
-Proposition~\ref{prop:split} & hand proof, checked by the coordinator; Lean,
-  open PR~595, for item~(1) and the injectivity under \Rig{} in item~(2) &
-  --- \\
+  re-derived by agent SPEC; immediate from the two lemmas, in Lean & as for
+  Lemmas~\ref{lem:expansion} and~\ref{lem:contraction} \\
+Proposition~\ref{prop:split} & hand proof, checked by the coordinator; Lean
+  for item~(1) and the injectivity under \Rig{} in item~(2) &
+  \lean{stagedContractionInjectivePerEntry\_holds},
+  \lean{stagedExpansionInjectivePerEntry\_holds} \\
 Lemma~\ref{lem:rigidity}, Proposition~\ref{prop:rig-finite},
   Corollary~\ref{cor:finite} & hand proof, checked by the coordinator & uses
   \lean{not\_dual\_self} and Fact~\ref{fact:F3} \\
 Proposition~\ref{prop:instantiation} & hand proof, checked by the coordinator;
-  Lean, open PR~590 & --- \\
+  Lean & \lean{stagedConditionsOfInstances\_holds} \\
 Proposition~\ref{prop:hbr}, Corollary~\ref{cor:ground} & hand proof, checked by
-  the coordinator; \Inst{} for ground $\Psi$: Lean, open PR~590 & --- \\
+  the coordinator; \Inst{} for ground $\Psi$: Lean &
+  \lean{groundInstancesKeepLinks\_holds} \\
 Proposition~\ref{prop:colour} & hand proof, checked by the coordinator &
   compare \lean{rayInjectiveExecutionEntries\_confluence} \\
 Remark~\ref{rem:library-confluence} & hand, not checked & --- \\
-Proposition~\ref{prop:irredundance} & rows 1, 3, 4: Lean; rows 2, 5, 6: Lean,
-  open PR~594; row 7: that the expansion is not injective, Lean, open
-  PR~594, and its counts, hand proof, checked by the coordinator, and
-  computed &
+Proposition~\ref{prop:irredundance} & rows 1 to 6: Lean; row 7: that the
+  expansion is not injective, Lean, and its counts, hand proof, checked by
+  the coordinator, and computed &
   as listed after the proposition \\
 Proposition~\ref{prop:classification} & hand proof, checked by the coordinator &
   --- \\
