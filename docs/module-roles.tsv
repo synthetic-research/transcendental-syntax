@@ -425,6 +425,7 @@ Calibration.PartialExecutionTreesExamples	C
 Calibration.TwoParsExamples	C
 Calibration.TwoPlusTwo	C
 Calibration.UniquePartnersExamples	C
+Calibration.StagedExecutionWitnesses	C
 Experiments.ActiveColourErasure	X
 Experiments.CaseTyped.Sorts	X
 Experiments.CaseTyped.Patterns	X
