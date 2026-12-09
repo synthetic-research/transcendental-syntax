@@ -10,7 +10,7 @@ Run a script with `python3 -I <script> [sections]` from inside this folder; none
 
 ## The author's walkthrough
 
-- `walkthrough.md` is agent WALK's walkthrough of the paper's results for its author: five parts, each with definitions, a worked example, the argument in steps and exercises, then the answers. The coordinator checked it and made three changes, listed in the record on #58 that announces it.
+- `walkthrough.md` is agent WALK's walkthrough of the paper's results for its author: five parts, each with definitions, a worked example, the argument in steps and exercises, then the answers. The coordinator checked it and made three changes, listed in the record on #58 that announces it. Agent WALK2 then brought its statements to the manuscript (`paper/compositionality` 397b07fd) and its status labels to main at aece8687, restated Part 5, and added §2.12 and §5.11, which map the arguments of T1 and HA to the Lean modules and theorems.
 - Its label (stellar.py: Pn.m) points to a check in `walk_checks.py`, and (spec_lib.py: Sn) to one in `walk_spec_checks.py`. `walk_checks.out` and `walk_spec_checks.out` hold their outputs; the coordinator reran both scripts and got the same bytes. They take no arguments.
 
 ## The adversarial check
@@ -23,4 +23,4 @@ Run a script with `python3 -I <script> [sections]` from inside this folder; none
 ## The Lean design for hiding adequacy
 
 - `lean-design-hiding.md` is agent HAP's design for formalising the enriched calculus and hiding adequacy in Lean, as it was handed back. It covers the representation, why enriched execution is not an instance of the library's execution, the proof map onto T1's blocks, the milestones with estimates, the risks, the readings of the paper, and the decisions for the user.
-- The definitions and HA's targets, stated and not proved, are on branch `stellar/enriched-statements`, in `TranscendentalSyntax/EnrichedExecution.lean`, with sanity lemmas. There is no PR, because the user has not yet decided whether hiding adequacy is the principal theorem or goes into Lean.
+- The definitions and HA's targets were first stated on branch `stellar/enriched-statements`. They are now on main (aece8687), in `TranscendentalSyntax/EnrichedExecution.lean`, with the proofs in the other `EnrichedExecution…` modules. The walkthrough's §5.9 says what is proved and what stays on paper, and its §5.11 maps the modules.
