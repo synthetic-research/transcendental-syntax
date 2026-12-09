@@ -35,7 +35,9 @@
 %   separate line (ES2022); all of these are restored here, and line breaks
 %   and hyphenation are undone. Page numbers are printed page numbers: for
 %   ES2022 and Girard's two preprints they equal the PDF page; for the
-%   thesis and for Maestracci--Seiller 2026 they are the PDF page minus one.
+%   thesis and for Maestracci--Seiller 2026 they are the PDF page minus one;
+%   for Maestracci's thesis, the PDF page minus 14 (its abstract is cited as
+%   such).
 
 \documentclass[11pt,a4paper]{article}
 % Palatino for text and mathematics, with true small capitals, and a little
@@ -3731,7 +3733,7 @@ the solution, diverge, and a constellation records only values.
 % Drawn from the related-work survey (record 7522065264 on issue #58).
 % Quotations are taken from the text files of the sources where we have
 % them (ES2022, the thesis, Girard's TS I and II, Maestracci--Seiller
-% 2026); other sources are paraphrased from the survey, which marks what it
+% 2026, Maestracci's thesis); other sources are paraphrased from the survey, which marks what it
 % read in full, read in part, or saw as an abstract only.
 
 This section relies on a survey of the literature made for this paper
@@ -3780,14 +3782,56 @@ Eng's thesis is the most complete account of the calculus, and the source of
 two of our choices: it builds ray-injectivity into its diagrams and counts
 classes (Section~\ref{sec:calculus}). It also describes an implementation:
 ``I tried to implement it in Haskell'' \cite[\S51.1, p.~251]{Eng2023}.
+
 Maestracci's thesis \cite{Maestracci2025} studies ``the star model, defined in
 Eng's thesis'', and gives ``a new version of this model, correcting and
 refining essential definitions and properties, some of which, although present
-in Eng's thesis, were problematic''. We know it only from its abstract: we
-could not obtain it, and do not know how its corrections relate to
-Section~\ref{sec:audit}.
+in Eng's thesis, were problematic'' \cite[Abstract]{Maestracci2025}. Its
+Chapter~4, which it describes as based on a joint article with Eng and
+Seiller, keeps colours as static locations, apart from the terms
+\cite[pp.~114--115]{Maestracci2025}. Its diagrams record which ray each link
+uses, as ours do (``the need for injections $\delta_v$ for all vertices $v$ of
+a diagram'' \cite[p.~139]{Maestracci2025}), and its execution is a multiset
+\cite[p.~130]{Maestracci2025}. Its saturation is not ES2022's: a diagram is
+saturated for a set $C$ of colours when none of its free rays has a colour in
+$C$, whether or not that ray has a partner \cite[p.~126 and Def.~431,
+p.~128]{Maestracci2025}. So $[+c(a)] \uplus [-c(b)]$, whose two rays are not
+dual, executes to no star there and to both stars here
+(Definition~\ref{def:saturated}); with all colours selected, the diagrams kept
+there are those whose actualisations are uncoloured, as in Girard's normal
+forms (Section~\ref{sec:explicit-forms}). For this execution the thesis proves
+colour staging, $\Ex_D(\Ex_C(\Phi)) = \Ex_{C \cup D}(\Phi)$ for disjoint $C$
+and $D$, with no premise such as our \Lc{} (Proposition~\ref{prop:colour}),
+and $\Ex_D(\Ex_C(\Phi) \uplus \Phi') = \Ex_D(\Phi \uplus \Phi')$ for
+$C \subseteq D$ when no edge of colour in $C$ of the dependency graph joins
+$\Phi$ and $\Phi'$ \cite[Def.~469, p.~141, and pp.~142--143]{Maestracci2025}.
+Its Figure~4.8, whose first example has the stars of ES2022's Figure~32, shows
+why that premise is needed: ``stars from two distinct constellations want to
+access the same ray'' \cite[p.~140]{Maestracci2025}, which is the competition
+and consumption of Section~\ref{sec:mechanisms}. So the thesis proves the laws
+for another saturation, whereas we keep ES2022's and ask when they hold. We
+found in its Chapter~4 no counterpart of the enriched execution, of hiding
+adequacy (Theorem~\ref{thm:HA}) or of the results of
+Sections~\ref{sec:rigidity} and~\ref{sec:limits}, nor the observations listed
+as not found at the end of Section~\ref{sec:audit}; its hiding (Chapter~5)
+concerns interaction graphs, like Maestracci and Seiller's in
+Section~\ref{sec:related-ig}. Its Section~4.4.1 shows that an execution that
+builds correct diagrams from the ground up is not confluent, because it may
+not terminate, and cites Girard's invisible stars
+(Section~\ref{sec:explicit-forms}) among the attempts to repair this, of which
+``none are considered to be completely satisfactory''
+\cite[p.~176]{Maestracci2025}.
+% status: coordinator, 2026-12-09, from the text of the author's PDF of the
+% thesis (pp. 114-144 and 175-176 read; Chapter 5 searched for hiding). The
+% free rays of colour in C are defined on p. 126, after Def. 424; staging is
+% the Theorem "Church-Rosser / Confluence" and the union law the Corollary
+% "Partial pre-execution", both on p. 143. Both proofs were checked by hand
+% for the thesis's saturation. Figure 4.8 prints values computed with
+% ES2022's saturation: it keeps [-c(r.X)], whose c-ray is unlinked. Under
+% Def. 431, (a) gives [l.X] staged against [l.X] + [r.X] at once, and (b)
+% [X, a] against [X, a] + [X, b], so both remain counterexamples.
 
-\subsection{Girard's explicit forms}
+\subsection{Girard's explicit forms}\label{sec:explicit-forms}
 
 A precedent for Section~\ref{sec:enriched} is inside transcendental syntax
 itself. Girard observes that normalising a constellation colour by
@@ -3946,7 +3990,7 @@ execution of Section~\ref{sec:enriched}.}
 % and def:enriched-execution, the introduction of Section sec:enriched, and
 % Theorems thm:HA and thm:algebra.
 
-\subsection{Interaction graphs and linear realisability}
+\subsection{Interaction graphs and linear realisability}\label{sec:related-ig}
 
 ES2022 points to Seiller's interaction graphs for the restriction it needs
 (Section~\ref{sec:audit}). There, execution is associative for three graphs
@@ -4098,7 +4142,9 @@ analogies; we prove nothing about them.
 % habilitation pp. 185-188, Girard's Wo pp. 6-7 and the theses.fr record of
 % Maestracci's thesis; the coordinator checked every quotation above against
 % those texts. Not read: Abramsky--Jagadeesan's associativity proof, the
-% published version of Etalle--Gabbrielli, Maestracci's thesis itself.
+% published version of Etalle--Gabbrielli. Maestracci's thesis itself, found
+% later on its author's page, was read by the coordinator on 2026-12-09 (see
+% the status comment after its paragraph in the related work).
 % Wo: the survey read the revision of 24 November 2026; a review pointed to
 % a version of 19 June 2024, and the Internet Archive's capture of 22 June
 % 2024 has the same Section 2.1.3, p. 7, except that it cites TS I as [1]
