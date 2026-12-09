@@ -45,14 +45,13 @@ covers.
   (`DiagramOver.cyclicCover_vertexCount`, `DiagramOver.cyclicCoverFreePorts`,
   `DiagramOver.cyclicCover_freePortList_length`).
 - **Infinitely many classes.** Covers with different numbers of levels are different
-  classes, since an isomorphism keeps the number of vertices
+  diagrams up to isomorphism, with no saturation, since an isomorphism keeps the number of
+  vertices (`DiagramOver.sourceDiagramOf_cyclicCover_injective`, moved here from
+  `EnrichedExecutionTrees` by #58 record 7552934197). So they are different classes
   (`RayInjectiveCorrectSaturatedDiagram.cyclicCover`,
-  `RayInjectiveCorrectSaturatedDiagram.cyclicCover_injective`). So the classes lie in no
+  `RayInjectiveCorrectSaturatedDiagram.cyclicCover_injective`), the classes lie in no
   list (`RawConstellation.not_finiteClasses_of_onCycle`), and `⊥^fin` counting classes
-  fails across such a cycle (`not_orthogonalFinClasses_of_onCycle`). Covers with different
-  numbers of levels are already different diagrams up to isomorphism, with no saturation
-  (`DiagramOver.sourceDiagramOf_cyclicCover_injective`, moved here from
-  `EnrichedExecutionTrees` by #58 record 7552934197).
+  fails across such a cycle (`not_orthogonalFinClasses_of_onCycle`).
 - **Infinitely many entries, through a free ray.** The entry of the cover with `k + 1`
   levels has `k + 1` rays for each free ray of the diagram
   (`rayInjectiveExecution_cyclicCover_size`; `UnorderedAlphaStar.size` counts the rays of
@@ -778,20 +777,13 @@ def RayInjectiveCorrectSaturatedDiagram.cyclicCover (k : Nat) :
   ⟨⟨sourceDiagramOf (δ.cyclicCover e₀ hcyc k), δ.cyclicCover_rayInjective e₀ hcyc k hi⟩,
     δ.cyclicCover_saturated e₀ hcyc k hi hsat, δ.cyclicCover_correct e₀ hcyc k hc⟩
 
-/-- **Covers with different numbers of levels are different classes**: an isomorphism
-keeps the number of vertices, `(k + 1)` times `δ`'s. -/
+/-- **Covers with different numbers of levels are different classes**: they are already different
+diagrams up to isomorphism (`DiagramOver.sourceDiagramOf_cyclicCover_injective`), since an
+isomorphism keeps the number of vertices, `(k + 1)` times `δ`'s. -/
 theorem RayInjectiveCorrectSaturatedDiagram.cyclicCover_injective :
-    Function.Injective (RayInjectiveCorrectSaturatedDiagram.cyclicCover δ hi hsat hc e₀ hcyc) := by
-  intro k k' h
-  have h' : sourceDiagramOf (δ.cyclicCover e₀ hcyc k) =
-      sourceDiagramOf (δ.cyclicCover e₀ hcyc k') :=
-    congrArg (fun d : RayInjectiveCorrectSaturatedDiagram Ψ A => d.val.val) h
-  obtain ⟨iso⟩ := Quotient.exact h'
-  have hV : (k + 1) * δ.graph.vertexCount =
-      (k' + 1) * δ.graph.vertexCount :=
-    iso.vertex.eq_of_fin
-  have := Nat.eq_of_mul_eq_mul_right δ.diagram.connected.1 hV
-  omega
+    Function.Injective (RayInjectiveCorrectSaturatedDiagram.cyclicCover δ hi hsat hc e₀ hcyc) :=
+  fun _ _ h => δ.sourceDiagramOf_cyclicCover_injective e₀ hcyc
+    (congrArg (fun d : RayInjectiveCorrectSaturatedDiagram Ψ A => d.val.val) h)
 
 /-- **The entry of the cover with `k + 1` levels has `k + 1` rays for each free ray of
 `δ`**: it is the output star of the cover itself, with a principal solution of its
