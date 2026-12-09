@@ -92,6 +92,7 @@ import TranscendentalSyntax.EnrichedExecution
 import TranscendentalSyntax.EnrichedExecutionLabels
 import TranscendentalSyntax.EnrichedExecutionEmbedding
 import TranscendentalSyntax.EnrichedExecutionHiding
+import TranscendentalSyntax.EnrichedExecutionContraction
 import TranscendentalSyntax.ExecutionRecolouring
 import TranscendentalSyntax.ExecutionSplitting
 import TranscendentalSyntax.RayTruncation
