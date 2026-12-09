@@ -32,15 +32,18 @@ target is stated in advance, as a proposition, and proved below.
   classes, (Rig) holds, so the expansion restricts to a bijection `S_e → U_e` for every entry `e`
   (`stagedExpansionBijectivePerEntry_holds`, `StagedExecutionCounts`).
 
-**Source contract.** The paper's Section 4, whose hand proofs #58 records 7523996610 and
-7525354140 check.
+**Source contract.** The paper's Section 4. Its hand proofs are checked in #58 record
+7523996610, and that case 2 of Proposition `prop:rig-finite` needs only (L1) and (L2) rests on
+record 7525354140.
 - (Rig), Definition `def:conditions`: "For every `κ ∈ Cl(Ψ)` whose star `x_κ` labels a vertex of
   some correct saturated diagram over `Ψ′ ⊎ Ex(Ψ)`, every automorphism of `δ_κ` fixes each free
   port of `δ_κ`", as `RawConstellation.Rigid` reads it.
 - Lemma `lem:rigidity`: "A ray-injective diagram over an objective constellation whose multigraph
-  is a finite tree has no automorphism other than the identity", proved in `DiagramAutomorphisms`.
-  `RawConstellation.rigid_of_trees` and `stagedRigidOfTrees` are the step "and Lemma
-  `lem:rigidity` applies" that ends both cases of the proof of Proposition `prop:rig-finite`.
+  is a finite tree has no automorphism other than the identity", proved in `DiagramAutomorphisms`
+  for every ray-injective diagram with no edge on a cycle, objective or not
+  (`DiagramOverIsomorphism.eq_refl_of_not_onCycle`). `RawConstellation.rigid_of_trees` and
+  `stagedRigidOfTrees` are the step "and Lemma `lem:rigidity` applies" that ends both cases of the
+  proof of Proposition `prop:rig-finite`.
 - Proposition `prop:rig-finite`: "(Rig) holds in each of the following cases: 1. `Ex(Ψ)` is
   finite; 2. `Ex(Ψ′ ⊎ Ψ)` is finite, and (L1) and (L2) hold", finite meaning finitely many classes
   (Remark `rem:finite`). `stagedRigidOfFinite` is case 1, by its proof: "By Fact `fact:F3`, every
@@ -51,8 +54,9 @@ target is stated in advance, as a proposition, and proved below.
   expansion (`stagedExpansion`), and `stagedExpansion_onCycle_of_aligned` is "the copy of `δ_κ` in
   it is a connected subgraph of a tree, hence a tree", read contrapositively.
 - Corollary `cor:finite`: "Assume (Sep), (L1) and (L2). If `Ex(Ψ)` or `Ex(Ψ′ ⊎ Ψ)` has finitely
-  many classes, then `U ≃_# S`", read as `StagedExecutionCounts` reads `≃_#`, as the bijection
-  per entry: `stagedExpansionBijectiveOfFinite`.
+  many classes, then" `U` and `S` have as many classes with each entry (`U ≃_# S`, the source's
+  `\eqN`), read, as `StagedExecutionCounts` reads the counts of Corollary `cor:surjection`(3), as
+  a bijection `S_e → U_e` for every entry `e`: `stagedExpansionBijectiveOfFinite`.
 
 **Hypotheses used.** Each lemma takes only the hypotheses it uses.
 - `RawConstellation.rigid_of_trees` uses that the classes (Rig) quantifies over are trees, and
@@ -65,7 +69,8 @@ target is stated in advance, as a proposition, and proved below.
   `stagedExpansionBijectivePerEntry_holds` takes them, and the finiteness for (Rig). Objectivity,
   which Corollary `cor:finite` does not name, is the note's setting, and is used, as there, for the
   contraction on classes, the section of the surjection.
-- None uses `OpClosed S`, or the objective constellation of Lemma `lem:rigidity`.
+- None takes `OpClosed S`, and none uses objectivity for rigidity: Lemma `lem:rigidity`'s objective
+  constellation is not needed, as `DiagramOverIsomorphism.eq_refl_of_not_onCycle` does not take it.
 
 **Not claimed.**
 - The exact fibres of Proposition `prop:split`(2): the fibre of the expansion over the class of

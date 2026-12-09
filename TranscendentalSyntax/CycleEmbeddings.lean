@@ -5,14 +5,14 @@ import TranscendentalSyntax.DiagramGluing
 # Edges on a cycle under embeddings
 
 A map of multigraphs that is injective on edges keeps edges on a cycle, and a gluing embeds each
-of its parts so: an edge on a cycle of a part lies on a cycle of the glued graph. This is the step
-"the copy's cycle is a cycle of the expansion" of the paper's proof of Proposition
-`prop:rig-finite`(2), which `StagedExecutionRigidity` uses, here for any multigraphs and any
-gluing.
-- **Walks that avoid an edge** (`FiniteMultigraph.AvoidingWalk.map`). A map of multigraphs, a map
-  of vertices and a map of edges that sends each edge to an edge between the images of its ends,
-  either way round, carries a walk that avoids an edge `e₀` to a walk between the images of its
-  ends; when the map is injective on edges, that walk avoids the image of `e₀`.
+of its parts so: an edge on a cycle of a part lies on a cycle of the glued graph. This is the
+generic step of the paper's proof of Proposition `prop:rig-finite`(2), read contrapositively (see
+the source contract), which `StagedExecutionRigidity` uses; here it is proved for any multigraphs
+and any gluing.
+- **Walks that avoid an edge** (`FiniteMultigraph.AvoidingWalk.map`). A map of multigraphs is here
+  a map of vertices with a map of edges that sends each edge to an edge between the images of its
+  ends, either way round. It carries a walk that avoids an edge `e₀` to a walk between the images
+  of its ends, and when the map is injective on edges, that walk avoids the image of `e₀`.
 - **Edges on a cycle** (`FiniteMultigraph.OnCycle.map`). So such a map keeps edges on a cycle: the
   walk that joins the ends of `e₀` without it goes to one that joins the ends of its image without
   the image, the right way round or reversed.
@@ -43,7 +43,8 @@ undirected in `FiniteMultigraph.Walk` and `FiniteMultigraph.AvoidingWalk`, so th
 reverse edges, as isomorphisms of diagrams may, are of this kind.
 
 **`Classical.choice`.** None. `AvoidingWalk.map` and `OnCycle.map` depend on no axiom, and
-`onCycle_embedEdge` on `propext` and `Quot.sound`, through the gluing's lemmas it uses.
+`onCycle_embedEdge` on `propext` and `Quot.sound`, through the gluing's definitions and lemmas it
+uses.
 
 Scope: general mathematics on the library's finite multigraphs (`FiniteMultigraph`, with loops and
 parallel edges) and gluings (`GluingData`). New implementation mathematics, for the paper's
