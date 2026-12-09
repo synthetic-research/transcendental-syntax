@@ -91,6 +91,7 @@ import TranscendentalSyntax.StagedExecutionCounts
 import TranscendentalSyntax.EnrichedExecution
 import TranscendentalSyntax.EnrichedExecutionLabels
 import TranscendentalSyntax.EnrichedExecutionEmbedding
+import TranscendentalSyntax.EnrichedExecutionHiding
 import TranscendentalSyntax.DiagramAutomorphisms
 import TranscendentalSyntax.ExecutionRecolouring
 import TranscendentalSyntax.ExecutionSplitting
