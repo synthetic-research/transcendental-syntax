@@ -399,29 +399,17 @@ section Ports
 
 variable {Ψ : Constellation σ} {A : Bool → Nat → Prop}
 
-/-- **A port at a ray of the raw presentation is available.** -/
-theorem DiagramOver.portAvailable_of_ray (δ : DiagramOver Ψ A) {p : RayPort δ.graph}
-    (r : IndexedRay δ.raw (δ.diagram.presentation.map.vertex p.vertex))
-    (hr : r.index.val = p.position) : PortAvailable δ p := by
-  refine ⟨alphaClassOfRaw ⟨r.count, r.star⟩, ?_, ?_⟩
-  · refine (congrFun δ.identifies _).symm.trans ?_
-    change (δ.raw _).map alphaClassOfRaw = _
-    rw [r.found]
-    rfl
-  · rw [← hr]
-    exact r.index.isLt
-
 /-- The left end of an edge is an available port. -/
 theorem DiagramOver.portAvailable_leftPort (δ : DiagramOver Ψ A) (e : Fin δ.graph.edgeCount) :
     PortAvailable δ (δ.diagram.presentation.leftPort e) :=
-  δ.portAvailable_of_ray
+  portAvailable_of_ray δ _
     ((δ.diagram.presentation.map.edge e).left.castOcc
       (δ.diagram.presentation.map.preservesSource e)) rfl
 
 /-- The right end of an edge is an available port. -/
 theorem DiagramOver.portAvailable_rightPort (δ : DiagramOver Ψ A) (e : Fin δ.graph.edgeCount) :
     PortAvailable δ (δ.diagram.presentation.rightPort e) :=
-  δ.portAvailable_of_ray
+  portAvailable_of_ray δ _
     ((δ.diagram.presentation.map.edge e).right.castOcc
       (δ.diagram.presentation.map.preservesTarget e)) rfl
 
