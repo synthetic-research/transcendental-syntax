@@ -4,12 +4,123 @@ import TranscendentalSyntax.EnrichedExecutionRigidity
 /-!
 # Enriched execution: two corollaries of hiding adequacy (Prop `H`, Remark `adequacy-gives`)
 
-The paper's Proposition `H` and the sets part of its Remark `adequacy-gives` (#58 record
-7552934197), as instances of hiding adequacy (Theorem `thm:HA`) on HAP's representation R2 of
-`EnrichedExecution`: HA(1) on sets (`hidingEntriesAgree`), HA(3)'s sufficiency
-(`hidingCountsOfRigid`) and Prop `embedding` (`EnrichedExecutionEmbedding`).
+Two corollaries of hiding adequacy (Theorem `thm:HA`) in the manuscript, on HAP's representation R2
+of `EnrichedExecution`: Proposition `H`, an enriched analogue of ES2022's Lemma 3.17, and the sets
+part of Remark `adequacy-gives` (#58 record 7552934197). Each is an instance of HA(1) on sets
+(`hidingEntriesAgree`, `EnrichedExecutionRoundTrip`) or of HA(3)'s sufficiency
+(`hidingCountsOfRigid`, `EnrichedExecutionRigidity`), and, for Proposition `H`, of Prop `embedding`
+(`EnrichedExecutionEmbedding`).
 
-Work in progress: the full docstring comes with the library files.
+- **Contexts and HA's hypotheses.** A context free of a selection is free of every smaller one
+  (`EnrichedObject.Avoids.mono`, `EnrichedObject.Admissible.mono`). An admissible context for `A`
+  (`EnrichedObject.Admissible`: objective values, (W1), objective templates, and no colour of `A`)
+  is the context's side of HA's hypotheses, so with objective values, (W1) and objective templates
+  for the object, and selections `A ⊆ B` closed under `op`, it gives them
+  (`hidingHypotheses_of_admissible`). The embeddings of objective constellations give them too, when
+  no ray of the context's constellation has a colour of the hidden selection
+  (`EnrichedObject.hidingHypotheses_embed`), by `embed_wellLabelled`, `embed_supportObjective` and
+  `embed_avoids`: objectivity is all that `ι` needs.
+- **Against an embedding.** `≃_E` and `≃_#` against `ι(Ψ)` are the same against the library's plain
+  `Ex_B(Ψ)`: the same set of entries (`EnrichedObject.entries_eq_of_entriesAgree_embed`, by
+  `embedEntries`), and for each entry a bijection with the library's classes over `Ψ` whose
+  execution is that entry (`EnrichedObject.classesWithEntry_of_countsAgree_embed`, by
+  `embedClasses` and `IndexBijection.subtypeIff`).
+- **Proposition `H`.** For objective `Φ` and `Φ′`, selections `A` and `B` closed under `op`, and no
+  ray of `Φ′` with a colour in `B`, `Ex_{A∪B}(Hide_B(ι(Φ)) ⊎ ι(Φ′))` has the set of entries of the
+  library's plain `Ex_{A∪B}(Φ ⊎ Φ′)` (`EnrichedObject.entries_hide_embed_union`); under
+  `Rig_pub(B, A ∪ B)`, its classes with each entry are in bijection with the library's classes over
+  `Φ ⊎ Φ′` with that entry (`EnrichedObject.classesWithEntry_hide_embed_union`). Both are HA with
+  `X = ι(Φ)`, hidden selection `B`, final selection `A ∪ B` and `W = ι(Φ′)`, followed by
+  `ι(Φ) ⊎ ι(Φ′) = ι(Φ ⊎ Φ′)` (`embed_disjointUnion`) and Prop `embedding`.
+- **Remark `adequacy-gives`, sets.** For every `W` admissible for `A ∪ D`, all colours being
+  selected, `Ex(Hide_D(Hide_A(X)) ⊎ W) ≃_E Ex(X ⊎ W) ≃_E Ex(Hide_{A∪D}(X) ⊎ W)`
+  (`EnrichedObject.hide_hide_entriesAgree`), by HA(1) three times, `Hide_A(X)` meeting the object's
+  hypotheses by `hidingHypotheses_hide`; so `Hide_D ∘ Hide_A` and `Hide_{A∪D}` are `≡_E` for
+  `A ∪ D` (`EnrichedObject.hide_hide_contextEquivE`). And `≡_E` is a congruence for hiding: if
+  `X ≡_E Y` for `P`, then `Hide_C(X) ≡_E Hide_C(Y)` for `P ∪ C`, for every selection `C` closed
+  under `op` (`EnrichedObject.ContextEquivE.hide`), in particular for one colour
+  (`EnrichedObject.ContextEquivE.hide_colour`).
+- **Lemmas about the library's notions**, for their owners: `EnrichedObject.Avoids.mono`,
+  `EnrichedObject.Admissible.mono` and `hidingHypotheses_of_admissible` (`EnrichedExecution`), and
+  `EnrichedObject.entries_eq_of_entriesAgree_embed` and
+  `EnrichedObject.classesWithEntry_of_countsAgree_embed` (`EnrichedExecutionEmbedding`).
+
+**Source contract.** Proposition `H`'s "Then `Ex_{A∪B}(Hide_B(ι(Φ)) ⊎ ι(Φ′)) ≃_E Ex_{A∪B}(Φ ⊎ Φ′)`,
+with no hypothesis on `Φ`" is `entries_hide_embed_union`, and its "`≃_#` holds under
+`Rig_pub(B, A ∪ B)`" is `classesWithEntry_hide_embed_union`, both by the route of its status
+comment, "an instance of Theorem `thm:HA`, with `X = ι(Φ)`, hidden selection `B`, final selection
+`A ∪ B` and `W = ι(Φ′)`, and of Proposition `embedding`". Remark `adequacy-gives`'s "Three
+applications of Theorem `thm:HA` give `Ex(Hide_D(Hide_A(X)) ⊎ W) ≃_E Ex(X ⊎ W) ≃_E
+Ex(Hide_{A∪D}(X) ⊎ W)` for every `W` free of `A ∪ D`" is `hide_hide_entriesAgree`; its "so
+`Hide_D ∘ Hide_A` and `Hide_{A∪D}` are `≡_E`" is `hide_hide_contextEquivE`; and its "as in the proof
+of Theorem `thm:algebra`(ii), `≡_E` is a congruence for hiding" is `ContextEquivE.hide` and
+`ContextEquivE.hide_colour`, by that proof's chain "`Ex(Hide_c(X) ⊎ W) ≃_E Ex(X ⊎ W) ≃_E Ex(Y ⊎ W)
+≃_E Ex(Hide_c(Y) ⊎ W)`, by Theorem `thm:HA`, the hypothesis and Theorem `thm:HA` again", for
+Theorem `thm:algebra`(ii)'s "If `X ≡_E Y` for `P`, then `Hide_c(X) ≡_E Hide_c(Y)` for `P ∪ {c}`".
+The Remark's setting is Theorem `thm:algebra`'s: enriched objects, and selections closed under
+`op`.
+
+**Hypotheses.** What the statements add to the manuscript's, and their domains:
+- The objects (`X`, and `Y` in the congruence) have objective values, (W1) and objective templates
+  (`X.values.Objective`, `X.WellLabelled`, `X.SupportObjective`). The paper's enriched objects have
+  them by Def `enriched`, as their values, labels and templates are rays, hence objective (Def
+  `def:rays`), and their labelled rays meet (W1); `EnrichedObject` does not carry them, and HA's
+  hypotheses ask for them. So they restrict `EnrichedObject` to the paper's enriched objects. HA's
+  proofs read the first two; objective templates only fill `HidingHypotheses.supportObjective`.
+- The contexts of the Remark are admissible for the hidden colours (`EnrichedObject.Admissible`):
+  the paper's "enriched object free of `A ∪ D`", and exactly the context's side of HA's hypotheses.
+  So the chain is stated for every such `W`, and `ContextEquivE` itself is concluded: it quantifies
+  over admissible contexts, which have objective values, (W1) and objective templates, so HA
+  applies to every context it quantifies over. No new equivalence is defined.
+- `≡_E` in the Remark is for the private colours `A ∪ D`: HA needs the contexts free of the hidden
+  colours.
+- The colour `c` of the congruence is the selection of `c` with both polarities, `fun _ f => f = c`,
+  as `EnrichedExample.privateC` reads a private colour. It is closed under `op`, as HA asks of a
+  hidden selection; `{+c}` alone is not. The congruence is stated for every selection `C` closed
+  under `op`, and `P` is any selection.
+- Proposition `H`: `Φ` and `Φ′` are raw constellations, as in every execution statement of the
+  library, and "no ray of `Φ′` has a colour in `B`" is `RawConstellation.NoSelectedRay`, read
+  anywhere in a ray, which on objective rays is the colour at the head. The manuscript's
+  disjointness of `A` and `B` is dropped: HA does not use it. `OpClosed A` gives `A ∪ B` closed
+  under `op`, a field of HA's hypotheses (`opClosed_right`) that its proofs do not read. Nor does
+  the Remark assume `A ∩ D = ∅`, which Theorem `thm:algebra`(iii) assumes for coherence.
+- Every statement about execution takes the library's unification hypothesis `hMGU`, which the
+  bridge proves for every signature.
+- The readings are `EnrichedExecution`'s: `≃_E` is the same set of entries, `≃_#` a bijection
+  between the classes with each entry, and `Rig_pub` reads colours on labels, which for `ι(Φ)` are
+  the rays of `Φ`.
+
+**Not claimed.** The Remark's counts and `≡_N`, with `≡_N`'s congruence (the second half of Theorem
+`thm:algebra`(ii)); Proposition `coherence`, to which the Remark's last sentence compares it;
+Proposition `H`'s counts for trees or finitely many classes of `Cl_B(ι(Φ))`, which
+`hidingCountsOfTrees` and `hidingCountsOfFinite` would give in the same way; that
+`Rig_pub(B, A ∪ B)` is needed for Proposition `H`'s counts; and Proposition `H`'s counterexample
+without its hypothesis on `Φ′`.
+
+**Choices.** Where the brief was silent:
+- Proposition `H`'s right side is the library's plain execution of `Φ ⊎ Φ′`, not `ι(Φ ⊎ Φ′)`: on
+  sets an equality of sets of entries, as the plain analogue
+  `rayInjectiveExecutionEntries_expansion_disjointUnion` states ES2022's Lemma 3.17; on counts a
+  bijection, for each entry, with the library's classes over `Φ ⊎ Φ′` whose execution is that
+  entry, the plain `U_e` of `StagedExecutionCounts`' `UnionClassesWithEntry`.
+- The Remark's chain is the conjunction of its two `≃_E`, each against `Ex(X ⊎ W)`.
+- The congruence takes `X ≡_E Y` as `ContextEquivE`, and is stated for every `C` closed under
+  `op`; the paper's one colour is `ContextEquivE.hide_colour`.
+
+**`Classical.choice`.** Every declaration that mentions hiding, classes, entries or the library's
+execution depends on it, through `EnrichedClass` (the library's `SourceDiagram.correct2022`),
+`EnrichedObject.hide`'s chosen presentations and the proofs of HA:
+`EnrichedObject.entries_eq_of_entriesAgree_embed`,
+`EnrichedObject.classesWithEntry_of_countsAgree_embed`, `EnrichedObject.entries_hide_embed_union`,
+`EnrichedObject.classesWithEntry_hide_embed_union`, `EnrichedObject.hide_hide_entriesAgree`,
+`EnrichedObject.hide_hide_contextEquivE`, `EnrichedObject.ContextEquivE.hide` and
+`EnrichedObject.ContextEquivE.hide_colour`. The others do not: `EnrichedObject.Avoids.mono`,
+`EnrichedObject.Admissible.mono`, `hidingHypotheses_of_admissible` and
+`EnrichedObject.hidingHypotheses_embed`. No proof here calls a choice principle itself.
+
+Scope: the ray-injective reconstruction of ES2022's execution, with ES2022's correctness. New
+mathematics: the sources have no enriched calculus; the statements are the manuscript's
+Proposition `H` and Remark `adequacy-gives`, and the results are original (#58 record 7552934197).
 -/
 
 namespace TranscendentalSyntax.SourceStellar
