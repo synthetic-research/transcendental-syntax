@@ -686,4 +686,354 @@ theorem componentLemma : ComponentLemma (σ := σ) :=
 
 end HidingContraction
 
+/-! ## Contracting the parts of a diagram to stars
+
+The contraction of T1 (`StagedExecutionContraction`, PR 590), for any part predicate and any
+contracted stars of its parts: a diagram `δ` over `R`, its parts for `S₀`, and for each part a
+contracted star in `V` (`ContractedStar`) give a diagram over `V` for `S` with one vertex per part
+and one edge per link, each link attached at the positions of the contracted stars that the
+variants give its ends. The proofs are T1's, with the staged parts and stars made parameters. -/
+
+namespace PartContraction
+
+variable {R V : RawConstellation σ} {S S₀ : Bool → Nat → Prop} {δ : PresentedDiagram R S}
+  {P : (presentedDiagramOver δ).PartPredicate S₀}
+
+/-! ### The contracted stars -/
+
+section Stars
+
+variable (c : ∀ k : Fin P.partCount, ContractedStar (P.decompositionPartOver k) V)
+
+/-- **The ray positions of a contracted star are the free ports of its part.** For M5. -/
+noncomputable def contractedPort (k : Fin P.partCount) :
+    IndexBijection (Fin (V.starAt (c k).occurrence).1) {p // FreePort (P.decompositionPartOver k) p} :=
+  (c k).variant.rays.trans (P.decompositionPartOver k).freePortOrder
+
+/-- **The ray at a position, renamed by the variant, is the free ray of the part there with the
+part's principal solution substituted.** -/
+theorem contractedPort_value (k : Fin P.partCount) (z : Fin (V.starAt (c k).occurrence).1) :
+    Term.rename (c k).variant.permutation.forward ((V.starAt (c k).occurrence).2 z) =
+      Term.subst (fun x => ((c k).solution.substitution
+          ((contractedPort c k).forward z).val.vertex x).toSource (ScopeCode.forFin _))
+        ((P.decompositionPartOver k).freeRay ((contractedPort c k).forward z)).value :=
+  ((c k).variant.maps z).trans (SourceDualDescent.toSource_subst_fromTerm _ _ _ _)
+
+/-- **The ray of a contracted star at a position**: the free ray of the part there, under the
+part's principal solution, reified and renamed back by the variant. -/
+theorem contractedStar_value (k : Fin P.partCount) (z : Fin (V.starAt (c k).occurrence).1) :
+    (V.starAt (c k).occurrence).2 z =
+      Term.rename (c k).variant.permutation.backward
+        ((ScopedTerm.subst (c k).solution.substitution
+          (ScopedTerm.fromTerm ((contractedPort c k).forward z).val.vertex
+            ((P.decompositionPartOver k).freeRay ((contractedPort c k).forward z)).value)).toSource
+          (ScopeCode.forFin (P.decompositionPartOver k).graph.vertexCount)) :=
+  (Term.rename_backward_forward _ _).symm.trans (congrArg (Term.rename _)
+    ((contractedPort_value c k z).trans (SourceDualDescent.toSource_subst_fromTerm
+      (ScopeCode.forFin (P.decompositionPartOver k).graph.vertexCount)
+      (c k).solution.substitution ((contractedPort c k).forward z).val.vertex
+      ((P.decompositionPartOver k).freeRay ((contractedPort c k).forward z)).value).symm))
+
+end Stars
+
+/-! ### The ends of the links -/
+
+section Links
+
+variable (P)
+
+/-- The vertex of `δ` at an end of link `j`: its source end (`true`) or its target end
+(`false`). -/
+noncomputable abbrev linkEndVertex (j : Fin P.links.length) (b : Bool) :
+    Fin δ.presentation.graph.vertexCount :=
+  cond b (δ.presentation.graph.source (P.linkAt j)) (δ.presentation.graph.target (P.linkAt j))
+
+/-- The ray of `δ` at an end of a link, at its vertex. -/
+noncomputable def linkEndRay (j : Fin P.links.length) :
+    (b : Bool) → IndexedRay R (δ.presentation.map.vertex (linkEndVertex P j b))
+  | true => (δ.presentation.map.edge (P.linkAt j)).left.castOcc
+      (δ.presentation.map.preservesSource _)
+  | false => (δ.presentation.map.edge (P.linkAt j)).right.castOcc
+      (δ.presentation.map.preservesTarget _)
+
+/-- The port of `δ` at an end of a link. -/
+theorem linkEndPort (j : Fin P.links.length) (b : Bool) :
+    cond b (δ.presentation.leftPort (P.linkAt j)) (δ.presentation.rightPort (P.linkAt j)) =
+      ⟨linkEndVertex P j b, (linkEndRay P j b).index.val⟩ := by
+  cases b <;> rfl
+
+/-- The part at an end of a link. -/
+noncomputable abbrev linkEndPart (j : Fin P.links.length) (b : Bool) : Fin P.partCount :=
+  P.partOf (linkEndVertex P j b)
+
+/-- The port of a part at an end of a link. -/
+noncomputable def linkEndLocal (j : Fin P.links.length) (b : Bool) :
+    RayPort (P.partGraph (linkEndPart P j b)) :=
+  ⟨P.localVertex (linkEndVertex P j b), (linkEndRay P j b).index.val⟩
+
+/-- Lifted to `δ`, it is the end's port. -/
+theorem liftPort_linkEndLocal (j : Fin P.links.length) (b : Bool) :
+    P.liftPort (linkEndPart P j b) (linkEndLocal P j b) =
+      cond b (δ.presentation.leftPort (P.linkAt j)) (δ.presentation.rightPort (P.linkAt j)) :=
+  (show P.liftPort (linkEndPart P j b) (linkEndLocal P j b) =
+      ⟨linkEndVertex P j b, (linkEndRay P j b).index.val⟩ from
+    RayPort.ext (P.partVertex_localVertex _) rfl).trans (linkEndPort P j b).symm
+
+/-- The link uses the end's port. -/
+theorem linkAt_usedBy (j : Fin P.links.length) (b : Bool) :
+    PortUsedBy (presentedDiagramOver δ)
+      (cond b (δ.presentation.leftPort (P.linkAt j)) (δ.presentation.rightPort (P.linkAt j)))
+      (P.linkAt j) := by
+  cases b
+  · exact Or.inr rfl
+  · exact Or.inl rfl
+
+/-- **An end of a link is a free port of its part**: it is available, and only the link uses
+it, by ray-injectivity, and the link is not an edge of a part. -/
+theorem linkEndLocal_free (hi : DiagramRayInjective (presentedDiagramOver δ))
+    (j : Fin P.links.length) (b : Bool) :
+    FreePort (P.decompositionPartOver (linkEndPart P j b)) (linkEndLocal P j b) := by
+  refine (P.decompositionPart_freePort_iff _ _).mpr ⟨?_, ?_⟩
+  · rw [liftPort_linkEndLocal, linkEndPort]
+    exact portAvailable_of_ray _ _ (linkEndRay P j b) rfl
+  · intro e he
+    rw [liftPort_linkEndLocal] at he
+    have heq : e = P.linkAt j := hi _ e _ he (linkAt_usedBy P j b)
+    rw [heq]
+    exact P.not_partEdge_linkAt j
+
+/-- The free port of a part at an end of a link. -/
+noncomputable abbrev linkEndFree (hi : DiagramRayInjective (presentedDiagramOver δ))
+    (j : Fin P.links.length) (b : Bool) :
+    {p // FreePort (P.decompositionPartOver (linkEndPart P j b)) p} :=
+  ⟨linkEndLocal P j b, linkEndLocal_free P hi j b⟩
+
+/-- The ray of `δ` at an end of a link, at its part's vertex. -/
+noncomputable def linkEndSource (j : Fin P.links.length) (b : Bool) :
+    IndexedRay R ((P.decompositionPartOver (linkEndPart P j b)).diagram.presentation.map.vertex
+      (linkEndLocal P j b).vertex) :=
+  (linkEndRay P j b).castOcc
+    (congrArg δ.presentation.map.vertex (P.partVertex_localVertex _).symm)
+
+/-- The free ray at an end of a link is the link's ray there. -/
+theorem freeRay_linkEnd (hi : DiagramRayInjective (presentedDiagramOver δ))
+    (j : Fin P.links.length) (b : Bool) :
+    ((P.decompositionPartOver (linkEndPart P j b)).freeRay (linkEndFree P hi j b)).value =
+      (linkEndRay P j b).value :=
+  IndexedRay.value_eq_of_position _ (linkEndSource P j b)
+    (((P.decompositionPartOver (linkEndPart P j b)).freeRay_index (linkEndFree P hi j b)).trans rfl)
+
+/-- The rays of `δ` at the two ends of a link are dual. -/
+theorem linkEnd_dual (j : Fin P.links.length) :
+    Dual S (linkEndRay P j true).value (linkEndRay P j false).value :=
+  (δ.presentation.map.edge (P.linkAt j)).dual
+
+variable {P} (c : ∀ k : Fin P.partCount, ContractedStar (P.decompositionPartOver k) V)
+  (hi : DiagramRayInjective (presentedDiagramOver δ))
+
+/-- The position of an end of a link in the contracted star of its part. For M5. -/
+noncomputable def linkEndPos (j : Fin P.links.length) (b : Bool) :
+    Fin (V.starAt (c (linkEndPart P j b)).occurrence).1 :=
+  (contractedPort c (linkEndPart P j b)).backward (linkEndFree P hi j b)
+
+/-- **The ray of `V` at an end of a link is the link's ray there**, with the part's principal
+solution substituted, as plain terms, and renamed back by the variant. -/
+theorem linkEnd_value_subst (j : Fin P.links.length) (b : Bool) :
+    (V.rayAt _ (linkEndPos c hi j b)).value =
+      Term.rename (c (linkEndPart P j b)).variant.permutation.backward
+        (Term.subst (fun x => ((c (linkEndPart P j b)).solution.substitution
+          (linkEndLocal P j b).vertex x).toSource (ScopeCode.forFin _)) (linkEndRay P j b).value) := by
+  have hv := contractedPort_value c (linkEndPart P j b) (linkEndPos c hi j b)
+  have hp : (contractedPort c (linkEndPart P j b)).forward (linkEndPos c hi j b) =
+      linkEndFree P hi j b :=
+    (contractedPort c (linkEndPart P j b)).rightInv _
+  rw [hp, freeRay_linkEnd] at hv
+  exact (Term.rename_backward_forward _ _).symm.trans (congrArg (Term.rename _) hv)
+
+/-- Without colours, the same: the link's ray without colours, tagged at its part's vertex,
+under the part's principal solution, reified and renamed back. -/
+theorem linkEnd_underlying (j : Fin P.links.length) (b : Bool) :
+    Term.underlying (V.rayAt _ (linkEndPos c hi j b)).value =
+      Term.rename (c (linkEndPart P j b)).variant.permutation.backward
+        ((ScopedTerm.subst (c (linkEndPart P j b)).solution.substitution
+          (ScopedTerm.fromTerm (ι := Fin (P.decompositionPartOver (linkEndPart P j b)).graph.vertexCount)
+            (linkEndLocal P j b).vertex (Term.underlying (linkEndRay P j b).value))).toSource
+          (ScopeCode.forFin _)) := by
+  let u := (c (linkEndPart P j b)).solution
+  let cd := ScopeCode.forFin (P.decompositionPartOver (linkEndPart P j b)).graph.vertexCount
+  let a : Fin (P.decompositionPartOver (linkEndPart P j b)).graph.vertexCount :=
+    (linkEndLocal P j b).vertex
+  let r := (linkEndRay P j b).value
+  have hray := (linkEnd_value_subst c hi j b).trans (congrArg
+    (Term.rename (c (linkEndPart P j b)).variant.permutation.backward)
+    (SourceDualDescent.toSource_subst_fromTerm cd u.substitution a r).symm)
+  exact (congrArg Term.underlying hray).trans ((Term.underlying_rename _ _).trans
+    (congrArg (Term.rename _) ((ScopedTerm.toSource_underlying cd _).trans
+      (congrArg (ScopedTerm.toSource cd)
+        ((ScopedTerm.underlying_subst_plain _ u.plain_substitution _).trans
+          (congrArg (ScopedTerm.subst u.substitution)
+            (ScopedTerm.fromTerm_underlying a r).symm))))))
+
+end Links
+
+/-! ### One solution at every link (F2) -/
+
+section Solutions
+
+variable (c : ∀ k : Fin P.partCount, ContractedStar (P.decompositionPartOver k) V)
+  (hi : DiagramRayInjective (presentedDiagramOver δ))
+
+/-- **A solution of `δ`, carried to the contracted stars** (F2). A solution `θ` of `δ`, followed
+by `κ` into a finite scope and moved to a part, solves the part's equations, so it factors through
+the part's principal solution (`ScopedEquation.PrincipalFamilySolution.factor_substAcross`); the
+factors, read through the variants of the contracted stars, give `τ`. -/
+theorem exists_contractedSolution
+    (θ : Fin δ.presentation.graph.vertexCount → Nat →
+      ScopedTerm σ (Fin δ.presentation.graph.vertexCount))
+    (hθ : ∀ e, ScopedEquation.Satisfied θ ((presentedDiagramOver δ).underlyingEquation e))
+    {n : Nat} (κ : Fin δ.presentation.graph.vertexCount → Nat → ScopedTerm σ (Fin n)) :
+    ∃ τ : Fin P.partCount → Nat → ScopedTerm σ (Fin n),
+      ∀ (k : Fin P.partCount) (a : Fin (P.decompositionPartOver k).graph.vertexCount) (t : Term σ),
+        ScopedTerm.substAcross τ (ScopedTerm.fromTerm k
+          (Term.rename (c k).variant.permutation.backward
+            ((ScopedTerm.subst (c k).solution.substitution
+              (ScopedTerm.fromTerm a t)).toSource
+              (ScopeCode.forFin (P.decompositionPartOver k).graph.vertexCount)))) =
+          ScopedTerm.substAcross κ (ScopedTerm.subst θ
+            (ScopedTerm.fromTerm (P.partVertex k a) t)) := by
+  let ζ : (k : Fin P.partCount) → Fin (P.decompositionPartOver k).graph.vertexCount →
+      Nat → ScopedTerm σ (Fin n) :=
+    fun k a x => ScopedTerm.substAcross κ (θ (P.partVertex k a) x)
+  have hζ : ∀ k (f : Fin (P.decompositionPartOver k).graph.edgeCount),
+      ScopedTerm.substAcross (ζ k) ((P.decompositionPartOver k).underlyingEquation f).lhs =
+        ScopedTerm.substAcross (ζ k) ((P.decompositionPartOver k).underlyingEquation f).rhs := by
+    intro k f
+    let e := P.partEdgeAt k f
+    let L := Term.underlying (δ.presentation.map.edge e).left.value
+    let R' := Term.underlying (δ.presentation.map.edge e).right.value
+    exact ((ScopedTerm.substAcross_fromTerm_of_eq (ζ k) _ θ _ κ (fun _ => rfl) L).trans
+      (congrArg (fun v => ScopedTerm.substAcross κ (ScopedTerm.subst θ (ScopedTerm.fromTerm v L)))
+        (P.partVertex_source k f))).trans
+      ((congrArg (ScopedTerm.substAcross κ) (hθ e)).trans
+        ((ScopedTerm.substAcross_fromTerm_of_eq (ζ k) _ θ _ κ (fun _ => rfl) R').trans
+          (congrArg
+            (fun v => ScopedTerm.substAcross κ (ScopedTerm.subst θ (ScopedTerm.fromTerm v R')))
+            (P.partVertex_target k f))).symm)
+  have hfactor : ∀ k, ∃ ρ : Fin (P.decompositionPartOver k).graph.vertexCount → Nat →
+      ScopedTerm σ (Fin n),
+      ∀ v x, ζ k v x = ScopedTerm.substAcross ρ ((c k).solution.substitution v x) :=
+    fun k => (c k).solution.factor_substAcross (P.firstLocal k) (ζ k) (hζ k)
+  let ρ := fun k => Classical.choose (hfactor k)
+  have hρ : ∀ k v x, ζ k v x = ScopedTerm.substAcross (ρ k) ((c k).solution.substitution v x) :=
+    fun k => Classical.choose_spec (hfactor k)
+  let dec := fun k (z : Nat) => ScopeCode.forFinDecode (P.decompositionPartOver k).graph.vertexCount
+    (P.partVertices_length_pos k) ((c k).variant.permutation.forward z)
+  let τ : Fin P.partCount → Nat → ScopedTerm σ (Fin n) := fun k z => ρ k (dec k z).1 (dec k z).2
+  refine ⟨τ, fun k a t => ?_⟩
+  have hfun : (fun (b : Fin (P.decompositionPartOver k).graph.vertexCount) y =>
+      τ k ((c k).variant.permutation.backward
+        ((ScopeCode.forFin (P.decompositionPartOver k).graph.vertexCount).encode b y))) = ρ k := by
+    funext b y
+    show ρ k (ScopeCode.forFinDecode (P.decompositionPartOver k).graph.vertexCount
+          (P.partVertices_length_pos k)
+          ((c k).variant.permutation.forward ((c k).variant.permutation.backward
+            ((ScopeCode.forFin (P.decompositionPartOver k).graph.vertexCount).encode b y)))).1
+        (ScopeCode.forFinDecode (P.decompositionPartOver k).graph.vertexCount
+          (P.partVertices_length_pos k)
+          ((c k).variant.permutation.forward ((c k).variant.permutation.backward
+            ((ScopeCode.forFin (P.decompositionPartOver k).graph.vertexCount).encode b y)))).2 =
+        ρ k b y
+    rw [(c k).variant.permutation.rightInv,
+      ScopeCode.forFinDecode_encode (P.decompositionPartOver k).graph.vertexCount
+        (P.partVertices_length_pos k)]
+  have hfun' : (fun v x => ScopedTerm.substAcross (ρ k) ((c k).solution.substitution v x)) =
+      ζ k := by
+    funext v x
+    exact (hρ k v x).symm
+  rw [ScopedTerm.substAcross_fromTerm_rename_toSource, hfun, ScopedTerm.substAcross_comp, hfun']
+  exact ScopedTerm.substAcross_fromTerm_of_eq (ζ k) a θ (P.partVertex k a) κ (fun _ => rfl) t
+
+/-- **The carried solution solves every link**: a family `τ` with the property of
+`exists_contractedSolution`, for a solution `θ` of `δ`, unifies the underlying rays of `V` at the
+two ends of every link (`linkEnd_underlying`), in any finite scope. -/
+theorem contractedSolution_solves
+    (θ : Fin δ.presentation.graph.vertexCount → Nat →
+      ScopedTerm σ (Fin δ.presentation.graph.vertexCount))
+    (hθ : ∀ e, ScopedEquation.Satisfied θ ((presentedDiagramOver δ).underlyingEquation e))
+    {n : Nat} (κ : Fin δ.presentation.graph.vertexCount → Nat → ScopedTerm σ (Fin n))
+    (τ : Fin P.partCount → Nat → ScopedTerm σ (Fin n))
+    (hτ : ∀ (k : Fin P.partCount) (a : Fin (P.decompositionPartOver k).graph.vertexCount)
+        (t : Term σ),
+        ScopedTerm.substAcross τ (ScopedTerm.fromTerm k
+          (Term.rename (c k).variant.permutation.backward
+            ((ScopedTerm.subst (c k).solution.substitution
+              (ScopedTerm.fromTerm a t)).toSource
+              (ScopeCode.forFin (P.decompositionPartOver k).graph.vertexCount)))) =
+          ScopedTerm.substAcross κ (ScopedTerm.subst θ
+            (ScopedTerm.fromTerm (P.partVertex k a) t)))
+    (j : Fin P.links.length) :
+    ScopedTerm.substAcross τ (ScopedTerm.fromTerm (linkEndPart P j true) (Term.underlying
+        (V.rayAt _ (linkEndPos c hi j true)).value)) =
+      ScopedTerm.substAcross τ (ScopedTerm.fromTerm (linkEndPart P j false) (Term.underlying
+        (V.rayAt _ (linkEndPos c hi j false)).value)) := by
+  have side : ∀ b : Bool,
+      ScopedTerm.substAcross τ (ScopedTerm.fromTerm (linkEndPart P j b) (Term.underlying
+        (V.rayAt _ (linkEndPos c hi j b)).value)) =
+        ScopedTerm.substAcross κ (ScopedTerm.subst θ (ScopedTerm.fromTerm (linkEndVertex P j b)
+          (Term.underlying (linkEndRay P j b).value))) := fun b =>
+    (congrArg (fun T => ScopedTerm.substAcross τ (ScopedTerm.fromTerm (linkEndPart P j b) T))
+      (linkEnd_underlying c hi j b)).trans
+      ((hτ (linkEndPart P j b) (linkEndLocal P j b).vertex
+        (Term.underlying (linkEndRay P j b).value)).trans
+        (congrArg (fun v => ScopedTerm.substAcross κ (ScopedTerm.subst θ
+          (ScopedTerm.fromTerm v (Term.underlying (linkEndRay P j b).value))))
+          (P.partVertex_localVertex _)))
+  exact (side true).trans ((congrArg (ScopedTerm.substAcross κ) (hθ (P.linkAt j))).trans
+    (side false).symm)
+
+/-- **One solution at every link**: a solution of `δ`, carried to the contracted stars
+(`exists_contractedSolution`), unifies the underlying rays at the two ends of every link
+(`contractedSolution_solves`). -/
+theorem exists_linkSolution (hc : (presentedDiagramOver δ).correct2022) :
+    ∃ τ : Fin P.partCount → Nat → ScopedTerm σ (Fin P.partCount),
+      ∀ j : Fin P.links.length,
+        ScopedTerm.subst τ (ScopedTerm.fromTerm (linkEndPart P j true) (Term.underlying
+            (V.rayAt _ (linkEndPos c hi j true)).value)) =
+          ScopedTerm.subst τ (ScopedTerm.fromTerm (linkEndPart P j false) (Term.underlying
+            (V.rayAt _ (linkEndPos c hi j false)).value)) := by
+  obtain ⟨θ, hθ⟩ := hc
+  have hm : 0 < P.partCount := Nat.lt_of_le_of_lt (Nat.zero_le _)
+    (P.partOf ⟨0, δ.connected.1⟩).isLt
+  let κ : Fin δ.presentation.graph.vertexCount → Nat → ScopedTerm σ (Fin P.partCount) :=
+    fun _ y => .var ⟨0, hm⟩ y
+  obtain ⟨τ, hτ⟩ := exists_contractedSolution c θ hθ κ
+  exact ⟨τ, fun j => (ScopedTerm.substAcross_sameScope τ _).symm.trans
+    ((contractedSolution_solves c hi θ hθ κ τ hτ j).trans
+      (ScopedTerm.substAcross_sameScope τ _))⟩
+
+/-- **The rays of `V` at the two ends of a link are dual**, with `R` objective: they are plain
+instances of the link's rays, renamed (`linkEnd_value_subst`), which are a colour and its opposite
+applied to plain arguments (`ObjectiveRay.dual_prefix`), and one solution unifies their underlying
+terms (`exists_linkSolution`, `dual_prefix_of_erased_instances`). -/
+theorem contractionEdge_dual (hc : (presentedDiagramOver δ).correct2022) (hobj : R.Objective)
+    (j : Fin P.links.length) :
+    Dual S (V.rayAt _ (linkEndPos c hi j true)).value (V.rayAt _ (linkEndPos c hi j false)).value := by
+  obtain ⟨τ, hτ⟩ := exists_linkSolution c hi hc
+  obtain ⟨pol, f, hf, u, v, hu, hv, hpu, hpv, hp, hn⟩ :=
+    ObjectiveRay.dual_prefix (hobj (linkEndRay P j true)) (hobj (linkEndRay P j false))
+      (linkEnd_dual P j)
+  have hlink := congrArg (ScopedTerm.toSource (ScopeCode.forFin _)) (hτ j)
+  rw [SourceDualDescent.toSource_subst_fromTerm, SourceDualDescent.toSource_subst_fromTerm,
+    linkEnd_value_subst c hi j true, linkEnd_value_subst c hi j false, hu, hv] at hlink
+  rw [linkEnd_value_subst c hi j true, linkEnd_value_subst c hi j false, hu, hv]
+  refine dual_prefix_of_erased_instances S pol f hf _ _ ?_ ?_ hp hn _ _ hlink
+  · exact fun i => ((hpu i).subst_closed _ fun x =>
+      PlainScopedTerm.toSource _ ((c _).solution.plain_substitution _ x)).rename _
+  · exact fun i => ((hpv i).subst_closed _ fun x =>
+      PlainScopedTerm.toSource _ ((c _).solution.plain_substitution _ x)).rename _
+
+end Solutions
+
+end PartContraction
+
 end TranscendentalSyntax.SourceStellar
