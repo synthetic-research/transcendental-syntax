@@ -183,4 +183,242 @@ def ContractionClasses : Prop :=
 
 end HidingContraction
 
+/-! ## The `A`-edges under isomorphisms -/
+
+/-- At a ray, `rayTermAt` is the ray, at an equal index and position. -/
+private theorem rayTermAt_of_eq {Φ : RawConstellation σ} {i j k : Nat} (r : IndexedRay Φ j)
+    (hij : i = j) (hk : k = r.index.val) : Φ.rayTermAt i k = r.value := by
+  subst hij hk
+  exact RawConstellation.rayTermAt_eq r
+
+namespace DiagramOverIsomorphism
+
+variable {Ψ : Constellation σ} {S : Bool → Nat → Prop}
+
+/-- **An isomorphism renames the rays of each edge**, up to reversal: corresponding ends are at one
+star index and one position, and two raw presentations of one constellation differ by a renaming
+at each index (`quotientOfRaw_eq_rename_at`). On one raw presentation the renamings are trivial
+(`DiagramOverIsomorphism.edge_values`). -/
+theorem edge_values_rename {δ ε : DiagramOver Ψ S} (h : DiagramOverIsomorphism δ ε)
+    (e : Fin δ.graph.edgeCount) :
+    ∃ ρ τ : VariablePermutation,
+      ((ε.diagram.presentation.map.edge (h.edge.forward e)).left.value =
+          Term.rename ρ.forward (δ.diagram.presentation.map.edge e).left.value ∧
+        (ε.diagram.presentation.map.edge (h.edge.forward e)).right.value =
+          Term.rename τ.forward (δ.diagram.presentation.map.edge e).right.value) ∨
+      ((ε.diagram.presentation.map.edge (h.edge.forward e)).left.value =
+          Term.rename ρ.forward (δ.diagram.presentation.map.edge e).right.value ∧
+        (ε.diagram.presentation.map.edge (h.edge.forward e)).right.value =
+          Term.rename τ.forward (δ.diagram.presentation.map.edge e).left.value) := by
+  have hq : quotientOfRaw δ.raw = quotientOfRaw ε.raw := δ.identifies.trans ε.identifies.symm
+  obtain ⟨ρ, hρ⟩ := quotientOfRaw_eq_rename_at hq
+    (ε.diagram.presentation.map.edge (h.edge.forward e)).source
+  obtain ⟨τ, hτ⟩ := quotientOfRaw_eq_rename_at hq
+    (ε.diagram.presentation.map.edge (h.edge.forward e)).target
+  have hl := IndexedRay.value_eq_rename hρ
+    (ε.diagram.presentation.map.edge (h.edge.forward e)).left
+  have hr := IndexedRay.value_eq_rename hτ
+    (ε.diagram.presentation.map.edge (h.edge.forward e)).right
+  have hs := δ.diagram.presentation.map.preservesSource e
+  have ht := δ.diagram.presentation.map.preservesTarget e
+  have hs' := ε.diagram.presentation.map.preservesSource (h.edge.forward e)
+  have ht' := ε.diagram.presentation.map.preservesTarget (h.edge.forward e)
+  refine ⟨ρ, τ, ?_⟩
+  rcases h.rayLink e with ⟨h1, h2⟩ | ⟨h1, h2⟩
+  · have hv1 : ε.graph.source (h.edge.forward e) = h.vertex.forward (δ.graph.source e) :=
+      (congrArg RayPort.vertex h1).symm
+    have hv2 : ε.graph.target (h.edge.forward e) = h.vertex.forward (δ.graph.target e) :=
+      (congrArg RayPort.vertex h2).symm
+    refine Or.inl
+      ⟨hl.trans (congrArg _ (rayTermAt_of_eq _ ?_ (congrArg RayPort.position h1).symm)),
+        hr.trans (congrArg _ (rayTermAt_of_eq _ ?_ (congrArg RayPort.position h2).symm))⟩
+    · rw [hs', hv1, ← h.starLabel, hs]
+    · rw [ht', hv2, ← h.starLabel, ht]
+  · have hv1 : ε.graph.target (h.edge.forward e) = h.vertex.forward (δ.graph.source e) :=
+      (congrArg RayPort.vertex h1).symm
+    have hv2 : ε.graph.source (h.edge.forward e) = h.vertex.forward (δ.graph.target e) :=
+      (congrArg RayPort.vertex h2).symm
+    refine Or.inr
+      ⟨hl.trans (congrArg _ (rayTermAt_of_eq _ ?_ (congrArg RayPort.position h2).symm)),
+        hr.trans (congrArg _ (rayTermAt_of_eq _ ?_ (congrArg RayPort.position h1).symm))⟩
+    · rw [hs', hv2, ← h.starLabel, ht]
+    · rw [ht', hv1, ← h.starLabel, hs]
+
+end DiagramOverIsomorphism
+
+namespace DiagramOver
+
+variable {Ψ : Constellation σ} {S : Bool → Nat → Prop}
+
+/-- **Isomorphisms keep the edges dual for a selection**: they rename the rays of each edge, up to
+reversal (`DiagramOverIsomorphism.edge_values_rename`), and duality is invariant under renaming
+(`dual_rename_iff`) and symmetric (`Dual.symm`). No hypothesis. -/
+theorem dualPredicate_iso (A : Bool → Nat → Prop) {δ ε : DiagramOver Ψ S}
+    (h : DiagramOverIsomorphism δ ε) (e : Fin δ.graph.edgeCount) :
+    (δ.dualPredicate A).inPart e ↔ (ε.dualPredicate A).inPart (h.edge.forward e) := by
+  show Dual A _ _ ↔ Dual A _ _
+  obtain ⟨ρ, τ, ⟨hl, hr⟩ | ⟨hl, hr⟩⟩ := h.edge_values_rename e
+  · rw [hl, hr, dual_rename_iff]
+  · rw [hl, hr, dual_rename_iff]
+    exact ⟨Dual.symm, Dual.symm⟩
+
+end DiagramOver
+
+namespace HidingContraction
+
+theorem dualPredicateIso : DualPredicateIso (σ := σ) := fun A _ _ h e =>
+  DiagramOver.dualPredicate_iso A h e
+
+end HidingContraction
+
+/-! ## The paper's `A`-edges: by the colours of their labels -/
+
+/-- **The partner of a ray with a colour at its head has the opposite colour at its head**: a
+unifier of the two keeps heads, and `opposite` flips the colour at the head. -/
+theorem Dual.opposite_head {S : Bool → Nat → Prop} {p : Bool} {f : Nat} {hf : σ.colourable f}
+    {args : Fin (σ.arity f) → Term σ} {s : Term σ} (h : Dual S (.app (.colour p f hf) args) s) :
+    ∃ args' : Fin (σ.arity f) → Term σ, s = .app (.colour (!p) f hf) args' := by
+  obtain ⟨-, hs, θ, heq⟩ := h
+  match s, hs, heq with
+  | .var _, hs, _ => exact hs.elim
+  | .app (.colour q g hg) args', _, heq =>
+      injection heq with hhead
+      injection hhead with h1 h2
+      subst h2
+      exact ⟨args', by rw [h1, Bool.not_not]⟩
+  | .app (.plain g) _, _, heq =>
+      injection heq with hhead
+      cases hhead
+
+namespace EnrichedObject
+
+variable (X W : EnrichedObject σ) {A B : Bool → Nat → Prop}
+
+/-- **A ray of `X ⊎ W` whose value has a colour of `A` has a label with a colour of `A`**, for `X`
+with objective values meeting (W1), when no colour of `A` occurs in `W`: the ray is at a star of
+`X`, its value is a colour of `A` applied to plain arguments (`ObjectiveRay.selected_head`), and
+(W1) gives its label that colour at its head. -/
+theorem union_label_colour_of_value (hobj : X.values.Objective) (hwl : X.WellLabelled)
+    (hW : W.Avoids A) {i : Nat} (r : IndexedRay (X.union W).values i)
+    (h : HasSelectedColour A r.value) : HasSelectedColour A ((X.union W).label i r.index.val) := by
+  rcases X.union_ray_cases W r with ⟨hi, r', hv, hpos⟩ | ⟨-, r', hv, -⟩
+  · rw [X.union_label_of_even W hi, ← hpos]
+    rw [← hv] at h
+    obtain ⟨p, f, hf, args, heq, -, hp⟩ := (hobj r').selected_head h
+    have hh := (hwl r').1
+    rw [heq] at hh
+    obtain ⟨hf', args', heq'⟩ := Term.eq_app_of_headColour hh.symm
+    rw [heq']
+    exact Or.inl hp
+  · rw [← hv] at h
+    exact ((hW.1 r').1 h).elim
+
+/-- **Two rays of `X ⊎ W` dual for `B` are dual for `A` when the first one's label has a colour of
+`A`**, for `X` with objective values meeting (W1), `A` closed under `op`, and no colour of `A` in
+`W`. The first ray is at a star of `X` (`union_even_of_hasSelectedColour_label`); its value is an
+instance of its label (W1), so it has the colour too, and it is a colour of `A` applied to plain
+arguments (`ObjectiveRay.selected_head`). Its partner then has the opposite colour at its head
+(`Dual.opposite_head`), which is in `A` as `A` is closed under `op`. Only the instance part of
+(W1) is used. -/
+theorem union_dual_of_label_colour (hobj : X.values.Objective) (hwl : X.WellLabelled)
+    (hA : OpClosed A) (hW : W.Avoids A) {i j : Nat} (r : IndexedRay (X.union W).values i)
+    (s : IndexedRay (X.union W).values j) (hd : Dual B r.value s.value)
+    (h : HasSelectedColour A ((X.union W).label i r.index.val)) : Dual A r.value s.value := by
+  have hi := X.union_even_of_hasSelectedColour_label W hW r h
+  rw [X.union_label_of_even W hi] at h
+  obtain ⟨-, μ, hμ⟩ := hwl (r.relabel (X.values.disjointUnion_of_even W.values hi).symm)
+  have hr : HasSelectedColour A r.value := by
+    have h' := h.subst μ
+    exact hμ ▸ h'
+  obtain ⟨p, f, hf, args, heq, -, hp⟩ :=
+    (hobj (r.relabel (X.values.disjointUnion_of_even W.values hi).symm)).selected_head hr
+  have hd' : Dual B (.app (.colour p f hf) args) s.value := by
+    rw [← heq]
+    exact hd
+  obtain ⟨args', hs⟩ := Dual.opposite_head hd'
+  refine ⟨hr, ?_, hd.2.2⟩
+  rw [hs]
+  exact Or.inl (hA p f hp)
+
+/-- **Two rays of `X ⊎ W` dual for `B` are dual for `A` exactly when the label of one of them has
+a colour of `A`**, for `X` with objective values meeting (W1), `A` closed under `op`, and no colour
+of `A` in `W`. -/
+theorem union_dual_iff_label_colour (hobj : X.values.Objective) (hwl : X.WellLabelled)
+    (hA : OpClosed A) (hW : W.Avoids A) {i j : Nat} (r : IndexedRay (X.union W).values i)
+    (s : IndexedRay (X.union W).values j) (hd : Dual B r.value s.value) :
+    Dual A r.value s.value ↔ HasSelectedColour A ((X.union W).label i r.index.val) ∨
+      HasSelectedColour A ((X.union W).label j s.index.val) := by
+  constructor
+  · intro h
+    exact Or.inl (X.union_label_colour_of_value W hobj hwl hW r h.1)
+  · rintro (h | h)
+    · exact X.union_dual_of_label_colour W hobj hwl hA hW r s hd h
+    · exact (X.union_dual_of_label_colour W hobj hwl hA hW s r hd.symm h).symm
+
+/-- **The label at the left end of an edge**: the label of the edge's left ray. -/
+theorem portLabel_leftPort {B : Bool → Nat → Prop} (δ : DiagramOver (quotientOfRaw X.values) B)
+    (e : Fin δ.graph.edgeCount) :
+    X.portLabel δ (δ.diagram.presentation.leftPort e) =
+      X.label (δ.diagram.presentation.map.edge e).source
+        (δ.diagram.presentation.map.edge e).left.index.val := by
+  show X.label (δ.diagram.presentation.map.vertex (δ.graph.source e)) _ = _
+  rw [← δ.diagram.presentation.map.preservesSource e]
+  rfl
+
+/-- **The label at the right end of an edge**: the label of the edge's right ray. -/
+theorem portLabel_rightPort {B : Bool → Nat → Prop} (δ : DiagramOver (quotientOfRaw X.values) B)
+    (e : Fin δ.graph.edgeCount) :
+    X.portLabel δ (δ.diagram.presentation.rightPort e) =
+      X.label (δ.diagram.presentation.map.edge e).target
+        (δ.diagram.presentation.map.edge e).right.index.val := by
+  show X.label (δ.diagram.presentation.map.vertex (δ.graph.target e)) _ = _
+  rw [← δ.diagram.presentation.map.preservesTarget e]
+  rfl
+
+/-- **The rays of an edge of a diagram over the values are values, renamed**: the edge's two rays,
+read on the values (`IndexedRay.across`), renamed by one permutation each (`valueDiagram_ray`). -/
+theorem edge_values_across {B : Bool → Nat → Prop} (δ : DiagramOver (quotientOfRaw X.values) B)
+    (e : Fin δ.graph.edgeCount) :
+    ∃ ρ τ : VariablePermutation,
+      (δ.diagram.presentation.map.edge e).left.value = Term.rename ρ.forward
+        ((δ.diagram.presentation.map.edge e).left.across
+          (shape_of_quotientOfRaw_eq δ.identifies)).value ∧
+      (δ.diagram.presentation.map.edge e).right.value = Term.rename τ.forward
+        ((δ.diagram.presentation.map.edge e).right.across
+          (shape_of_quotientOfRaw_eq δ.identifies)).value := by
+  obtain ⟨ρ, hρ⟩ := X.valueDiagram_ray δ (δ.diagram.presentation.map.edge e).source
+  obtain ⟨τ, hτ⟩ := X.valueDiagram_ray δ (δ.diagram.presentation.map.edge e).target
+  exact ⟨ρ, τ, (hρ _).trans (congrArg _ (RawConstellation.rayTermAt_eq
+      ((δ.diagram.presentation.map.edge e).left.across (shape_of_quotientOfRaw_eq δ.identifies)))),
+    (hτ _).trans (congrArg _ (RawConstellation.rayTermAt_eq
+      ((δ.diagram.presentation.map.edge e).right.across (shape_of_quotientOfRaw_eq δ.identifies))))⟩
+
+/-- **An edge of a diagram over `X ⊎ W` is dual for `A` exactly when the label at one of its ends
+has a colour of `A`**, the paper's reading of the `A`-edges, for `X` with objective values meeting
+(W1), `A` closed under `op`, and no colour of `A` in `W`: the edge's rays are renamed values
+(`edge_values_across`), and renaming keeps duality (`dual_rename_iff`). Neither the objectivity
+nor (W1) of `W` is used, nor any hypothesis on `B`. -/
+theorem dualPredicate_iff_label_colour (hobj : X.values.Objective) (hwl : X.WellLabelled)
+    (hA : OpClosed A) (hW : W.Avoids A) (δ : DiagramOver (quotientOfRaw (X.union W).values) B)
+    (e : Fin δ.graph.edgeCount) :
+    (δ.dualPredicate A).inPart e ↔
+      HasSelectedColour A ((X.union W).portLabel δ (δ.diagram.presentation.leftPort e)) ∨
+        HasSelectedColour A ((X.union W).portLabel δ (δ.diagram.presentation.rightPort e)) := by
+  obtain ⟨ρ, τ, hl, hr⟩ := (X.union W).edge_values_across δ e
+  have hd := (δ.diagram.presentation.map.edge e).dual
+  rw [hl, hr, dual_rename_iff] at hd
+  rw [(X.union W).portLabel_leftPort δ e, (X.union W).portLabel_rightPort δ e]
+  show Dual A _ _ ↔ _
+  rw [hl, hr, dual_rename_iff]
+  exact X.union_dual_iff_label_colour W hobj hwl hA hW _ _ hd
+
+end EnrichedObject
+
+namespace HidingContraction
+
+theorem aEdgeIffLabelColour : AEdgeIffLabelColour (σ := σ) := fun X W _ _ δ e hobj hwl hA hW =>
+  X.dualPredicate_iff_label_colour W hobj hwl hA hW δ e
+
+end HidingContraction
+
 end TranscendentalSyntax.SourceStellar
