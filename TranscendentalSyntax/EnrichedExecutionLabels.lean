@@ -1314,6 +1314,28 @@ theorem correctDiagramsCorrespond (hobj : X.values.Objective) (hwl : X.WellLabel
       (X.correspondenceKeeps B _ ε (X.labelCorrespondence hobj hwl ε)).2.2.2.1.mpr hε,
       ⟨X.labelCorrespondence hobj hwl ε⟩⟩⟩
 
+/-- The diagram over `X` of a correct diagram over the values is correct. -/
+theorem labelCorrectAt_labelDiagramOf (hobj : X.values.Objective) (hwl : X.WellLabelled)
+    {ε : DiagramOver (quotientOfRaw X.values) B} (hε : ε.correct2022) :
+    X.LabelCorrectAt (X.labelDiagramOf hobj hwl ε) :=
+  (X.correspondenceKeeps B _ ε (X.labelCorrespondence hobj hwl ε)).2.2.2.1.mpr hε
+
+/-- **The two maps are inverse to each other, up to isomorphism**: a correct diagram over `X`,
+moved to the values and back, is isomorphic to it, by the identity on vertices and edges. -/
+theorem labelDiagramOf_valueDiagramOf (hobj : X.values.Objective) (hwl : X.WellLabelled)
+    (δ : X.LabelDiagram B) (hc : X.LabelCorrectAt δ) :
+    Nonempty (DiagramOverIsomorphism
+      (X.labelDiagramOf hobj hwl (X.valueDiagramOf hobj hwl δ hc)) δ) :=
+  ⟨((X.labelCorrespondence hobj hwl _).trans (X.valueCorrespondence hobj hwl δ hc).symm).toIso⟩
+
+/-- And a diagram over the values, moved to the labels and back, is isomorphic to it. -/
+theorem valueDiagramOf_labelDiagramOf (hobj : X.values.Objective) (hwl : X.WellLabelled)
+    (ε : DiagramOver (quotientOfRaw X.values) B)
+    (hc : X.LabelCorrectAt (X.labelDiagramOf hobj hwl ε)) :
+    Nonempty (DiagramOverIsomorphism
+      (X.valueDiagramOf hobj hwl (X.labelDiagramOf hobj hwl ε) hc) ε) :=
+  ⟨((X.valueCorrespondence hobj hwl _ hc).symm.trans (X.labelCorrespondence hobj hwl ε)).toIso⟩
+
 /-- **Presentations correspond with the same residual** (`PresentationsCorrespond`), for
 objective values meeting (W1). A principal solution of a diagram over `X` is one of its diagram
 over the values, whose equations are the same; one of a diagram over the values, read through the
