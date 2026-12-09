@@ -15,7 +15,9 @@ side:
   stay: it is a map that keeps the ports (`PresentedDiagram.relabelMap`, a
   `PresentedDiagram.PortMap`), so ray-injectivity, correctness, the ports that edges
   use, the available and free ports and the free rays are those of the original, by
-  the lemmas on port maps in `ExecutionConstellation`. Isomorphic diagrams relabel to
+  the lemmas on port maps in `ExecutionConstellation` (for the free rays,
+  `PresentedDiagram.relabelMap_freeRayTerm`, moved here from
+  `StagedExecutionExpansion` by #58 record 7540818610). Isomorphic diagrams relabel to
   isomorphic ones (`DiagramOverIsomorphism.relabel`), relabelling back gives the
   original up to isomorphism (`relabelBackIsomorphism`), and a class keeps its entry
   (`rayInjectiveExecution_relabel`).
@@ -123,6 +125,18 @@ def PresentedDiagram.relabelBackIsomorphism (δ : PresentedDiagram R S) (g g' : 
   (δ.relabelMap g hg).backIsomorphism ((δ.relabel g hg).relabelMap g' hg') hgg
 
 end Relabel
+
+/-- **A relabelled diagram has the same ray at each free port**
+(`PresentedDiagram.relabel`): relabelling keeps the stars, the rays and their
+positions. -/
+theorem PresentedDiagram.relabelMap_freeRayTerm {R R' : RawConstellation σ}
+    {S : Bool → Nat → Prop} (δ : PresentedDiagram R S) (g : Nat → Nat)
+    (hg : ∀ v, R' (g (δ.presentation.map.vertex v)) = R (δ.presentation.map.vertex v))
+    (p : RayPort δ.presentation.graph) (hp : FreePort (presentedDiagramOver δ) p)
+    (hp' : FreePort (presentedDiagramOver (δ.relabelMap g hg).diagram) p) :
+    (presentedDiagramOver (δ.relabelMap g hg).diagram).freeRayTerm ⟨p, hp'⟩ =
+      (presentedDiagramOver δ).freeRayTerm ⟨p, hp⟩ :=
+  (δ.relabelMap g hg).freeRayTerm p hp hp' fun r hr => ⟨r.relabel (hg p.vertex), hr, rfl⟩
 
 /-! ## The two sides of a union -/
 
