@@ -170,11 +170,7 @@ noncomputable abbrev expansionClassWithEntry (X W : EnrichedObject σ)
   EnrichedClass.restrictEntry (HidingExpansion.expansionClass X W hMGU hAB)
     (fun κ => (HidingExpansion.expansionClass_entries X W hMGU hAB κ).1) s
 
-end HidingRigidity
-
 /-! ## The targets -/
-
-namespace HidingRigidity
 
 /-- **Target, the expansion on classes is injective under `Rig_pub(A, B)`** (HA(3)'s sufficiency,
 "If every `α_v` fixes these ports, then `δ′^α = δ′`, which gives sufficiency", with the Fibres
