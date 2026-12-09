@@ -89,10 +89,7 @@ expansion's gluing has its parts for `B`, as `BlockExpansion` glues `Gluing Φ S
 are definitions, which the targets name. Blocks are indexed by occurrences, so
 `CopiesAtResiduals` takes a class `κ` with `o.val = 2·natCode κ`, and its proof finds that the class
 at `o` is `κ`. The map on classes expands a chosen representative (`SourceDiagram.rep`), presented
-on the values (`DiagramOver.onRaw`). Two helpers that the relocation left in
-`StagedExecutionExpansion`, `IndexBijection.finCast` and `RawStar.ray_cast`, are copied as the
-private `finCastLocal` and `rayCastLocal`, since this module imports no staged-execution module;
-their owners would be `Indexing` and `Syntax`.
+on the values (`DiagramOver.onRaw`).
 
 **`Classical.choice`.** Every declaration about `hide`, a class, a residual or a block depends on
 it: the blocks read hiding's chosen presentations, `StarBlock` reads the library's chosen free rays
@@ -115,21 +112,6 @@ variable {σ : Signature}
 
 /-! ## Blocks of stars -/
 
--- A local copy of `IndexBijection.finCast` (`StagedExecutionExpansion`).
-/-- The positions of two stars with as many rays, matched by `Fin.cast`. -/
-private def finCastLocal {n m : Nat} (h : n = m) : IndexBijection (Fin n) (Fin m) where
-  forward := Fin.cast h
-  backward := Fin.cast h.symm
-  leftInv _ := rfl
-  rightInv _ := rfl
-
--- A local copy of `RawStar.ray_cast` (`StagedExecutionExpansion`).
-/-- Equal stars have equal rays at matched positions. -/
-private theorem rayCastLocal {s t : RawStar σ} (h : s = t) (k : Fin s.1) :
-    t.2 (Fin.cast (congrArg Sigma.fst h) k) = s.2 k := by
-  subst h
-  rfl
-
 namespace StarBlock
 
 variable {Φ : RawConstellation σ} {S : Bool → Nat → Prop}
@@ -140,9 +122,9 @@ def cast {s t : RawStar σ} (h : t = s) (b : StarBlock Φ S s) : StarBlock Φ S 
   diagram := b.diagram
   rayInjective := b.rayInjective
   solution := b.solution
-  port := (finCastLocal (congrArg Sigma.fst h)).trans b.port
+  port := (IndexBijection.finCast (congrArg Sigma.fst h)).trans b.port
   permutation := b.permutation
-  value k := (congrArg (Term.rename b.permutation.forward) (rayCastLocal h k)).symm.trans
+  value k := (congrArg (Term.rename b.permutation.forward) (RawStar.ray_cast h k)).symm.trans
     (b.value _)
 
 variable (S) in
