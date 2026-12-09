@@ -55,6 +55,22 @@
 \usepackage{array}
 \usepackage{longtable}
 \usepackage{tabularx}
+% Figures draw a star as a row of boxes, one for each ray, and a link as an
+% arc marked with its colour.
+\usepackage{tikz}
+\usetikzlibrary{shapes.multipart,positioning,fit,arrows.meta,calc}
+\tikzset{
+  ts star/.style={rectangle split, rectangle split horizontal,
+    rectangle split parts=#1, draw, rounded corners=1.5pt,
+    inner xsep=3.5pt, inner ysep=3pt, font=\small},
+  ts star/.default=1,
+  ts link/.style={semithick},
+  ts colour/.style={font=\footnotesize, inner sep=1.2pt},
+  ts block/.style={draw, densely dashed, rounded corners=5pt, inner sep=5pt},
+  ts arrow/.style={-{Stealth[length=2mm]}, semithick},
+  ts note/.style={font=\footnotesize, align=left, inner sep=1pt},
+  ts row/.style={font=\footnotesize, anchor=east},
+}
 % Citations as superscripts, kept before punctuation.
 \usepackage[super,nomove]{cite}
 % Let long addresses break after hyphens too.
@@ -666,7 +682,8 @@ element of $\Cl_A(\Phi)$.
 \end{definition}
 
 We draw a diagram in words: its stars, with two linked rays joined by a dash
-marked with their colour.
+marked with their colour. Figure~\ref{fig:two-classes} shows how the figures
+draw one.
 
 \begin{example}[A first execution]\label{ex:first-execution}
 Let $c$ be a unary colour, $d$ an uncoloured unary symbol, $a$ and $b$
@@ -691,7 +708,8 @@ $[+c(X), d(X)] \lk{c} [-c(a)]$ & yes, by $X \mapsto a$ & yes: its free ray
 So $\Phi$ has one class; its actualisation is $[d(a)]$, the exposed value of
 the template $d(X)$, and $\Ex(\Phi) = [d(a)]$. Adding the star $[-c(b)]$ adds
 the class $[+c(X), d(X)] \lk{c} [-c(b)]$, and $\Ex$ becomes $[d(a)] \uplus [d(b)]$:
-the first star is used twice, in two classes. By contrast,
+the first star is used twice, in two classes (Figure~\ref{fig:two-classes}).
+By contrast,
 \[
   \Ex([+c(X), +e(X)] \uplus [-c(a)] \uplus [-e(b)]) = \emptyset
 \]
@@ -701,6 +719,27 @@ star, since each is linkable, and $[-e(b)] \lk{e} [+c(X), +e(X)] \lk{c}
 saturated either. Finally, $[+c]$ with two copies of $[-c]$ attached to its
 one port is not ray-injective.
 \end{example}
+
+\begin{figure}[tbp]
+\centering
+\begin{tikzpicture}[node distance=9mm]
+\foreach \cst/\y in {a/0mm, b/-19mm} {
+  \node[ts star=2, anchor=west] (s1\cst) at (0,\y)
+    {$+c(X)$\nodepart{two}$d(X)$};
+  \node[ts star, right=of s1\cst] (s2\cst) {$-c(\cst)$};
+  \draw[ts link] (s1\cst.one south) to[bend right=40]
+    node[ts colour, below] {$c$} (s2\cst.south);
+  \node[ts note, anchor=west] at ($(s2\cst.east)+(8mm,0)$)
+    {principal solution $X \mapsto \cst$, actualisation $[d(\cst)]$};
+}
+\end{tikzpicture}
+\caption{The two classes of $[+c(X), d(X)] \uplus [-c(a)] \uplus [-c(b)]$
+(Example~\ref{ex:first-execution}). A star is drawn as a row of boxes, one for
+each ray in the order of positions, and a link as an arc between two boxes,
+marked with its colour. The first star occurs in both classes; its box $d(X)$
+is the one free port.}
+\label{fig:two-classes}
+\end{figure}
 
 \begin{definition}[Two readings]\label{def:readings}
 For constellations $\Phi$ and $\Phi'$:
@@ -946,10 +985,43 @@ no longer has. This happens in three ways.
   $-e(b)$, so a saturated diagram containing the first star must link both of
   its rays, as in $[-e(b)] \lk{e} [-c(X), +e(X)] \lk{c} [+c(a)]$, which forces
   $X \mapsto a$ and $X \mapsto b$. Hence no class contains that star,
-  $[-e(b)]$ is never saturated, and $U = \{[d]\}$.
+  $[-e(b)]$ is never saturated, and $U = \{[d]\}$
+  (Figure~\ref{fig:instantiation}).
 \end{enumerate}
 \end{example}
 % Item 3 is the pair of PR 290 (the source audit's "#290", record 7522064441).
+
+\begin{figure}[tbp]
+\centering
+\begin{tikzpicture}[node distance=9mm]
+\node[ts row] at (-0.5,0) {union};
+\node[ts star, anchor=west] (eb) at (0,0) {$-e(b)$};
+\node[ts star=2, right=of eb] (ce) {$-c(X)$\nodepart{two}$+e(X)$};
+\node[ts star, right=of ce] (ca) {$+c(a)$};
+\node[ts star, right=7mm of ca] (d) {$d$};
+\draw[ts link] (eb.north) to[bend left=40]
+  node[ts colour, above] {$e$} (ce.two north);
+\draw[ts link] (ce.one south) to[bend right=35]
+  node[ts colour, below] {$c$} (ca.south);
+\node[ts note, anchor=west] at ($(d.east)+(6mm,0)$) {$U = \{[d]\}$};
+\node[ts note, anchor=north west] at ($(eb.south west)+(0,-10mm)$)
+  {the diagram linking the first three stars is incorrect: $X = b$ and $X = a$};
+\node[ts row] at (-0.5,-24mm) {staged};
+\node[ts star, anchor=west] (eb2) at (0,-24mm) {$-e(b)$};
+\node[ts star, right=of eb2] (ea) {$+e(a)$};
+\node[ts star, right=7mm of ea] (d2) {$d$};
+\node[ts note, anchor=west] at ($(d2.east)+(6mm,0)$)
+  {$S = \{[+e(a)], [-e(b)], [d]\}$};
+\node[ts note, anchor=north west] at ($(eb2.south west)+(0,-2.5mm)$)
+  {$+e(a)$ and $-e(b)$ are not dual: each star is a class by itself};
+\end{tikzpicture}
+\caption{Instantiation (Example~\ref{ex:eligibility}(3)), with
+$\Psi = [-c(X), +e(X)] \uplus [+c(a)]$ and $\Psi' = [-e(b)] \uplus [d]$. In the
+union, the template $+e(X)$ is dual to $-e(b)$, so no saturated diagram leaves
+it free. Executing $\Psi$ first outputs the value $+e(a)$, which is dual to no
+ray of $\Psi'$.}
+\label{fig:instantiation}
+\end{figure}
 
 \paragraph{Witness symmetry.}
 The last mechanism concerns multiplicities only. When a class of $\Psi$ has
@@ -1336,7 +1408,41 @@ In Example~\ref{ex:blocks}, the staged class $[-e, d] \lk{e} [+e]$ expands to
 the union class: the vertex $[+e] = x_\kappa$ is replaced by a copy of
 $\delta_\kappa = [+b, +e] \lk{b} [-b]$, and the $e$-link is attached to the
 free port $+e$ of the copy. Contraction, defined below, goes back: it replaces
-each block by the star of its class.
+each block by the star of its class (Figure~\ref{fig:expansion}).
+
+\begin{figure}[tbp]
+\centering
+\begin{tikzpicture}[node distance=9mm]
+\node[ts star=2, anchor=west] (p) at (0,0) {$-e$\nodepart{two}$d$};
+\node[ts star, right=of p] (x) {$+e$};
+\draw[ts link] (p.one north) to[bend left=45]
+  node[ts colour, above] {$e$} (x.north);
+\node[ts note, anchor=north] at ($(p.south)!0.5!(x.south)+(0,-3mm)$)
+  {$\varepsilon$, staged};
+\coordinate (mid) at ($(x.east)+(15mm,0)$);
+\node[ts star=2, anchor=west] (q) at ($(mid)+(15mm,0)$) {$-e$\nodepart{two}$d$};
+\node[ts star=2, right=of q] (k1) {$+b$\nodepart{two}$+e$};
+\node[ts star, right=of k1] (k2) {$-b$};
+\draw[ts link] (q.one north) to[bend left=35]
+  node[ts colour, above] {$e$} (k1.two north);
+\draw[ts link] (k1.one south) to[bend right=45]
+  node[ts colour, below] {$b$} (k2.south);
+\node[ts block, fit=(k1)(k2)] (blk) {};
+\node[ts note, anchor=north] at ($(q.south)+(0,-3mm)$) {$\exp(\varepsilon)$, union};
+\node[ts note, anchor=south west] at (blk.north east) {block};
+\draw[ts arrow] ($(mid)+(-9mm,1.4mm)$) --
+  node[ts colour, above] {$\exp$} ($(mid)+(9mm,1.4mm)$);
+\draw[ts arrow] ($(mid)+(9mm,-1.4mm)$) --
+  node[ts colour, below] {$\mathrm{con}$} ($(mid)+(-9mm,-1.4mm)$);
+\end{tikzpicture}
+\caption{Expansion and contraction (Example~\ref{ex:blocks}), for
+$\Psi = [+b, +e] \uplus [-b]$ and $\Psi' = [-e, d]$. Expansion replaces the
+vertex $[+e] = x_\kappa$ by a copy of $\delta_\kappa = [+b, +e] \lk{b} [-b]$
+and attaches the $e$-link at the free port $+e$ of the copy; contraction
+replaces the block by the star of its class. Both diagrams have the entry
+$[d]$.}
+\label{fig:expansion}
+\end{figure}
 
 \begin{lemma}[Expansion]\label{lem:expansion}
 Let $\varepsilon$ be a correct diagram over $\Psi' \uplus \Ex(\Psi)$.
@@ -2423,7 +2529,8 @@ result below covers them, narrow ones included.
   $[(+e(a) \mid +e(X))]$ and the support $\{+e(X)\}$. Against $\iota(T)$, the
   label $+e(X)$ is dual to $-e(b)$, so neither that star nor $[-e(b)]$ is
   saturated alone, and the diagram joining them is incorrect, since the values
-  $+e(a)$ and $-e(b)$ do not unify. Only $[d]$ remains:
+  $+e(a)$ and $-e(b)$ do not unify. Only $[d]$ remains
+  (Figure~\ref{fig:labels}):
   $\Ex(\Exh_P(\Psi) \uplus \iota(T)) = \{[d]\} = \Ex(\Psi \uplus T)$, where plain
   staging gave $\{[+e(a)], [-e(b)], [d]\}$.
 \item \emph{Support.} Take the drop-out of the triple $\mathcal{B}$: $\Psi = K \uplus G$, with
@@ -2454,6 +2561,37 @@ result below covers them, narrow ones included.
 % (plain staging keeps [+e(a)]). Not in Lean: the computation of Exh_P(Psi),
 % Ex(Psi + T) = {[d]}, and item 2, whose mechanism
 % EnrichedExample.not_saturatedAt_template shows on a smaller object.
+
+\begin{figure}[tbp]
+\centering
+\begin{tikzpicture}[node distance=9mm]
+\node[ts star=2, anchor=west] (ce) at (0,0) {$-c(X)$\nodepart{two}$+e(X)$};
+\node[ts star, right=of ce] (ca) {$+c(a)$};
+\draw[ts link] (ce.one south) to[bend right=40]
+  node[ts colour, below] {$c$} (ca.south);
+\draw[ts arrow] ($(ca.east)+(5mm,0)$) --
+  node[ts colour, above] {$\Exh_P$} ++(14mm,0) coordinate (out);
+\node[ts star, anchor=west] (lab) at ($(out)+(4mm,0)$) {$(+e(a) \mid +e(X))$};
+\node[ts note, anchor=north west] at ($(lab.south west)+(0,-2mm)$)
+  {support $\{+e(X)\}$};
+\node[ts star, anchor=west] (lab2) at (0,-27mm) {$(+e(a) \mid +e(X))$};
+\node[ts star, right=12mm of lab2] (eb) {$-e(b)$};
+\node[ts star, right=7mm of eb] (d) {$d$};
+\draw[ts link] (lab2.north) to[bend left=30]
+  node[ts colour, above] {$e$} (eb.north);
+\node[ts note, anchor=west] at ($(d.east)+(6mm,0)$) {only class: $[d]$};
+\node[ts note, anchor=north west] at ($(lab2.south west)+(0,-2.5mm)$)
+  {labels $+e(X)$ and $-e(b)$ dual: a link; values $+e(a)$ and $-e(b)$:
+  incorrect};
+\end{tikzpicture}
+\caption{Labels at work (Example~\ref{ex:enriched}(1)). Top: the private stage
+of $\Psi = [-c(X), +e(X)] \uplus [+c(a)]$, with $c$ private, keeps the template
+$+e(X)$ as the label of the exposed value $+e(a)$, and in the support. Bottom:
+against $\iota([-e(b)] \uplus [d])$ the label is still dual to $-e(b)$, so
+neither star is saturated alone, and the diagram joining them is incorrect;
+as in the union of Figure~\ref{fig:instantiation}, $[d]$ is the only class.}
+\label{fig:labels}
+\end{figure}
 
 \subsection{Hiding adequacy}\label{sec:hiding}
 
