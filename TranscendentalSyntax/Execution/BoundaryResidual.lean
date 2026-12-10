@@ -1,4 +1,5 @@
 import TranscendentalSyntax.Execution.Boundary
+import TranscendentalSyntax.Interactions.PortTuple
 
 /-!
 # Principal residuals along the boundary map
@@ -81,6 +82,12 @@ def boundaryValueWith (μ : Nat → Term Symbol) (o : Boundary P δ) :
     Option (Item Symbol) :=
   (δ.item P o.val).map fun x => (x.rename (slot o.val.inst)).subst μ
 
+/-- The boundary lookup is total on its declared port set. -/
+theorem boundaryValueWith_exists (μ : Nat → Term Symbol) (o : Boundary P δ) :
+    ∃ i, boundaryValueWith P μ o = some i := by
+  obtain ⟨x, hx⟩ := mem_occurrences_iff.mp (mem_unlinked.mp o.property).1
+  exact ⟨(x.rename (slot o.val.inst)).subst μ, by simp [boundaryValueWith, hx]⟩
+
 namespace FiniteIso
 
 /-- A single substitution factors the residual along this particular
@@ -150,6 +157,20 @@ theorem boundaryValueWith_rename (f : FiniteIso δ δ')
       simp only [Option.map_some, Option.some.injEq]
       exact ⟨(Item.rename_of_subst_cancel θ τ x hc).symm,
         hc.symm.trans (Item.rename_of_subst_cancel τ θ (x.subst θ) hd).symm⟩
+
+/-- Principal residual tuples are jointly alpha-equivalent after pulling
+the target tuple back along the specified boundary map. -/
+theorem boundaryValueWith_alpha (f : FiniteIso δ δ')
+    {μ μ' : Nat → Term Symbol} (hμ : Principal (δ.equations P) μ)
+    (hμ' : Principal (δ'.equations P) μ') :
+    PortTuple.Alpha (boundaryValueWith P μ)
+      (fun o => boundaryValueWith P μ' (f.boundaryMap P o)) := by
+  obtain ⟨r, s, h⟩ := f.boundaryValueWith_rename P hμ hμ'
+  refine ⟨r, s, ?_, ?_⟩
+  · funext o
+    exact (h o).1.symm
+  · funext o
+    exact (h o).2.symm
 
 end FiniteIso
 
