@@ -27,8 +27,13 @@ declarations, for any pieces `rep : K → Interaction ι`:
   is a variant of its resolvent. The unlinked occurrences of the expansion are the
   images of those of `ε` (`perm_unlinked_expand`), each showing the same item under
   corresponding substitutions (`itemWith_image`).
+* `expand_spec` gathers the three: for a solvable `ε`, the expansion is admissible
+  on `C` and solvable, and its resolvent is a variant of the resolvent of `ε`.
 * `expandIso`, `Isomorphic.expand`: isomorphic interactions have isomorphic
-  expansions; an isomorphism extends by the identity on each copy.
+  expansions (item 2); an isomorphism extends by the identity on each copy.
+
+Item 3 of Lemma 4.3, on structural maximality, depends on the completion and is
+proved with contraction (`Composition/`), not here.
 
 The paper states Lemma 4.3 for its star bracketing, where the pieces are the classes
 of the first stage's execution on all colours and the staged and direct executions
@@ -755,6 +760,126 @@ theorem expand_spec {A C : Symbol → Prop} (hAC : ∀ s, A s → C s)
     fun k u hu => inst_lt_of_item_eq_some ((hrep k).exists_item hu).choose_spec
   exact ⟨admissible_expand hAC hε hrep, (solvable_expand_iff hεv hrepS hrepv).2 hsolv,
     variant_resolvent_expand hεv hrepS hrepv hsolv⟩
+
+/-! ### Isomorphic interactions have isomorphic expansions -/
+
+section Isomorphism
+
+variable {ε ε' : Interaction (ι' ⊕ K)}
+
+/-- The map of instance numbers of expansions that an isomorphism induces: place `m` of
+the block of instance `n` goes to place `m` of the block of instance `e n`. -/
+def expandMap (rep : K → Interaction ι) (e : Iso ε ε') (N : Nat) : Nat :=
+  offset rep ε' (e.toFun (locate (widths rep ε) N).1) + (locate (widths rep ε) N).2
+
+omit [DecidableEq Symbol] in
+theorem getElem?_toFun (e : Iso ε ε') {n : Nat} {s : ι' ⊕ K}
+    (hs : ε.instances[n]? = some s) : ε'.instances[e.toFun n]? = some s := by
+  rw [e.label n (List.getElem?_eq_some_iff.1 hs).1]
+  exact hs
+
+omit [DecidableEq Symbol] in
+theorem expandMap_offset (e : Iso ε ε') {n m : Nat} {s : ι' ⊕ K}
+    (hs : ε.instances[n]? = some s) (hm : m < width rep s) :
+    expandMap rep e (offset rep ε n + m) = offset rep ε' (e.toFun n) + m := by
+  simp [expandMap, locate_offset rep hs hm]
+
+omit [DecidableEq Symbol] in
+theorem expandMap_lt (e : Iso ε ε') {N : Nat} (hN : N < (expand Ψ rep ε).instances.length) :
+    expandMap rep e N < (expand Ψ rep ε').instances.length := by
+  obtain ⟨n, s, hs, m, hm, rfl⟩ := exists_block hN
+  rw [expandMap_offset e hs hm]
+  exact offset_add_lt_length (getElem?_toFun e hs) hm
+
+omit [DecidableEq Symbol] in
+theorem expandMap_symm (e : Iso ε ε') {N : Nat} (hN : N < (expand Ψ rep ε).instances.length) :
+    expandMap rep e.symm (expandMap rep e N) = N := by
+  obtain ⟨n, s, hs, m, hm, rfl⟩ := exists_block hN
+  rw [expandMap_offset e hs hm, expandMap_offset e.symm (getElem?_toFun e hs) hm]
+  change offset rep ε (e.invFun (e.toFun n)) + m = _
+  rw [e.left_inv n (List.getElem?_eq_some_iff.1 hs).1]
+
+omit [DecidableEq Symbol] in
+theorem getElem?_expandMap (e : Iso ε ε') {N : Nat}
+    (hN : N < (expand Ψ rep ε).instances.length) :
+    (expand Ψ rep ε').instances[expandMap rep e N]? = (expand Ψ rep ε).instances[N]? := by
+  obtain ⟨n, s, hs, m, hm, rfl⟩ := exists_block hN
+  rw [expandMap_offset e hs hm, getElem?_expand (getElem?_toFun e hs) hm, getElem?_expand hs hm]
+
+/-- An isomorphism carries where an occurrence goes in one expansion to where its image
+goes in the other. -/
+theorem relabel_image (e : Iso ε ε') {o : Occurrence} {x : Item Symbol}
+    (hx : ε.item (staged Ψ' Ψ rep) o = some x) :
+    (image Ψ rep ε o).relabel (expandMap rep e) = image Ψ rep ε' (o.relabel e.toFun) := by
+  obtain ⟨s, hs, -⟩ := item_eq_some.1 hx
+  obtain ⟨n, p⟩ := o
+  have hs' := getElem?_toFun e hs
+  cases s with
+  | inl j =>
+      have h := expandMap_offset (rep := rep) e hs (m := 0) (by simp)
+      simp only [Nat.add_zero] at h
+      simp only [image_inl hs, Occurrence.relabel, h]
+      exact (image_inl hs' p).symm
+  | inr k =>
+      obtain ⟨u, hu, -⟩ := exists_unlinked_of_item hs hx
+      have hlt := inst_lt_of_mem_unlinked (List.mem_of_getElem? hu)
+      have h := expandMap_offset (rep := rep) e hs (m := u.inst) (by simpa using hlt)
+      rw [image_inr hs hu]
+      simp only [Occurrence.relabel] at h ⊢
+      rw [h]
+      exact (image_inr hs' hu).symm
+
+/-- An isomorphism carries the links of one expansion to links of the other. -/
+theorem expandMap_links (e : Iso ε ε')
+    (hε : ∀ o ∈ ε.endpoints, ∃ x, ε.item (staged Ψ' Ψ rep) o = some x)
+    (hrepv : ∀ k, ∀ u ∈ (rep k).endpoints, u.inst < (rep k).instances.length) :
+    ∀ l ∈ (expand Ψ rep ε).links, (expand Ψ rep ε').Linked
+      (l.1.relabel (expandMap rep e)) (l.2.relabel (expandMap rep e)) := by
+  intro l hl
+  rcases List.mem_append.1 hl with hl | hl
+  · obtain ⟨n, k, hk, l', hl', rfl⟩ := mem_copyLinks.1 hl
+    have h1 := hrepv k l'.1 (mem_endpoints.2 ⟨l', hl', Or.inl rfl⟩)
+    have h2 := hrepv k l'.2 (mem_endpoints.2 ⟨l', hl', Or.inr rfl⟩)
+    have e1 := expandMap_offset (rep := rep) e hk (m := l'.1.inst) (by simpa using h1)
+    have e2 := expandMap_offset (rep := rep) e hk (m := l'.2.inst) (by simpa using h2)
+    refine Or.inl (List.mem_append_left _ (mem_copyLinks.2
+      ⟨e.toFun n, k, getElem?_toFun e hk, l', hl', ?_⟩))
+    simp only [shiftLink, Occurrence.relabel, e1, e2]
+  · obtain ⟨l', hl', rfl⟩ := List.mem_map.1 hl
+    obtain ⟨x₁, hx₁⟩ := hε l'.1 (mem_endpoints.2 ⟨l', hl', Or.inl rfl⟩)
+    obtain ⟨x₂, hx₂⟩ := hε l'.2 (mem_endpoints.2 ⟨l', hl', Or.inr rfl⟩)
+    simp only
+    rw [relabel_image e hx₁, relabel_image e hx₂]
+    rcases e.links_fwd l' hl' with h | h
+    · exact Or.inl (List.mem_append_right _ (List.mem_map.2 ⟨_, h, rfl⟩))
+    · exact Or.inr (List.mem_append_right _ (List.mem_map.2 ⟨_, h, rfl⟩))
+
+/-- **Lemma 4.3, item 2.** An isomorphism of staged interactions extends, by the
+identity on each copy, to an isomorphism of their expansions. -/
+def expandIso (e : Iso ε ε')
+    (hε : ∀ o ∈ ε.endpoints, ∃ x, ε.item (staged Ψ' Ψ rep) o = some x)
+    (hε' : ∀ o ∈ ε'.endpoints, ∃ x, ε'.item (staged Ψ' Ψ rep) o = some x)
+    (hrepv : ∀ k, ∀ u ∈ (rep k).endpoints, u.inst < (rep k).instances.length) :
+    Iso (expand Ψ rep ε) (expand Ψ rep ε') where
+  toFun := expandMap rep e
+  invFun := expandMap rep e.symm
+  toFun_lt _ hN := expandMap_lt e hN
+  invFun_lt _ hN := expandMap_lt e.symm hN
+  left_inv _ hN := expandMap_symm e hN
+  right_inv _ hN := expandMap_symm e.symm hN
+  label _ hN := getElem?_expandMap e hN
+  links_fwd := expandMap_links e hε hrepv
+  links_bwd := expandMap_links e.symm hε' hrepv
+
+/-- **Lemma 4.3, item 2.** Isomorphic interactions over the staged programme, admissible
+on `C`, over pieces admissible on `A`, have isomorphic expansions. -/
+theorem Isomorphic.expand {A C : Symbol → Prop} (hε : ε.Admissible (staged Ψ' Ψ rep) C)
+    (hε' : ε'.Admissible (staged Ψ' Ψ rep) C) (hrep : ∀ k, (rep k).Admissible Ψ A)
+    (h : Isomorphic ε ε') : Isomorphic (expand Ψ rep ε) (expand Ψ rep ε') :=
+  h.elim fun e => ⟨expandIso e (fun _ ho => hε.exists_item ho) (fun _ ho => hε'.exists_item ho)
+    fun k _ hu => Admissible.inst_lt_of_mem_endpoints (hrep k) hu⟩
+
+end Isomorphism
 
 end Staging
 
