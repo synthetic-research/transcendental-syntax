@@ -125,7 +125,9 @@ def comp (f : Comparison X Y) (g : Comparison Y Z) : Comparison X Z where
     obtain ⟨p, hp⟩ := g.port_surjective (f.functor.obj c) q
     obtain ⟨r, hr⟩ := f.port_surjective c p
     exact ⟨r, (congrArg (g.port (f.functor.obj c)) hr).trans hp⟩
-  naturality h p := by rw [f.naturality, g.naturality]
+  naturality h p := by
+    rw [f.naturality, g.naturality]
+    rfl
   value_alpha c := (f.value_alpha c).trans
     ((g.value_alpha (f.functor.obj c)).reindex (f.port c))
   label_alpha c p := (f.label_alpha c p).trans (g.label_alpha _ _)
