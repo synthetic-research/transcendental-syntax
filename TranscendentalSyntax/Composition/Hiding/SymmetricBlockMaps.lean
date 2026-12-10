@@ -191,6 +191,100 @@ theorem eq_of_flatten_eq {f g : BlockMap G B D}
       cases he
       rfl
 
+/-- Decode the action of an arbitrary flat map at a tagged source leaf. -/
+def decodedVertex (f : Map G (Family.flatten B) (Family.flatten D))
+    (p : Leaves B) : Leaves D :=
+  (BlockIndex.encoding (fun i => (D i).size)).decode
+    (f.vertex ((BlockIndex.encoding (fun i => (B i).size)).encode p))
+
+/-- A flat map preserves a proposed map of blocks if all its leaves
+land in their assigned target blocks. This predicate is about vertices,
+not a quotient of the actual arrows. -/
+def PreservesBlocks (f : Map G (Family.flatten B) (Family.flatten D))
+    (v : Fin n → Fin m) : Prop :=
+  ∀ p : Leaves B, (decodedVertex f p).1 = v p.1
+
+def restrictedVertex (f : Map G (Family.flatten B) (Family.flatten D))
+    (v : Fin n → Fin m) (h : PreservesBlocks f v)
+    (p : Leaves B) : Fin (D (v p.1)).size :=
+  cast (congrArg (fun j => Fin (D j).size) (h p)) (decodedVertex f p).2
+
+private theorem sigma_cast_snd (q : Leaves D) (j : Fin m) (e : q.1 = j) :
+    (⟨j, cast (congrArg (fun k => Fin (D k).size) e) q.2⟩ : Leaves D) = q := by
+  cases q with
+  | mk k a =>
+    cases e
+    rfl
+
+theorem restrictedLeaf_eq (f : Map G (Family.flatten B) (Family.flatten D))
+    (v : Fin n → Fin m) (h : PreservesBlocks f v) (p : Leaves B) :
+    (⟨v p.1, restrictedVertex f v h p⟩ : Leaves D) = decodedVertex f p :=
+  sigma_cast_snd (decodedVertex f p) (v p.1) (h p)
+
+/-- Restrict a flat map along a specified block map. Its local arrows
+are the actual original arrows, transported to their dependent endpoints. -/
+def restrict (f : Map G (Family.flatten B) (Family.flatten D))
+    (v : Fin n → Fin m) (h : PreservesBlocks f v) : BlockMap G B D where
+  vertex := v
+  localMap i := {
+    vertex := fun a => restrictedVertex f v h ⟨i, a⟩
+    atVertex := fun a => by
+      let p : Leaves B := ⟨i, a⟩
+      let j := (BlockIndex.encoding (fun i => (B i).size)).encode p
+      have hs : (Family.flatten B).template j = leafTemplate B p :=
+        Family.flatten_template_encode B p
+      have ht : (Family.flatten D).template (f.vertex j) =
+          leafTemplate D ⟨v p.1, restrictedVertex f v h p⟩ :=
+        congrArg (leafTemplate D) (restrictedLeaf_eq f v h p).symm
+      exact cast
+        ((congrArg (fun c => G.hom c ((Family.flatten D).template (f.vertex j))) hs).trans
+          (congrArg (fun c => G.hom (leafTemplate B p) c) ht)) (f.atVertex j) }
+
+theorem restrict_leafMap (f : Map G (Family.flatten B) (Family.flatten D))
+    (v : Fin n → Fin m) (h : PreservesBlocks f v) (p : Leaves B) :
+    (restrict f v h).leafMap p = decodedVertex f p :=
+  restrictedLeaf_eq f v h p
+
+theorem restrict_leafArrow (f : Map G (Family.flatten B) (Family.flatten D))
+    (v : Fin n → Fin m) (h : PreservesBlocks f v) (p : Leaves B) :
+    HEq ((restrict f v h).leafArrow p)
+      (f.atVertex ((BlockIndex.encoding (fun i => (B i).size)).encode p)) :=
+  cast_heq_original _ _
+
+/-- Restriction followed by flattening recovers the complete flat map,
+not only its vertex function. -/
+theorem flatten_restrict (f : Map G (Family.flatten B) (Family.flatten D))
+    (v : Fin n → Fin m) (h : PreservesBlocks f v) :
+    (restrict f v h).flatten = f := by
+  let e := BlockIndex.encoding (fun i => (B i).size)
+  let e' := BlockIndex.encoding (fun i => (D i).size)
+  let g := restrict f v h
+  have hv (p : Leaves B) : g.flatten.vertex (e.encode p) = f.vertex (e.encode p) := by
+    rw [flatten_vertex_encode, restrict_leafMap]
+    exact e'.encode_decode _
+  have ha (p : Leaves B) :
+      HEq (g.flatten.atVertex (e.encode p)) (f.atVertex (e.encode p)) :=
+    (g.flatten_atVertex_encode p).trans (restrict_leafArrow f v h p)
+  apply Map.eq_of_parts
+  · funext j
+    exact (by simpa only [e.encode_decode] using hv (e.decode j))
+  · intro j
+    exact (by simpa only [e.encode_decode] using ha (e.decode j))
+
+/-- Every flattened block map preserves its original outer function. -/
+theorem flatten_preservesBlocks (g : BlockMap G B D) :
+    PreservesBlocks g.flatten g.vertex := by
+  intro p
+  unfold decodedVertex
+  rw [flatten_vertex_encode, (BlockIndex.encoding (fun i => (D i).size)).decode_encode]
+  rfl
+
+/-- Restricting a flattened block map recovers the original local data
+by faithfulness, assuming all source blocks are nonempty. -/
+theorem restrict_flatten (g : BlockMap G B D) (hn : ∀ i, 0 < (B i).size) :
+    restrict g.flatten g.vertex g.flatten_preservesBlocks = g :=
+  eq_of_flatten_eq hn (flatten_restrict _ _ _)
+
 end BlockMap
 
 end Symmetric.Family
