@@ -20,14 +20,16 @@ interaction isomorphic to one of them, and the resolvent of each.
     `[−c]`, `[]` and `G` (`TripleA.RightStaged.listing`). So the right bracketing is unfaithful
     on sets: `[−c]` is a resolvent of the staged execution and of no class of the union
     (`TripleA.right_unfaithful`).
-  * Left bracketing: `[−c] + [+c] + [−c]` executes first; it is `Three`, with two classes, both
-    with resolvent `[]`. The staged programme corresponds to `G + [] + []`
+  * Left bracketing: `[−c] + [+c] + [−c]` executes first; up to the order of its clauses it is
+    `Three`, with two classes, both with resolvent `[]`. The staged programme corresponds to `G + [] + []`
     (`TripleA.LeftStaged.staged`), which has three classes, with resolvents `G`, `[]` and `[]`
     (`TripleA.LeftStaged.listing`). These classes correspond to those of the union, with the
     same resolvents, so the left bracketing is faithful on counts (`TripleA.left_faithful`).
 
-The staged programmes are those of `Composition/Staging.lean` (`Staging.staged`), with the
-representatives the execution of the first stage fixes.
+The theorems compare the direct and the staged programmes of `Composition/Staging.lean`
+(`Staging.direct`, and `Staging.staged` with the representatives the execution of the first stage
+fixes). The direct programme of each bracketing is the union up to the order of its clauses
+(`TripleA.directRight`, `TripleA.directLeft`).
 
 Sources. The paper's Example 2.14 (`ex:readings`): "`Ex([+c] ⊎ [−c] ⊎ [−c])` has two classes,
 `[+c] −c− [−c]` with either copy of `[−c]`, both with entry `[ ]`. As a set of entries it is
@@ -599,13 +601,32 @@ theorem resolvent (k : Cls) : (classes k).resolvent Q = res k := by
 
 end RightStaged
 
+/-- The direct programme of the right bracketing, `[−c]` next to `[+c] + [−c] + G`, is the union,
+up to the order of its clauses. -/
+def directRight :
+    Correspondence (Staging.direct (fun _ : Unit => [neg .c]) Right.P) Union.P all .maximal :=
+  Correspondence.reindex
+    (fun | .inl () => .y₁ | .inr .x => .x | .inr .y => .y₂ | .inr .g => .g)
+    (fun | .y₁ => .inl () | .x => .inr .x | .y₂ => .inr .y | .g => .inr .g)
+    (fun i => by
+      cases i with
+      | inl u => rfl
+      | inr i => cases i <;> rfl)
+    (fun i => by cases i <;> rfl)
+    (fun i => by
+      cases i with
+      | inl u => rfl
+      | inr i => cases i <;> rfl)
+    all .maximal
+
 /-- **The right bracketing is unfaithful on sets.** A class of the staged execution has the
 resolvent `[−c]`, a variant of the resolvent of no accepted interaction of the union. -/
 theorem right_unfaithful :
     ¬ SameSets
       (Staging.staged (fun _ : Unit => [neg .c]) Right.P (rep Right.P all .maximal)) all
-      .maximal Union.P all .maximal := by
-  rintro ⟨h, -⟩
+      .maximal (Staging.direct (fun _ : Unit => [neg .c]) Right.P) all .maximal := by
+  intro h
+  obtain ⟨h, -⟩ := h.trans directRight.sameSets
   obtain ⟨δ, hδ, hv⟩ := h _ ((RightStaged.listing.transfer RightStaged.staged).accepted .lone)
   have h₁ := RightStaged.listing.resolvent_transfer RightStaged.staged .lone
   rw [show RightStaged.listing.classes .lone = RightStaged.classes .lone from rfl,
@@ -709,19 +730,37 @@ theorem resolvent (k : Union.Cls) : (classes (ofUnion k)).resolvent Q = Union.re
 
 end LeftStaged
 
+/-- The direct programme of the left bracketing, `G` next to `[+c] + [−c] + [−c]`, is the union,
+up to the order of its clauses. -/
+def directLeft : Correspondence (Staging.direct (fun _ : Unit => G) Three.P) Union.P all .maximal :=
+  Correspondence.reindex
+    (fun | .inl () => .g | .inr .x => .x | .inr .y₁ => .y₁ | .inr .y₂ => .y₂)
+    (fun | .g => .inl () | .x => .inr .x | .y₁ => .inr .y₁ | .y₂ => .inr .y₂)
+    (fun i => by
+      cases i with
+      | inl u => rfl
+      | inr i => cases i <;> rfl)
+    (fun i => by cases i <;> rfl)
+    (fun i => by
+      cases i with
+      | inl u => rfl
+      | inr i => cases i <;> rfl)
+    all .maximal
+
 /-- **The left bracketing is faithful on counts**: the classes of the staged execution correspond to
-those of the union, with the same resolvents. -/
+those of the direct one, with the same resolvents. -/
 theorem left_faithful :
-    SameCounts Union.P all .maximal
+    SameCounts (Staging.direct (fun _ : Unit => G) Three.P) all .maximal
       (Staging.staged (fun _ : Unit => G) Three.P (rep Three.P all .maximal)) all .maximal :=
-  Union.listing.sameCounts (LeftStaged.listing.transfer LeftStaged.staged) LeftStaged.ofUnion
-    LeftStaged.toUnion (fun k => by cases k <;> rfl) (fun k => by cases k <;> rfl)
-    (fun k => by
-      refine (LeftStaged.listing.resolvent_transfer LeftStaged.staged _).trans ?_
-      show Clause.Variant ((LeftStaged.classes (LeftStaged.ofUnion k)).resolvent LeftStaged.Q)
-        ((Union.classes k).resolvent Union.P)
-      rw [LeftStaged.resolvent, Union.resolvent]
-      exact Clause.Variant.refl _)
+  directLeft.sameCounts.trans <|
+    Union.listing.sameCounts (LeftStaged.listing.transfer LeftStaged.staged) LeftStaged.ofUnion
+      LeftStaged.toUnion (fun k => by cases k <;> rfl) (fun k => by cases k <;> rfl)
+      (fun k => by
+        refine (LeftStaged.listing.resolvent_transfer LeftStaged.staged _).trans ?_
+        show Clause.Variant ((LeftStaged.classes (LeftStaged.ofUnion k)).resolvent LeftStaged.Q)
+          ((Union.classes k).resolvent Union.P)
+        rw [LeftStaged.resolvent, Union.resolvent]
+        exact Clause.Variant.refl _)
 
 end TripleA
 

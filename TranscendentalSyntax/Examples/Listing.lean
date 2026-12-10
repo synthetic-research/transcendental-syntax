@@ -30,7 +30,8 @@ Tools to compute the executions of the small programmes of `Examples/`.
 * **The two readings** (`Execution.SameCounts`, `Execution.SameSets`): the paper's equalities of
   executions on counts and on sets. Two listings whose classes correspond with variant resolvents
   give equal counts (`Listing.sameCounts`), and equal counts give equal sets
-  (`SameCounts.sameSets`).
+  (`SameCounts.sameSets`). Both are transitive, and two programmes that correspond are equal in
+  both readings (`Correspondence.sameCounts`, `Correspondence.sameSets`).
 * **The symbols of the examples** (`Examples.Sym`): literals `+s` and `−s` with the constant
   `nil` as argument stand for the paper's nullary colours (`Examples.pos`, `Examples.neg`).
 * **Staging** (`Listing.stagedCorrespondence`). The staged programme (`Staging.staged`, with the
@@ -640,6 +641,52 @@ theorem SameCounts.sameSets [DecidableEq Symbol] {ι' : Type u'} {P : ι → Cla
     have := hres κ
     rw [hκ] at this
     exact (resolvent_mk_variant hδ').symm.trans this
+
+/-- Equality on sets is symmetric. -/
+theorem SameSets.symm [DecidableEq Symbol] {ι' : Type u'} {P : ι → Clause Symbol}
+    {A : Symbol → Prop} {c : Completion} {P' : ι' → Clause Symbol} {A' : Symbol → Prop}
+    {c' : Completion} (h : SameSets P A c P' A' c') : SameSets P' A' c' P A c :=
+  ⟨h.2, h.1⟩
+
+/-- Equality on sets is transitive. -/
+theorem SameSets.trans [DecidableEq Symbol] {ι' : Type u'} {ι'' : Type w}
+    {P : ι → Clause Symbol} {A : Symbol → Prop} {c : Completion} {P' : ι' → Clause Symbol}
+    {A' : Symbol → Prop} {c' : Completion} {P'' : ι'' → Clause Symbol} {A'' : Symbol → Prop}
+    {c'' : Completion} (h : SameSets P A c P' A' c') (h' : SameSets P' A' c' P'' A'' c'') :
+    SameSets P A c P'' A'' c'' := by
+  refine ⟨fun δ hδ => ?_, fun δ'' hδ'' => ?_⟩
+  · obtain ⟨δ', hδ', hv⟩ := h.1 δ hδ
+    obtain ⟨δ'', hδ'', hv'⟩ := h'.1 δ' hδ'
+    exact ⟨δ'', hδ'', hv.trans hv'⟩
+  · obtain ⟨δ', hδ', hv⟩ := h'.2 δ'' hδ''
+    obtain ⟨δ, hδ, hv'⟩ := h.2 δ' hδ'
+    exact ⟨δ, hδ, hv.trans hv'⟩
+
+/-- Equality on counts is transitive. -/
+theorem SameCounts.trans [DecidableEq Symbol] {ι' : Type u'} {ι'' : Type w}
+    {P : ι → Clause Symbol} {A : Symbol → Prop} {c : Completion} {P' : ι' → Clause Symbol}
+    {A' : Symbol → Prop} {c' : Completion} {P'' : ι'' → Clause Symbol} {A'' : Symbol → Prop}
+    {c'' : Completion} (h : SameCounts P A c P' A' c') (h' : SameCounts P' A' c' P'' A'' c'') :
+    SameCounts P A c P'' A'' c'' := by
+  obtain ⟨F, hF, hF', hv⟩ := h
+  obtain ⟨G, hG, hG', hv'⟩ := h'
+  refine ⟨G ∘ F, fun κ κ' hκ => hF (hG hκ), fun κ'' => ?_, fun κ => (hv' (F κ)).trans (hv κ)⟩
+  obtain ⟨κ', rfl⟩ := hG' κ''
+  obtain ⟨κ, rfl⟩ := hF' κ'
+  exact ⟨κ, rfl⟩
+
+/-- Two programmes that correspond have equal executions on counts. -/
+theorem Correspondence.sameCounts [DecidableEq Symbol] {ι' : Type u'} {P : ι → Clause Symbol}
+    {Q : ι' → Clause Symbol} {A : Symbol → Prop} {c : Completion} (C : Correspondence P Q A c) :
+    SameCounts P A c Q A c :=
+  ⟨C.execution, C.execution_injective, C.execution_surjective, C.resolvent_execution⟩
+
+/-- Two programmes that correspond have equal executions on sets. -/
+theorem Correspondence.sameSets [DecidableEq Symbol] {ι' : Type u'} {P : ι → Clause Symbol}
+    {Q : ι' → Clause Symbol} {A : Symbol → Prop} {c : Completion} (C : Correspondence P Q A c) :
+    SameSets P A c Q A c :=
+  ⟨fun δ hδ => ⟨C.toFun δ, C.accepted_toFun δ hδ, (C.resolvent_toFun δ hδ).symm⟩,
+    fun δ' hδ' => ⟨C.invFun δ', C.accepted_invFun δ' hδ', (C.resolvent_invFun δ' hδ').symm⟩⟩
 
 /-! ## Staging -/
 
