@@ -822,19 +822,21 @@ theorem ResolventsAgree.of_countsAgree {X : EnrichedObject ι Symbol} {A : Symbo
     exact ⟨c.1, by rw [hc] at *; exact c.2⟩
 
 /-- `X ≡E Y` for the private symbols `P` (Definition `def:ctx-equiv`, item 2): against every
-admissible context, with all symbols selected in the final execution, the two unions have the
-same resolvents. -/
+admissible context `W`, with all symbols selected in the final execution, the unions `W ⊎ X`
+and `W ⊎ Y` have the same resolvents. The paper writes `X ⊎ W`; the context comes first here,
+as in the staged programmes of `Composition/Staging.lean`. -/
 def ContextEquivE (P : Symbol → Prop) (X : EnrichedObject ι Symbol)
     (Y : EnrichedObject ι' Symbol) : Prop :=
   ∀ (κ : Type u) (W : EnrichedObject κ Symbol), W.Avoids P →
-    ResolventsAgree (X.union W) (fun _ => True) (Y.union W) (fun _ => True)
+    ResolventsAgree (W.union X) (fun _ => True) (W.union Y) (fun _ => True)
 
 /-- `X ≡N Y` for the private symbols `P` (Definition `def:ctx-equiv`, item 2): against every
-admissible context, with all symbols selected, the two unions have the same counts. -/
+admissible context `W`, with all symbols selected, the unions `W ⊎ X` and `W ⊎ Y` have the same
+counts. -/
 def ContextEquivN (P : Symbol → Prop) (X : EnrichedObject ι Symbol)
     (Y : EnrichedObject ι' Symbol) : Prop :=
   ∀ (κ : Type u) (W : EnrichedObject κ Symbol), W.Avoids P →
-    CountsAgree (X.union W) (fun _ => True) (Y.union W) (fun _ => True)
+    CountsAgree (W.union X) (fun _ => True) (W.union Y) (fun _ => True)
 
 theorem ContextEquivN.contextEquivE {P : Symbol → Prop} {X : EnrichedObject ι Symbol}
     {Y : EnrichedObject ι' Symbol} (h : ContextEquivN P X Y) : ContextEquivE P X Y :=
