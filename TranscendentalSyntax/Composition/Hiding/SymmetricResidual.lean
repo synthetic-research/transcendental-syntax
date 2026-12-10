@@ -1,4 +1,5 @@
 import TranscendentalSyntax.Composition.Hiding.SymmetricPrincipal
+import TranscendentalSyntax.Composition.Hiding.SymmetricSolutions
 import TranscendentalSyntax.Interactions.PortTuple
 
 /-!
