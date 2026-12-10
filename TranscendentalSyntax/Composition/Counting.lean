@@ -32,6 +32,11 @@ What is proved, in each case:
      exactly `m` staged classes do, then exactly `n` direct classes do, for some `n ≤ m`
      (`exists_exactlyWith_le_closed`, `exists_exactlyWith_le_maximal`).
 
+**Closure with no privacy.** Under closure, half of item 1 holds without `Private Ψ' A`: each
+staged class has a direct class with a variant resolvent, its expansion, so staging adds no
+resolvent (`exists_variant_direct_closed`). Privacy is needed for the other half: without it,
+staging can lose a resolvent, as in the example on sets of `Examples/ClosedCompetition.lean`.
+
 The arguments are about families of clauses, and hold for every surjection of indices under which
 corresponding clauses are variants (`Readings.sameClauses_of_surjective`,
 `Readings.exists_surjective_with`, `Readings.exists_section_of_surjective`,
@@ -175,6 +180,18 @@ variable {ι : Type u} {ι' : Type u'} [DecidableEq Symbol]
 section Closed
 
 variable {A C : Symbol → Prop}
+
+/-- **Under closure, staging adds no resolvent.** When the first stage is closed on `A` and the
+second is closed on `C ⊇ A`, the resolvent of each staged class is a variant of the resolvent of a
+direct class: the class of its expansion. This needs no privacy: `Private Ψ' A` is not assumed.
+Without it, a direct class may have no staged class with a variant resolvent, which is why
+`sameResolvents_closed` assumes it. -/
+theorem exists_variant_direct_closed (hAC : ∀ x, A x → C x)
+    (κ : Execution (staged Ψ' Ψ (Execution.rep Ψ A .closed)) C .closed) :
+    ∃ κ' : Execution (direct Ψ' Ψ) C .closed,
+      Clause.Variant (Execution.resolvent _ C .closed κ)
+        (Execution.resolvent (direct Ψ' Ψ) C .closed κ') :=
+  ⟨expandClosed hAC κ, (resolvent_expandClosed hAC κ).symm⟩
 
 /-- **Corollary 4.8, item 1, closure.** When the first stage is closed on `A`, the second is
 closed on `C ⊇ A` and no literal of `Ψ'` has a symbol of `A`, the staged and direct executions
