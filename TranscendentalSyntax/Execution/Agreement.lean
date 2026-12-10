@@ -53,8 +53,8 @@ def EveryLiteralHasPartner (P : ι → Clause Symbol) (A : Symbol → Prop) : Pr
 namespace Interaction
 
 /-- The literal at an occurrence of an interaction is a literal of the programme. -/
-theorem literal_eq_some {P : ι → Clause Symbol} {δ : Interaction ι} {o : Occurrence}
-    {a : Literal Symbol} (h : δ.literal P o = some a) :
+private theorem exists_of_literal_eq_some {P : ι → Clause Symbol} {δ : Interaction ι}
+    {o : Occurrence} {a : Literal Symbol} (h : δ.literal P o = some a) :
     ∃ i, δ.instances[o.inst]? = some i ∧ (P i)[o.pos]? = some (Item.literal a) := by
   unfold literal item at h
   cases hi : δ.instances[o.inst]? with
@@ -185,7 +185,7 @@ structural maximality. -/
 theorem complete_iff (h : EveryLiteralHasPartner P A) (δ : Interaction ι) :
     δ.Complete P A .closed ↔ δ.Complete P A .maximal := by
   refine ⟨Interaction.complete_maximal_of_closed, fun hm o a ho hr => ?_⟩
-  obtain ⟨_, _, hk⟩ := Interaction.literal_eq_some ho
+  obtain ⟨_, _, hk⟩ := Interaction.exists_of_literal_eq_some ho
   exact hm o a ho ((h.requires_iff hk).1 hr)
 
 /-- Closure and structural maximality accept the same interactions. -/

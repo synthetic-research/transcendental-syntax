@@ -109,7 +109,7 @@ atom star stated below (`figure29_programme`). The three structures are well for
   distinct.
 -/
 
-namespace TranscendentalSyntax.Sources.MLL
+namespace TranscendentalSyntax.ES2022.MLL
 
 /-! ## Terms -/
 
@@ -890,4 +890,4 @@ theorem figure29_programme (φ : Switching) :
         [cRay .neg 3 gX, .term (loc 3 X)]] := by
   rfl
 
-end TranscendentalSyntax.Sources.MLL
+end TranscendentalSyntax.ES2022.MLL
