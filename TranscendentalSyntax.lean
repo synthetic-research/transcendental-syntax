@@ -25,6 +25,7 @@ import TranscendentalSyntax.Composition.Hiding.Enriched
 import TranscendentalSyntax.Composition.Hiding.Embedding
 import TranscendentalSyntax.Composition.Hiding.Union
 import TranscendentalSyntax.Composition.Hiding.Adequacy
+import TranscendentalSyntax.Composition.Hiding.Algebra
 import TranscendentalSyntax.Examples.EnrichedLabels
 import TranscendentalSyntax.Composition.Staging
 import TranscendentalSyntax.Composition.Expansion
