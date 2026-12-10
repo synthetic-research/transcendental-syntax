@@ -1,3 +1,4 @@
+import TranscendentalSyntax.Sources.PrintedRoots
 import TranscendentalSyntax.Sources.Roots
 import TranscendentalSyntax.Examples.Listing
 import TranscendentalSyntax.Execution.Agreement
@@ -48,6 +49,14 @@ where `p` is a constant and `a` is private to `Φ`.
     variants of one clause (`RootsStaging.Maximal.direct_not_rootsSets`,
     `RootsStaging.Maximal.direct_not_roots`, `RootsStaging.Maximal.staged_not_rootsSets`,
     `RootsStaging.Maximal.staged_not_roots`).
+* **With the roots as printed** (`Sources/PrintedRoots.lean`), the same. The test, `Φ` and the
+  resolvents of the first stage have ground terms (`RootsStaging.groundTerms_T`,
+  `RootsStaging.groundTerms_Φ`, `RootsStaging.groundTerms_first`), so the two readings of the roots
+  agree here: ⊥R as printed holds at once under closure (`RootsStaging.direct_printedRoots`) and
+  fails in the three other cases, on sets and on counts (`RootsStaging.staged_not_printedRootsSets`,
+  `RootsStaging.staged_not_printedRoots`, `RootsStaging.Maximal.direct_not_printedRootsSets`,
+  `RootsStaging.Maximal.direct_not_printedRoots`, `RootsStaging.Maximal.staged_not_printedRootsSets`,
+  `RootsStaging.Maximal.staged_not_printedRoots`).
 
 Tools: `Interaction.fork`, an instance linked to two others, and `Interaction.fork_isomorphic`,
 which recognises it (in the union, `RootsStaging.Direct.isomorphic_fork_of`);
@@ -1037,6 +1046,58 @@ theorem staged_not_roots :
   fun h => staged_not_rootsSets h.sets
 
 end Maximal
+
+/-! ### The roots as printed
+
+The test, `Φ` and the resolvents of the first stage have ground terms, so ⊥R with the roots as
+printed (`Sources/PrintedRoots.lean`) holds or fails with ⊥R, on each side and in each reading
+(`Orthogonal.printedRoots_iff_roots`, `Orthogonal.printedRootsSets_iff_rootsSets`). -/
+
+theorem groundTerms_T : GroundTerms T :=
+  groundTerms_of_subst_eq fun _ _ => rfl
+
+theorem groundTerms_Φ : GroundTerms Φ :=
+  groundTerms_of_subst_eq First.ground
+
+/-- The clauses that staging takes from the first stage, the resolvents of its classes, have ground
+terms. -/
+theorem groundTerms_first (c : Completion) : GroundTerms (Execution.resolvent Φ first c) :=
+  Execution.groundTerms_resolvent groundTerms_Φ first c
+
+/-- **⊥R as printed holds when the programme is executed at once.** -/
+theorem direct_printedRoots : Orthogonal.PrintedRoots T Φ all .closed :=
+  (Orthogonal.printedRoots_iff_roots groundTerms_T groundTerms_Φ).mpr direct_roots
+
+/-- **⊥R as printed fails after staging, on sets.** -/
+theorem staged_not_printedRootsSets :
+    ¬ Orthogonal.PrintedRootsSets T (Execution.resolvent Φ first .closed) all .closed := fun h =>
+  staged_not_rootsSets
+    ((Orthogonal.printedRootsSets_iff_rootsSets groundTerms_T (groundTerms_first _)).mp h)
+
+/-- **⊥R as printed fails after staging, on counts.** -/
+theorem staged_not_printedRoots :
+    ¬ Orthogonal.PrintedRoots T (Execution.resolvent Φ first .closed) all .closed :=
+  fun h => staged_not_printedRootsSets h.sets
+
+/-- **⊥R as printed fails at once under structural maximality**, on sets. -/
+theorem Maximal.direct_not_printedRootsSets : ¬ Orthogonal.PrintedRootsSets T Φ all .maximal :=
+  fun h => Maximal.direct_not_rootsSets
+    ((Orthogonal.printedRootsSets_iff_rootsSets groundTerms_T groundTerms_Φ).mp h)
+
+/-- **⊥R as printed fails at once under structural maximality**, on counts. -/
+theorem Maximal.direct_not_printedRoots : ¬ Orthogonal.PrintedRoots T Φ all .maximal :=
+  fun h => Maximal.direct_not_printedRootsSets h.sets
+
+/-- **⊥R as printed fails after staging under structural maximality**, on sets. -/
+theorem Maximal.staged_not_printedRootsSets :
+    ¬ Orthogonal.PrintedRootsSets T (Execution.resolvent Φ first .maximal) all .maximal :=
+  fun h => Maximal.staged_not_rootsSets
+    ((Orthogonal.printedRootsSets_iff_rootsSets groundTerms_T (groundTerms_first _)).mp h)
+
+/-- **⊥R as printed fails after staging under structural maximality**, on counts. -/
+theorem Maximal.staged_not_printedRoots :
+    ¬ Orthogonal.PrintedRoots T (Execution.resolvent Φ first .maximal) all .maximal :=
+  fun h => Maximal.staged_not_printedRootsSets h.sets
 
 end RootsStaging
 
