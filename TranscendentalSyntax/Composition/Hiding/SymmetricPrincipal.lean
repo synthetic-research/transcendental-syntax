@@ -1,4 +1,4 @@
-import TranscendentalSyntax.Composition.Hiding.SymmetricSolutions
+import TranscendentalSyntax.Composition.Hiding.SymmetricAcceptance
 import TranscendentalSyntax.Composition.Hiding.SymmetricFiniteness
 import TranscendentalSyntax.Terms.FiniteUnification
 import TranscendentalSyntax.Terms.TotalExecutableUnifier
