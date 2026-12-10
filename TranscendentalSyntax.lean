@@ -7,6 +7,8 @@ import TranscendentalSyntax.Interactions.Solvability
 import TranscendentalSyntax.Interactions.Isomorphism
 import TranscendentalSyntax.Execution.Completion
 import TranscendentalSyntax.Execution.Execution
+import TranscendentalSyntax.Composition.Hiding.Enriched
+import TranscendentalSyntax.Composition.Hiding.Embedding
 import TranscendentalSyntax.BinaryUnifierCorrespondence
 import TranscendentalSyntax.Syntax
 import TranscendentalSyntax.ConstellationIdentity
