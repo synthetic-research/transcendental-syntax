@@ -92,7 +92,7 @@ theorem reaches_map (f : Iso D E) {i j : Fin D.family.size}
     (h : D.Reaches i j) :
     E.Reaches (f.familyIso.forward.vertex i) (f.familyIso.forward.vertex j) := by
   induction h with
-  | refl i => exact .refl _
+  | refl => exact .refl _
   | tail _ ha ih => exact .tail ih (f.adjacent_map ha)
 
 theorem connected_map (f : Iso D E) (h : D.Connected) : E.Connected := by
