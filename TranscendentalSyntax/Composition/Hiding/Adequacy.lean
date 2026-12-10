@@ -1,4 +1,5 @@
 import TranscendentalSyntax.Composition.Contraction
+import TranscendentalSyntax.Composition.Surjection
 import TranscendentalSyntax.Composition.Blocks
 import TranscendentalSyntax.Composition.Expansion
 import TranscendentalSyntax.Composition.Hiding.Enriched
@@ -37,7 +38,7 @@ with their labels, and is onto, so the two executions have the same resolvents
   the principal unifiers factor through each other as in `Staging.variant_resolvent_expand`.
 
 This direction needs no hypothesis on `W`. The paper's assumption that no symbol of `A` occurs
-in `W` serves the converse, contraction, whose first step is proved here:
+in `W` serves the converse, contraction:
 
 * **Blocks.** Cut an accepted interaction over `W ⊎ X` into the blocks of
   `Composition/Blocks.lean`, the units of its links on symbols of `A`. When no symbol of `A`
@@ -52,9 +53,9 @@ in `W` serves the converse, contraction, whose first step is proved here:
   interaction over `W ⊎ Hide_A(X)` that is admissible, and whose expansion is accepted over
   `W ⊎ X`, is accepted (`EnrichedObject.accepted_of_accepted_expand`): an unlinked occurrence
   goes to an unlinked occurrence of the expansion with the same label.
-* **`q` is onto.** For an accepted interaction over `W ⊎ X`, the contraction of
-  `Composition/Contraction.lean` sends each block to its class, through an isomorphism to the
-  class's representative (`EnrichedObject.contraction`). It is admissible
+* **`q` is onto.** An accepted interaction over `W ⊎ X` has a contraction
+  (`Staging.Contraction.nonempty`), since each block lies in a class and is isomorphic to the
+  class's representative. The contraction is admissible
   (`Staging.Contraction.admissible`), and its expansion is isomorphic to the interaction
   (`Staging.Contraction.iso`), so it is accepted and its class goes to the class of the
   interaction (`EnrichedObject.expansionClass_surjective`).
@@ -597,60 +598,6 @@ section Contract
 
 variable {W : EnrichedObject κ Symbol} {δ : Interaction (κ ⊕ ι)}
 
-omit [DecidableEq Symbol] in
-/-- The class of `X` for `A` that the block of an instance of `X` in `δ` lies in. -/
-noncomputable def blockClass (hAB : ∀ s, A s → B s) (hW : W.Avoids A)
-    (hδ : (W.union X).Accepted B δ) {s : Nat} (hs : IsInr δ s) : EnrichedExecution X A :=
-  EnrichedExecution.mk X A (blockOf W.values X.values A δ s) (accepted_blockOf hAB hW hδ hs)
-
-omit [DecidableEq Symbol] in
-/-- An isomorphism from the block to the representative of its class. -/
-noncomputable def blockIso (hAB : ∀ s, A s → B s) (hW : W.Avoids A)
-    (hδ : (W.union X).Accepted B δ) {s : Nat} (hs : IsInr δ s) :
-    Interaction.Iso (blockOf W.values X.values A δ s)
-      (EnrichedExecution.rep X A (blockClass hAB hW hδ hs)) :=
-  Classical.choice (EnrichedExecution.isomorphic_rep X A _ (accepted_blockOf hAB hW hδ hs))
-
-omit [DecidableEq Symbol] in
-/-- An instance of the staged programme, for the places where `δ` has no instance. -/
-noncomputable def defaultPick (hAB : ∀ s, A s → B s) (hW : W.Avoids A)
-    (hδ : (W.union X).Accepted B δ) : κ ⊕ EnrichedExecution X A :=
-  match h0 : δ.instances[0]? with
-  | some (Sum.inl j) => .inl j
-  | some (Sum.inr i) => .inr (blockClass hAB hW hδ (s := 0) ⟨i, h0⟩)
-  | none => False.elim (by
-      cases hI : δ.instances with
-      | nil => exact hδ.admissible.nonempty hI
-      | cons x l =>
-          rw [hI] at h0
-          cases h0)
-
-omit [DecidableEq Symbol] in
-open Classical in
-/-- **The contraction of an accepted interaction** over `W ⊎ X`: each block goes to the class
-it lies in, through an isomorphism to the class's representative. -/
-noncomputable def contraction (hAB : ∀ s, A s → B s) (hW : W.Avoids A)
-    (hδ : (W.union X).Accepted B δ) :
-    Contraction W.values X.values A (EnrichedExecution.rep X A) δ where
-  pick s := if hs : IsInr δ s then .inr (blockClass hAB hW hδ hs) else
-    match δ.instances[s]? with
-    | some (Sum.inl j) => .inl j
-    | _ => defaultPick hAB hW hδ
-  fwd s := if hs : IsInr δ s then (blockIso hAB hW hδ hs).toFun else fun _ => 0
-  bwd s := if hs : IsInr δ s then (blockIso hAB hW hδ hs).invFun else fun _ => 0
-  pick_inl s j h := by
-    simp only [not_isInr_of_inl h, dite_false]
-    rw [h]
-  fwd_inl s j h := by
-    simp only [not_isInr_of_inl h, dite_false]
-  bwd_inl s j h := by
-    simp only [not_isInr_of_inl h, dite_false]
-  inr s i h _ := by
-    have hs : IsInr δ s := ⟨i, h⟩
-    refine ⟨blockClass hAB hW hδ hs, by simp only [hs, dite_true], blockIso hAB hW hδ hs, ?_, ?_⟩
-    · simp only [hs, dite_true]
-    · simp only [hs, dite_true]
-
 /-- **The map `q` is onto** (the paper's Theorem `thm:HA`, item 1). When no symbol of `A`
 occurs in `W`, every class of `W ⊎ X` for `B` is the image of a class of `W ⊎ Hide_A(X)`:
 the contraction of an accepted interaction is admissible, its expansion is isomorphic to the
@@ -667,14 +614,16 @@ theorem expansionClass_surjective (hAB : ∀ s, A s → B s) (hW : W.Avoids A) :
     exact hδ.solvable
   have hrepA := fun c => (EnrichedExecution.rep_accepted X A c).admissible
   have hrepS := fun c => (EnrichedExecution.rep_accepted X A c).solvable
-  have hεa := (contraction hAB hW hδ).admissible hδa hδs hrepA hrepS
-  have e := (contraction hAB hW hδ).iso hδa hrepA
+  obtain ⟨con⟩ := Contraction.nonempty hδ.admissible.nonempty fun s i hs _ =>
+    ⟨_, EnrichedExecution.isomorphic_rep X A _ (accepted_blockOf hAB hW hδ ⟨i, hs⟩)⟩
+  have hεa := con.admissible hδa hδs hrepA hrepS
+  have e := con.iso hδa hrepA
   have hexp : (W.union X).Accepted B
-      (expand X.values (EnrichedExecution.rep X A) (contraction hAB hW hδ).contracted) := by
+      (expand X.values (EnrichedExecution.rep X A) con.contracted) := by
     refine accepted_of_iso e hδ ?_
     rw [values_union_eq_direct]
     exact admissible_expand hAB hεa hrepA
-  refine ⟨EnrichedExecution.mk _ B (contraction hAB hW hδ).contracted
+  refine ⟨EnrichedExecution.mk _ B con.contracted
     (accepted_of_accepted_expand hεa hexp), ?_⟩
   rw [expansionClass_mk]
   exact (EnrichedExecution.mk_eq_mk (W.union X) B).mpr ⟨e.symm⟩
