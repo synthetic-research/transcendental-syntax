@@ -50,6 +50,7 @@ import TranscendentalSyntax.Composition.Hiding.Enriched
 import TranscendentalSyntax.Composition.Hiding.Embedding
 import TranscendentalSyntax.Composition.Hiding.Union
 import TranscendentalSyntax.Examples.EnrichedLabels
+import TranscendentalSyntax.Sources.RootsStaging
 import TranscendentalSyntax.BinaryUnifierCorrespondence
 import TranscendentalSyntax.Syntax
 import TranscendentalSyntax.ConstellationIdentity
