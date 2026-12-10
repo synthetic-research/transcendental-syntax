@@ -1,11 +1,16 @@
 import TranscendentalSyntax.Composition.Blocks
 import TranscendentalSyntax.Composition.Completeness
 import TranscendentalSyntax.Composition.Contraction
+import TranscendentalSyntax.Composition.FiniteCase
 import TranscendentalSyntax.Composition.Instantiation
+import TranscendentalSyntax.Composition.Rigidity
 import TranscendentalSyntax.Composition.Surjection
 import TranscendentalSyntax.Execution.Degree
 import TranscendentalSyntax.Execution.Invariance
 import TranscendentalSyntax.Execution.Readings
+import TranscendentalSyntax.Execution.Reindexing
+import TranscendentalSyntax.Execution.Rigidity
+import TranscendentalSyntax.Execution.Trees
 
 /-!
 # Inclusions of resolvents, the ground case and the classification of failures
@@ -13,8 +18,9 @@ import TranscendentalSyntax.Execution.Readings
 The direct programme `direct Ψ' Ψ` and the staged programme `staged Ψ' Ψ (Execution.rep Ψ A
 .maximal)` of `Composition/Staging.lean` are executed on the same symbols `A`, under structural
 maximality, the paper's saturation. Their executions are the paper's union classes `U` and staged
-classes `S` (Section 4). This module compares their resolvents, the paper's entries, as sets: the
-reading `Execution.SameResolvents` of `Execution/Readings.lean`, the paper's `≡E`.
+classes `S` (Section 4). This module compares their resolvents, the paper's entries, as sets (the
+reading `Execution.SameResolvents` of `Execution/Readings.lean`, the paper's `≡E`) and with their
+counts (`Execution.SameCounts`, the paper's `≡N`).
 
 * **The two inclusions** (Corollary 4.9, `cor:inclusions`). Under (Sep), the resolvent of each
   class of `U` is a variant of the resolvent of a class of `S` (`exists_staged_of_separated`, by
@@ -27,9 +33,15 @@ reading `Execution.SameResolvents` of `Execution/Readings.lean`, the paper's `�
   condition (H2) of Definition 4.14 (`InPieces`, `Composition/Instantiation.lean`) says that each
   clause it concerns is the clause of an instance of some accepted interaction, whatever the
   representatives.
-* **The ground case on sets** (Corollary 4.17, `cor:ground`, first claim). When `Ψ` has no
-  variables, (Sep) and (H2) give `U ≡E S` (`Ground.sameResolvents`). More generally (Sep), (H2)
-  and (Hbr) do (`VariablesSeparated.sameResolvents`), by Propositions 4.15 and 4.16.
+* **The ground case** (Corollary 4.17, `cor:ground`). When `Ψ` has no variables, (Sep) and (H2)
+  give `U ≡E S` (`Ground.sameResolvents`). More generally (Sep), (H2) and (Hbr) do
+  (`VariablesSeparated.sameResolvents`), by Propositions 4.15 and 4.16. If moreover the first
+  stage or the direct execution has finitely many classes, `U ≡N S` (`Ground.sameCounts`), by
+  Corollary 4.13 (`Composition/FiniteCase.lean`). So for three programmes without variables whose
+  two bracketings satisfy (Sep) and (H2), and whose union has finitely many classes, the staged
+  executions of the two bracketings have the same counts (`Ground.sameCounts_bracketings`): the
+  union is presented in the order of each bracketing, and the two presentations correspond
+  (`unionCorrespondence`).
 * **The classification of failures** (Proposition 4.21, `prop:classification`, its claims on
   sets). If `U ≢E S`, then (Sep), (L1) or (L2) fails (`not_conditions_of_not_sameResolvents`), and:
   1. a failure of (Sep) is a literal of `Ψ` with complementary literals both in `Ψ` and in `Ψ'`
@@ -42,20 +54,34 @@ reading `Execution.SameResolvents` of `Execution/Readings.lean`, the paper's `�
      (c) some class of `Ψ` has one, and at each such instance `r` is unlinked and the item at its
      place in the resolvent, an instance of `r`, is not complementary to `s` (instantiation);
   3. a failure of (L1) is an unlinked literal of a piece complementary to a literal of `Ψ'` whose
-     instance in the resolvent is complementary to none (`exists_instantiation_of_not_keepsPartners`):
-     instantiation.
+     instance in the resolvent is complementary to none
+     (`exists_instantiation_of_not_keepsPartners`): instantiation.
+
+  On counts (`exists_symmetry_of_not_sameCounts`): if (Sep), (L1) and (L2) hold and `U ≢N S`,
+  then (Rig) fails. Some class of `Ψ` with an instance in an accepted staged interaction has a
+  representative with a self-isomorphism that moves the instance of an unlinked occurrence
+  (witness symmetry). That representative is not a tree, and neither `Ψ` nor the union has
+  finitely many classes. The proof is the paper's: Corollary 4.8, item 3
+  (`sameCounts_maximal`), Lemma 4.11 (`Interaction.Iso.toFun_eq_self_of_isTree`) and
+  Proposition 4.12 (`Rigid.of_finiteClasses`, `Rigid.of_finiteClasses_direct_maximal`).
 
 Sources. The paper's Corollary 4.9 (`cor:inclusions`): "(1) If `E_U ∖ E_S ≠ ∅`, then (Sep)
 fails. (2) If `E_S ∖ E_U ≠ ∅`, then (L1) or (L2) fails", proved there from Lemmas 4.5 and 4.6;
 the appendix on Lean declarations files it under item F36. Corollary 4.17 (`cor:ground`, item
 F44): "Let `Ψ` have no variables, and assume (Sep) and (H2). Then `U ≡E S`, and `U ≡N S` if
-moreover `Ex(Ψ)` or `Ex(Ψ' ⊎ Ψ)` is finite"; only `U ≡E S` is proved here. The remark after it
-("Replacing its `+e(X)` by `+e(Y)` restores (Hbr), hence (Inst), and the two sides agree") is the
-case of `VariablesSeparated.sameResolvents`. Proposition 4.21 (`prop:classification`, no item of
-the appendix): "Suppose that `U ≢E S`. Then (Sep), (L1) or (L2) fails, and every such failure
-exhibits one of the mechanisms of Section 3.2", with cases 1 to 3 as above. Its last claim, on
-counts ("Suppose instead that (Sep), (L1) and (L2) hold and `U ≢N S`. Then (Rig) fails"), is not
-proved here.
+moreover `Ex(Ψ)` or `Ex(Ψ' ⊎ Ψ)` is finite. In particular, a ground triple whose two bracketings
+both satisfy (Sep) and (H2), and whose union `Ex(Φ₁ ⊎ Φ₂ ⊎ Φ₃)` is finite, satisfies
+associativity up to presentation." Associativity is ES2022's Theorem 5.20,
+`Ex(Φ₁ ⊎ Ex(Φ₂ ⊎ Φ₃)) = Ex(Ex(Φ₁ ⊎ Φ₂) ⊎ Φ₃)`; "up to presentation" is read as `≡N`, and
+`Ex(Φ₁ ⊎ Φ₂) ⊎ Φ₃` is presented as `Φ₃` next to `Ex(Φ₁ ⊎ Φ₂)`. Finiteness is finitely many
+classes. The remark after the corollary ("Replacing its `+e(X)` by `+e(Y)` restores (Hbr), hence
+(Inst), and the two sides agree") is the case of `VariablesSeparated.sameResolvents`.
+Proposition 4.21 (`prop:classification`, no item of the appendix): "Suppose that `U ≢E S`. Then
+(Sep), (L1) or (L2) fails, and every such failure exhibits one of the mechanisms of Section 3.2",
+with cases 1 to 3 as above, and "Suppose instead that (Sep), (L1) and (L2) hold and `U ≢N S`.
+Then (Rig) fails: some class of `Ψ` that occurs in a staged class has an automorphism that moves a
+free port (witness symmetry). That class is not a tree, and `Ex(Ψ)` and `Ex(Ψ' ⊎ Ψ)` both have
+infinitely many classes."
 
 In the paper's star bracketing every symbol is in `A`, the pieces are the representatives of the
 classes of `Ψ`, and the second stage is executed on the same symbols as the first: here both
@@ -205,6 +231,67 @@ theorem Ground.sameResolvents (h : Ground Ψ) (hsep : Separated Ψ' Ψ A)
       (staged Ψ' Ψ (Execution.rep Ψ A .maximal)) A .maximal :=
   VariablesSeparated.sameResolvents h.variablesSeparated hsep hin
 
+/-! ### Corollary 4.17: the ground case, on counts -/
+
+/-- **Corollary 4.17, on counts** (`cor:ground`, item F44). When `Ψ` has no variables, (Sep) and
+(H2) give the direct and the staged execution the same counts, if moreover the first stage or the
+direct execution has finitely many classes. Propositions 4.15 and 4.16 give (L1) and (L2), and
+Corollary 4.13 the counts. -/
+theorem Ground.sameCounts (h : Ground Ψ) (hsep : Separated Ψ' Ψ A)
+    (hin : InPieces Ψ' Ψ (Execution.rep Ψ A .maximal) A)
+    (hfin : Execution.FiniteClasses Ψ A .maximal ∨
+      Execution.FiniteClasses (direct Ψ' Ψ) A .maximal) :
+    Execution.SameCounts (direct Ψ' Ψ) A .maximal
+      (staged Ψ' Ψ (Execution.rep Ψ A .maximal)) A .maximal := by
+  obtain ⟨hL1, hL2⟩ := h.keepsPartners_findsPartners
+    (fun κ => (Execution.rep_accepted Ψ A .maximal κ).admissible) hsep hin
+  exact (sameCounts_maximal_of_finiteClasses hsep hL1 hL2 hfin).symm
+
+omit [DecidableEq Symbol] in
+/-- Two programmes without variables, side by side, have none. -/
+theorem Ground.sumElim {ι₁ : Type u} {ι₂ : Type u'} {Φ₁ : ι₁ → Clause Symbol}
+    {Φ₂ : ι₂ → Clause Symbol} (h₁ : Ground Φ₁) (h₂ : Ground Φ₂) : Ground (Sum.elim Φ₁ Φ₂) := by
+  rintro (i | i) p x hx ρ
+  · exact h₁ i p x hx ρ
+  · exact h₂ i p x hx ρ
+
+/-- The union of a triple `Φ₁`, `Φ₂`, `Φ₃`, presented in the order of its right bracketing,
+`Φ₁` next to `Φ₂` and `Φ₃`, corresponds to the union presented in the order of its left
+bracketing, `Φ₃` next to `Φ₁` and `Φ₂`: the clauses are the same, reindexed. -/
+def unionCorrespondence {ι₁ : Type u} {ι₂ : Type u} {ι₃ : Type u} (Φ₁ : ι₁ → Clause Symbol)
+    (Φ₂ : ι₂ → Clause Symbol) (Φ₃ : ι₃ → Clause Symbol) (A : Symbol → Prop) (c : Completion) :
+    Execution.Correspondence (Sum.elim Φ₁ (Sum.elim Φ₂ Φ₃)) (Sum.elim Φ₃ (Sum.elim Φ₁ Φ₂)) A c :=
+  Execution.Correspondence.reindex
+    (Sum.elim (fun i => .inr (.inl i)) (Sum.elim (fun i => .inr (.inr i)) Sum.inl))
+    (Sum.elim (fun i => .inr (.inr i)) (Sum.elim Sum.inl fun i => .inr (.inl i)))
+    (by rintro (i | i | i) <;> rfl) (by rintro (i | i | i) <;> rfl)
+    (by rintro (i | i | i) <;> rfl) A c
+
+/-- **Corollary 4.17, triples** (`cor:ground`, item F44, its last sentence). Take three programmes
+`Φ₁`, `Φ₂`, `Φ₃` without variables. The right bracketing executes `Φ₂` and `Φ₃` first and keeps
+`Φ₁`; the left one executes `Φ₁` and `Φ₂` first and keeps `Φ₃`. If both satisfy (Sep) and (H2)
+and the union has finitely many classes, the staged executions of the two bracketings have the
+same counts. -/
+theorem Ground.sameCounts_bracketings {ι₁ : Type u} {ι₂ : Type u} {ι₃ : Type u}
+    {Φ₁ : ι₁ → Clause Symbol} {Φ₂ : ι₂ → Clause Symbol} {Φ₃ : ι₃ → Clause Symbol}
+    (h₁ : Ground Φ₁) (h₂ : Ground Φ₂) (h₃ : Ground Φ₃)
+    (hsepR : Separated Φ₁ (Sum.elim Φ₂ Φ₃) A)
+    (hinR : InPieces Φ₁ (Sum.elim Φ₂ Φ₃) (Execution.rep (Sum.elim Φ₂ Φ₃) A .maximal) A)
+    (hsepL : Separated Φ₃ (Sum.elim Φ₁ Φ₂) A)
+    (hinL : InPieces Φ₃ (Sum.elim Φ₁ Φ₂) (Execution.rep (Sum.elim Φ₁ Φ₂) A .maximal) A)
+    (hfin : Execution.FiniteClasses (Sum.elim Φ₁ (Sum.elim Φ₂ Φ₃)) A .maximal) :
+    Execution.SameCounts
+      (staged Φ₁ (Sum.elim Φ₂ Φ₃) (Execution.rep (Sum.elim Φ₂ Φ₃) A .maximal)) A .maximal
+      (staged Φ₃ (Sum.elim Φ₁ Φ₂) (Execution.rep (Sum.elim Φ₁ Φ₂) A .maximal)) A .maximal := by
+  have C := unionCorrespondence Φ₁ Φ₂ Φ₃ A .maximal
+  have hR := (h₂.sumElim h₃).sameCounts hsepR hinR (Or.inr hfin)
+  have hL := (h₁.sumElim h₂).sameCounts hsepL hinL (Or.inr (C.finiteClasses hfin))
+  have hU : Execution.SameCounts (direct Φ₁ (Sum.elim Φ₂ Φ₃)) A .maximal
+      (direct Φ₃ (Sum.elim Φ₁ Φ₂)) A .maximal :=
+    Execution.sameCounts_iff_exists_bijective.2 ⟨C.execution, C.execution_injective,
+      C.execution_surjective, fun κ => (C.resolvent_execution κ).symm⟩
+  exact hR.symm.trans (hU.trans hL)
+
 /-! ### Proposition 4.21: the classification of failures, on sets -/
 
 /-- **Proposition 4.21, first claim** (`prop:classification`). If the direct and the staged
@@ -304,6 +391,37 @@ theorem exists_instantiation_of_not_keepsPartners {K : Type w} {rep : K → Inte
     Item.literal.inj (Option.some.inj (ha.symm.trans hres))
   subst hra
   exact Classical.byContradiction fun hno => hn ⟨k, p, u, r, hu, hr, ha, hC, hr', hno⟩
+
+/-! ### Proposition 4.21: the classification of failures, on counts -/
+
+/-- **Proposition 4.21, last claim** (`prop:classification`). Under (Sep), (L1) and (L2), if the
+direct and the staged execution do not have the same counts, (Rig) fails: some class of `Ψ`, the
+clause of an instance of an accepted interaction over the staged programme, has a representative
+with a self-isomorphism that moves the instance of an unlinked occurrence (witness symmetry). That
+representative is not a tree, and neither the first stage nor the direct execution has finitely
+many classes. -/
+theorem exists_symmetry_of_not_sameCounts (hsep : Separated Ψ' Ψ A)
+    (hL1 : KeepsPartners Ψ' Ψ (Execution.rep Ψ A .maximal) A)
+    (hL2 : FindsPartners Ψ' Ψ (Execution.rep Ψ A .maximal) A)
+    (h : ¬ Execution.SameCounts (direct Ψ' Ψ) A .maximal
+      (staged Ψ' Ψ (Execution.rep Ψ A .maximal)) A .maximal) :
+    (∃ κ : Execution Ψ A .maximal,
+      (∃ ε : Interaction (ι' ⊕ Execution Ψ A .maximal),
+        ε.Accepted (staged Ψ' Ψ (Execution.rep Ψ A .maximal)) A .maximal ∧
+          Sum.inr κ ∈ ε.instances) ∧
+      (∃ (e : Iso (Execution.rep Ψ A .maximal κ) (Execution.rep Ψ A .maximal κ)) (u : Occurrence),
+        u ∈ (Execution.rep Ψ A .maximal κ).unlinked Ψ ∧ e.toFun u.inst ≠ u.inst) ∧
+      ¬ (Execution.rep Ψ A .maximal κ).IsTree) ∧
+    ¬ Execution.FiniteClasses Ψ A .maximal ∧
+      ¬ Execution.FiniteClasses (direct Ψ' Ψ) A .maximal := by
+  have hrig : ¬ Rigid Ψ' Ψ (Execution.rep Ψ A .maximal) A .maximal :=
+    fun hr => h (sameCounts_maximal hsep hL1 hL2 hr).symm
+  refine ⟨Classical.byContradiction fun hno => hrig fun κ hκ e u hu => ?_,
+    fun hf => hrig (Rigid.of_finiteClasses hf),
+    fun hf => hrig (Rigid.of_finiteClasses_direct_maximal hL1 hL2 hf)⟩
+  refine Classical.byContradiction fun hmove => hno ⟨κ, hκ, ⟨e, u, hu, hmove⟩, fun ht => ?_⟩
+  exact hmove (Iso.toFun_eq_self_of_isTree (Execution.rep_accepted Ψ A .maximal κ).admissible ht
+    e u.inst (inst_lt_of_mem_unlinked hu))
 
 end Readings
 

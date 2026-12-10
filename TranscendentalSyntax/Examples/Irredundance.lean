@@ -440,7 +440,8 @@ theorem not_keepsPartners : ¬ KeepsPartners Ψ' Ψ (Execution.rep Ψ all .maxim
     (e.label 0 (by decide)).trans rfl
   have hlit : (Execution.rep Ψ all .maximal pairClass).literal Ψ ⟨e.toFun 0, 1⟩ = some plusEX :=
     literal_eq_some.2 (item_eq_some.2 ⟨.ce, hn, rfl⟩)
-  have hun : (⟨e.toFun 0, 1⟩ : Occurrence) ∈ (Execution.rep Ψ all .maximal pairClass).unlinked Ψ := by
+  have hun :
+      (⟨e.toFun 0, 1⟩ : Occurrence) ∈ (Execution.rep Ψ all .maximal pairClass).unlinked Ψ := by
     refine mem_unlinked.2 ⟨mem_occurrences_of_item_eq_some (literal_eq_some.1 hlit), fun he => ?_⟩
     obtain ⟨a, ha, -, ha'⟩ := hacc.admissible.hasPartner_of_mem_endpoints he
     rw [hlit] at ha
