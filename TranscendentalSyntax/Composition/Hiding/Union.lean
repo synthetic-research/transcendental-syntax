@@ -1,4 +1,5 @@
 import TranscendentalSyntax.Composition.Hiding.Enriched
+import TranscendentalSyntax.Execution.Reindexing
 import TranscendentalSyntax.Execution.Invariance
 
 /-!
@@ -55,115 +56,14 @@ variable {Symbol : Type v}
 
 namespace Interaction
 
-variable {ι κ : Type u}
+variable {ι κ : Type u} {f : ι → κ} {δ δ' : Interaction ι}
 
-/-- Carry the instances of an interaction along a map of indices; the links are unchanged. -/
-private def reindex (f : ι → κ) (δ : Interaction ι) : Interaction κ :=
-  ⟨δ.instances.map f, δ.links⟩
-
-variable {f : ι → κ} {δ δ' : Interaction ι} {P : κ → Clause Symbol}
-
-@[simp] private theorem reindex_links : (δ.reindex f).links = δ.links := rfl
-
-@[simp] private theorem length_reindex : (δ.reindex f).instances.length = δ.instances.length :=
+private theorem length_reindex : (δ.reindex f).instances.length = δ.instances.length :=
   List.length_map _
 
 private theorem getElem?_reindex (n : Nat) :
     (δ.reindex f).instances[n]? = δ.instances[n]?.map f :=
   List.getElem?_map
-
-private theorem item_reindex (o : Occurrence) :
-    (δ.reindex f).item P o = δ.item (fun i => P (f i)) o := by
-  unfold item
-  rw [getElem?_reindex]
-  cases δ.instances[o.inst]? <;> rfl
-
-private theorem literal_reindex (o : Occurrence) :
-    (δ.reindex f).literal P o = δ.literal (fun i => P (f i)) o := by
-  unfold literal
-  rw [item_reindex]
-
-private theorem argument_reindex (o : Occurrence) :
-    (δ.reindex f).argument P o = δ.argument (fun i => P (f i)) o := by
-  unfold argument
-  rw [literal_reindex]
-
-private theorem occurrences_reindex :
-    (δ.reindex f).occurrences P = δ.occurrences (fun i => P (f i)) := by
-  unfold occurrences
-  rw [length_reindex]
-  congr 1
-  funext n
-  rw [getElem?_reindex]
-  cases δ.instances[n]? <;> rfl
-
-private theorem unlinked_reindex : (δ.reindex f).unlinked P = δ.unlinked (fun i => P (f i)) := by
-  unfold unlinked
-  rw [occurrences_reindex]
-  rfl
-
-private theorem equations_reindex : (δ.reindex f).equations P = δ.equations (fun i => P (f i)) := by
-  unfold equations
-  simp only [reindex_links, argument_reindex]
-
-/-- The unifier of a list of equations, as `Interaction.unifier` computes it. -/
-private def solveEquations [DecidableEq Symbol]
-    (eqs : List (FiniteUnification.Equation Symbol)) : Option (Nat → Term Symbol) :=
-  match TotalExecutableUnifier.solve eqs with
-  | .solved μ _ => some μ
-  | .impossible _ => none
-
-private theorem unifier_eq [DecidableEq Symbol] {ι' : Type u} (Q : ι' → Clause Symbol)
-    (γ : Interaction ι') : γ.unifier Q = solveEquations (γ.equations Q) := by
-  unfold Interaction.unifier solveEquations
-  cases TotalExecutableUnifier.solve (γ.equations Q) <;> rfl
-
-private theorem unifier_reindex [DecidableEq Symbol] :
-    (δ.reindex f).unifier P = δ.unifier (fun i => P (f i)) := by
-  rw [unifier_eq, unifier_eq, equations_reindex]
-
-private theorem solvable_reindex : (δ.reindex f).Solvable P ↔ δ.Solvable (fun i => P (f i)) := by
-  unfold Solvable
-  rw [equations_reindex]
-
-private theorem reaches_reindex {n m : Nat} : (δ.reindex f).Reaches n m ↔ δ.Reaches n m := by
-  constructor
-  · intro h
-    induction h with
-    | refl => exact .refl _
-    | tail _ hadj ih => exact .tail ih hadj
-  · intro h
-    induction h with
-    | refl => exact .refl _
-    | tail _ hadj ih => exact .tail ih hadj
-
-private theorem admissible_reindex {A : Symbol → Prop} :
-    (δ.reindex f).Admissible P A ↔ δ.Admissible (fun i => P (f i)) A := by
-  constructor
-  · intro h
-    refine ⟨?_, fun l hl => ?_, h.disjoint, fun n hn => ?_⟩
-    · have := h.nonempty
-      simpa [reindex] using this
-    · simpa only [literal_reindex] using h.complementary l hl
-    · exact reaches_reindex.mp (h.connected n (by simpa using hn))
-  · intro h
-    refine ⟨?_, fun l hl => ?_, h.disjoint, fun n hn => ?_⟩
-    · simpa [reindex] using h.nonempty
-    · simpa only [literal_reindex] using h.complementary l hl
-    · exact reaches_reindex.mpr (h.connected n (by simpa using hn))
-
-/-- Reindexing carries isomorphisms. -/
-private def Iso.reindex (e : Iso δ δ') (f : ι → κ) : Iso (δ.reindex f) (δ'.reindex f) where
-  toFun := e.toFun
-  invFun := e.invFun
-  toFun_lt n hn := by simpa using e.toFun_lt n (by simpa using hn)
-  invFun_lt m hm := by simpa using e.invFun_lt m (by simpa using hm)
-  left_inv n hn := e.left_inv n (by simpa using hn)
-  right_inv m hm := e.right_inv m (by simpa using hm)
-  label n hn := by
-    rw [getElem?_reindex, getElem?_reindex, e.label n (by simpa using hn)]
-  links_fwd := e.links_fwd
-  links_bwd := e.links_bwd
 
 /-- Along an injective map of indices, reindexing reflects isomorphisms. -/
 private def Iso.ofReindex (hf : Function.Injective f) (e : Iso (δ.reindex f) (δ'.reindex f)) :
@@ -245,15 +145,18 @@ private theorem accepted_reindex {A B : Symbol → Prop}
       exact ⟨hB, i', n, b, hb, hab⟩
     · rintro ⟨hB, k, n, b, hb, hab⟩
       exact ⟨(hAB i a hi).mpr hB, f k, n, b, hb, hab⟩
+  have hadm := admissible_reindex_iff (P := fun i => P (f i)) (Q := P) (e := f) (fun _ => rfl) A δ
+  have hsol := solvable_reindex_iff (P := fun i => P (f i)) (Q := P) (e := f) (fun _ => rfl) δ
+  have hlit := literal_reindex (P := fun i => P (f i)) (Q := P) (e := f) (fun _ => rfl) δ
   constructor
   · intro h
-    refine ⟨(admissible_congr hsel).mp (admissible_reindex.mp h.admissible),
-      solvable_reindex.mp h.solvable, fun o a ha hr => ?_⟩
-    exact h.complete o a (by rw [literal_reindex]; exact ha) ((hreq o a ha).mpr hr)
+    refine ⟨(admissible_congr hsel).mp (hadm.mp h.admissible), hsol.mp h.solvable,
+      fun o a ha hr => ?_⟩
+    exact h.complete o a (by rw [hlit]; exact ha) ((hreq o a ha).mpr hr)
   · intro h
-    refine ⟨admissible_reindex.mpr ((admissible_congr hsel).mpr h.admissible),
-      solvable_reindex.mpr h.solvable, fun o a ha hr => ?_⟩
-    rw [literal_reindex] at ha
+    refine ⟨hadm.mpr ((admissible_congr hsel).mpr h.admissible), hsol.mpr h.solvable,
+      fun o a ha hr => ?_⟩
+    rw [hlit] at ha
     exact h.complete o a ha ((hreq o a ha).mp hr)
 
 end Interaction
@@ -278,11 +181,11 @@ private theorem labelledAt_reindex (X : EnrichedObject κ Symbol) (f : ι → κ
 private theorem residual_reindex [DecidableEq Symbol] (X : EnrichedObject κ Symbol) (f : ι → κ)
     (δ : Interaction ι) : X.residual (δ.reindex f) = (X.reindex f).residual δ := by
   unfold residual residualWith
-  rw [Interaction.unifier_reindex, Interaction.unlinked_reindex]
+  rw [Interaction.unifier_reindex (P := (X.reindex f).values) (Q := X.values) (fun _ => rfl) δ,
+    Interaction.unlinked_reindex (P := (X.reindex f).values) (Q := X.values) (fun _ => rfl) δ]
   congr 1
   funext o
   rw [labelledAt_reindex]
-  rfl
 
 theorem embed_reindex (P : κ → Clause Symbol) (f : ι → κ) :
     (embed P).reindex f = embed (fun i => P (f i)) :=
@@ -315,16 +218,20 @@ private theorem accepted_reindex_iff (hfg : ∀ k, f (g k) = k) {A : Symbol → 
     {δ : Interaction ι} : (X.reindex f).Accepted A δ ↔ X.Accepted A (δ.reindex f) := by
   have hlink : ∀ a, (X.reindex f).Linkable A a ↔ X.Linkable A a := fun a =>
     and_congr_right fun _ => exists_congr fun _ => and_congr_left fun _ => obligation_reindex hfg
+  have hadm := Interaction.admissible_reindex_iff (P := (X.reindex f).values) (Q := X.values)
+    (e := f) (fun _ => rfl) A δ
+  have hsol := Interaction.solvable_reindex_iff (P := (X.reindex f).values) (Q := X.values)
+    (e := f) (fun _ => rfl) δ
+  have hlab := Interaction.literal_reindex (P := (X.reindex f).labels) (Q := X.labels) (e := f)
+    (fun _ => rfl) δ
   constructor
   · intro h
-    refine ⟨Interaction.admissible_reindex.mpr h.admissible,
-      Interaction.solvable_reindex.mpr h.solvable, fun o a ha hl => ?_⟩
-    rw [Interaction.literal_reindex] at ha
+    refine ⟨hadm.mpr h.admissible, hsol.mpr h.solvable, fun o a ha hl => ?_⟩
+    rw [hlab] at ha
     exact h.complete o a ha ((hlink a).mpr hl)
   · intro h
-    refine ⟨(Interaction.admissible_reindex (f := f)).mp h.admissible,
-      (Interaction.solvable_reindex (f := f)).mp h.solvable, fun o a ha hl => ?_⟩
-    exact h.complete o a (by rw [Interaction.literal_reindex]; exact ha) ((hlink a).mp hl)
+    refine ⟨hadm.mp h.admissible, hsol.mp h.solvable, fun o a ha hl => ?_⟩
+    exact h.complete o a (by rw [hlab]; exact ha) ((hlink a).mp hl)
 
 /-- The class map along a bijection of indices: the class of an interaction over
 `X.reindex f` goes to the class of its reindexing over `X`. -/
