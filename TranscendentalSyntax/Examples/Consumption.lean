@@ -258,6 +258,464 @@ theorem readings : SameSets Pair.P all .maximal Three.P all .maximal ∧
     rw [hκ, h₂] at h₁
     exact absurd (Three.listing.mkClass_injective h₁) (by decide)
 
+
+namespace TripleA
+
+/-- `G = [+b, +b']`, whose literals have no partner in any programme of the triple. -/
+def G : Clause Sym :=
+  [pos .b, pos .b']
+
+/-- Every literal of the programmes of the triple. -/
+def lits : List (Literal Sym) :=
+  [lit .neg .c, lit .pos .c, lit .pos .b, lit .pos .b']
+
+/-! ### The union `[−c] + [+c] + [−c] + G` -/
+
+namespace Union
+
+/-- `[−c] + [+c] + [−c] + G`. -/
+inductive Idx where
+  | y₁
+  | x
+  | y₂
+  | g
+  deriving DecidableEq, Repr
+
+/-- The union of the triple. -/
+def P : Idx → Clause Sym
+  | .y₁ => [neg .c]
+  | .x => [pos .c]
+  | .y₂ => [neg .c]
+  | .g => G
+
+theorem ground (i : Idx) (ρ : Nat → Term Sym) : (P i).subst ρ = P i := by
+  cases i <;> rfl
+
+theorem mem_lits (i : Idx) : ∀ b ∈ (P i).filterMap Item.literal?, b ∈ lits := by
+  cases i <;> decide
+
+theorem noPartner_G {k : Nat} {a : Literal Sym} (hk : G[k]? = some (.literal a)) :
+    ¬ HasPartner P a := by
+  rcases k with _ | _ | k <;> simp [G, pos] at hk <;> subst hk <;>
+    exact not_hasPartner lits mem_lits (by decide)
+
+theorem linkableAt (δ : Interaction Idx) : LinkableAt (fun _ => 0) P all δ := by
+  intro i _ k a hk _ hpart
+  cases k with
+  | zero => rfl
+  | succ k =>
+    exfalso
+    cases i
+    · simp [P] at hk
+    · simp [P] at hk
+    · simp [P] at hk
+    · exact noPartner_G hk hpart
+
+/-- The three classes: `[+c]` linked to the first `[−c]` or to the second, and `G` alone. -/
+inductive Cls where
+  | one
+  | two
+  | inert
+  deriving DecidableEq, Repr
+
+/-- The interactions listed. -/
+def classes : Cls → Interaction Idx
+  | .one => pair .x .y₁ 0 0
+  | .two => pair .x .y₂ 0 0
+  | .inert => single .g
+
+/-- Their resolvents. -/
+def res : Cls → Clause Sym
+  | .one => []
+  | .two => []
+  | .inert => G
+
+theorem accepted_pair {j : Idx} (hj : P j = [neg .c]) :
+    (pair Idx.x j 0 0).Accepted P all .maximal :=
+  ⟨pair_admissible (a := lit .pos .c) (b := lit .neg .c) rfl (by rw [hj]; rfl) trivial
+      (lit_complementary_iff.2 ⟨by decide, rfl⟩),
+    pair_solvable (a := lit .pos .c) (b := lit .neg .c) rfl (by rw [hj]; rfl) Term.var rfl,
+    pair_complete
+      (fun k₀ _ hk _ => by cases k₀ with | zero => rfl | succ k => simp [P] at hk)
+      (fun k₀ _ hk _ => by
+        cases k₀ with
+        | zero => rfl
+        | succ k =>
+          rw [hj] at hk
+          simp at hk)⟩
+
+theorem accepted (k : Cls) : (classes k).Accepted P all .maximal := by
+  cases k
+  · exact accepted_pair rfl
+  · exact accepted_pair rfl
+  · exact single_accepted fun _ _ hk hreq => noPartner_G hk hreq.2
+
+theorem exhaustive (δ : Interaction Idx) (h : δ.Accepted P all .maximal) :
+    ∃ k, δ.Isomorphic (classes k) := by
+  rcases h.admissible.single_or_pair _ (linkableAt δ) with
+    ⟨i, rfl⟩ | ⟨i, j, a, b, hiso, ha, hb, -, hab⟩
+  · cases i
+    · exact absurd h (single_not_accepted (k := 0) rfl (requires_lit (s := .c) (by decide)
+        (j := Idx.x) (k := 0) rfl))
+    · exact absurd h (single_not_accepted (k := 0) rfl (requires_lit (s := .c) (by decide)
+        (j := Idx.y₁) (k := 0) rfl))
+    · exact absurd h (single_not_accepted (k := 0) rfl (requires_lit (s := .c) (by decide)
+        (j := Idx.x) (k := 0) rfl))
+    · exact ⟨.inert, ⟨Iso.refl _⟩⟩
+  · cases i <;> cases j <;> simp [P, G, pos, neg] at ha hb <;> subst ha hb <;>
+      simp [lit_complementary_iff] at hab <;>
+      first
+      | exact ⟨.one, hiso⟩
+      | exact ⟨.two, hiso⟩
+      | exact ⟨.one, hiso.trans (pair_isomorphic_swap _ _ _ _)⟩
+      | exact ⟨.two, hiso.trans (pair_isomorphic_swap _ _ _ _)⟩
+
+theorem distinct (k k' : Cls) (h : (classes k).Isomorphic (classes k')) : k = k' := by
+  cases k <;> cases k' <;>
+    first
+    | rfl
+    | exact absurd h not_pair_isomorphic_single
+    | exact absurd h.symm not_pair_isomorphic_single
+    | (exfalso; rcases pair_isomorphic_pair h with ⟨-, h⟩ | ⟨h, -⟩ <;> cases h)
+
+/-- **Three classes**, with resolvents `[]`, `[]` and `G`. -/
+def listing : Listing P all .maximal Cls :=
+  ⟨classes, accepted, distinct, exhaustive⟩
+
+theorem resolvent (k : Cls) : (classes k).resolvent P = res k := by
+  rw [resolvent_eq_of_ground ground]
+  cases k <;> rfl
+
+/-- On sets, the union is `{[], G}`. -/
+theorem resolventsAre : ResolventsAre P all .maximal [[], G] :=
+  listing.resolventsAre _
+    (fun k => ⟨res k, by cases k <;> simp [res], by
+      show Clause.Variant ((classes k).resolvent P) (res k)
+      rw [resolvent]
+      exact Clause.Variant.refl _⟩)
+    (fun r hr => by
+      simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
+      rcases hr with rfl | rfl
+      · exact ⟨.one, by
+          show Clause.Variant ((classes .one).resolvent P) []
+          rw [resolvent]
+          exact Clause.Variant.refl _⟩
+      · exact ⟨.inert, by
+          show Clause.Variant ((classes .inert).resolvent P) G
+          rw [resolvent]
+          exact Clause.Variant.refl _⟩)
+
+end Union
+
+/-! ### The right bracketing: `[+c] + [−c] + G` first -/
+
+namespace Right
+
+/-- `[+c] + [−c] + G`. -/
+inductive Idx where
+  | x
+  | y
+  | g
+  deriving DecidableEq, Repr
+
+/-- The programme executed first in the right bracketing. -/
+def P : Idx → Clause Sym
+  | .x => [pos .c]
+  | .y => [neg .c]
+  | .g => G
+
+theorem ground (i : Idx) (ρ : Nat → Term Sym) : (P i).subst ρ = P i := by
+  cases i <;> rfl
+
+theorem mem_lits (i : Idx) : ∀ b ∈ (P i).filterMap Item.literal?, b ∈ lits := by
+  cases i <;> decide
+
+theorem noPartner_G {k : Nat} {a : Literal Sym} (hk : G[k]? = some (.literal a)) :
+    ¬ HasPartner P a := by
+  rcases k with _ | _ | k <;> simp [G, pos] at hk <;> subst hk <;>
+    exact not_hasPartner lits mem_lits (by decide)
+
+theorem linkableAt (δ : Interaction Idx) : LinkableAt (fun _ => 0) P all δ := by
+  intro i _ k a hk _ hpart
+  cases k with
+  | zero => rfl
+  | succ k =>
+    exfalso
+    cases i
+    · simp [P] at hk
+    · simp [P] at hk
+    · exact noPartner_G hk hpart
+
+/-- The two classes: the link, and `G` alone. -/
+inductive Cls where
+  | link
+  | inert
+  deriving DecidableEq, Repr
+
+/-- The interactions listed. -/
+def classes : Cls → Interaction Idx
+  | .link => pair .x .y 0 0
+  | .inert => single .g
+
+/-- Their resolvents. -/
+def res : Cls → Clause Sym
+  | .link => []
+  | .inert => G
+
+theorem accepted (k : Cls) : (classes k).Accepted P all .maximal := by
+  cases k
+  · exact ⟨pair_admissible (a := lit .pos .c) (b := lit .neg .c) rfl rfl trivial
+        (lit_complementary_iff.2 ⟨by decide, rfl⟩),
+      pair_solvable (a := lit .pos .c) (b := lit .neg .c) rfl rfl Term.var rfl,
+      pair_complete
+        (fun k₀ _ hk _ => by cases k₀ with | zero => rfl | succ k => simp [P] at hk)
+        (fun k₀ _ hk _ => by cases k₀ with | zero => rfl | succ k => simp [P] at hk)⟩
+  · exact single_accepted fun _ _ hk hreq => noPartner_G hk hreq.2
+
+theorem exhaustive (δ : Interaction Idx) (h : δ.Accepted P all .maximal) :
+    ∃ k, δ.Isomorphic (classes k) := by
+  rcases h.admissible.single_or_pair _ (linkableAt δ) with
+    ⟨i, rfl⟩ | ⟨i, j, a, b, hiso, ha, hb, -, hab⟩
+  · cases i
+    · exact absurd h (single_not_accepted (k := 0) rfl (requires_lit (s := .c) (by decide)
+        (j := Idx.y) (k := 0) rfl))
+    · exact absurd h (single_not_accepted (k := 0) rfl (requires_lit (s := .c) (by decide)
+        (j := Idx.x) (k := 0) rfl))
+    · exact ⟨.inert, ⟨Iso.refl _⟩⟩
+  · cases i <;> cases j <;> simp [P, G, pos, neg] at ha hb <;> subst ha hb <;>
+      simp [lit_complementary_iff] at hab <;>
+      first
+      | exact ⟨.link, hiso⟩
+      | exact ⟨.link, hiso.trans (pair_isomorphic_swap _ _ _ _)⟩
+
+theorem distinct (k k' : Cls) (h : (classes k).Isomorphic (classes k')) : k = k' := by
+  cases k <;> cases k' <;>
+    first
+    | rfl
+    | exact absurd h not_pair_isomorphic_single
+    | exact absurd h.symm not_pair_isomorphic_single
+
+/-- **Two classes**, with resolvents `[]` and `G`. -/
+def listing : Listing P all .maximal Cls :=
+  ⟨classes, accepted, distinct, exhaustive⟩
+
+theorem resolvent (k : Cls) : (classes k).resolvent P = res k := by
+  rw [resolvent_eq_of_ground ground]
+  cases k <;> rfl
+
+end Right
+
+/-! ### The right bracketing, second stage: `[−c] + [] + G` -/
+
+namespace RightStaged
+
+/-- The explicit staged programme `[−c] + [] + G`: the first programme of the triple, then one
+clause for each class of `Right`. -/
+def Q : Unit ⊕ Right.Cls → Clause Sym :=
+  Sum.elim (fun _ => [neg .c]) Right.res
+
+/-- The staged programme of the right bracketing, `[−c]` next to the execution of
+`[+c] + [−c] + G`, corresponds to `Q`. -/
+noncomputable def staged :
+    Correspondence (Execution.staged (fun _ : Unit => [neg .c]) Right.P all .maximal) Q all
+      .maximal :=
+  Right.listing.stagedCorrespondence (fun _ => [neg .c]) Right.res
+    (fun k => by
+      show Clause.Variant ((Right.classes k).resolvent Right.P) (Right.res k)
+      rw [Right.resolvent]
+      exact Clause.Variant.refl _)
+    all .maximal
+
+theorem ground (i : Unit ⊕ Right.Cls) (ρ : Nat → Term Sym) : (Q i).subst ρ = Q i := by
+  cases i with
+  | inl u => rfl
+  | inr k => cases k <;> rfl
+
+theorem noPartner {i : Unit ⊕ Right.Cls} {k : Nat} {a : Literal Sym}
+    (hk : (Q i)[k]? = some (.literal a)) : ¬ HasPartner Q a :=
+  no_partner [lit .neg .c, lit .pos .b, lit .pos .b']
+    (fun i => by
+      cases i with
+      | inl u =>
+        cases u
+        decide
+      | inr k => cases k <;> decide)
+    (by decide) hk
+
+/-- The three classes: each clause alone. -/
+inductive Cls where
+  | lone
+  | empty
+  | inert
+  deriving DecidableEq, Repr
+
+/-- The interactions listed. -/
+def classes : Cls → Interaction (Unit ⊕ Right.Cls)
+  | .lone => single (.inl ())
+  | .empty => single (.inr .link)
+  | .inert => single (.inr .inert)
+
+/-- Their resolvents. -/
+def res : Cls → Clause Sym
+  | .lone => [neg .c]
+  | .empty => []
+  | .inert => G
+
+theorem exhaustive (δ : Interaction (Unit ⊕ Right.Cls)) (h : δ.Accepted Q all .maximal) :
+    ∃ k, δ.Isomorphic (classes k) := by
+  rcases h.admissible.single_or_pair (fun _ => 0)
+      (linkableAt_of_no_partner _ fun _ _ _ hk => noPartner hk) with
+    ⟨i, rfl⟩ | ⟨i, j, a, b, -, ha, hb, -, hab⟩
+  · rcases i with ⟨⟩ | k
+    · exact ⟨.lone, ⟨Iso.refl _⟩⟩
+    · cases k
+      · exact ⟨.empty, ⟨Iso.refl _⟩⟩
+      · exact ⟨.inert, ⟨Iso.refl _⟩⟩
+  · exact absurd ⟨j, _, b, hb, hab⟩ (noPartner ha)
+
+theorem distinct (k k' : Cls) (h : (classes k).Isomorphic (classes k')) : k = k' := by
+  cases k <;> cases k' <;>
+    first
+    | rfl
+    | (have h' := single_isomorphic_single h; cases h')
+
+theorem accepted (k : Cls) : (classes k).Accepted Q all .maximal := by
+  cases k <;> exact single_accepted fun _ _ hk hreq => noPartner hk hreq.2
+
+/-- **Three classes**, with resolvents `[−c]`, `[]` and `G`. -/
+def listing : Listing Q all .maximal Cls :=
+  ⟨classes, accepted, distinct, exhaustive⟩
+
+theorem resolvent (k : Cls) : (classes k).resolvent Q = res k := by
+  rw [resolvent_eq_of_ground ground]
+  cases k <;> rfl
+
+end RightStaged
+
+/-- **The right bracketing is unfaithful on sets.** A class of the staged execution has the
+resolvent `[−c]`, a variant of the resolvent of no accepted interaction of the union. -/
+theorem right_unfaithful :
+    ¬ SameSets (Execution.staged (fun _ : Unit => [neg .c]) Right.P all .maximal) all .maximal
+      Union.P all .maximal := by
+  rintro ⟨h, -⟩
+  obtain ⟨δ, hδ, hv⟩ := h _ ((RightStaged.listing.transfer RightStaged.staged).accepted .lone)
+  have h₁ := RightStaged.listing.resolvent_transfer RightStaged.staged .lone
+  rw [show RightStaged.listing.classes .lone = RightStaged.classes .lone from rfl,
+    RightStaged.resolvent] at h₁
+  obtain ⟨k, ⟨e⟩⟩ := Union.listing.exhaustive δ hδ
+  have h₂ := e.resolvent_variant Union.P
+  rw [show Union.listing.classes k = Union.classes k from rfl, Union.resolvent] at h₂
+  have hlen := (h₁.symm.trans (hv.trans h₂)).length_eq
+  cases k <;> simp [RightStaged.res, Union.res, G] at hlen
+
+/-! ### The left bracketing: `[−c] + [+c] + [−c]` first -/
+
+namespace LeftStaged
+
+/-- The explicit staged programme `G + [] + []`: the third programme of the triple, then one
+clause for each class of `Three`, the first stage `[+c] + [−c] + [−c]`. -/
+def Q : Unit ⊕ Three.Cls → Clause Sym :=
+  Sum.elim (fun _ => G) (fun _ => [])
+
+/-- The staged programme of the left bracketing, `G` next to the execution of
+`[+c] + [−c] + [−c]`, corresponds to `Q`. -/
+noncomputable def staged :
+    Correspondence (Execution.staged (fun _ : Unit => G) Three.P all .maximal) Q all .maximal :=
+  Three.listing.stagedCorrespondence (fun _ => G) (fun _ => [])
+    (fun k => by
+      show Clause.Variant ((Three.classes k).resolvent Three.P) []
+      rw [Three.resolvent]
+      exact Clause.Variant.refl _)
+    all .maximal
+
+theorem ground (i : Unit ⊕ Three.Cls) (ρ : Nat → Term Sym) : (Q i).subst ρ = Q i := by
+  cases i with
+  | inl u => rfl
+  | inr k => cases k <;> rfl
+
+theorem noPartner {i : Unit ⊕ Three.Cls} {k : Nat} {a : Literal Sym}
+    (hk : (Q i)[k]? = some (.literal a)) : ¬ HasPartner Q a :=
+  no_partner [lit .pos .b, lit .pos .b']
+    (fun i => by
+      cases i with
+      | inl u =>
+        cases u
+        decide
+      | inr k => cases k <;> decide)
+    (by decide) hk
+
+/-- The three classes: each clause alone. -/
+inductive Cls where
+  | inert
+  | one
+  | two
+  deriving DecidableEq, Repr
+
+/-- The interactions listed. -/
+def classes : Cls → Interaction (Unit ⊕ Three.Cls)
+  | .inert => single (.inl ())
+  | .one => single (.inr .one)
+  | .two => single (.inr .two)
+
+theorem exhaustive (δ : Interaction (Unit ⊕ Three.Cls)) (h : δ.Accepted Q all .maximal) :
+    ∃ k, δ.Isomorphic (classes k) := by
+  rcases h.admissible.single_or_pair (fun _ => 0)
+      (linkableAt_of_no_partner _ fun _ _ _ hk => noPartner hk) with
+    ⟨i, rfl⟩ | ⟨i, j, a, b, -, ha, hb, -, hab⟩
+  · rcases i with ⟨⟩ | k
+    · exact ⟨.inert, ⟨Iso.refl _⟩⟩
+    · cases k
+      · exact ⟨.one, ⟨Iso.refl _⟩⟩
+      · exact ⟨.two, ⟨Iso.refl _⟩⟩
+  · exact absurd ⟨j, _, b, hb, hab⟩ (noPartner ha)
+
+theorem distinct (k k' : Cls) (h : (classes k).Isomorphic (classes k')) : k = k' := by
+  cases k <;> cases k' <;>
+    first
+    | rfl
+    | (have h' := single_isomorphic_single h; cases h')
+
+theorem accepted (k : Cls) : (classes k).Accepted Q all .maximal := by
+  cases k <;> exact single_accepted fun _ _ hk hreq => noPartner hk hreq.2
+
+/-- **Three classes**, with resolvents `G`, `[]` and `[]`. -/
+def listing : Listing Q all .maximal Cls :=
+  ⟨classes, accepted, distinct, exhaustive⟩
+
+/-- The class of each listed interaction of the union. -/
+def ofUnion : Union.Cls → Cls
+  | .one => .one
+  | .two => .two
+  | .inert => .inert
+
+/-- Its inverse. -/
+def toUnion : Cls → Union.Cls
+  | .one => .one
+  | .two => .two
+  | .inert => .inert
+
+theorem resolvent (k : Union.Cls) : (classes (ofUnion k)).resolvent Q = Union.res k := by
+  rw [resolvent_eq_of_ground ground]
+  cases k <;> rfl
+
+end LeftStaged
+
+/-- **The left bracketing is faithful on counts**: the classes of the staged execution correspond to
+those of the union, with the same resolvents. -/
+theorem left_faithful :
+    SameCounts Union.P all .maximal (Execution.staged (fun _ : Unit => G) Three.P all .maximal) all
+      .maximal :=
+  Union.listing.sameCounts (LeftStaged.listing.transfer LeftStaged.staged) LeftStaged.ofUnion
+    LeftStaged.toUnion (fun k => by cases k <;> rfl) (fun k => by cases k <;> rfl)
+    (fun k => by
+      refine (LeftStaged.listing.resolvent_transfer LeftStaged.staged _).trans ?_
+      show Clause.Variant ((LeftStaged.classes (LeftStaged.ofUnion k)).resolvent LeftStaged.Q)
+        ((Union.classes k).resolvent Union.P)
+      rw [LeftStaged.resolvent, Union.resolvent]
+      exact Clause.Variant.refl _)
+
+end TripleA
+
 end Examples
 
 end TranscendentalSyntax

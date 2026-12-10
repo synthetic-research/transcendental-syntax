@@ -532,6 +532,28 @@ theorem Listing.oneResolvent [DecidableEq Symbol] {P : ι → Clause Symbol} {A 
   obtain ⟨k, ⟨e⟩⟩ := L.exhaustive δ hδ
   exact (e.resolvent_variant P).trans (hr k)
 
+/-- A listing carries along a correspondence of executions. -/
+def Listing.transfer [DecidableEq Symbol] {ι' : Type u'} {P : ι → Clause Symbol}
+    {Q : ι' → Clause Symbol} {A : Symbol → Prop} {c : Completion} {K : Type w}
+    (L : Listing Q A c K) (C : Correspondence P Q A c) : Listing P A c K where
+  classes k := C.invFun (L.classes k)
+  accepted k := C.accepted_invFun _ (L.accepted k)
+  distinct k k' h := by
+    refine L.distinct k k' ?_
+    have h' := C.isomorphic_toFun _ _ (C.accepted_invFun _ (L.accepted k))
+      (C.accepted_invFun _ (L.accepted k')) h
+    exact (C.toFun_invFun _ (L.accepted k)).symm.trans (h'.trans (C.toFun_invFun _ (L.accepted k')))
+  exhaustive δ hδ := by
+    obtain ⟨k, hk⟩ := L.exhaustive _ (C.accepted_toFun δ hδ)
+    refine ⟨k, (C.invFun_toFun δ hδ).symm.trans ?_⟩
+    exact C.isomorphic_invFun _ _ (C.accepted_toFun δ hδ) (L.accepted k) hk
+
+theorem Listing.resolvent_transfer [DecidableEq Symbol] {ι' : Type u'} {P : ι → Clause Symbol}
+    {Q : ι' → Clause Symbol} {A : Symbol → Prop} {c : Completion} {K : Type w}
+    (L : Listing Q A c K) (C : Correspondence P Q A c) (k : K) :
+    Clause.Variant (((L.transfer C).classes k).resolvent P) ((L.classes k).resolvent Q) :=
+  C.resolvent_invFun _ (L.accepted k)
+
 /-! ## The two readings -/
 
 /-- The paper's equality on counts: a bijection between the classes of two executions that
@@ -655,6 +677,24 @@ theorem lit_complementary_iff {σ σ' : Sign} {s s' : Sym} :
 /-- Every symbol is selected. -/
 def all : Sym → Prop :=
   fun _ => True
+
+/-- The literals of a programme have no partner when no two literals of a list `ls`, which
+contains every literal of the programme, have opposite signs and the same symbol. -/
+theorem no_partner {ι : Type u} {P : ι → Clause Sym} (ls : List (Literal Sym))
+    (hls : ∀ i, ∀ b ∈ (P i).filterMap Item.literal?, b ∈ ls)
+    (h : ∀ a ∈ ls, ∀ b ∈ ls, ¬ (a.sign ≠ b.sign ∧ a.symbol = b.symbol)) {i : ι} {k : Nat}
+    {a : Literal Sym} (hk : (P i)[k]? = some (.literal a)) : ¬ HasPartner P a := by
+  rintro ⟨j, k', b, hk', hab⟩
+  have ha : a ∈ ls := hls i a (List.mem_filterMap.2 ⟨_, List.mem_of_getElem? hk, rfl⟩)
+  have hb : b ∈ ls := hls j b (List.mem_filterMap.2 ⟨_, List.mem_of_getElem? hk', rfl⟩)
+  exact h a ha b hb ⟨hab.1, hab.2.1⟩
+
+/-- When no literal has a partner, every clause can be linked anywhere: there is nothing to link. -/
+theorem linkableAt_of_no_partner {ι : Type u} {P : ι → Clause Sym} {A : Sym → Prop}
+    {δ : Interaction ι} (p : ι → Nat)
+    (h : ∀ i (k : Nat) (a : Literal Sym), (P i)[k]? = some (Item.literal a) → ¬ HasPartner P a) :
+    Interaction.LinkableAt p P A δ :=
+  fun i _ k a hk _ hpart => absurd hpart (h i k a hk)
 
 /-- A literal has no complementary literal in a programme when no literal of the list `ls`, which
 contains every literal of the programme, has the other sign and the same symbol. Both conditions
