@@ -1,3 +1,4 @@
+import TranscendentalSyntax.Composition.StagingBySymbols
 import TranscendentalSyntax.Execution.Maximality
 import TranscendentalSyntax.Examples.Shapes
 
@@ -11,7 +12,9 @@ The paper's witness of instantiation for staging by symbols. The programme is
 where `0` and `1` are constants. Staging by symbols executes the whole programme on the symbols
 `{b, c}` first, and then the resolvents of the classes of that stage on all symbols; the direct
 execution runs `Φ` on all symbols at once. The staged programme `T` is indexed by the classes of
-the first stage, each with the resolvent of its representative.
+the first stage, each with the resolvent of its representative. It is `Execution.resolvent Φ bc c`,
+and on each class it is the staged programme with no rest, `staged noRest Φ (Execution.rep Φ bc c)`
+of `Composition/StagingBySymbols.lean` (`T_eq_staged`).
 
 **The first stage, on `{b, c}`**, under structural maximality and under closure alike, has exactly
 two classes (`first_maximal`, `first_closed`): `δb`, which links `+b(X)` to `−b(0)`, with the
@@ -490,7 +493,8 @@ theorem not_accepted_direct (hc : c ≠ .all) {δ : Interaction Cl} (h : δ.Acce
       (Φ i)[k]? = some (.literal x) → ∃ o', δ.Linked ⟨m, k⟩ o' := fun hm hk =>
     exists_linked_of_mem_endpoints (h.complete _ _ (literal_at hm hk) (requires_all hc hk))
   -- an instance of `[+a(X), +b(X)]`
-  have hab : ∀ {m : Nat}, δ.instances[m]? = some Cl.ac → ∃ n : Nat, δ.instances[n]? = some Cl.ab := by
+  have hab : ∀ {m : Nat}, δ.instances[m]? = some Cl.ac →
+      ∃ n : Nat, δ.instances[n]? = some Cl.ab := by
     intro m hm
     obtain ⟨o', hl⟩ := hlink (k := 0) (x := minusAY) hm rfl
     rcases partner hadm hl (literal_at hm rfl) with ⟨h', -⟩ | ⟨-, h', -⟩ | ⟨h', -⟩ |
@@ -582,6 +586,11 @@ variable {c : Completion}
 on `{b, c}`, the resolvent of its representative. -/
 noncomputable abbrev T (c : Completion) : Execution Φ bc c → Clause Sym :=
   fun κ => (Execution.rep Φ bc c κ).resolvent Φ
+
+/-- **`T` is the staged programme with no rest**, on each class of the first stage. -/
+theorem T_eq_staged (κ : Execution Φ bc c) :
+    T c κ = Staging.staged Staging.noRest Φ (Execution.rep Φ bc c) (.inr κ) :=
+  rfl
 
 /-- The class of `δb`. -/
 noncomputable def κb (c : Completion) : Execution Φ bc c :=
