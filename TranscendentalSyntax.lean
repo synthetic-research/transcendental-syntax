@@ -15,6 +15,11 @@ import TranscendentalSyntax.Interactions.Transfer
 import TranscendentalSyntax.Execution.Completion
 import TranscendentalSyntax.Execution.Execution
 import TranscendentalSyntax.Execution.Invariance
+import TranscendentalSyntax.Interactions.Renaming
+import TranscendentalSyntax.Execution.Reindexing
+import TranscendentalSyntax.Execution.Degree
+import TranscendentalSyntax.Testing.Orthogonality
+import TranscendentalSyntax.Sources.Roots
 import TranscendentalSyntax.Execution.Maximality
 import TranscendentalSyntax.Execution.Stuck
 import TranscendentalSyntax.Execution.Agreement
