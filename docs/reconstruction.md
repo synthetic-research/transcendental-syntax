@@ -278,7 +278,7 @@ This was settled after the review of the reconstruction, on 10 December 2026:
 12. ⊥R's roots are renamed apart: the terms of the clause at position `n` of the list are renamed by `slot n` (`Sources/Roots`). ES2022's Definition 5.1 does not say how the variables of different stars are kept apart, and neither reading is claimed to be ES2022's. The old library joined the roots as printed; that reading is kept for comparison (`Sources/PrintedRoots`, and in the audit `ES2022.Test.printedRoots`, which is not one of ES2022's tests).
     - The two readings agree when every term is ground (`Orthogonal.printedRoots_iff_roots`, `Orthogonal.printedRootsSets_iff_rootsSets`). So each ⊥R counterexample of the audit (`Sources/Audit/`) and of §4.2, item 4 (`Sources/RootsStaging`) holds in both readings, with its twin for the roots as printed next to it.
     - With variables they can differ. Two presentations of one programme, clause by clause variants of each other, are told apart by ⊥R as printed, while ⊥R renamed apart fails for both (`Examples/Presentations`, `Sources/RootsPresentation`).
-    - Clause by clause variants have roots renamed apart that are variants (`variant_roots`). That ⊥R renamed apart is unchanged under such variants is not proved.
+    - ⊥R renamed apart does not depend on the presentation. It is unchanged under every bijection of the indices of the union that carries each clause to a variant, on counts and on sets (`Orthogonal.roots_of_reindex`, `Orthogonal.rootsSets_of_reindex`). So it is symmetric (`Orthogonal.roots_comm`) and unchanged when each clause is replaced by a variant (`Orthogonal.roots_of_variant`), as ⊥fin and ⊥1 are. ⊥R as printed is not, by the previous item.
 
 ## 7. The final layout
 

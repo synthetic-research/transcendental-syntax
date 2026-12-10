@@ -46,10 +46,22 @@ reading, kept for comparison, and proves that the two readings agree when the te
   on its terms in the roots, and the slots of different positions do not meet
   (`rootsFrom_subst_perm`). So the roots of clause by clause variants are variants
   (`variant_roots`).
+* **⊥R renamed apart does not depend on the presentation.** It is a condition on the union, and it
+  transfers along every bijection of the indices of the union that carries each clause to a
+  variant, on counts and on sets (`Orthogonal.Roots.reindex`, `Orthogonal.RootsSets.reindex`;
+  both ways, `Orthogonal.roots_of_reindex`, `Orthogonal.rootsSets_of_reindex`). The list is
+  carried along (`ListsTerms.map`), the roots over it stay variants (`roots_map`, `variant_roots`),
+  and the classes are carried by a correspondence of executions
+  (`Execution.Correspondence.reindexVariant`, `Execution.Correspondence.rootsClass`,
+  `Execution.Correspondence.rootsResolvent`). So ⊥R is symmetric (`Orthogonal.roots_comm`,
+  `Orthogonal.rootsSets_comm`) and unchanged when each clause is replaced by a variant
+  (`Orthogonal.roots_of_variant`, `Orthogonal.rootsSets_of_variant`), as ⊥fin and ⊥1 are
+  (`Testing/Orthogonality.lean`).
 
 When terms have variables the readings can differ: `Sources/RootsPresentation.lean` gives two
 presentations of one programme, clause by clause variants of each other, whose printed roots are
-not variants and that ⊥R as printed tells apart, while ⊥R renamed apart fails for both.
+not variants and that ⊥R as printed tells apart, while ⊥R renamed apart, which does not depend on
+the presentation, fails for both.
 
 Sources. ES2022, Definition 5.1: "`Roots(Φ)` is the star of uncoloured rays in `Φ`". ES2022 takes
 each star up to renaming of its variables (Section 2.1) and does not say how the variables of
@@ -391,6 +403,158 @@ theorem printedRootsSets_iff_rootsSets (h₁ : GroundTerms P₁) (h₂ : GroundT
   refine exists_congr fun L => and_congr_right fun _ => ?_
   rw [printedRoots_eq_roots (h₁.sum_elim h₂)]
   exact Execution.rootsResolvent_iff_oneResolventWith.symm
+
+end Orthogonal
+
+/-! ## ⊥R renamed apart does not depend on the presentation -/
+
+universe w w'
+
+/-- An instance of a clause with no term has no term. -/
+theorem Clause.InstanceOf.terms_eq_nil {c c' : Clause Symbol} (h : Clause.InstanceOf c c')
+    (hc : c.terms = []) : c'.terms = [] := by
+  obtain ⟨ρ, hρ⟩ := h
+  have hs : (c.subst ρ).filter Item.isTerm = [] := by
+    show (c.subst ρ).terms = []
+    rw [Clause.terms_subst, hc]
+    rfl
+  have hp := hρ.filter Item.isTerm
+  rw [hs] at hp
+  exact hp.symm.eq_nil
+
+/-- The roots over a list of indices carried by `e` are the roots, over the list, of the clauses
+at the carried indices. -/
+theorem rootsFrom_map {ι' : Type u'} (Q : ι' → Clause Symbol) (e : ι → ι') :
+    ∀ (n : Nat) (L : List ι), rootsFrom Q n (L.map e) = rootsFrom (fun i => Q (e i)) n L
+  | _, [] => rfl
+  | n, i :: L => by simp only [List.map_cons, rootsFrom, rootsFrom_map Q e (n + 1) L]
+
+theorem roots_map {ι' : Type u'} (Q : ι' → Clause Symbol) (e : ι → ι') (L : List ι) :
+    roots Q (L.map e) = roots (fun i => Q (e i)) L :=
+  rootsFrom_map Q e 0 L
+
+/-- A list that names, once each, the clauses of `P` with a term, carried by a bijection of indices
+that carries each clause of `P` to a variant in `Q`, names those of `Q`. -/
+theorem ListsTerms.map {ι' : Type u'} {P : ι → Clause Symbol} {Q : ι' → Clause Symbol}
+    {e : ι → ι'} {e' : ι' → ι} (he : ∀ i, e' (e i) = i) (he' : ∀ k, e (e' k) = k)
+    (hv : ∀ i, Clause.Variant (P i) (Q (e i))) {L : List ι} (h : ListsTerms P L) :
+    ListsTerms Q (L.map e) := by
+  have hinj : ∀ a b, e a = e b → a = b := fun a b hab => by rw [← he a, hab, he b]
+  refine ⟨List.Pairwise.map e (fun a b hab hab' => hab (hinj a b hab')) h.nodup, ?_⟩
+  intro k hk
+  have hP : (P (e' k)).terms ≠ [] := fun hP => hk (by
+    have h₀ := (hv (e' k)).1.terms_eq_nil hP
+    rwa [he'] at h₀)
+  exact List.mem_map.2 ⟨e' k, h.mem _ hP, he' k⟩
+
+namespace Execution.Correspondence
+
+variable [DecidableEq Symbol] {ι' : Type u'} {P : ι → Clause Symbol} {Q : ι' → Clause Symbol}
+  {A : Symbol → Prop} {c : Completion}
+
+/-- ⊥R's condition on counts transfers along a correspondence, from one list to another whose roots
+are a variant. -/
+theorem rootsClass (C : Correspondence P Q A c) {L : List ι} {L' : List ι'}
+    (hv : Clause.Variant (roots P L) (roots Q L')) (h : RootsClass P A c L) :
+    RootsClass Q A c L' := by
+  obtain ⟨δ, hδ, hall, hη⟩ := h
+  refine ⟨C.toFun δ, C.accepted_toFun δ hδ, fun δ' hδ' => ?_, ?_⟩
+  · have hi := C.accepted_invFun δ' hδ'
+    exact (C.isomorphic_toFun _ _ hδ hi (hall _ hi)).trans (C.toFun_invFun δ' hδ')
+  · exact (C.resolvent_toFun δ hδ).trans (hη.trans hv)
+
+/-- ⊥R's condition on sets transfers along a correspondence, from one list to another whose roots
+are a variant. -/
+theorem rootsResolvent (C : Correspondence P Q A c) {L : List ι} {L' : List ι'}
+    (hv : Clause.Variant (roots P L) (roots Q L')) (h : RootsResolvent P A c L) :
+    RootsResolvent Q A c L' := by
+  obtain ⟨⟨δ, hδ⟩, hall⟩ := h
+  refine ⟨⟨C.toFun δ, C.accepted_toFun δ hδ⟩, fun δ' hδ' => ?_⟩
+  have hi := C.accepted_invFun δ' hδ'
+  exact (C.resolvent_invFun δ' hδ').symm.trans ((hall _ hi).trans hv)
+
+end Execution.Correspondence
+
+namespace Orthogonal
+
+variable {ι₁ : Type u} {ι₂ : Type u'} {κ₁ : Type w} {κ₂ : Type w'}
+  {P₁ : ι₁ → Clause Symbol} {P₂ : ι₂ → Clause Symbol} {Q₁ : κ₁ → Clause Symbol}
+  {Q₂ : κ₂ → Clause Symbol}
+
+/-- The inverse of a reindexing that carries each clause to a variant does too. -/
+theorem variant_symm_of_reindex {e : ι₁ ⊕ ι₂ → κ₁ ⊕ κ₂} {e' : κ₁ ⊕ κ₂ → ι₁ ⊕ ι₂}
+    (he' : ∀ y, e (e' y) = y)
+    (hv : ∀ x, Clause.Variant (Sum.elim P₁ P₂ x) (Sum.elim Q₁ Q₂ (e x))) (y : κ₁ ⊕ κ₂) :
+    Clause.Variant (Sum.elim Q₁ Q₂ y) (Sum.elim P₁ P₂ (e' y)) := by
+  have h := (hv (e' y)).symm
+  rwa [he'] at h
+
+variable [DecidableEq Symbol] {A : Symbol → Prop} {c : Completion}
+
+/-- **⊥R on counts transfers along a reindexing of the union**: a bijection `e` of the indices of
+the unions that carries each clause to a variant. A clause may change sides. -/
+theorem Roots.reindex (e : ι₁ ⊕ ι₂ → κ₁ ⊕ κ₂) (e' : κ₁ ⊕ κ₂ → ι₁ ⊕ ι₂)
+    (he : ∀ x, e' (e x) = x) (he' : ∀ y, e (e' y) = y)
+    (hv : ∀ x, Clause.Variant (Sum.elim P₁ P₂ x) (Sum.elim Q₁ Q₂ (e x)))
+    (h : Roots P₁ P₂ A c) : Roots Q₁ Q₂ A c := by
+  obtain ⟨L, hL, hR⟩ := h
+  refine ⟨L.map e, hL.map he he' hv,
+    (Execution.Correspondence.reindexVariant e e' he he' hv A c).rootsClass ?_ hR⟩
+  rw [roots_map]
+  exact variant_roots hv L
+
+/-- **⊥R on sets transfers along a reindexing of the union.** -/
+theorem RootsSets.reindex (e : ι₁ ⊕ ι₂ → κ₁ ⊕ κ₂) (e' : κ₁ ⊕ κ₂ → ι₁ ⊕ ι₂)
+    (he : ∀ x, e' (e x) = x) (he' : ∀ y, e (e' y) = y)
+    (hv : ∀ x, Clause.Variant (Sum.elim P₁ P₂ x) (Sum.elim Q₁ Q₂ (e x)))
+    (h : RootsSets P₁ P₂ A c) : RootsSets Q₁ Q₂ A c := by
+  obtain ⟨L, hL, hR⟩ := h
+  refine ⟨L.map e, hL.map he he' hv,
+    (Execution.Correspondence.reindexVariant e e' he he' hv A c).rootsResolvent ?_ hR⟩
+  rw [roots_map]
+  exact variant_roots hv L
+
+/-- **⊥R on counts does not depend on the presentation**: it holds before a reindexing of the union
+that carries each clause to a variant exactly when it holds after. -/
+theorem roots_of_reindex (e : ι₁ ⊕ ι₂ → κ₁ ⊕ κ₂) (e' : κ₁ ⊕ κ₂ → ι₁ ⊕ ι₂)
+    (he : ∀ x, e' (e x) = x) (he' : ∀ y, e (e' y) = y)
+    (hv : ∀ x, Clause.Variant (Sum.elim P₁ P₂ x) (Sum.elim Q₁ Q₂ (e x))) :
+    Roots P₁ P₂ A c ↔ Roots Q₁ Q₂ A c :=
+  ⟨Roots.reindex e e' he he' hv, Roots.reindex e' e he' he (variant_symm_of_reindex he' hv)⟩
+
+/-- **⊥R on sets does not depend on the presentation.** -/
+theorem rootsSets_of_reindex (e : ι₁ ⊕ ι₂ → κ₁ ⊕ κ₂) (e' : κ₁ ⊕ κ₂ → ι₁ ⊕ ι₂)
+    (he : ∀ x, e' (e x) = x) (he' : ∀ y, e (e' y) = y)
+    (hv : ∀ x, Clause.Variant (Sum.elim P₁ P₂ x) (Sum.elim Q₁ Q₂ (e x))) :
+    RootsSets P₁ P₂ A c ↔ RootsSets Q₁ Q₂ A c :=
+  ⟨RootsSets.reindex e e' he he' hv,
+    RootsSets.reindex e' e he' he (variant_symm_of_reindex he' hv)⟩
+
+/-- ⊥R on counts is symmetric. -/
+theorem roots_comm : Roots P₁ P₂ A c ↔ Roots P₂ P₁ A c :=
+  roots_of_reindex Sum.swap Sum.swap Sum.swap_swap Sum.swap_swap fun x => by
+    cases x <;> exact Clause.Variant.refl _
+
+/-- ⊥R on sets is symmetric. -/
+theorem rootsSets_comm : RootsSets P₁ P₂ A c ↔ RootsSets P₂ P₁ A c :=
+  rootsSets_of_reindex Sum.swap Sum.swap Sum.swap_swap Sum.swap_swap fun x => by
+    cases x <;> exact Clause.Variant.refl _
+
+/-- ⊥R on counts is unchanged when each clause of both sides is replaced by a variant. -/
+theorem roots_of_variant {R₁ : ι₁ → Clause Symbol} {R₂ : ι₂ → Clause Symbol}
+    (h₁ : ∀ i, Clause.Variant (P₁ i) (R₁ i)) (h₂ : ∀ i, Clause.Variant (P₂ i) (R₂ i)) :
+    Roots P₁ P₂ A c ↔ Roots R₁ R₂ A c :=
+  roots_of_reindex id id (fun _ => rfl) (fun _ => rfl) fun
+    | .inl i => h₁ i
+    | .inr i => h₂ i
+
+/-- ⊥R on sets is unchanged when each clause of both sides is replaced by a variant. -/
+theorem rootsSets_of_variant {R₁ : ι₁ → Clause Symbol} {R₂ : ι₂ → Clause Symbol}
+    (h₁ : ∀ i, Clause.Variant (P₁ i) (R₁ i)) (h₂ : ∀ i, Clause.Variant (P₂ i) (R₂ i)) :
+    RootsSets P₁ P₂ A c ↔ RootsSets R₁ R₂ A c :=
+  rootsSets_of_reindex id id (fun _ => rfl) (fun _ => rfl) fun
+    | .inl i => h₁ i
+    | .inr i => h₂ i
 
 end Orthogonal
 
