@@ -33,10 +33,11 @@ Proved:
 * For an interaction whose links join literals with opposite signs and the same symbol
   (`LinksOpposite`), admissible ones in particular, with no side condition: it is solvable exactly
   when its pattern equations are (`solvable_iff_patternSolvable`), and the encoding of its
-  resolvent is a variant of the resolvent of its list reading (`resolvent_variant`). A unifier of
-  the pattern equations is a unifier of the equations for every interaction
+  resolvent and the resolvent of its list reading are instances of each other, in the same order
+  (`resolvent_instances`), so they are variants (`resolvent_variant`). A unifier of the pattern
+  equations is a unifier of the equations for every interaction
   (`solves_equations_of_solves_patternEquations`); a unifier of the equations extends to the fresh
-  variables (`solves_patternEquations_extend`).
+  variables (`solves_patternEquations_extendFresh`).
 * Together (`listAdmissible_correspondence`): under the side condition the two calculi have the
   same admissible interactions, and on these the same solvability and, up to variants, the same
   resolvents.
@@ -150,26 +151,29 @@ def LinksOpposite (P : ι → Clause Symbol) (δ : Interaction ι) : Prop :=
   ∀ l ∈ δ.links, ∃ a b, δ.literal P l.1 = some a ∧ δ.literal P l.2 = some b ∧
     a.sign ≠ b.sign ∧ a.symbol = b.symbol
 
-/-- The first element of a list: `first [u, w] = u`. -/
-def first : Term Symbol → Term Symbol
+/-- The first element of a list: `firstElement [u, w] = u`. -/
+def firstElement : Term Symbol → Term Symbol
   | .pair u _ => u
   | t => t
 
-/-- The second element of a list: `second [u, w] = w`. -/
-def second : Term Symbol → Term Symbol
+/-- The second element of a list: `secondElement [u, w] = w`. -/
+def secondElement : Term Symbol → Term Symbol
   | .pair _ (.pair w _) => w
   | t => t
 
 /-- Extend a substitution `θ` to the fresh variables of the links of `δ`: the fresh variables `x`
 and `y` of link number `k` take the first and the second element of the instance by `θ` of the
 term at the link's first end. Every other variable keeps its value. -/
-def extend (Q : ι → Clause Symbol) (δ : Interaction ι) (θ : Nat → Term Symbol) (v : Nat) :
+def extendFresh (Q : ι → Clause Symbol) (δ : Interaction ι) (θ : Nat → Term Symbol) (v : Nat) :
     Term Symbol :=
   match unslot v with
   | some (m, j) =>
       if δ.instances.length ≤ m then
         match (δ.links[m - δ.instances.length]?).bind fun l => renamedTerm Q δ l.1 with
-        | some s => if j = 0 then first (s.subst θ) else second (s.subst θ)
+        | some s =>
+            if j = 0 then firstElement (s.subst θ)
+            else if j = 1 then secondElement (s.subst θ)
+            else θ v
         | none => θ v
       else θ v
   | none => θ v
@@ -309,19 +313,19 @@ theorem resolventWith_congr {Q : ι → Clause Symbol} {μ ν : Nat → Term Sym
 
 /-! ### Extending a unifier to the fresh variables -/
 
-theorem extend_slot (Q : ι → Clause Symbol) (θ : Nat → Term Symbol) {n : Nat}
-    (hn : n < δ.instances.length) (x : Nat) : extend Q δ θ (slot n x) = θ (slot n x) := by
-  simp [extend, unslot_slot, Nat.not_le.mpr hn]
+theorem extendFresh_slot (Q : ι → Clause Symbol) (θ : Nat → Term Symbol) {n : Nat}
+    (hn : n < δ.instances.length) (x : Nat) : extendFresh Q δ θ (slot n x) = θ (slot n x) := by
+  simp [extendFresh, unslot_slot, Nat.not_le.mpr hn]
 
-theorem extend_freshX {Q : ι → Clause Symbol} (θ : Nat → Term Symbol) {k : Nat} {l : Link}
+theorem extendFresh_freshX {Q : ι → Clause Symbol} (θ : Nat → Term Symbol) {k : Nat} {l : Link}
     {s : Term Symbol} (hl : δ.links[k]? = some l) (hs : renamedTerm Q δ l.1 = some s) :
-    extend Q δ θ (freshX δ k) = first (s.subst θ) := by
-  simp [extend, freshX, unslot_slot, hl, hs]
+    extendFresh Q δ θ (freshX δ k) = firstElement (s.subst θ) := by
+  simp [extendFresh, freshX, unslot_slot, hl, hs]
 
-theorem extend_freshY {Q : ι → Clause Symbol} (θ : Nat → Term Symbol) {k : Nat} {l : Link}
+theorem extendFresh_freshY {Q : ι → Clause Symbol} (θ : Nat → Term Symbol) {k : Nat} {l : Link}
     {s : Term Symbol} (hl : δ.links[k]? = some l) (hs : renamedTerm Q δ l.1 = some s) :
-    extend Q δ θ (freshY δ k) = second (s.subst θ) := by
-  simp [extend, freshY, unslot_slot, hl, hs]
+    extendFresh Q δ θ (freshY δ k) = secondElement (s.subst θ) := by
+  simp [extendFresh, freshY, unslot_slot, hl, hs]
 
 /-! ### Solvability -/
 
@@ -368,11 +372,11 @@ theorem solves_equations_of_solves_patternEquations {θ : Nat → Term Symbol}
 
 /-- **A unifier of the equations extends to the pattern equations.** For an interaction whose
 links join literals with opposite signs and the same symbol, a unifier `θ` of its equations,
-extended to the fresh variables (`extend`), is a unifier of the pattern equations. -/
-theorem solves_patternEquations_extend (hδ : LinksOpposite P δ) {θ : Nat → Term Symbol}
+extended to the fresh variables (`extendFresh`), is a unifier of the pattern equations. -/
+theorem solves_patternEquations_extendFresh (hδ : LinksOpposite P δ) {θ : Nat → Term Symbol}
     (h : Solves (δ.equations P) θ) :
     Solves (patternEquations nil (encodeProgramme nil P) δ)
-      (extend (encodeProgramme nil P) δ θ) := by
+      (extendFresh (encodeProgramme nil P) δ θ) := by
   intro q hq
   obtain ⟨k, l, hk, hq⟩ := mem_patternEquations.mp hq
   have hl := List.mem_of_getElem? hk
@@ -384,23 +388,23 @@ theorem solves_patternEquations_extend (hδ : LinksOpposite P δ) {θ : Nat → 
     h _ (mem_equations_of_mem_links hl (by rw [argument, ha]; rfl) (by rw [argument, hb]; rfl))
   -- On the terms of the instances, the extension is `θ`.
   have hagree : ∀ {o : Occurrence} {c : Literal Symbol}, δ.literal P o = some c →
-      (encodeLiteral nil (c.rename (slot o.inst))).subst (extend (encodeProgramme nil P) δ θ) =
+      (encodeLiteral nil (c.rename (slot o.inst))).subst (extendFresh (encodeProgramme nil P) δ θ) =
         encodeLiteral nil ((c.rename (slot o.inst)).subst θ) := by
     intro o c hc
     have hlt := inst_lt_of_literal_eq_some hc
     rw [encodeLiteral_subst, encodeLiteral_rename, Term.subst_rename, Term.subst_rename]
     congr 1
     funext y
-    exact extend_slot _ θ hlt y
+    exact extendFresh_slot _ θ hlt y
   -- The two encoded literals, under `θ`, are `[u, w]` and `[w, u]`.
   obtain ⟨u, w, hu, hw⟩ := (encodeLiteral_swap_iff (nil := nil)
     (a := (a.rename (slot l.1.inst)).subst θ) (b := (b.rename (slot l.2.inst)).subst θ)).mpr
     ⟨hsign, hsym, he⟩
-  have hx : extend (encodeProgramme nil P) δ θ (freshX δ k) = u := by
-    rw [extend_freshX θ hk hs₁, ← encodeLiteral_subst, hu]
+  have hx : extendFresh (encodeProgramme nil P) δ θ (freshX δ k) = u := by
+    rw [extendFresh_freshX θ hk hs₁, ← encodeLiteral_subst, hu]
     rfl
-  have hy : extend (encodeProgramme nil P) δ θ (freshY δ k) = w := by
-    rw [extend_freshY θ hk hs₁, ← encodeLiteral_subst, hu]
+  have hy : extendFresh (encodeProgramme nil P) δ θ (freshY δ k) = w := by
+    rw [extendFresh_freshY θ hk hs₁, ← encodeLiteral_subst, hu]
     rfl
   simp only [linkEquations, hs₁, hs₂, List.mem_cons, List.not_mem_nil, or_false] at hq
   rcases hq with rfl | rfl
@@ -414,18 +418,20 @@ same symbol, admissible ones in particular, solvability over `P` is solvability 
 equations over the encoded programme. No side condition is needed. -/
 theorem solvable_iff_patternSolvable (hδ : LinksOpposite P δ) :
     δ.Solvable P ↔ PatternSolvable nil (encodeProgramme nil P) δ :=
-  ⟨fun ⟨_, h⟩ => ⟨_, solves_patternEquations_extend hδ h⟩,
+  ⟨fun ⟨_, h⟩ => ⟨_, solves_patternEquations_extendFresh hδ h⟩,
     fun ⟨θ, h⟩ => ⟨θ, solves_equations_of_solves_patternEquations h⟩⟩
 
 /-! ### Resolvents -/
 
 /-- **Resolvents.** For an interaction whose links join literals with opposite signs and the same
-symbol, admissible ones in particular, the encoding of its resolvent is a variant of the resolvent
-of its list reading: each is an instance of the other, item by item in the same order. No side
-condition is needed. -/
-theorem resolvent_variant [DecidableEq Symbol] (hδ : LinksOpposite P δ) :
-    Clause.Variant (encodeClause nil (δ.resolvent P))
-      (listResolvent nil (encodeProgramme nil P) δ) := by
+symbol, admissible ones in particular, the encoding of its resolvent and the resolvent of its list
+reading are instances of each other, item by item in the same order. No side condition is
+needed. -/
+theorem resolvent_instances [DecidableEq Symbol] (hδ : LinksOpposite P δ) :
+    (∃ θ : Nat → Term Symbol, (encodeClause nil (δ.resolvent P)).subst θ =
+        listResolvent nil (encodeProgramme nil P) δ) ∧
+      ∃ κ : Nat → Term Symbol, (listResolvent nil (encodeProgramme nil P) δ).subst κ =
+        encodeClause nil (δ.resolvent P) := by
   unfold Interaction.resolvent listResolvent
   cases hμ : δ.unifier P with
   | none =>
@@ -441,7 +447,7 @@ theorem resolvent_variant [DecidableEq Symbol] (hδ : LinksOpposite P δ) :
       rw [hμ']
       simp only [Option.getD_none]
       rw [resolventWith_encodeProgramme]
-      exact Clause.Variant.refl _
+      exact ⟨⟨Term.var, Clause.subst_var _⟩, ⟨Term.var, Clause.subst_var _⟩⟩
   | some μ =>
       obtain ⟨μ', hμ'⟩ := patternSolvable_iff_patternUnifier.mp
         ((solvable_iff_patternSolvable hδ).mp (solvable_iff_unifier.mpr ⟨μ, hμ⟩))
@@ -453,17 +459,26 @@ theorem resolvent_variant [DecidableEq Symbol] (hδ : LinksOpposite P δ) :
       constructor
       · -- `μ'` solves the equations, so it factors through `μ`.
         obtain ⟨θ, hθ⟩ := hp.2 μ' (solves_equations_of_solves_patternEquations hp'.1)
-        refine ⟨θ, List.Perm.of_eq ?_⟩
+        refine ⟨θ, ?_⟩
         rw [resolventWith_subst]
         exact congrArg _ (funext fun v => (hθ v).symm)
       · -- `μ`, extended to the fresh variables, solves the pattern equations, so it factors
         -- through `μ'` on the variables of the instances.
-        obtain ⟨κ, hκ⟩ := hp'.2 _ (solves_patternEquations_extend hδ hp.1)
-        refine ⟨κ, List.Perm.of_eq ?_⟩
+        obtain ⟨κ, hκ⟩ := hp'.2 _ (solves_patternEquations_extendFresh hδ hp.1)
+        refine ⟨κ, ?_⟩
         rw [resolventWith_subst]
         apply resolventWith_congr
         intro n hn x
-        rw [← hκ (slot n x), extend_slot _ μ hn x]
+        rw [← hκ (slot n x), extendFresh_slot _ μ hn x]
+
+/-- **Resolvents, as variants.** For an interaction whose links join literals with opposite signs
+and the same symbol, admissible ones in particular, the encoding of its resolvent is a variant of
+the resolvent of its list reading. -/
+theorem resolvent_variant [DecidableEq Symbol] (hδ : LinksOpposite P δ) :
+    Clause.Variant (encodeClause nil (δ.resolvent P))
+      (listResolvent nil (encodeProgramme nil P) δ) := by
+  obtain ⟨⟨θ, hθ⟩, ⟨κ, hκ⟩⟩ := resolvent_instances (nil := nil) hδ
+  exact ⟨⟨θ, List.Perm.of_eq hθ⟩, ⟨κ, List.Perm.of_eq hκ⟩⟩
 
 /-! ### Admissibility -/
 
