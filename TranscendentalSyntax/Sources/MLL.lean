@@ -61,8 +61,8 @@ vertices, the numbers of sources and targets of Figure 21c, and that every verte
 target of a hyperedge. They use neither the uniqueness conditions, nor the condition on
 cuts, nor acyclicity.
 
-**Fixtures.** The translation of Figure 22's proof-structure is Example 4.20's
-constellation, and its addresses are Example 4.10's (`figure22_axiomStars`,
+**Fixtures.** The constellations of axioms and of cuts of Figure 22's proof-structure are
+those of Example 4.20, and its addresses are Example 4.10's (`figure22_axiomStars`,
 `figure22_cutStars`, `figure22_address_one`, `figure22_address_three`); Example 4.21's
 structure translates as printed (`example421_axiomStars`, `example421_cutStars`), and its
 test under `⅋L` is as Definition 4.27 gives it by hand (`example421_test_left`); and
