@@ -21,13 +21,13 @@ number of classes, for two completions:
 
 In each case:
 
-1. **(Rig) gives the same counts** (`sameCounts_closed`, `sameCounts_maximal`). Entry by entry:
+1. **(Rig) gives the same counts** (`sameCounts_closed`, `sameCounts_maximal`). Clause by clause:
    for every clause `η`, expansion restricts to a bijection from the staged classes whose
    resolvent is a variant of `η` onto the direct ones (`exists_bijective_with_closed`,
    `exists_bijective_with_maximal`).
 2. **Finitely many classes give the same counts**, when the first stage or the direct execution
    has finitely many classes (`sameCounts_closed_of_finiteClasses`,
-   `sameCounts_maximal_of_finiteClasses`), and the same bijections entry by entry
+   `sameCounts_maximal_of_finiteClasses`), and the same bijections clause by clause
    (`exists_bijective_with_closed_of_finiteClasses`,
    `exists_bijective_with_maximal_of_finiteClasses`).
 3. **Counting under staging.**
@@ -82,7 +82,7 @@ namespace Readings
 
 variable {κ : Type w} {κ' : Type w'} {F : κ → Clause Symbol} {F' : κ' → Clause Symbol}
 
-/-- **A bijection, entry by entry.** A bijection of indices under which corresponding clauses are
+/-- **A bijection, clause by clause.** A bijection of indices under which corresponding clauses are
 variants restricts, for every clause `η`, to a bijection between the indices that carry a variant
 of `η`. -/
 theorem exists_bijective_with (f : κ → κ') (hfi : Function.Injective f)
@@ -198,7 +198,7 @@ theorem sameCounts_closed (hAC : ∀ x, A x → C x) (hpriv : Private Ψ' A)
     (expandClosed_bijective hAC hpriv hrig).1, (expandClosed_bijective hAC hpriv hrig).2,
     fun κ => (resolvent_expandClosed hAC κ).symm⟩
 
-/-- **Corollary 4.8, item 3, entry by entry, closure.** Under (Rig), for every clause `η`,
+/-- **Corollary 4.8, item 3, clause by clause, closure.** Under (Rig), for every clause `η`,
 expansion restricts to a bijection from the staged classes whose resolvent is a variant of `η`
 onto the direct ones. -/
 theorem exists_bijective_with_closed (hAC : ∀ x, A x → C x) (hpriv : Private Ψ' A)
@@ -223,7 +223,7 @@ theorem sameCounts_closed_of_finiteClasses (hAC : ∀ x, A x → C x) (hpriv : P
   · exact Rigid.of_finiteClasses h
   · exact Rigid.of_finiteClasses_direct_closed hAC h
 
-/-- **Corollary 4.13, entry by entry, closure.** When the first stage or the direct execution has
+/-- **Corollary 4.13, clause by clause, closure.** When the first stage or the direct execution has
 finitely many classes, then for every clause `η`, expansion restricts to a bijection from the
 staged classes whose resolvent is a variant of `η` onto the direct ones. -/
 theorem exists_bijective_with_closed_of_finiteClasses (hAC : ∀ x, A x → C x)
@@ -339,7 +339,7 @@ theorem sameCounts_maximal (hsep : Separated Ψ' Ψ A)
     (expandMaximal_bijective hsep hL1 hL2 hrig).1, (expandMaximal_bijective hsep hL1 hL2 hrig).2,
     fun κ => (resolvent_expandMaximal hL1 hL2 κ).symm⟩
 
-/-- **Corollary 4.8, item 3, entry by entry, structural maximality.** Under (Sep), (L1), (L2) and
+/-- **Corollary 4.8, item 3, clause by clause, structural maximality.** Under (Sep), (L1), (L2) and
 (Rig), for every clause `η`, expansion restricts to a bijection from the staged classes whose
 resolvent is a variant of `η` onto the direct ones. -/
 theorem exists_bijective_with_maximal (hsep : Separated Ψ' Ψ A)
@@ -368,7 +368,7 @@ theorem sameCounts_maximal_of_finiteClasses (hsep : Separated Ψ' Ψ A)
   · exact Rigid.of_finiteClasses h
   · exact Rigid.of_finiteClasses_direct_maximal hL1 hL2 h
 
-/-- **Corollary 4.13, entry by entry**, as the paper records it (F42). Under (Sep), (L1) and (L2),
+/-- **Corollary 4.13, clause by clause**, as the paper records it (F42). Under (Sep), (L1) and (L2),
 when the first stage or the direct execution has finitely many classes, then for every clause `η`,
 expansion restricts to a bijection from the staged classes whose resolvent is a variant of `η`
 onto the direct ones. -/
