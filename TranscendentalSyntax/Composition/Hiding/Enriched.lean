@@ -44,14 +44,18 @@ they rest on.
   class, the residual of its representative, and takes the obligations as its support
   (`EnrichedObject.hide`), so it keeps the obligations (`EnrichedObject.obligation_hide`). The
   enriched execution `Exh_P(Ψ)` of a module is `EnrichedObject.ofModule`.
-* **Contexts and readings** (`def:ctx-equiv`, items 1 and 2). An admissible context for the
+* **Contexts and readings** (`def:ctx-equiv`). An admissible context for the
   private symbols `P` has no obligation with a symbol in `P` (`EnrichedObject.Avoids`), hence
-  no such value (`EnrichedObject.Avoids.not_mem_values`). Two executions have the same entries
-  (`EnrichedObject.EntriesAgree`) or the same counts (`EnrichedObject.CountsAgree`), the
-  paper's two readings; the contextual equivalences `≡E` and `≡N` are
-  `EnrichedObject.ContextEquivE` and `EnrichedObject.ContextEquivN`.
+  no such value (`EnrichedObject.Avoids.not_mem_values`). Two executions have the same
+  resolvents (`EnrichedObject.ResolventsAgree`) or the same counts
+  (`EnrichedObject.CountsAgree`), the paper's two readings `≃_E` and `≃_#`; the contextual
+  equivalences `≡E` and `≡N` are `EnrichedObject.ContextEquivE` and
+  `EnrichedObject.ContextEquivN`. Isomorphic enriched objects (`EnrichedObject.Isomorphic`,
+  item 3) have a bijection of indices carrying each labelled clause to a variant, and equal
+  supports.
 
-The paper's Proposition `prop:embedding` (F45) is proved in `Composition/Hiding/Embedding`.
+The paper's Proposition `prop:embedding` (F45) is proved in `Composition/Hiding/Embedding`,
+and its Proposition `prop:union` in `Composition/Hiding/Union`.
 
 **Deviations from the paper.** The support is a set of literals, not of rays up to renaming:
 a term obliges nothing, which is the paper's inertness of uncoloured templates, and
@@ -748,10 +752,19 @@ theorem Avoids.mono {W : EnrichedObject κ Symbol} {P Q : Symbol → Prop} (h : 
     (hQ : ∀ s, Q s → P s) : W.Avoids Q :=
   fun a ha hq => h a ha (hQ _ hq)
 
+/-- Two enriched objects are *isomorphic* when a bijection of their indices carries each
+labelled clause to a variant, and their supports are equal. This is the paper's `X ≈ Y`
+(Definition `def:ctx-equiv`, item 3) with equal supports, where the paper allows them to
+differ by inert literals, and with labels kept rather than renamed. -/
+def Isomorphic (X : EnrichedObject ι Symbol) (Y : EnrichedObject κ Symbol) : Prop :=
+  ∃ f : ι → κ, Function.Injective f ∧ Function.Surjective f ∧
+    (∀ i, LabelledClause.Variant (X.clauses i) (Y.clauses (f i))) ∧
+    ∀ a, X.support a ↔ Y.support a
+
 end EnrichedObject
 
 /-- The classes of an execution whose resolvent is a variant of `η`. -/
-def EnrichedExecution.WithEntry {ι : Type u} [DecidableEq Symbol] (X : EnrichedObject ι Symbol)
+def EnrichedExecution.WithResolvent {ι : Type u} [DecidableEq Symbol] (X : EnrichedObject ι Symbol)
     (A : Symbol → Prop) (η : Clause Symbol) : Type u :=
   {c : EnrichedExecution X A // Clause.Variant (EnrichedExecution.resolvent X A c) η}
 
@@ -759,9 +772,9 @@ namespace EnrichedObject
 
 variable {ι κ ι' : Type u} [DecidableEq Symbol]
 
-/-- Two executions have the *same entries* (the paper's `≃_E`): each class of one has a class
-of the other whose resolvent is a variant of its own. -/
-def EntriesAgree (X : EnrichedObject ι Symbol) (A : Symbol → Prop) (Y : EnrichedObject κ Symbol)
+/-- Two executions have the *same resolvents* (the paper's `≃_E`, equality of entries): each
+class of one has a class of the other whose resolvent is a variant of its own. -/
+def ResolventsAgree (X : EnrichedObject ι Symbol) (A : Symbol → Prop) (Y : EnrichedObject κ Symbol)
     (B : Symbol → Prop) : Prop :=
   (∀ c : EnrichedExecution X A, ∃ c' : EnrichedExecution Y B,
     Clause.Variant (EnrichedExecution.resolvent X A c) (EnrichedExecution.resolvent Y B c')) ∧
@@ -772,23 +785,23 @@ def EntriesAgree (X : EnrichedObject ι Symbol) (A : Symbol → Prop) (Y : Enric
 classes whose resolvent is a variant of `η` are in bijection. This covers infinite counts. -/
 def CountsAgree (X : EnrichedObject ι Symbol) (A : Symbol → Prop) (Y : EnrichedObject κ Symbol)
     (B : Symbol → Prop) : Prop :=
-  ∀ η : Clause Symbol, ∃ f : EnrichedExecution.WithEntry X A η → EnrichedExecution.WithEntry Y B η,
+  ∀ η : Clause Symbol, ∃ f : EnrichedExecution.WithResolvent X A η → EnrichedExecution.WithResolvent Y B η,
     Function.Injective f ∧ Function.Surjective f
 
-theorem EntriesAgree.refl (X : EnrichedObject ι Symbol) (A : Symbol → Prop) :
-    EntriesAgree X A X A :=
+theorem ResolventsAgree.refl (X : EnrichedObject ι Symbol) (A : Symbol → Prop) :
+    ResolventsAgree X A X A :=
   ⟨fun c => ⟨c, Clause.Variant.refl _⟩, fun c => ⟨c, Clause.Variant.refl _⟩⟩
 
-theorem EntriesAgree.symm {X : EnrichedObject ι Symbol} {A : Symbol → Prop}
-    {Y : EnrichedObject κ Symbol} {B : Symbol → Prop} (h : EntriesAgree X A Y B) :
-    EntriesAgree Y B X A :=
+theorem ResolventsAgree.symm {X : EnrichedObject ι Symbol} {A : Symbol → Prop}
+    {Y : EnrichedObject κ Symbol} {B : Symbol → Prop} (h : ResolventsAgree X A Y B) :
+    ResolventsAgree Y B X A :=
   ⟨fun c' => (h.2 c').elim fun c hc => ⟨c, hc.symm⟩,
     fun c => (h.1 c).elim fun c' hc => ⟨c', hc.symm⟩⟩
 
-theorem EntriesAgree.trans {X : EnrichedObject ι Symbol} {A : Symbol → Prop}
+theorem ResolventsAgree.trans {X : EnrichedObject ι Symbol} {A : Symbol → Prop}
     {Y : EnrichedObject κ Symbol} {B : Symbol → Prop} {Z : EnrichedObject ι' Symbol}
-    {C : Symbol → Prop} (h : EntriesAgree X A Y B) (h' : EntriesAgree Y B Z C) :
-    EntriesAgree X A Z C := by
+    {C : Symbol → Prop} (h : ResolventsAgree X A Y B) (h' : ResolventsAgree Y B Z C) :
+    ResolventsAgree X A Z C := by
   refine ⟨fun c => ?_, fun c'' => ?_⟩
   · obtain ⟨c', hc⟩ := h.1 c
     obtain ⟨c'', hc'⟩ := h'.1 c'
@@ -797,10 +810,10 @@ theorem EntriesAgree.trans {X : EnrichedObject ι Symbol} {A : Symbol → Prop}
     obtain ⟨c, hc⟩ := h.2 c'
     exact ⟨c, hc.trans hc'⟩
 
-/-- Same counts give the same entries. -/
-theorem EntriesAgree.of_countsAgree {X : EnrichedObject ι Symbol} {A : Symbol → Prop}
+/-- Same counts give the same resolvents. -/
+theorem ResolventsAgree.of_countsAgree {X : EnrichedObject ι Symbol} {A : Symbol → Prop}
     {Y : EnrichedObject κ Symbol} {B : Symbol → Prop} (h : CountsAgree X A Y B) :
-    EntriesAgree X A Y B := by
+    ResolventsAgree X A Y B := by
   refine ⟨fun c => ?_, fun c' => ?_⟩
   · obtain ⟨f, -, -⟩ := h (EnrichedExecution.resolvent X A c)
     exact ⟨(f ⟨c, Clause.Variant.refl _⟩).1, (f ⟨c, Clause.Variant.refl _⟩).2.symm⟩
@@ -810,11 +823,11 @@ theorem EntriesAgree.of_countsAgree {X : EnrichedObject ι Symbol} {A : Symbol �
 
 /-- `X ≡E Y` for the private symbols `P` (Definition `def:ctx-equiv`, item 2): against every
 admissible context, with all symbols selected in the final execution, the two unions have the
-same entries. -/
+same resolvents. -/
 def ContextEquivE (P : Symbol → Prop) (X : EnrichedObject ι Symbol)
     (Y : EnrichedObject ι' Symbol) : Prop :=
   ∀ (κ : Type u) (W : EnrichedObject κ Symbol), W.Avoids P →
-    EntriesAgree (X.union W) (fun _ => True) (Y.union W) (fun _ => True)
+    ResolventsAgree (X.union W) (fun _ => True) (Y.union W) (fun _ => True)
 
 /-- `X ≡N Y` for the private symbols `P` (Definition `def:ctx-equiv`, item 2): against every
 admissible context, with all symbols selected, the two unions have the same counts. -/
@@ -825,7 +838,7 @@ def ContextEquivN (P : Symbol → Prop) (X : EnrichedObject ι Symbol)
 
 theorem ContextEquivN.contextEquivE {P : Symbol → Prop} {X : EnrichedObject ι Symbol}
     {Y : EnrichedObject ι' Symbol} (h : ContextEquivN P X Y) : ContextEquivE P X Y :=
-  fun κ W hW => EntriesAgree.of_countsAgree (h κ W hW)
+  fun κ W hW => ResolventsAgree.of_countsAgree (h κ W hW)
 
 end EnrichedObject
 
