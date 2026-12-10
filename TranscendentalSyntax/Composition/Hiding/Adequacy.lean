@@ -1,3 +1,4 @@
+import TranscendentalSyntax.Composition.Blocks
 import TranscendentalSyntax.Composition.Expansion
 import TranscendentalSyntax.Composition.Hiding.Enriched
 
@@ -33,11 +34,20 @@ proves that it is well defined and preserves residuals, labels included. Fix an 
   the principal unifiers factor through each other as in `Staging.variant_resolvent_expand`.
 
 This direction needs no hypothesis on `W`. The paper's assumption that no symbol of `A` occurs
-in `W` serves the converse, contraction.
+in `W` serves the converse, contraction, whose first step is proved here:
 
-Source: the paper's Theorem `thm:HA` (F46), item 1: the map `q` and its preservation of entries
-and labelled entries. Not proved here: that `q` is onto, which needs contraction, and items 2
-and 3.
+* **Blocks.** Cut an accepted interaction over `W ⊎ X` into the blocks of
+  `Composition/Blocks.lean`, the units of its links on symbols of `A`. When no symbol of `A`
+  occurs in `W`, each block is accepted by `X` for `A` (`EnrichedObject.accepted_blockOf`), so it
+  lies in a class of `X` for `A`. Admissibility and solvability are those of
+  `Staging.admissible_blockOf` and `Staging.solvable_blockOf`. Completeness relative to the
+  obligations of `X` is `EnrichedObject.complete_blockOf`: a label of a block complementary to
+  an obligation of `X` is linked in the interaction, and the link is inner, since its symbol is
+  in `A` and `W` has no literal with that symbol.
+
+Source: the paper's Theorem `thm:HA` (F46), item 1: the map `q`, its preservation of entries
+and labelled entries, and the first step of contraction (the proof's paragraph *Contraction*).
+Not proved here: that `q` is onto, which needs the rest of contraction, and items 2 and 3.
 -/
 
 namespace TranscendentalSyntax
@@ -430,6 +440,71 @@ theorem residual_expansionClass {W : EnrichedObject κ Symbol} (hAB : ∀ s, A s
   rw [expansionClass_mk]
   exact (EnrichedExecution.residual_mk (W.union X) B _ (accepted_expand hAB hε)).symm.trans
     ((residual_expand_variant hAB hε).trans (EnrichedExecution.residual_mk _ B ε hε))
+
+/-! ## Blocks of an accepted interaction over `W ⊎ X` -/
+
+omit [DecidableEq Symbol] in
+/-- The item of a block at the place of an instance, read in any programme. -/
+private theorem item_blockOf_of {W : EnrichedObject κ Symbol} {δ : Interaction (κ ⊕ ι)}
+    (Q' : κ → Clause Symbol) (Q : ι → Clause Symbol) {s m : Nat}
+    (hs : IsInr δ s) (h : Same W.values X.values A δ s m) (p : Nat) :
+    (blockOf W.values X.values A δ s).item Q ⟨place W.values X.values A δ s m, p⟩ =
+      δ.item (Sum.elim Q' Q) ⟨m, p⟩ := by
+  obtain ⟨i, hi⟩ := hs.of_same h
+  show ((blockOf W.values X.values A δ s).instances[place W.values X.values A δ s m]?).bind
+      (fun i => (Q i)[p]?) = (δ.instances[m]?).bind (fun i => (Sum.elim Q' Q i)[p]?)
+  rw [getElem?_blockOf_place hs h hi, hi]
+  rfl
+
+omit [DecidableEq Symbol] in
+/-- **Blocks are complete for the obligations of `X`** (the contraction step of the paper's
+proof of Theorem `thm:HA`). Let `δ` be accepted over `W ⊎ X` for `B ⊇ A`, with no symbol of
+`A` in `W`. A label of a block that is complementary to an obligation of `X`, with its symbol
+in `A`, is complementary to an obligation of `W ⊎ X`, so its occurrence is linked in `δ`. That
+link has its symbol in `A`, so its other end is not in `W`, and the link is inner: the
+occurrence is linked in the block. -/
+theorem complete_blockOf (hAB : ∀ s, A s → B s) {W : EnrichedObject κ Symbol}
+    (hW : W.Avoids A) {δ : Interaction (κ ⊕ ι)} (hδ : (W.union X).Accepted B δ) {s : Nat}
+    (hs : IsInr δ s) : X.Complete A (blockOf W.values X.values A δ s) := by
+  have hδa : δ.Admissible (direct W.values X.values) B := by
+    rw [← values_union_eq_direct]
+    exact hδ.admissible
+  intro o a ho hlink
+  obtain ⟨b, p⟩ := o
+  have hb := Interaction.inst_lt_of_literal_eq_some ho
+  rw [length_blockOf hs] at hb
+  obtain ⟨m, -, hmN, hsm, rfl⟩ := getElem?_unitOf hb
+  have hoδ : δ.literal (W.union X).labels ⟨m, p⟩ = some a := by
+    unfold Interaction.literal at ho ⊢
+    rw [item_blockOf_of W.labels X.labels hs hsm p] at ho
+    rw [union_labels]
+    exact ho
+  have hlink' : (W.union X).Linkable B a := by
+    obtain ⟨hA, c, hc, hac⟩ := hlink
+    exact ⟨hAB _ hA, c, obligation_union.mpr (Or.inr hc), hac⟩
+  obtain ⟨l, hl, hol⟩ := Interaction.mem_endpoints.mp (hδ.complete _ a hoδ hlink')
+  obtain ⟨σ, hσ⟩ := literal_values_of_labels hoδ
+  rw [values_union_eq_direct] at hσ
+  have hi := inner_of_link hδa hl hol (hs.of_same hsm) hσ hlink.1
+    fun o' b' j _ hj hp hbs => by
+      have hmem : Item.literal b' ∈ W.values j := List.mem_of_getElem? hp
+      refine hW.not_mem_values hmem ?_
+      rw [hbs]
+      exact hlink.1
+  exact (mem_endpoints_blockOf hmN hsm).2 ⟨l, hl, hi, hol⟩
+
+omit [DecidableEq Symbol] in
+/-- **Each block is accepted by `X` for `A`**, so it lies in a class of `X` for `A`. -/
+theorem accepted_blockOf (hAB : ∀ s, A s → B s) {W : EnrichedObject κ Symbol}
+    (hW : W.Avoids A) {δ : Interaction (κ ⊕ ι)} (hδ : (W.union X).Accepted B δ) {s : Nat}
+    (hs : IsInr δ s) : X.Accepted A (blockOf W.values X.values A δ s) := by
+  have hδa : δ.Admissible (direct W.values X.values) B := by
+    rw [← values_union_eq_direct]
+    exact hδ.admissible
+  have hδs : δ.Solvable (direct W.values X.values) := by
+    rw [← values_union_eq_direct]
+    exact hδ.solvable
+  exact ⟨admissible_blockOf hδa hs, solvable_blockOf hδs hs, complete_blockOf hAB hW hδ hs⟩
 
 end EnrichedObject
 
