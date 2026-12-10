@@ -45,6 +45,9 @@ outside `A` may have partners in `Ψ`, and (L1\*) asks that they are not all los
   (`sameResolvents_of_keepsDirectPartners`). Under (Rig) on `C`, expansion on classes is
   one-to-one (`expandMaximalOn_injective`, by `Composition/Injectivity.lean`), and the two
   executions have the same counts (`sameCounts_of_keepsDirectPartners`).
+* `Execution.sameResolvents_of_surjective`: a map of classes onto the classes of another
+  execution, under which each class keeps its resolvent up to variants, gives the same
+  resolvents.
 * The corollary "exposed values never link", in the form needed here: an unlinked literal with a
   symbol of `A`, in an interaction structurally maximal on `A`, is complementary to no literal of
   the programme (`not_hasPartner_of_mem_unlinked`), in particular to no unlinked literal of another
