@@ -63,7 +63,7 @@ the same counts.
 
 Sources. The paper, Section 3.2 (`sec:mechanisms`): "Another constellation has two staged classes
 that expand to one class, through an automorphism of a 2-cycle: witness symmetry", and the rows of
-ES2022's Lemma 3.17 and Theorem 3.18 in its Table `tab:audit`. The constellation is that of the
+ES2022's Lemma 3.17 and Theorem 3.18 in its Table `tab:audit`. The programme is that of the
 paper's Lean reference for this sentence, `MultiplicityCounterexample.theorem3_18_fails` in the
 archive's `Calibration/MultiplicityCounterexample.lean`: "Φ = [+b(x), −b(x), +a(y)] +
 [−a(z), d(z)] + [−a(z), e(z)], with A = {a} and B = {b}". The archive counts "at least two" staged
