@@ -324,6 +324,12 @@ theorem mem_of_closed {δ : Interaction ι} (hc : ∀ m < δ.instances.length, �
     (ha : a < δ.instances.length) (hSa : S a) {m : Nat} (hm : m < δ.instances.length) : S m :=
   Reaches.closed hS ((hc a ha).symm.trans (hc m hm)) hSa
 
+/-- A set of instances is closed when every occurrence linked to one of its instances is at one
+of its instances. -/
+theorem closed_of_linked {δ : Interaction ι} {S : Nat → Prop}
+    (h : ∀ o o', δ.Linked o o' → S o.inst → S o'.inst) : ∀ l ∈ δ.links, S l.1.inst ↔ S l.2.inst :=
+  fun _ hl => ⟨h _ _ (Or.inl hl), h _ _ (Or.inr hl)⟩
+
 /-- **A connected interaction without links has one instance.** -/
 theorem length_eq_one_of_links_nil {δ : Interaction ι} (hne : δ.instances ≠ [])
     (hc : ∀ m < δ.instances.length, δ.Reaches 0 m) (hl : δ.links = []) :
@@ -446,6 +452,11 @@ def listMap (xs : List Nat) (i : Nat) : Nat :=
 theorem listMap_of_lt {xs : List Nat} {i : Nat} (h : i < xs.length) : listMap xs i = xs[i] := by
   simp [listMap, List.getElem?_eq_getElem h]
 
+@[simp] theorem listMap_cons_zero (a : Nat) (xs : List Nat) : listMap (a :: xs) 0 = a := rfl
+
+@[simp] theorem listMap_cons_succ (a : Nat) (xs : List Nat) (i : Nat) :
+    listMap (a :: xs) (i + 1) = listMap xs i := rfl
+
 /-- **An isomorphism from a list of instances.** If the distinct instances `xs` of `δ` cover it and
 have, in order, the labels of the instances of `δ₀`, the links of `δ₀` go to links of `δ`, and
 every link of `δ` is the image of a link of `δ₀`, in one order or the other, then `δ₀` is
@@ -499,6 +510,66 @@ theorem isomorphic_of_instances {δ₀ δ : Interaction ι} (xs : List Nat)
     · right
       rw [h₁, h₂, back _ hb.1, back _ hb.2]
       exact hl₀
+
+/-! ### Interactions determined by a few links -/
+
+/-- **Instances determined by their links.** Let the distinct instances `xs` of `δ` carry the links
+`L` (an end at `⟨i, k⟩` standing for position `k` of the `i`-th instance of `xs`), and let every end
+of a link of `δ` at one of these instances be an end of a link of `L`. Then, with disjoint links,
+the instances `xs` are closed under links, so in a connected interaction they are all the
+instances. -/
+theorem mem_of_local {δ : Interaction ι} (xs : List Nat) (L : List Link)
+    (hin : ∀ l ∈ L, l.1.inst < xs.length ∧ l.2.inst < xs.length)
+    (hfwd : ∀ l ∈ L, δ.Linked (l.1.relabel (listMap xs)) (l.2.relabel (listMap xs)))
+    (hlocal : ∀ o o', δ.Linked o o' → o.inst ∈ xs →
+      ∃ l ∈ L, o = l.1.relabel (listMap xs) ∨ o = l.2.relabel (listMap xs))
+    (hnd : δ.endpoints.Nodup) (hc : ∀ m < δ.instances.length, δ.Reaches 0 m)
+    {a : Nat} (ha : a ∈ xs) (ha' : a < δ.instances.length) :
+    ∀ m < δ.instances.length, m ∈ xs := by
+  have hmem : ∀ i < xs.length, listMap xs i ∈ xs := fun i hi => by
+    rw [listMap_of_lt hi]
+    exact List.getElem_mem hi
+  intro m hm
+  refine mem_of_closed hc (S := (· ∈ xs)) (closed_of_linked fun o o' h ho => ?_) ha' ha hm
+  obtain ⟨l, hl, h₀ | h₀⟩ := hlocal o o' h ho
+  · have hl' : δ.Linked o (l.2.relabel (listMap xs)) := by
+      rw [h₀]
+      exact hfwd l hl
+    rw [Linked.eq_of_linked hnd h hl']
+    exact hmem _ (hin l hl).2
+  · have hl' : δ.Linked o (l.1.relabel (listMap xs)) := by
+      rw [h₀]
+      exact (hfwd l hl).symm
+    rw [Linked.eq_of_linked hnd h hl']
+    exact hmem _ (hin l hl).1
+
+/-- **An isomorphism from a few links.** If the distinct instances `xs` of `δ` have, in order, the
+labels of the instances of `δ₀`, the links of `δ₀` go to links of `δ`, and every end of a link of
+`δ` at one of these instances is the image of an end of a link of `δ₀`, then, with disjoint links
+and connected, `δ₀` is isomorphic to `δ`. -/
+theorem isomorphic_of_local {δ₀ δ : Interaction ι} (xs : List Nat)
+    (hlen : xs.length = δ₀.instances.length) (hxs : xs.Nodup) (hne : xs ≠ [])
+    (hlabel : ∀ i < xs.length, δ.instances[listMap xs i]? = δ₀.instances[i]?)
+    (hin : ∀ l ∈ δ₀.links, l.1.inst < xs.length ∧ l.2.inst < xs.length)
+    (hfwd : ∀ l ∈ δ₀.links, δ.Linked (l.1.relabel (listMap xs)) (l.2.relabel (listMap xs)))
+    (hlocal : ∀ o o', δ.Linked o o' → o.inst ∈ xs →
+      ∃ l ∈ δ₀.links, o = l.1.relabel (listMap xs) ∨ o = l.2.relabel (listMap xs))
+    (hinδ : ∀ l ∈ δ.links, l.1.inst < δ.instances.length)
+    (hnd : δ.endpoints.Nodup) (hc : ∀ m < δ.instances.length, δ.Reaches 0 m) :
+    Isomorphic δ₀ δ := by
+  have h0 : 0 < xs.length := List.length_pos_iff.2 hne
+  have ha : listMap xs 0 ∈ xs := by
+    rw [listMap_of_lt h0]
+    exact List.getElem_mem h0
+  have ha' : listMap xs 0 < δ.instances.length := by
+    have h := hlabel 0 h0
+    rw [List.getElem?_eq_getElem (by omega : 0 < δ₀.instances.length)] at h
+    exact (List.getElem?_eq_some_iff.1 h).1
+  have hcover := mem_of_local xs δ₀.links hin hfwd hlocal hnd hc ha ha'
+  refine isomorphic_of_instances xs hlen hxs hcover hlabel hin hfwd fun l hl => ?_
+  obtain ⟨l₀, hl₀, h₀ | h₀⟩ := hlocal l.1 l.2 (Or.inl hl) (hcover _ (hinδ l hl))
+  · exact ⟨l₀, hl₀, eq_of_linked_of_mem hnd hl (hfwd l₀ hl₀) (Or.inl h₀.symm)⟩
+  · exact ⟨l₀, hl₀, (eq_of_linked_of_mem hnd hl (hfwd l₀ hl₀).symm (Or.inl h₀.symm)).symm⟩
 
 end Interaction
 
