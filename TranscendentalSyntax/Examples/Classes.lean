@@ -479,7 +479,7 @@ theorem Admissible.links_eq_nil {P : ι → Clause Symbol} {A : Symbol → Prop}
 
 /-! ### Isomorphisms from a list of instances -/
 
-/-- The map of instance numbers given by a list: `i` goes to the `i`-th entry. -/
+/-- The map of instance numbers given by a list: `i` goes to the `i`-th element of the list. -/
 def listMap (xs : List Nat) (i : Nat) : Nat :=
   (xs[i]?).getD 0
 
