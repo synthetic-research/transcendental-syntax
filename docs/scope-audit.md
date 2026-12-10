@@ -6,6 +6,7 @@ This audit compares each result the library proves for the paper with the paper'
 - **How.** Each Lean statement was read from its elaborated type, and each paper statement from the source through its label. Every entry was checked against both.
 - **Names.** Modules are paths under `TranscendentalSyntax/`, without `.lean`. Declaration names omit the prefix `TranscendentalSyntax.`; inside an entry, a name may omit the namespace given just before it.
 - **Notation.** ≃_E and ≃_# are the paper's comparisons of two executions, the same resolvents and the same counts (`Execution.SameResolvents`, `Execution.SameCounts`). ≡E and ≡N are the contextual equivalences of hiding (`EnrichedObject.ContextEquivE`, `EnrichedObject.ContextEquivN`). U is the direct execution and S the staged one.
+- **⊥R.** The library renames the roots of different clauses apart (`reconstruction.md`, §6, decision 12). The paper's ⊥R results were checked in the old library, which joined them as printed. Every ⊥R counterexample of the audit has ground terms, so it holds in both readings, and each has its twin for the roots as printed next to it.
 
 Each entry has these fields:
 
