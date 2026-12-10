@@ -17,6 +17,7 @@ import TranscendentalSyntax.Execution.Invariance
 import TranscendentalSyntax.Composition.Staging
 import TranscendentalSyntax.Composition.Expansion
 import TranscendentalSyntax.Composition.Blocks
+import TranscendentalSyntax.Composition.Contraction
 import TranscendentalSyntax.BinaryUnifierCorrespondence
 import TranscendentalSyntax.Syntax
 import TranscendentalSyntax.ConstellationIdentity
