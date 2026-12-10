@@ -1,5 +1,6 @@
 import TranscendentalSyntax.Terms.TotalExecutableUnifier
 import TranscendentalSyntax.Terms.UnificationStableStatus
+import TranscendentalSyntax.Terms.Lists
 import TranscendentalSyntax.Terms.StagedUnification
 import TranscendentalSyntax.Interactions.Literals
 import TranscendentalSyntax.Interactions.Variants
@@ -25,8 +26,11 @@ import TranscendentalSyntax.Execution.Agreement
 import TranscendentalSyntax.Execution.Trees
 import TranscendentalSyntax.Execution.Covers
 import TranscendentalSyntax.Execution.Rigidity
+import TranscendentalSyntax.Execution.Readings
 import TranscendentalSyntax.Examples.Instantiation
 import TranscendentalSyntax.Examples.Loop
+import TranscendentalSyntax.Examples.ListEncoding
+import TranscendentalSyntax.Examples.ListReading
 import TranscendentalSyntax.Sources.MLL
 import TranscendentalSyntax.Sources.RankedTerms
 import TranscendentalSyntax.Sources.ES2022
@@ -37,6 +41,15 @@ import TranscendentalSyntax.Examples.Listing
 import TranscendentalSyntax.Examples.Consumption
 import TranscendentalSyntax.Examples.Competition
 import TranscendentalSyntax.Examples.DropOut
+import TranscendentalSyntax.Composition.Conditions
+import TranscendentalSyntax.Composition.Blocks
+import TranscendentalSyntax.Composition.Contraction
+import TranscendentalSyntax.Composition.Completeness
+import TranscendentalSyntax.Composition.Surjection
+import TranscendentalSyntax.Composition.Hiding.Enriched
+import TranscendentalSyntax.Composition.Hiding.Embedding
+import TranscendentalSyntax.Composition.Hiding.Union
+import TranscendentalSyntax.Examples.EnrichedLabels
 import TranscendentalSyntax.BinaryUnifierCorrespondence
 import TranscendentalSyntax.Syntax
 import TranscendentalSyntax.ConstellationIdentity
