@@ -1,4 +1,5 @@
 import TranscendentalSyntax.Composition.Staging
+import TranscendentalSyntax.Examples.Classes
 import TranscendentalSyntax.Examples.Listing
 import TranscendentalSyntax.Execution.Readings
 import TranscendentalSyntax.Execution.Reindexing
@@ -24,16 +25,24 @@ the examples of `Examples/` compute.
 * **An execution next to a constellation.** The translated programme of `Φ′ ⊎ Ex_A(Φ)` corresponds
   to the staged programme of `Φ′` and `Φ`, which puts the resolvent of each class of `Φ` next to
   `Φ′` (`unionExCorrespondence`); so does that of `Ex_A(Φ) ⊎ Φ′` (`exUnionCorrespondence`). A
-  correspondence of first stages gives one of staged programmes (`stagedCorrespondence`).
+  correspondence of first stages gives one of staged programmes (`stagedCorrespondence`). The
+  translated programme of `Ex_A(Φ)` alone corresponds to the resolvents of the classes of `Φ`
+  (`exCorrespondence`), and the empty constellation adds no clause (`programme_empty`,
+  `sumEmptyCorrespondence`, `emptyStagedCorrespondence`).
 * **Failures.** Two executions whose programmes correspond to programmes with different executions
   on sets differ in both readings (`not_same_of_correspondences`), and on counts when the
-  executions differ on counts (`not_same_counts_of_correspondences`).
+  executions differ on counts (`not_same_counts_of_correspondences`). An execution with a class
+  differs in both readings from one without (`not_same_of_accepted`).
 * **Tests.** ⊥fin and ⊥1 read, in each reading, the library's test of any programme that
   corresponds to the translated union (`orthogonal_fin_counts_iff_of` and its companions). ⊥R
-  implies ⊥1 (`Orthogonal.one_of_roots`), and holds on sets when every class has a variant of the
-  roots as its resolvent (`orthogonal_roots_entries_of`). A listing of a corresponding programme
-  with one class gives ⊥1 in both readings (`orthogonal_one_of_listing`); one with two classes whose
-  resolvents differ in length refutes it in both (`not_orthogonal_one_of_listing`).
+  implies ⊥1 (`Orthogonal.one_of_roots`), and holds when every class has a variant of the roots as
+  its resolvent, on sets (`orthogonal_roots_entries_of`) and, with one class, on counts
+  (`orthogonal_roots_counts_of`). The roots have no literal (`rootsFrom_noLiteral`), so ⊥R fails in
+  both readings when a class has a literal in its resolvent (`not_orthogonal_roots_of_literal`). A
+  corresponding programme with one class gives ⊥1 in both readings (`orthogonal_one_of_oneClass`,
+  `orthogonal_one_of_listing`); one with neither one class nor one resolvent refutes it in both
+  (`not_orthogonal_one_of`), as does a listing with two classes whose resolvents differ in length
+  (`not_orthogonal_one_of_listing`).
 
 No source states these results: they translate ES2022's statements for the examples.
 -/
@@ -371,6 +380,41 @@ theorem not_orthogonal_one_of_listing (r : Reading) (hA : OpClosed A)
       rw [orthogonal_one_counts_iff_of hA hS C]
       refine L.not_oneClass (k := k) (k' := k') fun e => h ?_
       rw [e]
+
+omit [DecidableEq Symbol] in
+/-- The roots are terms only. -/
+theorem rootsFrom_noLiteral {ι : Type v} (P : ι → Clause Symbol) :
+    ∀ (n : Nat) (L : List ι), (_root_.TranscendentalSyntax.rootsFrom P n L).NoLiteral
+  | _, [] => fun _ h => absurd h List.not_mem_nil
+  | n, i :: L => fun x hx => by
+    rcases List.mem_append.1 hx with hx | hx
+    · obtain ⟨y, hy, rfl⟩ := List.mem_map.1 hx
+      have hterm := (List.mem_filter.1 hy).2
+      cases y with
+      | term t => rfl
+      | literal a => cases hterm
+    · exact rootsFrom_noLiteral P (n + 1) L x hx
+
+/-- **⊥R fails in both readings** when a programme that corresponds to the union has an accepted
+interaction whose resolvent has a literal: the roots are terms only (`rootsFrom_noLiteral`), and a
+variant of a clause without literals has none. -/
+theorem not_orthogonal_roots_of_literal (r : Reading) (hA : OpClosed A)
+    (hS : underlyingSymbols A = S) (C : Correspondence (programme (union Φ₁ Φ₂)) Q S .maximal)
+    {δ : Interaction κ} (hδ : δ.Accepted Q S .maximal) (hlit : ¬ (δ.resolvent Q).NoLiteral) :
+    ¬ Orthogonal r .roots A Φ₁ Φ₂ := by
+  intro h
+  have he : Orthogonal .entries .roots A Φ₁ Φ₂ := by
+    cases r with
+    | entries => exact h
+    | counts =>
+      obtain ⟨L, hL, hs⟩ := h
+      exact ⟨L, hL, hs.entries⟩
+  subst hS
+  rw [orthogonal_roots_entries_iff hA] at he
+  obtain ⟨L, -, -, hall⟩ := he
+  rw [← programme_union] at hall
+  exact hlit (((C.resolvent_invFun δ hδ).symm.trans (hall _ (C.accepted_invFun δ hδ))).noLiteral
+    (rootsFrom_noLiteral _ 0 L))
 
 end Tests
 
