@@ -32,6 +32,12 @@ import TranscendentalSyntax.Examples.Instantiation
 import TranscendentalSyntax.Examples.Loop
 import TranscendentalSyntax.Examples.ListEncoding
 import TranscendentalSyntax.Examples.ListReading
+import TranscendentalSyntax.Examples.Classes
+import TranscendentalSyntax.Examples.Shapes
+import TranscendentalSyntax.Examples.Cycles
+import TranscendentalSyntax.Examples.Eligibility
+import TranscendentalSyntax.Examples.WitnessSymmetry
+import TranscendentalSyntax.Examples.StagingBySymbols
 import TranscendentalSyntax.Sources.MLL
 import TranscendentalSyntax.Sources.RankedTerms
 import TranscendentalSyntax.Sources.ES2022
@@ -42,6 +48,7 @@ import TranscendentalSyntax.Examples.Listing
 import TranscendentalSyntax.Examples.Consumption
 import TranscendentalSyntax.Examples.Competition
 import TranscendentalSyntax.Examples.DropOut
+import TranscendentalSyntax.Examples.ClosedCompetition
 import TranscendentalSyntax.Composition.Conditions
 import TranscendentalSyntax.Composition.Blocks
 import TranscendentalSyntax.Composition.Contraction
@@ -58,6 +65,8 @@ import TranscendentalSyntax.Composition.Hiding.Adequacy
 import TranscendentalSyntax.Composition.Hiding.Algebra
 import TranscendentalSyntax.Composition.Hiding.PreExecution
 import TranscendentalSyntax.Composition.Hiding.Rigidity
+import TranscendentalSyntax.Composition.Hiding.Objects
+import TranscendentalSyntax.Composition.Hiding.Coherence
 import TranscendentalSyntax.Examples.EnrichedLabels
 import TranscendentalSyntax.Examples.OnlyRenames
 import TranscendentalSyntax.Composition.Injectivity
