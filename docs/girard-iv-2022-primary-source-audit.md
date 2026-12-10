@@ -1,5 +1,7 @@
 # Girard IV: behaviour, visibility and the limits of system-free logical adequation
 
+> **Archive.** Notes, scripts and Lean code that this note cites and that are no longer in the repository are kept at the archive tag [`pre-reconstruction`](https://github.com/synthetic-research/transcendental-syntax/tree/pre-reconstruction), and its links to them point there.
+
 **Primary-source audit · 20 October 2026**
 
 **Version pinned:** Jean-Yves Girard, [*Transcendental Syntax IV: Logic Without Systems*](https://girard.perso.math.cnrs.fr/trsy4.pdf), **author-hosted PDF dated 24 January 2022**, 25 PDF pages including references, §§1–5 and Appendix A. The work also has a **2020 LNCS publication**; this study checks the **2022 author-hosted revision**, not an unverified word-for-word identity with the 2020 chapter. Page references below are the printed PDF page numbers (equal to 1-based PDF pages in this file).

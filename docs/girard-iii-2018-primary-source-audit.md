@@ -1,5 +1,7 @@
 # Girard, *Transcendental Syntax III: Equality*: primary-source audit
 
+> **Archive.** Notes, scripts and Lean code that this note cites and that are no longer in the repository are kept at the archive tag [`pre-reconstruction`](https://github.com/synthetic-research/transcendental-syntax/tree/pre-reconstruction), and its links to them point there.
+
 **20 October 2026 · Primary source:** Jean-Yves Girard, [*Transcendental Syntax III: Equality*](https://girard.perso.math.cnrs.fr/trsy3.pdf), 25 February 2018, author's 21-page PDF, §§1–6.2.
 
 **Research governance:** #99 tracks direct primary-source reading; #58 remains the **sole canonical theorem/counterexample research-priority tracker**; #30 records proved source-version discrepancies/errata; #17 tracks Lean theorem-to-source correspondence. Girard I and II are under source review in PRs #100 and #101.
@@ -70,7 +72,7 @@ Girard says substitutions of non-animist stars preserve their classification as 
 
 **Source-level loss-of-information warning:** a decomposition `C=V+M` does **not** in general reconstruct `C`, because **nontrivial coherences may connect its vehicle and mould** (§4.1, p. 11). Treat independent storage of `V` and `M` as a candidate *inadequate interface*, not as a proved equivalent representation; a concrete source-admissible distinguishing context is left for #64.
 
-Terminology caution: Girard III's *subjective* syntax cannot simply be equated with Eng's thesis's **recursive underlying erasure** or its §49.50 **exposed inner polarity**. Similar words do not establish equivalence of operational definitions; compare the existing direct [staged-colour audit](girard-staged-colour-erasure-source-trace.md).
+Terminology caution: Girard III's *subjective* syntax cannot simply be equated with Eng's thesis's **recursive underlying erasure** or its §49.50 **exposed inner polarity**. Similar words do not establish equivalence of operational definitions; compare the existing direct [staged-colour audit](https://github.com/synthetic-research/transcendental-syntax/blob/pre-reconstruction/docs/girard-staged-colour-erasure-source-trace.md).
 
 ## 5. Consistency and cut preservation (§§4.2–4.4, pp. 11–14)
 

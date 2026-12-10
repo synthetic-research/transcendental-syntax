@@ -2,7 +2,7 @@
 
 *Design, 9 December 2026, from `main` at `5991ff9d`. On the same day the user approved it and asked for the rebuild to go ahead without further confirmation.*
 
-On 9 December 2026 the user decided to rebuild the Lean library in plain mathematical language before rewriting the paper. This note is the design: what the objects are, what must be proved again, and how the change happens. It replaces the migration plan of [the architecture document](architecture.md). That plan moves modules into theories without reconsidering their definitions, and its module moves (steps M1–M6) have not started.
+On 9 December 2026 the user decided to rebuild the Lean library in plain mathematical language before rewriting the paper. This note is the design: what the objects are, what must be proved again, and how the change happens. It replaces the migration plan of [the architecture document](https://github.com/synthetic-research/transcendental-syntax/blob/pre-reconstruction/docs/architecture.md). That plan moves modules into theories without reconsidering their definitions, and its module moves (steps M1–M6) have not started.
 
 Marks: **[Lean]** proved in the library; **[hand]** proved by hand in #58 notes or the paper; **[to do]** to be proved.
 

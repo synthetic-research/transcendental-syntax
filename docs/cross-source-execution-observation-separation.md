@@ -1,5 +1,7 @@
 # Cross-source execution and observational separation
 
+> **Archive.** Notes, scripts and Lean code that this note cites and that are no longer in the repository are kept at the archive tag [`pre-reconstruction`](https://github.com/synthetic-research/transcendental-syntax/tree/pre-reconstruction), and its links to them point there.
+
 **20 October 2026 — primary-source comparative study, tracking #99**
 
 **Scientific result:** The four execution contracts cannot be silently identified. Two minimal counterexamples separate (a) strong-normalization and diagram correctness across editions, and (b) the 2022 finite/one/root observational poles. They do not assume or repair any disputed fusion theorem. This study adds independently checked mathematics and does **not** certify all published proofs or a new Lean theorem.
@@ -84,7 +86,7 @@ These examples also explain why "no output" cannot automatically be equated to "
 
 ## 6. Reproducibility and research boundary
 
-Companion **scripts/cross_source_contract_microcheck.py** checks the five zero-link cases, the strictness of the poles, the empty-star filter, the two complementary ports and the small closed-graph argument. It is a **bounded diagnostic**, not a general diagram enumerator, unifier or Lean theorem.
+Companion **[scripts/cross_source_contract_microcheck.py](https://github.com/synthetic-research/transcendental-syntax/blob/pre-reconstruction/scripts/cross_source_contract_microcheck.py)** checks the five zero-link cases, the strictness of the poles, the empty-star filter, the two complementary ports and the small closed-graph argument. It is a **bounded diagnostic**, not a general diagram enumerator, unifier or Lean theorem.
 
 For #58's future *contextual adequacy* gate, fix a source-indexed interface I, a **specific set of allowed contexts T**, and an observation O among the distinct published poles, then test:
 

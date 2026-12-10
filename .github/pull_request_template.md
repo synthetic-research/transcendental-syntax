@@ -1,4 +1,5 @@
-<!-- See docs/research-workflow.md. Replace each comment with your answer. -->
+<!-- Replace each comment with your answer. The headings are explained in docs/research-workflow.md at the archive tag pre-reconstruction:
+https://github.com/synthetic-research/transcendental-syntax/blob/pre-reconstruction/docs/research-workflow.md -->
 
 ## Target
 
