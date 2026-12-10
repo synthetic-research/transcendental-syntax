@@ -1,4 +1,4 @@
-import TranscendentalSyntax.Composition.Hiding.SymmetricFiniteness
+import TranscendentalSyntax.Composition.Hiding.SymmetricPresentations
 import TranscendentalSyntax.Composition.Hiding.SymmetricEligibility
 
 /-!
