@@ -1,3 +1,4 @@
+import TranscendentalSyntax.Composition.Conditions
 import TranscendentalSyntax.Composition.Expansion
 import TranscendentalSyntax.Execution.Completion
 import TranscendentalSyntax.Interactions.Connectivity
@@ -21,11 +22,11 @@ on Lean declarations: when `δ` is admissible on `C ⊇ A`, each block is admiss
 (`admissible_blockOf`), and it is solvable when `δ` is (`solvable_blockOf`). It is complete
 
 * for closure on `A`, when `δ` is complete for closure on `C` and no literal of `Ψ'` has a
-  symbol of `A` (`complete_blockOf_closed`);
+  symbol of `A` (`Private`; `complete_blockOf_closed`);
 * for structural maximality on `A`, when `δ` is structurally maximal on `C` and no literal of
   `Ψ` with a symbol of `A` is complementary both to a literal of `Ψ` and to a literal of
   `Ψ'`: the paper's condition (Sep) of Definition 4.3 (`def:conditions`), restricted to the
-  symbols of `A` (`complete_blockOf_maximal`).
+  symbols of `A` (`Separated`; `complete_blockOf_maximal`).
 
 The paper states item 1 for its star bracketing, where `A` and `C` both hold of every
 symbol. Here `A ⊆ C`: links of `δ` between two instances of `Ψ` on symbols outside `A` are
@@ -678,9 +679,8 @@ private theorem complete_blockOf_of {c : Completion}
   exact (mem_endpoints_blockOf hmN hsm).2 ⟨l, hl, hi, hol⟩
 
 /-- Under closure, each block is complete on `A` when no literal of the rest has a symbol
-of `A`. -/
-theorem complete_blockOf_closed (hAC : ∀ x, A x → C x)
-    (hpriv : ∀ j (p : Nat) (b : Literal Symbol), (Ψ' j)[p]? = some (.literal b) → ¬ A b.symbol)
+of `A` (`Private`). -/
+theorem complete_blockOf_closed (hAC : ∀ x, A x → C x) (hpriv : Private Ψ' A)
     (hδ : δ.Admissible (direct Ψ' Ψ) C) (hc : δ.Complete (direct Ψ' Ψ) C .closed) {s : Nat}
     (hs : IsInr δ s) : (blockOf Ψ' Ψ A δ s).Complete Ψ A .closed := by
   refine complete_blockOf_of hδ hc hs fun o a _ _ hr => ⟨hAC _ hr, hr, ?_⟩
@@ -688,11 +688,9 @@ theorem complete_blockOf_closed (hAC : ∀ x, A x → C x)
   exact hpriv j o'.pos b hp (hbs ▸ hr)
 
 /-- Under structural maximality, each block is complete on `A` under the condition (Sep)
-restricted to `A`: no literal of the first stage with a symbol of `A` is complementary both
-to a literal of the first stage and to a literal of the rest. -/
-theorem complete_blockOf_maximal (hAC : ∀ x, A x → C x)
-    (hsep : ∀ i (p : Nat) (a : Literal Symbol), (Ψ i)[p]? = some (.literal a) → A a.symbol →
-      HasPartner Ψ a → HasPartner Ψ' a → False)
+restricted to `A` (`Separated`): no literal of the first stage with a symbol of `A` is
+complementary both to a literal of the first stage and to a literal of the rest. -/
+theorem complete_blockOf_maximal (hAC : ∀ x, A x → C x) (hsep : Separated Ψ' Ψ A)
     (hδ : δ.Admissible (direct Ψ' Ψ) C) (hc : δ.Complete (direct Ψ' Ψ) C .maximal) {s : Nat}
     (hs : IsInr δ s) : (blockOf Ψ' Ψ A δ s).Complete Ψ A .maximal := by
   refine complete_blockOf_of hδ hc hs fun o a ho hinr hr => ?_

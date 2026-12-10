@@ -28,6 +28,7 @@ import TranscendentalSyntax.Sources.ES2022
 import TranscendentalSyntax.Sources.Correspondence
 import TranscendentalSyntax.Composition.Staging
 import TranscendentalSyntax.Composition.Expansion
+import TranscendentalSyntax.Composition.Conditions
 import TranscendentalSyntax.Composition.Blocks
 import TranscendentalSyntax.Composition.Contraction
 import TranscendentalSyntax.BinaryUnifierCorrespondence
