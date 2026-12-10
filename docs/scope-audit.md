@@ -258,7 +258,7 @@ For the rewrite. None of these affects a result.
 - **Hypotheses.** None beyond the paper's. The source premises are proved: the witnesses are ground, and the third party links nothing outside itself or is empty.
 - **Completion.** Structural maximality. Under closure only 𝒜′ is computed: on symbol c it still separates the bracketings on counts and not on sets (`Examples/ClosedCompetition`).
 - **Observation.** 𝒜 and ℬ in both readings; 𝒜′ on counts only, since the two sides agree on sets.
-- **Compared with the paper.** More general. The row theorems check every condition, and the source refutations hold for op-closed selections, which implies they hold as printed (`Theorem520.opClosed`).
+- **Compared with the paper.** More general. The row theorems check every condition, and the source refutations hold for op-closed selections, which implies they hold as printed (`ES2022.Theorem520.opClosed`).
 - **Evidence.** Lean. The readings of ES2022's Definition 3.15 and the thesis's §64.7 are by hand: walks with at least one edge, with the n-ary set computed inside the union.
 - **For the rewrite.** Counterexamples to associativity: consumption, competition and drop-out. The source statements go to the audit appendix. Under closure only 𝒜′ is computed in Lean. By hand, the drop-out of ℬ disappears under closure, and the consumption of Example 3.5(1) becomes competition (C1). Lean witnesses would let the paper present consumption and drop-out as effects of structural maximality.
 
@@ -282,7 +282,7 @@ For the rewrite. None of these affects a result.
   - `Examples.Eligibility.direct_maximal`: one class, [d]. `staged_maximal`: exactly three classes, [+e(a)], [−e(b)] and [d].
   - `Examples.Irredundance.BothFailByInstantiation.row`.
 - **Hypotheses.** None beyond the paper's. The premises are proved: Φa and Φb are ground, and no ray of one is dual to a ray of the other.
-- **Completion.** Structural maximality. Under closure both sides have the single class [d] (`direct_closed`, `staged_closed`).
+- **Completion.** Structural maximality. Under closure both sides have the single class [d] (`Examples.Eligibility.direct_closed`, `staged_closed`).
 - **Observation.** ⊥1 and ⊥R in both readings, and the classes and resolvents of both sides.
 - **Compared with the paper.** More general: S has exactly three classes, the failure holds in both readings, and row 4's conditions are checked.
 - **Evidence.** Lean. The readings of the premises are by hand.
@@ -332,8 +332,8 @@ For the rewrite. None of these affects a result.
 - **Lean.**
   - `ES2022.ColourBracketing.not_theorem318` and `not_theorem6410`, for every reading.
   - `Examples.StagingBySymbols.first_maximal`, `staged_maximal` (two classes) and `direct_maximal` (none).
-- **Hypotheses.** None beyond the paper's. The premise holds by `noSharedVariables_empty`.
-- **Completion.** Structural maximality. Under closure neither side has a class (`staged_closed`, `direct_closed`), so nothing fails.
+- **Hypotheses.** None beyond the paper's. The premise holds by `ES2022.noSharedVariables_empty`.
+- **Completion.** Structural maximality. Under closure neither side has a class (`Examples.StagingBySymbols.staged_closed`, `direct_closed`), so nothing fails.
 - **Observation.** Both readings.
 - **Compared with the paper.** Same; the thesis's Theorem 64.10 fails as well.
 - **Evidence.** Lean.
@@ -498,7 +498,7 @@ For the rewrite. None of these affects a result.
   - `Staging.sameResolvents_bracketings_of_locatedLinear`: associativity on sets.
   - `Staging.sameCounts_bracketings_of_locatedLinear`: associativity on counts, when the union has finitely many classes.
   - `Orthogonal.trefoil_*_of_locatedLinear` and `adjunction_*_of_locatedLinear`: ⊥fin and ⊥1, on sets and on counts.
-  - The sketch's steps: `AtMostOnePartner.separated`, `Located.keepsEachPartner`, `Located.everyClauseInClass`, `ConditionsHold.rigid_of_finiteClasses_direct`.
+  - The sketch's steps: `AtMostOnePartner.separated`, `Located.keepsEachPartner`, `Located.everyClauseInClass`, `Staging.ConditionsHold.rigid_of_finiteClasses_direct`.
 - **Hypotheses.** Every stage is on A. One pattern per symbol replaces the old condition on locations.
 - **Completion.** Structural maximality.
 - **Observation.** Sets and counts, for ⊥fin and ⊥1.
@@ -833,7 +833,7 @@ The paper states none of these. They come from the design note's §4.2. Each ent
 - **Hypotheses.** A ⊆ C, and `Private Ψ' A`.
 - **Completion.** Closure.
 - **Observation.** Maps of classes, trees, counts, and ⊥fin and ⊥1 in both readings.
-- **Compared with the paper.** New. "Finitely many over each direct class" follows from `exists_list_of_expandClosed_eq` and surjectivity; no single theorem states it. The design note's "closure removes (Sep), (L1) and (L2)" overstates the result: privacy takes their place, and with one selection for both stages privacy is degenerate. So these results concern a first stage on symbols private to the clauses executed first, as in hiding, and not the paper's star bracketing on every symbol.
+- **Compared with the paper.** New. "Finitely many over each direct class" follows from `Staging.exists_list_of_expandClosed_eq` and surjectivity; no single theorem states it. The design note's "closure removes (Sep), (L1) and (L2)" overstates the result: privacy takes their place, and with one selection for both stages privacy is degenerate. So these results concern a first stage on symbols private to the clauses executed first, as in hiding, and not the paper's star bracketing on every symbol.
 - **Evidence.** Lean.
 - **For the rewrite.** Core theorem in the hiding setting, with the invariance of ⊥fin and ⊥1 as a corollary.
 
