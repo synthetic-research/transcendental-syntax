@@ -17,7 +17,9 @@ given resolvent and identify them up to isomorphism.
   of such a list of length `n` for `E = (Clause.Variant · η)`, and "exactly `n` classes" the case
   `E = fun _ => True` (`Execution.ListsClasses.oneClass` relates `n = 1` to `Execution.OneClass`).
   A list for a weaker property restricts to one for a stronger property that is invariant under
-  variants (`Execution.ListsClasses.restrict`).
+  variants (`Execution.ListsClasses.restrict`). For `E = fun _ => True`, a list is a listing of
+  `Examples/Listing.lean` by its positions (`Execution.ListsClasses.listing`), and a listing by
+  `Fin n` gives a list (`Execution.Listing.listsClasses`).
 * **The class of a representative.** A class whose representative is isomorphic to an accepted
   interaction is the class of that interaction (`Execution.eq_mk_of_isomorphic`).
 * **Ground clauses** (`Clause.Ground`): no substitution changes them, and a clause is a variant of a
@@ -239,6 +241,38 @@ theorem ListsClasses.restrict {L L' : List (Interaction ι)} (h : ListsClasses P
   complete δ hδ hE := by
     obtain ⟨δ', hδ', ⟨e⟩⟩ := h.complete δ hδ (hEE' _ hE)
     exact ⟨δ', hout δ' hδ' (hE' _ _ (e.resolvent_variant P) hE), ⟨e⟩⟩
+
+/-- **A list of all the classes is a listing**, by the positions of the list. -/
+def ListsClasses.listing {L : List (Interaction ι)} (h : ListsClasses P A c (fun _ => True) L) :
+    Listing P A c (Fin L.length) where
+  classes k := L[k]
+  accepted k := h.accepted _ (List.getElem_mem k.2)
+  distinct k k' hk := by
+    have hp := List.pairwise_iff_getElem.1 h.pairwise
+    rcases Nat.lt_trichotomy k k' with hlt | heq | hlt
+    · exact absurd hk (hp k k' k.2 k'.2 hlt)
+    · exact Fin.ext heq
+    · exact absurd hk.symm (hp k' k k'.2 k.2 hlt)
+  exhaustive δ hδ := by
+    obtain ⟨δ', hδ', hiso⟩ := h.complete δ hδ trivial
+    obtain ⟨k, hk, rfl⟩ := List.mem_iff_getElem.1 hδ'
+    exact ⟨⟨k, hk⟩, hiso⟩
+
+/-- **A listing by `Fin n` gives a list of all the classes.** -/
+theorem Listing.listsClasses {n : Nat} (l : Listing P A c (Fin n)) :
+    ListsClasses P A c (fun _ => True) (List.ofFn l.classes) where
+  accepted δ hδ := by
+    obtain ⟨k, rfl⟩ := List.mem_ofFn.1 hδ
+    exact l.accepted k
+  resolvent _ _ := trivial
+  pairwise := List.pairwise_iff_getElem.2 fun i j _ _ hij hk => by
+    simp only [List.getElem_ofFn] at hk
+    have := congrArg Fin.val (l.distinct _ _ hk)
+    simp only at this
+    omega
+  complete δ hδ _ := by
+    obtain ⟨k, hk⟩ := l.exhaustive δ hδ
+    exact ⟨l.classes k, List.mem_ofFn.2 ⟨k, rfl⟩, hk⟩
 
 omit [DecidableEq Symbol] in
 /-- **The class of a representative.** If the representative of a class is isomorphic to an
