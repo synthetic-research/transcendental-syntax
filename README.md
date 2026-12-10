@@ -44,7 +44,7 @@ Each module's header states what it proves and under which hypotheses. `Terms/` 
 
 ## The archive
 
-The tag [`pre-reconstruction`](https://github.com/synthetic-research/transcendental-syntax/tree/pre-reconstruction), on commit `5991ff9d`, keeps the repository as it was before the reconstruction: 946 modules in three libraries (`TranscendentalSyntax`, `Calibration` and `Experiments`), its documents, its ledgers and its research scripts. The paper cites that commit, and everything proved there stays checkable there:
+The tag [`pre-reconstruction`](https://github.com/synthetic-research/transcendental-syntax/tree/pre-reconstruction), on commit `5991ff9d`, keeps the repository as it was before the reconstruction: 946 modules in three libraries (`TranscendentalSyntax`, `Calibration` and `Experiments`), its documents, its ledgers and its research scripts. The paper's version at `347cc8c3` cites that commit, and everything proved there stays checkable there:
 
 ```sh
 git checkout pre-reconstruction
