@@ -20,9 +20,11 @@ with `a` and `b` selected and `c ≠ d` constants, let `δ₀` be the interactio
   (`exists_strict_extension`, by `complete_maximal_iff`).
 * It is complete for `Completion.all` and for no other completion (`complete_iff`).
 
-So the order of structural maximality ignores solvability. Executing `a` first gives the resolvent
-`[+b(c)]`, which is no longer complementary to `−b(d)`: the literal stops being required. This is
-the loss the paper calls instantiation; staging is not formalised here.
+So the order of structural maximality ignores solvability. On the symbols `{a}` alone, `δ₀` is
+accepted for every completion (`accepted_on_a`), and its resolvent is `[+b(c)]` up to renaming
+(`resolvent_variant`), which is not complementary to `−b(d)` (`not_complementary_resolvent`).
+Executing `a` first, the literal `+b(…)` therefore stops being required: this is the loss the paper
+calls instantiation. Staging itself is not formalised here.
 
 Sources. The paper, after its Fact 2.10 (`fact:sat`, item F32): "Saturation is thus decided on
 templates, before and independently of correctness: a diagram is not saturated as soon as a free
@@ -215,6 +217,46 @@ theorem complete_iff (hb : A .b) (c : Completion) : δ₀.Complete Φ A c ↔ c 
   | closed =>
       exact ⟨fun h => absurd (h ⟨0, 1⟩ plusB rfl hb) (by decide), fun h => nomatch h⟩
   | maximal => exact ⟨fun h => absurd h (not_complete_maximal hb), fun h => nomatch h⟩
+
+/-- On the symbols `{a}` alone, `δ₀` is accepted for every completion: `+b(X)` is not
+required. -/
+theorem accepted_on_a (c : Completion) : δ₀.Accepted Φ (· = .a) c where
+  admissible := admissible rfl
+  solvable := solvable
+  complete := by
+    intro o x hx hreq
+    by_cases hunl : o ∈ δ₀.endpoints
+    · exact hunl
+    · obtain ⟨-, rfl⟩ := unlinked_literal hx hunl
+      have hA : plusB.symbol = Sym.a := by
+        cases c with
+        | all => exact hreq.elim
+        | closed => exact hreq
+        | maximal => exact hreq.1
+      exact absurd hA (by decide)
+
+/-- The resolvent of `δ₀` is `[+b(c)]`, up to renaming. -/
+theorem resolvent_variant :
+    Clause.Variant (δ₀.resolvent Φ) [.literal ⟨.pos, .b, .symbol .c⟩] := by
+  have hν : Principal (δ₀.equations Φ)
+      (compose (Term.single (slot 0 0) (.symbol .c)) Term.var) := by
+    rw [equations_δ₀]
+    have hd : Derivation [(Term.var (slot 0 0), Term.symbol Sym.c)]
+        (compose (Term.single (slot 0 0) (.symbol .c)) Term.var) :=
+      Derivation.eliminate (eqs := []) _ _ trivial Derivation.empty
+    exact hd.principal
+  obtain ⟨μ, hμ⟩ := solvable_iff_unifier.mp solvable
+  have hres : δ₀.resolvent Φ = δ₀.resolventWith Φ μ := by
+    simp [resolvent, hμ]
+  rw [hres]
+  exact (resolventWith_variant (unifier_principal hμ) hν).trans
+    (Clause.Variant.of_perm (List.Perm.of_eq rfl))
+
+/-- `+b(c)` is not complementary to `−b(d)`. -/
+theorem not_complementary_resolvent :
+    ¬ Literal.Complementary ⟨.pos, .b, .symbol .c⟩ minusB := by
+  rintro ⟨-, -, ρ, τ, h⟩
+  exact nomatch h
 
 end Instantiation
 
