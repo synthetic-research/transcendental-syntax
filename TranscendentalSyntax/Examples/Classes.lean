@@ -1,3 +1,4 @@
+import TranscendentalSyntax.Execution.Covers
 import TranscendentalSyntax.Execution.Invariance
 import TranscendentalSyntax.Execution.Trees
 import TranscendentalSyntax.Examples.Listing
@@ -119,6 +120,28 @@ theorem Variant.noLiteral {r η : Clause Symbol} (h : Variant r η) (hη : η.No
   obtain ⟨y, hy, rfl⟩ := List.mem_map.1 hx'
   rw [Item.literal?_subst, hη y hy]
   rfl
+
+/-- The clause is, up to order, two terms: one satisfying `F` and one satisfying `G`. For
+instance, one term headed by `d` and one headed by `e`. -/
+def TwoTerms (F G : Term Symbol → Prop) (r : Clause Symbol) : Prop :=
+  ∃ t t', F t ∧ G t' ∧ r.Perm [.term t, .term t']
+
+theorem TwoTerms.noLiteral {F G : Term Symbol → Prop} {r : Clause Symbol} (h : TwoTerms F G r) :
+    r.NoLiteral := by
+  obtain ⟨t, t', -, -, hp⟩ := h
+  intro x hx
+  have hx' := hp.subset hx
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hx'
+  rcases hx' with rfl | rfl <;> rfl
+
+/-- **Two terms, kept by variants**, when `F` and `G` are kept by substitution. -/
+theorem TwoTerms.of_variant {F G : Term Symbol → Prop} (hF : ∀ t ρ, F t → F (t.subst ρ))
+    (hG : ∀ t ρ, G t → G (t.subst ρ)) {r r' : Clause Symbol} (h : Variant r r')
+    (h' : TwoTerms F G r') : TwoTerms F G r := by
+  obtain ⟨t, t', hFt, hGt', hp⟩ := h'
+  obtain ⟨σ, hσ⟩ := h.2
+  refine ⟨t.subst σ, t'.subst σ, hF _ _ hFt, hG _ _ hGt', hσ.symm.trans ?_⟩
+  exact hp.map (Item.subst σ)
 
 end Clause
 
@@ -604,6 +627,121 @@ theorem isomorphic_of_local {δ₀ δ : Interaction ι} (xs : List Nat)
   obtain ⟨l₀, hl₀, h₀ | h₀⟩ := hlocal l.1 l.2 (Or.inl hl) (hcover _ (hinδ l hl))
   · exact ⟨l₀, hl₀, eq_of_linked_of_mem hnd hl (hfwd l₀ hl₀) (Or.inl h₀.symm)⟩
   · exact ⟨l₀, hl₀, (eq_of_linked_of_mem hnd hl (hfwd l₀ hl₀).symm (Or.inl h₀.symm)).symm⟩
+
+/-! ### One instance -/
+
+/-- **An interaction isomorphic to a single instance is that single instance.** -/
+theorem eq_single_of_isomorphic {s : ι} {δ : Interaction ι} (h : Isomorphic (single s) δ) :
+    δ = single s := by
+  obtain ⟨e⟩ := h
+  have hlen : δ.instances.length = 1 := by
+    have := e.instances_length_eq
+    simpa [single] using this.symm
+  have hl : δ.links = [] := List.eq_nil_iff_forall_not_mem.2 fun l hl => by
+    rcases e.links_bwd l hl with h | h <;> simp [single] at h
+  have h0 : e.toFun 0 = 0 := by
+    have := e.toFun_lt 0 (by simp [single])
+    omega
+  have hlab := e.label 0 (by simp [single])
+  rw [h0] at hlab
+  obtain ⟨x, hx⟩ : ∃ x, δ.instances = [x] := by
+    match hδ : δ.instances, hlen with
+    | [x], _ => exact ⟨x, rfl⟩
+  rw [hx] at hlab
+  simp only [single, List.getElem?_cons_zero, Option.some.injEq] at hlab
+  cases δ
+  simp only at hx hl
+  subst hx hl hlab
+  rfl
+
+/-- **Isomorphisms keep a common label.** -/
+theorem labels_of_isomorphic {δ δ' : Interaction ι} {i₀ : ι} (h : Isomorphic δ δ')
+    (hl : ∀ m < δ.instances.length, δ.instances[m]? = some i₀) :
+    ∀ m < δ'.instances.length, δ'.instances[m]? = some i₀ := by
+  obtain ⟨e⟩ := h
+  intro m hm
+  rw [← e.symm.label m hm]
+  exact hl _ (e.symm.toFun_lt m hm)
+
+/-- **The resolvent of two unlinked occurrences.** -/
+theorem resolventWith_of_unlinked_pair {P : ι → Clause Symbol} {δ : Interaction ι}
+    {o₁ o₂ : Occurrence} (hu : δ.unlinked P = [o₁, o₂]) {x₁ x₂ : Item Symbol}
+    (h₁ : δ.item P o₁ = some x₁) (h₂ : δ.item P o₂ = some x₂) (μ : Nat → Term Symbol) :
+    δ.resolventWith P μ =
+      [(x₁.rename (slot o₁.inst)).subst μ, (x₂.rename (slot o₂.inst)).subst μ] := by
+  simp only [resolventWith, hu, List.filterMap_cons, List.filterMap_nil, h₁, h₂, Option.map_some]
+
+/-! ### Two caps -/
+
+/-- **Two caps.** Let `F` and `G` be properties of terms that substitution keeps and no term has
+both. Let every literal of an admissible interaction be linked, and every term occur at position
+`1` of an instance of `sf`, satisfying `F`, or of `sg`, satisfying `G`, where position `1` of
+`sf` and of `sg` holds a term. If the resolvent is a term satisfying `F` and one satisfying `G`,
+then `sf` and `sg` have exactly one instance each. -/
+theorem caps_of_twoTerms {P : ι → Clause Symbol} {A : Symbol → Prop} {δ : Interaction ι}
+    {μ : Nat → Term Symbol} {F G : Term Symbol → Prop} (hF : ∀ t ρ, F t → F (t.subst ρ))
+    (hG : ∀ t ρ, G t → G (t.subst ρ)) (hFG : ∀ t, F t → ¬ G t) {sf sg : ι} (hne : sf ≠ sg)
+    (hδ : δ.Admissible P A) (hlit : ∀ o x, δ.literal P o = some x → o ∈ δ.endpoints)
+    (hterm : ∀ o t, δ.item P o = some (.term t) →
+      (δ.instances[o.inst]? = some sf ∧ o.pos = 1 ∧ F t) ∨
+        (δ.instances[o.inst]? = some sg ∧ o.pos = 1 ∧ G t))
+    (hcap : ∀ s, (s = sf ∨ s = sg) → ∃ t, (P s)[1]? = some (.term t))
+    (hres : Clause.TwoTerms F G (δ.resolventWith P μ)) :
+    ∃ mf mg : Nat, δ.instances[mf]? = some sf ∧ δ.instances[mg]? = some sg ∧
+      (∀ m : Nat, δ.instances[m]? = some sf → m = mf) ∧
+      (∀ m : Nat, δ.instances[m]? = some sg → m = mg) := by
+  obtain ⟨t, t', hFt, hGt', hp⟩ := hres
+  have hlen : (δ.unlinked P).length = 2 := by
+    rw [← length_resolventWith P δ μ, hp.length_eq]
+    rfl
+  -- an item of the resolvent comes from a term at a cap
+  have hsrc : ∀ x ∈ δ.resolventWith P μ, ∃ o ∈ δ.unlinked P, ∃ t₀, x = .term
+      ((t₀.subst fun y => .var (slot o.inst y)).subst μ) ∧
+      ((δ.instances[o.inst]? = some sf ∧ o.pos = 1 ∧ F t₀) ∨
+        (δ.instances[o.inst]? = some sg ∧ o.pos = 1 ∧ G t₀)) := by
+    intro x hx
+    obtain ⟨o, ho, y, hy, rfl⟩ := mem_resolventWith.1 hx
+    obtain ⟨-, hn⟩ := mem_unlinked_iff.1 ho
+    cases y with
+    | literal a => exact absurd (hlit o a (literal_eq_some.2 hy)) hn
+    | term t₀ => exact ⟨o, ho, t₀, rfl, hterm o t₀ hy⟩
+  have hmem : ∀ z ∈ [Item.term t, Item.term t'], z ∈ δ.resolventWith P μ := fun z hz =>
+    hp.symm.subset hz
+  obtain ⟨of, hof, tf, htf, hcf⟩ := hsrc _ (hmem _ (List.mem_cons_self ..))
+  obtain ⟨og, hog, tg, htg, hcg⟩ := hsrc _ (hmem (Item.term t') (by simp))
+  simp only [Item.term.injEq] at htf htg
+  -- `of` is at `sf` and `og` at `sg`
+  obtain ⟨hlf, hpf⟩ : δ.instances[of.inst]? = some sf ∧ of.pos = 1 := by
+    rcases hcf with ⟨h₁, h₂, -⟩ | ⟨-, -, hg⟩
+    · exact ⟨h₁, h₂⟩
+    · exact absurd (htf ▸ hG _ _ (hG _ _ hg)) (hFG _ hFt)
+  obtain ⟨hlg, hpg⟩ : δ.instances[og.inst]? = some sg ∧ og.pos = 1 := by
+    rcases hcg with ⟨-, -, hf⟩ | ⟨h₁, h₂, -⟩
+    · exact absurd hGt' (hFG _ (htg ▸ hF _ _ (hF _ _ hf)))
+    · exact ⟨h₁, h₂⟩
+  have hfg : of ≠ og := fun h => hne (Option.some.inj (hlf.symm.trans (h ▸ hlg)))
+  -- every instance of `sf` or `sg` has its position `1` unlinked
+  have hunl : ∀ (m : Nat) (s : ι), δ.instances[m]? = some s → (s = sf ∨ s = sg) →
+      (⟨m, 1⟩ : Occurrence) ∈ δ.unlinked P := by
+    intro m s hm hs
+    obtain ⟨t₁, ht₁⟩ := hcap s hs
+    have hi : δ.item P ⟨m, 1⟩ = some (.term t₁) := item_eq_some.2 ⟨s, hm, ht₁⟩
+    exact mem_unlinked_iff.2 ⟨⟨_, hi⟩, hδ.not_mem_endpoints_of_term hi⟩
+  refine ⟨of.inst, og.inst, hlf, hlg, fun m hm => ?_, fun m hm => ?_⟩
+  · rcases List.eq_or_eq_of_length_eq_two hlen hof hog hfg (hunl m sf hm (Or.inl rfl)) with
+      h | h
+    · exact congrArg Occurrence.inst h
+    · have := congrArg Occurrence.inst h
+      simp only at this
+      rw [this, hlg] at hm
+      exact absurd (Option.some.inj hm) (Ne.symm hne)
+  · rcases List.eq_or_eq_of_length_eq_two hlen hof hog hfg (hunl m sg hm (Or.inr rfl)) with
+      h | h
+    · have := congrArg Occurrence.inst h
+      simp only at this
+      rw [this, hlf] at hm
+      exact absurd (Option.some.inj hm) hne
+    · exact congrArg Occurrence.inst h
 
 end Interaction
 

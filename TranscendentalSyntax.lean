@@ -13,6 +13,7 @@ import TranscendentalSyntax.Interactions.Connectivity
 import TranscendentalSyntax.Interactions.Slots
 import TranscendentalSyntax.Interactions.Invariance
 import TranscendentalSyntax.Interactions.Transfer
+import TranscendentalSyntax.Interactions.VariableArguments
 import TranscendentalSyntax.Execution.Completion
 import TranscendentalSyntax.Execution.Execution
 import TranscendentalSyntax.Execution.Invariance
