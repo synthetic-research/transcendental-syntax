@@ -47,9 +47,9 @@ instance of its label. The covers and the rigidity of trees are those of
 `Execution/Covers.lean` and `Execution/Rigidity.lean`; only completeness relative to the
 obligations is proved here for covers.
 
-Not proved here: that exact rigidity makes the map `q` of hiding adequacy injective (item 2 of
-the theorem, its fibres), hence neither the injectivity of `q` under `Rig_pub(A, B)` nor the
-necessity of `Rig_pub(A, B)` in item 3.
+That exact rigidity makes the map `q` of hiding adequacy injective (item 2 of the theorem, its
+fibres), hence that `q` is injective under `Rig_pub(A, B)`, is proved in
+`Composition/Hiding/Fibres.lean`. Not proved: the necessity of `Rig_pub(A, B)` in item 3.
 -/
 
 namespace TranscendentalSyntax

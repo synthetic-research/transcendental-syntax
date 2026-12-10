@@ -25,10 +25,9 @@ Source: the paper's Proposition `prop:H` (F50). The paper writes `Hide_B(ι(Φ))
 `Φ ⊎ Φ'`; the context comes first here, as in `EnrichedObject.ContextEquivE`. Its programmes are
 objective constellations; every clause is objective here, since signs occur only at the head of a
 literal. Its selections are closed under `op`; a selection here is a set of symbols, read with
-both signs. Not proved here: the counts under the paper's rigidity condition `Rig_pub(B, A ∪ B)`,
-which needs `q` to be injective under it (Theorem `thm:HA`, item 3); `EnrichedObject.RigidPub`
-gives exact rigidity (`EnrichedObject.rigidAt_of_rigidPub`), and the step from exact rigidity to
-the injectivity of `q` is not proved.
+both signs. The counts under the paper's rigidity condition `Rig_pub(B, A ∪ B)`, which makes `q`
+injective (Theorem `thm:HA`, item 3), are in `Composition/Hiding/Fibres.lean`
+(`EnrichedObject.hide_embed_sameCounts_of_rigidPub`).
 -/
 
 namespace TranscendentalSyntax
