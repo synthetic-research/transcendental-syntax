@@ -65,17 +65,36 @@ theorem List.eq_or_eq_of_length_eq_two {α : Type _} {l : List α} (hl : l.lengt
 
 namespace Clause
 
-/-- A clause is *ground* when no substitution changes it. -/
+/-- A clause is *ground* when no substitution changes any of its items. -/
 def Ground (η : Clause Symbol) : Prop :=
-  ∀ ρ : Nat → Term Symbol, η.subst ρ = η
+  ∀ x ∈ η, ∀ ρ : Nat → Term Symbol, x.subst ρ = x
+
+theorem Ground.subst_eq {η : Clause Symbol} (hη : η.Ground) (ρ : Nat → Term Symbol) :
+    η.subst ρ = η := by
+  unfold subst
+  conv => rhs; rw [← List.map_id η]
+  exact List.map_congr_left fun x hx => hη x hx ρ
+
+/-- Renaming and then substituting leaves a ground clause unchanged. -/
+theorem Ground.map_rename_subst {η : Clause Symbol} (hη : η.Ground) (f : Nat → Nat)
+    (μ : Nat → Term Symbol) : η.map (fun x => (x.rename f).subst μ) = η := by
+  conv => rhs; rw [← List.map_id η]
+  refine List.map_congr_left fun x hx => ?_
+  rw [Item.rename, Item.subst_comp]
+  exact hη x hx _
 
 /-- **A clause is a variant of a ground clause exactly when it is a permutation of it.** -/
 theorem variant_iff_perm_of_ground {r η : Clause Symbol} (hη : η.Ground) :
     Variant r η ↔ r.Perm η := by
   refine ⟨fun h => ?_, Variant.of_perm⟩
   obtain ⟨ρ, hρ⟩ := h.2
-  rw [hη ρ] at hρ
+  rw [hη.subst_eq ρ] at hρ
   exact hρ.symm
+
+/-- A variant of a ground clause with one item is that clause. -/
+theorem eq_of_variant_singleton {r : Clause Symbol} {x : Item Symbol} (hx : Ground [x])
+    (h : Variant r [x]) : r = [x] :=
+  List.perm_singleton.1 ((variant_iff_perm_of_ground hx).1 h)
 
 /-- A clause *has no literal* when each of its items is a term. -/
 def NoLiteral (r : Clause Symbol) : Prop :=
@@ -305,6 +324,97 @@ theorem eq_singleton_of_links_nil {δ : Interaction ι} (hne : δ.instances ≠ 
   refine ⟨s, ?_⟩
   cases δ
   simp_all
+
+/-! ### Single instances -/
+
+/-- The interaction with one instance of `s` and no link. -/
+def single (s : ι) : Interaction ι :=
+  ⟨[s], []⟩
+
+theorem unlinked_single (P : ι → Clause Symbol) (s : ι) :
+    (single s).unlinked P = (List.range (P s).length).map fun k => ⟨0, k⟩ := by
+  simp [single, unlinked, occurrences, endpoints]
+
+private theorem filterMap_range_getElem? {α β : Type _} (g : α → β) :
+    ∀ l : List α, (List.range l.length).filterMap (fun k => l[k]?.map g) = l.map g
+  | [] => rfl
+  | a :: l => by
+    rw [List.length_cons, List.range_succ_eq_map, List.filterMap_cons, List.filterMap_map]
+    simp only [List.getElem?_cons_zero, Option.map_some, List.map_cons]
+    congr 1
+    refine Eq.trans ?_ (filterMap_range_getElem? g l)
+    congr 1
+
+/-- **The resolvent of a single instance** renames and substitutes each item of its clause. -/
+theorem resolventWith_single (P : ι → Clause Symbol) (s : ι) (μ : Nat → Term Symbol) :
+    (single s).resolventWith P μ = (P s).map fun x => (x.rename (slot 0)).subst μ := by
+  rw [resolventWith, unlinked_single, List.filterMap_map]
+  exact filterMap_range_getElem? (fun x => (x.rename (slot 0)).subst μ) (P s)
+
+/-- **The resolvent of a single instance of a ground clause is the clause.** -/
+theorem resolventWith_single_of_ground {P : ι → Clause Symbol} {s : ι} (h : (P s).Ground)
+    (μ : Nat → Term Symbol) : (single s).resolventWith P μ = P s := by
+  rw [resolventWith_single]
+  exact h.map_rename_subst _ _
+
+theorem resolvent_single_of_ground [DecidableEq Symbol] {P : ι → Clause Symbol} {s : ι}
+    (h : (P s).Ground) : (single s).resolvent P = P s :=
+  resolventWith_single_of_ground h _
+
+/-- **A single instance is accepted** when its clause has no required literal. -/
+theorem single_accepted {P : ι → Clause Symbol} {A : Symbol → Prop} {c : Completion} {s : ι}
+    (h : ∀ (k : Nat) (a : Literal Symbol), (P s)[k]? = some (Item.literal a) →
+      ¬ c.Requires P A a) :
+    (single s).Accepted P A c where
+  admissible :=
+    { nonempty := by simp [single]
+      complementary := fun l hl => by simp [single] at hl
+      disjoint := by simp [single, endpoints]
+      connected := fun m hm => by
+        simp only [single, List.length_singleton] at hm
+        rw [show m = 0 by omega]
+        exact .refl 0 }
+  solvable := ⟨Term.var, fun e he => by simp [single, equations] at he⟩
+  complete o a ha hreq := by
+    obtain ⟨i, hi, hk⟩ := item_eq_some.1 (literal_eq_some.1 ha)
+    have hs : i = s := by
+      rcases o with ⟨n, p⟩
+      match n, hi with
+      | 0, hi => simpa [single] using hi.symm
+      | _ + 1, hi => simp [single] at hi
+    subst hs
+    exact absurd hreq (h _ _ hk)
+
+/-- **Two single instances are isomorphic exactly when they have the same label.** -/
+theorem isomorphic_single_iff {s s' : ι} : Isomorphic (single s) (single s') ↔ s = s' := by
+  constructor
+  · rintro ⟨e⟩
+    have h0 := e.toFun_lt 0 (by simp [single])
+    have hl := e.label 0 (by simp [single])
+    simp only [single, List.length_singleton, Nat.lt_one_iff] at h0
+    simp only [single, h0, List.getElem?_cons_zero, Option.some.injEq] at hl
+    exact hl.symm
+  · rintro rfl
+    exact Isomorphic.refl _
+
+/-- **An admissible interaction without links is a single instance.** -/
+theorem Admissible.eq_single {P : ι → Clause Symbol} {A : Symbol → Prop} {δ : Interaction ι}
+    (h : δ.Admissible P A) (hl : δ.links = []) : ∃ s, δ = single s :=
+  eq_singleton_of_links_nil h.nonempty h.connected hl
+
+/-- **No two literals of the programme can be linked**: then an admissible interaction has no
+link. -/
+theorem Admissible.links_eq_nil {P : ι → Clause Symbol} {A : Symbol → Prop} {δ : Interaction ι}
+    (h : δ.Admissible P A)
+    (hP : ∀ (i : ι) (k : Nat) (j : ι) (k' : Nat) (a b : Literal Symbol),
+      (P i)[k]? = some (Item.literal a) →
+      (P j)[k']? = some (Item.literal b) → A a.symbol → ¬ a.Complementary b) :
+    δ.links = [] := by
+  refine List.eq_nil_iff_forall_not_mem.2 fun l hl => ?_
+  obtain ⟨a, b, ha, hb, hA, hab⟩ := h.complementary l hl
+  obtain ⟨i, -, hi⟩ := item_eq_some.1 (literal_eq_some.1 ha)
+  obtain ⟨j, -, hj⟩ := item_eq_some.1 (literal_eq_some.1 hb)
+  exact hP _ _ _ _ _ _ hi hj hA hab
 
 /-! ### Isomorphisms from a list of instances -/
 
