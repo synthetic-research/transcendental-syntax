@@ -1,13 +1,15 @@
 import TranscendentalSyntax.Composition.Hiding.Adequacy
+import TranscendentalSyntax.Composition.Hiding.Algebra
 import TranscendentalSyntax.Composition.Hiding.Objects
 
 /-!
 # Hiding twice, composition and idempotence on sets
 
-This module proves the parts of the paper's Theorem `thm:algebra` on enriched objects that need
-no injectivity: hiding twice (item (iii)) and the associativity of composition (item (v)), each
-in the reading `≈_set` (`EnrichedObject.SameClauses`), and the idempotence of hiding (item
-(vi)) in the reading `≈` (`EnrichedObject.SameCounts`).
+This module proves the parts of the paper's Theorem `thm:algebra` that need no injectivity:
+hiding twice (item (iii)) and the associativity of composition (item (v)), each in the reading
+`≈_set` (`EnrichedObject.SameClauses`), item (v) also against contexts, the idempotence of
+hiding (item (vi)) in the reading `≈` (`EnrichedObject.SameCounts`), and item (i) against
+contexts.
 
 * **Unlinkable labels.** An object has *unlinkable labels* on the symbols `A` when no label is
   linkable on `A`: none with a symbol of `A` is complementary to an obligation
@@ -36,6 +38,13 @@ in the reading `≈_set` (`EnrichedObject.SameClauses`), and the idempotence of 
   `Hide_A(Hide_A(X))` is isomorphic to `Hide_A(X)`, with the same support
   (`EnrichedObject.hide_hide_self`), and `Hide_P(Exh_P(Ψ)) ≈ Exh_P(Ψ)`
   (`EnrichedObject.hide_ofModule_sameCounts`).
+* **Against contexts.** Reindexing along a bijection keeps the counts against every context
+  (`EnrichedObject.contextEquivN_reindex`), so union is commutative, associative and unital
+  for `≡N` (`EnrichedObject.contextEquivN_union_comm`, `EnrichedObject.contextEquivN_union_assoc`,
+  `EnrichedObject.contextEquivN_empty_union`). Hiding symbols that the contexts avoid keeps the
+  resolvents (`EnrichedObject.contextEquivE_hide`, from Theorem `thm:HA`, item 1), so
+  `(X ;_A Y) ;_D Z ≡E X ;_A (Y ;_D Z)` for `A ∪ D` under the hypotheses of item (v)
+  (`EnrichedObject.compose_assoc_contextEquivE`).
 
 Source: the paper's Theorem `thm:algebra`, items (iii), (v) and (vi), and Proposition
 `prop:coherence` on sets; the paper's appendix of Lean declarations lists none of them. The
@@ -43,8 +52,9 @@ paper assumes `A` and `D` disjoint in items (iii) and (v); the proofs here do no
 Selections are sets of symbols, read with both signs, so they are closed under `op`. The
 readings `≈_set` and `≈` here are finer than the paper's (`Composition/Hiding/Objects.lean`).
 Not proved here: the clauses of items (iii) to (v) that give `≈` under rigidity, which need the
-injectivity of `q`; item (iv), staging, which needs the support up to inert literals; and the
-statements `≡E` that the paper draws from `≈_set`.
+injectivity of `q`; item (iv), staging, which compares supports up to inert literals; and the
+general step from `≈_set` to `≡E` and from `≈` to `≡N` (the paragraph after Definition
+`def:ctx-equiv`), which needs labelled clauses to be renamings of their variants.
 -/
 
 namespace TranscendentalSyntax
@@ -453,6 +463,93 @@ theorem labelsUnlinkable_ofModule (Ψ : ι → Clause Symbol) (P : Symbol → Pr
   exact (Interaction.mem_unlinked.mp hu).2
     ((Execution.rep_accepted Ψ P .maximal c).complete u b (Interaction.literal_eq_some.mpr hub)
       ⟨hP, i, k, b', hk, hbb⟩)
+
+/-! ## Against contexts -/
+
+/-- A context avoiding the larger selection avoids the smaller one, so `≡E` for `P` gives `≡E`
+for every selection containing `P`. -/
+theorem ContextEquivE.mono {X : EnrichedObject ι Symbol} {X' : EnrichedObject κ Symbol}
+    {P Q : Symbol → Prop} (h : ContextEquivE P X X') (hPQ : ∀ s, P s → Q s) :
+    ContextEquivE Q X X' :=
+  fun ζ W hW => h ζ W (hW.mono hPQ)
+
+/-- **Reindexing along a bijection keeps the counts against every context**: `X.reindex f` and
+`X` are `≡N` for every selection. -/
+theorem contextEquivN_reindex {X : EnrichedObject κ Symbol} {f : ι → κ} {g : κ → ι}
+    (hfg : ∀ k, f (g k) = k) (hgf : ∀ i, g (f i) = i) (P : Symbol → Prop) :
+    ContextEquivN P (X.reindex f) X := by
+  intro ζ W _
+  have heq : W.union (X.reindex f) =
+      (W.union X).reindex (Sum.elim Sum.inl fun i => Sum.inr (f i)) := by
+    apply ext
+    · funext s
+      rcases s with w | i <;> rfl
+    · rfl
+  rw [heq]
+  refine countsAgree_reindex (g := Sum.elim Sum.inl fun k => Sum.inr (g k)) (fun s => ?_)
+    (fun s => ?_) _
+  · rcases s with w | k
+    · rfl
+    · exact congrArg Sum.inr (hfg k)
+  · rcases s with w | i
+    · rfl
+    · exact congrArg Sum.inr (hgf i)
+
+/-- **Union is commutative against every context** (the paper's Theorem `thm:algebra`, item
+(i)): `X ⊎ Y ≡N Y ⊎ X` for every selection. -/
+theorem contextEquivN_union_comm (X : EnrichedObject ι Symbol) (Y : EnrichedObject κ Symbol)
+    (P : Symbol → Prop) : ContextEquivN P (X.union Y) (Y.union X) := by
+  rw [union_comm X Y]
+  exact contextEquivN_reindex swap_swap swap_swap P
+
+/-- **Union is associative against every context** (the paper's Theorem `thm:algebra`, item
+(i)): `(X ⊎ Y) ⊎ Z ≡N X ⊎ (Y ⊎ Z)` for every selection. -/
+theorem contextEquivN_union_assoc (X : EnrichedObject ι Symbol) (Y : EnrichedObject κ Symbol)
+    (Z : EnrichedObject ζ Symbol) (P : Symbol → Prop) :
+    ContextEquivN P ((X.union Y).union Z) (X.union (Y.union Z)) := by
+  rw [union_assoc X Y Z]
+  exact contextEquivN_reindex sumAssoc_sumAssocInv sumAssocInv_sumAssoc P
+
+/-- **The empty object is a unit against every context** (the paper's Theorem `thm:algebra`,
+item (i)): `∅ ⊎ X ≡N X` for every selection. -/
+theorem contextEquivN_empty_union (X : EnrichedObject ι Symbol) (P : Symbol → Prop) :
+    ContextEquivN P (empty.union X : EnrichedObject (PEmpty ⊕ ι) Symbol) X := by
+  rw [empty_union X]
+  refine contextEquivN_reindex (g := Sum.inr) (fun _ => rfl) (fun s => ?_) P
+  rcases s with e | i
+  · exact e.elim
+  · rfl
+
+/-- Hiding symbols that every admissible context avoids keeps the resolvents against every
+context: `Hide_A(X) ≡E X` for every selection `P` containing `A` (the paper's Theorem `thm:HA`,
+item 1). -/
+theorem contextEquivE_hide (X : EnrichedObject ι Symbol) {A P : Symbol → Prop}
+    (hAP : ∀ s, A s → P s) : ContextEquivE P (X.hide A) X :=
+  fun _ _ hW => hiding_resolventsAgree (X := X) (B := fun _ => True) (fun _ _ => trivial)
+    (hW.mono hAP)
+
+/-- **Associativity of composition against contexts** (the paper's Theorem `thm:algebra`, item
+(v), the reading `≡E`). When no symbol of `A` occurs in `Z` and none of `D` in `X`,
+`(X ;_A Y) ;_D Z ≡E X ;_A (Y ;_D Z)` for `A ∪ D`: both are `≡E` to the union of the three,
+by hiding adequacy, the congruence of `≡E` for union and the algebra of union. -/
+theorem compose_assoc_contextEquivE (X : EnrichedObject ι Symbol) (Y : EnrichedObject κ Symbol)
+    (Z : EnrichedObject ζ Symbol) (hZ : Z.Avoids A) (hX : X.Avoids D) :
+    ContextEquivE (fun s => A s ∨ D s) ((X.compose A Y).compose D Z)
+      (X.compose A (Y.compose D Z)) := by
+  have hL : ContextEquivE (fun s => A s ∨ D s) ((X.compose A Y).compose D Z)
+      (X.union (Y.union Z)) :=
+    (contextEquivE_hide ((X.compose A Y).union Z) fun _ hs => Or.inr hs).trans
+      ((((contextEquivE_hide (X.union Y) fun _ hs => hs).union hZ).mono
+        fun _ hs => Or.inl hs).trans
+      (contextEquivN_union_assoc X Y Z _).contextEquivE)
+  have hR : ContextEquivE (fun s => A s ∨ D s) (X.compose A (Y.compose D Z))
+      (X.union (Y.union Z)) :=
+    (contextEquivE_hide (X.union (Y.compose D Z)) fun _ hs => Or.inl hs).trans
+      ((contextEquivN_union_comm X (Y.compose D Z) _).contextEquivE.trans
+        ((((contextEquivE_hide (Y.union Z) fun _ hs => hs).union hX).mono
+          fun _ hs => Or.inr hs).trans
+        (contextEquivN_union_comm (Y.union Z) X _).contextEquivE))
+  exact hL.trans hR.symm
 
 /-- **Hiding the private symbols again** (the paper's Theorem `thm:algebra`, item (vi), second
 relation): `Hide_P(Exh_P(Ψ))` and `Exh_P(Ψ)` have the same counts, with the same obligations.
