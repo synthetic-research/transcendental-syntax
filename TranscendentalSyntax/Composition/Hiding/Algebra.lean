@@ -35,9 +35,10 @@ Theorem `thm:HA`, item 1), with every symbol selected in the final execution.
 Sources: the paper's Theorem `thm:algebra`, item (ii), the congruences of `≡E` and `≡N` for
 union and of `≡E` for hiding (F47), and its Remark `rem:adequacy-gives` (F49). Contexts come
 first in the unions, as in `EnrichedObject.ContextEquivE`. The paper hides one colour `c` with
-both polarities; a selection here is a set of symbols, read with both signs. Not proved here:
-the congruence of `≡N` for hiding under rigidity, and items (i) and (iii) to (vi) of the
-theorem.
+both polarities; a selection here is a set of symbols, read with both signs. The congruence of
+`≡N` for hiding under rigidity is in `Composition/Hiding/Fibres.lean`, and items (i), (iii),
+(v) and (vi) are in `Composition/Hiding/Objects.lean` and `Composition/Hiding/Coherence.lean`.
+Not proved: item (iv).
 -/
 
 namespace TranscendentalSyntax

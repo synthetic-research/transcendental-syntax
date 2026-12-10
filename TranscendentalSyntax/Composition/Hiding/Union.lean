@@ -199,7 +199,8 @@ namespace EnrichedObject
 
 variable {ι κ : Type u} {X : EnrichedObject κ Symbol} {f : ι → κ} {g : κ → ι}
 
-private theorem obligation_reindex (hfg : ∀ k, f (g k) = k) {a : Literal Symbol} :
+/-- Along a map of indices onto the indices of `X`, reindexing keeps the obligations. -/
+theorem obligation_reindex (hfg : ∀ k, f (g k) = k) {a : Literal Symbol} :
     (X.reindex f).Obligation a ↔ X.Obligation a := by
   constructor
   · rintro (⟨i, hi⟩ | hs)
@@ -284,6 +285,17 @@ theorem resolvent_reindexClass [DecidableEq Symbol] (hfg : ∀ k, f (g k) = k)
   have h1 := EnrichedExecution.resolvent_mk (X.reindex f) A δ h
   have h2 := EnrichedExecution.resolvent_mk X A (δ.reindex f) ((accepted_reindex_iff hfg).mp h)
   rw [← residual_values, residual_reindex, residual_values] at h2
+  exact h1.symm.trans h2
+
+/-- Reindexing keeps the residual of each class, up to variants. -/
+theorem residual_reindexClass [DecidableEq Symbol] (hfg : ∀ k, f (g k) = k)
+    {A : Symbol → Prop} (c : EnrichedExecution (X.reindex f) A) :
+    LabelledClause.Variant (EnrichedExecution.residual (X.reindex f) A c)
+      (EnrichedExecution.residual X A (reindexClass hfg A c)) := by
+  obtain ⟨δ, h, rfl⟩ := EnrichedExecution.exists_mk _ A c
+  have h1 := EnrichedExecution.residual_mk (X.reindex f) A δ h
+  have h2 := EnrichedExecution.residual_mk X A (δ.reindex f) ((accepted_reindex_iff hfg).mp h)
+  rw [residual_reindex] at h2
   exact h1.symm.trans h2
 
 /-- **Classes along a bijection of indices.** When `g` is inverse to `f`, the classes of
