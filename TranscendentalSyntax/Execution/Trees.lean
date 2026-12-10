@@ -1,4 +1,5 @@
-import TranscendentalSyntax.Interactions.Interaction
+import TranscendentalSyntax.Interactions.Connectivity
+import TranscendentalSyntax.Interactions.Occurrences
 
 /-!
 # Bridges and trees
@@ -16,8 +17,10 @@ This module removes a link, and defines bridges and trees.
   instance, is not a bridge (`Interaction.not_isBridge_of_loop`), and neither is either of two
   parallel links (`Interaction.not_isBridge_of_parallel`). A connected tree has neither
   (`Interaction.IsTree.not_loop`, `Interaction.IsTree.not_parallel`).
-* Disjoint links: when no occurrence is in two links, the link at an occurrence is unique, and
-  the first end of a link is never the second end of a link (`Interaction.ends_unique`).
+* Disjoint links: when no occurrence is in two links, the ends of each link differ and no two
+  links share an end (`Interaction.endpoints_nodup_iff`), so the first end of a link is never the
+  second end of a link (`Interaction.fst_ne_snd`). The link at an occurrence is then unique
+  (`Interaction.link_eq_of_mem`, in `Interactions/Occurrences.lean`).
 * Walks (`Interaction.IsWalk`): every reachable instance is reached by a walk
   (`Interaction.Reaches.exists_walk`). In a tree, a walk that never comes straight back visits
   no instance twice (`Interaction.IsWalk.ne_of_isTree`), so in an admissible tree it is shorter
@@ -56,31 +59,6 @@ theorem le_of_injective_below {a b : Nat} (f : Nat → Nat) (hf : ∀ i < a, f i
 namespace Interaction
 
 variable {ι : Type u} {Symbol : Type v}
-
-/-! ## Reachability -/
-
-theorem Adjacent.symm {δ : Interaction ι} {n m : Nat} (h : δ.Adjacent n m) : δ.Adjacent m n := by
-  obtain ⟨l, hl, h⟩ := h
-  exact ⟨l, hl, h.symm⟩
-
-namespace Reaches
-
-variable {δ : Interaction ι}
-
-theorem trans {a b c : Nat} (h₁ : δ.Reaches a b) (h₂ : δ.Reaches b c) : δ.Reaches a c := by
-  induction h₂ with
-  | refl => exact h₁
-  | tail _ h ih => exact .tail ih h
-
-theorem single {a b : Nat} (h : δ.Adjacent a b) : δ.Reaches a b :=
-  .tail (.refl a) h
-
-theorem symm {a b : Nat} (h : δ.Reaches a b) : δ.Reaches b a := by
-  induction h with
-  | refl => exact .refl _
-  | tail _ h ih => exact (single h.symm).trans ih
-
-end Reaches
 
 /-! ## Removing a link -/
 
@@ -190,10 +168,6 @@ theorem IsTree.not_parallel {δ : Interaction ι} (ht : δ.IsTree)
 
 /-! ## Disjoint links -/
 
-theorem mem_endpoints {δ : Interaction ι} {o : Occurrence} :
-    o ∈ δ.endpoints ↔ ∃ l ∈ δ.links, o = l.1 ∨ o = l.2 := by
-  simp only [endpoints, List.mem_flatMap, List.mem_cons, List.not_mem_nil, or_false]
-
 /-- **Links are disjoint** when no occurrence is in two links and no link joins an occurrence to
 itself: the ends of each link differ, and any two links have no end in common. -/
 theorem endpoints_nodup_iff {δ : Interaction ι} :
@@ -204,44 +178,28 @@ theorem endpoints_nodup_iff {δ : Interaction ι} :
   simp only [List.pairwise_pair, List.mem_cons, List.not_mem_nil, or_false, forall_eq_or_imp,
     forall_eq, and_assoc]
 
-/-- **The link at an occurrence is unique**, and so is the end it occupies: two links of an
-interaction with disjoint links that share a first end, or a second end, are equal, and the first
-end of a link is never the second end of a link. -/
-theorem ends_unique {δ : Interaction ι} (h : δ.endpoints.Nodup) {l l' : Link}
-    (hl : l ∈ δ.links) (hl' : l' ∈ δ.links) :
-    (l.1 = l'.1 → l = l') ∧ (l.2 = l'.2 → l = l') ∧ l.1 ≠ l'.2 := by
-  obtain ⟨hloop, hpw⟩ := endpoints_nodup_iff.1 h
-  refine List.Pairwise.forall_of_forall_of_flip
-    (R := fun l l' : Link => (l.1 = l'.1 → l = l') ∧ (l.2 = l'.2 → l = l') ∧ l.1 ≠ l'.2)
-    ?_ ?_ ?_ hl hl'
-  · intro x hx
-    exact ⟨fun _ => rfl, fun _ => rfl, hloop x hx⟩
-  · exact hpw.imp fun ⟨h1, _, _, h4⟩ => ⟨fun e => absurd e h1, fun e => absurd e h4, by assumption⟩
-  · exact hpw.imp fun ⟨h1, _, h3, h4⟩ =>
-      ⟨fun e => absurd e.symm h1, fun e => absurd e.symm h4, fun e => h3 e.symm⟩
+/-- **The first end of a link is never the second end of a link**, when links are disjoint: the
+two links would be one link (`link_eq_of_mem`), whose ends differ. -/
+theorem fst_ne_snd {δ : Interaction ι} (h : δ.endpoints.Nodup) {l l' : Link}
+    (hl : l ∈ δ.links) (hl' : l' ∈ δ.links) : l.1 ≠ l'.2 := fun e => by
+  have hll : l = l' := link_eq_of_mem h hl hl' (Or.inl rfl) (Or.inr e)
+  subst hll
+  exact (endpoints_nodup_iff.1 h).1 l hl e
 
 /-! ## Links of admissible interactions -/
 
-/-- An occurrence that holds a literal belongs to an instance. -/
-theorem lt_length_of_literal_eq_some {P : ι → Clause Symbol} {δ : Interaction ι}
-    {o : Occurrence} {a : Literal Symbol} (h : δ.literal P o = some a) :
-    o.inst < δ.instances.length := by
-  rcases Nat.lt_or_ge o.inst δ.instances.length with hlt | hge
-  · exact hlt
-  · simp [literal, item, List.getElem?_eq_none hge] at h
-
 /-- **The ends of each link of an admissible interaction are instances.** -/
-theorem Admissible.lt_length {P : ι → Clause Symbol} {A : Symbol → Prop}
+theorem Admissible.inst_lt_of_mem_links {P : ι → Clause Symbol} {A : Symbol → Prop}
     {δ : Interaction ι} (hδ : δ.Admissible P A) {l : Link} (hl : l ∈ δ.links) :
-    l.1.inst < δ.instances.length ∧ l.2.inst < δ.instances.length := by
-  obtain ⟨a, b, ha, hb, -, -⟩ := hδ.complementary l hl
-  exact ⟨lt_length_of_literal_eq_some ha, lt_length_of_literal_eq_some hb⟩
+    l.1.inst < δ.instances.length ∧ l.2.inst < δ.instances.length :=
+  ⟨hδ.inst_lt_of_mem_endpoints (mem_endpoints.2 ⟨l, hl, Or.inl rfl⟩),
+    hδ.inst_lt_of_mem_endpoints (mem_endpoints.2 ⟨l, hl, Or.inr rfl⟩)⟩
 
 theorem Admissible.adjacent_lt {P : ι → Clause Symbol} {A : Symbol → Prop}
     {δ : Interaction ι} (hδ : δ.Admissible P A) {a b : Nat} (h : δ.Adjacent a b) :
     a < δ.instances.length ∧ b < δ.instances.length := by
   obtain ⟨l, hl, hj⟩ := h
-  have := hδ.lt_length hl
+  have := hδ.inst_lt_of_mem_links hl
   rcases hj with ⟨h1, h2⟩ | ⟨h1, h2⟩ <;> omega
 
 theorem Admissible.length_pos {P : ι → Clause Symbol} {A : Symbol → Prop}

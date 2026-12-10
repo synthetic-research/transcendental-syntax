@@ -1,5 +1,7 @@
 import TranscendentalSyntax.Execution.Execution
 import TranscendentalSyntax.Execution.Trees
+import TranscendentalSyntax.Interactions.Invariance
+import TranscendentalSyntax.Interactions.Slots
 
 /-!
 # Cyclic covers
@@ -21,7 +23,7 @@ has finitely many classes, every accepted interaction is a tree.
     join copy `c` to copy `c + 1`;
   - the variable `x` of instance `q` of the cover takes the value that a solution of `δ` gives
     the variable `x` of instance `q % N` (`Interaction.coverSubst`); this reads the slot numbers
-    back, which is possible because `slot` is injective;
+    back with `renameSlots` (`Interactions/Slots.lean`);
   - every literal at an occurrence of the cover is the literal at the corresponding occurrence of
     `δ`, which the completion requires exactly when it requires the original; and each end of a
     link of `δ` is an end of some copy of that link.
@@ -50,42 +52,6 @@ namespace TranscendentalSyntax
 
 universe u v
 
-/-! ## Reading slot numbers back -/
-
-/-- Read back the instance number and the variable from the variable `slot n x`: `n` is the
-number of factors `2`, and the odd part is `2 * x + 1`. -/
-private def unslot (y : Nat) : Nat × Nat :=
-  if h : y % 2 = 0 ∧ y ≠ 0 then
-    let p := unslot (y / 2)
-    (p.1 + 1, p.2)
-  else (0, y / 2)
-termination_by y
-decreasing_by omega
-
-private theorem slot_succ (n x : Nat) : slot (n + 1) x = 2 * slot n x := by
-  simp only [slot, Nat.pow_succ]
-  rw [Nat.mul_comm (2 ^ n) 2, Nat.mul_assoc]
-
-private theorem slot_pos (n x : Nat) : 0 < slot n x :=
-  Nat.mul_pos (Nat.two_pow_pos n) (Nat.succ_pos _)
-
-private theorem unslot_slot (n x : Nat) : unslot (slot n x) = (n, x) := by
-  induction n with
-  | zero =>
-    rw [unslot]
-    have h : ¬ (slot 0 x % 2 = 0 ∧ slot 0 x ≠ 0) := by
-      simp only [slot, Nat.pow_zero, Nat.one_mul]
-      omega
-    rw [dite_eq_right h]
-    simp only [slot, Nat.pow_zero, Nat.one_mul, Prod.mk.injEq, true_and]
-    omega
-  | succ n ih =>
-    rw [unslot, slot_succ]
-    have hp := slot_pos n x
-    have h : 2 * slot n x % 2 = 0 ∧ 2 * slot n x ≠ 0 := by omega
-    rw [dite_eq_left h]
-    simp only [Nat.mul_div_cancel_left _ (by decide : 0 < 2), ih]
-
 namespace Interaction
 
 variable {ι : Type u} {Symbol : Type v}
@@ -93,11 +59,11 @@ variable {ι : Type u} {Symbol : Type v}
 /-- The substitution of a cover: the variable `x` of instance `q` takes the value that `ρ` gives
 the variable `x` of instance `q % N`. -/
 def coverSubst (N : Nat) (ρ : Nat → Term Symbol) (y : Nat) : Term Symbol :=
-  ρ (slot ((unslot y).1 % N) (unslot y).2)
+  ρ (renameSlots (· % N) y)
 
 theorem coverSubst_slot (N : Nat) (ρ : Nat → Term Symbol) (q x : Nat) :
     coverSubst N ρ (slot q x) = ρ (slot (q % N) x) := by
-  simp only [coverSubst, unslot_slot]
+  simp only [coverSubst, renameSlots_slot]
 
 /-! ## Copies -/
 
@@ -255,7 +221,7 @@ theorem cover_complementary (hδ : δ.Admissible P A) :
   intro L hL
   obtain ⟨c, hc, l, hl, rfl⟩ := mem_cover_links.1 hL
   obtain ⟨a, b, ha, hb, hA, hab⟩ := hδ.complementary l hl
-  have hlt := hδ.lt_length hl
+  have hlt := hδ.inst_lt_of_mem_links hl
   refine ⟨a, b, ?_, ?_, hA, hab⟩
   · rw [← ha]
     exact literal_cover P δ l₀ hc hlt.1
@@ -270,8 +236,8 @@ theorem cover_disjoint (hδ : δ.Admissible P A) : (δ.cover l₀ n).endpoints.N
   refine ⟨?_, ?_⟩
   · intro L hL he
     obtain ⟨c, _, l, hl, rfl⟩ := mem_cover_links.1 hL
-    have hlt := hδ.lt_length hl
-    exact (ends_unique hd hl hl).2.2 (relabel_copy_inj hlt.1 hlt.2 he).2
+    have hlt := hδ.inst_lt_of_mem_links hl
+    exact fst_ne_snd hd hl hl (relabel_copy_inj hlt.1 hlt.2 he).2
   · show List.Pairwise _
       ((List.range n).flatMap fun c => δ.links.map (coverLink δ.instances.length n l₀ c))
     rw [List.pairwise_flatMap]
@@ -280,8 +246,8 @@ theorem cover_disjoint (hδ : δ.Admissible P A) : (δ.cover l₀ n).endpoints.N
       refine List.Pairwise.imp_of_mem ?_ hpw
       intro l l' hl hl' h
       obtain ⟨h1, h2, h3, h4⟩ := h
-      have hlt := hδ.lt_length hl
-      have hlt' := hδ.lt_length hl'
+      have hlt := hδ.inst_lt_of_mem_links hl
+      have hlt' := hδ.inst_lt_of_mem_links hl'
       exact ⟨fun e => h1 (relabel_copy_inj hlt.1 hlt'.1 e).2,
         fun e => h2 (relabel_copy_inj hlt.1 hlt'.2 e).2,
         fun e => h3 (relabel_copy_inj hlt.2 hlt'.1 e).2,
@@ -290,15 +256,15 @@ theorem cover_disjoint (hδ : δ.Admissible P A) : (δ.cover l₀ n).endpoints.N
       intro c c' hc hc' hlt L hL L' hL'
       obtain ⟨l, hl, rfl⟩ := List.mem_map.1 hL
       obtain ⟨l', hl', rfl⟩ := List.mem_map.1 hL'
-      have hb := hδ.lt_length hl
-      have hb' := hδ.lt_length hl'
+      have hb := hδ.inst_lt_of_mem_links hl
+      have hb' := hδ.inst_lt_of_mem_links hl'
       refine ⟨fun e => ?_, fun e => ?_, fun e => ?_, fun e => ?_⟩
       · have := (relabel_copy_inj hb.1 hb'.1 e).1
         omega
-      · exact (ends_unique hd hl hl').2.2 (relabel_copy_inj hb.1 hb'.2 e).2
-      · exact (ends_unique hd hl' hl).2.2 (relabel_copy_inj hb.2 hb'.1 e).2.symm
+      · exact fst_ne_snd hd hl hl' (relabel_copy_inj hb.1 hb'.2 e).2
+      · exact fst_ne_snd hd hl' hl (relabel_copy_inj hb.2 hb'.1 e).2.symm
       · obtain ⟨hcc, he⟩ := relabel_copy_inj hb.2 hb'.2 e
-        have hll : l = l' := (ends_unique hd hl hl').2.1 he
+        have hll : l = l' := link_eq_of_mem hd hl hl' (Or.inr rfl) (Or.inr he)
         subst hll
         have := arrival_injective (List.mem_range.1 hc) (List.mem_range.1 hc') hcc
         omega
@@ -307,15 +273,13 @@ theorem cover_disjoint (hδ : δ.Admissible P A) : (δ.cover l₀ n).endpoints.N
 theorem cover_reaches_copy {c : Nat} (hc : c < n) {a b : Nat}
     (h : (δ.removeLink l₀).Reaches a b) :
     (δ.cover l₀ n).Reaches (δ.instances.length * c + a) (δ.instances.length * c + b) := by
-  induction h with
-  | refl => exact .refl _
-  | tail _ hadj ih =>
-    obtain ⟨l, hl, hne, hj⟩ := adjacent_removeLink.1 hadj
-    refine ih.tail ⟨coverLink δ.instances.length n l₀ c l, mem_cover_links.2 ⟨c, hc, l, hl, rfl⟩, ?_⟩
-    simp only [coverLink, Occurrence.relabel_inst, arrival_of_ne hne]
-    rcases hj with ⟨h1, h2⟩ | ⟨h1, h2⟩
-    · exact Or.inl ⟨by rw [h1], by rw [h2]⟩
-    · exact Or.inr ⟨by rw [h1], by rw [h2]⟩
+  refine Reaches.map (δ.instances.length * c + ·) (fun hadj => ?_) h
+  obtain ⟨l, hl, hne, hj⟩ := adjacent_removeLink.1 hadj
+  refine ⟨coverLink δ.instances.length n l₀ c l, mem_cover_links.2 ⟨c, hc, l, hl, rfl⟩, ?_⟩
+  simp only [coverLink, Occurrence.relabel_inst, arrival_of_ne hne]
+  rcases hj with ⟨h1, h2⟩ | ⟨h1, h2⟩
+  · exact Or.inl ⟨by rw [h1], by rw [h2]⟩
+  · exact Or.inr ⟨by rw [h1], by rw [h2]⟩
 
 /-- **The cover along a link that is not a bridge is connected**: without `l₀` each copy is
 connected, and copy `c` of `l₀` joins copy `c` to copy `c + 1`. -/
@@ -323,7 +287,7 @@ theorem cover_connected (hδ : δ.Admissible P A) (hl₀ : l₀ ∈ δ.links) (h
     ∀ q < (δ.cover l₀ n).instances.length, (δ.cover l₀ n).Reaches 0 q := by
   have hr := reaches_removeLink_of_not_isBridge hl₀ hb
   have hN := hδ.length_pos
-  have hends := hδ.lt_length hl₀
+  have hends := hδ.inst_lt_of_mem_links hl₀
   have copies : ∀ c < n, (δ.cover l₀ n).Reaches 0 (δ.instances.length * c) := by
     intro c
     induction c with
@@ -351,19 +315,6 @@ theorem cover_connected (hδ : δ.Admissible P A) (hl₀ : l₀ ∈ δ.links) (h
   have := (copies _ hqc).trans (cover_reaches_copy hqc (hr _ (Nat.mod_lt q hN)))
   rwa [Nat.div_add_mod] at this
 
-theorem mem_equations {s t : Term Symbol} :
-    (s, t) ∈ δ.equations P ↔
-      ∃ l ∈ δ.links, δ.argument P l.1 = some s ∧ δ.argument P l.2 = some t := by
-  unfold equations
-  rw [List.mem_filterMap]
-  constructor
-  · rintro ⟨l, hl, h⟩
-    refine ⟨l, hl, ?_⟩
-    revert h
-    cases δ.argument P l.1 <;> cases δ.argument P l.2 <;> simp
-  · rintro ⟨l, hl, h1, h2⟩
-    exact ⟨l, hl, by rw [h1, h2]⟩
-
 /-- **The cover of a solvable interaction is solvable**: the variable `x` of instance `q` of the
 cover takes the value that a solution gives the variable `x` of instance `q % N`. -/
 theorem cover_solvable (hδ : δ.Admissible P A) (hs : δ.Solvable P) :
@@ -379,7 +330,7 @@ theorem cover_solvable (hδ : δ.Admissible P A) (hs : δ.Solvable P) :
   rintro ⟨s, t⟩ he
   obtain ⟨L, hL, h1, h2⟩ := mem_equations.1 he
   obtain ⟨c, hc, l, hl, rfl⟩ := mem_cover_links.1 hL
-  have hlt := hδ.lt_length hl
+  have hlt := hδ.inst_lt_of_mem_links hl
   obtain ⟨a, b, ha, hb, -, -⟩ := hδ.complementary l hl
   have h1' : (δ.cover l₀ n).argument P (l.1.relabel (δ.instances.length * c + ·)) = some s := h1
   have h2' : (δ.cover l₀ n).argument P
@@ -387,7 +338,7 @@ theorem cover_solvable (hδ : δ.Admissible P A) (hs : δ.Solvable P) :
   rw [argument_cover P δ l₀ hc hlt.1, ha, Option.map_some, Option.some.injEq] at h1'
   rw [argument_cover P δ l₀ (arrival_lt hc) hlt.2, hb, Option.map_some, Option.some.injEq] at h2'
   have hmem : (a.arg.rename (slot l.1.inst), b.arg.rename (slot l.2.inst)) ∈ δ.equations P :=
-    mem_equations.2 ⟨l, hl, by simp [argument, ha], by simp [argument, hb]⟩
+    mem_equations_of_mem_links hl (by simp [argument, ha]) (by simp [argument, hb])
   show Term.subst _ s = Term.subst _ t
   rw [← h1', ← h2', key _ _ _ hlt.1, key _ _ _ hlt.2]
   exact hρ _ hmem
@@ -398,7 +349,7 @@ theorem cover_complete {c : Completion} (hcomp : δ.Complete P A c) :
     (δ.cover l₀ n).Complete P A c := by
   rintro ⟨i, p⟩ a ho hreq
   have hlt : i < δ.instances.length * n := by
-    have := lt_length_of_literal_eq_some ho
+    have := inst_lt_of_literal_eq_some ho
     rwa [cover_length] at this
   have hN : 0 < δ.instances.length := Nat.pos_of_ne_zero fun h => by
     rw [h, Nat.zero_mul] at hlt

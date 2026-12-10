@@ -1,5 +1,5 @@
 import TranscendentalSyntax.Execution.Trees
-import TranscendentalSyntax.Interactions.Isomorphism
+import TranscendentalSyntax.Interactions.Invariance
 
 /-!
 # Rigidity of trees
@@ -52,22 +52,6 @@ namespace Iso
 
 variable {ι : Type u} {Symbol : Type v}
 
-/-- **An isomorphism carries adjacent instances to adjacent instances.** -/
-theorem adjacent {δ δ' : Interaction ι} (e : Iso δ δ') {a b : Nat} (h : δ.Adjacent a b) :
-    δ'.Adjacent (e.toFun a) (e.toFun b) := by
-  obtain ⟨l, hl, hj⟩ := h
-  rcases e.links_fwd l hl with h' | h'
-  · refine ⟨_, h', ?_⟩
-    simp only [Occurrence.relabel_inst]
-    rcases hj with ⟨h1, h2⟩ | ⟨h1, h2⟩
-    · exact Or.inl ⟨by rw [h1], by rw [h2]⟩
-    · exact Or.inr ⟨by rw [h1], by rw [h2]⟩
-  · refine ⟨_, h', ?_⟩
-    simp only [Occurrence.relabel_inst]
-    rcases hj with ⟨h1, h2⟩ | ⟨h1, h2⟩
-    · exact Or.inr ⟨by rw [h2], by rw [h1]⟩
-    · exact Or.inl ⟨by rw [h2], by rw [h1]⟩
-
 /-- An isomorphism is injective on instances. -/
 theorem toFun_inj {δ δ' : Interaction ι} (e : Iso δ δ') {a b : Nat}
     (ha : a < δ.instances.length) (hb : b < δ.instances.length) (h : e.toFun a = e.toFun b) :
@@ -92,11 +76,11 @@ theorem fixes_snd_of_fixes_fst (hd : δ.endpoints.Nodup) (e : Iso δ δ) {l : Li
   have h1 : l.1.relabel e.toFun = l.1 := relabel_eq_self h
   rcases e.links_fwd l hl with h' | h'
   · rw [h1] at h'
-    have hl' : (l.1, l.2.relabel e.toFun) = l := (ends_unique hd h' hl).1 rfl
+    have hl' : (l.1, l.2.relabel e.toFun) = l := link_eq_of_mem hd h' hl (Or.inl rfl) (Or.inl rfl)
     have := congrArg (fun l : Link => l.2.inst) hl'
     simpa using this
   · rw [h1] at h'
-    exact absurd rfl (ends_unique hd hl h').2.2
+    exact absurd rfl (fst_ne_snd hd hl h')
 
 /-- **An automorphism that fixes the second end of a link fixes its first end**, when links are
 disjoint. -/
@@ -105,11 +89,11 @@ theorem fixes_fst_of_fixes_snd (hd : δ.endpoints.Nodup) (e : Iso δ δ) {l : Li
   have h2 : l.2.relabel e.toFun = l.2 := relabel_eq_self h
   rcases e.links_fwd l hl with h' | h'
   · rw [h2] at h'
-    have hl' : (l.1.relabel e.toFun, l.2) = l := (ends_unique hd h' hl).2.1 rfl
+    have hl' : (l.1.relabel e.toFun, l.2) = l := link_eq_of_mem hd h' hl (Or.inr rfl) (Or.inr rfl)
     have := congrArg (fun l : Link => l.1.inst) hl'
     simpa using this
   · rw [h2] at h'
-    exact absurd rfl (ends_unique hd h' hl).2.2
+    exact absurd rfl (fst_ne_snd hd h' hl)
 
 /-- The instances an automorphism fixes are closed under reachability, when links are disjoint. -/
 theorem fixes_of_reaches (hd : δ.endpoints.Nodup) (e : Iso δ δ) {a b : Nat}
@@ -142,7 +126,7 @@ theorem not_exchanges {P : ι → Clause Symbol} {A : Symbol → Prop} (hδ : δ
     (e : Iso δ δ) {l : Link} (hl : l ∈ δ.links) (hb : δ.IsBridge l)
     (h1 : e.toFun l.1.inst = l.2.inst) (h2 : e.toFun l.2.inst = l.1.inst) : False := by
   have hloop : l.1.inst ≠ l.2.inst := fun h => not_isBridge_of_loop hδ.connected h hb
-  have hlen := hδ.lt_length hl
+  have hlen := hδ.inst_lt_of_mem_links hl
   rcases e.links_fwd l hl with h' | h'
   · by_cases he : (l.1.relabel e.toFun, l.2.relabel e.toFun) = l
     · have := congrArg (fun l : Link => l.1.inst) he
