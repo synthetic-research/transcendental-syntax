@@ -1,4 +1,5 @@
 import TranscendentalSyntax.Terms.Term
+import TranscendentalSyntax.Terms.Lists
 import TranscendentalSyntax.Terms.PrincipalUnifier
 import TranscendentalSyntax.Terms.FiniteUnification
 import TranscendentalSyntax.Terms.TotalUnification
@@ -14,8 +15,8 @@ binary terms of `Terms/`. With a designated symbol `nil`,
 
   `x ↦ x` and `f(t₁, …, tₙ) ↦ pair (symbol f) [t₁, …, tₙ]`,
 
-where the list `[t₁, …, tₙ]` is `pair t₁ (… (pair tₙ (symbol nil)))`
-(docs/reconstruction.md §2.1; `encode_app`).
+where the list `[t₁, …, tₙ]` is `pair t₁ (… (pair tₙ (symbol nil)))`, written
+`Term.list nil [t₁, …, tₙ]` (`Terms/Lists`; docs/reconstruction.md §2.1; `encode_app`).
 
 Proved here, for any symbol `nil`:
 
@@ -139,16 +140,6 @@ end
 
 /-! ## The encoding -/
 
-/-- The list `[t₁, …, tₙ]` of binary terms, `pair t₁ (… (pair tₙ (symbol nil)))`, for a
-designated symbol `nil` (docs/reconstruction.md §2.1). -/
-def list (nil : Symbol) (ts : List (Term Symbol)) : Term Symbol :=
-  ts.foldr Term.pair (.symbol nil)
-
-@[simp] theorem list_nil (nil : Symbol) : list nil [] = .symbol nil := rfl
-
-@[simp] theorem list_cons (nil : Symbol) (t : Term Symbol) (ts : List (Term Symbol)) :
-    list nil (t :: ts) = .pair t (list nil ts) := rfl
-
 mutual
 
 /-- The encoding of ES2022's terms as binary terms: `x ↦ x` and
@@ -165,16 +156,16 @@ def encodeList (nil : Symbol) : List (RankedTerm Symbol) → Term Symbol
 end
 
 theorem encodeList_eq (nil : Symbol) :
-    ∀ ts : List (RankedTerm Symbol), encodeList nil ts = list nil (ts.map (encode nil))
+    ∀ ts : List (RankedTerm Symbol), encodeList nil ts = Term.list nil (ts.map (encode nil))
   | [] => rfl
-  | t :: ts => by simp only [encodeList, List.map_cons, list_cons, encodeList_eq nil ts]
+  | t :: ts => by simp only [encodeList, List.map_cons, Term.list_cons, encodeList_eq nil ts]
 
 @[simp] theorem encode_var (nil : Symbol) (x : Nat) :
     encode nil (.var x : RankedTerm Symbol) = .var x := rfl
 
 /-- `f(t₁, …, tₙ)` is encoded as `pair (symbol f) [t₁, …, tₙ]`. -/
 theorem encode_app (nil : Symbol) (f : Symbol) (ts : List (RankedTerm Symbol)) :
-    encode nil (.app f ts) = .pair (.symbol f) (list nil (ts.map (encode nil))) := by
+    encode nil (.app f ts) = .pair (.symbol f) (Term.list nil (ts.map (encode nil))) := by
   simp only [encode, encodeList_eq]
 
 /-- The encoding of a substitution: its values encoded. -/
