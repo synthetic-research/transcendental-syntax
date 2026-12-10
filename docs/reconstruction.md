@@ -130,6 +130,8 @@ The library states staging generically (§6, decision 9). A first part `Ψ` give
 
 The library's tests are ⊥fin and ⊥1. Under closure, staging preserves them, and preserves uniqueness with a given resolvent. It does not preserve ⊥R, whose expected resolvent is recomputed from the staged programme (§4.2, item 4). ⊥R stays in `Sources/` with its counterexample.
 
+In ⊥R's expected resolvent the terms of different clauses are renamed apart; the old library joined them as printed. The two readings agree when every term is ground, as in the ⊥R counterexamples of the audit and of §4.2, item 4, and can differ otherwise (§6, decision 12).
+
 ## 3. Vocabulary
 
 Three rules: use the established mathematical word where one exists; drop words that only transcendental syntax uses; give each word one meaning.
@@ -270,6 +272,13 @@ These were settled during the rebuild, on 10 December 2026:
 9. Staging is generic over pieces, with first-stage symbols `A` inside second-stage symbols `C` (§2.7). Star bracketing, staging by symbols and hiding are cases of it, so expansion and contraction are proved once.
 10. `Interaction.Iso` keeps its definition, with the caveat of §2.4 stated in its documentation.
 11. The list encoding's side condition is the exact one of §2.2.
+
+This was settled after the review of the reconstruction, on 10 December 2026:
+
+12. ⊥R's roots are renamed apart: the terms of the clause at position `n` of the list are renamed by `slot n` (`Sources/Roots`). ES2022's Definition 5.1 does not say how the variables of different stars are kept apart, and neither reading is claimed to be ES2022's. The old library joined the roots as printed; that reading is kept for comparison (`Sources/PrintedRoots`, and in the audit `ES2022.Test.printedRoots`, which is not one of ES2022's tests).
+    - The two readings agree when every term is ground (`Orthogonal.printedRoots_iff_roots`, `Orthogonal.printedRootsSets_iff_rootsSets`). So each ⊥R counterexample of the audit (`Sources/Audit/`) and of §4.2, item 4 (`Sources/RootsStaging`) holds in both readings, with its twin for the roots as printed next to it.
+    - With variables they can differ. Two presentations of one programme, clause by clause variants of each other, are told apart by ⊥R as printed, while ⊥R renamed apart fails for both (`Examples/Presentations`, `Sources/RootsPresentation`).
+    - Clause by clause variants have roots renamed apart that are variants (`variant_roots`). That ⊥R renamed apart is unchanged under such variants is not proved.
 
 ## 7. The final layout
 
