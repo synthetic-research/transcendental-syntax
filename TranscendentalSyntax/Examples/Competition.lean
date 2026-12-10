@@ -13,7 +13,7 @@ it to its partners there.
   with resolvent `[]` (`Examples.Pair.listing`), and the staged programme corresponds to the
   explicit programme `[−c] + [+c] + []` (`OnCounts.Staged.staged`), which has two classes, both with
   resolvent `[]` (`OnCounts.Staged.listing`). So the direct and the staged execution are equal on
-  sets and not on counts (`OnCounts.sameSets`, `OnCounts.not_sameCounts`). The left bracketing
+  sets and not on counts (`OnCounts.sameResolvents`, `OnCounts.not_sameCounts`). The left bracketing
   executes the union first, then nothing: its staged programme corresponds to four empty clauses
   (`OnCounts.LeftStaged.staged`), with four classes (`OnCounts.LeftStaged.listing`), so the two
   bracketings differ on counts and associativity fails (`OnCounts.bracketings_differ`).
@@ -23,12 +23,13 @@ it to its partners there.
   `Ψ` executes first to one class with resolvent `[d]` (`OnSets.First.listing`), and the staged
   programme corresponds to `[−c, a] + [+c] + [d]` (`OnSets.Staged.staged`), with two classes, with
   resolvents `[a]` and `[d]` (`OnSets.Staged.listing`, `OnSets.Staged.resolventsAre`). The direct
-  and the staged execution differ on sets (`OnSets.not_sameSets`).
+  and the staged execution differ on sets (`OnSets.not_sameResolvents`).
 
 The theorems compare the direct and the staged programmes of `Composition/Staging.lean`
 (`Staging.direct`, and `Staging.staged` with the representatives the execution of the first stage
 fixes). The direct programme is the union up to the order of its clauses (`OnCounts.direct`,
-`OnSets.direct`).
+`OnSets.direct`). Equal on sets is `Execution.SameResolvents` and equal on counts is
+`Execution.SameCounts`, the two readings of `Execution/Readings.lean`.
 
 Sources. The paper's Example 3.4 (`ex:competition`), items (1) and (2), which are also the first
 two rows of Table `tab:irredundance` (Proposition `prop:irredundance`, the rows where (Sep) fails);
@@ -297,10 +298,10 @@ def direct : Correspondence (Staging.direct Pair.P Pair.P) Union.P all .maximal 
     all .maximal
 
 /-- **Equal on sets**: the direct and the staged programme both have the resolvents `{[]}`. -/
-theorem sameSets :
-    SameSets (Staging.direct Pair.P Pair.P) all .maximal
+theorem sameResolvents :
+    SameResolvents (Staging.direct Pair.P Pair.P) all .maximal
       (Staging.staged Pair.P Pair.P (rep Pair.P all .maximal)) all .maximal :=
-  (direct.resolventsAre Union.resolventsAre).sameSets
+  (direct.resolventsAre Union.resolventsAre).sameResolvents
     (Staged.staged.resolventsAre Staged.resolventsAre)
 
 /-- **Not equal on counts**: four classes against two. -/
@@ -672,11 +673,11 @@ def direct : Correspondence (Staging.direct Staged.P' First.P) Union.P all .maxi
 
 /-- **Different on sets**: the direct programme has the resolvent `[]`, and no class of the staged
 execution has a variant of it. -/
-theorem not_sameSets :
-    ¬ SameSets (Staging.direct Staged.P' First.P) all .maximal
+theorem not_sameResolvents :
+    ¬ SameResolvents (Staging.direct Staged.P' First.P) all .maximal
       (Staging.staged Staged.P' First.P (rep First.P all .maximal)) all .maximal := by
   intro h
-  obtain ⟨h, -⟩ := direct.symm.sameSets.trans h
+  obtain ⟨h, -⟩ := sameResolvents_iff.1 (direct.symm.sameResolvents.trans h)
   obtain ⟨δ', hδ', hv⟩ := h _ (Union.listing.accepted .pn)
   obtain ⟨r, hr, hv'⟩ := (Staged.staged.resolventsAre Staged.resolventsAre).1 δ' hδ'
   have h₀ : Clause.Variant [] ((Union.listing.classes .pn).resolvent Union.P) := by

@@ -33,12 +33,14 @@ interaction isomorphic to one of them, and the resolvent of each.
   bracketing of 𝒜 without `G`. The direct programme is `Three` up to the order of its clauses
   (`Consumed.direct`), so its resolvents are `{[]}`. The staged programme corresponds to
   `[−c] + []` (`Consumed.staged`), whose literals have no partner: two classes, `[−c]` alone and
-  `[]` alone (`Consumed.listing`). The two executions differ on sets (`Consumed.not_sameSets`).
+  `[]` alone (`Consumed.listing`). The two executions differ on sets
+  (`Consumed.not_sameResolvents`).
 
 The theorems compare the direct and the staged programmes of `Composition/Staging.lean`
 (`Staging.direct`, and `Staging.staged` with the representatives the execution of the first stage
 fixes). The direct programme of each bracketing is the union up to the order of its clauses
-(`TripleA.directRight`, `TripleA.directLeft`).
+(`TripleA.directRight`, `TripleA.directLeft`). Equal on sets is `Execution.SameResolvents` and equal
+on counts is `Execution.SameCounts`, the two readings of `Execution/Readings.lean`.
 
 Sources. The paper's Example 2.14 (`ex:readings`): "`Ex([+c] ⊎ [−c] ⊎ [−c])` has two classes,
 `[+c] −c− [−c]` with either copy of `[−c]`, both with entry `[ ]`. As a set of entries it is
@@ -252,10 +254,10 @@ end Three
 
 /-- **Two readings.** `[+c] + [−c]` and `[+c] + [−c] + [−c]` have the same resolvents, `{[]}`,
 but one has one class and the other two. -/
-theorem readings : SameSets Pair.P all .maximal Three.P all .maximal ∧
+theorem readings : SameResolvents Pair.P all .maximal Three.P all .maximal ∧
     ¬ SameCounts Pair.P all .maximal Three.P all .maximal := by
   constructor
-  · refine ⟨fun δ hδ => ?_, fun δ' hδ' => ?_⟩
+  · refine sameResolvents_iff.2 ⟨fun δ hδ => ?_, fun δ' hδ' => ?_⟩
     · obtain ⟨r, hr, hv⟩ := Pair.resolventsAre.1 δ hδ
       rw [List.mem_singleton] at hr
       subst hr
@@ -268,7 +270,8 @@ theorem readings : SameSets Pair.P all .maximal Three.P all .maximal ∧
       refine ⟨pair Pair.Idx.x Pair.Idx.y 0 0, Pair.accepted, ?_⟩
       rw [Pair.resolvent]
       exact hv
-  · rintro ⟨F, -, hsurj, -⟩
+  · intro hs
+    obtain ⟨F, -, hsurj, -⟩ := sameCounts_iff_exists_bijective.1 hs
     obtain ⟨κ₁, h₁⟩ := hsurj (Three.listing.mkClass .one)
     obtain ⟨κ₂, h₂⟩ := hsurj (Three.listing.mkClass .two)
     have hκ : κ₁ = κ₂ := by
@@ -632,11 +635,11 @@ def directRight :
 /-- **The right bracketing is unfaithful on sets.** A class of the staged execution has the
 resolvent `[−c]`, a variant of the resolvent of no accepted interaction of the union. -/
 theorem right_unfaithful :
-    ¬ SameSets
+    ¬ SameResolvents
       (Staging.staged (fun _ : Unit => [neg .c]) Right.P (rep Right.P all .maximal)) all
       .maximal (Staging.direct (fun _ : Unit => [neg .c]) Right.P) all .maximal := by
   intro h
-  obtain ⟨h, -⟩ := h.trans directRight.sameSets
+  obtain ⟨h, -⟩ := sameResolvents_iff.1 (h.trans directRight.sameResolvents)
   obtain ⟨δ, hδ, hv⟩ := h _ ((RightStaged.listing.transfer RightStaged.staged).accepted .lone)
   have h₁ := RightStaged.listing.resolvent_transfer RightStaged.staged .lone
   rw [show RightStaged.listing.classes .lone = RightStaged.classes .lone from rfl,
@@ -774,11 +777,11 @@ theorem left_faithful :
 
 /-- **Associativity fails**: the two bracketings of the triple differ on sets. -/
 theorem bracketings_differ :
-    ¬ SameSets
+    ¬ SameResolvents
       (Staging.staged (fun _ : Unit => [neg .c]) Right.P (rep Right.P all .maximal)) all .maximal
       (Staging.staged (fun _ : Unit => G) Three.P (rep Three.P all .maximal)) all .maximal :=
-  fun h => right_unfaithful <| h.trans <| left_faithful.sameSets.symm.trans <|
-    directLeft.sameSets.trans directRight.sameSets.symm
+  fun h => right_unfaithful <| h.trans <| left_faithful.sameResolvents.symm.trans <|
+    directLeft.sameResolvents.trans directRight.sameResolvents.symm
 
 end TripleA
 
@@ -847,12 +850,12 @@ theorem resolvent (i : Unit ⊕ Unit) : (single i).resolvent Q = Q i := by
 
 /-- **Different on sets**: `[−c]` is a resolvent of the staged execution, and every class of the
 direct one has the resolvent `[]`. -/
-theorem not_sameSets :
-    ¬ SameSets
+theorem not_sameResolvents :
+    ¬ SameResolvents
       (Staging.staged (fun _ : Unit => [neg .c]) Pair.P (rep Pair.P all .maximal)) all .maximal
       (Staging.direct (fun _ : Unit => [neg .c]) Pair.P) all .maximal := by
   intro h
-  obtain ⟨h, -⟩ := h.trans direct.sameSets
+  obtain ⟨h, -⟩ := sameResolvents_iff.1 (h.trans direct.sameResolvents)
   obtain ⟨δ, hδ, hv⟩ := h _ ((listing.transfer staged).accepted (.inl ()))
   have h₁ := listing.resolvent_transfer staged (.inl ())
   rw [show listing.classes (.inl ()) = single (.inl ()) from rfl, resolvent] at h₁

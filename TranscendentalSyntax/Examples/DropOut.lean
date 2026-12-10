@@ -20,12 +20,15 @@ executes first and `Ψ' = [−e]` is kept.
   corresponds to the explicit programme `[−e] + G` (`DropOut.Staged.staged`), whose literals have no
   partner: it has two classes, `[−e]` alone and `G` alone (`DropOut.Staged.listing`).
 * So the direct and the staged execution differ on sets: `[−e]` is a resolvent of the staged
-  execution and of no class of the direct one (`DropOut.not_sameSets`). The direct programme of
-  `Composition/Staging.lean` is the union up to the order of its clauses (`DropOut.direct`).
+  execution and of no class of the direct one (`DropOut.not_sameResolvents`). The direct
+  programme of `Composition/Staging.lean` is the union up to the order of its clauses
+  (`DropOut.direct`).
 * The left bracketing executes `[−e] + K` first. It has no class (`DropOut.Left.not_accepted`), so
   the staged programme corresponds to `G` alone (`DropOut.LeftStaged.staged`), with one class
   (`DropOut.LeftStaged.listing`). The two bracketings differ on sets, and associativity fails
   (`DropOut.bracketings_differ`).
+
+Equal on sets is `Execution.SameResolvents`, a reading of `Execution/Readings.lean`.
 
 Sources. The paper's Example 3.5(2) (`ex:eligibility`, drop-out): "`Ψ = K ⊎ G` and `Ψ' = [−e]`.
 By Lemma 3.3, `K` lies in no class, so `Ex(Ψ) = G` and `S = {[−e], G}`. In the union, the only
@@ -293,12 +296,12 @@ def direct :
 
 /-- **Different on sets**: `[−e]` is a resolvent of the staged execution, and no class of the direct
 execution has a variant of it. -/
-theorem not_sameSets :
-    ¬ SameSets
+theorem not_sameResolvents :
+    ¬ SameResolvents
       (Staging.staged (fun _ : Unit => [neg .e]) First.P (rep First.P all .maximal)) all .maximal
       (Staging.direct (fun _ : Unit => [neg .e]) First.P) all .maximal := by
   intro h
-  obtain ⟨h, -⟩ := h.trans direct.sameSets
+  obtain ⟨h, -⟩ := sameResolvents_iff.1 (h.trans direct.sameResolvents)
   obtain ⟨δ, hδ, hv⟩ := h _ ((Staged.listing.transfer Staged.staged).accepted .lone)
   have h₁ := Staged.listing.resolvent_transfer Staged.staged .lone
   rw [show Staged.listing.classes .lone = Staged.classes .lone from rfl,
@@ -401,11 +404,12 @@ end LeftStaged
 /-- **Associativity fails**: `[−e]` is a resolvent of the right bracketing of `ℬ`, and the left
 bracketing has the resolvent `G` only. -/
 theorem bracketings_differ :
-    ¬ SameSets
+    ¬ SameResolvents
       (Staging.staged (fun _ : Unit => [neg .e]) First.P (rep First.P all .maximal)) all .maximal
       (Staging.staged (fun _ : Unit => TripleA.G) Left.P (rep Left.P all .maximal)) all
       .maximal := by
-  rintro ⟨h, -⟩
+  intro h
+  obtain ⟨h, -⟩ := sameResolvents_iff.1 h
   obtain ⟨δ, hδ, hv⟩ := h _ ((Staged.listing.transfer Staged.staged).accepted .lone)
   have h₁ := Staged.listing.resolvent_transfer Staged.staged .lone
   rw [show Staged.listing.classes .lone = Staged.classes .lone from rfl,

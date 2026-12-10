@@ -1,6 +1,7 @@
 import TranscendentalSyntax.Execution.Degree
 import TranscendentalSyntax.Testing.Orthogonality
 import TranscendentalSyntax.Composition.Staging
+import TranscendentalSyntax.Execution.Readings
 
 /-!
 # Listing the classes of small executions
@@ -27,11 +28,12 @@ Tools to compute the executions of the small programmes of `Examples/`.
   (`Listing.mkClass`, `Listing.classOf`), the observations on counts (`Listing.finiteClasses`,
   `Listing.oneClass`, `Listing.not_oneClass`) and on sets (`Listing.resolventsAre`, where
   `Execution.ResolventsAre` says which clauses, up to variants, are the resolvents).
-* **The two readings** (`Execution.SameCounts`, `Execution.SameSets`): the paper's equalities of
-  executions on counts and on sets. Two listings whose classes correspond with variant resolvents
-  give equal counts (`Listing.sameCounts`), and equal counts give equal sets
-  (`SameCounts.sameSets`). Both are transitive, and two programmes that correspond are equal in
-  both readings (`Correspondence.sameCounts`, `Correspondence.sameSets`).
+* **The two readings**, those of `Execution/Readings.lean` (`Execution.SameCounts`,
+  `Execution.SameResolvents`). Two listings whose classes correspond with variant resolvents give
+  the same counts (`Listing.sameCounts`), two listings with no injection between their index types
+  do not (`Listing.not_sameCounts`), and two executions whose resolvents are the clauses of one list
+  have the same resolvents (`ResolventsAre.sameResolvents`). Two programmes that correspond are
+  equal in both readings (`Correspondence.sameCounts`, `Correspondence.sameResolvents`).
 * **The symbols of the examples** (`Examples.Sym`): literals `+s` and `−s` with the constant
   `nil` as argument stand for the paper's nullary colours (`Examples.pos`, `Examples.neg`). When
   no literal of a programme has a partner, its classes are its clauses alone
@@ -43,8 +45,8 @@ Tools to compute the executions of the small programmes of `Examples/`.
   to one clause for each listed class (`Execution.Correspondence.reindexVariant`), so that its
   execution can be computed in turn.
 
-No source statement is proved here. `SameCounts` and `SameSets` are the paper's `≡N` and `≡E`
-(Definition 2.13, `def:readings`). The staged programme is the paper's `Ψ' ⊎ Ex(Ψ)` (Section 3,
+No source statement is proved here. `SameCounts` and `SameResolvents` are the paper's `≡N` and
+`≡E` (Definition 2.13, `def:readings`). The staged programme is the paper's `Ψ' ⊎ Ex(Ψ)` (Section 3,
 Definition 3.1, `def:bracketing`), with the first stage presented as one clause for each class
 (Definition 2.11, `def:execution`, item F7).
 -/
@@ -559,33 +561,21 @@ theorem Listing.resolvent_transfer [DecidableEq Symbol] {ι' : Type u'} {P : ι 
     Clause.Variant (((L.transfer C).classes k).resolvent P) ((L.classes k).resolvent Q) :=
   C.resolvent_invFun _ (L.accepted k)
 
-/-! ## The two readings -/
+/-! ## The two readings
 
-/-- The paper's equality on counts: a bijection between the classes of two executions that
-preserves resolvents up to variants. -/
-def SameCounts [DecidableEq Symbol] {ι' : Type u'} (P : ι → Clause Symbol) (A : Symbol → Prop)
-    (c : Completion) (P' : ι' → Clause Symbol) (A' : Symbol → Prop) (c' : Completion) : Prop :=
-  ∃ F : Execution P A c → Execution P' A' c', Function.Injective F ∧ Function.Surjective F ∧
-    ∀ κ, Clause.Variant (resolvent P' A' c' (F κ)) (resolvent P A c κ)
+The readings are those of `Execution/Readings.lean`: the same resolvents
+(`Execution.SameResolvents`, the paper's `≡E`) and the same counts (`Execution.SameCounts`, `≡N`).
+-/
 
-/-- The paper's equality on sets: every resolvent of each execution is a variant of a resolvent of
-the other. -/
-def SameSets [DecidableEq Symbol] {ι' : Type u'} (P : ι → Clause Symbol) (A : Symbol → Prop)
-    (c : Completion) (P' : ι' → Clause Symbol) (A' : Symbol → Prop) (c' : Completion) : Prop :=
-  (∀ δ : Interaction ι, δ.Accepted P A c →
-      ∃ δ' : Interaction ι', δ'.Accepted P' A' c' ∧
-        Clause.Variant (δ.resolvent P) (δ'.resolvent P')) ∧
-    ∀ δ' : Interaction ι', δ'.Accepted P' A' c' →
-      ∃ δ : Interaction ι, δ.Accepted P A c ∧ Clause.Variant (δ'.resolvent P') (δ.resolvent P)
-
-/-- Two listings whose classes correspond, with variant resolvents, give equal counts. -/
+/-- Two listings whose classes correspond, with variant resolvents, give the same counts. -/
 theorem Listing.sameCounts [DecidableEq Symbol] {ι' : Type u'} {P : ι → Clause Symbol}
     {A : Symbol → Prop} {c : Completion} {P' : ι' → Clause Symbol} {A' : Symbol → Prop}
     {c' : Completion} {K : Type w} {K' : Type w} (L : Listing P A c K) (L' : Listing P' A' c' K')
     (g : K → K') (g' : K' → K) (hg'g : ∀ k, g' (g k) = k) (hgg' : ∀ k', g (g' k') = k')
     (hres : ∀ k, Clause.Variant ((L'.classes (g k)).resolvent P') ((L.classes k).resolvent P)) :
     SameCounts P A c P' A' c' := by
-  refine ⟨fun κ => L'.mkClass (g (L.classOf κ)), fun κ κ' h => ?_, fun κ' => ?_, fun κ => ?_⟩
+  refine sameCounts_iff_exists_bijective.2
+    ⟨fun κ => L'.mkClass (g (L.classOf κ)), fun κ κ' h => ?_, fun κ' => ?_, fun κ => ?_⟩
   · have h' := congrArg (fun κ => g' (L'.classOf κ)) h
     simp only [L'.classOf_mkClass, hg'g] at h'
     rw [← L.mkClass_classOf κ, ← L.mkClass_classOf κ', h']
@@ -594,14 +584,15 @@ theorem Listing.sameCounts [DecidableEq Symbol] {ι' : Type u'} {P : ι → Clau
   · have h₁ := L'.resolvent_mkClass (g (L.classOf κ))
     have h₂ := L.resolvent_mkClass (L.classOf κ)
     rw [L.mkClass_classOf] at h₂
-    exact h₁.trans ((hres _).trans h₂.symm)
+    exact (h₁.trans ((hres _).trans h₂.symm)).symm
 
 /-- Two listings with no injection between their index types give different counts. -/
 theorem Listing.not_sameCounts [DecidableEq Symbol] {ι' : Type u'} {P : ι → Clause Symbol}
     {A : Symbol → Prop} {c : Completion} {P' : ι' → Clause Symbol} {A' : Symbol → Prop}
     {c' : Completion} {K : Type w} {K' : Type w} (L : Listing P A c K) (L' : Listing P' A' c' K')
     (h : ∀ g : K → K', ¬ Function.Injective g) : ¬ SameCounts P A c P' A' c' := by
-  rintro ⟨F, hF, -, -⟩
+  intro hs
+  obtain ⟨F, hF, -, -⟩ := sameCounts_iff_exists_bijective.1 hs
   refine h (fun k => L'.classOf (F (L.mkClass k))) fun k k' hk => ?_
   have h' := congrArg L'.mkClass hk
   simp only [L'.mkClass_classOf] at h'
@@ -617,12 +608,13 @@ theorem Correspondence.resolventsAre [DecidableEq Symbol] {ι' : Type u'} {P : �
   · obtain ⟨δ, hδ, hv⟩ := h.2 r hr
     exact ⟨C.invFun δ, C.accepted_invFun δ hδ, (C.resolvent_invFun δ hδ).trans hv⟩
 
-/-- Two executions with the same resolvents, up to variants, have equal sets. -/
-theorem ResolventsAre.sameSets [DecidableEq Symbol] {ι' : Type u'} {P : ι → Clause Symbol}
+/-- Two executions whose resolvents are, up to variants, the clauses of one list have the same
+resolvents. -/
+theorem ResolventsAre.sameResolvents [DecidableEq Symbol] {ι' : Type u'} {P : ι → Clause Symbol}
     {A : Symbol → Prop} {c : Completion} {P' : ι' → Clause Symbol} {A' : Symbol → Prop}
     {c' : Completion} {rs : List (Clause Symbol)} (h : ResolventsAre P A c rs)
-    (h' : ResolventsAre P' A' c' rs) : SameSets P A c P' A' c' := by
-  refine ⟨fun δ hδ => ?_, fun δ' hδ' => ?_⟩
+    (h' : ResolventsAre P' A' c' rs) : SameResolvents P A c P' A' c' := by
+  refine sameResolvents_iff.2 ⟨fun δ hδ => ?_, fun δ' hδ' => ?_⟩
   · obtain ⟨r, hr, hv⟩ := h.1 δ hδ
     obtain ⟨δ', hδ', hv'⟩ := h'.2 r hr
     exact ⟨δ', hδ', hv.trans hv'.symm⟩
@@ -630,65 +622,20 @@ theorem ResolventsAre.sameSets [DecidableEq Symbol] {ι' : Type u'} {P : ι → 
     obtain ⟨δ, hδ, hv'⟩ := h.2 r hr
     exact ⟨δ, hδ, hv.trans hv'.symm⟩
 
-/-- Equal counts give equal sets. -/
-theorem SameCounts.sameSets [DecidableEq Symbol] {ι' : Type u'} {P : ι → Clause Symbol}
-    {A : Symbol → Prop} {c : Completion} {P' : ι' → Clause Symbol} {A' : Symbol → Prop}
-    {c' : Completion} (h : SameCounts P A c P' A' c') : SameSets P A c P' A' c' := by
-  obtain ⟨F, -, hsurj, hres⟩ := h
-  refine ⟨fun δ hδ => ?_, fun δ' hδ' => ?_⟩
-  · refine ⟨rep P' A' c' (F (mk P A c δ hδ)), rep_accepted P' A' c' _, ?_⟩
-    exact (resolvent_mk_variant hδ).symm.trans (hres _).symm
-  · obtain ⟨κ, hκ⟩ := hsurj (mk P' A' c' δ' hδ')
-    refine ⟨rep P A c κ, rep_accepted P A c κ, ?_⟩
-    have := hres κ
-    rw [hκ] at this
-    exact (resolvent_mk_variant hδ').symm.trans this
-
-/-- Equality on sets is symmetric. -/
-theorem SameSets.symm [DecidableEq Symbol] {ι' : Type u'} {P : ι → Clause Symbol}
-    {A : Symbol → Prop} {c : Completion} {P' : ι' → Clause Symbol} {A' : Symbol → Prop}
-    {c' : Completion} (h : SameSets P A c P' A' c') : SameSets P' A' c' P A c :=
-  ⟨h.2, h.1⟩
-
-/-- Equality on sets is transitive. -/
-theorem SameSets.trans [DecidableEq Symbol] {ι' : Type u'} {ι'' : Type w}
-    {P : ι → Clause Symbol} {A : Symbol → Prop} {c : Completion} {P' : ι' → Clause Symbol}
-    {A' : Symbol → Prop} {c' : Completion} {P'' : ι'' → Clause Symbol} {A'' : Symbol → Prop}
-    {c'' : Completion} (h : SameSets P A c P' A' c') (h' : SameSets P' A' c' P'' A'' c'') :
-    SameSets P A c P'' A'' c'' := by
-  refine ⟨fun δ hδ => ?_, fun δ'' hδ'' => ?_⟩
-  · obtain ⟨δ', hδ', hv⟩ := h.1 δ hδ
-    obtain ⟨δ'', hδ'', hv'⟩ := h'.1 δ' hδ'
-    exact ⟨δ'', hδ'', hv.trans hv'⟩
-  · obtain ⟨δ', hδ', hv⟩ := h'.2 δ'' hδ''
-    obtain ⟨δ, hδ, hv'⟩ := h.2 δ' hδ'
-    exact ⟨δ, hδ, hv.trans hv'⟩
-
-/-- Equality on counts is transitive. -/
-theorem SameCounts.trans [DecidableEq Symbol] {ι' : Type u'} {ι'' : Type w}
-    {P : ι → Clause Symbol} {A : Symbol → Prop} {c : Completion} {P' : ι' → Clause Symbol}
-    {A' : Symbol → Prop} {c' : Completion} {P'' : ι'' → Clause Symbol} {A'' : Symbol → Prop}
-    {c'' : Completion} (h : SameCounts P A c P' A' c') (h' : SameCounts P' A' c' P'' A'' c'') :
-    SameCounts P A c P'' A'' c'' := by
-  obtain ⟨F, hF, hF', hv⟩ := h
-  obtain ⟨G, hG, hG', hv'⟩ := h'
-  refine ⟨G ∘ F, fun κ κ' hκ => hF (hG hκ), fun κ'' => ?_, fun κ => (hv' (F κ)).trans (hv κ)⟩
-  obtain ⟨κ', rfl⟩ := hG' κ''
-  obtain ⟨κ, rfl⟩ := hF' κ'
-  exact ⟨κ, rfl⟩
-
-/-- Two programmes that correspond have equal executions on counts. -/
+/-- Two programmes that correspond have the same counts. -/
 theorem Correspondence.sameCounts [DecidableEq Symbol] {ι' : Type u'} {P : ι → Clause Symbol}
     {Q : ι' → Clause Symbol} {A : Symbol → Prop} {c : Completion} (C : Correspondence P Q A c) :
     SameCounts P A c Q A c :=
-  ⟨C.execution, C.execution_injective, C.execution_surjective, C.resolvent_execution⟩
+  sameCounts_iff_exists_bijective.2 ⟨C.execution, C.execution_injective, C.execution_surjective,
+    fun κ => (C.resolvent_execution κ).symm⟩
 
-/-- Two programmes that correspond have equal executions on sets. -/
-theorem Correspondence.sameSets [DecidableEq Symbol] {ι' : Type u'} {P : ι → Clause Symbol}
-    {Q : ι' → Clause Symbol} {A : Symbol → Prop} {c : Completion} (C : Correspondence P Q A c) :
-    SameSets P A c Q A c :=
-  ⟨fun δ hδ => ⟨C.toFun δ, C.accepted_toFun δ hδ, (C.resolvent_toFun δ hδ).symm⟩,
-    fun δ' hδ' => ⟨C.invFun δ', C.accepted_invFun δ' hδ', (C.resolvent_invFun δ' hδ').symm⟩⟩
+/-- Two programmes that correspond have the same resolvents. -/
+theorem Correspondence.sameResolvents [DecidableEq Symbol] {ι' : Type u'}
+    {P : ι → Clause Symbol} {Q : ι' → Clause Symbol} {A : Symbol → Prop} {c : Completion}
+    (C : Correspondence P Q A c) : SameResolvents P A c Q A c :=
+  sameResolvents_iff.2
+    ⟨fun δ hδ => ⟨C.toFun δ, C.accepted_toFun δ hδ, (C.resolvent_toFun δ hδ).symm⟩,
+      fun δ' hδ' => ⟨C.invFun δ', C.accepted_invFun δ' hδ', (C.resolvent_invFun δ' hδ').symm⟩⟩
 
 /-! ## Staging -/
 
