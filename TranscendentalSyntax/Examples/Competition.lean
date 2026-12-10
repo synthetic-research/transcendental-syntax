@@ -35,7 +35,7 @@ Sources. The paper's Example 3.4 (`ex:competition`), items (1) and (2), which ar
 two rows of Table `tab:irredundance` (Proposition `prop:irredundance`, the rows where (Sep) fails);
 the triple `𝒜'` is item F10. The paper states item (1) as "The union has four classes, one for each
 pairing of a `+c` with a `−c`, all with entry `[ ]`. Since `Ex(Ψ) = [ ]`, the staged execution has
-two classes, `[ ]` and the pair inside `Ψ'`. So `U ≡E S` but `U ≢N S`", and item (2) as
+two classes, `[ ]` and the pair inside `Ψ'`. So `U ≃_E S` but `U ≄_# S`", and item (2) as
 "`Ex(Ψ) = [d]`, `S = {[d], [a]}`, and `U = {[ ], [d], [a], [d, a]}`, one entry for each pairing".
 Uncoloured constants are terms of the clauses.
 -/

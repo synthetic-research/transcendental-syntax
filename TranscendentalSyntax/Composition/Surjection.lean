@@ -27,7 +27,8 @@ to the direct classes that keeps resolvents up to variants and is onto.
     (`expandMaximal_surjective`). This is the paper's Theorem 4.7 for its star bracketing,
     with `A` all symbols.
 
-Injectivity under (Rig) is not proved here.
+Injectivity under (Rig) is proved in `Composition/Injectivity.lean` (`expandMaximal_bijective`,
+`expandClosed_bijective`).
 -/
 
 namespace TranscendentalSyntax

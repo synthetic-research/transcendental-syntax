@@ -8,6 +8,7 @@ The design of the library, the map of where its results are proved, and readings
 | --- | --- |
 | [Reconstruction](reconstruction.md) | The design approved on 9 December 2026: rebuild the library in plain mathematical language before the paper is rewritten. It covers the objects (terms, literals, clauses, interactions, completion, execution, composition, observations), the vocabulary, what is rebuilt, how the change happens, the decisions it records and the final layout. Its §4.1 places the paper's results F1–F50 by group and directory, its §4.2 lists the closure results, and its §4.5 says what is proved beyond the paper's appendix and what is not proved. |
 | [Results map](results-map.md) | Where each result is proved: one row for each item F1–F50 of the paper's appendix on Lean declarations and for each closure result of the design's §4.2, with the paper's statement, the modules that prove it and their main declarations. |
+| [Scope audit](scope-audit.md) | Each result the library proves for the paper, items F1–F50 and the closure results C1–C6, compared with the paper's own statement: the declarations, hypotheses, completion, observation and evidence, a verdict, and a recommendation for the paper's rewrite. The findings list what the audit corrected in the library's documents and what is out of date in the paper. |
 
 ## Readings of the sources
 

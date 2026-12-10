@@ -50,10 +50,10 @@ Tools to compute the executions of the small programmes of `Examples/`.
   to one clause for each listed class (`Execution.Correspondence.reindexVariant`), so that its
   execution can be computed in turn.
 
-No source statement is proved here. `SameCounts` and `SameResolvents` are the paper's `≡N` and
-`≡E` (Definition 2.13, `def:readings`). The staged programme is the paper's `Ψ' ⊎ Ex(Ψ)` (Section 3,
-Definition 3.1, `def:bracketing`), with the first stage presented as one clause for each class
-(Definition 2.11, `def:execution`, item F7).
+No source statement is proved here. `SameCounts` and `SameResolvents` are the paper's `≃_#` and
+`≃_E` (Definition 2.13, `def:readings`). The staged programme is the paper's `Ψ' ⊎ Ex(Ψ)`
+(Section 3, Definition 3.1, `def:bracketing`), with the first stage presented as one clause for
+each class (Definition 2.11, `def:execution`, item F7).
 -/
 
 namespace TranscendentalSyntax
@@ -618,7 +618,7 @@ theorem ResolventsAre.change [DecidableEq Symbol] {P : ι → Clause Symbol} {A 
 /-! ## The two readings
 
 The readings are those of `Execution/Readings.lean`: the same resolvents
-(`Execution.SameResolvents`, the paper's `≡E`) and the same counts (`Execution.SameCounts`, `≡N`).
+(`Execution.SameResolvents`, the paper's `≃_E`) and the same counts (`Execution.SameCounts`, `≃_#`).
 -/
 
 /-- Two listings whose classes correspond, with variant resolvents, give the same counts. -/

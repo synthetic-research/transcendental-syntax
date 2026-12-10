@@ -20,8 +20,8 @@ The direct programme `direct Ψ' Ψ` and the staged programme `staged Ψ' Ψ (Ex
 .maximal)` of `Composition/Staging.lean` are executed on the same symbols `A`, under structural
 maximality, the paper's saturation. Their executions are the paper's union classes `U` and staged
 classes `S` (Section 4). This module compares their resolvents, the paper's entries, as sets (the
-reading `Execution.SameResolvents` of `Execution/Readings.lean`, the paper's `≡E`) and with their
-counts (`Execution.SameCounts`, the paper's `≡N`).
+reading `Execution.SameResolvents` of `Execution/Readings.lean`, the paper's `≃_E`) and with their
+counts (`Execution.SameCounts`, the paper's `≃_#`).
 
 * **The two inclusions** (Corollary 4.9, `cor:inclusions`). Under (Sep), the resolvent of each
   class of `U` is a variant of the resolvent of a class of `S` (`exists_staged_of_separated`, by
@@ -35,10 +35,10 @@ counts (`Execution.SameCounts`, the paper's `≡N`).
   clause it concerns is the clause of an instance of some accepted interaction, whatever the
   representatives.
 * **The ground case** (Corollary 4.17, `cor:ground`). When `Ψ` has no variables, (Sep) and (H2)
-  give `U ≡E S` (`Ground.sameResolvents`). More generally (Sep), (H2) and (Hbr) do
+  give `U ≃_E S` (`Ground.sameResolvents`). More generally (Sep), (H2) and (Hbr) do
   (`VariablesSeparated.sameResolvents`), by Propositions 4.15 and 4.16 and Corollary 4.8, item 1
   (`sameResolvents_maximal`, `Composition/Counting.lean`). If moreover the first stage or the
-  direct execution has finitely many classes, `U ≡N S` (`Ground.sameCounts`), by Corollary 4.13
+  direct execution has finitely many classes, `U ≃_# S` (`Ground.sameCounts`), by Corollary 4.13
   (`Composition/FiniteCase.lean`). So for three programmes without variables whose
   two bracketings satisfy (Sep) and (H2), and whose union has finitely many classes, the staged
   executions of the two bracketings have the same counts (`Ground.sameCounts_bracketings`): the
@@ -70,11 +70,11 @@ counts (`Execution.SameCounts`, the paper's `≡N`).
 Sources. The paper's Corollary 4.9 (`cor:inclusions`): "(1) If `E_U ∖ E_S ≠ ∅`, then (Sep)
 fails. (2) If `E_S ∖ E_U ≠ ∅`, then (L1) or (L2) fails", proved there from Lemmas 4.5 and 4.6;
 the appendix on Lean declarations files it under item F36. Corollary 4.17 (`cor:ground`, item
-F44): "Let `Ψ` have no variables, and assume (Sep) and (H2). Then `U ≡E S`, and `U ≡N S` if
+F44): "Let `Ψ` have no variables, and assume (Sep) and (H2′). Then `U ≃_E S`, and `U ≃_# S` if
 moreover `Ex(Ψ)` or `Ex(Ψ' ⊎ Ψ)` is finite. In particular, a ground triple whose two bracketings
-both satisfy (Sep) and (H2), and whose union `Ex(Φ₁ ⊎ Φ₂ ⊎ Φ₃)` is finite, satisfies
+both satisfy (Sep) and (H2′), and whose union `Ex(Φ₁ ⊎ Φ₂ ⊎ Φ₃)` is finite, satisfies
 associativity up to presentation." Associativity is ES2022's Theorem 5.20,
-`Ex(Φ₁ ⊎ Ex(Φ₂ ⊎ Φ₃)) = Ex(Ex(Φ₁ ⊎ Φ₂) ⊎ Φ₃)`; "up to presentation" is read as `≡N`, and
+`Ex(Φ₁ ⊎ Ex(Φ₂ ⊎ Φ₃)) = Ex(Ex(Φ₁ ⊎ Φ₂) ⊎ Φ₃)`; "up to presentation" is read as `≃_#`, and
 `Ex(Φ₁ ⊎ Φ₂) ⊎ Φ₃` is presented as `Φ₃` next to `Ex(Φ₁ ⊎ Φ₂)`. Finiteness is finitely many
 classes. The remark after the corollary ("Replacing its `+e(X)` by `+e(Y)` restores (Hbr), hence
 (Inst), and the two sides agree") is the case of `VariablesSeparated.sameResolvents`.

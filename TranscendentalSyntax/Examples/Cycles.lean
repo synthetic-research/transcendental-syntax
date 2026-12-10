@@ -5,8 +5,8 @@ import TranscendentalSyntax.Execution.Covers
 # Cycles
 
 The cycle of `n` instances of a clause `i₀` (`cycleAt i₀ n`) links position `0` of instance `c` to
-position `1` of instance `(c + 1) % n`. For `i₀ = ()` it is `Examples.Loop.cycle n`
-(`cycleAt_unit`).
+position `1` of instance `(c + 1) % n`. For `i₀ = ()` it is, by definition, the cycle
+`Examples.Loop.cycle n` of the loop example.
 
 * **The cycles are the covers of the loop** (`cover_loopAt`): the cover of degree `n` of the loop
   `loopAt i₀`, one instance with its position `0` linked to its position `1`, is `cycleAt i₀ n`. So

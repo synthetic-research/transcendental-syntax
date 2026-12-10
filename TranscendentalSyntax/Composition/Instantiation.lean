@@ -25,8 +25,9 @@ first-stage symbols `A` and second-stage symbols `C`.
 
 The conditions:
 
-* `InPieces Ψ' Ψ rep C`, the paper's (H2): every clause of `Ψ` with a literal of a symbol of `C`
-  that is complementary to a literal of `Ψ'` is the clause of an instance of some piece.
+* `InPieces Ψ' Ψ rep C`, the paper's (H2′), written (H2) here: every clause of `Ψ` with a literal
+  of a symbol of `C` that is complementary to a literal of `Ψ'` is the clause of an instance of some
+  piece.
 * `KeepsEachPartner Ψ' Ψ rep C`, the paper's (Inst). Let `u` be the `p`-th unlinked occurrence of
   a piece, holding a literal `r` with a symbol of `C`. Then the `p`-th item of the piece's
   resolvent is complementary to each literal of `Ψ'` that `r` is complementary to. That item is
@@ -95,9 +96,10 @@ section Conditions
 
 variable (Ψ' : ι' → Clause Symbol) (Ψ : ι → Clause Symbol)
 
-/-- **(H2)** (Definition 4.14, `def:inst`). Every clause of `Ψ` with a literal of a symbol of `C`
-that is complementary to a literal of `Ψ'` is the clause of an instance of some piece. In the
-paper: every star of `Ψ` with a ray dual to a ray of `Ψ'` labels a vertex of some class of `Ψ`. -/
+/-- **(H2)**, the paper's (H2′) (Definition 4.14, `def:inst`). Every clause of `Ψ` with a literal of
+a symbol of `C` that is complementary to a literal of `Ψ'` is the clause of an instance of some
+piece. In the paper: every star of `Ψ` with a ray dual to a ray of `Ψ'` labels a vertex of some
+class of `Ψ`. -/
 def InPieces (rep : K → Interaction ι) (C : Symbol → Prop) : Prop :=
   ∀ i (p : Nat) r, (Ψ i)[p]? = some (.literal r) → C r.symbol → HasPartner Ψ' r →
     ∃ k, i ∈ (rep k).instances

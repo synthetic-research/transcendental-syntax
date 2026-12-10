@@ -46,7 +46,8 @@ of cardinals, finite or countably infinite." An entry is a clause up to variants
 executions is `Execution.SameResolvents`. The paper obtains item 2 from a section of the surjection
 chosen without the axiom of choice, its constellations being countable; here programmes may be
 indexed by any type, and the section is chosen with `Classical.choose`. Item 3, under (Rig), needs
-expansion to be injective and is not proved here.
+expansion to be injective; it is proved in `Composition/FiniteCase.lean` (`sameCounts_maximal`,
+`sameCounts_closed`).
 
 The closure case serves item 3 of §4.2 of the design note (`docs/reconstruction.md`). It needs
 neither (Sep) nor (L1) nor (L2): privacy of the first-stage symbols replaces them, and the second
