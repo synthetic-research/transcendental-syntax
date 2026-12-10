@@ -233,10 +233,10 @@ noncomputable def stagedClosed :
       exact Clause.Variant.refl _)
     onlyC .closed
 
-/-- **Not the same resolvents under closure.** This is the conclusion of
-`Staging.sameResolvents_closed`, which fails here because `c` is not private (`not_private`): the
-direct execution has the resolvent `[]`, and no class of the staged execution has a variant of
-it. -/
+/-- **Not the same resolvents under closure.** This negates the conclusion of
+`Staging.sameResolvents_closed` for `A = C = {c}`, whose other hypothesis, `A ⊆ C`, holds; `c` is
+not private (`not_private`). The direct execution has the resolvent `[]`, and no class of the staged
+execution has a variant of it. -/
 theorem closed_not_sameResolvents :
     ¬ SameResolvents (Staging.staged Staged.P' First.P (rep First.P onlyC .closed)) onlyC .closed
       (Staging.direct Staged.P' First.P) onlyC .closed := by
