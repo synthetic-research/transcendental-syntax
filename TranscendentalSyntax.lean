@@ -14,6 +14,7 @@ import TranscendentalSyntax.Execution.Execution
 import TranscendentalSyntax.Execution.Invariance
 import TranscendentalSyntax.Execution.Maximality
 import TranscendentalSyntax.Execution.Stuck
+import TranscendentalSyntax.Examples.Instantiation
 import TranscendentalSyntax.BinaryUnifierCorrespondence
 import TranscendentalSyntax.Syntax
 import TranscendentalSyntax.ConstellationIdentity
