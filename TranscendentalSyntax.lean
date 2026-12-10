@@ -15,6 +15,7 @@ import TranscendentalSyntax.Execution.Invariance
 import TranscendentalSyntax.Composition.Hiding.Enriched
 import TranscendentalSyntax.Composition.Hiding.Embedding
 import TranscendentalSyntax.Composition.Hiding.Union
+import TranscendentalSyntax.Examples.EnrichedLabels
 import TranscendentalSyntax.BinaryUnifierCorrespondence
 import TranscendentalSyntax.Syntax
 import TranscendentalSyntax.ConstellationIdentity
