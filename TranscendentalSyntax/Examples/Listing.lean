@@ -590,6 +590,40 @@ theorem Listing.sameCounts [DecidableEq Symbol] {ι' : Type u'} {P : ι → Clau
     rw [L.mkClass_classOf] at h₂
     exact h₁.trans ((hres _).trans h₂.symm)
 
+/-- Two listings with no injection between their index types give different counts. -/
+theorem Listing.not_sameCounts [DecidableEq Symbol] {ι' : Type u'} {P : ι → Clause Symbol}
+    {A : Symbol → Prop} {c : Completion} {P' : ι' → Clause Symbol} {A' : Symbol → Prop}
+    {c' : Completion} {K : Type w} {K' : Type w} (L : Listing P A c K) (L' : Listing P' A' c' K')
+    (h : ∀ g : K → K', ¬ Function.Injective g) : ¬ SameCounts P A c P' A' c' := by
+  rintro ⟨F, hF, -, -⟩
+  refine h (fun k => L'.classOf (F (L.mkClass k))) fun k k' hk => ?_
+  have h' := congrArg L'.mkClass hk
+  simp only [L'.mkClass_classOf] at h'
+  exact L.mkClass_injective (hF h')
+
+/-- The resolvents carry along a correspondence of executions. -/
+theorem Correspondence.resolventsAre [DecidableEq Symbol] {ι' : Type u'} {P : ι → Clause Symbol}
+    {Q : ι' → Clause Symbol} {A : Symbol → Prop} {c : Completion} {rs : List (Clause Symbol)}
+    (C : Correspondence P Q A c) (h : ResolventsAre Q A c rs) : ResolventsAre P A c rs := by
+  refine ⟨fun δ hδ => ?_, fun r hr => ?_⟩
+  · obtain ⟨r, hr, hv⟩ := h.1 _ (C.accepted_toFun δ hδ)
+    exact ⟨r, hr, (C.resolvent_toFun δ hδ).symm.trans hv⟩
+  · obtain ⟨δ, hδ, hv⟩ := h.2 r hr
+    exact ⟨C.invFun δ, C.accepted_invFun δ hδ, (C.resolvent_invFun δ hδ).trans hv⟩
+
+/-- Two executions with the same resolvents, up to variants, have equal sets. -/
+theorem ResolventsAre.sameSets [DecidableEq Symbol] {ι' : Type u'} {P : ι → Clause Symbol}
+    {A : Symbol → Prop} {c : Completion} {P' : ι' → Clause Symbol} {A' : Symbol → Prop}
+    {c' : Completion} {rs : List (Clause Symbol)} (h : ResolventsAre P A c rs)
+    (h' : ResolventsAre P' A' c' rs) : SameSets P A c P' A' c' := by
+  refine ⟨fun δ hδ => ?_, fun δ' hδ' => ?_⟩
+  · obtain ⟨r, hr, hv⟩ := h.1 δ hδ
+    obtain ⟨δ', hδ', hv'⟩ := h'.2 r hr
+    exact ⟨δ', hδ', hv.trans hv'.symm⟩
+  · obtain ⟨r, hr, hv⟩ := h'.1 δ' hδ'
+    obtain ⟨δ, hδ, hv'⟩ := h.2 r hr
+    exact ⟨δ, hδ, hv.trans hv'.symm⟩
+
 /-- Equal counts give equal sets. -/
 theorem SameCounts.sameSets [DecidableEq Symbol] {ι' : Type u'} {P : ι → Clause Symbol}
     {A : Symbol → Prop} {c : Completion} {P' : ι' → Clause Symbol} {A' : Symbol → Prop}
