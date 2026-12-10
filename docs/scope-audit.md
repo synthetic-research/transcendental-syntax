@@ -7,6 +7,7 @@ This audit compares each result the library proves for the paper with the paper'
 - **Names.** Modules are paths under `TranscendentalSyntax/`, without `.lean`. Declaration names omit the prefix `TranscendentalSyntax.`; inside an entry, a name may omit the namespace given just before it.
 - **Notation.** ≃_E and ≃_# are the paper's comparisons of two executions, the same resolvents and the same counts (`Execution.SameResolvents`, `Execution.SameCounts`). ≡E and ≡N are the contextual equivalences of hiding (`EnrichedObject.ContextEquivE`, `EnrichedObject.ContextEquivN`). U is the direct execution and S the staged one.
 - **⊥R.** The library renames the roots of different clauses apart (`reconstruction.md`, §6, decision 12). The paper's ⊥R results were checked in the old library, which joined them as printed. Every ⊥R counterexample of the audit has ground terms, so it holds in both readings, and each has its twin for the roots as printed next to it.
+- **What the verdicts measure.** A verdict compares the library's statement with the paper's. It is not a measure of how much is formalised, and several verdicts carry a qualification (F9, for one, is narrower on the cycles). The Evidence column says what is not in Lean: 42 of the 56 entries are entirely in Lean, and the other 14 have parts argued by hand or read from a source. Results of the paper with no Lean counterpart, such as those of Section 6, are not entries.
 
 Each entry has these fields:
 
