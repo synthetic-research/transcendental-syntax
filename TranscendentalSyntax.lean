@@ -30,6 +30,7 @@ import TranscendentalSyntax.Execution.Covers
 import TranscendentalSyntax.Testing.Covers
 import TranscendentalSyntax.Execution.Rigidity
 import TranscendentalSyntax.Execution.FiniteIsomorphism
+import TranscendentalSyntax.Execution.Boundary
 import TranscendentalSyntax.Execution.Readings
 import TranscendentalSyntax.Examples.Instantiation
 import TranscendentalSyntax.Examples.Loop
