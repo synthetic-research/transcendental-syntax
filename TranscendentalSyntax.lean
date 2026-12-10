@@ -43,6 +43,11 @@ import TranscendentalSyntax.Sources.Audit.Diagrams
 import TranscendentalSyntax.Sources.Audit.Statements
 import TranscendentalSyntax.Sources.Audit.RayLinking
 import TranscendentalSyntax.Sources.Audit.SignedSelections
+import TranscendentalSyntax.Sources.Audit.Staging
+import TranscendentalSyntax.Sources.Audit.Witnesses
+import TranscendentalSyntax.Sources.Audit.Consumption
+import TranscendentalSyntax.Sources.Audit.DropOut
+import TranscendentalSyntax.Sources.Audit.Competition
 import TranscendentalSyntax.Composition.Staging
 import TranscendentalSyntax.Composition.Expansion
 import TranscendentalSyntax.Examples.Listing

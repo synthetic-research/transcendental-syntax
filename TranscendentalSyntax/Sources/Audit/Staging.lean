@@ -31,7 +31,9 @@ the examples of `Examples/` compute.
 * **Tests.** ⊥fin and ⊥1 read, in each reading, the library's test of any programme that
   corresponds to the translated union (`orthogonal_fin_counts_iff_of` and its companions). ⊥R
   implies ⊥1 (`Orthogonal.one_of_roots`), and holds on sets when every class has a variant of the
-  roots as its resolvent (`orthogonal_roots_entries_of`).
+  roots as its resolvent (`orthogonal_roots_entries_of`). A listing of a corresponding programme
+  with one class gives ⊥1 in both readings (`orthogonal_one_of_listing`); one with two classes whose
+  resolvents differ in length refutes it in both (`not_orthogonal_one_of_listing`).
 
 No source states these results: they translate ES2022's statements for the examples.
 -/
@@ -246,6 +248,40 @@ theorem orthogonal_roots_entries_of (hA : OpClosed A) (hS : underlyingSymbols A 
     rw [List.mem_singleton] at hρ'
     subst hρ'
     exact hv.trans hroots
+
+/-- Two listed classes whose resolvents have different lengths refute exactly one resolvent. -/
+theorem not_oneResolvent_of_lengths {K : Type w'}
+    (L : _root_.TranscendentalSyntax.Execution.Listing Q S .maximal K) {k k' : K}
+    (h : ((L.classes k).resolvent Q).length ≠ ((L.classes k').resolvent Q).length) :
+    ¬ Execution.OneResolvent Q S .maximal := by
+  rintro ⟨δ, -, hall⟩
+  exact h (((hall _ (L.accepted k)).length_eq).trans ((hall _ (L.accepted k')).length_eq).symm)
+
+/-- **⊥1 holds in both readings** when a programme that corresponds to the union has a listing with
+one class. -/
+theorem orthogonal_one_of_listing (r : Reading) (hA : OpClosed A) (hS : underlyingSymbols A = S)
+    (C : Correspondence (programme (union Φ₁ Φ₂)) Q S .maximal) {K : Type w'}
+    (L : _root_.TranscendentalSyntax.Execution.Listing Q S .maximal K) (k₀ : K)
+    (hk : ∀ k, k = k₀) : Orthogonal r .one A Φ₁ Φ₂ := by
+  cases r with
+  | entries => exact (orthogonal_one_entries_iff_of hA hS C).mpr (L.oneClass k₀ hk).oneResolvent
+  | counts => exact (orthogonal_one_counts_iff_of hA hS C).mpr (L.oneClass k₀ hk)
+
+/-- **⊥1 fails in both readings** when a programme that corresponds to the union has a listing with
+two classes whose resolvents have different lengths. -/
+theorem not_orthogonal_one_of_listing (r : Reading) (hA : OpClosed A)
+    (hS : underlyingSymbols A = S) (C : Correspondence (programme (union Φ₁ Φ₂)) Q S .maximal)
+    {K : Type w'} (L : _root_.TranscendentalSyntax.Execution.Listing Q S .maximal K) {k k' : K}
+    (h : ((L.classes k).resolvent Q).length ≠ ((L.classes k').resolvent Q).length) :
+    ¬ Orthogonal r .one A Φ₁ Φ₂ := by
+  cases r with
+  | entries =>
+      rw [orthogonal_one_entries_iff_of hA hS C]
+      exact not_oneResolvent_of_lengths L h
+  | counts =>
+      rw [orthogonal_one_counts_iff_of hA hS C]
+      refine L.not_oneClass (k := k) (k' := k') fun e => h ?_
+      rw [e]
 
 end Tests
 

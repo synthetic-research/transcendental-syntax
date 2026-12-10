@@ -1,5 +1,3 @@
-import TranscendentalSyntax.Examples.Listing
-import TranscendentalSyntax.Interactions.Renaming
 import TranscendentalSyntax.Sources.Audit.Constellations
 import TranscendentalSyntax.Sources.Audit.Sharing
 import TranscendentalSyntax.Sources.Correspondence
@@ -25,15 +23,13 @@ This module proves the facts about them that the audit uses.
 * **All colours.** Every colour is selected (`allColours`): this selection and its union with
   itself are closed under `op` and have every symbol as underlying symbol
   (`underlyingSymbols_allColours`, `underlyingSymbols_allColours_union`).
-* **One resolvent.** A listing of two classes whose resolvents have different lengths refutes ⊥1 on
-  sets (`Execution.Listing.not_oneResolvent`).
 -/
 
 namespace TranscendentalSyntax
 
 namespace ES2022
 
-universe u v v' w
+universe u v v'
 
 variable {Symbol : Type u}
 
@@ -136,17 +132,6 @@ theorem noLinkAcross_of_isolated {ι : Type v} {ι' : Type v'} {Φ : ι → Star
   rintro i j i' j' ⟨r, r', hr, hr', hd⟩
   exact not_dual_of_opposite (h i r (List.mem_of_getElem? hr) i' r'
     (List.mem_of_getElem? hr')) hd
-
-/-! ## One resolvent -/
-
-/-- Two listed classes whose resolvents have different lengths refute ⊥1 on sets. -/
-theorem Execution.Listing.not_oneResolvent {ι : Type v} {P : ι → Clause Symbol}
-    {A : Symbol → Prop} {c : Completion} {K : Type w}
-    (L : _root_.TranscendentalSyntax.Execution.Listing P A c K) {k k' : K}
-    (h : ((L.classes k).resolvent P).length ≠ ((L.classes k').resolvent P).length) :
-    ¬ _root_.TranscendentalSyntax.Execution.OneResolvent P A c := by
-  rintro ⟨δ, -, hall⟩
-  exact h (((hall _ (L.accepted k)).length_eq).trans ((hall _ (L.accepted k')).length_eq).symm)
 
 end ES2022
 
