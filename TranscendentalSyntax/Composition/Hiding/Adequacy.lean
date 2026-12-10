@@ -5,7 +5,7 @@ import TranscendentalSyntax.Composition.Hiding.Enriched
 # Hiding adequacy: the expansion of classes
 
 This module builds the map `q` of the paper's Theorem `thm:HA` (hiding adequacy, F46) and
-proves that it is well defined and preserves resolvents. Fix an enriched object `X`, selections
+proves that it is well defined and preserves residuals, labels included. Fix an enriched object `X`, selections
 `A ⊆ B` and a context `W`. Each class of `X` for `A` is a piece: its fixed representative
 (`EnrichedExecution.rep`), whose residual is a labelled clause of `Hide_A(X)`. The values of
 `W ⊎ Hide_A(X)` are then the staged programme of `Composition/Staging.lean` with these pieces
@@ -26,13 +26,18 @@ proves that it is well defined and preserves resolvents. Fix an enriched object 
   (`EnrichedObject.expansionClass`). The resolvent of the image of a class is a variant of the
   resolvent of the class (`EnrichedObject.resolvent_expansionClass`, from
   `Staging.variant_resolvent_expand`).
+* **Labelled residuals.** The residual of the image of a class is a `LabelledClause.Variant` of
+  the residual of the class (`EnrichedObject.residual_expansionClass`): the values are renamed
+  jointly, the labels are equal, and the items are permuted. Under compatible substitutions the
+  two residuals are permutations of each other (`EnrichedObject.perm_residualWith_expand`), and
+  the principal unifiers factor through each other as in `Staging.variant_resolvent_expand`.
 
 This direction needs no hypothesis on `W`. The paper's assumption that no symbol of `A` occurs
 in `W` serves the converse, contraction.
 
-Source: the paper's Theorem `thm:HA` (F46), item 1: the map `q` and its preservation of entries.
-Not proved here: that `q` is onto, which needs contraction; that it preserves labelled entries;
-and items 2 and 3.
+Source: the paper's Theorem `thm:HA` (F46), item 1: the map `q` and its preservation of entries
+and labelled entries. Not proved here: that `q` is onto, which needs contraction, and items 2
+and 3.
 -/
 
 namespace TranscendentalSyntax
@@ -287,6 +292,144 @@ theorem resolvent_expansionClass {W : EnrichedObject κ Symbol} (hAB : ∀ s, A 
   rw [values_union_eq_direct] at h1
   rw [values_union_hide] at h3
   exact h1.trans (h2.trans h3)
+
+/-! ## Labelled residuals -/
+
+private theorem filterMap_congr_of_mem {α β : Type _} {f g : α → Option β} :
+    ∀ {l : List α}, (∀ a ∈ l, f a = g a) → l.filterMap f = l.filterMap g
+  | [], _ => rfl
+  | a :: l, h => by
+      rw [List.filterMap_cons, List.filterMap_cons, h a (List.mem_cons_self ..),
+        filterMap_congr_of_mem fun b hb => h b (List.mem_cons_of_mem _ hb)]
+
+omit [DecidableEq Symbol] in
+private theorem option_labelledItem_ext {a b : Option (LabelledItem Symbol)}
+    (hv : a.map LabelledItem.value = b.map LabelledItem.value)
+    (hl : a.map LabelledItem.label = b.map LabelledItem.label) : a = b := by
+  cases a with
+  | none => cases b <;> simp_all
+  | some a =>
+      cases b with
+      | none => simp at hv
+      | some b =>
+          simp only [Option.map_some, Option.some.injEq] at hv hl
+          rw [LabelledItem.ext hv hl]
+
+omit [DecidableEq Symbol] in
+/-- The value of a residual item is the item the interaction shows there, under the
+substitution. -/
+theorem map_value_labelledAt (Y : EnrichedObject κ Symbol) (δ : Interaction κ)
+    (μ : Nat → Term Symbol) (o : Occurrence) :
+    ((Y.labelledAt δ o).map (LabelledItem.instantiate fun y => μ (slot o.inst y))).map
+      LabelledItem.value = δ.itemWith Y.values μ o := by
+  unfold Interaction.itemWith
+  rw [item_values, Option.map_map, Option.map_map]
+  congr 1
+  funext l
+  simp only [Function.comp, LabelledItem.instantiate_value]
+  rw [Staging.Item.rename_subst]
+
+omit [DecidableEq Symbol] in
+/-- The label of a residual item is the label at the occurrence. -/
+theorem map_label_labelledAt (Y : EnrichedObject κ Symbol) (δ : Interaction κ)
+    (μ : Nat → Term Symbol) (o : Occurrence) :
+    ((Y.labelledAt δ o).map (LabelledItem.instantiate fun y => μ (slot o.inst y))).map
+      LabelledItem.label = δ.item Y.labels o := by
+  rw [item_labels, Option.map_map]
+  rfl
+
+omit [DecidableEq Symbol] in
+/-- Instantiating a residual is taking the residual under the composed substitution. -/
+theorem residualWith_instantiate (Y : EnrichedObject κ Symbol) (δ : Interaction κ)
+    (μ θ : Nat → Term Symbol) :
+    (Y.residualWith δ μ).instantiate θ = Y.residualWith δ fun v => (μ v).subst θ := by
+  unfold residualWith LabelledClause.instantiate
+  rw [List.map_filterMap]
+  apply filterMap_congr_of_mem
+  intro o _
+  rw [Option.map_map]
+  congr 1
+  funext l
+  exact LabelledItem.instantiate_instantiate _ _ l
+
+/-- Under compatible substitutions, the residual of the expansion is a permutation of the
+residual of the staged interaction, labels included. -/
+theorem perm_residualWith_expand {W : EnrichedObject κ Symbol}
+    {ε : Interaction (κ ⊕ EnrichedExecution X A)} {ν ρ : Nat → Term Symbol}
+    (hc : Compatible X.values (EnrichedExecution.rep X A) ε ν ρ)
+    (hε : ∀ o ∈ ε.endpoints,
+      ∃ x, ε.item (staged W.values X.values (EnrichedExecution.rep X A)) o = some x) :
+    ((W.union X).residualWith (expand X.values (EnrichedExecution.rep X A) ε) ρ).Perm
+      ((W.union (X.hide A)).residualWith ε ν) := by
+  unfold residualWith
+  have hp := perm_unlinked_expand hε (rep_endpoints_lt X A)
+  rw [← values_union_eq_direct] at hp
+  refine (hp.filterMap _).trans ?_
+  rw [List.filterMap_map, ← values_union_hide X A W]
+  refine List.Perm.of_eq (filterMap_congr_of_mem fun o ho => ?_)
+  obtain ⟨hocc, -⟩ := Interaction.mem_unlinked.mp ho
+  obtain ⟨x, hx⟩ := Interaction.mem_occurrences_iff.mp hocc
+  have h1 := isSome_item_labels (W.union (X.hide A)) ε o
+  rw [hx] at h1
+  obtain ⟨z, hz⟩ := Option.isSome_iff_exists.mp h1
+  apply option_labelledItem_ext
+  · show Option.map LabelledItem.value (Option.map _ ((W.union X).labelledAt _ _)) = _
+    rw [map_value_labelledAt, map_value_labelledAt, values_union_eq_direct,
+      values_union_hide X A W]
+    rw [values_union_hide X A W] at hx
+    exact itemWith_image hc hx
+  · show Option.map LabelledItem.label (Option.map _ ((W.union X).labelledAt _ _)) = _
+    rw [map_label_labelledAt, map_label_labelledAt, hz]
+    exact item_labels_image hz
+
+/-- **Expansion preserves residuals with their labels.** For an accepted interaction over
+`W ⊎ Hide_A(X)`, the residual of its expansion over `W ⊎ X` is a variant of its residual: the
+values are renamed jointly and the labels are the same, up to the order of the items. -/
+theorem residual_expand_variant (hAB : ∀ s, A s → B s) {W : EnrichedObject κ Symbol}
+    {ε : Interaction (κ ⊕ EnrichedExecution X A)} (hε : (W.union (X.hide A)).Accepted B ε) :
+    LabelledClause.Variant
+      ((W.union X).residual (expand X.values (EnrichedExecution.rep X A) ε))
+      ((W.union (X.hide A)).residual ε) := by
+  have hεa := admissible_staged hε
+  have hεv : ∀ o ∈ ε.endpoints,
+      ∃ x, ε.item (staged W.values X.values (EnrichedExecution.rep X A)) o = some x :=
+    fun _ ho => hεa.exists_item ho
+  have hrep := fun c => (EnrichedExecution.rep_accepted X A c).solvable
+  obtain ⟨ν₀, hν₀⟩ := Interaction.solvable_iff_unifier.mp (solvable_staged hε)
+  have hsolv' := (accepted_expand hAB hε).solvable
+  rw [values_union_eq_direct] at hsolv'
+  obtain ⟨σ₀, hσ₀⟩ := Interaction.solvable_iff_unifier.mp hsolv'
+  have pν := Interaction.unifier_principal hν₀
+  have pσ := Interaction.unifier_principal hσ₀
+  unfold residual
+  rw [values_union_eq_direct, hσ₀, values_union_hide X A W, hν₀, Option.getD_some,
+    Option.getD_some]
+  constructor
+  · have hρ := solves_expand (compatible_expandSubst ε ν₀) hεv
+      (fun c => (principal_pieceUnifier (hrep c)).1) (rep_endpoints_lt X A) pν.1
+    obtain ⟨θ, hθ⟩ := pσ.2 _ hρ
+    refine ⟨θ, ?_⟩
+    rw [residualWith_instantiate, ← funext hθ]
+    exact perm_residualWith_expand (compatible_expandSubst ε ν₀) hεv
+  · obtain ⟨ν, hc⟩ := exists_compatible (fun c => principal_pieceUnifier (hrep c))
+      (rep_endpoints_lt X A) pσ.1
+    obtain ⟨θ, hθ⟩ := pν.2 _ (solves_of_expand hc hεv pσ.1)
+    refine ⟨θ, ?_⟩
+    rw [residualWith_instantiate, ← funext hθ]
+    exact (perm_residualWith_expand hc hεv).symm
+
+/-- **The map `q` preserves labelled residuals** (the paper's Theorem `thm:HA`, item 1,
+labelled entries): the residual of the image of a class is a variant of the residual of the
+class. -/
+theorem residual_expansionClass {W : EnrichedObject κ Symbol} (hAB : ∀ s, A s → B s)
+    (c : EnrichedExecution (W.union (X.hide A)) B) :
+    LabelledClause.Variant
+      (EnrichedExecution.residual (W.union X) B (expansionClass X A W B hAB c))
+      (EnrichedExecution.residual (W.union (X.hide A)) B c) := by
+  obtain ⟨ε, hε, rfl⟩ := EnrichedExecution.exists_mk _ B c
+  rw [expansionClass_mk]
+  exact (EnrichedExecution.residual_mk (W.union X) B _ (accepted_expand hAB hε)).symm.trans
+    ((residual_expand_variant hAB hε).trans (EnrichedExecution.residual_mk _ B ε hε))
 
 end EnrichedObject
 
