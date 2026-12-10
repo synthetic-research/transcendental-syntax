@@ -2,14 +2,17 @@ import TranscendentalSyntax.Composition.Completeness
 import TranscendentalSyntax.Composition.Conditions
 import TranscendentalSyntax.Composition.Expansion
 import TranscendentalSyntax.Composition.Instantiation
+import TranscendentalSyntax.Composition.Rigidity
 import TranscendentalSyntax.Composition.Staging
+import TranscendentalSyntax.Examples.Competition
+import TranscendentalSyntax.Examples.DropOut
+import TranscendentalSyntax.Examples.Listing
 import TranscendentalSyntax.Execution.Completion
 import TranscendentalSyntax.Execution.Degree
 import TranscendentalSyntax.Execution.Execution
 import TranscendentalSyntax.Execution.Invariance
 import TranscendentalSyntax.Execution.Maximality
 import TranscendentalSyntax.Execution.Readings
-import TranscendentalSyntax.Interactions.Connectivity
 import TranscendentalSyntax.Interactions.Interaction
 import TranscendentalSyntax.Interactions.Invariance
 import TranscendentalSyntax.Interactions.Literals
@@ -21,52 +24,70 @@ import TranscendentalSyntax.Terms.FiniteUnification
 import TranscendentalSyntax.Terms.Term
 
 /-!
-# Irredundance: the rows where only (L1) or only (L2) fails
+# Irredundance: the conditions in the rows of the table
 
 Every symbol is selected and the completion is structural maximality, the paper's saturation. The
 first part `Ψ` and the rest `Ψ'` are compared through the direct programme `Staging.direct Ψ' Ψ`
 (the paper's union, with classes `U`) and the staged programme `Staging.staged Ψ' Ψ
 (Execution.rep Ψ all .maximal)` (the paper's `Ψ' ⊎ Ex(Ψ)`, with classes `S`). The conditions are
 those of `Composition/Conditions.lean`: (Sep) is `Separated`, (L1) `KeepsPartners`, (L2)
-`FindsPartners`.
+`FindsPartners` and (Rig) `Rigid`; (H2) is `InPieces` (`Composition/Instantiation.lean`). For each
+row, this module proves which conditions hold and which fail, and that the conclusion fails. The
+executions of rows 1 to 3 are computed in `Examples/Competition.lean` and `Examples/DropOut.lean`;
+those of rows 5 and 6 here.
 
-* **Only (L1) fails** (`KeepsPartnersFails`): `Ψ = [−c(X), +e(X)] + [+c(a)] + [+e(b)]` and
-  `Ψ' = [−e(b)] + [d]`. (Sep) holds (`KeepsPartnersFails.separated`). (L1) fails
-  (`KeepsPartnersFails.not_keepsPartners`): in the class where `−c(X)` is linked to `+c(a)`, the
-  unlinked `+e(X)` is complementary to `−e(b)`, but the item at its place in the resolvent is
-  `+e(a)`, complementary to no literal of `Ψ'`. (L2) holds (`KeepsPartnersFails.findsPartners`):
-  the clause `[+e(b)]` is a class by itself, whose resolvent `[+e(b)]` is complementary to `−e(b)`.
-  The resolvent `[+e(a)]` is the resolvent of a class of `S` (`KeepsPartnersFails.staged_has`)
-  and of no class of `U` (`KeepsPartnersFails.direct_lacks`).
-* **Only (L2) fails** (`FindsPartnersFails`): `Ψ = [−c(X), +e(X)] + [+c(a)]` and
-  `Ψ' = [−e(b)] + [−e(a)] + [d]`. (Sep) holds (`FindsPartnersFails.separated`), and (L1) holds
-  (`FindsPartnersFails.keepsPartners`): every literal of the resolvent of a class of `Ψ` is
-  `+e(a)`, complementary to `−e(a)`. (L2) fails at `−e(b)`
-  (`FindsPartnersFails.not_findsPartners`): `−e(b)` has the complementary literal `+e(X)` in `Ψ`,
-  none in `Ψ'`, and none in the resolvents. The resolvent `[−e(b)]` is the resolvent of a class of
-  `S` (`FindsPartnersFails.staged_has`) and of no class of `U` (`FindsPartnersFails.direct_lacks`).
+* **Row 1, (Sep) fails, on counts** (`SeparatedFailsOnCounts`): `Ψ = Ψ' = [+c] + [−c]`. (Sep)
+  fails: `+c` is complementary to the `−c` of `Ψ` and to that of `Ψ'`. (L1) holds since the one
+  class of `Ψ` has the empty resolvent, (L2) since every literal of `Ψ'` has a complementary literal
+  in `Ψ'`, and (Rig) since `Ψ` has finitely many classes. The two executions have the same
+  resolvents and not the same counts.
+* **Row 2, (Sep) fails, on sets** (`SeparatedFailsOnSets`): `Ψ = [+c, d] + [−c]` and
+  `Ψ' = [−c, a] + [+c]`. The conditions are as in row 1, the one class of `Ψ` having the resolvent
+  `[d]`. The empty clause is the resolvent of a class of `U` and of no class of `S`.
+* **Row 3, (L2) fails by drop-out** (`FindsPartnersFailsByDropOut`): `Ψ = K + G`, with
+  `K = [−c, +c, +c, +e]` and `G = [+b, +b']`, and `Ψ' = [−e]`. (Sep) holds: the literals of `Ψ`
+  with a complementary literal in `Ψ` are those of `c`. (L1) holds: `K` is the clause of no instance
+  of an accepted interaction over `Ψ`, and no literal of `G` is complementary to `−e`. (L2) fails at
+  `−e`, which is complementary to `+e` in `K`, to no literal of `Ψ'`, and to no literal of the
+  resolvent `G` of the one class of `Ψ`. (Rig) holds since `Ψ` has finitely many classes. (H2) fails
+  at `K`. `[−e]` is the resolvent of a class of `S` and of no class of `U`.
+* **Row 5, only (L1) fails** (`KeepsPartnersFails`): `Ψ = [−c(X), +e(X)] + [+c(a)] + [+e(b)]` and
+  `Ψ' = [−e(b)] + [d]`. (Sep) holds. (L1) fails: in the class where `−c(X)` is linked to `+c(a)`,
+  the unlinked `+e(X)` is complementary to `−e(b)`, but the item at its place in the resolvent is
+  `+e(a)`, complementary to no literal of `Ψ'`. (L2) holds: the clause `[+e(b)]` is a class by
+  itself, whose resolvent `[+e(b)]` is complementary to `−e(b)`. (Rig) holds: `Ψ` has two classes.
+  `[+e(a)]` is the resolvent of a class of `S` and of no class of `U`.
+* **Row 6, only (L2) fails** (`FindsPartnersFails`): `Ψ = [−c(X), +e(X)] + [+c(a)]` and
+  `Ψ' = [−e(b)] + [−e(a)] + [d]`. (Sep) holds, and (L1) holds: every literal of the resolvent of a
+  class of `Ψ` is `+e(a)` (`FindsPartnersFails.resolvent_literal`), complementary to `−e(a)`. (L2)
+  fails at `−e(b)`: it has the complementary literal `+e(X)` in `Ψ`, none in `Ψ'`, and none in the
+  resolvents. (Rig) holds: `Ψ` has one class. `[−e(b)]` is the resolvent of a class of `S` and of
+  no class of `U`.
 
-Each row ends with its summary (`KeepsPartnersFails.row`, `FindsPartnersFails.row`), and the two
-executions do not have the same resolvents (`KeepsPartnersFails.not_sameResolvents`,
-`FindsPartnersFails.not_sameResolvents`).
+Each row ends with its summary, `row`. In rows 5 and 6 the common step is the value of `X`
+(`unifier_slot_clauseCE`): in an accepted interaction over a programme in which `−c(X)` has
+complementary literals, all with argument `a`, the literal `−c(X)` of each instance of
+`[−c(X), +e(X)]` is linked, and the unifier sends that instance's `X` to `a`. So the item that the
+unlinked `+e(X)` shows in a resolvent is `+e(a)`. (Rig) holds in rows 1, 2, 3, 5 and 6 because the
+first stage has finitely many classes (`Rigid.of_finiteClasses`, Proposition 4.12).
 
-The common step is the value of `X` (`unifier_slot_clauseCE`). In an accepted interaction over a
-programme in which `−c(X)` has complementary literals, all with argument `a`, the literal `−c(X)`
-of each instance of `[−c(X), +e(X)]` is linked, and the unifier sends that instance's `X` to `a`.
-So the item that the unlinked `+e(X)` shows in a resolvent is `+e(a)`.
-
-Sources. The paper's Proposition 4.20 (`prop:irredundance`), Table `tab:irredundance`, rows 5
-("(L1) only") and 6 ("(L2) only, by instantiation"), with entries
-`U = {[ ], [d]}`, `S = {[ ], [+e(a)], [d]}` for row 5 and `U = {[ ], [d]}`,
-`S = {[ ], [−e(b)], [d]}` for row 6; and the paragraph after the table: "In the row where only
-(L1) fails, the added star `[+e(b)]` is a class of `Ψ` by itself and keeps `−e(b)` eligible, so
-(L2) holds; but the template `+e(X)` is dual to `−e(b)` while its exposed value `+e(a)` is dual to
-no ray of `Ψ'`. In the row where only (L2) fails, `+e(a)` is dual to `−e(a)`, so (L1) holds, but no
-exposed value is dual to `−e(b)`." This is part of item F14 of the paper's appendix on Lean
-declarations (rows 2, 5 and 6: "the conditions hold and fail as the row says, and the row's
-differing entry is an entry of one side and not of the other"). The table's caption also says that
-(Rig) holds in these rows; (Rig) is not checked here, nor are the entries other than the differing
-one.
+Sources. The paper's Proposition 4.20 (`prop:irredundance`): "none of (Sep), (L1) and (L2) can be
+dropped from (1) while the other two are kept, and (Rig) cannot be dropped from (3). Table
+`tab:irredundance` gives, for each condition, a bracketing in which it fails, the others hold, and
+the conclusion fails." The table's caption: "In each row the conditions not named hold. The
+drop-out row also fails (H2)". Its rows 1, 2, 3, 5 and 6 have the entries: `U = [ ]`, 4 classes,
+and `S = [ ]`, 2 classes; `U = {[ ], [d], [a], [d, a]}` and `S = {[d], [a]}`; `U = {G}` and
+`S = {[−e], G}`; `U = {[ ], [d]}` and `S = {[ ], [+e(a)], [d]}`; `U = {[ ], [d]}` and
+`S = {[ ], [−e(b)], [d]}`. The paragraph after the table: "In the row where only (L1) fails, the
+added star `[+e(b)]` is a class of `Ψ` by itself and keeps `−e(b)` eligible, so (L2) holds; but the
+template `+e(X)` is dual to `−e(b)` while its exposed value `+e(a)` is dual to no ray of `Ψ'`. In
+the row where only (L2) fails, `+e(a)` is dual to `−e(a)`, so (L1) holds, but no exposed value is
+dual to `−e(b)`." In the paper's appendix on Lean declarations, item F14 is rows 2, 5 and 6: "the
+conditions hold and fail as the row says, and the row's differing entry is an entry of one side
+and not of the other"; item F10 gives rows 1 and 3 through the triples `𝒜'` and `ℬ`. Rows 4 and
+7 are not checked here. Only the differing entry of each row is computed here; the other entries
+of rows 1 to 3 are in `Examples/Competition.lean` and `Examples/DropOut.lean`. The paper's
+nullary colours are literals with the argument `nil` (`Examples.lit`).
 -/
 
 namespace TranscendentalSyntax
@@ -77,19 +98,7 @@ namespace Irredundance
 
 open Interaction Staging FiniteUnification
 
-/-! ## Symbols, literals and clauses -/
-
-/-- The symbols: `c` and `e` head literals, and `a`, `b` and `d` are constants. -/
-inductive Sym where
-  | c
-  | e
-  | a
-  | b
-  | d
-  deriving DecidableEq, Repr
-
-/-- Every symbol is selected. -/
-abbrev all : Sym → Prop := fun _ => True
+/-! ## Literals with arguments -/
 
 /-- `−c(X)` -/
 def minusCX : Literal Sym := ⟨.neg, .c, .var 0⟩
@@ -209,48 +218,29 @@ private theorem eq_of_variant_singleton {R : Clause Sym} {x : Item Sym}
   rw [hs] at hρ
   exact (List.singleton_perm.1 hρ).symm
 
-/-- The resolvent of a single instance of a one-item clause, with no link. -/
+/-- The resolvent of a single instance of a one-item clause. -/
 private theorem resolventWith_single {i : ι} {x : Item Sym} (hi : P i = [x])
     (μ : Nat → Term Sym) :
-    (⟨[i], []⟩ : Interaction ι).resolventWith P μ = [(x.rename (slot 0)).subst μ] := by
-  simp [resolventWith, unlinked, occurrences, endpoints, item, hi]
+    (single i).resolventWith P μ = [(x.rename (slot 0)).subst μ] := by
+  simp [resolventWith, unlinked, occurrences, endpoints, item, single, hi]
 
-/-- A single instance of a one-item clause holding a literal, with no link, is accepted when no
-literal of the programme is complementary to that literal. -/
-private theorem single_accepted {i : ι} {b : Literal Sym} (hi : P i = [.literal b])
-    (hb : ¬ HasPartner P b) : (⟨[i], []⟩ : Interaction ι).Accepted P all .maximal where
-  admissible :=
-    { nonempty := by simp
-      complementary := by
-        intro l hl
-        simp at hl
-      disjoint := by simp [endpoints]
-      connected := by
-        intro n hn
-        simp only [List.length_cons, List.length_nil] at hn
-        obtain rfl : n = 0 := by omega
-        exact .refl 0 }
-  solvable := ⟨Term.var, fun q hq => by simp [equations] at hq⟩
-  complete := by
-    intro o x hx hreq
-    obtain ⟨j, hj, hk⟩ := item_eq_some.1 (literal_eq_some.1 hx)
-    obtain ⟨n, k⟩ := o
-    rcases n with _ | n
-    · simp only [List.getElem?_cons_zero, Option.some.injEq] at hj
-      subst hj
-      rw [hi] at hk
-      rcases k with _ | k
-      · simp only [List.getElem?_cons_zero, Option.some.injEq, Item.literal.injEq] at hk
-        subst hk
-        exact absurd hreq.2 hb
-      · simp at hk
-    · simp at hj
+/-- A single instance of a one-item clause holding a literal is accepted when no literal of the
+programme is complementary to that literal. -/
+private theorem single_accepted_of {i : ι} {b : Literal Sym} (hi : P i = [.literal b])
+    (hb : ¬ HasPartner P b) : (single i).Accepted P all .maximal :=
+  single_accepted fun k a hk hreq => by
+    rw [hi] at hk
+    rcases k with _ | k
+    · simp only [List.getElem?_cons_zero, Option.some.injEq, Item.literal.injEq] at hk
+      subst hk
+      exact hb hreq.2
+    · simp at hk
 
 /-- The resolvent of the single instance of `[ℓ]`, for a literal `ℓ` that no substitution
 changes, is `[ℓ]`. -/
 private theorem resolvent_single {i : ι} {b : Literal Sym} (hi : P i = [.literal b])
     (hb : ∀ ρ : Nat → Term Sym, b.subst ρ = b) :
-    (⟨[i], []⟩ : Interaction ι).resolvent P = [.literal b] := by
+    (single i).resolvent P = [.literal b] := by
   unfold resolvent
   rw [resolventWith_single hi, Item.rename_subst]
   simp [Item.subst, hb]
@@ -261,7 +251,7 @@ private theorem exists_class_single {i : ι} {b : Literal Sym} (hi : P i = [.lit
     (hb : ∀ ρ : Nat → Term Sym, b.subst ρ = b) (hp : ¬ HasPartner P b) :
     ∃ κ : Execution P all .maximal,
       Clause.Variant (Execution.resolvent P all .maximal κ) [.literal b] := by
-  have hacc := single_accepted hi hp
+  have hacc := single_accepted_of hi hp
   refine ⟨Execution.mk P all .maximal _ hacc, ?_⟩
   have := Execution.resolvent_mk_variant hacc
   rwa [resolvent_single hi hb] at this
@@ -296,9 +286,318 @@ private theorem not_variant_of_required {b : Literal Sym}
   exact not_hasPartner_of_unlinked (Execution.rep_accepted P all .maximal κ) hu hy
     (hreq i u.pos y _ hi hby)
 
+/-- The representative of each class has, up to variants, the resolvent of the interaction that
+a listing gives for that class. -/
+private theorem resolvent_rep_variant {K : Type} (L : Execution.Listing P all .maximal K)
+    (κ : Execution P all .maximal) :
+    Clause.Variant ((Execution.rep P all .maximal κ).resolvent P)
+      ((L.classes (L.classOf κ)).resolvent P) := by
+  have h := L.resolvent_mkClass (L.classOf κ)
+  rw [L.mkClass_classOf] at h
+  exact h
+
 end General
 
-/-! ## Only (L1) fails -/
+/-! ## Row 1: (Sep) fails, on counts -/
+
+namespace SeparatedFailsOnCounts
+
+/-- `Ψ = [+c] + [−c]`, executed first. -/
+abbrev Ψ : Pair.Idx → Clause Sym := Pair.P
+
+/-- `Ψ' = [+c] + [−c]`, the rest. -/
+abbrev Ψ' : Pair.Idx → Clause Sym := Pair.P
+
+theorem hasPartner_pos : HasPartner Pair.P (lit .pos .c) :=
+  ⟨.y, 0, lit .neg .c, rfl, lit_complementary_iff.2 ⟨by decide, rfl⟩⟩
+
+theorem hasPartner_neg : HasPartner Pair.P (lit .neg .c) :=
+  ⟨.x, 0, lit .pos .c, rfl, lit_complementary_iff.2 ⟨by decide, rfl⟩⟩
+
+/-- **(Sep) fails**: `+c` in `Ψ` is complementary to `−c` in `Ψ` and to `−c` in `Ψ'`. -/
+theorem not_separated : ¬ Separated Ψ' Ψ all :=
+  fun h => h .x 0 (lit .pos .c) rfl trivial hasPartner_pos hasPartner_pos
+
+/-- The resolvent of each class of `Ψ` is empty. -/
+theorem resolvent_rep (κ : Execution Ψ all .maximal) :
+    (Execution.rep Ψ all .maximal κ).resolvent Ψ = [] := by
+  have h := resolvent_rep_variant Pair.listing κ
+  have h' : (Pair.listing.classes (Pair.listing.classOf κ)).resolvent Pair.P = [] := Pair.resolvent
+  rw [h'] at h
+  exact List.eq_nil_of_length_eq_zero h.length_eq
+
+/-- **(L1) holds**: the resolvents of the classes of `Ψ` have no literal. -/
+theorem keepsPartners : KeepsPartners Ψ' Ψ (Execution.rep Ψ all .maximal) all := by
+  intro κ p u r a _ _ ha
+  rw [resolvent_rep κ] at ha
+  simp at ha
+
+/-- **(L2) holds**: every literal of `Ψ'` is complementary to a literal of `Ψ'`. -/
+theorem findsPartners : FindsPartners Ψ' Ψ (Execution.rep Ψ all .maximal) all := by
+  intro j p s hs _ hno _
+  refine absurd ?_ hno
+  cases j <;> rcases p with _ | p <;> simp [Pair.P, pos, neg] at hs <;> subst hs
+  · exact hasPartner_pos
+  · exact hasPartner_neg
+
+/-- **(Rig) holds**: `Ψ` has one class. -/
+theorem rigid : Rigid Ψ' Ψ (Execution.rep Ψ all .maximal) all .maximal :=
+  Rigid.of_finiteClasses (Pair.listing.finiteClasses [()] fun _ => List.mem_singleton_self _)
+
+/-- **Row 1 of Table `tab:irredundance`.** (Sep) fails, (L1), (L2) and (Rig) hold, and the direct
+and the staged execution have the same resolvents but not the same counts
+(`Competition.OnCounts.sameResolvents`, `Competition.OnCounts.not_sameCounts`). -/
+theorem row :
+    ¬ Separated Ψ' Ψ all ∧ KeepsPartners Ψ' Ψ (Execution.rep Ψ all .maximal) all ∧
+      FindsPartners Ψ' Ψ (Execution.rep Ψ all .maximal) all ∧
+      Rigid Ψ' Ψ (Execution.rep Ψ all .maximal) all .maximal ∧
+      Execution.SameResolvents (direct Ψ' Ψ) all .maximal
+        (staged Ψ' Ψ (Execution.rep Ψ all .maximal)) all .maximal ∧
+      ¬ Execution.SameCounts (direct Ψ' Ψ) all .maximal
+        (staged Ψ' Ψ (Execution.rep Ψ all .maximal)) all .maximal :=
+  ⟨not_separated, keepsPartners, findsPartners, rigid, Competition.OnCounts.sameResolvents,
+    Competition.OnCounts.not_sameCounts⟩
+
+end SeparatedFailsOnCounts
+
+/-! ## Row 2: (Sep) fails, on sets -/
+
+namespace SeparatedFailsOnSets
+
+/-- `Ψ = [+c, d] + [−c]`, executed first. -/
+abbrev Ψ : Competition.OnSets.First.Idx → Clause Sym := Competition.OnSets.First.P
+
+/-- `Ψ' = [−c, a] + [+c]`, the rest. -/
+abbrev Ψ' : Competition.OnSets.Staged.Idx → Clause Sym := Competition.OnSets.Staged.P'
+
+/-- **(Sep) fails**: `+c` in `Ψ` is complementary to `−c` in `Ψ` and to `−c` in `Ψ'`. -/
+theorem not_separated : ¬ Separated Ψ' Ψ all :=
+  fun h => h .pd 0 (lit .pos .c) rfl trivial
+    ⟨.n, 0, lit .neg .c, rfl, lit_complementary_iff.2 ⟨by decide, rfl⟩⟩
+    ⟨.na, 0, lit .neg .c, rfl, lit_complementary_iff.2 ⟨by decide, rfl⟩⟩
+
+/-- The resolvent of each class of `Ψ` is `[d]`. -/
+theorem resolvent_rep (κ : Execution Ψ all .maximal) :
+    (Execution.rep Ψ all .maximal κ).resolvent Ψ = [const .d] := by
+  have h := resolvent_rep_variant Competition.OnSets.First.listing κ
+  have h' : (Competition.OnSets.First.listing.classes
+      (Competition.OnSets.First.listing.classOf κ)).resolvent Competition.OnSets.First.P =
+      [const .d] :=
+    Competition.OnSets.First.resolvent
+  rw [h'] at h
+  exact eq_of_variant_singleton (fun _ => rfl) h
+
+/-- **(L1) holds**: the resolvents of the classes of `Ψ` have no literal. -/
+theorem keepsPartners : KeepsPartners Ψ' Ψ (Execution.rep Ψ all .maximal) all := by
+  intro κ p u r a _ _ ha
+  rw [resolvent_rep κ] at ha
+  rcases p with _ | p <;> simp [const] at ha
+
+/-- **(L2) holds**: every literal of `Ψ'` is complementary to a literal of `Ψ'`. -/
+theorem findsPartners : FindsPartners Ψ' Ψ (Execution.rep Ψ all .maximal) all := by
+  intro j p s hs _ hno _
+  refine absurd ?_ hno
+  cases j <;> rcases p with _ | _ | p <;>
+    simp [Competition.OnSets.Staged.P', pos, neg, const] at hs <;> subst hs
+  · exact ⟨.p, 0, lit .pos .c, rfl, lit_complementary_iff.2 ⟨by decide, rfl⟩⟩
+  · exact ⟨.na, 0, lit .neg .c, rfl, lit_complementary_iff.2 ⟨by decide, rfl⟩⟩
+
+/-- **(Rig) holds**: `Ψ` has one class. -/
+theorem rigid : Rigid Ψ' Ψ (Execution.rep Ψ all .maximal) all .maximal :=
+  Rigid.of_finiteClasses
+    (Competition.OnSets.First.listing.finiteClasses [()] fun _ => List.mem_singleton_self _)
+
+/-- **The empty clause is the resolvent of a class of the direct execution**: the one linking the
+`+c` of `Ψ'` to the `−c` of `Ψ`. -/
+theorem direct_has :
+    ∃ κ : Execution (direct Ψ' Ψ) all .maximal,
+      Clause.Variant (Execution.resolvent _ all .maximal κ) [] := by
+  have hacc := Competition.OnSets.Union.listing.accepted .pn
+  have hδ := Competition.OnSets.direct.accepted_invFun _ hacc
+  refine ⟨Execution.mk _ all .maximal _ hδ, ?_⟩
+  have h₁ := Execution.resolvent_mk_variant hδ
+  have h₂ := Competition.OnSets.direct.resolvent_invFun _ hacc
+  have h₃ : (Competition.OnSets.Union.listing.classes .pn).resolvent
+      Competition.OnSets.Union.P = [] :=
+    Competition.OnSets.Union.resolvent .pn
+  rw [h₃] at h₂
+  exact h₁.trans h₂
+
+/-- **The empty clause is the resolvent of no class of the staged execution**, whose resolvents
+are `[d]` and `[a]`. -/
+theorem staged_lacks (κ : Execution (staged Ψ' Ψ (Execution.rep Ψ all .maximal)) all .maximal) :
+    ¬ Clause.Variant (Execution.resolvent _ all .maximal κ) [] := by
+  intro hv
+  obtain ⟨r, hr, hv'⟩ := (Competition.OnSets.Staged.staged.resolventsAre
+    Competition.OnSets.Staged.resolventsAre).1 _ (Execution.rep_accepted _ all .maximal κ)
+  have hlen := (hv.symm.trans hv').length_eq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
+  rcases hr with rfl | rfl <;> simp at hlen
+
+/-- **Row 2 of Table `tab:irredundance`.** (Sep) fails, (L1), (L2) and (Rig) hold, and the empty
+clause is the resolvent of a class of the direct execution and of no class of the staged one. -/
+theorem row :
+    ¬ Separated Ψ' Ψ all ∧ KeepsPartners Ψ' Ψ (Execution.rep Ψ all .maximal) all ∧
+      FindsPartners Ψ' Ψ (Execution.rep Ψ all .maximal) all ∧
+      Rigid Ψ' Ψ (Execution.rep Ψ all .maximal) all .maximal ∧
+      (∃ κ : Execution (direct Ψ' Ψ) all .maximal,
+        Clause.Variant (Execution.resolvent _ all .maximal κ) []) ∧
+      ∀ κ : Execution (staged Ψ' Ψ (Execution.rep Ψ all .maximal)) all .maximal,
+        ¬ Clause.Variant (Execution.resolvent _ all .maximal κ) [] :=
+  ⟨not_separated, keepsPartners, findsPartners, rigid, direct_has, staged_lacks⟩
+
+end SeparatedFailsOnSets
+
+/-! ## Row 3: (L2) fails, by drop-out -/
+
+namespace FindsPartnersFailsByDropOut
+
+/-- `Ψ = K + G`, executed first. -/
+abbrev Ψ : DropOut.First.Idx → Clause Sym := DropOut.First.P
+
+/-- `Ψ' = [−e]`, the rest. -/
+abbrev Ψ' : Unit → Clause Sym := fun _ => [neg .e]
+
+/-- The literals of `Ψ'`. -/
+theorem literal_Ψ' {j : Unit} {k : Nat} {y : Literal Sym}
+    (h : (Ψ' j)[k]? = some (.literal y)) : y = lit .neg .e := by
+  rcases k with _ | k <;> simp [neg] at h
+  exact h.symm
+
+/-- No literal of `Ψ'` is complementary to `−e`. -/
+theorem not_hasPartner_Ψ'_minusE : ¬ HasPartner Ψ' (lit .neg .e) := by
+  rintro ⟨j, k, y, hy, hc⟩
+  rw [literal_Ψ' hy] at hc
+  exact hc.1 rfl
+
+/-- No literal of `Ψ` is complementary to `+e`: `Ψ` has no `−e`. -/
+theorem not_hasPartner_Ψ_plusE : ¬ HasPartner Ψ (lit .pos .e) :=
+  not_hasPartner [lit .neg .c, lit .pos .c, lit .pos .e, lit .pos .b, lit .pos .b']
+    (by intro i; cases i <;> decide) (by decide)
+
+/-- `−e` is complementary to the `+e` of `K`. -/
+theorem hasPartner_Ψ_minusE : HasPartner Ψ (lit .neg .e) :=
+  ⟨.k, 3, lit .pos .e, rfl, lit_complementary_iff.2 ⟨by decide, rfl⟩⟩
+
+/-- The literals of `G` have the symbols `b` and `b'`. -/
+theorem symbol_G {k : Nat} {y : Literal Sym} (h : TripleA.G[k]? = some (.literal y)) :
+    y.symbol ≠ .e := by
+  rcases k with _ | _ | k <;> simp [TripleA.G, pos] at h <;> subst h <;> decide
+
+/-- In an accepted interaction over `Ψ`, no literal has the symbol `e`: `K`, the only clause with
+such a literal, is the clause of no instance (`DropOut.First.not_mem_k`). -/
+theorem symbol_ne_e {δ : Interaction DropOut.First.Idx} (hδ : δ.Accepted Ψ all .maximal)
+    {o : Occurrence} {y : Literal Sym} (h : δ.literal Ψ o = some y) : y.symbol ≠ .e := by
+  obtain ⟨i, hi, hk⟩ := item_eq_some.1 (literal_eq_some.1 h)
+  cases i
+  · exact absurd (List.mem_of_getElem? hi) (DropOut.First.not_mem_k hδ)
+  · exact symbol_G hk
+
+/-- No literal of a resolvent of an accepted interaction over `Ψ` has the symbol `e`. -/
+theorem resolvent_symbol_ne_e {δ : Interaction DropOut.First.Idx}
+    (hδ : δ.Accepted Ψ all .maximal) {p : Nat} {b : Literal Sym}
+    (h : (δ.resolvent Ψ)[p]? = some (.literal b)) : b.symbol ≠ .e := by
+  obtain ⟨u, -, y, hy, rfl⟩ := exists_unlinked_of_resolvent h
+  have h' := symbol_ne_e hδ hy
+  exact h'
+
+/-- No literal of the resolvent of a class of `Ψ` is complementary to `−e`. -/
+theorem not_hasPartner_resolvents_minusE :
+    ¬ HasPartner (fun κ => (Execution.rep Ψ all .maximal κ).resolvent Ψ) (lit .neg .e) := by
+  rintro ⟨κ, k, y, hy, hc⟩
+  exact resolvent_symbol_ne_e (Execution.rep_accepted Ψ all .maximal κ) hy hc.2.1.symm
+
+/-- **(Sep) holds.** The literals of `Ψ` with a complementary literal in `Ψ` are those of `c`, and
+`−e`, the only literal of `Ψ'`, is complementary to none of them. -/
+theorem separated : Separated Ψ' Ψ all := by
+  intro i p a ha _ hΨ hΨ'
+  obtain ⟨j, k, y, hy, hc⟩ := hΨ'
+  rw [literal_Ψ' hy] at hc
+  cases i
+  · rcases p with _ | _ | _ | _ | p <;> simp [DropOut.First.P, DropOut.K, pos, neg] at ha <;>
+      subst ha
+    · exact absurd (lit_complementary_iff.1 hc).2 (by decide)
+    · exact absurd (lit_complementary_iff.1 hc).2 (by decide)
+    · exact absurd (lit_complementary_iff.1 hc).2 (by decide)
+    · exact not_hasPartner_Ψ_plusE hΨ
+  · exact symbol_G ha hc.2.1
+
+/-- **(L1) holds.** A literal at an unlinked occurrence of a class of `Ψ` is a literal of `G`,
+complementary to no literal of `Ψ'`. -/
+theorem keepsPartners : KeepsPartners Ψ' Ψ (Execution.rep Ψ all .maximal) all := by
+  intro κ p u r a _ hr _ _ hr'
+  obtain ⟨j, k, y, hy, hc⟩ := hr'
+  rw [literal_Ψ' hy] at hc
+  exact absurd hc.2.1 (symbol_ne_e (Execution.rep_accepted Ψ all .maximal κ) hr)
+
+/-- **(L2) fails at `−e`**: it is complementary to the `+e` of `K`, to no literal of `Ψ'`, and to
+no literal of the resolvents of the classes of `Ψ`. -/
+theorem not_findsPartners : ¬ FindsPartners Ψ' Ψ (Execution.rep Ψ all .maximal) all :=
+  fun h => not_hasPartner_resolvents_minusE
+    (h () 0 (lit .neg .e) rfl trivial not_hasPartner_Ψ'_minusE hasPartner_Ψ_minusE)
+
+/-- **(H2) fails at `K`**: its `+e` is complementary to `−e`, and `K` is the clause of no instance
+of a class of `Ψ`. -/
+theorem not_inPieces : ¬ InPieces Ψ' Ψ (Execution.rep Ψ all .maximal) all := by
+  intro h
+  obtain ⟨κ, hκ⟩ := h .k 3 (lit .pos .e) rfl trivial
+    ⟨(), 0, lit .neg .e, rfl, lit_complementary_iff.2 ⟨by decide, rfl⟩⟩
+  exact DropOut.First.not_mem_k (Execution.rep_accepted Ψ all .maximal κ) hκ
+
+/-- **(Rig) holds**: `Ψ` has one class. -/
+theorem rigid : Rigid Ψ' Ψ (Execution.rep Ψ all .maximal) all .maximal :=
+  Rigid.of_finiteClasses
+    (DropOut.First.listing.finiteClasses [()] fun _ => List.mem_singleton_self _)
+
+/-- **`[−e]` is a resolvent of the staged execution**: the clause `[−e]` of `Ψ'`, alone, is
+complementary to no literal of the staged programme. -/
+theorem staged_has :
+    ∃ κ : Execution (staged Ψ' Ψ (Execution.rep Ψ all .maximal)) all .maximal,
+      Clause.Variant (Execution.resolvent _ all .maximal κ) [.literal (lit .neg .e)] := by
+  refine exists_class_single (P := staged Ψ' Ψ (Execution.rep Ψ all .maximal))
+    (i := Sum.inl ()) rfl (fun _ => rfl) ?_
+  intro hp
+  rcases hasPartner_sumElim.1 hp with hp | hp
+  · exact not_hasPartner_Ψ'_minusE hp
+  · exact not_hasPartner_resolvents_minusE hp
+
+/-- **`[−e]` is the resolvent of no class of the direct execution.** Its only possible source is
+the literal `−e` itself, complementary to the `+e` of `K` and so linked in every class. -/
+theorem direct_lacks (κ : Execution (direct Ψ' Ψ) all .maximal) :
+    ¬ Clause.Variant (Execution.resolvent _ all .maximal κ) [.literal (lit .neg .e)] := by
+  refine not_variant_of_required (fun _ => rfl) ?_ κ
+  intro i k y σ hy hb
+  cases i with
+  | inl j =>
+      rw [literal_Ψ' (j := j) hy]
+      exact hasPartner_sumElim.2 (Or.inr hasPartner_Ψ_minusE)
+  | inr i =>
+      have hy' : (Ψ i)[k]? = some (.literal y) := hy
+      cases i
+      · rcases k with _ | _ | _ | _ | k <;> simp [DropOut.First.P, DropOut.K, pos, neg] at hy' <;>
+          subst hy'
+        · exact absurd (congrArg Literal.symbol hb) (fun h => nomatch h)
+        · exact absurd (congrArg Literal.sign hb) (fun h => nomatch h)
+        · exact absurd (congrArg Literal.sign hb) (fun h => nomatch h)
+        · exact absurd (congrArg Literal.sign hb) (fun h => nomatch h)
+      · exact absurd (congrArg Literal.symbol hb).symm (symbol_G (y := y) hy')
+
+/-- **Row 3 of Table `tab:irredundance`.** (Sep), (L1) and (Rig) hold, (L2) fails, (H2) fails,
+and `[−e]` is a resolvent of the staged execution and of no class of the direct execution. -/
+theorem row :
+    Separated Ψ' Ψ all ∧ KeepsPartners Ψ' Ψ (Execution.rep Ψ all .maximal) all ∧
+      ¬ FindsPartners Ψ' Ψ (Execution.rep Ψ all .maximal) all ∧
+      Rigid Ψ' Ψ (Execution.rep Ψ all .maximal) all .maximal ∧
+      ¬ InPieces Ψ' Ψ (Execution.rep Ψ all .maximal) all ∧
+      (∃ κ : Execution (staged Ψ' Ψ (Execution.rep Ψ all .maximal)) all .maximal,
+        Clause.Variant (Execution.resolvent _ all .maximal κ) [.literal (lit .neg .e)]) ∧
+      ∀ κ : Execution (direct Ψ' Ψ) all .maximal,
+        ¬ Clause.Variant (Execution.resolvent _ all .maximal κ) [.literal (lit .neg .e)] :=
+  ⟨separated, keepsPartners, not_findsPartners, rigid, not_inPieces, staged_has, direct_lacks⟩
+
+end FindsPartnersFailsByDropOut
+
+/-! ## Row 5: only (L1) fails -/
 
 namespace KeepsPartnersFails
 
@@ -329,7 +628,7 @@ def Ψ : First → Clause Sym
 /-- `Ψ' = [−e(b)] + [d]`. -/
 def Ψ' : Rest → Clause Sym
   | .eb => [.literal minusEB]
-  | .d => [.term (.symbol .d)]
+  | .d => [const .d]
 
 /-- The literals of `Ψ`. -/
 theorem literal_Ψ {i : First} {k : Nat} {y : Literal Sym} (h : (Ψ i)[k]? = some (.literal y)) :
@@ -340,7 +639,7 @@ theorem literal_Ψ {i : First} {k : Nat} {y : Literal Sym} (h : (Ψ i)[k]? = som
 /-- The literals of `Ψ'`. -/
 theorem literal_Ψ' {j : Rest} {k : Nat} {y : Literal Sym}
     (h : (Ψ' j)[k]? = some (.literal y)) : j = .eb ∧ k = 0 ∧ y = minusEB := by
-  cases j <;> rcases k with _ | k <;> simp [Ψ'] at h
+  cases j <;> rcases k with _ | k <;> simp [Ψ', const] at h
   subst h
   exact ⟨rfl, rfl, rfl⟩
 
@@ -376,72 +675,54 @@ theorem separated : Separated Ψ' Ψ all := by
   · exact not_hasPartner_Ψ_pos_e hΨ
 
 /-- The interaction linking `−c(X)` in `[−c(X), +e(X)]` to `+c(a)`. -/
-def pair : Interaction First :=
-  ⟨[.ce, .ca], [(⟨0, 0⟩, ⟨1, 0⟩)]⟩
+def linkCA : Interaction First :=
+  pair .ce .ca 0 0
 
-theorem pair_accepted : pair.Accepted Ψ all .maximal where
-  admissible :=
-    { nonempty := by simp [pair]
-      complementary := by
-        intro l hl
-        simp only [pair, List.mem_singleton] at hl
-        subst hl
-        exact ⟨_, _, rfl, rfl, trivial, minusCX_plusCA⟩
-      disjoint := by decide
-      connected := by
-        intro n hn
-        simp only [pair, List.length_cons, List.length_nil] at hn
-        match n, hn with
-        | 0, _ => exact .refl 0
-        | 1, _ => exact .single ⟨_, List.mem_singleton.mpr rfl, Or.inl ⟨rfl, rfl⟩⟩ }
-  solvable := ⟨fun _ => .symbol .a, by
-    intro q hq
-    have hq' : q = (.var (slot 0 0), .symbol .a) := List.mem_singleton.1 hq
-    subst hq'
-    rfl⟩
-  complete := by
-    intro o x hx hreq
-    obtain ⟨n, k⟩ := o
-    match n, k, hx with
-    | 0, 0, _ => decide
-    | 0, 1, hx =>
-        have h : pair.literal Ψ ⟨0, 1⟩ = some plusEX := rfl
-        rw [h] at hx
-        cases hx
-        exact absurd hreq.2 not_hasPartner_Ψ_pos_e
-    | 0, k + 2, hx => simp [pair, literal, item, Ψ, clauseCE] at hx
-    | 1, 0, _ => decide
-    | 1, k + 1, hx => simp [pair, literal, item, Ψ] at hx
-    | n + 2, k, hx => simp [pair, literal, item] at hx
+theorem linkCA_accepted : linkCA.Accepted Ψ all .maximal :=
+  ⟨pair_admissible (a := minusCX) (b := plusCA) rfl rfl trivial minusCX_plusCA,
+    pair_solvable (a := minusCX) (b := plusCA) rfl rfl (fun _ => .symbol .a) rfl,
+    pair_complete
+      (fun k₀ y hk hreq => by
+        rcases literal_Ψ hk with ⟨-, rfl, -⟩ | ⟨-, -, rfl⟩ | ⟨h, -⟩ | ⟨h, -⟩
+        · rfl
+        · exact absurd hreq.2 not_hasPartner_Ψ_pos_e
+        · exact absurd h (fun h => nomatch h)
+        · exact absurd h (fun h => nomatch h))
+      (fun k₀ y hk _ => by
+        rcases literal_Ψ hk with ⟨h, -⟩ | ⟨h, -⟩ | ⟨-, rfl, -⟩ | ⟨h, -⟩
+        · exact absurd h (fun h => nomatch h)
+        · exact absurd h (fun h => nomatch h)
+        · rfl
+        · exact absurd h (fun h => nomatch h))⟩
 
-/-- The resolvent of `pair` is `[+e(a)]`. -/
-theorem pair_resolvent : pair.resolvent Ψ = [.literal plusEA] := by
-  have hX := unifier_slot_clauseCE pair_accepted (n := 0) (i := .ce) rfl rfl hasPartner_minusCX
-    (fun _ _ _ => arg_of_complementary_minusCX)
+/-- The resolvent of `linkCA` is `[+e(a)]`. -/
+theorem linkCA_resolvent : linkCA.resolvent Ψ = [.literal plusEA] := by
+  have hX := unifier_slot_clauseCE linkCA_accepted (n := 0) (i := .ce) rfl rfl
+    hasPartner_minusCX (fun _ _ _ => arg_of_complementary_minusCX)
   have h : ∀ μ : Nat → Term Sym,
-      pair.resolventWith Ψ μ = [.literal (plusEX.subst fun y => μ (slot 0 y))] := fun _ => rfl
+      linkCA.resolventWith Ψ μ = [.literal (plusEX.subst fun y => μ (slot 0 y))] := fun _ => rfl
   rw [resolvent, h, plusEX_subst hX]
 
-/-- The class of `pair`. -/
-noncomputable def pairClass : Execution Ψ all .maximal :=
-  Execution.mk Ψ all .maximal pair pair_accepted
+/-- The class of `linkCA`. -/
+noncomputable def linkClass : Execution Ψ all .maximal :=
+  Execution.mk Ψ all .maximal linkCA linkCA_accepted
 
-theorem resolvent_rep_pairClass :
-    (Execution.rep Ψ all .maximal pairClass).resolvent Ψ = [.literal plusEA] :=
-  resolvent_rep_of pair_accepted (fun _ => rfl) pair_resolvent
+theorem resolvent_rep_linkClass :
+    (Execution.rep Ψ all .maximal linkClass).resolvent Ψ = [.literal plusEA] :=
+  resolvent_rep_of linkCA_accepted (fun _ => rfl) linkCA_resolvent
 
-/-- **(L1) fails.** In the class of `pair`, the unlinked `+e(X)` is complementary to `−e(b)`,
+/-- **(L1) fails.** In the class of `linkCA`, the unlinked `+e(X)` is complementary to `−e(b)`,
 while the item at its place in the resolvent is `+e(a)`, complementary to no literal of `Ψ'`. -/
 theorem not_keepsPartners : ¬ KeepsPartners Ψ' Ψ (Execution.rep Ψ all .maximal) all := by
   intro h
-  have hacc := Execution.rep_accepted Ψ all .maximal pairClass
-  obtain ⟨e⟩ := Execution.isomorphic_rep Ψ all .maximal pair pair_accepted
-  have hn : (Execution.rep Ψ all .maximal pairClass).instances[e.toFun 0]? = some .ce :=
+  have hacc := Execution.rep_accepted Ψ all .maximal linkClass
+  obtain ⟨e⟩ := Execution.isomorphic_rep Ψ all .maximal linkCA linkCA_accepted
+  have hn : (Execution.rep Ψ all .maximal linkClass).instances[e.toFun 0]? = some .ce :=
     (e.label 0 (by decide)).trans rfl
-  have hlit : (Execution.rep Ψ all .maximal pairClass).literal Ψ ⟨e.toFun 0, 1⟩ = some plusEX :=
+  have hlit : (Execution.rep Ψ all .maximal linkClass).literal Ψ ⟨e.toFun 0, 1⟩ = some plusEX :=
     literal_eq_some.2 (item_eq_some.2 ⟨.ce, hn, rfl⟩)
   have hun :
-      (⟨e.toFun 0, 1⟩ : Occurrence) ∈ (Execution.rep Ψ all .maximal pairClass).unlinked Ψ := by
+      (⟨e.toFun 0, 1⟩ : Occurrence) ∈ (Execution.rep Ψ all .maximal linkClass).unlinked Ψ := by
     refine mem_unlinked.2 ⟨mem_occurrences_of_item_eq_some (literal_eq_some.1 hlit), fun he => ?_⟩
     obtain ⟨a, ha, -, ha'⟩ := hacc.admissible.hasPartner_of_mem_endpoints he
     rw [hlit] at ha
@@ -449,35 +730,64 @@ theorem not_keepsPartners : ¬ KeepsPartners Ψ' Ψ (Execution.rep Ψ all .maxim
     exact not_hasPartner_Ψ_pos_e ha'
   obtain ⟨p, hp⟩ := List.mem_iff_getElem?.1 hun
   have hres := getElem?_resolventWith_literal
-    (μ := ((Execution.rep Ψ all .maximal pairClass).unifier Ψ).getD Term.var) hp hlit
+    (μ := ((Execution.rep Ψ all .maximal linkClass).unifier Ψ).getD Term.var) hp hlit
   have hX := unifier_slot_clauseCE hacc hn rfl hasPartner_minusCX
     (fun _ _ _ => arg_of_complementary_minusCX)
   rw [plusEX_subst hX] at hres
-  obtain ⟨j, k, y, hy, hc⟩ := h pairClass p _ plusEX plusEA hp hlit hres trivial
+  obtain ⟨j, k, y, hy, hc⟩ := h linkClass p _ plusEX plusEA hp hlit hres trivial
     ⟨.eb, 0, minusEB, rfl, plusEX_minusEB⟩
   obtain ⟨-, -, rfl⟩ := literal_Ψ' hy
   exact not_plusEA_minusEB hc
-
-/-- The single instance of `[+e(b)]`. -/
-def singleEB : Interaction First := ⟨[.eb], []⟩
 
 /-- **(L2) holds.** The only literal of `Ψ'` is `−e(b)`, and the class of `[+e(b)]` alone has
 resolvent `[+e(b)]`. -/
 theorem findsPartners : FindsPartners Ψ' Ψ (Execution.rep Ψ all .maximal) all := by
   intro j p s hs _ _ _
   obtain ⟨-, -, rfl⟩ := literal_Ψ' hs
-  have hacc : singleEB.Accepted Ψ all .maximal := single_accepted rfl not_hasPartner_Ψ_pos_e
+  have hacc : (single First.eb).Accepted Ψ all .maximal :=
+    single_accepted_of rfl not_hasPartner_Ψ_pos_e
   have hR := resolvent_rep_of hacc (fun _ => rfl) (resolvent_single rfl fun _ => rfl)
-  exact ⟨Execution.mk Ψ all .maximal singleEB hacc, 0, plusEB, by simp [hR],
+  exact ⟨Execution.mk Ψ all .maximal (single First.eb) hacc, 0, plusEB, by simp [hR],
     plusEB_minusEB.symm⟩
 
-/-- **`[+e(a)]` is a resolvent of the staged execution**: the resolvent of the class of `pair`,
+/-- Every literal of `Ψ` with a complementary literal in `Ψ` is the first item of its clause. -/
+theorem linkableAt (δ : Interaction First) : LinkableAt (fun _ => 0) Ψ all δ := by
+  intro i _ k a hk _ hpart
+  rcases literal_Ψ hk with ⟨-, rfl, -⟩ | ⟨-, -, rfl⟩ | ⟨-, rfl, -⟩ | ⟨-, -, rfl⟩
+  · rfl
+  · exact absurd hpart not_hasPartner_Ψ_pos_e
+  · rfl
+  · exact absurd hpart not_hasPartner_Ψ_pos_e
+
+/-- **`Ψ` has two classes**: every accepted interaction over `Ψ` is isomorphic to `linkCA` or to
+`[+e(b)]` alone. -/
+theorem finiteClasses : Execution.FiniteClasses Ψ all .maximal := by
+  refine ⟨[linkCA, single .eb], fun δ h => ?_⟩
+  rcases h.admissible.single_or_pair _ (linkableAt δ) with
+    ⟨i, rfl⟩ | ⟨i, j, a, b, hiso, ha, hb, -, hab⟩
+  · cases i
+    · exact absurd h (single_not_accepted (k := 0) rfl ⟨trivial, hasPartner_minusCX⟩)
+    · exact absurd h (single_not_accepted (k := 0) rfl
+        ⟨trivial, .ce, 0, minusCX, rfl, minusCX_plusCA.symm⟩)
+    · exact ⟨_, List.mem_cons_of_mem _ (List.mem_singleton_self _), ⟨Iso.refl _⟩⟩
+  · cases i <;> cases j <;> simp [Ψ, clauseCE] at ha hb <;> subst ha hb <;>
+      first
+      | exact ⟨_, List.mem_cons_self, hiso⟩
+      | exact ⟨_, List.mem_cons_self, hiso.trans (pair_isomorphic_swap _ _ _ _)⟩
+      | exact absurd rfl hab.1
+      | exact absurd hab.2.1 (by decide)
+
+/-- **(Rig) holds**: `Ψ` has finitely many classes. -/
+theorem rigid : Rigid Ψ' Ψ (Execution.rep Ψ all .maximal) all .maximal :=
+  Rigid.of_finiteClasses finiteClasses
+
+/-- **`[+e(a)]` is a resolvent of the staged execution**: the resolvent of the class of `linkCA`,
 alone, is complementary to no literal of the staged programme. -/
 theorem staged_has :
     ∃ κ : Execution (staged Ψ' Ψ (Execution.rep Ψ all .maximal)) all .maximal,
       Clause.Variant (Execution.resolvent _ all .maximal κ) [.literal plusEA] := by
   refine exists_class_single (P := staged Ψ' Ψ (Execution.rep Ψ all .maximal))
-    (i := Sum.inr pairClass) resolvent_rep_pairClass (fun _ => rfl) ?_
+    (i := Sum.inr linkClass) resolvent_rep_linkClass (fun _ => rfl) ?_
   intro hp
   rcases hasPartner_sumElim.1 hp with ⟨j, k, y, hy, hc⟩ | hp
   · obtain ⟨-, -, rfl⟩ := literal_Ψ' hy
@@ -511,20 +821,21 @@ theorem not_sameResolvents :
   obtain ⟨κ', hv⟩ := h.2 κ
   exact direct_lacks κ' (hv.symm.trans hκ)
 
-/-- **Row 5 of Table `tab:irredundance`.** (Sep) and (L2) hold, (L1) fails, and `[+e(a)]` is a
-resolvent of the staged execution and of no class of the direct execution. -/
+/-- **Row 5 of Table `tab:irredundance`.** (Sep), (L2) and (Rig) hold, (L1) fails, and `[+e(a)]`
+is a resolvent of the staged execution and of no class of the direct execution. -/
 theorem row :
     Separated Ψ' Ψ all ∧ ¬ KeepsPartners Ψ' Ψ (Execution.rep Ψ all .maximal) all ∧
       FindsPartners Ψ' Ψ (Execution.rep Ψ all .maximal) all ∧
+      Rigid Ψ' Ψ (Execution.rep Ψ all .maximal) all .maximal ∧
       (∃ κ : Execution (staged Ψ' Ψ (Execution.rep Ψ all .maximal)) all .maximal,
         Clause.Variant (Execution.resolvent _ all .maximal κ) [.literal plusEA]) ∧
       ∀ κ : Execution (direct Ψ' Ψ) all .maximal,
         ¬ Clause.Variant (Execution.resolvent _ all .maximal κ) [.literal plusEA] :=
-  ⟨separated, not_keepsPartners, findsPartners, staged_has, direct_lacks⟩
+  ⟨separated, not_keepsPartners, findsPartners, rigid, staged_has, direct_lacks⟩
 
 end KeepsPartnersFails
 
-/-! ## Only (L2) fails -/
+/-! ## Row 6: only (L2) fails -/
 
 namespace FindsPartnersFails
 
@@ -555,7 +866,7 @@ def Ψ : First → Clause Sym
 def Ψ' : Rest → Clause Sym
   | .eb => [.literal minusEB]
   | .ea => [.literal minusEA]
-  | .d => [.term (.symbol .d)]
+  | .d => [const .d]
 
 /-- The literals of `Ψ`. -/
 theorem literal_Ψ {i : First} {k : Nat} {y : Literal Sym} (h : (Ψ i)[k]? = some (.literal y)) :
@@ -567,7 +878,7 @@ theorem literal_Ψ {i : First} {k : Nat} {y : Literal Sym} (h : (Ψ i)[k]? = som
 theorem literal_Ψ' {j : Rest} {k : Nat} {y : Literal Sym}
     (h : (Ψ' j)[k]? = some (.literal y)) :
     (j = .eb ∧ k = 0 ∧ y = minusEB) ∨ (j = .ea ∧ k = 0 ∧ y = minusEA) := by
-  cases j <;> rcases k with _ | k <;> simp [Ψ'] at h <;> subst h <;> simp
+  cases j <;> rcases k with _ | k <;> simp [Ψ', const] at h <;> subst h <;> simp
 
 theorem hasPartner_minusCX : HasPartner Ψ minusCX := ⟨.ca, 0, plusCA, rfl, minusCX_plusCA⟩
 
@@ -606,9 +917,11 @@ theorem separated : Separated Ψ' Ψ all := by
   intro i p a ha _ hΨ hΨ'
   obtain ⟨j, k, y, hy, hc⟩ := hΨ'
   rcases literal_Ψ ha with ⟨-, -, rfl⟩ | ⟨-, -, rfl⟩ | ⟨-, -, rfl⟩
-  · rcases literal_Ψ' hy with ⟨-, -, rfl⟩ | ⟨-, -, rfl⟩ <;> exact absurd hc.2.1 (fun h => nomatch h)
+  · rcases literal_Ψ' hy with ⟨-, -, rfl⟩ | ⟨-, -, rfl⟩ <;>
+      exact absurd hc.2.1 (fun h => nomatch h)
   · exact not_hasPartner_Ψ_pos_e hΨ
-  · rcases literal_Ψ' hy with ⟨-, -, rfl⟩ | ⟨-, -, rfl⟩ <;> exact absurd hc.2.1 (fun h => nomatch h)
+  · rcases literal_Ψ' hy with ⟨-, -, rfl⟩ | ⟨-, -, rfl⟩ <;>
+      exact absurd hc.2.1 (fun h => nomatch h)
 
 /-- **(L1) holds.** Every literal of a resolvent is `+e(a)`, complementary to `−e(a)`. -/
 theorem keepsPartners : KeepsPartners Ψ' Ψ (Execution.rep Ψ all .maximal) all := by
@@ -631,6 +944,34 @@ theorem not_findsPartners : ¬ FindsPartners Ψ' Ψ (Execution.rep Ψ all .maxim
     ⟨.ce, 1, plusEX, rfl, plusEX_minusEB.symm⟩)
   rintro ⟨j, k, y, hy, hc⟩
   rcases literal_Ψ' hy with ⟨-, -, rfl⟩ | ⟨-, -, rfl⟩ <;> exact absurd rfl hc.1
+
+/-- Every literal of `Ψ` with a complementary literal in `Ψ` is the first item of its clause. -/
+theorem linkableAt (δ : Interaction First) : LinkableAt (fun _ => 0) Ψ all δ := by
+  intro i _ k a hk _ hpart
+  rcases literal_Ψ hk with ⟨-, rfl, -⟩ | ⟨-, -, rfl⟩ | ⟨-, rfl, -⟩
+  · rfl
+  · exact absurd hpart not_hasPartner_Ψ_pos_e
+  · rfl
+
+/-- **`Ψ` has one class**: every accepted interaction over `Ψ` is isomorphic to the one linking
+`−c(X)` to `+c(a)`. -/
+theorem finiteClasses : Execution.FiniteClasses Ψ all .maximal := by
+  refine ⟨[pair .ce .ca 0 0], fun δ h => ?_⟩
+  rcases h.admissible.single_or_pair _ (linkableAt δ) with
+    ⟨i, rfl⟩ | ⟨i, j, a, b, hiso, ha, hb, -, hab⟩
+  · cases i
+    · exact absurd h (single_not_accepted (k := 0) rfl ⟨trivial, hasPartner_minusCX⟩)
+    · exact absurd h (single_not_accepted (k := 0) rfl
+        ⟨trivial, .ce, 0, minusCX, rfl, minusCX_plusCA.symm⟩)
+  · cases i <;> cases j <;> simp [Ψ, clauseCE] at ha hb <;> subst ha hb <;>
+      first
+      | exact absurd rfl hab.1
+      | exact ⟨_, List.mem_singleton_self _, hiso⟩
+      | exact ⟨_, List.mem_singleton_self _, hiso.trans (pair_isomorphic_swap _ _ _ _)⟩
+
+/-- **(Rig) holds**: `Ψ` has finitely many classes. -/
+theorem rigid : Rigid Ψ' Ψ (Execution.rep Ψ all .maximal) all .maximal :=
+  Rigid.of_finiteClasses finiteClasses
 
 /-- **`[−e(b)]` is a resolvent of the staged execution**: the clause `[−e(b)]` of `Ψ'`, alone,
 is complementary to no literal of the staged programme. -/
@@ -670,16 +1011,17 @@ theorem not_sameResolvents :
   obtain ⟨κ', hv⟩ := h.2 κ
   exact direct_lacks κ' (hv.symm.trans hκ)
 
-/-- **Row 6 of Table `tab:irredundance`.** (Sep) and (L1) hold, (L2) fails, and `[−e(b)]` is a
-resolvent of the staged execution and of no class of the direct execution. -/
+/-- **Row 6 of Table `tab:irredundance`.** (Sep), (L1) and (Rig) hold, (L2) fails, and `[−e(b)]`
+is a resolvent of the staged execution and of no class of the direct execution. -/
 theorem row :
     Separated Ψ' Ψ all ∧ KeepsPartners Ψ' Ψ (Execution.rep Ψ all .maximal) all ∧
       ¬ FindsPartners Ψ' Ψ (Execution.rep Ψ all .maximal) all ∧
+      Rigid Ψ' Ψ (Execution.rep Ψ all .maximal) all .maximal ∧
       (∃ κ : Execution (staged Ψ' Ψ (Execution.rep Ψ all .maximal)) all .maximal,
         Clause.Variant (Execution.resolvent _ all .maximal κ) [.literal minusEB]) ∧
       ∀ κ : Execution (direct Ψ' Ψ) all .maximal,
         ¬ Clause.Variant (Execution.resolvent _ all .maximal κ) [.literal minusEB] :=
-  ⟨separated, keepsPartners, not_findsPartners, staged_has, direct_lacks⟩
+  ⟨separated, keepsPartners, not_findsPartners, rigid, staged_has, direct_lacks⟩
 
 end FindsPartnersFails
 
