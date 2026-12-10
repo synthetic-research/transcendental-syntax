@@ -33,6 +33,7 @@ import TranscendentalSyntax.Composition.Hiding.Embedding
 import TranscendentalSyntax.Composition.Hiding.Union
 import TranscendentalSyntax.Composition.Hiding.Adequacy
 import TranscendentalSyntax.Composition.Hiding.Algebra
+import TranscendentalSyntax.Composition.Hiding.PreExecution
 import TranscendentalSyntax.Examples.EnrichedLabels
 import TranscendentalSyntax.Composition.Blocks
 import TranscendentalSyntax.Composition.Contraction
