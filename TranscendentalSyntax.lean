@@ -35,6 +35,8 @@ import TranscendentalSyntax.Sources.MLL
 import TranscendentalSyntax.Sources.RankedTerms
 import TranscendentalSyntax.Sources.ES2022
 import TranscendentalSyntax.Sources.Correspondence
+import TranscendentalSyntax.Sources.Audit.Constellations
+import TranscendentalSyntax.Sources.Audit.Sharing
 import TranscendentalSyntax.Composition.Staging
 import TranscendentalSyntax.Composition.Expansion
 import TranscendentalSyntax.Composition.Conditions
