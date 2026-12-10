@@ -65,7 +65,7 @@ induces an isomorphism from `δ'^α_1` to `δ'_2`") and *Rigidity* (sufficiency)
 (F47): "the same holds for `≡N` when `X` and `Y` both satisfy `Rig_P({c}, C)`, where `C` is the
 set of all colours". The descent of isomorphisms of expansions to reattachments is
 `Staging.isomorphic_reattach_pieceRestrictions` (the paper's Proposition `prop:split`, item 2);
-the paper gets finiteness from the finitely many automorphisms of a finite diagram, and here
+the paper gets finiteness from "A finite diagram has finitely many automorphisms", and here
 the reattachments are counted by the positions they move link ends to, as in
 `Staging.exists_list_of_expandClass_eq`. The paper writes `Hide_A(X) ⊎ W` and `X ⊎ W`; the
 context comes first here.

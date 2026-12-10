@@ -63,8 +63,8 @@ closed under `op`. The readings `≈_set` and `≈` here are finer than the pape
 classes of `X ⊎ Y ⊎ Z`; here it is on those of `X ⊎ Y` for `A` and of `Y ⊎ Z` for `D`, which
 are among them when no symbol of `A` occurs in `Z` and none of `D` in `X`. Not proved here:
 item (iv), staging, which compares supports up to inert literals; the equivalence of
-Proposition `prop:coherence` between `≈` and the injectivity of `q` over the labelled entries
-with finitely many classes; and the general step from `≈_set` to `≡E` and from `≈` to `≡N` (the
+Proposition `prop:coherence` between `≈` and the injectivity of `q` over each labelled residual,
+up to variants, that finitely many classes have; and the general step from `≈_set` to `≡E` and from `≈` to `≡N` (the
 paragraph after Definition `def:ctx-equiv`), which needs labelled clauses to be renamings of
 their variants.
 -/
