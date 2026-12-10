@@ -161,7 +161,11 @@ theorem exists_rename_mem_resolvent (hren : OnlyRenames Φ A B) (hnorm : EveryCl
     literal_eq_some.2 (item_eq_some.2 ⟨i, hn, hs⟩)
   have hun : (⟨n, q⟩ : Occurrence) ∈ (Execution.rep Φ A .maximal κ).unlinked Φ :=
     mem_unlinked.2 ⟨mem_occurrences_of_item_eq_some (literal_eq_some.1 hlit),
-      fun ho => hA (symbol_hasPartner_of_mem_endpoints hacc.admissible ho hlit).1⟩
+      fun ho => by
+        obtain ⟨a, ha, hAa, -⟩ := hacc.admissible.hasPartner_of_mem_endpoints ho
+        rw [hlit, Option.some.injEq] at ha
+        subst ha
+        exact hA hAa⟩
   obtain ⟨p, hp⟩ := List.mem_iff_getElem?.1 hun
   obtain ⟨f, hf, hres⟩ := hren _ hacc p _ s hp hlit hB hA
   exact ⟨κ, p, f, hf, hres⟩
