@@ -42,6 +42,7 @@ import TranscendentalSyntax.Composition.Blocks
 import TranscendentalSyntax.Composition.Contraction
 import TranscendentalSyntax.Composition.Completeness
 import TranscendentalSyntax.Composition.Surjection
+import TranscendentalSyntax.Composition.MaximalStaging
 import TranscendentalSyntax.Composition.Hiding.Enriched
 import TranscendentalSyntax.Composition.Hiding.Embedding
 import TranscendentalSyntax.Composition.Hiding.Union
