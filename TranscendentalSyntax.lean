@@ -106,6 +106,7 @@ import TranscendentalSyntax.Composition.Hiding.SymmetricContext
 import TranscendentalSyntax.Composition.Hiding.SymmetricComparison
 import TranscendentalSyntax.Composition.Hiding.SymmetricReselection
 import TranscendentalSyntax.Composition.Hiding.SymmetricBlockIndex
+import TranscendentalSyntax.Composition.Hiding.SymmetricBlockMaps
 import TranscendentalSyntax.Composition.Hiding.Embedding
 import TranscendentalSyntax.Composition.Hiding.Union
 import TranscendentalSyntax.Composition.Hiding.Adequacy
