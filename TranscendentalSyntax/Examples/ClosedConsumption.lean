@@ -43,8 +43,8 @@ Sources. The paper's Example 3.5(1) (`ex:eligibility`, consumption): "`Ψ = [+c]
 `Ψ' = [−c]`. […] `Ex(Ψ) = [ ]`, so `S = {[ ], [−c]}`, while `U = {[ ]}`, from two classes", where
 the paper's saturation is structural maximality. The design note, `docs/reconstruction.md`, §4.2,
 item 1: structural maximality's requirement shrinks when a required literal's "partners are linked
-in the first stage (consumption)", while "competition, where each occurrence is used once, belongs
-to interaction itself and remains under closure". The computation under closure is the second hand
+in the first stage (consumption)", and "Competition, where each occurrence is used once, belongs to
+interaction itself and remains under closure." The computation under closure is the second hand
 computation of the scope audit's entry C1 (`docs/scope-audit.md`). The paper's nullary colours are
 literals here, whose argument is the constant `nil`.
 -/
