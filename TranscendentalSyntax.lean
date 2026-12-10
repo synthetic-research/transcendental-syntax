@@ -13,6 +13,7 @@ import TranscendentalSyntax.Interactions.Connectivity
 import TranscendentalSyntax.Interactions.Slots
 import TranscendentalSyntax.Interactions.Invariance
 import TranscendentalSyntax.Interactions.Transfer
+import TranscendentalSyntax.Interactions.VariableArguments
 import TranscendentalSyntax.Execution.Completion
 import TranscendentalSyntax.Execution.Execution
 import TranscendentalSyntax.Execution.Invariance
@@ -38,6 +39,7 @@ import TranscendentalSyntax.Examples.Shapes
 import TranscendentalSyntax.Examples.Cycles
 import TranscendentalSyntax.Examples.Eligibility
 import TranscendentalSyntax.Examples.WitnessSymmetry
+import TranscendentalSyntax.Examples.WitnessSymmetryBySymbols
 import TranscendentalSyntax.Examples.StagingBySymbols
 import TranscendentalSyntax.Sources.MLL
 import TranscendentalSyntax.Sources.RankedTerms
@@ -77,6 +79,7 @@ import TranscendentalSyntax.Composition.Instantiation
 import TranscendentalSyntax.Composition.MaximalStaging
 import TranscendentalSyntax.Composition.StagingBySymbols
 import TranscendentalSyntax.Composition.RenamingStages
+import TranscendentalSyntax.Composition.Classification
 import TranscendentalSyntax.Composition.Hiding.Enriched
 import TranscendentalSyntax.Composition.Hiding.Embedding
 import TranscendentalSyntax.Composition.Hiding.Union
@@ -89,6 +92,7 @@ import TranscendentalSyntax.Composition.Hiding.Coherence
 import TranscendentalSyntax.Composition.Hiding.Fibres
 import TranscendentalSyntax.Examples.EnrichedLabels
 import TranscendentalSyntax.Examples.OnlyRenames
+import TranscendentalSyntax.Examples.Irredundance
 import TranscendentalSyntax.Composition.Injectivity
 import TranscendentalSyntax.Composition.Reattachment
 import TranscendentalSyntax.Composition.Fibres
@@ -96,6 +100,8 @@ import TranscendentalSyntax.Composition.Counting
 import TranscendentalSyntax.Composition.Rigidity
 import TranscendentalSyntax.Composition.FiniteCase
 import TranscendentalSyntax.Testing.Staging
+import TranscendentalSyntax.Composition.Associativity
+import TranscendentalSyntax.Testing.Trefoil
 import TranscendentalSyntax.Sources.RootsStaging
 import TranscendentalSyntax.BinaryUnifierCorrespondence
 import TranscendentalSyntax.Syntax
