@@ -1,4 +1,5 @@
-<!-- See docs/research-workflow.md. Replace each comment with your answer. -->
+<!-- Replace each comment with your answer. The headings are explained in docs/research-workflow.md at the archive tag pre-reconstruction:
+https://github.com/synthetic-research/transcendental-syntax/blob/pre-reconstruction/docs/research-workflow.md -->
 
 ## Target
 
@@ -17,7 +18,7 @@
 
 ## Definitions
 
-<!-- Each new or changed def, structure or inductive, and what is proved about it. Changes to core definitions need sign-off in #30 or #58: link it. A new module also needs a line in docs/module-roles.tsv, with its role. -->
+<!-- Each new or changed def, structure or inductive, and what is proved about it. Changes to core definitions need sign-off in #30 or #58: link it. -->
 
 ## Superseded code
 

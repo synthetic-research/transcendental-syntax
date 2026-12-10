@@ -1,5 +1,7 @@
 # Eng–Seiller (2020): stellar resolution, proof-net correctness and execution semantics
 
+> **Archive.** Notes, scripts and Lean code that this note cites and that are no longer in the repository are kept at the archive tag [`pre-reconstruction`](https://github.com/synthetic-research/transcendental-syntax/tree/pre-reconstruction), and its links to them point there.
+
 **20 October 2026 · Primary-source audit**
 
 **Source pinned:** Boris Eng and Thomas Seiller, *Stellar Resolution: Multiplicatives*, **arXiv:2007.16077v1**, dated 31 July / 3 August 2020, [authoritative arXiv PDF](https://arxiv.org/pdf/2007.16077) (24 PDF pages). Directly reviewed the paper's §§1–5, with focused scrutiny on Definitions 1–29, Theorems 30, 48, 55, 68–70 and 73–75, together with the stated proof sketches and examples. The source explicitly calls some proofs **sketches**; this audit does not promote them to independently verified theorems or assert a Lean reproduction.

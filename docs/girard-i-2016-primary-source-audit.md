@@ -1,5 +1,7 @@
 # Girard, *Transcendental Syntax I*: source-first mathematical audit
 
+> **Archive.** Notes, scripts and Lean code that this note cites and that are no longer in the repository are kept at the archive tag [`pre-reconstruction`](https://github.com/synthetic-research/transcendental-syntax/tree/pre-reconstruction), and its links to them point there.
+
 **20 October 2026 · Primary source: [Girard, *Transcendental syntax I: deterministic case*, revised 25 June 2016](https://girard.perso.math.cnrs.fr/trsy1.pdf), 22 PDF pages.**
 
 **Tracking:** [#99 (primary-source reading)](https://github.com/synthetic-research/transcendental-syntax/issues/99); [#58 (research gates)](https://github.com/synthetic-research/transcendental-syntax/issues/58); [#30 (cross-edition fidelity/errata)](https://github.com/synthetic-research/transcendental-syntax/issues/30); [#17 (Lean provenance)](https://github.com/synthetic-research/transcendental-syntax/issues/17).
@@ -44,7 +46,7 @@ Girard considers a choice between (a) eliminating two active complementary-colou
 
 **The converse is explicitly said to fail** for stars of arity greater than two (§2.4, p. 9): an illustrated constellation is staged-normalizing but fails the full simultaneous condition. The proposed use of additional uncoloured duplicate symbols relaxes the initial non-matchability condition and is referred to the later non-deterministic theory.
 
-Consequently, do **not** attribute to Girard I a general theorem of arbitrary staged active-colour elimination for nested subjective rays, nor a universally equivalent strong-normalization predicate across elimination schedules. Compare the separately scoped audit [girard-staged-colour-erasure-source-trace.md](girard-staged-colour-erasure-source-trace.md).
+Consequently, do **not** attribute to Girard I a general theorem of arbitrary staged active-colour elimination for nested subjective rays, nor a universally equivalent strong-normalization predicate across elimination schedules. Compare the separately scoped audit [girard-staged-colour-erasure-source-trace.md](https://github.com/synthetic-research/transcendental-syntax/blob/pre-reconstruction/docs/girard-staged-colour-erasure-source-trace.md).
 
 ## 4. Vehicles, gabarits and the actual correctness test (§§3.1–4.2, pp. 9–13)
 

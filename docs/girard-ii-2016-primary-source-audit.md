@@ -1,5 +1,7 @@
 # Girard, *Transcendental Syntax II*: coherence, mosaics, and composition
 
+> **Archive.** Notes, scripts and Lean code that this note cites and that are no longer in the repository are kept at the archive tag [`pre-reconstruction`](https://github.com/synthetic-research/transcendental-syntax/tree/pre-reconstruction), and its links to them point there.
+
 **Primary-source study, 20 October 2026.**  
 **Source:** Jean-Yves Girard, [*Transcendental Syntax II: Non-Deterministic Case*](https://girard.perso.math.cnrs.fr/trsy2.pdf), **12 September 2016**, PDF pp. 1–18, §§1–5 and Appendix A.
 
