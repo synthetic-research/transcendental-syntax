@@ -102,7 +102,7 @@ theorem boundaryValueWith_factor (f : FiniteIso δ δ')
         Term.subst_var, Occurrence.relabel_inst]
       congr 1
       funext v
-      exact hθ (slot o.val.inst v)
+      simpa only [renameSlots_slot] using hθ (slot o.val.inst v)
 
 /-- Principal residuals are mutual instances with the positions prescribed
 by the boundary map, with one global substitution in each direction. -/
