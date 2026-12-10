@@ -271,7 +271,9 @@ theorem flatten_restrict (f : Map G (Family.flatten B) (Family.flatten D))
   · funext j
     exact (by simpa only [e.encode_decode] using hv (e.decode j))
   · intro j
-    exact (by simpa only [e.encode_decode] using ha (e.decode j))
+    have hj := e.encode_decode j
+    exact (dependent_heq g.flatten.atVertex hj).symm.trans
+      ((ha (e.decode j)).trans (dependent_heq f.atVertex hj))
 
 /-- Every flattened block map preserves its original outer function. -/
 theorem flatten_preservesBlocks (g : BlockMap G B D) :
