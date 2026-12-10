@@ -61,6 +61,15 @@ theorem List.eq_or_eq_of_length_eq_two {α : Type _} {l : List α} (hl : l.lengt
     rcases hx with rfl | rfl <;> rcases hy with rfl | rfl <;> rcases hz with rfl | rfl <;>
       simp_all
 
+/-! ## Occurrences -/
+
+theorem Occurrence.eq_mk {o : Occurrence} {n p : Nat} (h₁ : o.inst = n) (h₂ : o.pos = p) :
+    o = ⟨n, p⟩ := by
+  cases o
+  cases h₁
+  cases h₂
+  rfl
+
 /-! ## Ground clauses and clauses without literals -/
 
 namespace Clause
@@ -270,6 +279,18 @@ theorem Linked.eq_of_linked {δ : Interaction ι} (hnd : δ.endpoints.Nodup) {o 
   · obtain ⟨e₁, e₂⟩ := Prod.mk.inj (link_eq_of_mem hnd h₁ h₂ (Or.inr rfl) (Or.inl rfl))
     exact e₁.trans e₂
   · exact (Prod.mk.inj (link_eq_of_mem hnd h₁ h₂ (Or.inr rfl) (Or.inr rfl))).1
+
+/-- **A link with an end at a linked pair is that pair**, in one order or the other. -/
+theorem eq_of_linked_of_mem {δ : Interaction ι} (hnd : δ.endpoints.Nodup) {l : Link}
+    (hl : l ∈ δ.links) {o o' : Occurrence} (h : δ.Linked o o') (ho : o = l.1 ∨ o = l.2) :
+    (l.1 = o ∧ l.2 = o') ∨ (l.1 = o' ∧ l.2 = o) := by
+  rcases h with h | h
+  · have := link_eq_of_mem hnd hl h ho (Or.inl rfl)
+    subst this
+    exact Or.inl ⟨rfl, rfl⟩
+  · have := link_eq_of_mem hnd hl h ho (Or.inr rfl)
+    subst this
+    exact Or.inr ⟨rfl, rfl⟩
 
 /-- **Under a solution, the arguments of two linked literals are equal.** -/
 theorem Linked.subst_eq {P : ι → Clause Symbol} {δ : Interaction ι} {o o' : Occurrence}

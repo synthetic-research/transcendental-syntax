@@ -24,6 +24,7 @@ import TranscendentalSyntax.Examples.Instantiation
 import TranscendentalSyntax.Examples.Loop
 import TranscendentalSyntax.Examples.Classes
 import TranscendentalSyntax.Examples.Shapes
+import TranscendentalSyntax.Examples.Cycles
 import TranscendentalSyntax.Examples.Eligibility
 import TranscendentalSyntax.Sources.MLL
 import TranscendentalSyntax.Sources.RankedTerms

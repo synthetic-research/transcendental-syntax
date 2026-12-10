@@ -36,13 +36,6 @@ open Interaction
 
 variable {ι : Type u}
 
-theorem occurrence_eq {o : Occurrence} {n p : Nat} (h₁ : o.inst = n) (h₂ : o.pos = p) :
-    o = ⟨n, p⟩ := by
-  cases o
-  cases h₁
-  cases h₂
-  rfl
-
 /-- Two instances with different labels are different. -/
 theorem ne_of_label {δ : Interaction ι} {m m' : Nat} {s s' : ι} (hss' : s ≠ s')
     (h : δ.instances[m]? = some s) (h' : δ.instances[m']? = some s') : m ≠ m' := by
@@ -90,14 +83,14 @@ theorem isomorphic_pair {δ : Interaction ι} {u v : ι} {pu pv : Nat} (huv : u 
     rcases hlabel 0 hpos with h0 | h0
     · obtain ⟨o', ho'⟩ := exists_linked_of_mem_endpoints ((hcov 0).1 h0)
       rcases shape ho' with ⟨-, -, h₁, h₂⟩ | ⟨-, -, h₁, -⟩
-      · exact ⟨0, o'.inst, h0, h₁, occurrence_eq rfl h₂ ▸ ho'⟩
+      · exact ⟨0, o'.inst, h0, h₁, Occurrence.eq_mk rfl h₂ ▸ ho'⟩
       · rw [h0] at h₁
         exact absurd (Option.some.inj h₁) huv
     · obtain ⟨o', ho'⟩ := exists_linked_of_mem_endpoints ((hcov 0).2 h0)
       rcases shape ho' with ⟨h₁, -, -, -⟩ | ⟨h₁, h₂, -, -⟩
       · rw [h0] at h₁
         exact absurd (Option.some.inj h₁).symm huv
-      · exact ⟨o'.inst, 0, h₁, h0, (occurrence_eq rfl h₂ ▸ ho').symm⟩
+      · exact ⟨o'.inst, 0, h₁, h0, (Occurrence.eq_mk rfl h₂ ▸ ho').symm⟩
   have hne' : mu ≠ mv := ne_of_label huv hmu hmv
   -- a link at an instance of `u` or `v` among `mu`, `mv` joins `mu` and `mv`
   have ends : ∀ {o o' : Occurrence}, δ.Linked o o' → PairLink δ u v pu pv o o' →
@@ -107,12 +100,12 @@ theorem isomorphic_pair {δ : Interaction ι} {u v : ι} {pu pv : Nat} (huv : u 
     have hou : o.inst ≠ mv := fun e => huv (Option.some.inj (h₁.symm.trans (e ▸ hmv)))
     have hov : o'.inst ≠ mu := fun e => huv (Option.some.inj ((e ▸ hmu).symm.trans h₃))
     rcases hin with e | e | e | e
-    · have ho := occurrence_eq e h₂
+    · have ho := Occurrence.eq_mk e h₂
       subst ho
       exact ⟨rfl, Linked.eq_of_linked hnd h hlk⟩
     · exact absurd e hou
     · exact absurd e hov
-    · have ho' := occurrence_eq e h₄
+    · have ho' := Occurrence.eq_mk e h₄
       subst ho'
       exact ⟨Linked.eq_of_linked hnd h.symm hlk.symm, rfl⟩
   -- every instance is `mu` or `mv`
