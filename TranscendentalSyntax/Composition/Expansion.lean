@@ -10,18 +10,18 @@ import TranscendentalSyntax.Terms.StagedUnification
 Let `ε` be an interaction over the staged programme `staged Ψ' Ψ rep`, admissible
 on the symbols `C`, where each piece `rep k` is admissible on `A ⊆ C` and solvable.
 Its expansion `expand Ψ rep ε` (`Composition/Staging.lean`) replaces each instance
-of a piece by a copy of its interaction. This module proves the paper's Lemma 4.3
+of a piece by a copy of its interaction. This module proves the paper's Lemma 4.5
 (`lem:expansion`), items 1 and 2, part of item F36 of its appendix on Lean
 declarations, for any pieces `rep : K → Interaction ι`:
 
 * `admissible_expand`: the expansion is admissible on `C`. Each link of `ε` at a
   piece joins, after expansion, the literal of the copy whose instance the piece's
   resolvent shows; complementarity descends from instances
-  (`Literal.Complementary.of_subst`, the paper's Fact 2.2, item F31).
+  (`Literal.Complementary.of_subst`, the paper's Fact 2.3, `fact:F1`, item F31).
 * `solvable_expand_iff`: the expansion is solvable exactly when `ε` is. A solution
   of `ε` gives one of the expansion that does on each copy what the piece's
   unifier does (`expandSubst`); a solution of the expansion factors on each copy
-  through the piece's principal unifier, the paper's Fact 2.12, item 1 (`fact:F2`,
+  through the piece's principal unifier, the paper's Fact 2.16, item 1 (`fact:F2`,
   item F33), and so gives a solution of `ε`.
 * `variant_resolvent_expand`: when `ε` is solvable, the resolvent of its expansion
   is a variant of its resolvent. The unlinked occurrences of the expansion are the
@@ -32,10 +32,10 @@ declarations, for any pieces `rep : K → Interaction ι`:
 * `expandIso`, `Isomorphic.expand`: isomorphic interactions have isomorphic
   expansions (item 2); an isomorphism extends by the identity on each copy.
 
-Item 3 of Lemma 4.3, on structural maximality, depends on the completion and is
+Item 3 of Lemma 4.5, on structural maximality, depends on the completion and is
 proved with contraction (`Composition/`), not here.
 
-The paper states Lemma 4.3 for its star bracketing, where the pieces are the classes
+The paper states Lemma 4.5 for its star bracketing, where the pieces are the classes
 of the first stage's execution on all colours and the staged and direct executions
 use the same colours. Here the first stage's pieces are arbitrary interactions
 admissible on `A`, and the staged interaction is admissible on any `C ⊇ A`. Links
@@ -358,7 +358,7 @@ theorem solves_piece_of_expand {ε : Interaction (ι' ⊕ K)} {σ : Nat → Term
 
 /-- A solution of the expansion is compatible with some substitution of the staged
 interaction: on each copy it factors through the piece's principal unifier (the
-paper's Fact 2.12, item 1). -/
+paper's Fact 2.16, item 1). -/
 theorem exists_compatible {ε : Interaction (ι' ⊕ K)}
     (hrep : ∀ k, Principal ((rep k).equations Ψ) (pieceUnifier Ψ rep k))
     (hrepv : ∀ k, ∀ u ∈ (rep k).endpoints, u.inst < (rep k).instances.length)
@@ -518,7 +518,7 @@ theorem resolvent_of_unifier {ι₀ : Type u} {P : ι₀ → Clause Symbol} {δ 
   rw [h]
   rfl
 
-/-- **Lemma 4.3, item 1 (resolvents).** When the staged interaction is solvable, the
+/-- **Lemma 4.5, item 1 (resolvents).** When the staged interaction is solvable, the
 resolvent of its expansion is a variant of its resolvent. -/
 theorem variant_resolvent_expand {ε : Interaction (ι' ⊕ K)}
     (hε : ∀ o ∈ ε.endpoints, ∃ x, ε.item (staged Ψ' Ψ rep) o = some x)
@@ -711,7 +711,7 @@ theorem connected_expand {A C : Symbol → Prop} {ε : Interaction (ι' ⊕ K)}
   rw [offset_zero] at h0
   exact h0.trans (reaches_block hrep hs hm)
 
-/-- **Lemma 4.3, item 1 (admissibility).** The expansion of an interaction admissible
+/-- **Lemma 4.5, item 1 (admissibility).** The expansion of an interaction admissible
 on `C`, over pieces admissible on `A ⊆ C`, is admissible on `C`. -/
 theorem admissible_expand {A C : Symbol → Prop} (hAC : ∀ s, A s → C s)
     {ε : Interaction (ι' ⊕ K)} (hε : ε.Admissible (staged Ψ' Ψ rep) C)
@@ -744,7 +744,7 @@ theorem admissible_expand {A C : Symbol → Prop} (hAC : ∀ s, A s → C s)
       obtain ⟨b', τ, hb', rfl⟩ := literal_image hb
       exact ⟨a', b', ha', hb', hC, Literal.Complementary.of_subst hab⟩
 
-/-- **Lemma 4.3, item 1.** A solvable interaction over the staged programme, admissible
+/-- **Lemma 4.5, item 1.** A solvable interaction over the staged programme, admissible
 on `C`, over pieces admissible on `A ⊆ C` and solvable, expands to a solvable
 interaction admissible on `C` whose resolvent is a variant of its own. -/
 theorem expand_spec {A C : Symbol → Prop} (hAC : ∀ s, A s → C s)
@@ -854,7 +854,7 @@ theorem expandMap_links (e : Iso ε ε')
     · exact Or.inl (List.mem_append_right _ (List.mem_map.2 ⟨_, h, rfl⟩))
     · exact Or.inr (List.mem_append_right _ (List.mem_map.2 ⟨_, h, rfl⟩))
 
-/-- **Lemma 4.3, item 2.** An isomorphism of staged interactions extends, by the
+/-- **Lemma 4.5, item 2.** An isomorphism of staged interactions extends, by the
 identity on each copy, to an isomorphism of their expansions. -/
 def expandIso (e : Iso ε ε')
     (hε : ∀ o ∈ ε.endpoints, ∃ x, ε.item (staged Ψ' Ψ rep) o = some x)
@@ -871,7 +871,7 @@ def expandIso (e : Iso ε ε')
   links_fwd := expandMap_links e hε hrepv
   links_bwd := expandMap_links e.symm hε' hrepv
 
-/-- **Lemma 4.3, item 2.** Isomorphic interactions over the staged programme, admissible
+/-- **Lemma 4.5, item 2.** Isomorphic interactions over the staged programme, admissible
 on `C`, over pieces admissible on `A`, have isomorphic expansions. -/
 theorem Isomorphic.expand {A C : Symbol → Prop} (hε : ε.Admissible (staged Ψ' Ψ rep) C)
     (hε' : ε'.Admissible (staged Ψ' Ψ rep) C) (hrep : ∀ k, (rep k).Admissible Ψ A)

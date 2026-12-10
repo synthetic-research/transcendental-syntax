@@ -5,7 +5,7 @@ import TranscendentalSyntax.Terms.FiniteUnification
 
 A finite system of equations can be solved in two stages: first a part `E₁`,
 then the rest `E₂` with the first stage's principal unifier applied. This is
-the paper's Fact 2.12 (`fact:F2`, item F33 of its appendix on Lean
+the paper's Fact 2.16 (`fact:F2`, item F33 of its appendix on Lean
 declarations):
 
 * `Principal.factor_append`: every solution of `E₁ ++ E₂` factors through a
@@ -23,7 +23,7 @@ a system is the transformation by a substitution that sends variables to
 variables; a substitution solves the renamed system exactly when its composite
 with the renaming solves the original one (`solves_rename_iff`).
 
-The paper states Fact 2.12 for sets of equations with a global solution; here a
+The paper states Fact 2.16 for sets of equations with a global solution; here a
 system is a list, and a solution is a substitution of all variables, as in
 `FiniteUnification`.
 -/
@@ -81,7 +81,7 @@ theorem FactorsThrough.subst_eq {ρ μ θ : Nat → Term Symbol}
   rw [Term.subst_comp]
   exact congrArg (fun σ => Term.subst σ t) (funext h)
 
-/-- **Fact 2.12, item 1.** Every solution of `E₁ ++ E₂` factors through a
+/-- **Fact 2.16, item 1.** Every solution of `E₁ ++ E₂` factors through a
 principal unifier of `E₁`. -/
 theorem Principal.factor_append {E₁ E₂ : List (Equation Symbol)} {μ : Nat → Term Symbol}
     (hμ : Principal E₁ μ) {ρ : Nat → Term Symbol} (hρ : Solves (E₁ ++ E₂) ρ) :
@@ -96,7 +96,7 @@ theorem solves_transform_of_factor {E₂ : List (Equation Symbol)}
   apply (solves_transform_iff E₂ μ θ).2
   exact (solves_congr E₂ hθ).1 hρ
 
-/-- **Fact 2.12, item 2.** If `μ` is a principal unifier of `E₁` and `τ` a principal
+/-- **Fact 2.16, item 2.** If `μ` is a principal unifier of `E₁` and `τ` a principal
 unifier of `transform μ E₂`, then `compose μ τ` is a principal unifier of
 `E₁ ++ E₂`. -/
 theorem Principal.compose_append {E₁ E₂ : List (Equation Symbol)}
@@ -113,7 +113,7 @@ theorem Principal.compose_append {E₁ E₂ : List (Equation Symbol)}
     rw [hθ x]
     exact FactorsThrough.subst_eq hθ' (μ x)
 
-/-- **Fact 2.12, solvability.** Given a principal unifier `μ` of `E₁`, the system
+/-- **Fact 2.16, solvability.** Given a principal unifier `μ` of `E₁`, the system
 `E₁ ++ E₂` has a solution exactly when `transform μ E₂` has one. -/
 theorem Principal.solvable_append_iff {E₁ E₂ : List (Equation Symbol)}
     {μ : Nat → Term Symbol} (hμ : Principal E₁ μ) :
