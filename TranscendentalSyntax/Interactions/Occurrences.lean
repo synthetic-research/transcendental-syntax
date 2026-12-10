@@ -1,324 +1,241 @@
-import TranscendentalSyntax.Interactions.Solvability
-import TranscendentalSyntax.Interactions.Variants
+import TranscendentalSyntax.Interactions.Interaction
 
 /-!
-# Occurrences, unlinked occurrences and the items of a resolvent
+# Occurrences, items and endpoints
 
-Bookkeeping facts about an interaction over a family of clauses:
+Facts about the occurrences of an interaction that later modules use:
 
-* an occurrence is listed among the occurrences exactly when it names an item
-  (`mem_occurrences`), and no occurrence is listed twice (`nodup_occurrences`);
-* an occurrence is unlinked exactly when it names an item and no link joins it
-  (`mem_unlinked`), and no unlinked occurrence is listed twice
-  (`nodup_unlinked`);
-* the `p`-th item of a resolvent comes from the `p`-th unlinked occurrence
-  (`getElem?_resolventWith`), so a resolvent has one item per unlinked
-  occurrence (`length_resolventWith`);
-* applying a substitution to a resolvent is computing the resolvent with the
-  composite substitution (`subst_resolventWith`);
-* a solution of one interaction's equations gives a solution of another's when
-  each link of the second has a link of the first whose ends show the same items
-  (`solves_of_links`), and two resolvents agree up to the order of their items
-  when their unlinked occurrences correspond item by item
-  (`perm_resolventWith_of_unlinked`).
+* the item at an occurrence exists exactly when the occurrence is listed by
+  `Interaction.occurrences`, and then its instance exists (`mem_occurrences_iff`,
+  `inst_lt_of_item_eq_some`);
+* the list of occurrences, and so the list of unlinked occurrences, has no repetition
+  (`occurrences_nodup`, `unlinked_nodup`);
+* counting the occurrences whose item has a property is counting, instance by instance, the
+  items of the clauses with that property (`countP_occurrences`);
+* when no occurrence is in two links, the link at an occurrence is unique (`link_eq_of_mem`);
+* the links of an admissible interaction name existing instances
+  (`Admissible.inst_lt_of_mem_endpoints`).
 
-These facts serve expansion and contraction (`Composition/`); they are not
-results of the sources.
+No source statement is proved here.
 -/
 
 namespace TranscendentalSyntax
 
-universe u u' v
+universe u v
 
 namespace Interaction
 
-open FiniteUnification
-
 variable {ι : Type u} {Symbol : Type v}
 
-/-- An occurrence is an endpoint exactly when it is one end of a link. -/
-theorem mem_endpoints {δ : Interaction ι} {o : Occurrence} :
-    o ∈ δ.endpoints ↔ ∃ l ∈ δ.links, o = l.1 ∨ o = l.2 := by
-  simp [endpoints]
+section Items
 
-/-- The item at an occurrence, unfolded. -/
-theorem item_eq_some_iff {P : ι → Clause Symbol} {δ : Interaction ι} {o : Occurrence}
-    {x : Item Symbol} :
+variable {P : ι → Clause Symbol} {δ : Interaction ι} {o : Occurrence}
+
+theorem item_eq_some {x : Item Symbol} :
     δ.item P o = some x ↔ ∃ i, δ.instances[o.inst]? = some i ∧ (P i)[o.pos]? = some x := by
   simp [item, Option.bind_eq_some_iff]
 
-/-- The literal at an occurrence, unfolded. -/
-theorem literal_eq_some_iff {P : ι → Clause Symbol} {δ : Interaction ι} {o : Occurrence}
-    {a : Literal Symbol} : δ.literal P o = some a ↔ δ.item P o = some (.literal a) := by
+theorem literal_eq_some {a : Literal Symbol} :
+    δ.literal P o = some a ↔ δ.item P o = some (.literal a) := by
   unfold literal
-  constructor
-  · intro h
-    obtain ⟨x, hx, hxa⟩ := Option.bind_eq_some_iff.1 h
-    cases x with
-    | term t => simp at hxa
-    | literal b =>
-        simp only [Item.literal?_literal, Option.some.injEq] at hxa
-        rw [hx, hxa]
-  · intro h
-    rw [h]
-    rfl
-
-/-- An occurrence is listed exactly when it names an item. -/
-theorem mem_occurrences {P : ι → Clause Symbol} {δ : Interaction ι} {o : Occurrence} :
-    o ∈ δ.occurrences P ↔ ∃ x, δ.item P o = some x := by
-  unfold occurrences
-  simp only [List.mem_flatMap, List.mem_range]
-  constructor
-  · rintro ⟨n, -, ho⟩
-    cases hi : δ.instances[n]? with
-    | none => simp [hi] at ho
-    | some i =>
-        simp only [hi, List.mem_map, List.mem_range] at ho
-        obtain ⟨k, hk, rfl⟩ := ho
-        exact ⟨(P i)[k], item_eq_some_iff.2 ⟨i, hi, by simp [hk]⟩⟩
-  · rintro ⟨x, hx⟩
-    obtain ⟨i, hi, hk⟩ := item_eq_some_iff.1 hx
-    refine ⟨o.inst, (List.getElem?_eq_some_iff.1 hi).1, ?_⟩
-    simp only [hi, List.mem_map, List.mem_range]
-    exact ⟨o.pos, (List.getElem?_eq_some_iff.1 hk).1, rfl⟩
-
-/-- No occurrence is listed twice. -/
-theorem nodup_occurrences (P : ι → Clause Symbol) (δ : Interaction ι) :
-    (δ.occurrences P).Nodup := by
-  unfold occurrences
-  have hinst : ∀ n, ∀ o ∈ (match δ.instances[n]? with
-      | some i => (List.range (P i).length).map fun k => (⟨n, k⟩ : Occurrence)
-      | none => []), o.inst = n := by
-    intro n o ho
-    split at ho
-    · obtain ⟨k, -, rfl⟩ := List.mem_map.1 ho
-      rfl
-    · simp at ho
-  rw [List.Nodup, List.pairwise_flatMap]
-  refine ⟨fun n _ => ?_, ?_⟩
-  · split
-    · exact List.Pairwise.map _ (fun a b hab h => hab (by cases h; rfl)) List.nodup_range
-    · exact List.Pairwise.nil
-  · refine List.pairwise_lt_range.imp ?_
-    intro a b hab x hx y hy hxy
-    have := hinst a x hx
-    have := hinst b y hy
-    subst hxy
-    omega
-
-/-- An occurrence is unlinked exactly when it names an item and no link joins it. -/
-theorem mem_unlinked {P : ι → Clause Symbol} {δ : Interaction ι} {o : Occurrence} :
-    o ∈ δ.unlinked P ↔ (∃ x, δ.item P o = some x) ∧ o ∉ δ.endpoints := by
-  unfold unlinked
-  simp [mem_occurrences]
-
-/-- No unlinked occurrence is listed twice. -/
-theorem nodup_unlinked (P : ι → Clause Symbol) (δ : Interaction ι) :
-    (δ.unlinked P).Nodup :=
-  (nodup_occurrences P δ).filter _
-
-/-- Mapping a list by a function that is defined on each of its members keeps one
-value per member, in order. -/
-private theorem getElem?_filterMap_of_isSome {α β : Type _} (f : α → Option β) :
-    ∀ (l : List α), (∀ a ∈ l, (f a).isSome) →
-      ∀ p : Nat, (l.filterMap f)[p]? = l[p]?.bind f
-  | [], _, p => by simp
-  | a :: l, h, p => by
-      obtain ⟨b, hb⟩ := Option.isSome_iff_exists.1 (h a (by simp))
-      have ih := getElem?_filterMap_of_isSome f l (fun a' ha' => h a' (by simp [ha']))
-      cases p with
-      | zero => simp [hb]
-      | succ p => simp [hb, ih p]
-
-/-- Mapping a list by a function that is defined on each of its members keeps one
-value per member. -/
-private theorem length_filterMap_of_isSome {α β : Type _} (f : α → Option β) :
-    ∀ (l : List α), (∀ a ∈ l, (f a).isSome) → (l.filterMap f).length = l.length
-  | [], _ => rfl
-  | a :: l, h => by
-      obtain ⟨b, hb⟩ := Option.isSome_iff_exists.1 (h a (by simp))
-      have ih := length_filterMap_of_isSome f l (fun a' ha' => h a' (by simp [ha']))
-      simp [hb, ih]
-
-/-- The item at an occurrence as a resolvent computed with `ρ` shows it: renamed by
-its instance, with `ρ` applied. -/
-def itemWith (P : ι → Clause Symbol) (δ : Interaction ι) (ρ : Nat → Term Symbol)
-    (o : Occurrence) : Option (Item Symbol) :=
-  (δ.item P o).map fun x => (x.rename (slot o.inst)).subst ρ
-
-/-- A resolvent lists the items its unlinked occurrences show. -/
-theorem resolventWith_eq (P : ι → Clause Symbol) (δ : Interaction ι)
-    (μ : Nat → Term Symbol) :
-    δ.resolventWith P μ = (δ.unlinked P).filterMap (δ.itemWith P μ) := rfl
-
-/-- The `p`-th item of a resolvent comes from the `p`-th unlinked occurrence. -/
-theorem getElem?_resolventWith (P : ι → Clause Symbol) (δ : Interaction ι)
-    (μ : Nat → Term Symbol) (p : Nat) :
-    (δ.resolventWith P μ)[p]? = (δ.unlinked P)[p]?.bind (δ.itemWith P μ) := by
-  apply getElem?_filterMap_of_isSome
-  intro o ho
-  obtain ⟨x, hx⟩ := (mem_unlinked.1 ho).1
-  simp [hx]
-
-/-- A resolvent has one item for each unlinked occurrence. -/
-theorem length_resolventWith (P : ι → Clause Symbol) (δ : Interaction ι)
-    (μ : Nat → Term Symbol) : (δ.resolventWith P μ).length = (δ.unlinked P).length := by
-  apply length_filterMap_of_isSome
-  intro o ho
-  obtain ⟨x, hx⟩ := (mem_unlinked.1 ho).1
-  simp [hx]
-
-/-- An occurrence that names an item lies in an instance of the interaction. -/
-theorem inst_lt_of_item {P : ι → Clause Symbol} {δ : Interaction ι} {o : Occurrence}
-    {x : Item Symbol} (h : δ.item P o = some x) : o.inst < δ.instances.length := by
-  obtain ⟨i, hi, -⟩ := item_eq_some_iff.1 h
-  exact (List.getElem?_eq_some_iff.1 hi).1
-
-/-- An unlinked occurrence lies in an instance of the interaction. -/
-theorem inst_lt_of_mem_unlinked {P : ι → Clause Symbol} {δ : Interaction ι}
-    {o : Occurrence} (h : o ∈ δ.unlinked P) : o.inst < δ.instances.length := by
-  obtain ⟨x, hx⟩ := (mem_unlinked.1 h).1
-  exact inst_lt_of_item hx
-
-/-- In an admissible interaction, both ends of a link hold literals. -/
-theorem Admissible.exists_literal {P : ι → Clause Symbol} {A : Symbol → Prop}
-    {δ : Interaction ι} (h : δ.Admissible P A) {o : Occurrence} (ho : o ∈ δ.endpoints) :
-    ∃ a, δ.literal P o = some a := by
-  obtain ⟨l, hl, rfl | rfl⟩ := mem_endpoints.1 ho
-  · obtain ⟨a, -, ha, -⟩ := h.complementary l hl
-    exact ⟨a, ha⟩
-  · obtain ⟨-, b, -, hb, -⟩ := h.complementary l hl
-    exact ⟨b, hb⟩
-
-/-- In an admissible interaction, both ends of a link are occurrences. -/
-theorem Admissible.exists_item {P : ι → Clause Symbol} {A : Symbol → Prop}
-    {δ : Interaction ι} (h : δ.Admissible P A) {o : Occurrence} (ho : o ∈ δ.endpoints) :
-    ∃ x, δ.item P o = some x := by
-  obtain ⟨a, ha⟩ := h.exists_literal ho
-  exact ⟨_, literal_eq_some_iff.1 ha⟩
-
-/-- The argument at an occurrence, with a substitution applied, read off the item that
-a resolvent computed with that substitution shows there. -/
-theorem argument_map_subst (P : ι → Clause Symbol) (δ : Interaction ι)
-    (ρ : Nat → Term Symbol) (o : Occurrence) :
-    (δ.argument P o).map (Term.subst ρ) =
-      (δ.itemWith P ρ o).bind fun x => x.literal?.map Literal.arg := by
-  unfold argument itemWith literal
   cases δ.item P o with
-  | none => rfl
-  | some x =>
-      cases x with
-      | term t => rfl
-      | literal a => simp [Item.rename, Item.subst, Literal.subst, Term.rename]
+  | none => simp
+  | some x => cases x <;> simp [Item.literal?]
 
-/-- The equations of an interaction, one per link whose ends hold literals. -/
-theorem mem_equations {P : ι → Clause Symbol} {δ : Interaction ι} {e : Equation Symbol} :
-    e ∈ δ.equations P ↔
-      ∃ l ∈ δ.links, δ.argument P l.1 = some e.1 ∧ δ.argument P l.2 = some e.2 := by
-  unfold equations
-  simp only [List.mem_filterMap]
-  constructor
-  · rintro ⟨l, hl, he⟩
-    refine ⟨l, hl, ?_⟩
-    split at he
-    · rename_i s t hs ht
-      cases he
-      exact ⟨hs, ht⟩
-    · cases he
-  · rintro ⟨l, hl, hs, ht⟩
-    refine ⟨l, hl, ?_⟩
-    rw [hs, ht]
+theorem inst_lt_of_item_eq_some {x : Item Symbol} (h : δ.item P o = some x) :
+    o.inst < δ.instances.length := by
+  obtain ⟨i, hi, -⟩ := item_eq_some.mp h
+  exact (List.getElem?_eq_some_iff.mp hi).1
 
-/-- A substitution solves an interaction's equations exactly when it unifies the
-arguments at the ends of each link. -/
-theorem solves_equations_iff {P : ι → Clause Symbol} {δ : Interaction ι}
-    {ρ : Nat → Term Symbol} :
-    Solves (δ.equations P) ρ ↔ ∀ l ∈ δ.links, ∀ s t, δ.argument P l.1 = some s →
-      δ.argument P l.2 = some t → s.subst ρ = t.subst ρ := by
-  constructor
-  · intro h l hl s t hs ht
-    exact h (s, t) (mem_equations.2 ⟨l, hl, hs, ht⟩)
-  · intro h e he
-    obtain ⟨l, hl, hs, ht⟩ := mem_equations.1 he
-    exact h l hl e.1 e.2 hs ht
+theorem inst_lt_of_literal_eq_some {a : Literal Symbol} (h : δ.literal P o = some a) :
+    o.inst < δ.instances.length :=
+  inst_lt_of_item_eq_some (literal_eq_some.mp h)
 
-/-- The equation of a link `l₂` of `δ₂` is solved by `ρ₂` when a link `l₁` of `δ₁`,
-whose ends show under `ρ₁` the items that the ends of `l₂` show under `ρ₂`, has its
-equation solved by `ρ₁`. -/
-theorem link_solved_of_link {ι₂ : Type u'} {P₁ : ι → Clause Symbol}
-    {P₂ : ι₂ → Clause Symbol} {δ₁ : Interaction ι} {δ₂ : Interaction ι₂}
-    {ρ₁ ρ₂ : Nat → Term Symbol} {l₁ l₂ : Link}
-    (h₁ : ∀ s t, δ₁.argument P₁ l₁.1 = some s → δ₁.argument P₁ l₁.2 = some t →
-      s.subst ρ₁ = t.subst ρ₁)
-    (e₁ : δ₂.itemWith P₂ ρ₂ l₂.1 = δ₁.itemWith P₁ ρ₁ l₁.1)
-    (e₂ : δ₂.itemWith P₂ ρ₂ l₂.2 = δ₁.itemWith P₁ ρ₁ l₁.2) :
-    ∀ s t, δ₂.argument P₂ l₂.1 = some s → δ₂.argument P₂ l₂.2 = some t →
-      s.subst ρ₂ = t.subst ρ₂ := by
-  have key : ∀ (o o' : Occurrence) (s : Term Symbol),
-      δ₂.itemWith P₂ ρ₂ o = δ₁.itemWith P₁ ρ₁ o' → δ₂.argument P₂ o = some s →
-      ∃ s', δ₁.argument P₁ o' = some s' ∧ s'.subst ρ₁ = s.subst ρ₂ := by
-    intro o o' s heq hs
-    have h2 := argument_map_subst P₂ δ₂ ρ₂ o
-    have h1 := argument_map_subst P₁ δ₁ ρ₁ o'
-    rw [heq, ← h1, hs] at h2
-    cases hs' : δ₁.argument P₁ o' with
-    | none => rw [hs'] at h2; cases h2
-    | some s' =>
-        rw [hs'] at h2
-        exact ⟨s', rfl, (Option.some.inj h2).symm⟩
-  intro s t hs ht
-  obtain ⟨s', hs', es⟩ := key _ _ s e₁ hs
-  obtain ⟨t', ht', et⟩ := key _ _ t e₂ ht
-  rw [← es, ← et]
-  exact h₁ s' t' hs' ht'
+end Items
 
-/-- A solution transfers along links whose ends show the same items: if each link of
-`δ₂` has a link of `δ₁` whose ends show, under `ρ₁`, the items that its own ends show
-under `ρ₂`, and `ρ₁` solves `δ₁`, then `ρ₂` solves `δ₂`. -/
-theorem solves_of_links {ι₂ : Type u'} {P₁ : ι → Clause Symbol} {P₂ : ι₂ → Clause Symbol}
-    {δ₁ : Interaction ι} {δ₂ : Interaction ι₂} {ρ₁ ρ₂ : Nat → Term Symbol}
-    (h₁ : Solves (δ₁.equations P₁) ρ₁)
-    (h : ∀ l ∈ δ₂.links, ∃ l' ∈ δ₁.links, δ₂.itemWith P₂ ρ₂ l.1 = δ₁.itemWith P₁ ρ₁ l'.1 ∧
-      δ₂.itemWith P₂ ρ₂ l.2 = δ₁.itemWith P₁ ρ₁ l'.2) :
-    Solves (δ₂.equations P₂) ρ₂ := by
-  refine solves_equations_iff.2 fun l hl => ?_
-  obtain ⟨l', hl', e1, e2⟩ := h l hl
-  exact link_solved_of_link (solves_equations_iff.1 h₁ l' hl') e1 e2
+section Endpoints
 
-/-- Mapping a list by two functions that agree on its members. -/
-private theorem filterMap_congr {α β : Type _} {f g : α → Option β} :
-    ∀ {l : List α}, (∀ a ∈ l, f a = g a) → l.filterMap f = l.filterMap g
-  | [], _ => rfl
-  | a :: l, h => by
-      rw [List.filterMap_cons, List.filterMap_cons, h a (by simp),
-        filterMap_congr (fun a' ha' => h a' (by simp [ha']))]
+variable {δ : Interaction ι} {o o' : Occurrence}
 
-/-- Two resolvents agree up to the order of their items when the unlinked occurrences
-of one are, up to order, the images of the unlinked occurrences of the other, each
-showing the same item. -/
-theorem perm_resolventWith_of_unlinked {ι₂ : Type u'} {P₁ : ι → Clause Symbol}
-    {P₂ : ι₂ → Clause Symbol} {δ₁ : Interaction ι} {δ₂ : Interaction ι₂}
-    {ρ₁ ρ₂ : Nat → Term Symbol} (f : Occurrence → Occurrence)
-    (hperm : (δ₂.unlinked P₂).Perm ((δ₁.unlinked P₁).map f))
-    (hitem : ∀ o ∈ δ₁.unlinked P₁, δ₂.itemWith P₂ ρ₂ (f o) = δ₁.itemWith P₁ ρ₁ o) :
-    (δ₂.resolventWith P₂ ρ₂).Perm (δ₁.resolventWith P₁ ρ₁) := by
-  rw [resolventWith_eq, resolventWith_eq]
-  refine (hperm.filterMap _).trans ?_
-  rw [List.filterMap_map]
-  exact List.Perm.of_eq (filterMap_congr hitem)
+theorem mem_endpoints : o ∈ δ.endpoints ↔ ∃ l ∈ δ.links, o = l.1 ∨ o = l.2 := by
+  simp only [endpoints, List.mem_flatMap, List.mem_cons, List.not_mem_nil, or_false]
 
-/-- Applying a substitution to a resolvent is computing it with the composite
-substitution. -/
-theorem subst_resolventWith (P : ι → Clause Symbol) (δ : Interaction ι)
-    (μ θ : Nat → Term Symbol) :
-    (δ.resolventWith P μ).subst θ = δ.resolventWith P (fun x => (μ x).subst θ) := by
-  unfold resolventWith Clause.subst
-  rw [List.map_filterMap]
+theorem Linked.left_mem_endpoints (h : δ.Linked o o') : o ∈ δ.endpoints := by
+  rcases h with h | h
+  · exact mem_endpoints.mpr ⟨_, h, Or.inl rfl⟩
+  · exact mem_endpoints.mpr ⟨_, h, Or.inr rfl⟩
+
+theorem Linked.right_mem_endpoints (h : δ.Linked o o') : o' ∈ δ.endpoints :=
+  h.symm.left_mem_endpoints
+
+private theorem link_eq_of_nodup :
+    ∀ {L : List Link}, (L.flatMap fun l => [l.1, l.2]).Nodup → ∀ {l l' : Link}, l ∈ L →
+      l' ∈ L → ∀ {o : Occurrence}, (o = l.1 ∨ o = l.2) → (o = l'.1 ∨ o = l'.2) → l = l'
+  | [], _, _, _, hl, _, _, _, _ => absurd hl List.not_mem_nil
+  | x :: L, hnd, l, l', hl, hl', o, ho, ho' => by
+      have hx : x.1 ∉ L.flatMap (fun l => [l.1, l.2]) ∧ x.2 ∉ L.flatMap (fun l => [l.1, l.2]) ∧
+          (L.flatMap fun l => [l.1, l.2]).Nodup := by
+        simp only [List.flatMap_cons, List.cons_append, List.nil_append, List.nodup_cons,
+          List.mem_cons, not_or] at hnd
+        exact ⟨hnd.1.2, hnd.2.1, hnd.2.2⟩
+      have hin : ∀ {m : Link}, m ∈ L → ∀ {p : Occurrence}, (p = m.1 ∨ p = m.2) →
+          p ∈ L.flatMap (fun l => [l.1, l.2]) := by
+        intro m hm p hp
+        refine List.mem_flatMap.mpr ⟨m, hm, ?_⟩
+        rcases hp with rfl | rfl <;> simp
+      rcases List.mem_cons.mp hl with rfl | hlL <;> rcases List.mem_cons.mp hl' with rfl | hlL'
+      · rfl
+      · rcases ho with rfl | rfl
+        · exact absurd (hin hlL' ho') hx.1
+        · exact absurd (hin hlL' ho') hx.2.1
+      · rcases ho' with rfl | rfl
+        · exact absurd (hin hlL ho) hx.1
+        · exact absurd (hin hlL ho) hx.2.1
+      · exact link_eq_of_nodup hx.2.2 hlL hlL' ho ho'
+
+/-- The links of an admissible interaction name existing instances. -/
+theorem Admissible.inst_lt_of_mem_endpoints {P : ι → Clause Symbol} {A : Symbol → Prop}
+    (h : δ.Admissible P A) (ho : o ∈ δ.endpoints) : o.inst < δ.instances.length := by
+  obtain ⟨l, hl, ho⟩ := mem_endpoints.mp ho
+  obtain ⟨a, b, ha, hb, -⟩ := h.complementary l hl
+  rcases ho with rfl | rfl
+  · exact inst_lt_of_literal_eq_some ha
+  · exact inst_lt_of_literal_eq_some hb
+
+/-- When no occurrence is in two links, two links at one occurrence are the same link. -/
+theorem link_eq_of_mem (hnd : δ.endpoints.Nodup) {l l' : Link} (hl : l ∈ δ.links)
+    (hl' : l' ∈ δ.links) (ho : o = l.1 ∨ o = l.2) (ho' : o = l'.1 ∨ o = l'.2) : l = l' :=
+  link_eq_of_nodup hnd hl hl' ho ho'
+
+end Endpoints
+
+section Occurrences
+
+variable {P : ι → Clause Symbol} {δ : Interaction ι} {o : Occurrence}
+
+/-- The occurrences of instance `n`. -/
+private def occurrencesAt (P : ι → Clause Symbol) (δ : Interaction ι) (n : Nat) :
+    List Occurrence :=
+  (δ.instances[n]?).elim [] fun i => (List.range (P i).length).map fun k => ⟨n, k⟩
+
+private theorem occurrences_eq :
+    δ.occurrences P = (List.range δ.instances.length).flatMap (occurrencesAt P δ) := by
+  unfold occurrences occurrencesAt
   congr 1
-  funext o
-  cases δ.item P o with
-  | none => rfl
-  | some x => simp [Item.rename, Item.subst_comp]
+  funext n
+  split <;> simp_all
+
+private theorem mem_occurrencesAt {n : Nat} :
+    o ∈ occurrencesAt P δ n ↔
+      o.inst = n ∧ ∃ i, δ.instances[n]? = some i ∧ o.pos < (P i).length := by
+  unfold occurrencesAt
+  cases h : δ.instances[n]? with
+  | none => simp
+  | some i =>
+      simp only [Option.elim_some, List.mem_map, List.mem_range, Option.some.injEq,
+        exists_eq_left']
+      constructor
+      · rintro ⟨k, hk, rfl⟩
+        exact ⟨rfl, hk⟩
+      · rintro ⟨hn, hk⟩
+        exact ⟨o.pos, hk, by cases o; simp_all⟩
+
+theorem mem_occurrences :
+    o ∈ δ.occurrences P ↔ ∃ i, δ.instances[o.inst]? = some i ∧ o.pos < (P i).length := by
+  rw [occurrences_eq, List.mem_flatMap]
+  constructor
+  · rintro ⟨n, -, hn⟩
+    obtain ⟨rfl, h⟩ := mem_occurrencesAt.mp hn
+    exact h
+  · rintro ⟨i, hi, hk⟩
+    refine ⟨o.inst, List.mem_range.mpr (List.getElem?_eq_some_iff.mp hi).1, ?_⟩
+    exact mem_occurrencesAt.mpr ⟨rfl, i, hi, hk⟩
+
+/-- The occurrences of an interaction are the occurrences that hold an item. -/
+theorem mem_occurrences_iff : o ∈ δ.occurrences P ↔ ∃ x, δ.item P o = some x := by
+  rw [mem_occurrences]
+  constructor
+  · rintro ⟨i, hi, hk⟩
+    exact ⟨(P i)[o.pos], item_eq_some.mpr ⟨i, hi, List.getElem?_eq_getElem hk⟩⟩
+  · rintro ⟨x, hx⟩
+    obtain ⟨i, hi, hk⟩ := item_eq_some.mp hx
+    exact ⟨i, hi, (List.getElem?_eq_some_iff.mp hk).1⟩
+
+theorem mem_occurrences_of_item_eq_some {x : Item Symbol} (h : δ.item P o = some x) :
+    o ∈ δ.occurrences P :=
+  mem_occurrences_iff.mpr ⟨x, h⟩
+
+theorem inst_lt_of_mem_occurrences (h : o ∈ δ.occurrences P) : o.inst < δ.instances.length := by
+  obtain ⟨x, hx⟩ := mem_occurrences_iff.mp h
+  exact inst_lt_of_item_eq_some hx
+
+theorem occurrences_nodup : (δ.occurrences P).Nodup := by
+  rw [occurrences_eq, List.Nodup, List.pairwise_flatMap]
+  constructor
+  · intro n _
+    unfold occurrencesAt
+    cases δ.instances[n]? with
+    | none => exact List.Pairwise.nil
+    | some i =>
+        refine List.pairwise_map.mpr ?_
+        exact List.nodup_range.imp fun h e => h (congrArg Occurrence.pos e)
+  · refine List.nodup_range.imp ?_
+    intro n m hnm x hx y hy hxy
+    have hx' := (mem_occurrencesAt.mp hx).1
+    have hy' := (mem_occurrencesAt.mp hy).1
+    exact hnm (hx'.symm.trans ((congrArg Occurrence.inst hxy).trans hy'))
+
+theorem mem_unlinked : o ∈ δ.unlinked P ↔ o ∈ δ.occurrences P ∧ o ∉ δ.endpoints := by
+  simp [unlinked, List.mem_filter]
+
+theorem unlinked_nodup : (δ.unlinked P).Nodup :=
+  occurrences_nodup.sublist List.filter_sublist
+
+theorem inst_lt_of_mem_unlinked (h : o ∈ δ.unlinked P) : o.inst < δ.instances.length :=
+  inst_lt_of_mem_occurrences (mem_unlinked.mp h).1
+
+private theorem map_getElem?_range {α : Type _} :
+    ∀ (l : List α), (List.range l.length).map (fun n => l[n]?) = l.map some
+  | [] => rfl
+  | x :: l => by
+      rw [List.length_cons, List.range_succ_eq_map, List.map_cons, List.map_map]
+      simp only [Function.comp_def, List.getElem?_cons_succ, List.getElem?_cons_zero,
+        map_getElem?_range l, List.map_cons]
+
+private theorem countP_range_getElem? (l : List (Item Symbol)) (g : Item Symbol → Bool) :
+    (List.range l.length).countP (fun k => (l[k]?).any g) = l.countP g := by
+  have h := congrArg (List.countP (Option.any g)) (map_getElem?_range l)
+  simp only [List.countP_map] at h
+  exact h
+
+private theorem countP_occurrencesAt (g : Item Symbol → Bool) (n : Nat) :
+    (occurrencesAt P δ n).countP (fun o => (δ.item P o).any g) =
+      (δ.instances[n]?).elim 0 fun i => (P i).countP g := by
+  unfold occurrencesAt
+  cases h : δ.instances[n]? with
+  | none => simp
+  | some i =>
+      simp only [Option.elim_some, List.countP_map]
+      rw [← countP_range_getElem? (P i) g]
+      apply List.countP_congr
+      intro k _
+      simp [item, h]
+
+/-- Counting the occurrences whose item has a property, instance by instance. -/
+theorem countP_occurrences (g : Item Symbol → Bool) :
+    (δ.occurrences P).countP (fun o => (δ.item P o).any g) =
+      (δ.instances.map fun i => (P i).countP g).sum := by
+  rw [occurrences_eq, List.countP_flatMap]
+  have hstep : (List.range δ.instances.length).map
+      (List.countP (fun o => (δ.item P o).any g) ∘ occurrencesAt P δ) =
+      ((List.range δ.instances.length).map fun n => δ.instances[n]?).map
+        fun c => c.elim 0 fun i => (P i).countP g := by
+    rw [List.map_map]
+    exact List.map_congr_left fun n _ => countP_occurrencesAt g n
+  rw [hstep, map_getElem?_range, List.map_map]
+  rfl
+
+end Occurrences
 
 end Interaction
 

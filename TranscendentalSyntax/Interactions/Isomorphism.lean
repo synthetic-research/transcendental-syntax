@@ -20,7 +20,21 @@ namespace Interaction
 variable {ι : Type u}
 
 /-- An isomorphism of interactions: mutually inverse maps between their instance
-numbers that preserve each instance's index and carry links to links. -/
+numbers that preserve each instance's index and carry links to links.
+
+It relates the two link lists by membership, through maps that are unconstrained outside the
+instance ranges, so on its own it preserves neither disjointness nor the existence of the linked
+instances:
+* with identity maps, `⟨is, ls⟩` is isomorphic to `⟨is, l :: ls⟩` for every link `l ∈ ls`;
+* with both maps `fun _ => 0`, `⟨[i], [(⟨0, 0⟩, ⟨0, 1⟩)]⟩` is isomorphic to
+  `⟨[i], [(⟨0, 0⟩, ⟨0, 1⟩), (⟨5, 0⟩, ⟨5, 1⟩)]⟩`, whose second link names no instance.
+
+Among interactions whose links are disjoint and name existing occurrences, admissible ones in
+particular, it is the paper's isomorphism (Definition 2.6): a bijection on instances and on links
+that preserves the family index of each instance and the positions of each link. It then maps the
+linked occurrences of one side bijectively onto those of the other (`Iso.endpoints_perm`, in
+`Interactions/Invariance.lean`). Execution relates accepted interactions only, so it is
+unaffected. -/
 structure Iso (δ δ' : Interaction ι) where
   toFun : Nat → Nat
   invFun : Nat → Nat

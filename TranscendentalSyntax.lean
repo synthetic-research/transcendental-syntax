@@ -7,9 +7,13 @@ import TranscendentalSyntax.Interactions.Interaction
 import TranscendentalSyntax.Interactions.Solvability
 import TranscendentalSyntax.Interactions.Isomorphism
 import TranscendentalSyntax.Interactions.Occurrences
-import TranscendentalSyntax.Interactions.Reachability
+import TranscendentalSyntax.Interactions.Connectivity
+import TranscendentalSyntax.Interactions.Slots
+import TranscendentalSyntax.Interactions.Invariance
+import TranscendentalSyntax.Interactions.Transfer
 import TranscendentalSyntax.Execution.Completion
 import TranscendentalSyntax.Execution.Execution
+import TranscendentalSyntax.Execution.Invariance
 import TranscendentalSyntax.Composition.Staging
 import TranscendentalSyntax.Composition.Expansion
 import TranscendentalSyntax.BinaryUnifierCorrespondence

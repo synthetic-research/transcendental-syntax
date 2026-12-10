@@ -1,6 +1,7 @@
 import TranscendentalSyntax.Composition.Staging
-import TranscendentalSyntax.Interactions.Isomorphism
-import TranscendentalSyntax.Interactions.Reachability
+import TranscendentalSyntax.Interactions.Connectivity
+import TranscendentalSyntax.Interactions.Slots
+import TranscendentalSyntax.Interactions.Transfer
 import TranscendentalSyntax.Terms.StagedUnification
 
 /-!
@@ -118,7 +119,7 @@ theorem image_mem_block {ε : Interaction (ι' ⊕ K)} {o : Occurrence} {x : Ite
     (hx : ε.item (staged Ψ' Ψ rep) o = some x) :
     ∃ s, ε.instances[o.inst]? = some s ∧ ∃ m, m < width rep s ∧
       (image Ψ rep ε o).inst = offset rep ε o.inst + m := by
-  obtain ⟨s, hs, -⟩ := item_eq_some_iff.1 hx
+  obtain ⟨s, hs, -⟩ := item_eq_some.1 hx
   refine ⟨s, hs, ?_⟩
   obtain ⟨n, p⟩ := o
   cases s with
@@ -160,14 +161,14 @@ theorem image_injective {ε : Interaction (ι' ⊕ K)} {o₁ o₂ : Occurrence} 
       subst hu
       have hp₁ : p₁ < ((rep k).unlinked Ψ).length := (List.getElem?_eq_some_iff.1 hu₁).1
       rw [← hu₂] at hu₁
-      rw [(nodup_unlinked Ψ (rep k)).getElem?_inj hp₁ |>.1 hu₁]
+      rw [(unlinked_nodup (P := Ψ) (δ := rep k)).getElem?_inj hp₁ |>.1 hu₁]
 
 /-- The item that the expansion has where an occurrence goes is, up to a substitution,
 the item of the staged interaction. -/
 theorem item_image {ε : Interaction (ι' ⊕ K)} {o : Occurrence} {x : Item Symbol}
     (hx : ε.item (staged Ψ' Ψ rep) o = some x) :
     ∃ y σ, (expand Ψ rep ε).item (direct Ψ' Ψ) (image Ψ rep ε o) = some y ∧ x = y.subst σ := by
-  obtain ⟨s, hs, -⟩ := item_eq_some_iff.1 hx
+  obtain ⟨s, hs, -⟩ := item_eq_some.1 hx
   obtain ⟨n, p⟩ := o
   cases s with
   | inl j =>
@@ -188,9 +189,9 @@ theorem literal_image {ε : Interaction (ι' ⊕ K)} {o : Occurrence} {a : Liter
     (ha : ε.literal (staged Ψ' Ψ rep) o = some a) :
     ∃ a' σ, (expand Ψ rep ε).literal (direct Ψ' Ψ) (image Ψ rep ε o) = some a' ∧
       a = a'.subst σ := by
-  obtain ⟨y, σ, hy, hxy⟩ := item_image (literal_eq_some_iff.1 ha)
+  obtain ⟨y, σ, hy, hxy⟩ := item_image (literal_eq_some.1 ha)
   obtain ⟨a', rfl, rfl⟩ := Item.subst_eq_literal hxy.symm
-  exact ⟨a', σ, literal_eq_some_iff.2 hy, rfl⟩
+  exact ⟨a', σ, literal_eq_some.2 hy, rfl⟩
 
 /-! ### Compatible substitutions -/
 
@@ -212,7 +213,7 @@ theorem itemWith_image {ε : Interaction (ι' ⊕ K)} {ν ρ : Nat → Term Symb
     (hx : ε.item (staged Ψ' Ψ rep) o = some x) :
     (expand Ψ rep ε).itemWith (direct Ψ' Ψ) ρ (image Ψ rep ε o) =
       ε.itemWith (staged Ψ' Ψ rep) ν o := by
-  obtain ⟨s, hs, -⟩ := item_eq_some_iff.1 hx
+  obtain ⟨s, hs, -⟩ := item_eq_some.1 hx
   obtain ⟨n, p⟩ := o
   cases s with
   | inl j =>
@@ -296,11 +297,14 @@ theorem solves_of_expand {ε : Interaction (ι' ⊕ K)} {ν ρ : Nat → Term Sy
 block's instance: on the copy of a piece, the piece's unifier followed by `ν`. -/
 def expandSubst (Ψ : ι → Clause Symbol) (rep : K → Interaction ι)
     (ε : Interaction (ι' ⊕ K)) (ν : Nat → Term Symbol) (z : Nat) : Term Symbol :=
-  match ε.instances[(locate (widths rep ε) (unslot z).1).1]? with
-  | some (.inl _) => ν (slot (locate (widths rep ε) (unslot z).1).1 (unslot z).2)
-  | some (.inr k) =>
-      ((pieceUnifier Ψ rep k (slot (locate (widths rep ε) (unslot z).1).2 (unslot z).2)).rename
-        (slot (locate (widths rep ε) (unslot z).1).1)).subst ν
+  match unslot z with
+  | some (N, x) =>
+      match ε.instances[(locate (widths rep ε) N).1]? with
+      | some (.inl _) => ν (slot (locate (widths rep ε) N).1 x)
+      | some (.inr k) =>
+          ((pieceUnifier Ψ rep k (slot (locate (widths rep ε) N).2 x)).rename
+            (slot (locate (widths rep ε) N).1)).subst ν
+      | none => .var z
   | none => .var z
 
 theorem compatible_expandSubst (ε : Interaction (ι' ⊕ K)) (ν : Nat → Term Symbol) :
@@ -370,9 +374,12 @@ theorem exists_compatible {ε : Interaction (ι' ⊕ K)}
             exact hθ w
   obtain ⟨Θ, hΘ⟩ := Classical.axiomOfChoice hθ
   let ν : Nat → Term Symbol := fun z =>
-    match ε.instances[(unslot z).1]? with
-    | some (.inl _) => σ (slot (offset rep ε (unslot z).1) (unslot z).2)
-    | some (.inr _) => Θ (unslot z).1 (unslot z).2
+    match unslot z with
+    | some (n, y) =>
+        match ε.instances[n]? with
+        | some (.inl _) => σ (slot (offset rep ε n) y)
+        | some (.inr _) => Θ n y
+        | none => .var z
     | none => .var z
   refine ⟨ν, ⟨fun n j hs y => ?_, fun n k hs m hm y => ?_⟩⟩
   · simp only [ν, unslot_slot, hs]
@@ -408,8 +415,8 @@ theorem mem_unlinked_expand {ε : Interaction (ι' ⊕ K)}
       ∃ o ∈ ε.unlinked (staged Ψ' Ψ rep), o' = image Ψ rep ε o := by
   constructor
   · intro ho'
-    obtain ⟨⟨y, hy⟩, hne⟩ := mem_unlinked.1 ho'
-    obtain ⟨n, s, hs, m, hm, hN⟩ := exists_block (inst_lt_of_item hy)
+    obtain ⟨⟨y, hy⟩, hne⟩ := mem_unlinked_iff.1 ho'
+    obtain ⟨n, s, hs, m, hm, hN⟩ := exists_block (inst_lt_of_item_eq_some hy)
     obtain ⟨N, q⟩ := o'
     simp only at hN
     subst hN
@@ -421,7 +428,7 @@ theorem mem_unlinked_expand {ε : Interaction (ι' ⊕ K)}
           rw [item_staged_inl hs, ← item_expand_inl (Ψ := Ψ) (rep := rep) hs]
           exact hy
         have himg : image Ψ rep ε ⟨n, q⟩ = ⟨offset rep ε n + 0, q⟩ := image_inl hs q
-        refine ⟨⟨n, q⟩, mem_unlinked.2 ⟨⟨y, hitem⟩, fun hmem => hne ?_⟩, himg.symm⟩
+        refine ⟨⟨n, q⟩, mem_unlinked_iff.2 ⟨⟨y, hitem⟩, fun hmem => hne ?_⟩, himg.symm⟩
         rw [← himg]
         exact mem_endpoints_expand.2 (Or.inr ⟨_, hmem, rfl⟩)
     | inr k =>
@@ -430,7 +437,7 @@ theorem mem_unlinked_expand {ε : Interaction (ι' ⊕ K)}
           rw [← item_expand_inr (Ψ' := Ψ') (ε := ε) hs (u := ⟨m, q⟩) hmk]
           exact hy
         have hu : (⟨m, q⟩ : Occurrence) ∈ (rep k).unlinked Ψ := by
-          refine mem_unlinked.2 ⟨⟨y, hy'⟩, fun hmem => hne ?_⟩
+          refine mem_unlinked_iff.2 ⟨⟨y, hy'⟩, fun hmem => hne ?_⟩
           exact mem_endpoints_expand.2 (Or.inl ⟨n, k, hs, _, hmem, rfl⟩)
         obtain ⟨p, hp⟩ := List.mem_iff_getElem?.1 hu
         have himg : image Ψ rep ε ⟨n, p⟩ = ⟨offset rep ε n + m, q⟩ := image_inr hs hp
@@ -438,13 +445,13 @@ theorem mem_unlinked_expand {ε : Interaction (ι' ⊕ K)}
           rw [item_staged_inr hs, resolvent_eq_pieceUnifier, getElem?_resolventWith, hp,
             Option.bind_some]
           simp [itemWith, hy']
-        refine ⟨⟨n, p⟩, mem_unlinked.2 ⟨hitem, fun hmem => hne ?_⟩, himg.symm⟩
+        refine ⟨⟨n, p⟩, mem_unlinked_iff.2 ⟨hitem, fun hmem => hne ?_⟩, himg.symm⟩
         rw [← himg]
         exact mem_endpoints_expand.2 (Or.inr ⟨_, hmem, rfl⟩)
   · rintro ⟨o, ho, rfl⟩
-    obtain ⟨⟨x, hx⟩, hne⟩ := mem_unlinked.1 ho
+    obtain ⟨⟨x, hx⟩, hne⟩ := mem_unlinked_iff.1 ho
     obtain ⟨y, σ, hy, -⟩ := item_image hx
-    refine mem_unlinked.2 ⟨⟨y, hy⟩, fun hmem => ?_⟩
+    refine mem_unlinked_iff.2 ⟨⟨y, hy⟩, fun hmem => ?_⟩
     rcases mem_endpoints_expand.1 hmem with ⟨n', k', hk', u', hu', he⟩ | ⟨o'', ho'', he⟩
     · obtain ⟨s, hs, m, hm, hinst⟩ := image_mem_block hx
       have hu'lt := hrepv k' u' hu'
@@ -465,7 +472,7 @@ theorem mem_unlinked_expand {ε : Interaction (ι' ⊕ K)}
         simp only [Occurrence.relabel, Occurrence.mk.injEq, Nat.add_left_cancel_iff] at he
         rw [he.1, he.2]
       subst huu
-      exact (mem_unlinked.1 (List.mem_of_getElem? hu)).2 hu'
+      exact (mem_unlinked_iff.1 (List.mem_of_getElem? hu)).2 hu'
     · obtain ⟨x'', hx''⟩ := hε o'' ho''
       exact hne (image_injective hx hx'' he ▸ ho'')
 
@@ -474,11 +481,11 @@ theorem perm_unlinked_expand {ε : Interaction (ι' ⊕ K)}
     (hrepv : ∀ k, ∀ u ∈ (rep k).endpoints, u.inst < (rep k).instances.length) :
     ((expand Ψ rep ε).unlinked (direct Ψ' Ψ)).Perm
       ((ε.unlinked (staged Ψ' Ψ rep)).map (image Ψ rep ε)) := by
-  refine (List.perm_ext_iff_of_nodup (nodup_unlinked _ _) ?_).2 fun o' => ?_
-  · refine List.pairwise_map.2 ((nodup_unlinked _ _).imp_of_mem ?_)
+  refine (List.perm_ext_iff_of_nodup unlinked_nodup ?_).2 fun o' => ?_
+  · refine List.pairwise_map.2 (unlinked_nodup.imp_of_mem ?_)
     intro a b ha hb hab heq
-    obtain ⟨xa, hxa⟩ := (mem_unlinked.1 ha).1
-    obtain ⟨xb, hxb⟩ := (mem_unlinked.1 hb).1
+    obtain ⟨xa, hxa⟩ := (mem_unlinked_iff.1 ha).1
+    obtain ⟨xb, hxb⟩ := (mem_unlinked_iff.1 hb).1
     exact hab (image_injective hxa hxb heq)
   · rw [mem_unlinked_expand hε hrepv, List.mem_map]
     constructor
@@ -496,7 +503,7 @@ theorem perm_resolventWith_expand {ε : Interaction (ι' ⊕ K)} {ν ρ : Nat �
     ((expand Ψ rep ε).resolventWith (direct Ψ' Ψ) ρ).Perm
       (ε.resolventWith (staged Ψ' Ψ rep) ν) :=
   perm_resolventWith_of_unlinked (image Ψ rep ε) (perm_unlinked_expand hε hrepv)
-    fun _ ho => itemWith_image hc (mem_unlinked.1 ho).1.choose_spec
+    fun _ ho => itemWith_image hc (mem_unlinked_iff.1 ho).1.choose_spec
 
 /-- The resolvent is the resolvent with any unifier the certified unifier returns. -/
 theorem resolvent_of_unifier {ι₀ : Type u} {P : ι₀ → Clause Symbol} {δ : Interaction ι₀}
@@ -526,12 +533,12 @@ theorem variant_resolvent_expand {ε : Interaction (ι' ⊕ K)}
       (fun k => (principal_pieceUnifier (hrep k)).1) hrepv pν.1
     obtain ⟨θ, hθ⟩ := pσ.2 _ hρ
     refine ⟨θ, ?_⟩
-    rw [subst_resolventWith, ← funext hθ]
+    rw [resolventWith_subst, ← funext hθ]
     exact perm_resolventWith_expand (compatible_expandSubst ε ν₀) hε hrepv
   · obtain ⟨ν, hc⟩ := exists_compatible (fun k => principal_pieceUnifier (hrep k)) hrepv pσ.1
     obtain ⟨θ, hθ⟩ := pν.2 _ (solves_of_expand hc hε pσ.1)
     refine ⟨θ, ?_⟩
-    rw [subst_resolventWith, ← funext hθ]
+    rw [resolventWith_subst, ← funext hθ]
     exact (perm_resolventWith_expand hc hε hrepv).symm
 
 /-! ### Admissibility -/
@@ -650,7 +657,7 @@ theorem nodup_endpoints_expand {ε : Interaction (ι' ⊕ K)}
       simp only [Occurrence.relabel, Occurrence.mk.injEq, Nat.add_left_cancel_iff] at he'
       rw [he'.1, he'.2]
     subst huu
-    exact (mem_unlinked.1 (List.mem_of_getElem? hu)).2 hu'
+    exact (mem_unlinked_iff.1 (List.mem_of_getElem? hu)).2 hu'
 
 omit [DecidableEq Symbol] in
 /-- The block of an instance is connected in the expansion. -/
@@ -665,7 +672,7 @@ theorem reaches_block {A : Symbol → Prop} (hrep : ∀ k, (rep k).Admissible Ψ
       exact .refl _
   | inr k =>
       have hmk : m < (rep k).instances.length := by simpa using hm
-      have h := ((hrep k).connected m hmk).map (δ' := expand Ψ rep ε) (offset rep ε n + ·)
+      have h := ((hrep k).connected m hmk).lift (δ' := expand Ψ rep ε) (offset rep ε n + ·)
         (fun a b hab => by
           obtain ⟨l, hl, hl'⟩ := hab
           refine Reaches.single ⟨shiftLink (offset rep ε n) l,
@@ -695,7 +702,7 @@ theorem connected_expand {A C : Symbol → Prop} {ε : Interaction (ι' ⊕ K)}
     · exact hpath.symm
   intro N hN
   obtain ⟨n, s, hs, m, hm, rfl⟩ := exists_block hN
-  have h0 := (hε.connected n (List.getElem?_eq_some_iff.1 hs).1).map (offset rep ε) hadj
+  have h0 := (hε.connected n (List.getElem?_eq_some_iff.1 hs).1).lift (offset rep ε) hadj
   rw [offset_zero] at h0
   exact h0.trans (reaches_block hrep hs hm)
 
@@ -708,7 +715,7 @@ theorem admissible_expand {A C : Symbol → Prop} (hAC : ∀ s, A s → C s)
   have hεv : ∀ o ∈ ε.endpoints, ∃ x, ε.item (staged Ψ' Ψ rep) o = some x :=
     fun o ho => hε.exists_item ho
   have hrepv : ∀ k, ∀ u ∈ (rep k).endpoints, u.inst < (rep k).instances.length :=
-    fun k u hu => inst_lt_of_item ((hrep k).exists_item hu).choose_spec
+    fun k u hu => inst_lt_of_item_eq_some ((hrep k).exists_item hu).choose_spec
   refine ⟨?_, ?_, nodup_endpoints_expand hεv hε.disjoint hrepv fun k => (hrep k).disjoint,
     connected_expand hε hrep⟩
   · obtain ⟨s, rest, hrest⟩ := List.exists_cons_of_ne_nil hε.nonempty
@@ -745,7 +752,7 @@ theorem expand_spec {A C : Symbol → Prop} (hAC : ∀ s, A s → C s)
   have hεv : ∀ o ∈ ε.endpoints, ∃ x, ε.item (staged Ψ' Ψ rep) o = some x :=
     fun o ho => hε.exists_item ho
   have hrepv : ∀ k, ∀ u ∈ (rep k).endpoints, u.inst < (rep k).instances.length :=
-    fun k u hu => inst_lt_of_item ((hrep k).exists_item hu).choose_spec
+    fun k u hu => inst_lt_of_item_eq_some ((hrep k).exists_item hu).choose_spec
   exact ⟨admissible_expand hAC hε hrep, (solvable_expand_iff hεv hrepS hrepv).2 hsolv,
     variant_resolvent_expand hεv hrepS hrepv hsolv⟩
 

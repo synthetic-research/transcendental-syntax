@@ -1,4 +1,5 @@
 import TranscendentalSyntax.Interactions.Occurrences
+import TranscendentalSyntax.Interactions.Solvability
 
 /-!
 # Staging: the staged and direct programmes, and expansion
@@ -38,29 +39,6 @@ universe u u' w v
 `2 ^ d`. -/
 theorem slot_add (d m x : Nat) : slot (d + m) x = 2 ^ d * slot m x := by
   simp only [slot, Nat.pow_add, Nat.mul_assoc]
-
-/-- The instance number and the variable that a slot encodes. -/
-def unslot (z : Nat) : Nat × Nat :=
-  if z % 2 = 1 then (0, z / 2)
-  else if h : z = 0 then (0, 0)
-  else ((unslot (z / 2)).1 + 1, (unslot (z / 2)).2)
-termination_by z
-decreasing_by omega
-
-theorem unslot_slot (n x : Nat) : unslot (slot n x) = (n, x) := by
-  induction n with
-  | zero =>
-      rw [unslot]
-      simp only [slot, Nat.pow_zero, Nat.one_mul]
-      rw [ite_eq_left (by omega)]
-      congr 1
-      omega
-  | succ n ih =>
-      have hpos : 0 < slot n x := Nat.mul_pos (Nat.two_pow_pos n) (by omega)
-      have hs : slot (n + 1) x = 2 * slot n x := by
-        rw [Nat.add_comm, slot_add, Nat.pow_one]
-      rw [unslot, hs, ite_eq_right (by omega), dite_eq_right (by omega)]
-      rw [show 2 * slot n x / 2 = slot n x by omega, ih]
 
 namespace Staging
 
