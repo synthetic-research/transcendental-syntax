@@ -27,6 +27,7 @@ import TranscendentalSyntax.Examples.Shapes
 import TranscendentalSyntax.Examples.Cycles
 import TranscendentalSyntax.Examples.Eligibility
 import TranscendentalSyntax.Examples.WitnessSymmetry
+import TranscendentalSyntax.Examples.StagingBySymbols
 import TranscendentalSyntax.Sources.MLL
 import TranscendentalSyntax.Sources.RankedTerms
 import TranscendentalSyntax.Sources.ES2022
