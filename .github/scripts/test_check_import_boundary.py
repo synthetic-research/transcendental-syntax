@@ -24,15 +24,9 @@ def write_tree(test, contents):
     return repo
 
 
-def roots(main_imports=(), calibration_imports=(), experiments_imports=()):
-    """The three aggregate roots, importing the given modules."""
-    def root(names):
-        return "".join(f"import {n}\n" for n in names)
-    return {
-        "TranscendentalSyntax.lean": root(main_imports),
-        "Calibration.lean": root(calibration_imports),
-        "Experiments.lean": root(experiments_imports),
-    }
+def root(*names):
+    """The root `TranscendentalSyntax.lean`, importing the given modules."""
+    return {"TranscendentalSyntax.lean": "".join(f"import {n}\n" for n in names)}
 
 
 class ImportsTest(unittest.TestCase):
@@ -53,65 +47,65 @@ class ImportsTest(unittest.TestCase):
                 imports(text)
 
 
-class BoundaryTest(unittest.TestCase):
+class CheckTest(unittest.TestCase):
     def test_clean_tree(self):
         repo = write_tree(self, {
-            **roots(["TranscendentalSyntax.Terms.Term", "TranscendentalSyntax.Old"],
-                    ["Calibration.C"], ["Experiments.E"]),
+            **root("TranscendentalSyntax.Execution.Execution",
+                   "TranscendentalSyntax.Composition.Hiding.Union"),
             "TranscendentalSyntax/Terms/Term.lean": "",
-            "TranscendentalSyntax/Old.lean": "import TranscendentalSyntax.Terms.Term\n",
-            "Calibration/C.lean": "import TranscendentalSyntax.Old\n",
-            "Experiments/E.lean": "import Calibration.C\n",
+            "TranscendentalSyntax/Execution/Execution.lean":
+                "import TranscendentalSyntax.Terms.Term\nimport Lean\n",
+            # Subdirectories of the library's directories are part of it.
+            "TranscendentalSyntax/Composition/Hiding/Union.lean":
+                "import TranscendentalSyntax.Terms.Term\n",
         })
         self.assertEqual(check(repo), [])
 
-    def test_library_boundaries(self):
+    def test_outside_the_directories(self):
         repo = write_tree(self, {
-            **roots(["TranscendentalSyntax.A"], ["Calibration.C"], ["Experiments.E"]),
-            "TranscendentalSyntax/A.lean": "import Calibration.C\n",
-            "Calibration/C.lean": "import Experiments.E\n",
-            "Experiments/E.lean": "",
-        })
-        found = check(repo)
-        self.assertTrue(any("main library must not import" in v for v in found))
-        self.assertTrue(any("Calibration must not import Experiments" in v for v in found))
-
-    def test_new_library_stands_alone(self):
-        repo = write_tree(self, {
-            **roots(["TranscendentalSyntax.Interactions.A", "TranscendentalSyntax.Sources.S",
-                     "TranscendentalSyntax.Interactions"]),
+            **root("TranscendentalSyntax.Old", "TranscendentalSyntax.Execution",
+                   "TranscendentalSyntax.Other.A", "TranscendentalSyntax.Terms.Term"),
+            "TranscendentalSyntax/Terms/Term.lean": "",
             "TranscendentalSyntax/Old.lean": "",
-            # An old module whose name is also a new directory's is not in the new library.
-            "TranscendentalSyntax/Interactions.lean": "import TranscendentalSyntax.Old\n",
-            "TranscendentalSyntax/Interactions/A.lean": "import TranscendentalSyntax.Old\n",
-            "TranscendentalSyntax/Sources/S.lean": "import TranscendentalSyntax.Old\n",
+            # A module named like a directory is outside it.
+            "TranscendentalSyntax/Execution.lean": "",
+            "TranscendentalSyntax/Other/A.lean": "",
         })
         found = check(repo)
-        self.assertEqual(len([v for v in found if "must not import the old one" in v]), 1)
-        self.assertTrue(any(v.startswith("TranscendentalSyntax/Interactions/A.lean")
-                            for v in found))
+        self.assertEqual(len(found), 3)
+        self.assertTrue(all("outside the library's directories" in v for v in found))
+        self.assertEqual(sorted(v.split(":")[0] for v in found),
+                         ["TranscendentalSyntax/Execution.lean", "TranscendentalSyntax/Old.lean",
+                          "TranscendentalSyntax/Other/A.lean"])
 
     def test_reachability(self):
         repo = write_tree(self, {
-            **roots(["TranscendentalSyntax.A"]),
-            "TranscendentalSyntax/A.lean": "",
-            "TranscendentalSyntax/Orphan.lean": "",
+            **root("TranscendentalSyntax.Terms.A"),
+            "TranscendentalSyntax/Terms/A.lean": "import TranscendentalSyntax.Terms.B\n",
+            "TranscendentalSyntax/Terms/B.lean": "",
+            "TranscendentalSyntax/Examples/Orphan.lean": "import TranscendentalSyntax.Terms.A\n",
         })
         found = check(repo)
         self.assertEqual(len(found), 1)
-        self.assertIn("Orphan.lean", found[0])
+        self.assertIn("Examples/Orphan.lean", found[0])
         self.assertIn("not reachable", found[0])
+
+    def test_missing_root(self):
+        repo = write_tree(self, {"TranscendentalSyntax/Terms/A.lean": ""})
+        found = check(repo)
+        self.assertTrue(any("root is missing" in v for v in found))
+        self.assertTrue(any("Terms/A.lean" in v and "not reachable" in v for v in found))
 
     def test_header_error_is_a_violation(self):
         repo = write_tree(self, {
-            **roots(["TranscendentalSyntax.A"]),
-            "TranscendentalSyntax/A.lean": "/- never closed\n",
+            **root("TranscendentalSyntax.Terms.A"),
+            "TranscendentalSyntax/Terms/A.lean": "/- never closed\n",
         })
         self.assertTrue(any("unterminated block comment" in v for v in check(repo)))
 
     def test_main_exit_codes(self):
-        good = write_tree(self, {**roots()})
-        bad = write_tree(self, {**roots(), "TranscendentalSyntax/Orphan.lean": ""})
+        good = write_tree(self, {**root()})
+        bad = write_tree(self, {**root(), "TranscendentalSyntax/Terms/Orphan.lean": ""})
         with contextlib.redirect_stdout(io.StringIO()):
             self.assertEqual(main(["x", str(good)]), 0)
             self.assertEqual(main(["x", str(bad)]), 1)
