@@ -32,6 +32,11 @@ import TranscendentalSyntax.Sources.ES2022
 import TranscendentalSyntax.Sources.Correspondence
 import TranscendentalSyntax.Composition.Staging
 import TranscendentalSyntax.Composition.Expansion
+import TranscendentalSyntax.Composition.Conditions
+import TranscendentalSyntax.Composition.Blocks
+import TranscendentalSyntax.Composition.Contraction
+import TranscendentalSyntax.Composition.Completeness
+import TranscendentalSyntax.Composition.Surjection
 import TranscendentalSyntax.BinaryUnifierCorrespondence
 import TranscendentalSyntax.Syntax
 import TranscendentalSyntax.ConstellationIdentity
