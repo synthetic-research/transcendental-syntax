@@ -1870,10 +1870,7 @@ $\delta_\kappa = [+b, +e] \lk{b} [-b]$, and the $e$-link is attached to the
 unlinked occurrence $+e$ of the copy. Contraction, defined below, goes back:
 it replaces each block by the resolvent of its class
 (Figure~\ref{fig:expansion}).
-% CHECK: "block", "Psi-instance", "Psi'-instance" and "cross link" here and
-% below stand for the blocks, Psi-vertices, Psi'-vertices and cross edges of
-% Definition def:blocks, which moves to Section 3; the words must match its
-% rewritten version.
+
 
 \begin{figure}[tbp]
 \centering
@@ -3728,12 +3725,13 @@ keeps the labels and the support that the staged execution needs.
 % The relation is exact: C2's first stage B, second stage C containing B,
 % and privacy (no literal of the rest with a symbol of B) are Proposition
 % prop:H's hidden set B, final set A union B, and hypothesis on Phi'.
-% CHECK: that plain staging fails under structural maximality with the
+% That plain staging fails under structural maximality with the
 % first-stage symbols private is the instantiation example with B = {c}
 % (Example ex:eligibility; the closure and maximal sides of C1). Lean's
 % witness of the maximal side (Examples.Eligibility.staged_maximal) runs
-% its first stage on all symbols, which on that Psi executes only c, so it
-% is that case, by hand.
+% its first stage on all symbols; on that Psi, structural maximality on all
+% symbols requires and links only the literals on c, since +e(X) has no
+% partner in Psi, so it is that case (by hand).
 
 The hypothesis on $\Phi'$ cannot be dropped: with $\Phi = [+b] \uplus [-b]$,
 $\Phi' = [-b, d]$ and $B = \{b\}$, the union gives $\{[\,], [d]\}$ and the
@@ -4421,7 +4419,7 @@ internal pairs and $[-c]$ on its own.
 % counts, 88 with equal resolvents). The note's second example uses the
 % context [-c] + [-e, +x, +x] (computed); the smaller context [-c] is a hand
 % computation (no record).
-% CHECK: the old text restricts contexts to "negative public rays", with c
+% The old text restricts contexts to "negative public rays", with c
 % nullary. Here c has no arity, so the restriction "c only in the literal
 % -c" keeps the old scope. By hand, the claim on [+c] + [-c] holds for every
 % context whose literals are all negative: a literal of the context is
@@ -4465,7 +4463,7 @@ Theorem~\ref{thm:C1star} separates it on counts. On sets both outcomes occur.
 % 2026-12-09. First reported in the specification note (TSSpec, record
 % 7527128604, its Section 8.4) and computed by its scripts (its Section
 % 11 E); both rechecked by hand for the draft (no record).
-% CHECK: the old text says "for every context T", with c nullary. Here c
+% The old text says "for every context T", with c nullary. Here c
 % has no arity, and for every context the claim fails: against
 % [+c(X), m(X)] + [-c(Y), n(Y)], a chain through one wire forces X and Y
 % to nil and gives the resolvent [m(nil), n(nil)], which the executed side,
@@ -4933,9 +4931,9 @@ structural maximality, and none under closure, which requires $+q(X)$.
 % hand, for this rewrite (+q(X) has no partner, and closure requires it).
 
 Of our failure witnesses for structural maximality, in
-Sections~\ref{sec:loss} to~\ref{sec:hiding-section}, only two meet his
-restrictions: the instantiation example (Example~\ref{ex:eligibility}(3))
-and the witness of instantiation for staging by symbols
+Sections~\ref{sec:loss} to~\ref{sec:hiding-section} and
+Appendix~\ref{app:sources}, only two meet his restrictions: the
+instantiation example (Example~\ref{ex:eligibility}(3)) and the witness of instantiation for staging by symbols
 (Appendix~\ref{app:sources}). Each of the others has, in his terms, two
 rays that are not disjoint, a closed correct diagram, or infinitely many
 correct diagrams \cite[pp.~5--6]{Girard2024Wo}. Under structural maximality,
@@ -4972,11 +4970,12 @@ note \cite{TSNoteInvisible}.
 % The note's examples E1' (drop-out by counting) and E4 (competition by
 % staging by parts, where his own normal forms also disagree) are not used
 % here.
-% CHECK: the census covered the failure witnesses of the paper at 347cc8c3
-% (its Sections 3-5, now Sections 3, 5 and 6 and Appendix A). It did not
-% cover the closure witnesses of Section sec:closure, or any witness added
-% in this rewrite; "Sections sec:loss to sec:hiding-section" assumes they
-% add none that meets his restrictions.
+% The census (record 7560811939, Section 4) covered the failure
+% witnesses of the paper at 45a3dbd1, now in Sections 3, 5 and 6 and
+% Appendix A. The rewrite added no failure witness for structural
+% maximality: its new examples are closure witnesses, the example after
+% Proposition prop:hbr and Remark rem:coincidence, in which the two sides
+% agree; their stars [-g, +g, +g, +c] and K fail (R1) anyway.
 
 \begin{table}[ht]
 \centering
@@ -5582,7 +5581,7 @@ Theorem~3.18 and the thesis's Theorem~64.10 (\leanref{F16},
 % .direct_closed and staged_closed (one class and two). That the counts
 % differ under closure is not stated as a theorem; the agreement on sets is
 % by hand (scope audit, F17).
-% CHECK: the scope audit (item 4) says that F18's citation leaves out the
+% The scope audit (item 4) says that F18's citation leaves out the
 % symmetry half. At 347cc8c3 the table cited F18 through a label named after
 % the instantiation half (kPreExecutionCounterexamplelemma317fails), while the
 % item listed both halves; which citation the audit means is not clear. Both
@@ -6259,7 +6258,7 @@ module has its two pairs and $[-c]$ alone.
 % status: by hand, proof above; written out in full on 2026-12-09. The
 % remark's first claim was first computed by bounded enumeration (record
 % 7523996610); the second is a hand computation for the draft (no record).
-% On the context: see the CHECK after Remark rem:C2.
+% On the context: see the comment after Remark rem:C2.
 
 \paragraph{The two wires.}
 For the identity wire $[+c, -c]$, against a context in which $c$ occurs only
@@ -6291,7 +6290,7 @@ sides do not.
 % status: by hand, proof above; written out in full on 2026-12-09, from the
 % computations reported in the specification note (TSSpec, record
 % 7527128604). The identity wire is restricted to contexts in which c occurs
-% only as +c and -c: see the CHECK after the two wires in Section
+% only as +c and -c: see the comment after the two wires in Section
 % sec:public-links.
 
 % ===========================================================================
