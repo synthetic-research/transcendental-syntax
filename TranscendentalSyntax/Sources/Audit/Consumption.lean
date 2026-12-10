@@ -47,6 +47,14 @@ absence of links across (`NoLinkAcross.noSharedRays`).
   (`not_lemma52_one_entries`, `not_lemma52_roots_entries`, F19), and so does **Lemma 5.12**
   (p. 48), through the behaviour `{[−c]}^⊥` (`not_lemma512_one_entries`,
   `not_lemma512_roots_entries`, F20).
+* **⊥R with the roots as printed** (`Test.printedRoots`, the old library's reading). The witnesses
+  have no variable, so they have ground terms (`Ground.groundTerms`), and on them ⊥R as printed is
+  ⊥R (`orthogonal_printedRoots_iff_roots`). So the facts above hold as printed
+  (`orthogonal_printedRoots_plus_minusMinus`, `orthogonal_printedRoots_pair_minus`), and the four
+  failures of ⊥R on sets hold for ⊥R as printed, which implies ⊥1
+  (`Orthogonal.one_of_printedRoots`): `not_corollary522_printedRoots_entries`,
+  `not_corollary6946_printedRoots_entries`, `not_lemma52_printedRoots_entries`,
+  `not_lemma512_printedRoots_entries`.
 
 Each statement is refuted for the selections closed under `op`, hence as printed. The equalities
 and tests that fail are those of `Sources/Audit/Statements`, in the readings named.
@@ -360,8 +368,9 @@ theorem noSharedRays_minusMinus (C : Colour Sym → Prop) : NoSharedRays Φminus
     decide))
 
 /-- **On counts the triple separates nothing**: for each test, `[+c] ⊥ [−c] ⊎ [−c]` holds on counts
-exactly when `Ex([+c] ⊎ [−c]) ⊥ [−c]` does. Both sides fail ⊥1 and ⊥R, and both pass ⊥fin. This is
-the paper's remark on §69.46, whose orthogonality counts classes. -/
+exactly when `Ex([+c] ⊎ [−c]) ⊥ [−c]` does. Both sides fail ⊥1 and ⊥R, with the roots renamed
+apart or as printed, and both pass ⊥fin. This is the paper's remark on §69.46, whose orthogonality
+counts classes. -/
 theorem counts_iff (t : Test) :
     Orthogonal .counts t allColours Φplus (union Φminus Φminus) ↔
       Orthogonal .counts t allColours (ex (union Φplus Φminus) allColours) Φminus := by
@@ -383,6 +392,9 @@ theorem counts_iff (t : Test) :
   | one => exact iff_of_false hone hone'
   | roots =>
       exact iff_of_false (fun h => hone h.one_of_roots) (fun h => hone' h.one_of_roots)
+  | printedRoots =>
+      exact iff_of_false (fun h => hone h.one_of_printedRoots)
+        (fun h => hone' h.one_of_printedRoots)
 
 /-- **The thesis's §69.46 fails for ⊥1 on sets** (F25), with the same triple. -/
 theorem not_corollary6946_one_entries :
@@ -438,6 +450,48 @@ theorem not_lemma512_one_entries : ¬ Lemma512.{0, 0} Sym .entries .one :=
 theorem not_lemma512_roots_entries : ¬ Lemma512.{0, 0} Sym .entries .roots :=
   not_lemma512 (Φ := Φpair) (Φ' := Φminus) fun h =>
     not_orthogonal_one_stagedPair (Orthogonal.one_of_roots (h.mp orthogonal_roots_pair_minus))
+
+/-! ## ⊥R with the roots as printed -/
+
+/-- `[+c] ⊥ [−c] ⊎ [−c]` on sets, for ⊥R as printed. -/
+theorem orthogonal_printedRoots_plus_minusMinus :
+    Orthogonal .entries .printedRoots allColours Φplus (union Φminus Φminus) :=
+  (orthogonal_printedRoots_iff_roots ground_Φplus.groundTerms
+    (ground_Φminus.union ground_Φminus).groundTerms).mpr orthogonal_roots_plus_minusMinus
+
+/-- `[+c] ⊎ [−c] ⊥ [−c]` on sets, for ⊥R as printed. -/
+theorem orthogonal_printedRoots_pair_minus :
+    Orthogonal .entries .printedRoots allColours Φpair Φminus :=
+  (orthogonal_printedRoots_iff_roots ground_Φpair.groundTerms ground_Φminus.groundTerms).mpr
+    orthogonal_roots_pair_minus
+
+/-- **ES2022's Corollary 5.22 fails for ⊥R as printed, on sets**, with `([+c], [−c], [−c])`. -/
+theorem not_corollary522_printedRoots_entries :
+    ¬ Corollary522.{0, 0} Sym .opClosed .entries .printedRoots := fun h =>
+  not_orthogonal_one_stagedPlusMinus
+    (Orthogonal.one_of_printedRoots
+      ((h Unit Unit Unit Φplus Φminus Φminus allColours allColours_opClosed
+        (noSharedVariables_of_ground (ground_Φminus.union ground_Φminus) _)).mp
+        orthogonal_printedRoots_plus_minusMinus))
+
+/-- **The thesis's §69.46 fails for ⊥R as printed, on sets**, with the same triple. -/
+theorem not_corollary6946_printedRoots_entries :
+    ¬ Corollary6946.{0, 0} Sym .opClosed .entries .printedRoots := fun h =>
+  not_orthogonal_one_stagedPlusMinus
+    (Orthogonal.one_of_printedRoots
+      ((h Unit Unit Unit Φplus Φminus Φminus allColours allColours_opClosed
+        (noSharedRays_minusMinus _)).mp orthogonal_printedRoots_plus_minusMinus))
+
+/-- **ES2022's Lemma 5.2 fails for ⊥R as printed, on sets**, with `[+c] ⊎ [−c]` against `[−c]`. -/
+theorem not_lemma52_printedRoots_entries : ¬ Lemma52.{0, 0} Sym .entries .printedRoots := fun h =>
+  not_orthogonal_one_stagedPair (Orthogonal.one_of_printedRoots
+    ((h Pair.Idx Unit Φpair Φminus ground_pair_minus).mp orthogonal_printedRoots_pair_minus))
+
+/-- **ES2022's Lemma 5.12 fails for ⊥R as printed, on sets**, through the behaviour `{[−c]}^⊥`. -/
+theorem not_lemma512_printedRoots_entries : ¬ Lemma512.{0, 0} Sym .entries .printedRoots :=
+  not_lemma512 (Φ := Φpair) (Φ' := Φminus) fun h =>
+    not_orthogonal_one_stagedPair
+      (Orthogonal.one_of_printedRoots (h.mp orthogonal_printedRoots_pair_minus))
 
 end Consumption
 

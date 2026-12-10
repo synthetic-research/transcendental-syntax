@@ -29,7 +29,10 @@ ES2022 writes `Ex`, the execution on all colours, where the other two tests writ
 selected symbols `A` and the completion are parameters, and ES2022's test is the case where every
 symbol is selected and the completion is structural maximality. ES2022 does not say how the
 variables of different stars are kept apart in `Roots`; its stars are taken up to renaming each
-(Section 2.1), and here they are renamed apart. The equality of the execution with a singleton is
+(Section 2.1), and here they are renamed apart. `Sources/PrintedRoots.lean` states ⊥R with the
+roots as printed, not renamed, the old library's reading, and proves that the two readings agree
+when every term is ground (`Orthogonal.printedRoots_iff_roots`,
+`Orthogonal.printedRootsSets_iff_rootsSets`). The equality of the execution with a singleton is
 read on counts (one class) and on sets (one resolvent up to variants), as for the other tests.
 The design note (`docs/reconstruction.md`, §2.8 and §4.2, item 4) keeps ⊥R here, outside the
 library's tests.
