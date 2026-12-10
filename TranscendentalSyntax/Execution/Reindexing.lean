@@ -1,4 +1,4 @@
-import TranscendentalSyntax.Execution.Execution
+import TranscendentalSyntax.Execution.Invariance
 import TranscendentalSyntax.Interactions.Renaming
 
 /-!
@@ -45,78 +45,6 @@ variable {ι : Type u} {ι' : Type u'} {ι'' : Type u''} {Symbol : Type v}
 
 theorem item_eq_bind (P : ι → Clause Symbol) (δ : Interaction ι) (o : Occurrence) :
     δ.item P o = δ.instances[o.inst]?.bind fun i => (P i)[o.pos]? := rfl
-
-theorem mem_endpoints {δ : Interaction ι} {o : Occurrence} :
-    o ∈ δ.endpoints ↔ ∃ l ∈ δ.links, l.1 = o ∨ l.2 = o := by
-  simp only [endpoints, List.mem_flatMap, List.mem_cons, List.not_mem_nil, or_false]
-  constructor
-  · rintro ⟨l, hl, h | h⟩
-    · exact ⟨l, hl, Or.inl h.symm⟩
-    · exact ⟨l, hl, Or.inr h.symm⟩
-  · rintro ⟨l, hl, h | h⟩
-    · exact ⟨l, hl, Or.inl h.symm⟩
-    · exact ⟨l, hl, Or.inr h.symm⟩
-
-theorem mem_occurrences {P : ι → Clause Symbol} {δ : Interaction ι} {o : Occurrence} :
-    o ∈ δ.occurrences P ↔ ∃ x, δ.item P o = some x := by
-  obtain ⟨n, k⟩ := o
-  simp only [occurrences, List.mem_flatMap, List.mem_range, item_eq_bind]
-  constructor
-  · rintro ⟨m, hm, h⟩
-    cases hi : δ.instances[m]? with
-    | none => simp [hi] at h
-    | some i =>
-      simp only [hi, List.mem_map, List.mem_range, Occurrence.mk.injEq] at h
-      obtain ⟨k', hk', rfl, rfl⟩ := h
-      simp [hi, hk']
-  · rintro ⟨x, hx⟩
-    cases hi : δ.instances[n]? with
-    | none => simp [hi] at hx
-    | some i =>
-      simp only [hi, Option.bind_some] at hx
-      have hk : k < (P i).length := by
-        rcases Nat.lt_or_ge k (P i).length with h | h
-        · exact h
-        · simp [List.getElem?_eq_none h] at hx
-      have hn : n < δ.instances.length := by
-        rcases Nat.lt_or_ge n δ.instances.length with h | h
-        · exact h
-        · simp [List.getElem?_eq_none h] at hi
-      exact ⟨n, hn, by simp [hi, hk]⟩
-
-theorem nodup_occurrences (P : ι → Clause Symbol) (δ : Interaction ι) :
-    (δ.occurrences P).Nodup := by
-  unfold occurrences
-  rw [List.Nodup, List.pairwise_flatMap]
-  refine ⟨fun n _ => ?_, ?_⟩
-  · cases δ.instances[n]? with
-    | none => exact List.Pairwise.nil
-    | some i =>
-      simp only
-      rw [List.pairwise_map]
-      exact (List.nodup_range).imp fun h e => h (by cases e; rfl)
-  · refine (List.nodup_range).imp ?_
-    intro n m hnm x hx y hy hxy
-    subst hxy
-    cases hn : δ.instances[n]? with
-    | none => simp [hn] at hx
-    | some i =>
-      cases hm : δ.instances[m]? with
-      | none => simp [hm] at hy
-      | some j =>
-        simp only [hn, List.mem_map, List.mem_range] at hx
-        simp only [hm, List.mem_map, List.mem_range] at hy
-        obtain ⟨k, -, rfl⟩ := hx
-        obtain ⟨k', -, hk'⟩ := hy
-        cases hk'
-        exact hnm rfl
-
-theorem mem_unlinked {P : ι → Clause Symbol} {δ : Interaction ι} {o : Occurrence} :
-    o ∈ δ.unlinked P ↔ (∃ x, δ.item P o = some x) ∧ o ∉ δ.endpoints := by
-  simp [unlinked, List.mem_filter, mem_occurrences]
-
-theorem nodup_unlinked (P : ι → Clause Symbol) (δ : Interaction ι) : (δ.unlinked P).Nodup :=
-  (nodup_occurrences P δ).sublist List.filter_sublist
 
 theorem reaches_iff_of_links {δ : Interaction ι} {δ' : Interaction ι'} (h : δ.links = δ'.links)
     {n m : Nat} :
@@ -377,27 +305,21 @@ theorem reaches_movePositions_iff (π : ι → Nat → Nat) (δ : Interaction ι
     | refl => exact .refl _
     | tail _ ha ih => exact .tail ih ((adjacent_movePositions_iff π δ).2 ha)
 
-open Classical in
 /-- The substitution that applies `σ i` to the variables of each instance with index `i`, keeping
 instances apart: it maps `slot n x` to `σ iₙ x` renamed by `slot n`. -/
-noncomputable def instanceSubst {Symbol : Type v} (σ : ι → Nat → Term Symbol)
-    (δ : Interaction ι) : Nat → Term Symbol := fun v =>
-  if h : ∃ p : Nat × Nat, slot p.1 p.2 = v then
-    match δ.instances[(Classical.choose h).1]? with
-    | some i => (σ i (Classical.choose h).2).rename (slot (Classical.choose h).1)
+def instanceSubst {Symbol : Type v} (σ : ι → Nat → Term Symbol) (δ : Interaction ι) :
+    Nat → Term Symbol := fun v =>
+  match unslot v with
+  | some (n, x) =>
+    match δ.instances[n]? with
+    | some i => (σ i x).rename (slot n)
     | none => .var v
-  else .var v
+  | none => .var v
 
 theorem instanceSubst_slot {Symbol : Type v} (σ : ι → Nat → Term Symbol) (δ : Interaction ι)
     {n : Nat} {i : ι} (hn : δ.instances[n]? = some i) (x : Nat) :
     δ.instanceSubst σ (slot n x) = (σ i x).rename (slot n) := by
-  unfold instanceSubst
-  split
-  · rename_i hex
-    have hp := slot_injective (Classical.choose_spec hex)
-    rw [hp.1, hp.2, hn]
-  · rename_i hne
-    exact absurd ⟨(n, x), rfl⟩ hne
+  simp [instanceSubst, hn]
 
 /-- An item of the clause of instance `n`, transformed by `σ` of its index and renamed by `slot n`,
 is the renamed item under the instance substitution. -/
@@ -448,24 +370,6 @@ theorem literal_movePositions (δ : Interaction ι) (o : Occurrence) :
     cases δ.item P o with
     | none => rfl
     | some x => cases x <;> rfl
-
-/-- A literal at an occurrence lies in the clause of the occurrence's instance. -/
-theorem exists_of_literal_eq_some {P : ι → Clause Symbol} {δ : Interaction ι} {o : Occurrence}
-    {a : Literal Symbol} (h : δ.literal P o = some a) :
-    ∃ i, δ.instances[o.inst]? = some i ∧ (P i)[o.pos]? = some (.literal a) := by
-  simp only [literal, item_eq_bind] at h
-  cases hn : δ.instances[o.inst]? with
-  | none => simp [hn] at h
-  | some i =>
-    simp only [hn, Option.bind_some] at h
-    refine ⟨i, rfl, ?_⟩
-    cases hk : (P i)[o.pos]? with
-    | none => simp [hk] at h
-    | some x =>
-      simp only [hk, Option.bind_some] at h
-      cases x with
-      | term t => simp at h
-      | literal b => simp at h; rw [h]
 
 theorem argument_movePositions (δ : Interaction ι) (o : Occurrence) :
     (δ.movePositions (Renamings.pos R)).argument Q (δ.moveOccurrence (Renamings.pos R) o) =
@@ -535,24 +439,28 @@ private theorem nodup_map_of_injective {α : Type u} {β : Type u'} {f : α → 
 theorem unlinked_movePositions_perm (δ : Interaction ι) :
     ((δ.movePositions (Renamings.pos R)).unlinked Q).Perm
       ((δ.unlinked P).map (δ.moveOccurrence (Renamings.pos R))) := by
-  refine (List.perm_ext_iff_of_nodup (nodup_unlinked _ _)
+  refine (List.perm_ext_iff_of_nodup (unlinked_nodup)
     (nodup_map_of_injective (fun _ _ e => moveOccurrence_injective (fun i => (R i).posInv_pos) δ e)
-      (nodup_unlinked _ _))).2 fun o' => ?_
+      (unlinked_nodup))).2 fun o' => ?_
   rw [List.mem_map]
   constructor
   · intro h
     refine ⟨_, ?_, moveOccurrence_symm R δ o'⟩
     rw [← moveOccurrence_symm R δ o'] at h
-    obtain ⟨⟨x, hx⟩, hne⟩ := mem_unlinked.1 h
-    refine mem_unlinked.2 ⟨?_, fun he => hne ((mem_endpoints_movePositions_iff R δ _).2 he)⟩
+    obtain ⟨hocc, hne⟩ := mem_unlinked.1 h
+    obtain ⟨x, hx⟩ := mem_occurrences_iff.1 hocc
+    refine mem_unlinked.2 ⟨mem_occurrences_iff.2 ?_,
+      fun he => hne ((mem_endpoints_movePositions_iff R δ _).2 he)⟩
     rw [item_movePositions R] at hx
     split at hx
     · obtain ⟨y, hy, -⟩ := Option.map_eq_some_iff.1 hx
       exact ⟨y, hy⟩
     · cases hx
   · rintro ⟨o, ho, rfl⟩
-    obtain ⟨⟨x, hx⟩, hne⟩ := mem_unlinked.1 ho
-    refine mem_unlinked.2 ⟨?_, fun he => hne ((mem_endpoints_movePositions_iff R δ _).1 he)⟩
+    obtain ⟨hocc, hne⟩ := mem_unlinked.1 ho
+    obtain ⟨x, hx⟩ := mem_occurrences_iff.1 hocc
+    refine mem_unlinked.2 ⟨mem_occurrences_iff.2 ?_,
+      fun he => hne ((mem_endpoints_movePositions_iff R δ _).1 he)⟩
     show ∃ y, (δ.movePositions (Renamings.pos R)).item Q
       (δ.moveOccurrence (Renamings.pos R) o) = some y
     rw [item_movePositions R]
@@ -581,32 +489,6 @@ theorem resolventWith_movePositions_perm (δ : Interaction ι) (μ : Nat → Ter
       rw [rename_subst_eq_subst_instanceSubst (fun i => (R i).forward) δ hn x, Item.subst_comp]
 
 end Renaming
-
-/-- Applying a substitution after the resolvent's substitution instantiates the resolvent. -/
-theorem resolventWith_subst (P : ι → Clause Symbol) (δ : Interaction ι)
-    (μ θ : Nat → Term Symbol) :
-    δ.resolventWith P (fun v => (μ v).subst θ) = (δ.resolventWith P μ).subst θ := by
-  unfold resolventWith Clause.subst
-  rw [List.map_filterMap]
-  congr 1
-  funext o
-  cases δ.item P o <;> simp [Item.subst_comp]
-
-/-- The links of an admissible interaction join occurrences at its instances. -/
-theorem Admissible.inst_lt {P : ι → Clause Symbol} {A : Symbol → Prop} {δ : Interaction ι}
-    (h : δ.Admissible P A) {o : Occurrence} (ho : o ∈ δ.endpoints) :
-    o.inst < δ.instances.length := by
-  obtain ⟨l, hl, hlo⟩ := mem_endpoints.1 ho
-  obtain ⟨a, b, ha, hb, -⟩ := h.complementary l hl
-  have hlit : ∃ a, δ.literal P o = some a := by
-    rcases hlo with rfl | rfl
-    · exact ⟨a, ha⟩
-    · exact ⟨b, hb⟩
-  obtain ⟨a, ha⟩ := hlit
-  obtain ⟨i, hi, -⟩ := exists_of_literal_eq_some ha
-  rcases Nat.lt_or_ge o.inst δ.instances.length with h | h
-  · exact h
-  · simp [List.getElem?_eq_none h] at hi
 
 /-- Moving positions carries an isomorphism of interactions whose links join occurrences at
 instances to an isomorphism, with the same maps of instances. -/
@@ -676,15 +558,9 @@ theorem instanceOf_resolvent_movePositions [DecidableEq Symbol] {δ : Interactio
     have h := (unifier_principal hμ').1
     rw [equations_movePositions R δ, FiniteUnification.solves_transform_iff] at h
     exact h
-  obtain ⟨θ, hθ⟩ := (unifier_principal hμ).2 _ hs
-  refine ⟨θ, ?_⟩
   simp only [resolvent, hμ, hμ', Option.getD_some]
-  rw [← resolventWith_subst]
-  have : (fun v => (μ v).subst θ) =
-      fun v => (δ.instanceSubst (fun i => (R i).forward) v).subst μ' :=
-    funext fun v => (hθ v).symm
-  rw [this]
-  exact (resolventWith_movePositions_perm R δ μ').symm
+  exact (resolventWith_instanceOf (unifier_principal hμ) hs).trans
+    (Clause.InstanceOf.of_perm (resolventWith_movePositions_perm R δ μ').symm)
 
 theorem admissible_movePositions {A : Symbol → Prop} {δ : Interaction ι}
     (h : δ.Admissible P A) : (δ.movePositions (Renamings.pos R)).Admissible Q A := by
@@ -693,8 +569,8 @@ theorem admissible_movePositions {A : Symbol → Prop} {δ : Interaction ι}
     rw [movePositions_links] at hl'
     obtain ⟨l, hl, rfl⟩ := List.mem_map.1 hl'
     obtain ⟨a, b, ha, hb, hA, hab⟩ := h.complementary l hl
-    obtain ⟨i, hi, hai⟩ := exists_of_literal_eq_some ha
-    obtain ⟨j, hj, hbj⟩ := exists_of_literal_eq_some hb
+    obtain ⟨i, hi, hai⟩ := item_eq_some.1 (literal_eq_some.1 ha)
+    obtain ⟨j, hj, hbj⟩ := item_eq_some.1 (literal_eq_some.1 hb)
     refine ⟨a.subst (R i).forward, b.subst (R j).forward, ?_, ?_, hA, ?_⟩
     · rw [literal_movePositions R, hi, ha]
       rfl
@@ -897,6 +773,20 @@ theorem execution_executionInv (C : Correspondence P Q A c) (κ : Execution Q A 
   induction κ using Quotient.inductionOn with
   | h δ => exact Quotient.sound (C.toFun_invFun δ.1 δ.2)
 
+/-- **The map of executions preserves resolvents**: the resolvent of the image of a class is a
+variant of the resolvent of the class. -/
+theorem resolvent_execution (C : Correspondence P Q A c) (κ : Execution P A c) :
+    Clause.Variant (Execution.resolvent Q A c (C.execution κ)) (Execution.resolvent P A c κ) := by
+  induction κ using Quotient.inductionOn with
+  | h δ =>
+    have h₁ := Execution.resolvent_mk_variant (A := A) (c := c) (C.accepted_toFun δ.1 δ.2)
+    have h₂ := Execution.resolvent_mk_variant (A := A) (c := c) δ.2
+    exact h₁.trans ((C.resolvent_toFun δ.1 δ.2).trans h₂.symm)
+
+theorem resolvent_executionInv (C : Correspondence P Q A c) (κ : Execution Q A c) :
+    Clause.Variant (Execution.resolvent P A c (C.executionInv κ)) (Execution.resolvent Q A c κ) :=
+  C.symm.resolvent_execution κ
+
 theorem execution_injective (C : Correspondence P Q A c) : Function.Injective C.execution :=
   fun κ κ' h => by rw [← C.executionInv_execution κ, h, C.executionInv_execution]
 
@@ -962,11 +852,11 @@ def ofRenaming {P Q : ι → Clause Symbol} (R : ∀ i, Clause.Renaming (P i) (Q
   accepted_toFun _ h := Interaction.accepted_movePositions R h
   accepted_invFun _ h := Interaction.accepted_movePositions (fun i => (R i).symm) h
   isomorphic_toFun _ _ h h' hi :=
-    hi.elim fun f => ⟨f.movePositions _ (fun _ => h.admissible.inst_lt)
-      (fun _ => h'.admissible.inst_lt)⟩
+    hi.elim fun f => ⟨f.movePositions _ (fun _ => h.admissible.inst_lt_of_mem_endpoints)
+      (fun _ => h'.admissible.inst_lt_of_mem_endpoints)⟩
   isomorphic_invFun _ _ h h' hi :=
-    hi.elim fun f => ⟨f.movePositions _ (fun _ => h.admissible.inst_lt)
-      (fun _ => h'.admissible.inst_lt)⟩
+    hi.elim fun f => ⟨f.movePositions _ (fun _ => h.admissible.inst_lt_of_mem_endpoints)
+      (fun _ => h'.admissible.inst_lt_of_mem_endpoints)⟩
   invFun_toFun δ _ := by
     rw [Interaction.movePositions_symm_movePositions]
     exact Interaction.Isomorphic.refl δ
