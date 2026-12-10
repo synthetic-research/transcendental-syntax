@@ -36,6 +36,7 @@ import TranscendentalSyntax.Composition.Expansion
 import TranscendentalSyntax.Examples.Listing
 import TranscendentalSyntax.Examples.Consumption
 import TranscendentalSyntax.Examples.Competition
+import TranscendentalSyntax.Examples.DropOut
 import TranscendentalSyntax.BinaryUnifierCorrespondence
 import TranscendentalSyntax.Syntax
 import TranscendentalSyntax.ConstellationIdentity
