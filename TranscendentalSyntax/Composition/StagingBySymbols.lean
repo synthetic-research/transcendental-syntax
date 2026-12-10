@@ -30,9 +30,8 @@ resolvent is complementary to a literal of the resolvent of some class.
 `A ∪ B` at once (`sameResolvents_twoStages_closed`). The second stage on `B` and on `A ∪ B` agree
 because closed resolvents keep no literal with a symbol of `A` (`private_resolvent_closed`).
 
-**Readings.** Two lemmas for `Execution/Readings.lean`'s notions: two readings that accept the same
-interactions have the same counts (`Execution.sameCounts_of_accepted_iff`), and so do the two
-sides of a correspondence (`Execution.Correspondence.sameCounts`).
+**Readings.** Two readings of one programme that accept the same interactions have the same counts
+(`Execution.sameCounts_of_accepted_iff`).
 
 Sources. The paper's Proposition 4.18 (`prop:colour`), the first claim, on sets: "If (Lc) holds,
 then `Ex_B(Ex_A(Φ)) ≡_E Ex_{A∪B}(Φ)`". The paper's (Lc): "for every `A`-class `κ` of `Φ` and every
@@ -47,12 +46,12 @@ claim of Proposition 4.18, under its rigidity hypothesis, is not proved here.
 
 namespace TranscendentalSyntax
 
-universe u u' w v
+universe u w v
 
 namespace Execution
 
-variable {Symbol : Type v} {ι : Type u} {ι' : Type u'} [DecidableEq Symbol]
-  {P : ι → Clause Symbol} {A A' : Symbol → Prop} {c c' : Completion}
+variable {Symbol : Type v} {ι : Type u} [DecidableEq Symbol] {P : ι → Clause Symbol}
+  {A A' : Symbol → Prop} {c c' : Completion}
 
 /-- The classes of one reading as classes of another that accepts the same interactions. -/
 def ofAccepted (h : ∀ δ : Interaction ι, δ.Accepted P A c ↔ δ.Accepted P A' c') :
@@ -76,12 +75,6 @@ theorem sameCounts_of_accepted_iff
     | h δ =>
       exact (resolvent_mk_variant (A := A) (c := c) δ.2).trans
         (resolvent_mk_variant (A := A') (c := c') ((h δ.1).1 δ.2)).symm
-
-/-- The two sides of a correspondence have the same counts. -/
-theorem Correspondence.sameCounts {Q : ι' → Clause Symbol} (C : Correspondence P Q A c) :
-    SameCounts P A c Q A c :=
-  sameCounts_iff_exists_bijective.2 ⟨C.execution, C.execution_injective, C.execution_surjective,
-    fun κ => (C.resolvent_execution κ).symm⟩
 
 end Execution
 
@@ -281,12 +274,29 @@ noncomputable def stagedCorrespondence (Φ : ι → Clause Symbol) (A C : Symbol
     (Q := staged noRest Φ (Execution.rep Φ A c)) Sum.inr (Sum.elim Empty.elim id) (fun _ => rfl)
     (fun i => by cases i with | inl j => exact j.elim | inr _ => rfl) (fun _ => rfl) C c'
 
+/-- The resolvents of the first stage and the staged programme with no rest have the same
+counts. -/
+theorem sameCounts_staged_noRest (Φ : ι → Clause Symbol) (A C : Symbol → Prop)
+    (c c' : Completion) :
+    Execution.SameCounts (Execution.resolvent Φ A c) C c' (staged noRest Φ (Execution.rep Φ A c))
+      C c' :=
+  let E := stagedCorrespondence Φ A C c c'
+  Execution.sameCounts_iff_exists_bijective.2 ⟨E.execution, E.execution_injective,
+    E.execution_surjective, fun κ => (E.resolvent_execution κ).symm⟩
+
 /-- The programme, as the direct programme with no rest. -/
 def directCorrespondence (Φ : ι → Clause Symbol) (C : Symbol → Prop) (c : Completion) :
     Execution.Correspondence Φ (direct noRest Φ) C c :=
   Execution.Correspondence.reindex (P := Φ) (Q := direct noRest Φ) Sum.inr
     (Sum.elim Empty.elim id) (fun _ => rfl)
     (fun i => by cases i with | inl j => exact j.elim | inr _ => rfl) (fun _ => rfl) C c
+
+/-- The direct programme with no rest and the programme have the same counts. -/
+theorem sameCounts_direct_noRest (Φ : ι → Clause Symbol) (C : Symbol → Prop) (c : Completion) :
+    Execution.SameCounts (direct noRest Φ) C c Φ C c :=
+  let E := (directCorrespondence Φ C c).symm
+  Execution.sameCounts_iff_exists_bijective.2 ⟨E.execution, E.execution_injective,
+    E.execution_surjective, fun κ => (E.resolvent_execution κ).symm⟩
 
 /-- **Proposition 4.18, on sets.** Under (Lc), executing `A` and then `B` gives the same resolvents
 as executing `A ∪ B` at once. -/
@@ -295,14 +305,14 @@ theorem sameResolvents_twoStages {Φ : ι → Clause Symbol} {A B : Symbol → P
     Execution.SameResolvents (Execution.resolvent Φ A .maximal) B .maximal
       Φ (fun x => A x ∨ B x) .maximal := by
   have h₁ := sameCounts_secondStage Φ A B
-  have h₂ := (stagedCorrespondence Φ A (fun x => A x ∨ B x) .maximal .maximal).sameCounts
+  have h₂ := sameCounts_staged_noRest Φ A (fun x => A x ∨ B x) .maximal .maximal
   have h₃ : Execution.SameResolvents (staged noRest Φ (Execution.rep Φ A .maximal))
       (fun x => A x ∨ B x) .maximal (direct noRest Φ) (fun x => A x ∨ B x) .maximal :=
     sameResolvents_of_keepsDirectPartners (fun _ h => Or.inl h) (separated_noRest Φ A)
       ((keepsDirectPartners_noRest_iff
         fun κ => (Execution.rep_accepted Φ A .maximal κ).complete).2 hLc)
       (findsPartners_noRest Φ _ _)
-  have h₄ := (directCorrespondence Φ (fun x => A x ∨ B x) .maximal).sameCounts.symm
+  have h₄ := sameCounts_direct_noRest Φ (fun x => A x ∨ B x) .maximal
   exact h₁.sameResolvents.trans (h₂.sameResolvents.trans (h₃.trans h₄.sameResolvents))
 
 /-- **Staging by symbols under closure, on sets.** With no condition, executing `A` and then `B`
@@ -311,14 +321,76 @@ theorem sameResolvents_twoStages_closed (Φ : ι → Clause Symbol) (A B : Symbo
     Execution.SameResolvents (Execution.resolvent Φ A .closed) B .closed
       Φ (fun x => A x ∨ B x) .closed := by
   have h₁ := sameCounts_secondStage_closed Φ A B
-  have h₂ := (stagedCorrespondence Φ A (fun x => A x ∨ B x) .closed .closed).sameCounts
+  have h₂ := sameCounts_staged_noRest Φ A (fun x => A x ∨ B x) .closed .closed
   have h₃ : Execution.SameResolvents (staged noRest Φ (Execution.rep Φ A .closed))
       (fun x => A x ∨ B x) .closed (direct noRest Φ) (fun x => A x ∨ B x) .closed :=
     Execution.sameResolvents_of_surjective
       (expandClosed_surjective (Ψ := Φ) (fun _ h => Or.inl h) (private_noRest A))
       (resolvent_expandClosed (fun _ h => Or.inl h))
-  have h₄ := (directCorrespondence Φ (fun x => A x ∨ B x) .closed).sameCounts.symm
+  have h₄ := sameCounts_direct_noRest Φ (fun x => A x ∨ B x) .closed
   exact h₁.sameResolvents.trans (h₂.sameResolvents.trans (h₃.trans h₄.sameResolvents))
+
+/-! ### Counts -/
+
+/-- **The rigidity hypothesis of Proposition 4.18.** Let `κ` be a first-stage class that is an
+instance of an interaction accepted by the second stage on `B`. Then every self-isomorphism of
+its representative fixes the instance of each of its unlinked occurrences. In the paper's words:
+every `A`-class whose star labels a vertex of a correct saturated `B`-diagram over `Ex_A(Φ)`
+fixes its free ports under all its automorphisms. -/
+def RigidSecondStage (Φ : ι → Clause Symbol) (A B : Symbol → Prop) (c : Completion) : Prop :=
+  ∀ κ : Execution Φ A c, (∃ ε : Interaction (Execution Φ A c),
+      ε.Accepted (Execution.resolvent Φ A c) B c ∧ κ ∈ ε.instances) →
+    ∀ (f : Iso (Execution.rep Φ A c κ) (Execution.rep Φ A c κ)) u,
+      u ∈ (Execution.rep Φ A c κ).unlinked Φ → f.toFun u.inst = u.inst
+
+/-- The rigidity hypothesis of Proposition 4.18 gives (Rig) for staging by symbols, when the
+second stage accepts on `A ∪ B` only what it accepts on `B`. -/
+theorem rigid_noRest {Φ : ι → Clause Symbol} {A B : Symbol → Prop} {c : Completion}
+    (hacc : ∀ ε : Interaction (Execution Φ A c),
+      ε.Accepted (Execution.resolvent Φ A c) (fun x => A x ∨ B x) c →
+        ε.Accepted (Execution.resolvent Φ A c) B c)
+    (h : RigidSecondStage Φ A B c) :
+    Rigid noRest Φ (Execution.rep Φ A c) (fun x => A x ∨ B x) c := by
+  rintro k ⟨ε, hε, hk⟩
+  exact h k ⟨(stagedCorrespondence Φ A (fun x => A x ∨ B x) c c).invFun ε,
+    hacc _ ((stagedCorrespondence Φ A _ c c).accepted_invFun ε hε),
+    List.mem_map.2 ⟨.inr k, hk, rfl⟩⟩
+
+/-- **Proposition 4.18, on counts.** Under (Lc) and its rigidity hypothesis, executing `A` and then
+`B` gives the same counts as executing `A ∪ B` at once. -/
+theorem sameCounts_twoStages {Φ : ι → Clause Symbol} {A B : Symbol → Prop}
+    (hLc : KeepsPartnersInResolvents Φ (Execution.rep Φ A .maximal) B)
+    (hrig : RigidSecondStage Φ A B .maximal) :
+    Execution.SameCounts (Execution.resolvent Φ A .maximal) B .maximal
+      Φ (fun x => A x ∨ B x) .maximal := by
+  have h₃ : Execution.SameCounts (staged noRest Φ (Execution.rep Φ A .maximal))
+      (fun x => A x ∨ B x) .maximal (direct noRest Φ) (fun x => A x ∨ B x) .maximal :=
+    sameCounts_of_keepsDirectPartners (fun _ h => Or.inl h) (separated_noRest Φ A)
+      ((keepsDirectPartners_noRest_iff
+        fun κ => (Execution.rep_accepted Φ A .maximal κ).complete).2 hLc)
+      (findsPartners_noRest Φ _ _)
+      (rigid_noRest (fun _ h => (accepted_or_iff (noPartnersOn_resolvent Φ A)).1 h) hrig)
+  exact (sameCounts_secondStage Φ A B).trans
+    ((sameCounts_staged_noRest Φ A _ .maximal .maximal).trans
+      (h₃.trans (sameCounts_direct_noRest Φ _ .maximal)))
+
+/-- **Staging by symbols under closure, on counts.** Under the rigidity hypothesis, executing `A`
+and then `B` gives the same counts as executing `A ∪ B` at once. -/
+theorem sameCounts_twoStages_closed {Φ : ι → Clause Symbol} {A B : Symbol → Prop}
+    (hrig : RigidSecondStage Φ A B .closed) :
+    Execution.SameCounts (Execution.resolvent Φ A .closed) B .closed
+      Φ (fun x => A x ∨ B x) .closed := by
+  have hAC : ∀ x, A x → A x ∨ B x := fun _ h => Or.inl h
+  have hbij := expandClosed_bijective (Ψ := Φ) hAC (private_noRest A)
+    (rigid_noRest (fun _ h =>
+      (accepted_or_iff_of_private (private_resolvent_closed Φ A) .closed).1 h) hrig)
+  have h₃ : Execution.SameCounts (staged noRest Φ (Execution.rep Φ A .closed))
+      (fun x => A x ∨ B x) .closed (direct noRest Φ) (fun x => A x ∨ B x) .closed :=
+    Execution.sameCounts_iff_exists_bijective.2 ⟨expandClosed hAC, hbij.1, hbij.2,
+      fun κ => (resolvent_expandClosed hAC κ).symm⟩
+  exact (sameCounts_secondStage_closed Φ A B).trans
+    ((sameCounts_staged_noRest Φ A _ .closed .closed).trans
+      (h₃.trans (sameCounts_direct_noRest Φ _ .closed)))
 
 end TwoStages
 

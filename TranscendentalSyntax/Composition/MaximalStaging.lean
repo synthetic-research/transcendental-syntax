@@ -1,11 +1,13 @@
+import TranscendentalSyntax.Composition.Injectivity
 import TranscendentalSyntax.Composition.Surjection
 import TranscendentalSyntax.Execution.Readings
 
 /-!
 # Structural maximality when the second stage selects more symbols
 
-This module proves the surjection of the paper's star bracketing for a staging whose
-first-stage symbols `A` lie inside its second-stage symbols `C`, under structural maximality.
+This module proves the paper's Theorem 4.7 and Corollary 4.8, stated there for its star
+bracketing, for a staging whose first-stage symbols `A` lie inside its second-stage symbols `C`,
+under structural maximality.
 The setting is that of `Composition/Staging.lean`: the first part `Ψ : ι → Clause Symbol`, the rest
 `Ψ' : ι' → Clause Symbol`, and pieces `rep : K → Interaction ι`; for an execution, the pieces are
 the classes of the first stage and `rep` picks their representatives. The second stage runs on
@@ -15,23 +17,23 @@ direct programme `direct Ψ' Ψ`.
 **The conditions.**
 
 * `Separated Ψ' Ψ A`, the paper's (Sep) on the first-stage symbols (`Composition/Conditions.lean`).
-* `KeepsDirectPartners Ψ' Ψ rep C`, written (L1*) below. Let `u` be the `p`-th unlinked occurrence
+* `KeepsDirectPartners Ψ' Ψ rep C`, written (L1\*) below. Let `u` be the `p`-th unlinked occurrence
   of a piece, holding a literal `r` with a symbol of `C` that is complementary to a literal of the
   direct programme. Then the `p`-th item of the piece's resolvent is complementary to a literal of
   the staged programme.
 * `FindsPartners Ψ' Ψ rep C`, the paper's (L2) on `C` (`Composition/Conditions.lean`).
 
-(L1*) differs from the paper's (L1) (`KeepsPartners`) in two ways: the literal's partner may lie in
+(L1\*) differs from the paper's (L1) (`KeepsPartners`) in two ways: the literal's partner may lie in
 `Ψ` as well as in `Ψ'`, and the item's partner may be a literal of a resolvent as well as of `Ψ'`.
 When `C ⊆ A` and every piece is structurally maximal on `A`, the two conditions are equivalent
 (`keepsDirectPartners_iff_keepsPartners`): an unlinked literal of such a piece, with a symbol of
 `A`, has no complementary literal in `Ψ` (`not_hasPartner_of_mem_unlinked`), and an item of a
 resolvent is an instance of it. When `A ⊊ C`, an unlinked literal of a piece with a symbol of `C`
-outside `A` may have partners in `Ψ`, and (L1*) asks that they are not all lost.
+outside `A` may have partners in `Ψ`, and (L1\*) asks that they are not all lost.
 
 **What is proved.**
 
-* `complete_expand_of_keepsDirectPartners`: under (L1*) and (L2), the expansion of an interaction
+* `complete_expand_of_keepsDirectPartners`: under (L1\*) and (L2), the expansion of an interaction
   structurally maximal on `C` over the staged programme is structurally maximal on `C` over the
   direct programme. Neither `C ⊆ A` nor the structural maximality of the pieces is needed.
   `accepted_expand_of_keepsDirectPartners` adds admissibility and solvability, for pieces
@@ -40,7 +42,9 @@ outside `A` may have partners in `Ψ`, and (L1*) asks that they are not all lost
   (`resolvent_expandMaximalOn`) and is onto under (Sep) (`expandMaximalOn_surjective`, by the
   contraction and block lemmas of `Composition/Blocks.lean` and `Composition/Contraction.lean`). So
   the staged and the direct executions have the same resolvents
-  (`sameResolvents_of_keepsDirectPartners`).
+  (`sameResolvents_of_keepsDirectPartners`). Under (Rig) on `C`, expansion on classes is
+  one-to-one (`expandMaximalOn_injective`, by `Composition/Injectivity.lean`), and the two
+  executions have the same counts (`sameCounts_of_keepsDirectPartners`).
 * The corollary "exposed values never link", in the form needed here: an unlinked literal with a
   symbol of `A`, in an interaction structurally maximal on `A`, is complementary to no literal of
   the programme (`not_hasPartner_of_mem_unlinked`), in particular to no unlinked literal of another
@@ -48,16 +52,17 @@ outside `A` may have partners in `Ψ`, and (L1*) asks that they are not all lost
   resolvent of a piece structurally maximal on `A` is complementary to no literal of the resolvent
   of any piece (`not_hasPartner_resolvents`).
 
-Sources. The paper's conditions are its Definition 4.3 (`def:conditions`). The completeness of the
-expansion is Lemma 4.5 (`lem:expansion`), item 3; the map, its resolvents and its surjectivity are
-Theorem 4.7 (`thm:surjection`) without injectivity, items F36 and F37 of its appendix on Lean
-declarations; the same resolvents are Corollary 4.8 (`cor:surjection`), item 1. The paper states
-them for its star bracketing, where `A = C` holds of every symbol; `expandMaximal` and its
-companions in `Composition/Surjection.lean` are that case. The last item is Corollary 2.18
-(`cor:exposed`): "No two rays of `Ex(Ψ)` are dual", proved from Fact 2.3 (`fact:F1`, item F31) and
-Fact 2.10 (`fact:sat`, item F32). Its counterpart for colour staging is in the proof sketch of
-Proposition 4.18 (`prop:colour`); `Composition/StagingBySymbols.lean` uses it there. Injectivity
-under rigidity is not proved here.
+Sources. The paper's conditions are its Definition 4.3 (`def:conditions`); (L1\*) is not one of
+them, but the form (L1) takes when `A ⊊ C`, and the paper's (Lc) of Proposition 4.18
+(`prop:colour`) is (L1\*) with no rest (`Composition/StagingBySymbols.lean`). The completeness
+of the expansion is Lemma 4.5 (`lem:expansion`, item F36), item 3. The map, its resolvents, its
+surjectivity and its injectivity under (Rig) are Theorem 4.7 (`thm:surjection`, item F37), and the
+same resolvents and the same counts are Corollary 4.8 (`cor:surjection`, item F38), items 1 and 3.
+The paper states them for its star bracketing, where `A = C` holds of every symbol;
+`expandMaximal` and its companions in `Composition/Surjection.lean` and
+`Composition/Injectivity.lean` are that case. The proof sketch of Proposition 4.18 applies the
+same lifts with `A ⊊ C`. The last item is Corollary 2.18 (`cor:exposed`): "No two rays of `Ex(Ψ)`
+are dual", proved from Fact 2.3 (`fact:F1`, item F31) and Fact 2.10 (`fact:sat`, item F32).
 -/
 
 namespace TranscendentalSyntax
@@ -167,7 +172,7 @@ theorem not_hasPartner_resolvents {k : K} (hc : (rep k).Complete Ψ A .maximal) 
 
 end Exposed
 
-/-! ### The condition (L1*) -/
+/-! ### The condition (L1\*) -/
 
 section Condition
 
@@ -329,6 +334,29 @@ theorem sameResolvents_of_keepsDirectPartners (hAC : ∀ x, A x → C x) (hsep :
       (direct Ψ' Ψ) C .maximal :=
   Execution.sameResolvents_of_surjective (expandMaximalOn_surjective hAC hsep hL1 hL2)
     (resolvent_expandMaximalOn hAC hL1 hL2)
+
+/-- **Theorem 4.7 with `A ⊆ C`: one-to-one under (Rig).** As in `expandMaximal_injective`,
+(Sep) is not needed. -/
+theorem expandMaximalOn_injective (hAC : ∀ x, A x → C x)
+    (hL1 : KeepsDirectPartners Ψ' Ψ (Execution.rep Ψ A .maximal) C)
+    (hL2 : FindsPartners Ψ' Ψ (Execution.rep Ψ A .maximal) C)
+    (hrig : Rigid Ψ' Ψ (Execution.rep Ψ A .maximal) C .maximal) :
+    Function.Injective (expandMaximalOn hAC hL1 hL2) :=
+  expandClass_injective _ _
+    (ExposedPieces.of_accepted (by intro h; cases h) (Execution.rep_accepted Ψ A .maximal)) hAC
+    (fun _ _ => eq_of_isomorphic_rep) hrig
+
+/-- **Corollary 4.8, item 3, with `A ⊆ C`.** Under (Sep) on `A`, (L1\*), (L2) and (Rig) on `C`,
+the staged and the direct executions on `C` have the same counts. -/
+theorem sameCounts_of_keepsDirectPartners (hAC : ∀ x, A x → C x) (hsep : Separated Ψ' Ψ A)
+    (hL1 : KeepsDirectPartners Ψ' Ψ (Execution.rep Ψ A .maximal) C)
+    (hL2 : FindsPartners Ψ' Ψ (Execution.rep Ψ A .maximal) C)
+    (hrig : Rigid Ψ' Ψ (Execution.rep Ψ A .maximal) C .maximal) :
+    Execution.SameCounts (staged Ψ' Ψ (Execution.rep Ψ A .maximal)) C .maximal
+      (direct Ψ' Ψ) C .maximal :=
+  Execution.sameCounts_iff_exists_bijective.2 ⟨expandMaximalOn hAC hL1 hL2,
+    expandMaximalOn_injective hAC hL1 hL2 hrig, expandMaximalOn_surjective hAC hsep hL1 hL2,
+    fun κ => (resolvent_expandMaximalOn hAC hL1 hL2 κ).symm⟩
 
 end Executions
 
