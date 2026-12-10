@@ -16,9 +16,10 @@ When both sides of every equation are variables, unification is trivial.
 
 For interactions: when the argument of every literal of a programme is a variable
 (`Interaction.VarArgs`), the equations of every interaction are between variables
-(`Interaction.equations_vars`). So every interaction is solvable (`Interaction.solvable_of_varArgs`),
-its unifier sends every variable to a variable (`Interaction.unifier_var_of_varArgs`), and every
-literal of its resolvent has a variable as its argument (`Interaction.resolvent_varArgs`).
+(`Interaction.equations_vars`). So every interaction is solvable
+(`Interaction.solvable_of_varArgs`), its unifier sends every variable to a variable
+(`Interaction.unifier_var_of_varArgs`), and every literal of its resolvent has a variable as its
+argument (`Interaction.resolvent_varArgs`).
 
 No source statement is proved here. These lemmas serve examples with variables, such as
 `Examples/WitnessSymmetryBySymbols.lean`.

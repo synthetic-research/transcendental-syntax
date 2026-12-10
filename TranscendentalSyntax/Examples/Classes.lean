@@ -36,7 +36,14 @@ given resolvent and identify them up to isomorphism.
 * **Closed sets of instances.** A set of instances that each link enters exactly when it leaves
   contains every instance of a connected interaction once it contains one
   (`Interaction.mem_of_closed`). An interaction without links has one instance
-  (`Interaction.length_eq_one_of_links_nil`).
+  (`Interaction.length_eq_one_of_links_nil`), and an interaction isomorphic to one instance is that
+  instance (`Interaction.eq_single_of_isomorphic`).
+* **Two terms** (`Clause.TwoTerms F G`): a clause that is, up to order, a term satisfying `F` and
+  one satisfying `G`. Variants keep it when substitution keeps `F` and `G`
+  (`Clause.TwoTerms.of_variant`). **Two caps** (`Interaction.caps_of_twoTerms`): if every literal
+  is linked and every term sits at position `1` of an instance of `sf`, satisfying `F`, or of `sg`,
+  satisfying `G`, and no term satisfies both, then a resolvent of two such terms comes from
+  exactly one instance of `sf` and one of `sg`.
 * **Isomorphisms from a list of instances** (`Interaction.isomorphic_of_instances`): to show that
   an interaction `δ₀` with `k` instances is isomorphic to `δ`, it suffices to list `k` distinct
   instances of `δ` that cover it, with the labels of those of `δ₀`, such that the links of `δ₀`
@@ -133,6 +140,14 @@ theorem TwoTerms.noLiteral {F G : Term Symbol → Prop} {r : Clause Symbol} (h :
   have hx' := hp.subset hx
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hx'
   rcases hx' with rfl | rfl <;> rfl
+
+theorem TwoTerms.of_pair {F G : Term Symbol → Prop} {t t' : Term Symbol} (h : F t) (h' : G t') :
+    TwoTerms F G [.term t, .term t'] :=
+  ⟨t, t', h, h', List.Perm.refl _⟩
+
+theorem TwoTerms.of_pair_swap {F G : Term Symbol → Prop} {t t' : Term Symbol} (h : F t)
+    (h' : G t') : TwoTerms F G [.term t', .term t] :=
+  ⟨t, t', h, h', List.Perm.swap _ _ _⟩
 
 /-- **Two terms, kept by variants**, when `F` and `G` are kept by substitution. -/
 theorem TwoTerms.of_variant {F G : Term Symbol → Prop} (hF : ∀ t ρ, F t → F (t.subst ρ))
