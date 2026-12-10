@@ -141,7 +141,7 @@ theorem resolvent_embedClass [DecidableEq Symbol] (hX : X = embed P)
     exact embed_values P
   rw [hv] at h1
   obtain ⟨e⟩ := Execution.isomorphic_rep P A .maximal δ h'
-  exact h1.trans (e.resolvent_variant h'.solvable)
+  exact h1.trans (e.resolvent_variant P)
 
 /-- **The embedding (Proposition `prop:embedding`).** For every programme `P` and symbols `A`,
 the execution of `ι(P)` on `A` and the execution of `P` on `A` with structural maximality have

@@ -1,4 +1,7 @@
 import TranscendentalSyntax.Execution.Execution
+import TranscendentalSyntax.Interactions.Invariance
+import TranscendentalSyntax.Interactions.Occurrences
+import TranscendentalSyntax.Interactions.Slots
 import TranscendentalSyntax.Interactions.Variants
 
 /-!
@@ -29,12 +32,11 @@ they rest on.
   (`EnrichedExecution`), on the pattern of `Execution`.
 * **Residuals.** The residual of an interaction is its resolvent as values, with the labels of
   its unlinked occurrences kept (`EnrichedObject.residual`, `EnrichedObject.residual_values`).
-  Isomorphic solvable interactions have variant residuals (`EnrichedObject.residual_variant`),
-  so their resolvents agree up to permutation and renaming
-  (`Interaction.Iso.resolvent_variant`), as the design note claims (`docs/reconstruction.md`,
-  §2.3). The proof carries the unlinked occurrences along the isomorphism as a permutation
-  (`Interaction.Iso.unlinked_perm`) and the solutions of the equations along a renaming of
-  variables (`Interaction.Iso.solves`).
+  Isomorphic solvable interactions have variant residuals (`EnrichedObject.residual_variant`):
+  the labelled form of `Interaction.Iso.resolvent_variant`, proved from the same transport of
+  unlinked occurrences (`Interaction.Iso.unlinked_perm`) and of unifiers
+  (`Interaction.Iso.solves_rename`). So the residual of a class does not depend on its
+  representative, up to variance (`EnrichedExecution.residual_mk`).
 * **Operations** (`def:enriched`, item 4, and `def:hiding`, items 1 and 2). The embedding
   `ι(P)` labels each item by itself (`EnrichedObject.embed`). The union puts two families side
   by side (`EnrichedObject.union`), and the embedding commutes with it
@@ -352,11 +354,8 @@ theorem complementary_of_solvable {P : ι → Clause Symbol} {δ : Interaction �
     (ha : δ.literal P l.1 = some a) (hb : δ.literal P l.2 = some b) (hs : a.sign ≠ b.sign)
     (hf : a.symbol = b.symbol) : a.Complementary b := by
   obtain ⟨ρ, hρ⟩ := h
-  have hmem : (a.arg.rename (slot l.1.inst), b.arg.rename (slot l.2.inst)) ∈
-      δ.equations P := by
-    refine List.mem_filterMap.mpr ⟨l, hl, ?_⟩
-    simp [argument, ha, hb]
-  have he := hρ _ hmem
+  have he := hρ _ (mem_equations_of_mem_links (P := P) hl (s := a.arg.rename (slot l.1.inst))
+    (t := b.arg.rename (slot l.2.inst)) (by simp [argument, ha]) (by simp [argument, hb]))
   simp only [Term.subst_rename] at he
   exact ⟨hs, hf, _, _, he⟩
 
@@ -466,7 +465,7 @@ theorem exists_mk (κ : EnrichedExecution X A) : ∃ δ h, mk X A δ h = κ :=
 
 end EnrichedExecution
 
-/-! ## Occurrences, and interactions along an isomorphism -/
+/-! ## Residuals -/
 
 private theorem filterMap_congr_mem {α β : Type _} {f g : α → Option β} :
     ∀ {l : List α}, (∀ x ∈ l, f x = g x) → l.filterMap f = l.filterMap g
@@ -475,222 +474,9 @@ private theorem filterMap_congr_mem {α β : Type _} {f g : α → Option β} :
       rw [List.filterMap_cons, List.filterMap_cons, h x (List.mem_cons_self ..),
         filterMap_congr_mem fun y hy => h y (List.mem_cons_of_mem _ hy)]
 
-private theorem rename_rename (f g : Nat → Nat) (t : Term Symbol) :
-    (t.rename g).rename f = t.rename (fun x => f (g x)) := by
-  simp [Term.rename, Term.subst_comp]
-
 private theorem item_rename_subst (f : Nat → Nat) (μ : Nat → Term Symbol) (x : Item Symbol) :
     (x.rename f).subst μ = x.subst (fun y => μ (f y)) := by
   simp [Item.rename, Item.subst_comp]
-
-/-- A renaming of variables that carries the variable `x` of instance `n` to the variable `x`
-of instance `f n`. Every positive number is one slot, so the choice is unique. -/
-noncomputable def slotRename (f : Nat → Nat) (v : Nat) : Nat :=
-  haveI := Classical.propDecidable
-  if h : ∃ p : Nat × Nat, slot p.1 p.2 = v then
-    slot (f (Classical.choose h).1) (Classical.choose h).2
-  else v
-
-theorem slotRename_slot (f : Nat → Nat) (n x : Nat) : slotRename f (slot n x) = slot (f n) x := by
-  have h : ∃ p : Nat × Nat, slot p.1 p.2 = slot n x := ⟨(n, x), rfl⟩
-  unfold slotRename
-  rw [dite_eq_left h]
-  obtain ⟨h1, h2⟩ := slot_injective (Classical.choose_spec h)
-  rw [h1, h2]
-
-namespace Interaction
-
-variable {ι : Type u} {P : ι → Clause Symbol} {δ δ' : Interaction ι}
-
-theorem item_eq_some {o : Occurrence} {x : Item Symbol} :
-    δ.item P o = some x ↔ ∃ i, δ.instances[o.inst]? = some i ∧ (P i)[o.pos]? = some x := by
-  unfold item
-  exact Option.bind_eq_some_iff
-
-theorem inst_lt_of_item {o : Occurrence} {x : Item Symbol} (h : δ.item P o = some x) :
-    o.inst < δ.instances.length := by
-  obtain ⟨i, hi, _⟩ := item_eq_some.mp h
-  exact (List.getElem?_eq_some_iff.mp hi).1
-
-theorem mem_occurrences {o : Occurrence} :
-    o ∈ δ.occurrences P ↔ ∃ x, δ.item P o = some x := by
-  constructor
-  · intro h
-    simp only [occurrences, List.mem_flatMap, List.mem_range] at h
-    obtain ⟨n, -, ho⟩ := h
-    split at ho
-    · rename_i i hi
-      simp only [List.mem_map, List.mem_range] at ho
-      obtain ⟨k, hk, rfl⟩ := ho
-      exact ⟨(P i)[k], item_eq_some.mpr ⟨i, hi, List.getElem?_eq_getElem hk⟩⟩
-    · simp at ho
-  · rintro ⟨x, hx⟩
-    obtain ⟨i, hi, hk⟩ := item_eq_some.mp hx
-    simp only [occurrences, List.mem_flatMap, List.mem_range]
-    refine ⟨o.inst, (List.getElem?_eq_some_iff.mp hi).1, ?_⟩
-    rw [hi]
-    simp only [List.mem_map, List.mem_range]
-    exact ⟨o.pos, (List.getElem?_eq_some_iff.mp hk).1, rfl⟩
-
-theorem mem_endpoints {o : Occurrence} :
-    o ∈ δ.endpoints ↔ ∃ l ∈ δ.links, l.1 = o ∨ l.2 = o := by
-  simp [endpoints, List.mem_flatMap, eq_comm]
-
-theorem mem_endpoints_of_linked {o o' : Occurrence} (h : δ.Linked o o') : o ∈ δ.endpoints := by
-  rcases h with h | h
-  · exact mem_endpoints.mpr ⟨_, h, Or.inl rfl⟩
-  · exact mem_endpoints.mpr ⟨_, h, Or.inr rfl⟩
-
-theorem mem_unlinked {o : Occurrence} :
-    o ∈ δ.unlinked P ↔ (∃ x, δ.item P o = some x) ∧ o ∉ δ.endpoints := by
-  simp [unlinked, List.mem_filter, mem_occurrences]
-
-theorem inst_lt_of_mem_unlinked {o : Occurrence} (h : o ∈ δ.unlinked P) :
-    o.inst < δ.instances.length := by
-  obtain ⟨⟨x, hx⟩, -⟩ := mem_unlinked.mp h
-  exact inst_lt_of_item hx
-
-theorem nodup_occurrences : (δ.occurrences P).Nodup := by
-  unfold occurrences List.Nodup
-  rw [List.pairwise_flatMap]
-  refine ⟨fun n _ => ?_, ?_⟩
-  · split
-    · rw [List.pairwise_map]
-      exact List.pairwise_lt_range.imp fun h e => by
-        injection e with _ e
-        omega
-    · exact List.Pairwise.nil
-  · refine List.pairwise_lt_range.imp fun {n m} h x hx y hy e => ?_
-    have hxn : x.inst = n := by
-      split at hx
-      · simp only [List.mem_map] at hx
-        obtain ⟨k, -, rfl⟩ := hx
-        rfl
-      · simp at hx
-    have hym : y.inst = m := by
-      split at hy
-      · simp only [List.mem_map] at hy
-        obtain ⟨k, -, rfl⟩ := hy
-        rfl
-      · simp at hy
-    subst e
-    omega
-
-theorem nodup_unlinked : (δ.unlinked P).Nodup := by
-  unfold unlinked
-  exact List.Pairwise.filter _ nodup_occurrences
-
-theorem inst_lt_of_literal {o : Occurrence} {a : Literal Symbol}
-    (h : δ.literal P o = some a) : o.inst < δ.instances.length := by
-  obtain ⟨x, hx, -⟩ := Option.bind_eq_some_iff.mp h
-  exact inst_lt_of_item hx
-
-theorem inst_lt_of_argument {o : Occurrence} {t : Term Symbol}
-    (h : δ.argument P o = some t) : o.inst < δ.instances.length := by
-  obtain ⟨a, ha, -⟩ := Option.map_eq_some_iff.mp h
-  exact inst_lt_of_literal ha
-
-namespace Iso
-
-theorem relabel_relabel (e : Iso δ δ') {o : Occurrence} (ho : o.inst < δ.instances.length) :
-    (o.relabel e.toFun).relabel e.invFun = o := by
-  cases o
-  simp only [Occurrence.relabel, e.left_inv _ ho]
-
-theorem item_relabel (e : Iso δ δ') {o : Occurrence} (ho : o.inst < δ.instances.length) :
-    δ'.item P (o.relabel e.toFun) = δ.item P o := by
-  simp only [item, Occurrence.relabel_inst, Occurrence.relabel_pos, e.label o.inst ho]
-
-theorem literal_relabel (e : Iso δ δ') {o : Occurrence} (ho : o.inst < δ.instances.length) :
-    δ'.literal P (o.relabel e.toFun) = δ.literal P o := by
-  simp only [literal, e.item_relabel ho]
-
-theorem argument_relabel (e : Iso δ δ') {o : Occurrence} (ho : o.inst < δ.instances.length) :
-    δ'.argument P (o.relabel e.toFun) =
-      (δ.argument P o).map (Term.rename (slotRename e.toFun)) := by
-  simp only [argument, e.literal_relabel ho, Option.map_map]
-  congr 1
-  funext a
-  simp [Function.comp, rename_rename, slotRename_slot]
-
-theorem mem_endpoints_relabel (e : Iso δ δ') {o : Occurrence} (h : o ∈ δ.endpoints) :
-    o.relabel e.toFun ∈ δ'.endpoints := by
-  obtain ⟨l, hl, h1 | h2⟩ := mem_endpoints.mp h
-  · subst h1
-    exact mem_endpoints_of_linked (e.links_fwd l hl)
-  · subst h2
-    exact mem_endpoints_of_linked (e.links_fwd l hl).symm
-
-theorem mem_endpoints_of_relabel (e : Iso δ δ') {o : Occurrence} (ho : o.inst < δ.instances.length)
-    (h : o.relabel e.toFun ∈ δ'.endpoints) : o ∈ δ.endpoints := by
-  have := e.symm.mem_endpoints_relabel h
-  rwa [show e.symm.toFun = e.invFun from rfl, e.relabel_relabel ho] at this
-
-theorem relabel_mem_unlinked (e : Iso δ δ') {o : Occurrence} (h : o ∈ δ.unlinked P) :
-    o.relabel e.toFun ∈ δ'.unlinked P := by
-  obtain ⟨⟨x, hx⟩, hne⟩ := mem_unlinked.mp h
-  have ho := inst_lt_of_item hx
-  exact mem_unlinked.mpr ⟨⟨x, by rw [e.item_relabel ho]; exact hx⟩,
-    fun h' => hne (e.mem_endpoints_of_relabel ho h')⟩
-
-/-- Isomorphic interactions have the same unlinked occurrences, up to the bijection of their
-instances, as a permutation of lists. -/
-theorem unlinked_perm (e : Iso δ δ') :
-    ((δ.unlinked P).map (Occurrence.relabel e.toFun)).Perm (δ'.unlinked P) := by
-  refine (List.perm_ext_iff_of_nodup ?_ nodup_unlinked).mpr fun o' => ?_
-  · unfold List.Nodup
-    rw [List.pairwise_map]
-    refine List.Pairwise.imp_of_mem (fun {a b} ha hb hab h => hab ?_) nodup_unlinked
-    have := congrArg (Occurrence.relabel e.invFun) h
-    rwa [e.relabel_relabel (inst_lt_of_mem_unlinked ha),
-      e.relabel_relabel (inst_lt_of_mem_unlinked hb)] at this
-  · constructor
-    · intro h
-      obtain ⟨o, ho, rfl⟩ := List.mem_map.mp h
-      exact e.relabel_mem_unlinked ho
-    · intro h
-      refine List.mem_map.mpr ⟨_, e.symm.relabel_mem_unlinked h, ?_⟩
-      exact e.symm.relabel_relabel (inst_lt_of_mem_unlinked h)
-
-/-- A solution of the equations of an interaction, renamed along an isomorphism, solves the
-equations of the other. -/
-theorem solves (e : Iso δ δ') {ρ : Nat → Term Symbol} (h : FiniteUnification.Solves (δ'.equations P) ρ) :
-    FiniteUnification.Solves (δ.equations P) (fun v => ρ (slotRename e.toFun v)) := by
-  intro eq heq
-  obtain ⟨l, hl, hle⟩ := List.mem_filterMap.mp heq
-  cases hs : δ.argument P l.1 with
-  | none => simp [hs] at hle
-  | some s =>
-    cases ht : δ.argument P l.2 with
-    | none => simp [hs, ht] at hle
-    | some t =>
-      simp only [hs, ht, Option.some.injEq] at hle
-      subst hle
-      have h1 := inst_lt_of_argument hs
-      have h2 := inst_lt_of_argument ht
-      rcases e.links_fwd l hl with hl' | hl'
-      · have hm : (s.rename (slotRename e.toFun), t.rename (slotRename e.toFun)) ∈
-            δ'.equations P := List.mem_filterMap.mpr
-          ⟨_, hl', by simp [e.argument_relabel h1, e.argument_relabel h2, hs, ht]⟩
-        have := h _ hm
-        simp only [Term.subst_rename] at this
-        exact this
-      · have hm : (t.rename (slotRename e.toFun), s.rename (slotRename e.toFun)) ∈
-            δ'.equations P := List.mem_filterMap.mpr
-          ⟨_, hl', by simp [e.argument_relabel h1, e.argument_relabel h2, hs, ht]⟩
-        have := h _ hm
-        simp only [Term.subst_rename] at this
-        exact this.symm
-
-theorem solvable (e : Iso δ δ') (h : δ'.Solvable P) : δ.Solvable P := by
-  obtain ⟨ρ, hρ⟩ := h
-  exact ⟨_, e.solves hρ⟩
-
-end Iso
-
-end Interaction
-
-/-! ## Residuals -/
 
 namespace EnrichedObject
 
@@ -752,9 +538,9 @@ theorem residual_instanceOf [DecidableEq Symbol] {δ δ' : Interaction ι}
     (e : Interaction.Iso δ δ') (h : δ'.Solvable X.values) :
     LabelledClause.InstanceOf (X.residual δ) (X.residual δ') := by
   obtain ⟨μ', hμ'⟩ := Interaction.solvable_iff_unifier.mp h
-  obtain ⟨μ, hμ⟩ := Interaction.solvable_iff_unifier.mp (e.solvable h)
+  obtain ⟨μ, hμ⟩ := Interaction.solvable_iff_unifier.mp (e.symm.solvable X.values h)
   obtain ⟨θ, hθ⟩ := (Interaction.unifier_principal hμ).2 _
-    (e.solves (Interaction.unifier_principal hμ').1)
+    (e.solves_rename X.values (Interaction.unifier_principal hμ').1)
   refine ⟨θ, ?_⟩
   unfold residual
   rw [hμ, hμ', Option.getD_some, Option.getD_some]
@@ -772,18 +558,18 @@ theorem residual_instanceOf [DecidableEq Symbol] {δ δ' : Interaction ι}
     simp only [Function.comp, LabelledItem.instantiate_instantiate, Occurrence.relabel_inst]
     congr 1
     funext y
-    have hθ' : ∀ x, μ' (slotRename e.toFun x) = (μ x).subst θ := hθ
-    rw [← hθ' (slot o.inst y), slotRename_slot]
+    have hθ' : ∀ x, μ' (renameSlots e.toFun x) = (μ x).subst θ := hθ
+    rw [← hθ' (slot o.inst y), renameSlots_slot]
   rw [key]
-  exact e.unlinked_perm.filterMap _
+  exact (e.unlinked_perm X.values).filterMap _
 
 /-- **Residuals of isomorphic interactions.** Isomorphic solvable interactions have variant
 residuals: the values are renamed jointly, the labels are the same, and the items are
-permuted. So their resolvents agree up to permutation and renaming. -/
+permuted. This is the labelled form of `Interaction.Iso.resolvent_variant`. -/
 theorem residual_variant [DecidableEq Symbol] {δ δ' : Interaction ι}
     (e : Interaction.Iso δ δ') (h : δ.Solvable X.values) :
     LabelledClause.Variant (X.residual δ) (X.residual δ') :=
-  ⟨residual_instanceOf e (e.symm.solvable h), residual_instanceOf e.symm h⟩
+  ⟨residual_instanceOf e (e.solvable X.values h), residual_instanceOf e.symm h⟩
 
 end EnrichedObject
 
@@ -1042,16 +828,5 @@ theorem ContextEquivN.contextEquivE {P : Symbol → Prop} {X : EnrichedObject ι
   fun κ W hW => EntriesAgree.of_countsAgree (h κ W hW)
 
 end EnrichedObject
-
-/-- **Resolvents of isomorphic interactions.** Isomorphic solvable interactions have resolvents
-that agree up to permutation and renaming. -/
-theorem Interaction.Iso.resolvent_variant {ι : Type u} [DecidableEq Symbol]
-    {P : ι → Clause Symbol} {δ δ' : Interaction ι} (e : Interaction.Iso δ δ')
-    (h : δ.Solvable P) : Clause.Variant (δ.resolvent P) (δ'.resolvent P) := by
-  have h' : δ.Solvable (EnrichedObject.embed P).values := by
-    rwa [EnrichedObject.embed_values]
-  have := ((EnrichedObject.embed P).residual_variant e h').values
-  rwa [EnrichedObject.residual_values, EnrichedObject.residual_values,
-    EnrichedObject.embed_values] at this
 
 end TranscendentalSyntax
