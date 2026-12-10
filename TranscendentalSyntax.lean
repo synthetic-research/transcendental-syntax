@@ -67,6 +67,7 @@ import TranscendentalSyntax.Composition.Hiding.PreExecution
 import TranscendentalSyntax.Composition.Hiding.Rigidity
 import TranscendentalSyntax.Composition.Hiding.Objects
 import TranscendentalSyntax.Composition.Hiding.Coherence
+import TranscendentalSyntax.Composition.Hiding.Fibres
 import TranscendentalSyntax.Examples.EnrichedLabels
 import TranscendentalSyntax.Examples.OnlyRenames
 import TranscendentalSyntax.Composition.Injectivity
