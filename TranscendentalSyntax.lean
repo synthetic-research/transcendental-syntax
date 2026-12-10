@@ -67,6 +67,8 @@ import TranscendentalSyntax.Composition.Counting
 import TranscendentalSyntax.Composition.Rigidity
 import TranscendentalSyntax.Composition.FiniteCase
 import TranscendentalSyntax.Testing.Staging
+import TranscendentalSyntax.Composition.Associativity
+import TranscendentalSyntax.Testing.Trefoil
 import TranscendentalSyntax.Sources.RootsStaging
 import TranscendentalSyntax.BinaryUnifierCorrespondence
 import TranscendentalSyntax.Syntax
