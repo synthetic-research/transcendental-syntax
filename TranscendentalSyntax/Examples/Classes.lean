@@ -1,5 +1,6 @@
 import TranscendentalSyntax.Execution.Invariance
 import TranscendentalSyntax.Execution.Trees
+import TranscendentalSyntax.Examples.Listing
 import TranscendentalSyntax.Interactions.Transfer
 
 /-!
@@ -415,10 +416,6 @@ theorem eq_singleton_of_links_nil {δ : Interaction ι} (hne : δ.instances ≠ 
 
 /-! ### Single instances -/
 
-/-- The interaction with one instance of `s` and no link. -/
-def single (s : ι) : Interaction ι :=
-  ⟨[s], []⟩
-
 theorem unlinked_single (P : ι → Clause Symbol) (s : ι) :
     (single s).unlinked P = (List.range (P s).length).map fun k => ⟨0, k⟩ := by
   simp [single, unlinked, occurrences, endpoints]
@@ -448,30 +445,6 @@ theorem resolventWith_single_of_ground {P : ι → Clause Symbol} {s : ι} (h : 
 theorem resolvent_single_of_ground [DecidableEq Symbol] {P : ι → Clause Symbol} {s : ι}
     (h : (P s).Ground) : (single s).resolvent P = P s :=
   resolventWith_single_of_ground h _
-
-/-- **A single instance is accepted** when its clause has no required literal. -/
-theorem single_accepted {P : ι → Clause Symbol} {A : Symbol → Prop} {c : Completion} {s : ι}
-    (h : ∀ (k : Nat) (a : Literal Symbol), (P s)[k]? = some (Item.literal a) →
-      ¬ c.Requires P A a) :
-    (single s).Accepted P A c where
-  admissible :=
-    { nonempty := by simp [single]
-      complementary := fun l hl => by simp [single] at hl
-      disjoint := by simp [single, endpoints]
-      connected := fun m hm => by
-        simp only [single, List.length_singleton] at hm
-        rw [show m = 0 by omega]
-        exact .refl 0 }
-  solvable := ⟨Term.var, fun e he => by simp [single, equations] at he⟩
-  complete o a ha hreq := by
-    obtain ⟨i, hi, hk⟩ := item_eq_some.1 (literal_eq_some.1 ha)
-    have hs : i = s := by
-      rcases o with ⟨n, p⟩
-      match n, hi with
-      | 0, hi => simpa [single] using hi.symm
-      | _ + 1, hi => simp [single] at hi
-    subst hs
-    exact absurd hreq (h _ _ hk)
 
 /-- **Two single instances are isomorphic exactly when they have the same label.** -/
 theorem isomorphic_single_iff {s s' : ι} : Isomorphic (single s) (single s') ↔ s = s' := by

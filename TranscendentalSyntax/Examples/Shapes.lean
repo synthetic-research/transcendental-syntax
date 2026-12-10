@@ -8,20 +8,21 @@ conditions on labels, positions and links alone, with no programme. Each theorem
 interaction whose links have the shape's kinds, whose listed occurrences are all linked, whose links
 are disjoint and which is connected, is isomorphic to the shape.
 
-* **A pair** (`pair u v pu pv`): an instance of `u` and an instance of `v`, position `pu` of the
-  first linked to position `pv` of the second (`isomorphic_pair`).
+* **A pair** (`Interaction.pair u v pu pv`, from `Examples/Listing.lean`): an instance of `u` and
+  an instance of `v`, position `pu` of the first linked to position `pv` of the second
+  (`isomorphic_pair`).
 * **A capped 2-cycle** (`cappedPair z p q`): two instances of `z`, each linking its position `0` to
   the other's position `1`, the position `2` of the first linked to position `0` of an instance of
   `p`, and that of the second to position `0` of an instance of `q` (`isomorphic_cappedPair`).
   Exchanging the two instances of `z` caps them the other way round
-  (`isomorphic_cappedPair_swap`).
+  (`isomorphic_cappedPairSwap`).
 * **A capped piece** (`capped w p q`): an instance of `w`, its position `0` linked to position `0`
   of an instance of `p` and its position `1` to position `0` of an instance of `q`
   (`isomorphic_capped`). The two ways of capping one piece are not isomorphic
   (`capped_not_isomorphic`): an isomorphism keeps positions.
 
 No source statement is proved here; `Examples/Eligibility.lean`, `Examples/WitnessSymmetry.lean`
-and `Examples/SymbolStaging.lean` use these shapes for the paper's examples.
+and `Examples/StagingBySymbols.lean` use these shapes for the paper's examples.
 -/
 
 namespace TranscendentalSyntax
@@ -48,11 +49,6 @@ theorem lt_of_label {δ : Interaction ι} {m : Nat} {s : ι} (h : δ.instances[m
   (List.getElem?_eq_some_iff.1 h).1
 
 /-! ## Pairs -/
-
-/-- **A pair**: an instance of `u` and an instance of `v`, position `pu` of the first linked to
-position `pv` of the second. -/
-def pair (u v : ι) (pu pv : Nat) : Interaction ι :=
-  ⟨[u, v], [(⟨0, pu⟩, ⟨1, pv⟩)]⟩
 
 /-- The occurrence `o` is position `pu` of an instance of `u`, and `o'` position `pv` of an
 instance of `v`. -/
