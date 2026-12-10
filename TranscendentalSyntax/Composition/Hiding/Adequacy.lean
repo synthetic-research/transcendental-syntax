@@ -3,6 +3,7 @@ import TranscendentalSyntax.Composition.Surjection
 import TranscendentalSyntax.Composition.Blocks
 import TranscendentalSyntax.Composition.Expansion
 import TranscendentalSyntax.Composition.Hiding.Enriched
+import TranscendentalSyntax.Execution.Readings
 
 /-!
 # Hiding adequacy on sets
@@ -60,15 +61,22 @@ in `W` serves the converse, contraction:
   (`Staging.Contraction.iso`), so it is accepted and its class goes to the class of the
   interaction (`EnrichedObject.expansionClass_surjective`).
 * **Sets.** Hence `Ex_B(W ⊎ Hide_A(X))` and `Ex_B(W ⊎ X)` have the same resolvents
-  (`EnrichedObject.hiding_resolventsAgree`), and for every clause `η`, `q` restricts to a
-  surjection from the classes whose resolvent is a variant of `η` onto those of `W ⊎ X`
+  (`EnrichedObject.hiding_resolventsAgree`; in the library's reading `≃_E`,
+  `EnrichedObject.hiding_sameClauses`), and for every clause `η`, `q` restricts to a surjection
+  from the classes whose resolvent is a variant of `η` onto those of `W ⊎ X`
   (`EnrichedObject.expansionClass_surjective_withResolvent`), the paper's `|S_η| ≥ |U_η|`.
+* **Counts from injectivity.** If `q` is injective, it is a bijection of classes that keeps
+  resolvents, so the two executions are `≃_#` (`EnrichedObject.hiding_sameCounts_of_injective`),
+  and a matching of classes gives the counts of `EnrichedObject.CountsAgree`
+  (`EnrichedObject.countsAgree_of_sameCounts`).
 
 Source: the paper's Theorem `thm:HA` (F46), item 1, with its proof's paragraphs *Contraction*
 and *Expansion*. The paper writes `Hide_A(X) ⊎ W` and `X ⊎ W`; the context comes first here,
 as in the staged programmes. The paper assumes `A` and `B` closed under `op`; a selection here
-is a set of symbols, read with both signs, so the assumption always holds. Not proved here:
-items 2 and 3 of the theorem.
+is a set of symbols, read with both signs, so the assumption always holds. Not proved here: the
+rest of item 2 (the fibres of `q` are the reattachments, and `≃_#` holds only if `q` is injective
+over the resolvents with finitely many classes) and item 3, whose part on hidden classes is in
+`Composition/Hiding/Rigidity.lean`.
 -/
 
 namespace TranscendentalSyntax
@@ -653,7 +661,40 @@ theorem expansionClass_surjective_withResolvent (hAB : ∀ s, A s → B s) (hW :
   rw [hc] at hv
   exact ⟨⟨c, hv.symm.trans d.2⟩, Subtype.ext hc⟩
 
+/-- Hiding adequacy on sets in the library's reading `≃_E` (`Readings.SameClauses`, the paper's
+Definition `def:readings`): the resolvents of the classes of `W ⊎ Hide_A(X)` and of `W ⊎ X` are
+the same clauses up to variants. -/
+theorem hiding_sameClauses (hAB : ∀ s, A s → B s) (hW : W.Avoids A) :
+    Readings.SameClauses (EnrichedExecution.resolvent (W.union (X.hide A)) B)
+      (EnrichedExecution.resolvent (W.union X) B) :=
+  ⟨(hiding_resolventsAgree hAB hW).1, fun d =>
+    ((hiding_resolventsAgree hAB hW).2 d).imp fun _ h => h.symm⟩
+
+/-- **An injective `q` gives the same counts** (the paper's Theorem `thm:HA`, item 2, the
+direction from injectivity): if `q` is injective, it is a bijection of classes that keeps
+resolvents, so the two executions are `≃_#` (`Readings.SameCounts`). -/
+theorem hiding_sameCounts_of_injective (hAB : ∀ s, A s → B s) (hW : W.Avoids A)
+    (hinj : Function.Injective (expansionClass X A W B hAB)) :
+    Readings.SameCounts (EnrichedExecution.resolvent (W.union (X.hide A)) B)
+      (EnrichedExecution.resolvent (W.union X) B) :=
+  Readings.SameCounts.iff_exists_bijective.mpr ⟨expansionClass X A W B hAB, hinj,
+    expansionClass_surjective hAB hW, fun c => (resolvent_expansionClass hAB c).symm⟩
+
 end Contract
+
+/-- A matching of the classes of two enriched executions restricts, for every clause `η`, to a
+bijection between their classes whose resolvent is a variant of `η`. -/
+theorem countsAgree_of_sameCounts {Y : EnrichedObject κ Symbol} {C : Symbol → Prop}
+    (h : Readings.SameCounts (EnrichedExecution.resolvent X A) (EnrichedExecution.resolvent Y C)) :
+    CountsAgree X A Y C := by
+  obtain ⟨m⟩ := h
+  intro η
+  refine ⟨fun c => ⟨m.toFun c.1, (m.variant c.1).symm.trans c.2⟩,
+    fun c c' hcc => Subtype.ext (m.toFun_injective (congrArg Subtype.val hcc)), fun d => ?_⟩
+  refine ⟨⟨m.invFun d.1, ?_⟩, Subtype.ext (m.right_inv d.1)⟩
+  have hv := m.variant (m.invFun d.1)
+  rw [m.right_inv d.1] at hv
+  exact hv.trans d.2
 
 end EnrichedObject
 
