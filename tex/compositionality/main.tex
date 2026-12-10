@@ -191,10 +191,10 @@
 % Sections 3 to 7 and Appendix A as they now stand; the old abstract's
 % qualifications are kept: irredundance, not necessity; "every failure
 % exhibits"; the limits only for the representations they cover. The last
-% sentence says what is proved in Lean and what by hand. The phrase "for
-% countable objects and contexts" is the qualifier of decision 6; it can be
-% deleted on its own if the infinite case of Theorem thm:HA(2) is proved
-% for any index set.
+% sentence says what is proved in Lean and what by hand. Decision 6's
+% qualifier "for countable objects and contexts" was dropped on 2026-12-10,
+% on the owner's go: the last clause of Theorem thm:HA(2) holds for any
+% index set, by cardinal arithmetic.
 Girard's transcendental syntax proposes that logic should emerge from the
 interaction of computational objects. Our source calculus is the stellar
 resolution of Eng and Seiller, which executes a programme, a family of
@@ -233,8 +233,8 @@ on counts when the hidden classes are rigid on their public occurrences.
 Hiding then composes: on sets, hiding in stages agrees with hiding at
 once, in either order, and the composition it defines is associative; on
 counts the same holds under rigidity, and without it counts change only
-through witness symmetry and, for countable objects and contexts, only at
-resolvents with finitely many classes. Finally, under structural
+through witness symmetry and only at resolvents with finitely many
+classes. Finally, under structural
 maximality, we prove limits for the representations they cover: executing
 a public link in advance changes the resolvents that some context
 observes; with stubs, or with labels and support, executing a live one
@@ -451,28 +451,26 @@ literals of the programme, and we do not claim it for other calculi.
   Section~\ref{sec:maximality} cites the declarations of the
   classification and of staging by symbols.
 \item \emph{Hiding} (Section~\ref{sec:hiding-section}). We
-  define an enriched execution that keeps the item at each unlinked
-  occurrence as a label, and the items met so far as a support. Its general
-  operation, hiding, executes a set of symbols. Hiding adequacy, our
-  principal theorem (Theorem~\ref{thm:HA}), says that hiding changes
-  nothing that a context free of the hidden symbols can observe: on sets of
-  resolvents, with variables and with no further hypothesis, and on counts
-  when the hidden classes are rigid on their public occurrences, in
-  particular when they are trees; this rigidity is exactly what
-  injectivity of the comparison needs in every context. Hiding composes
-  (Theorem~\ref{thm:algebra}): on sets of resolvents, hiding in stages
-  agrees with hiding at once, in either order, and the composition it
-  defines is associative; on counts the same holds under rigidity, and
-  without it counts change only through witness symmetry and, for
-  countable objects and contexts, only at resolvents with finitely many
-  classes (Proposition~\ref{prop:coherence}). Contextual adequacy for a
-  module, and recovery of plain execution, are instances. Lean proves
-  hiding adequacy on sets, its analysis of the counts apart from one
-  direction, which needs countable objects and contexts, and the
-  sufficiency of rigidity, with the tree and finite cases (\leanref{F46});
-  it also proves the algebra of hiding apart from one item, staging
-  (\leanref{F47}, \leanref{F49}). That direction, the necessity of
-  rigidity and the instances for modules are proved by hand.
+define an enriched execution that keeps the item at each unlinked occurrence
+as a label, and the items met so far as a support. Its general operation,
+hiding, executes a set of symbols. Hiding adequacy, our principal theorem
+(Theorem~\ref{thm:HA}), says that hiding changes nothing that a context free
+of the hidden symbols can observe: on sets of resolvents, with variables and
+with no further hypothesis, and on counts when the hidden classes are rigid on
+their public occurrences, in particular when they are trees; this rigidity is
+exactly what injectivity of the comparison needs in every context. Hiding
+composes (Theorem~\ref{thm:algebra}): on sets of resolvents, hiding in stages
+agrees with hiding at once, in either order, and the composition it defines is
+associative; on counts the same holds under rigidity, and without it counts
+change only through witness symmetry and only at resolvents with finitely many
+classes (Proposition~\ref{prop:coherence}). Contextual adequacy for a module,
+and recovery of plain execution, are instances. Lean proves hiding adequacy on
+sets, its analysis of the counts apart from one direction, from injectivity
+over the resolvents with finitely many classes to the same counts, and the
+sufficiency of rigidity, with the tree and finite cases (\leanref{F46}); it
+also proves the algebra of hiding apart from one item, staging (\leanref{F47},
+\leanref{F49}). That direction, the necessity of rigidity and the instances
+for modules are proved by hand.
 \item \emph{Partial pre-execution, recovered}
   (Section~\ref{sec:plain-hiding}). ES2022's partial pre-execution lemma,
   its Lemma~3.17, fails as printed, but its enriched analogue holds
@@ -549,40 +547,36 @@ Lemmas~3.17 and~5.12 and Corollary~5.22 still fail.
 
 \paragraph{Scope and status.}
 All results concern the calculus of Section~\ref{sec:calculus}. It settles
-three points where the sources leave room
-(Appendix~\ref{app:correspondence}): signs occur only at the head of a
-literal, a set of symbols selects both signs of each symbol, and the links
-of an interaction are disjoint. The results say nothing directly about
-other readings of the sources, such as selections that contain a signed
-symbol without its opposite, or the readings of ES2022's Definition~2.16
-that Appendix~\ref{app:correspondence} sets aside. Programmes may be
-indexed by any set; the exception is the last clause of item~2 of
-Theorem~\ref{thm:HA} and the statements that rest on it, which ask for
-countable objects and contexts and say so. Each result states the
-completion and the reading of execution it covers, the same resolvents or
+three points where the sources leave room (Appendix~\ref{app:correspondence}):
+signs occur only at the head of a literal, a set of symbols selects both signs
+of each symbol, and the links of an interaction are disjoint. The results say
+nothing directly about other readings of the sources, such as selections that
+contain a signed symbol without its opposite, or the readings of ES2022's
+Definition~2.16 that Appendix~\ref{app:correspondence} sets aside. Programmes,
+enriched objects and contexts may be indexed by any set. Each result states
+the completion and the reading of execution it covers, the same resolvents or
 the same counts, and ``finite'' always means finitely many classes. Each
 result proved in Lean cites its item of Appendix~\ref{app:lean} or its
-declarations; each proof by hand says so, and so does the text where only
-part of a result is proved in Lean. In Sections~\ref{sec:calculus}
-to~\ref{sec:maximality}, everything is proved in Lean apart from one
-corollary of Section~\ref{sec:calculus} and parts of a few examples and
-remarks. In Section~\ref{sec:hiding-section}, hiding
-adequacy on sets and, under rigidity, on counts, its application to plain
-programmes and the algebra of hiding apart from one item are proved in
-Lean; the instances for modules, the representations by plain programmes
-and the remaining parts are proved by hand, with the longer proofs in
-Appendix~\ref{app:representations}. Section~\ref{sec:limits} is proved by
-hand, with the longer proofs in Appendix~\ref{app:limits}.
-Appendix~\ref{app:lean} lists the Lean declarations as items F1--F50 and
-C1--C6, numbered as in the library's results map, and we cite them by
-these numbers; Section~\ref{sec:related} describes the library and its
-checks. When we say that something was not found in the literature, we
+declarations; each proof by hand says so, and so does the text where only part
+of a result is proved in Lean. In Sections~\ref{sec:calculus}
+to~\ref{sec:maximality}, everything is proved in Lean apart from one corollary
+of Section~\ref{sec:calculus}, the classification of the losses under closure
+in Section~\ref{sec:closure}, and parts of a few examples and remarks. In
+Section~\ref{sec:hiding-section}, hiding adequacy on sets and, under rigidity,
+on counts, its application to plain programmes and the algebra of hiding apart
+from one item are proved in Lean; the instances for modules, the
+representations by plain programmes and the remaining parts are proved by
+hand, with the longer proofs in Appendix~\ref{app:representations}.
+Section~\ref{sec:limits} is proved by hand, with the longer proofs in
+Appendix~\ref{app:limits}. Appendix~\ref{app:lean} lists the Lean declarations
+as items F1--F50 and C1--C6, numbered as in the library's results map, and we
+cite them by these numbers; Section~\ref{sec:related} describes the library
+and its checks. When we say that something was not found in the literature, we
 mean in the sources searched by our survey (Section~\ref{sec:related}).
-% The exception for countable objects and contexts is decision 6 (records
-% 7580386456 and 7582255737); it is worded so that it can be deleted on
-% its own, with the phrase "for countable objects and contexts" in item 4
-% of the contributions, if the infinite case of Theorem thm:HA(2) is proved
-% for any index set.
+% Decision 6 (records 7580386456 and 7582255737) kept an exception for
+% countable objects and contexts. It was dropped on 2026-12-10, on the
+% owner's go: the last clause of Theorem thm:HA(2) holds for any index set,
+% by cardinal arithmetic (its proof).
 
 \paragraph{Plan of the paper.}
 Section~\ref{sec:calculus} presents the calculus, its two completions and
@@ -705,12 +699,11 @@ keep $+$ for signs, and in quotations.
 ES2022 explains why its constellations, our programmes, are families rather
 than sets: ``The purpose of defining constellations as multiset (actually
 indexed families) is to allow a quantitative analysis in the normal form''
-\cite[p.~17]{EngSeiller2022}. ES2022's constellations are countable; ours may be
-indexed by any set, because an execution can have infinitely many results and
-staging feeds them back as a programme. Every result below holds for any index
-set, except the last clause of item~2 of Theorem~\ref{thm:HA} and the
-statements that rest on it, which say so. A clause with no literal, such as $[d]$
-for a term $d$ or the empty clause $[\,]$, takes part in no link.
+\cite[p.~17]{EngSeiller2022}. ES2022's constellations are countable; ours may
+be indexed by any set, because an execution can have infinitely many results
+and staging feeds them back as a programme. Every result below holds for any
+index set. A clause with no literal, such as $[d]$ for a term $d$ or the empty
+clause $[\,]$, takes part in no link.
 
 \subsection{Interactions}\label{sec:interactions}
 
@@ -2764,13 +2757,11 @@ keeps the items of clauses that drop out. Hiding then composes
 (Theorem~\ref{thm:algebra}): on sets of resolvents, hiding in stages agrees
 with hiding at once, in either order, and the composition it defines is
 associative; on counts the same holds under rigidity, and without it counts
-change only through witness symmetry, and, for countable objects and
-contexts, only at resolvents with finitely many classes
-(Example~\ref{ex:hiding-twice} and Remark~\ref{rem:rig-not-necessary}).
-% CHECK: "for countable objects and contexts" is new. The clause rests on
-% the last clause of Theorem thm:HA(2), which keeps countable families
-% (decision 6, record 7582255737, Section 3); see Remark
-% rem:counting-obstruction.
+change only through witness symmetry, and only at resolvents with
+finitely many classes (Example~\ref{ex:hiding-twice} and
+Remark~\ref{rem:rig-not-necessary}).
+% The clause rests on the last clause of Theorem thm:HA(2), which holds for
+% any index set; see Remark rem:counting-obstruction.
 
 \subsection{Modules, contexts and criteria}\label{sec:criteria}
 
@@ -2810,9 +2801,8 @@ observational form.
 
 \subsection{The enriched calculus}\label{sec:labelled}
 
-Programmes and enriched objects may be indexed by any set, as in Lean,
-except where a statement asks for countable ones: the last clause of
-Theorem~\ref{thm:HA}(2) and the statements that rest on it. Classes are
+Programmes and enriched objects may be indexed by any set, as in Lean.
+Classes are
 isomorphism classes of interactions, which preserve the index of each
 instance and positions (Definition~\ref{def:interaction}).
 
@@ -2829,8 +2819,7 @@ instance and positions (Definition~\ref{def:interaction}).
 \item An \emph{enriched object} is a pair $X = (L, \Sigma)$ of a family $L$ of
   labelled clauses, indexed by any set, and a set $\Sigma$ of items taken up
   to renaming, its \emph{support}. The \emph{obligations} of $X$ are
-  $O(X) := \labels(L) \cup \Sigma$. We call $X$ \emph{countable} when $L$ is
-  indexed by a countable set.
+  $O(X) := \labels(L) \cup \Sigma$.
 \item The \emph{union} is $(L_1, \Sigma_1) \uplus (L_2, \Sigma_2) :=
   (L_1 \uplus L_2, \Sigma_1 \cup \Sigma_2)$, so that
   $O(X \uplus Y) = O(X) \cup O(Y)$. The \emph{embedding}
@@ -3241,9 +3230,8 @@ whose resolvent is a variant of $\eta$.
   So $q$ is injective at $\delta'$ if and only if \Rigx{} holds at $\delta'$.
   If $\Ex_B(\Hide_A(X) \uplus W) \eqN \Ex_B(X \uplus W)$, then $q$ is
   injective over every $\eta$ for which $U_\eta$ is finite. Conversely, if
-  $q$ is injective over every $\eta$, the two executions are $\eqN$; when $X$
-  and $W$ are countable, injectivity over every $\eta$ for which $U_\eta$ is
-  finite suffices.
+  $q$ is injective over every $\eta$ for which $U_\eta$ is finite, the two
+  executions are $\eqN$.
 \item \emph{Rigidity.} \RigP{A}{B} holds if and only if $q$ is injective for
   every such $W$. This is the case when every class in $\Cl_A(X)$ is a tree,
   in particular when $\Cl_A(X)$ is finite. So \RigP{A}{B} gives $\eqN$ against
@@ -3257,11 +3245,11 @@ for sets, no finiteness.
 % EnrichedObject.expansionClass_surjective,
 % EnrichedObject.expansionClass_surjective_withResolvent (the surjection of
 % S_eta onto U_eta), EnrichedObject.residual_expansionClass,
-% EnrichedObject.hiding_resolventsAgree,
-% EnrichedObject.hiding_sameClauses; item 2, the fibres and their
-% finiteness, injectivity at delta' exactly under (Rig^exact), injectivity
-% over each eta with U_eta finite from the same counts, and the same counts
-% from injectivity over every eta, EnrichedObject.expansionClass_eq_iff,
+% EnrichedObject.hiding_resolventsAgree, EnrichedObject.hiding_sameClauses;
+% item 2, the fibres and their finiteness, injectivity at delta' exactly under
+% (Rig^exact), injectivity over each eta with U_eta finite from the same
+% counts, and the same counts from injectivity over every eta,
+% EnrichedObject.expansionClass_eq_iff,
 % EnrichedObject.exists_list_of_expansionClass_eq,
 % EnrichedObject.expansionClass_injectiveAt_iff,
 % EnrichedObject.injectiveOn_of_countsAgree,
@@ -3270,23 +3258,23 @@ for sets, no finiteness.
 % EnrichedObject.rigidAt_of_rigidPub,
 % EnrichedObject.expansionClass_injective_of_rigidPub,
 % EnrichedObject.hiding_sameCounts_of_rigidPub,
-% EnrichedObject.rigidPub_of_isTree,
-% EnrichedObject.rigidPub_of_finiteClasses (the audit: narrower). Not in
-% Lean, by hand in the proof below: item 2's direction from injectivity
-% over the resolvents with finitely many classes to the same counts (for
-% countable X and W), item 3's necessity of Rig_pub(A, B), and Remark
-% rem:rig-not-necessary. The proof was checked by hand (record
-% 7527128604) and confirmed by an adversarial check, on paper and by
-% bounded checks on non-rigid modules: 598 random objects and contexts,
-% and probes on 1,347 non-rigid classes (record 7529192664). The Lean
-% statements assume A contained in B and W free of A, as here; they need
-% no countability, and (W1) holds for every labelled item by construction
-% (LabelledItem).
+% EnrichedObject.rigidPub_of_isTree, EnrichedObject.rigidPub_of_finiteClasses
+% (the audit: narrower). Not in Lean, by hand in the proof below: item 2's
+% direction from injectivity over the resolvents with finitely many classes to
+% the same counts (for any X and W, by cardinal arithmetic with choice; until
+% 2026-12-10 it asked for countable X and W, decision 6), item 3's necessity
+% of Rig_pub(A, B), and Remark rem:rig-not-necessary. The proof was checked by
+% hand (record 7527128604) and confirmed by an adversarial check, on paper and
+% by bounded checks on non-rigid modules: 598 random objects and contexts, and
+% probes on 1,347 non-rigid classes (record 7529192664). The Lean statements
+% assume A contained in B and W free of A, as here; they need no countability,
+% and (W1) holds for every labelled item by construction (LabelledItem).
 
 In Lean (\leanref{F46}) are item~1; item~2, except the direction from
-injectivity over the resolvents with finitely many classes to the same
-counts; and, of item~3, the sufficiency of \RigP{A}{B} and the tree and finite
-cases. The proof below is by hand and covers the three items.
+injectivity over the resolvents with finitely many classes to the same counts,
+which Lean proves from injectivity over every resolvent; and, of item~3, the
+sufficiency of \RigP{A}{B} and the tree and finite cases. The proof below is
+by hand and covers the three items.
 
 \begin{proof}
 \emph{Outline.} This is the expansion and contraction of
@@ -3350,10 +3338,15 @@ automorphism $\alpha_v$, and it induces an isomorphism from
 $\delta'^{\alpha}_1$ to $\delta'_2$. A finite interaction has finitely many
 automorphisms, so the fibres are finite. If $q$ is injective over $\eta$, it
 is a bijection from $S_\eta$ onto $U_\eta$, by part~1. If $U_\eta$ is finite,
-then so is $S_\eta$, and the two have the same size exactly when $q$ is
-injective over $\eta$. If $U_\eta$ is infinite and $X$ and $W$ are
-countable, both are countably infinite, since a countable family has
-countably many interactions. This proves part~2.
+then so is $S_\eta$, a union of finitely many finite fibres, and the two
+have the same size exactly when $q$ is injective over $\eta$. If $U_\eta$ is
+infinite, then $|U_\eta| \le |S_\eta|$, since $q$ maps $S_\eta$ onto
+$U_\eta$, and $|S_\eta| \le |U_\eta| \cdot \aleph_0 = |U_\eta|$, since
+$S_\eta$ is the union of the fibres over $U_\eta$, each finite. So
+$|S_\eta| = |U_\eta|$, by cardinal arithmetic with the axiom of choice,
+whether $q$ is injective over $\eta$ or not. A bijection from $S_\eta$ onto
+$U_\eta$ for each clause $\eta$ up to variants gives the bijection that
+$\eqN$ asks for. This proves part~2.
 
 \emph{Rigidity.} At a residual instance of $\delta'$, only occurrences whose
 label has its symbol in $B \setminus A$ can carry a link: those with a symbol
@@ -3384,7 +3377,7 @@ Let $X = \iota(\Psi)$ with $\Psi := [+b, -b, +e] \uplus [+b, -b]$,
 $A = \{b\}$, and $B$ the set of all symbols. The class formed by two copies
 of $[+b, -b, +e]$ in a $2$-cycle has a rotation that exchanges its two
 unlinked occurrences of $+e$, so \RigP{A}{B} fails. Yet $\eqN$ holds against
-every countable admissible context. Let $\eta$ be a resolvent with finitely
+every admissible context. Let $\eta$ be a resolvent with finitely
 many union classes. A union class with resolvent $\eta$ that contained a
 clause of $\Psi$ would contain $b$-cycles of such clauses, since every
 occurrence with symbol $b$ is required, hence linked, and only to clauses of
@@ -3400,9 +3393,9 @@ $\eta$, and Theorem~\ref{thm:HA}(2) applies. This argument is by hand.
 % Section 2.5 argues against plain contexts, and the same argument covers
 % enriched admissible ones, since they have no literal with symbol b;
 % confirmed by an adversarial check, by hand and computed, for enriched
-% contexts too, record 7529192664). Not in Lean (F46). Countable contexts
-% (decision 6): the remark concludes through the last clause of Theorem
-% thm:HA(2).
+% contexts too, record 7529192664). Not in Lean (F46). The remark concludes
+% through the last clause of Theorem thm:HA(2), which holds for any index
+% set.
 
 The instances that the criteria of Section~\ref{sec:criteria} ask for are
 one-line applications.
@@ -3418,18 +3411,16 @@ automorphism of every class of $\Psi$ on $P$ fixes its unlinked public
 occurrences; then $\eqN$ holds for every $T$, in particular when
 $\Ex_P(\Psi)$ is finite. At a given $T$, if expansion is not injective over
 some resolvent with finitely many union classes, the enriched side has more
-classes with that resolvent; when $\Psi$ and $T$ are countable, $\eqN$ holds
-at $T$ exactly when expansion is injective over every such resolvent.
+classes with that resolvent, and $\eqN$ holds at $T$ exactly when expansion
+is injective over every such resolvent.
 \end{corollary}
 % status: by hand, proof below: an instance of Theorem thm:HA, with
 % Propositions prop:embedding and prop:enrichment-hiding and Lemma
 % lem:pruning (checked, record 7527128604; the note's Corollary A.1, T7;
 % confirmed through Theorem thm:HA by an adversarial check, record
 % 7529192664). Not stated in Lean: Proposition prop:enrichment-hiding and
-% Lemma lem:pruning are by hand only. "When Psi and T are countable" is
-% new: the last sentence rests on the last clause of Theorem thm:HA(2).
-% CHECK: countability added to the last sentence (decision 6 names only
-% Theorem thm:HA(2) and Remark rem:rig-not-necessary).
+% Lemma lem:pruning are by hand only. The last sentence rests on the last
+% clause of Theorem thm:HA(2).
 
 \begin{proof}
 The proof is by hand: Theorem~\ref{thm:HA} with $X = \iota(\Psi)$, $A = P$,
@@ -3787,12 +3778,12 @@ Then
   \Hide_D(\Hide_A(X)) \approx_{\mathrm{set}} \Hide_{A \cup D}(X),
 \]
 and both have the obligations $O(X)$. They are $\approx$ when every
-automorphism of every class in $\Cl_A(X)$ fixes its unlinked occurrences
-whose label has its symbol in $D$. Moreover, if they are $\approx$, then the
+automorphism of every class in $\Cl_A(X)$ fixes its unlinked occurrences whose
+label has its symbol in $D$. Moreover, if they are $\approx$, then the
 expansion of Theorem~\ref{thm:HA}, for $B = A \cup D$ and $W$ empty, is
-injective over each residual, up to variants, that only finitely many
-classes in $\Cl_{A \cup D}(X)$ have; when $X$ is countable, the converse
-holds. The same holds with $A$ and $D$ exchanged.
+injective over each residual, up to variants, that only finitely many classes
+in $\Cl_{A \cup D}(X)$ have, and conversely. The same holds with $A$ and $D$
+exchanged.
 \end{proposition}
 % status: partly Lean: the relation approx_set, and approx in the rigid case,
 % in the library's finer readings (labels kept, obligations equal) and without
@@ -3806,10 +3797,9 @@ holds. The same holds with $A$ and $D$ exchanged.
 % adversarial check (record 7529192664), which showed that the unrestricted
 % form fails when every multiplicity is infinite (Example ex:hiding-twice,
 % last paragraph). The note's Proposition 5.4.
-% CHECK: "when X is countable" is new: the converse uses the last clause
-% of Theorem thm:HA(2), which keeps countable families (decision 6).
-% The rigid case, which the text at 347cc8c3 drew from the converse, is
-% now stated on its own: q is then a bijection, with no countability.
+% The converse uses the last clause of Theorem thm:HA(2), which holds for
+% any index set. The rigid case, which the text at 347cc8c3 drew from the
+% converse, is stated on its own: q is then a bijection.
 
 The relation $\approx_{\mathrm{set}}$, and $\approx$ in the rigid case, are
 proved in Lean, in the library's finer readings of the two relations, which
@@ -3830,9 +3820,9 @@ of classes are equal. When the surjection is injective, which
 \RigP{A}{A \cup D} gives (Theorem~\ref{thm:HA}(3)), it is a bijection, and
 they are. In general, as the fibres are finite (Theorem~\ref{thm:HA}(2)), the
 numbers are equal for a residual with finitely many classes in
-$\Cl_{A \cup D}(X)$ exactly when the surjection is injective over it, and,
-when $X$ is countable, for one with infinitely many classes, both numbers
-being countably infinite.
+$\Cl_{A \cup D}(X)$ exactly when the surjection is injective over it, and
+always for one with infinitely many classes, by the cardinal arithmetic of
+the proof of Theorem~\ref{thm:HA}(2).
 \end{proof}
 
 \begin{theorem}[The algebra of hiding]\label{thm:algebra}
@@ -4027,8 +4017,8 @@ counts is the action of the automorphism group of each hidden class on its
 unlinked occurrences: a symmetry-preserving reconstruction, which we defer
 (Section~\ref{sec:open}). By Theorem~\ref{thm:HA}(2), hiding adds
 classes only through automorphisms of hidden classes that move occurrences
-linked in the second stage, and, for countable objects and contexts, it
-changes the count of a resolvent exactly when the resolvent has finitely
+linked in the second stage, and it changes the count of a resolvent
+exactly when the resolvent has finitely
 many classes and one of its hidden interactions has a reattachment that is
 not isomorphic to it. So witness symmetry is necessary for hiding to change
 counts, but not sufficient: in Remark~\ref{rem:rig-not-necessary} a hidden
@@ -4045,8 +4035,8 @@ arguments of this remark are by hand.
 % rem:rig-not-necessary has witness symmetry without any change of counts.
 % Restated 2026-12-09 from Theorem thm:HA(2): necessary, not sufficient,
 % with the exact condition.
-% CHECK: "for countable objects and contexts" is new: "exactly when" uses
-% the last clause of Theorem thm:HA(2), which keeps countable families.
+% "Exactly when" uses the last clause of Theorem thm:HA(2), which holds
+% for any index set.
 
 \begin{remark}[What adequacy gives by itself]\label{rem:adequacy-gives}
 Three applications of Theorem~\ref{thm:HA} give
@@ -4092,15 +4082,14 @@ rigidity of the hidden classes on the occurrences that the second stage
 links, which holds in particular when each hidden execution is finite.
 Without it, hiding never loses a resolvent and can only add classes, and it
 adds them only through automorphisms of hidden classes that move those
-occurrences, that is, through witness symmetry; for countable objects and
-contexts, it changes a count only at a resolvent with finitely many classes.
+occurrences, that is, through witness symmetry, and it changes a count only at a
+resolvent with finitely many classes.
 The results keep five kinds of compositionality apart: contextual adequacy
 (Corollary~\ref{cor:T7}), recovery of plain execution
 (Corollary~\ref{cor:N2}), closure under union with disjoint private symbols
 (Proposition~\ref{prop:union}), congruence and coherence of hiding, and
 associativity of the composition it defines (Theorem~\ref{thm:algebra}).
-% CHECK: "for countable objects and contexts" is new, for the reason given
-% at Remark rem:counting-obstruction.
+
 
 The price of labels is that $\Exh_P(\Psi)$ is not a plain programme.
 Section~\ref{sec:limits} shows, for the classes of plain programmes stated
@@ -5030,13 +5019,10 @@ execution of Section~\ref{sec:hiding-section}.}
 % pp. 7-8 and 13; ours from Definitions def:clauses, def:interaction,
 % def:enriched and def:enriched-execution, the introduction of Section
 % sec:hiding-section, and Theorems thm:HA and thm:algebra.
-% CHECK: the old entry read "countable families of stars of objective
-% rays". "Indexed by any set" follows Section sec:terms, which keeps
-% countable programmes only for Theorem thm:HA, item 2, and Remark
-% rem:rig-not-necessary, and Lean's EnrichedObject, indexed by any type with
-% any set of literals as support. Section sec:hiding-section at e9c0088c
-% still asks for countable families and supports (Definition def:enriched):
-% align this entry with its rewrite.
+% The old entry read "countable families of stars of objective rays".
+% "Indexed by any set" follows Section sec:terms and Definition
+% def:enriched, and Lean's EnrichedObject, indexed by any type with any set
+% of literals as support.
 
 \subsection{Interaction graphs and linear realisability}\label{sec:related-ig}
 
@@ -5322,10 +5308,13 @@ by hand; formalising them is open. The main ones are:
   description of its classes, among them that the automorphisms of its
   cycles are their rotations, its sets of resolvents, and the counts of
   $[a, a, d]$;
+\item in Section~\ref{sec:closure}, the classification of the losses
+  under closure that follows Theorem~\ref{thm:closure};
 \item in Section~\ref{sec:symbols}, one derivation in the remark on a
   second programme next to the first stage;
 \item in Section~\ref{sec:hiding-section}, the direction of item~2 of
-  Theorem~\ref{thm:HA} that needs countable objects and contexts, the
+  Theorem~\ref{thm:HA} from injectivity over the resolvents with finitely
+  many classes to the same counts, the
   necessity of rigidity in its item~3, and
   Remark~\ref{rem:rig-not-necessary}; the step from
   $\approx_{\mathrm{set}}$ and $\approx$ to $\equivE$ and $\equivN$; the
@@ -6913,12 +6902,11 @@ concern statements that this text has since brought in line with Lean.
   classes when the counts agree, and the same counts when expansion is
   injective over every $\eta$; and, of item~3, the sufficiency of
   \RigP{A}{B} and the tree and finite cases. By hand, in the proof of the
-  theorem, are the last clause of item~2, that for countable $X$ and $W$
-  injectivity over the $\eta$ with finitely many direct classes suffices,
-  and the necessity of \RigP{A}{B} in item~3; and so is
+  theorem, are the last clause of item~2, that injectivity over the $\eta$ with
+  finitely many direct classes suffices, by cardinal arithmetic, and the
+  necessity of \RigP{A}{B} in item~3; and so is
   Remark~\ref{rem:rig-not-necessary}, which shows that \RigP{A}{B} is not
-  necessary for the same counts. The Lean statements need no
-  countability.}
+  necessary for the same counts.}
   {Item~1: \lean{EnrichedObject.expansionClass},
   \lean{EnrichedObject.expansionClass\_surjective},
   \lean{EnrichedObject.expansionClass\_surjective\_withResolvent},
