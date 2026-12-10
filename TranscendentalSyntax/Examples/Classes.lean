@@ -1,5 +1,6 @@
 import TranscendentalSyntax.Execution.Covers
 import TranscendentalSyntax.Execution.Invariance
+import TranscendentalSyntax.Execution.Readings
 import TranscendentalSyntax.Execution.Trees
 import TranscendentalSyntax.Examples.Listing
 import TranscendentalSyntax.Interactions.Transfer
@@ -14,8 +15,9 @@ given resolvent and identify them up to isomorphism.
   `L` represent, each exactly once, the classes of the execution of `P` on `A` with the completion
   `c` whose resolvent satisfies `E`. Two such lists have the same length
   (`Execution.ListsClasses.length_eq`). So "exactly `n` classes with resolvent `η`" is the existence
-  of such a list of length `n` for `E = (Clause.Variant · η)`, and "exactly `n` classes" the case
-  `E = fun _ => True` (`Execution.ListsClasses.oneClass` relates `n = 1` to `Execution.OneClass`).
+  of such a list of length `n` for `E = (Clause.Variant · η)` (`Execution.ListsClasses.exactlyWith`
+  turns it into `Execution.ExactlyWith`), and "exactly `n` classes" the case `E = fun _ => True`
+  (`Execution.ListsClasses.oneClass` relates `n = 1` to `Execution.OneClass`).
   A list for a weaker property restricts to one for a stronger property that is invariant under
   variants (`Execution.ListsClasses.restrict`). For `E = fun _ => True`, a list is a listing of
   `Examples/Listing.lean` by its positions (`Execution.ListsClasses.listing`), and a listing by
@@ -282,6 +284,24 @@ theorem eq_mk_of_isomorphic {κ : Execution P A c} {δ : Interaction ι} (h : δ
   have hκ : κ = mk P A c (rep P A c κ) (rep_accepted P A c κ) := (mk_out P A c κ).symm
   rw [hκ]
   exact (mk_eq_mk_iff _ _).2 hiso
+
+/-- **A list of the classes with a resolvent counts them.** When `L` lists the classes whose
+resolvent is a variant of `η`, exactly `L.length` classes have such a resolvent. -/
+theorem ListsClasses.exactlyWith {η : Clause Symbol} {L : List (Interaction ι)}
+    (h : ListsClasses P A c (Clause.Variant · η) L) : ExactlyWith P A c η L.length := by
+  refine ⟨L.pmap (fun δ hδ => Execution.mk P A c δ (h.accepted δ hδ)) fun _ hδ => hδ, ?_,
+    by simp, fun κ => ?_⟩
+  · unfold List.Nodup
+    exact h.pairwise.pmap _ (by
+      intro _ _ _ _ hni heq
+      exact hni ((mk_eq_mk_iff _ _).1 heq))
+  · rw [List.mem_pmap]
+    constructor
+    · intro hv
+      obtain ⟨δ, hδ, hiso⟩ := h.complete _ (rep_accepted P A c κ) hv
+      exact ⟨δ, hδ, (eq_mk_of_isomorphic _ hiso).symm⟩
+    · rintro ⟨δ, hδ, rfl⟩
+      exact (resolvent_mk_variant _).trans (h.resolvent δ hδ)
 
 end Execution
 
