@@ -5,6 +5,7 @@ import TranscendentalSyntax.Terms.StagedUnification
 import TranscendentalSyntax.Terms.PrincipalRenaming
 import TranscendentalSyntax.Interactions.Literals
 import TranscendentalSyntax.Interactions.Variants
+import TranscendentalSyntax.Interactions.PortTuple
 import TranscendentalSyntax.Interactions.Interaction
 import TranscendentalSyntax.Interactions.Solvability
 import TranscendentalSyntax.Interactions.Isomorphism
