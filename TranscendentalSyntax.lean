@@ -15,6 +15,7 @@ import TranscendentalSyntax.Execution.Invariance
 import TranscendentalSyntax.Execution.Trees
 import TranscendentalSyntax.Execution.Covers
 import TranscendentalSyntax.Execution.Rigidity
+import TranscendentalSyntax.Examples.Loop
 import TranscendentalSyntax.BinaryUnifierCorrespondence
 import TranscendentalSyntax.Syntax
 import TranscendentalSyntax.ConstellationIdentity
