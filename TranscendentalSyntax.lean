@@ -61,8 +61,12 @@ import TranscendentalSyntax.Composition.Hiding.Rigidity
 import TranscendentalSyntax.Examples.EnrichedLabels
 import TranscendentalSyntax.Examples.OnlyRenames
 import TranscendentalSyntax.Composition.Injectivity
+import TranscendentalSyntax.Composition.Reattachment
+import TranscendentalSyntax.Composition.Fibres
 import TranscendentalSyntax.Composition.Counting
 import TranscendentalSyntax.Composition.Rigidity
+import TranscendentalSyntax.Composition.FiniteCase
+import TranscendentalSyntax.Testing.Staging
 import TranscendentalSyntax.Sources.RootsStaging
 import TranscendentalSyntax.BinaryUnifierCorrespondence
 import TranscendentalSyntax.Syntax
