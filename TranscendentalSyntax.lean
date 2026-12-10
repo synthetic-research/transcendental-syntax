@@ -28,6 +28,7 @@ import TranscendentalSyntax.Composition.Hiding.Adequacy
 import TranscendentalSyntax.Examples.EnrichedLabels
 import TranscendentalSyntax.Composition.Staging
 import TranscendentalSyntax.Composition.Expansion
+import TranscendentalSyntax.Composition.Blocks
 import TranscendentalSyntax.BinaryUnifierCorrespondence
 import TranscendentalSyntax.Syntax
 import TranscendentalSyntax.ConstellationIdentity
