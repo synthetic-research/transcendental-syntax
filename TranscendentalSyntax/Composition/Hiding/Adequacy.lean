@@ -1,12 +1,15 @@
+import TranscendentalSyntax.Composition.Contraction
 import TranscendentalSyntax.Composition.Blocks
 import TranscendentalSyntax.Composition.Expansion
 import TranscendentalSyntax.Composition.Hiding.Enriched
 
 /-!
-# Hiding adequacy: the expansion of classes
+# Hiding adequacy on sets
 
-This module builds the map `q` of the paper's Theorem `thm:HA` (hiding adequacy, F46) and
-proves that it is well defined and preserves residuals, labels included. Fix an enriched object `X`, selections
+This module proves item 1 of the paper's Theorem `thm:HA` (hiding adequacy, F46): the map `q`,
+from the classes of `W ⊎ Hide_A(X)` to those of `W ⊎ X`, is well defined, preserves residuals
+with their labels, and is onto, so the two executions have the same resolvents
+(`EnrichedObject.hiding_resolventsAgree`). Fix an enriched object `X`, selections
 `A ⊆ B` and a context `W`. Each class of `X` for `A` is a piece: its fixed representative
 (`EnrichedExecution.rep`), whose residual is a labelled clause of `Hide_A(X)`. The values of
 `W ⊎ Hide_A(X)` are then the staged programme of `Composition/Staging.lean` with these pieces
@@ -49,10 +52,22 @@ in `W` serves the converse, contraction, whose first step is proved here:
   interaction over `W ⊎ Hide_A(X)` that is admissible, and whose expansion is accepted over
   `W ⊎ X`, is accepted (`EnrichedObject.accepted_of_accepted_expand`): an unlinked occurrence
   goes to an unlinked occurrence of the expansion with the same label.
+* **`q` is onto.** For an accepted interaction over `W ⊎ X`, the contraction of
+  `Composition/Contraction.lean` sends each block to its class, through an isomorphism to the
+  class's representative (`EnrichedObject.contraction`). It is admissible
+  (`Staging.Contraction.admissible`), and its expansion is isomorphic to the interaction
+  (`Staging.Contraction.iso`), so it is accepted and its class goes to the class of the
+  interaction (`EnrichedObject.expansionClass_surjective`).
+* **Sets.** Hence `Ex_B(W ⊎ Hide_A(X))` and `Ex_B(W ⊎ X)` have the same resolvents
+  (`EnrichedObject.hiding_resolventsAgree`), and for every clause `η`, `q` restricts to a
+  surjection from the classes whose resolvent is a variant of `η` onto those of `W ⊎ X`
+  (`EnrichedObject.expansionClass_surjective_withResolvent`), the paper's `|S_η| ≥ |U_η|`.
 
-Source: the paper's Theorem `thm:HA` (F46), item 1: the map `q`, its preservation of entries
-and labelled entries, and the first step of contraction (the proof's paragraph *Contraction*).
-Not proved here: that `q` is onto, which needs the rest of contraction, and items 2 and 3.
+Source: the paper's Theorem `thm:HA` (F46), item 1, with its proof's paragraphs *Contraction*
+and *Expansion*. The paper writes `Hide_A(X) ⊎ W` and `X ⊎ W`; the context comes first here,
+as in the staged programmes. The paper assumes `A` and `B` closed under `op`; a selection here
+is a set of symbols, read with both signs, so the assumption always holds. Not proved here:
+items 2 and 3 of the theorem.
 -/
 
 namespace TranscendentalSyntax
@@ -575,6 +590,121 @@ theorem accepted_of_accepted_expand {W : EnrichedObject κ Symbol}
     rw [values_union_eq_direct] at hs
     exact (solvable_expand_iff hεv (fun c => (EnrichedExecution.rep_accepted X A c).solvable)
       (rep_endpoints_lt X A)).mp hs
+
+/-! ## Contraction: the map `q` is onto -/
+
+section Contract
+
+variable {W : EnrichedObject κ Symbol} {δ : Interaction (κ ⊕ ι)}
+
+omit [DecidableEq Symbol] in
+/-- The class of `X` for `A` that the block of an instance of `X` in `δ` lies in. -/
+noncomputable def blockClass (hAB : ∀ s, A s → B s) (hW : W.Avoids A)
+    (hδ : (W.union X).Accepted B δ) {s : Nat} (hs : IsInr δ s) : EnrichedExecution X A :=
+  EnrichedExecution.mk X A (blockOf W.values X.values A δ s) (accepted_blockOf hAB hW hδ hs)
+
+omit [DecidableEq Symbol] in
+/-- An isomorphism from the block to the representative of its class. -/
+noncomputable def blockIso (hAB : ∀ s, A s → B s) (hW : W.Avoids A)
+    (hδ : (W.union X).Accepted B δ) {s : Nat} (hs : IsInr δ s) :
+    Interaction.Iso (blockOf W.values X.values A δ s)
+      (EnrichedExecution.rep X A (blockClass hAB hW hδ hs)) :=
+  Classical.choice (EnrichedExecution.isomorphic_rep X A _ (accepted_blockOf hAB hW hδ hs))
+
+omit [DecidableEq Symbol] in
+/-- An instance of the staged programme, for the places where `δ` has no instance. -/
+noncomputable def defaultPick (hAB : ∀ s, A s → B s) (hW : W.Avoids A)
+    (hδ : (W.union X).Accepted B δ) : κ ⊕ EnrichedExecution X A :=
+  match h0 : δ.instances[0]? with
+  | some (Sum.inl j) => .inl j
+  | some (Sum.inr i) => .inr (blockClass hAB hW hδ (s := 0) ⟨i, h0⟩)
+  | none => False.elim (by
+      cases hI : δ.instances with
+      | nil => exact hδ.admissible.nonempty hI
+      | cons x l =>
+          rw [hI] at h0
+          cases h0)
+
+omit [DecidableEq Symbol] in
+open Classical in
+/-- **The contraction of an accepted interaction** over `W ⊎ X`: each block goes to the class
+it lies in, through an isomorphism to the class's representative. -/
+noncomputable def contraction (hAB : ∀ s, A s → B s) (hW : W.Avoids A)
+    (hδ : (W.union X).Accepted B δ) :
+    Contraction W.values X.values A (EnrichedExecution.rep X A) δ where
+  pick s := if hs : IsInr δ s then .inr (blockClass hAB hW hδ hs) else
+    match δ.instances[s]? with
+    | some (Sum.inl j) => .inl j
+    | _ => defaultPick hAB hW hδ
+  fwd s := if hs : IsInr δ s then (blockIso hAB hW hδ hs).toFun else fun _ => 0
+  bwd s := if hs : IsInr δ s then (blockIso hAB hW hδ hs).invFun else fun _ => 0
+  pick_inl s j h := by
+    simp only [not_isInr_of_inl h, dite_false]
+    rw [h]
+  fwd_inl s j h := by
+    simp only [not_isInr_of_inl h, dite_false]
+  bwd_inl s j h := by
+    simp only [not_isInr_of_inl h, dite_false]
+  inr s i h _ := by
+    have hs : IsInr δ s := ⟨i, h⟩
+    refine ⟨blockClass hAB hW hδ hs, by simp only [hs, dite_true], blockIso hAB hW hδ hs, ?_, ?_⟩
+    · simp only [hs, dite_true]
+    · simp only [hs, dite_true]
+
+/-- **The map `q` is onto** (the paper's Theorem `thm:HA`, item 1). When no symbol of `A`
+occurs in `W`, every class of `W ⊎ X` for `B` is the image of a class of `W ⊎ Hide_A(X)`:
+the contraction of an accepted interaction is admissible, its expansion is isomorphic to the
+interaction, so it is accepted, and its class goes to the class of the interaction. -/
+theorem expansionClass_surjective (hAB : ∀ s, A s → B s) (hW : W.Avoids A) :
+    Function.Surjective (expansionClass X A W B hAB) := by
+  intro d
+  obtain ⟨δ, hδ, rfl⟩ := EnrichedExecution.exists_mk _ B d
+  have hδa : δ.Admissible (direct W.values X.values) B := by
+    rw [← values_union_eq_direct]
+    exact hδ.admissible
+  have hδs : δ.Solvable (direct W.values X.values) := by
+    rw [← values_union_eq_direct]
+    exact hδ.solvable
+  have hrepA := fun c => (EnrichedExecution.rep_accepted X A c).admissible
+  have hrepS := fun c => (EnrichedExecution.rep_accepted X A c).solvable
+  have hεa := (contraction hAB hW hδ).admissible hδa hδs hrepA hrepS
+  have e := (contraction hAB hW hδ).iso hδa hrepA
+  have hexp : (W.union X).Accepted B
+      (expand X.values (EnrichedExecution.rep X A) (contraction hAB hW hδ).contracted) := by
+    refine accepted_of_iso e hδ ?_
+    rw [values_union_eq_direct]
+    exact admissible_expand hAB hεa hrepA
+  refine ⟨EnrichedExecution.mk _ B (contraction hAB hW hδ).contracted
+    (accepted_of_accepted_expand hεa hexp), ?_⟩
+  rw [expansionClass_mk]
+  exact (EnrichedExecution.mk_eq_mk (W.union X) B).mpr ⟨e.symm⟩
+
+/-- **Hiding adequacy on sets** (the paper's Theorem `thm:HA`, item 1). When `A ⊆ B` and no
+symbol of `A` occurs in `W`, `Ex_B(W ⊎ Hide_A(X))` and `Ex_B(W ⊎ X)` have the same
+resolvents. -/
+theorem hiding_resolventsAgree (hAB : ∀ s, A s → B s) (hW : W.Avoids A) :
+    ResolventsAgree (W.union (X.hide A)) B (W.union X) B := by
+  refine ⟨fun c => ⟨expansionClass X A W B hAB c, (resolvent_expansionClass hAB c).symm⟩,
+    fun d => ?_⟩
+  obtain ⟨c, rfl⟩ := expansionClass_surjective hAB hW d
+  exact ⟨c, (resolvent_expansionClass hAB c).symm⟩
+
+/-- **`|S_η| ≥ |U_η|`** (the paper's Theorem `thm:HA`, item 1): for every clause `η`, the map
+`q` restricts to a surjection from the classes of `W ⊎ Hide_A(X)` whose resolvent is a variant
+of `η` onto those of `W ⊎ X`. -/
+theorem expansionClass_surjective_withResolvent (hAB : ∀ s, A s → B s) (hW : W.Avoids A)
+    (η : Clause Symbol) :
+    ∃ f : EnrichedExecution.WithResolvent (W.union (X.hide A)) B η →
+        EnrichedExecution.WithResolvent (W.union X) B η,
+      Function.Surjective f := by
+  refine ⟨fun c => ⟨expansionClass X A W B hAB c.1, (resolvent_expansionClass hAB c.1).trans c.2⟩,
+    fun d => ?_⟩
+  obtain ⟨c, hc⟩ := expansionClass_surjective hAB hW d.1
+  have hv := resolvent_expansionClass hAB c
+  rw [hc] at hv
+  exact ⟨⟨c, hv.symm.trans d.2⟩, Subtype.ext hc⟩
+
+end Contract
 
 end EnrichedObject
 
