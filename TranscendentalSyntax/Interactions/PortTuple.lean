@@ -22,6 +22,57 @@ namespace Term
 
 variable {Symbol : Type u}
 
+/-- Extract the variable name of a substitution value; the fallback is
+irrelevant on terms on which the substitution can be undone. -/
+private def variableName : Term Symbol → Nat
+  | .var x => x
+  | _ => 0
+
+private theorem rename_of_subst_cancel (θ τ : Nat → Term Symbol) :
+    ∀ t : Term Symbol, (t.subst θ).subst τ = t →
+      t.rename (fun x => variableName (θ x)) = t.subst θ
+  | .var x, h => by
+      change (θ x).subst τ = .var x at h
+      cases hx : θ x with
+      | var y => simp [rename, hx, variableName]
+      | symbol a => rw [hx] at h; cases h
+      | pair a b => rw [hx] at h; cases h
+  | .symbol _, _ => rfl
+  | .pair a b, h => by
+      simp only [subst_pair, pair.injEq] at h
+      change Term.pair (a.rename _) (b.rename _) =
+        Term.pair (a.subst θ) (b.subst θ)
+      rw [rename_of_subst_cancel θ τ a h.1, rename_of_subst_cancel θ τ b h.2]
+
+end Term
+
+namespace Item
+
+variable {Symbol : Type u}
+
+private theorem rename_of_subst_cancel (θ τ : Nat → Term Symbol)
+    (x : Item Symbol) (h : (x.subst θ).subst τ = x) :
+    x.rename (fun v => Term.variableName (θ v)) = x.subst θ := by
+  cases x with
+  | term t =>
+      exact congrArg Item.term (Term.rename_of_subst_cancel θ τ t
+        (by simpa only [subst, term.injEq] using h))
+  | literal a =>
+      have ha : (a.arg.subst θ).subst τ = a.arg := by
+        have hh := congrArg (fun z : Item Symbol => z.literal?.map Literal.arg) h
+        exact Option.some.inj hh
+      have hr := Term.rename_of_subst_cancel θ τ a.arg ha
+      cases a with
+      | mk sign symbol arg =>
+          exact congrArg (fun t => Item.literal ⟨sign, symbol, t⟩) hr
+
+end Item
+
+
+namespace Term
+
+variable {Symbol : Type u}
+
 /-- The variable occurrences of a term, with repetitions. -/
 def alphaVars : Term Symbol → List Nat
   | .var x => [x]
@@ -200,6 +251,33 @@ theorem Alpha.support_bijection {t t' : PortTuple Port Symbol}
     · rw [← hs]
       exact (uses_rename_iff s t' (s y)).mpr ⟨y, hy, rfl⟩
     · exact cancel_on_uses (by rw [hs, hr]) hy
+
+/-- Mutual substitution instances at fixed ports give joint renamings.
+There is one pair of variable maps for the whole tuple. -/
+theorem rename_of_mutual_subst {t t' : PortTuple Port Symbol}
+    {θ τ : Nat → Term Symbol}
+    (h : ∀ p, t' p = (t p).map (Item.subst θ) ∧
+      t p = (t' p).map (Item.subst τ)) :
+    ∃ r s : Nat → Nat, ∀ p, t' p = (t p).map (Item.rename r) ∧
+      t p = (t' p).map (Item.rename s) := by
+  refine ⟨fun v => Term.variableName (θ v), fun v => Term.variableName (τ v), ?_⟩
+  intro o
+  obtain ⟨hf, hb⟩ := h o
+  cases hx : t o with
+  | none =>
+      simp only [hx, Option.map_none] at hf
+      simp [hf]
+  | some x =>
+      simp only [hx, Option.map_some] at hf hb
+      rw [hf] at hb
+      simp only [Option.map_some, Option.some.injEq] at hb
+      have hc : (x.subst θ).subst τ = x := hb.symm
+      have hd : ((x.subst θ).subst τ).subst θ = x.subst θ := by rw [hc]
+      rw [hf]
+      simp only [Option.map_some, Option.some.injEq]
+      exact ⟨(Item.rename_of_subst_cancel θ τ x hc).symm,
+        hc.symm.trans (Item.rename_of_subst_cancel τ θ (x.subst θ) hd).symm⟩
+
 
 end PortTuple
 
