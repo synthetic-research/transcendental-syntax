@@ -1,4 +1,4 @@
-import TranscendentalSyntax.Composition.Instantiation
+import TranscendentalSyntax.Execution.Degree
 import TranscendentalSyntax.Composition.StagingBySymbols
 
 /-!
