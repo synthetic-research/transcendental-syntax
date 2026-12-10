@@ -13,9 +13,10 @@ uses, with the paper's argument.
   image (`getElem?_movePosition`), and `e.symm` moves it back (`movePosition_symm`).
 * **Items.** For a solvable piece, the items of its resolvent at the moved positions are
   instances of the items at the positions, all by one substitution, and conversely
-  (`resolvent_movePosition`). This is the paper's remark that the principal solution of a
-  piece is invariant under a self-isomorphism up to renaming: two principal unifiers differ
-  by a substitution.
+  (`resolvent_movePosition`, `exists_forward_subst`, `exists_back_subst`). This is the
+  paper's remark that the principal solution of a piece is invariant under a
+  self-isomorphism up to renaming: the self-isomorphism turns the principal unifier into
+  another unifier of the same equations, which factors through the principal one.
 * **Acceptance.** So a reattachment of an accepted interaction is accepted, for every
   completion (`accepted_reattach`). Complementarity and partners descend from instances
   (the paper's Fact 2.3, `fact:F1`, item F31), and a solution of `ε` gives one of the
