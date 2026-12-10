@@ -12,6 +12,7 @@ import TranscendentalSyntax.Sources.Audit.Statements
 import TranscendentalSyntax.Sources.Audit.Witnesses
 import TranscendentalSyntax.Sources.Correspondence
 import TranscendentalSyntax.Sources.ES2022
+import TranscendentalSyntax.Sources.PrintedRoots
 import TranscendentalSyntax.Sources.Roots
 
 /-!
@@ -39,6 +40,13 @@ uncoloured.
 * So does **the thesis's §69.46** (p. 331), whose orthogonality counts classes
   (`not_corollary6946_one`, `not_corollary6946_roots`). Its premise, read over `Φa ⊎ Φb`, holds
   since no ray of `Φa` is dual to a ray of `Φb` (`noSharedRays_ab`).
+* **⊥R with the roots as printed** (`Test.printedRoots`, the old library's reading). `Φf` has the
+  variable `X`, but only in coloured rays, so its translated programme has no term
+  (`groundTerms_Φf`); `Φa` and `Φb` have no variable (`Ground.groundTerms`). So the union `Φf ⊎ Φa`
+  and its execution have ground terms (`groundTerms_union`, `groundTerms_ex`), and on these
+  constellations ⊥R as printed is ⊥R (`orthogonal_printedRoots_iff_roots`). The facts above hold
+  as printed (`orthogonal_printedRoots_left`, `not_orthogonal_printedRoots_right`), and so do both
+  failures (`not_corollary522_printedRoots`, `not_corollary6946_printedRoots`).
 -/
 
 namespace TranscendentalSyntax
@@ -221,6 +229,40 @@ theorem not_corollary6946_roots (r : Reading) : ¬ Corollary6946.{0, 0} Sym .opC
   fun h => not_orthogonal_roots_right r
     ((h Unit Unit Rest Φf Φa Φb allColours allColours_opClosed (noSharedRays_ab _)).mp
       (orthogonal_roots_left r))
+
+/-! ## ⊥R with the roots as printed -/
+
+/-- `Φf = [−c(X), +e(X)]` has a variable, but its translated programme has no term. -/
+theorem groundTerms_Φf : GroundTerms (programme Φf) :=
+  groundTerms_of_terms_eq_nil fun _ => rfl
+
+/-- `Φf ⊥ Φa ⊎ Φb` holds for ⊥R as printed, in both readings. -/
+theorem orthogonal_printedRoots_left (r : Reading) :
+    Orthogonal r .printedRoots allColours Φf (union Φa Φb) :=
+  (orthogonal_printedRoots_iff_roots groundTerms_Φf (ground_Φa.union ground_Φb).groundTerms).mpr
+    (orthogonal_roots_left r)
+
+/-- `Ex(Φf ⊎ Φa) ⊥ Φb` fails for ⊥R as printed, in both readings. -/
+theorem not_orthogonal_printedRoots_right (r : Reading) :
+    ¬ Orthogonal r .printedRoots allColours (ex (union Φf Φa) allColours) Φb := fun h =>
+  not_orthogonal_roots_right r
+    ((orthogonal_printedRoots_iff_roots
+      (groundTerms_ex (groundTerms_union groundTerms_Φf ground_Φa.groundTerms) allColours)
+      ground_Φb.groundTerms).mp h)
+
+/-- **ES2022's Corollary 5.22 fails for ⊥R as printed**, in both readings. -/
+theorem not_corollary522_printedRoots (r : Reading) :
+    ¬ Corollary522.{0, 0} Sym .opClosed r .printedRoots :=
+  fun h => not_orthogonal_printedRoots_right r
+    ((h Unit Unit Rest Φf Φa Φb allColours allColours_opClosed noSharedVariables_ab).mp
+      (orthogonal_printedRoots_left r))
+
+/-- **The thesis's §69.46 fails for ⊥R as printed**, in both readings, counts included. -/
+theorem not_corollary6946_printedRoots (r : Reading) :
+    ¬ Corollary6946.{0, 0} Sym .opClosed r .printedRoots :=
+  fun h => not_orthogonal_printedRoots_right r
+    ((h Unit Unit Rest Φf Φa Φb allColours allColours_opClosed (noSharedRays_ab _)).mp
+      (orthogonal_printedRoots_left r))
 
 end Adjunction
 

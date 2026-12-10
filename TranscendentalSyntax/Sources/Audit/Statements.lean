@@ -13,7 +13,8 @@ entries or on counts. A statement that chooses sets of colours does so among the
 closed under `op`, the paper's Choice 2 (`Selections.opClosed`). A statement over all selections
 implies the one over selections closed under `op` (`Lemma317.opClosed` and its companions), so a
 failure for the latter is a failure as printed. A statement with an orthogonality is stated for
-each of ES2022's three tests (`Test`), which it claims for all three.
+each test of `Test`: ES2022's three, for all of which it is claimed, and ⊥R with the roots as
+printed (`Test.printedRoots`), the old library's reading, kept for comparison.
 
 ES2022 (Eng and Seiller 2022), quoted with page:
 

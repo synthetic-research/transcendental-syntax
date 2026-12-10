@@ -1,6 +1,7 @@
 import TranscendentalSyntax.Sources.Audit.Constellations
 import TranscendentalSyntax.Sources.Correspondence
 import TranscendentalSyntax.Sources.ES2022
+import TranscendentalSyntax.Sources.PrintedRoots
 import TranscendentalSyntax.Sources.Roots
 import TranscendentalSyntax.Testing.Orthogonality
 
@@ -29,6 +30,9 @@ Read as follows.
   rays of the stars of `Φ`, listed once each (`ListsUncoloured`); the stars are renamed apart, the
   `n`-th by `slot n` (`roots`), since ES2022's stars each have their own variables. When
   infinitely many stars have uncoloured rays, no list exists, and ⊥R fails.
+* For comparison, `Test` has a fourth test, not ES2022's: ⊥R with the roots as printed
+  (`Test.printedRoots`, `printedRoots`), the uncoloured rays joined in order and not renamed, the
+  old library's reading (`Sources/PrintedRoots.lean`).
 * A pre-behaviour is a set of constellations indexed in one universe (`PreBehaviour`).
 
 What is proved:
@@ -42,7 +46,19 @@ What is proved:
   reading, is the library's test of the two translated programmes on the underlying symbols with
   structural maximality (`Testing/Orthogonality`, `Sources/Roots`): `orthogonal_fin_counts_iff`,
   `orthogonal_fin_entries_iff`, `orthogonal_one_counts_iff`, `orthogonal_one_entries_iff`,
-  `orthogonal_roots_counts_iff`, `orthogonal_roots_entries_iff`.
+  `orthogonal_roots_counts_iff`, `orthogonal_roots_entries_iff`. The last two go through a lemma
+  that reads `Ex_A(Φ₁ ⊎ Φ₂) = {s}` for any star `s` (`isSingleton_counts_iff`,
+  `isSingleton_entries_iff`).
+* **⊥R as printed is the library's**, likewise (`Orthogonal.PrintedRoots`,
+  `Orthogonal.PrintedRootsSets` of `Sources/PrintedRoots`): `orthogonal_printedRoots_counts_iff`,
+  `orthogonal_printedRoots_entries_iff`.
+* **The two readings of ⊥R agree when the terms are ground.** ES2022's roots as printed are the
+  library's printed roots of the translated programme (`printedRoots_map`); when the terms of the
+  translated programme are ground (`GroundTerms`), they are the roots renamed apart
+  (`printedRoots_eq_roots`). So on two constellations with ground terms, ⊥R as printed and ⊥R
+  renamed apart are equivalent, in each reading and for every selection
+  (`orthogonal_printedRoots_iff_roots`). Unions and executions of constellations with ground terms
+  have ground terms (`groundTerms_union`, `groundTerms_ex`).
 -/
 
 namespace TranscendentalSyntax
@@ -224,11 +240,36 @@ theorem listsUncoloured_iff (Φ : ι → Star Symbol) (L : List ι) :
   · rintro ⟨hn, hm⟩
     exact ⟨hn, fun i hi => hm i fun h => hi ((uncoloured_eq_nil_iff Φ i).mpr h)⟩
 
+/-- `Roots(Φ)` as printed, over a list of indices: the uncoloured rays of the stars at the indices,
+in order, not renamed. This is the old library's reading, kept for comparison
+(`Sources/PrintedRoots.lean`). -/
+def printedRoots (Φ : ι → Star Symbol) : List ι → Star Symbol
+  | [] => []
+  | i :: L => uncoloured (Φ i) ++ printedRoots Φ L
+
+/-- ES2022's roots as printed are the library's printed roots of the translated programme. -/
+theorem printedRoots_map (Φ : ι → Star Symbol) :
+    ∀ L : List ι,
+      (printedRoots Φ L).map Ray.toItem = _root_.TranscendentalSyntax.printedRoots (programme Φ) L
+  | [] => rfl
+  | i :: L => by
+    rw [printedRoots, _root_.TranscendentalSyntax.printedRoots_cons, List.map_append,
+      printedRoots_map Φ L, uncoloured_map]
+    rfl
+
+/-- **Ground agreement, for stars.** When the translated programme has ground terms, ES2022's roots
+as printed are the roots renamed apart. -/
+theorem printedRoots_eq_roots {Φ : ι → Star Symbol} (h : GroundTerms (programme Φ))
+    (L : List ι) : printedRoots Φ L = roots Φ L :=
+  (List.map_inj_right fun _ _ e => Ray.toItem_injective e).1 (by
+    rw [printedRoots_map, roots_map, _root_.TranscendentalSyntax.printedRoots_eq_roots h])
+
 end Roots
 
-/-! ## The three orthogonalities -/
+/-! ## The orthogonalities -/
 
-/-- The three tests of ES2022's Definition 5.1 (and of the thesis's §69.4). -/
+/-- The three tests of ES2022's Definition 5.1 (and of the thesis's §69.4), and ⊥R with the roots as
+printed, kept for comparison. -/
 inductive Test where
   /-- `⊥fin`: finitely many. -/
   | fin
@@ -236,14 +277,17 @@ inductive Test where
   | one
   /-- `⊥R`: the roots alone. -/
   | roots
+  /-- `⊥R` with the roots as printed (`printedRoots`): the uncoloured rays, not renamed apart. This
+  is the old library's reading of ⊥R, kept for comparison; it is not one of ES2022's tests. -/
+  | printedRoots
   deriving DecidableEq, Repr
 
 section Orthogonality
 
 variable [DecidableEq Symbol]
 
-/-- `Φ₁ ⊥_A Φ₂` (ES2022, Definition 5.1; thesis, §69.4), in a reading, for one of the three tests,
-on the execution `Ex_A(Φ₁ ⊎ Φ₂)`. -/
+/-- `Φ₁ ⊥_A Φ₂` (ES2022, Definition 5.1; thesis, §69.4), in a reading, for one of the tests, on
+the execution `Ex_A(Φ₁ ⊎ Φ₂)`. -/
 def Orthogonal {ι₁ : Type v₁} {ι₂ : Type v₂} (r : Reading) (t : Test) (A : Colour Symbol → Prop)
     (Φ₁ : ι₁ → Star Symbol) (Φ₂ : ι₂ → Star Symbol) : Prop :=
   match t with
@@ -251,6 +295,8 @@ def Orthogonal {ι₁ : Type v₁} {ι₂ : Type v₂} (r : Reading) (t : Test) 
   | .one => Single r (ex (union Φ₁ Φ₂) A)
   | .roots => ∃ L, ListsUncoloured (union Φ₁ Φ₂) L ∧
       IsSingleton r (ex (union Φ₁ Φ₂) A) (roots (union Φ₁ Φ₂) L)
+  | .printedRoots => ∃ L, ListsUncoloured (union Φ₁ Φ₂) L ∧
+      IsSingleton r (ex (union Φ₁ Φ₂) A) (printedRoots (union Φ₁ Φ₂) L)
 
 /-- A pre-behaviour (ES2022, Definition 5.10): a set of constellations, here those indexed by types
 of one universe. -/
@@ -403,23 +449,16 @@ theorem orthogonal_one_entries_iff (hA : OpClosed A) :
     rw [m.right_inv] at h₁
     exact (m.variant k).trans ((hall _ κ).trans h₁.symm)
 
-/-- **⊥R on counts is the library's `Orthogonal.Roots`.** -/
-theorem orthogonal_roots_counts_iff (hA : OpClosed A) :
-    Orthogonal .counts .roots A Φ₁ Φ₂ ↔
-      _root_.TranscendentalSyntax.Orthogonal.Roots (programme Φ₁) (programme Φ₂)
-        (underlyingSymbols A) .maximal := by
+/-- `Ex_A(Φ₁ ⊎ Φ₂) = {s}` on counts is the library's shape on counts at the clause of `s`: exactly
+one class, whose resolvent is a variant of it. -/
+theorem isSingleton_counts_iff (hA : OpClosed A) (s : Star Symbol) :
+    IsSingleton .counts (ex (union Φ₁ Φ₂) A) s ↔
+      _root_.TranscendentalSyntax.Execution.OneClassWith (Sum.elim (programme Φ₁) (programme Φ₂))
+        (underlyingSymbols A) .maximal (s.map Ray.toItem) := by
   have m := Execution.matching (Φ := union Φ₁ Φ₂) hA
-  show (∃ L, ListsUncoloured (union Φ₁ Φ₂) L ∧
-      IsSingleton .counts (ex (union Φ₁ Φ₂) A) (roots (union Φ₁ Φ₂) L)) ↔
-    ∃ L, ListsTerms (Sum.elim (programme Φ₁) (programme Φ₂)) L ∧
-      _root_.TranscendentalSyntax.Execution.RootsClass (Sum.elim (programme Φ₁) (programme Φ₂))
-        (underlyingSymbols A) .maximal L
-  rw [← programme_union]
-  refine exists_congr fun L => and_congr (listsUncoloured_iff _ L) ?_
-  rw [_root_.TranscendentalSyntax.Execution.rootsClass_iff,
+  rw [← programme_union, _root_.TranscendentalSyntax.Execution.oneClassWith_iff,
     _root_.TranscendentalSyntax.Execution.oneClass_iff]
-  unfold _root_.TranscendentalSyntax.Execution.RootsResolvent
-  rw [← roots_map]
+  unfold _root_.TranscendentalSyntax.Execution.OneResolventWith
   constructor
   · rintro ⟨k, hk, hv⟩
     refine ⟨⟨⟨m.toFun k⟩, fun κ κ' => ?_⟩,
@@ -437,21 +476,16 @@ theorem orthogonal_roots_counts_iff (hA : OpClosed A) :
       rw [m.right_inv] at h₁
       exact h₁.trans (hres _ (_root_.TranscendentalSyntax.Execution.rep_accepted _ _ _ κ))
 
-/-- **⊥R on entries is the library's `Orthogonal.RootsSets`.** -/
-theorem orthogonal_roots_entries_iff (hA : OpClosed A) :
-    Orthogonal .entries .roots A Φ₁ Φ₂ ↔
-      _root_.TranscendentalSyntax.Orthogonal.RootsSets (programme Φ₁) (programme Φ₂)
-        (underlyingSymbols A) .maximal := by
+/-- `Ex_A(Φ₁ ⊎ Φ₂) = {s}` on entries is the library's shape on sets at the clause of `s`: some
+accepted interaction, and the resolvent of each a variant of it. -/
+theorem isSingleton_entries_iff (hA : OpClosed A) (s : Star Symbol) :
+    IsSingleton .entries (ex (union Φ₁ Φ₂) A) s ↔
+      _root_.TranscendentalSyntax.Execution.OneResolventWith
+        (Sum.elim (programme Φ₁) (programme Φ₂)) (underlyingSymbols A) .maximal
+        (s.map Ray.toItem) := by
   have m := Execution.matching (Φ := union Φ₁ Φ₂) hA
-  show (∃ L, ListsUncoloured (union Φ₁ Φ₂) L ∧
-      IsSingleton .entries (ex (union Φ₁ Φ₂) A) (roots (union Φ₁ Φ₂) L)) ↔
-    ∃ L, ListsTerms (Sum.elim (programme Φ₁) (programme Φ₂)) L ∧
-      _root_.TranscendentalSyntax.Execution.RootsResolvent
-        (Sum.elim (programme Φ₁) (programme Φ₂)) (underlyingSymbols A) .maximal L
   rw [← programme_union]
-  refine exists_congr fun L => and_congr (listsUncoloured_iff _ L) ?_
-  unfold _root_.TranscendentalSyntax.Execution.RootsResolvent
-  rw [← roots_map]
+  unfold _root_.TranscendentalSyntax.Execution.OneResolventWith
   constructor
   · rintro ⟨⟨k⟩, hall⟩
     refine ⟨⟨_root_.TranscendentalSyntax.Execution.rep _ _ _ (m.toFun k),
@@ -465,7 +499,107 @@ theorem orthogonal_roots_entries_iff (hA : OpClosed A) :
     exact (m.variant k).trans
       (hres _ (_root_.TranscendentalSyntax.Execution.rep_accepted _ _ _ (m.toFun k)))
 
+/-- **⊥R on counts is the library's `Orthogonal.Roots`.** -/
+theorem orthogonal_roots_counts_iff (hA : OpClosed A) :
+    Orthogonal .counts .roots A Φ₁ Φ₂ ↔
+      _root_.TranscendentalSyntax.Orthogonal.Roots (programme Φ₁) (programme Φ₂)
+        (underlyingSymbols A) .maximal := by
+  show (∃ L, ListsUncoloured (union Φ₁ Φ₂) L ∧
+      IsSingleton .counts (ex (union Φ₁ Φ₂) A) (roots (union Φ₁ Φ₂) L)) ↔
+    ∃ L, ListsTerms (Sum.elim (programme Φ₁) (programme Φ₂)) L ∧
+      _root_.TranscendentalSyntax.Execution.RootsClass (Sum.elim (programme Φ₁) (programme Φ₂))
+        (underlyingSymbols A) .maximal L
+  refine exists_congr fun L => and_congr ?_ ?_
+  · rw [listsUncoloured_iff, programme_union]
+  · rw [isSingleton_counts_iff hA, roots_map, programme_union,
+      _root_.TranscendentalSyntax.Execution.rootsClass_iff_oneClassWith]
+
+/-- **⊥R on entries is the library's `Orthogonal.RootsSets`.** -/
+theorem orthogonal_roots_entries_iff (hA : OpClosed A) :
+    Orthogonal .entries .roots A Φ₁ Φ₂ ↔
+      _root_.TranscendentalSyntax.Orthogonal.RootsSets (programme Φ₁) (programme Φ₂)
+        (underlyingSymbols A) .maximal := by
+  show (∃ L, ListsUncoloured (union Φ₁ Φ₂) L ∧
+      IsSingleton .entries (ex (union Φ₁ Φ₂) A) (roots (union Φ₁ Φ₂) L)) ↔
+    ∃ L, ListsTerms (Sum.elim (programme Φ₁) (programme Φ₂)) L ∧
+      _root_.TranscendentalSyntax.Execution.RootsResolvent
+        (Sum.elim (programme Φ₁) (programme Φ₂)) (underlyingSymbols A) .maximal L
+  refine exists_congr fun L => and_congr ?_ ?_
+  · rw [listsUncoloured_iff, programme_union]
+  · rw [isSingleton_entries_iff hA, roots_map, programme_union,
+      _root_.TranscendentalSyntax.Execution.rootsResolvent_iff_oneResolventWith]
+
+/-- **⊥R as printed, on counts, is the library's `Orthogonal.PrintedRoots`.** -/
+theorem orthogonal_printedRoots_counts_iff (hA : OpClosed A) :
+    Orthogonal .counts .printedRoots A Φ₁ Φ₂ ↔
+      _root_.TranscendentalSyntax.Orthogonal.PrintedRoots (programme Φ₁) (programme Φ₂)
+        (underlyingSymbols A) .maximal := by
+  show (∃ L, ListsUncoloured (union Φ₁ Φ₂) L ∧
+      IsSingleton .counts (ex (union Φ₁ Φ₂) A) (printedRoots (union Φ₁ Φ₂) L)) ↔
+    ∃ L, ListsTerms (Sum.elim (programme Φ₁) (programme Φ₂)) L ∧
+      _root_.TranscendentalSyntax.Execution.OneClassWith (Sum.elim (programme Φ₁) (programme Φ₂))
+        (underlyingSymbols A) .maximal
+        (_root_.TranscendentalSyntax.printedRoots (Sum.elim (programme Φ₁) (programme Φ₂)) L)
+  refine exists_congr fun L => and_congr ?_ ?_
+  · rw [listsUncoloured_iff, programme_union]
+  · rw [isSingleton_counts_iff hA, printedRoots_map, programme_union]
+
+/-- **⊥R as printed, on entries, is the library's `Orthogonal.PrintedRootsSets`.** -/
+theorem orthogonal_printedRoots_entries_iff (hA : OpClosed A) :
+    Orthogonal .entries .printedRoots A Φ₁ Φ₂ ↔
+      _root_.TranscendentalSyntax.Orthogonal.PrintedRootsSets (programme Φ₁) (programme Φ₂)
+        (underlyingSymbols A) .maximal := by
+  show (∃ L, ListsUncoloured (union Φ₁ Φ₂) L ∧
+      IsSingleton .entries (ex (union Φ₁ Φ₂) A) (printedRoots (union Φ₁ Φ₂) L)) ↔
+    ∃ L, ListsTerms (Sum.elim (programme Φ₁) (programme Φ₂)) L ∧
+      _root_.TranscendentalSyntax.Execution.OneResolventWith
+        (Sum.elim (programme Φ₁) (programme Φ₂)) (underlyingSymbols A) .maximal
+        (_root_.TranscendentalSyntax.printedRoots (Sum.elim (programme Φ₁) (programme Φ₂)) L)
+  refine exists_congr fun L => and_congr ?_ ?_
+  · rw [listsUncoloured_iff, programme_union]
+  · rw [isSingleton_entries_iff hA, printedRoots_map, programme_union]
+
 end Library
+
+/-! ## The two readings of ⊥R agree on ground terms -/
+
+section Agreement
+
+variable [DecidableEq Symbol] {ι₁ : Type v₁} {ι₂ : Type v₂}
+
+omit [DecidableEq Symbol] in
+/-- A union of constellations with ground terms has ground terms. -/
+theorem groundTerms_union {Φ₁ : ι₁ → Star Symbol} {Φ₂ : ι₂ → Star Symbol}
+    (h₁ : GroundTerms (programme Φ₁)) (h₂ : GroundTerms (programme Φ₂)) :
+    GroundTerms (programme (union Φ₁ Φ₂)) := by
+  rw [programme_union]
+  exact h₁.sum_elim h₂
+
+/-- **The two readings of ⊥R agree when the terms are ground.** When the translated programmes of
+both constellations have ground terms, ⊥R with the roots as printed is ⊥R with the roots renamed
+apart, in each reading and for every selection. -/
+theorem orthogonal_printedRoots_iff_roots {r : Reading} {A : Colour Symbol → Prop}
+    {Φ₁ : ι₁ → Star Symbol} {Φ₂ : ι₂ → Star Symbol} (h₁ : GroundTerms (programme Φ₁))
+    (h₂ : GroundTerms (programme Φ₂)) :
+    Orthogonal r .printedRoots A Φ₁ Φ₂ ↔ Orthogonal r .roots A Φ₁ Φ₂ := by
+  have h := groundTerms_union h₁ h₂
+  show (∃ L, ListsUncoloured (union Φ₁ Φ₂) L ∧
+      IsSingleton r (ex (union Φ₁ Φ₂) A) (printedRoots (union Φ₁ Φ₂) L)) ↔
+    ∃ L, ListsUncoloured (union Φ₁ Φ₂) L ∧
+      IsSingleton r (ex (union Φ₁ Φ₂) A) (roots (union Φ₁ Φ₂) L)
+  simp only [printedRoots_eq_roots h]
+
+/-- **An execution keeps ground terms.** Each term of the actualisation of a diagram is a term of a
+star, renamed and substituted, so the stars of `Ex_A(Φ)` have ground terms when those of `Φ` have.
+-/
+theorem groundTerms_ex {ι : Type v} {Φ : ι → Star Symbol} (h : GroundTerms (programme Φ))
+    (A : Colour Symbol → Prop) : GroundTerms (programme (ex Φ A)) := by
+  intro κ
+  show (Clause.terms ((Diagram.actualisationWith _ _).map Ray.toItem)).Ground
+  rw [Diagram.actualisationWith_map]
+  exact groundTerms_resolventWith h _ _
+
+end Agreement
 
 end ES2022
 

@@ -35,7 +35,8 @@ the examples of `Examples/` compute.
   differs in both readings from one without (`not_same_of_accepted`).
 * **Tests.** ⊥fin and ⊥1 read, in each reading, the library's test of any programme that
   corresponds to the translated union (`orthogonal_fin_counts_iff_of` and its companions). ⊥R
-  implies ⊥1 (`Orthogonal.one_of_roots`), and holds when every class has a variant of the roots as
+  implies ⊥1, as does ⊥R with the roots as printed (`Orthogonal.one_of_roots`,
+  `Orthogonal.one_of_printedRoots`). ⊥R holds when every class has a variant of the roots as
   its resolvent, on sets (`orthogonal_roots_entries_of`) and, with one class, on counts
   (`orthogonal_roots_counts_of`). The roots have no literal (`rootsFrom_noLiteral`), so ⊥R fails in
   both readings when a class has a literal in its resolvent (`not_orthogonal_roots_of_literal`). A
@@ -280,6 +281,12 @@ theorem orthogonal_one_entries_iff_of (hA : OpClosed A) (hS : underlyingSymbols 
 
 /-- ⊥R implies ⊥1, in each reading. -/
 theorem Orthogonal.one_of_roots {r : Reading} (h : Orthogonal r .roots A Φ₁ Φ₂) :
+    Orthogonal r .one A Φ₁ Φ₂ := by
+  obtain ⟨_, -, h⟩ := h
+  exact h.single
+
+/-- ⊥R with the roots as printed implies ⊥1, in each reading. -/
+theorem Orthogonal.one_of_printedRoots {r : Reading} (h : Orthogonal r .printedRoots A Φ₁ Φ₂) :
     Orthogonal r .one A Φ₁ Φ₂ := by
   obtain ⟨_, -, h⟩ := h
   exact h.single

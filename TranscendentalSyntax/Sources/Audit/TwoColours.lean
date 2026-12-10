@@ -59,6 +59,14 @@ and §69.46 are refuted for the selections closed under `op`, which their printe
 (`noSharedVariables_of_ground`). For §69.46, read over `Φa ⊎ Φb`, no ray of `Φa` is dual to a ray
 of `Φb` (`noSharedRays_ab`).
 
+**⊥R with the roots as printed** (`Test.printedRoots`, the old library's reading). The witnesses
+have no variable, so they and the execution `Ex(Φf ⊎ Φa)` have ground terms (`Ground.groundTerms`,
+`groundTerms_ex`), and on them ⊥R as printed is ⊥R (`orthogonal_printedRoots_iff_roots`). So the
+facts above hold as printed (`orthogonal_printedRoots_left_entries`,
+`orthogonal_printedRoots_right_entries`, `not_orthogonal_printedRoots_staged`), and so do the four
+failures on sets (`not_lemma52_printedRoots_entries`, `not_lemma512_printedRoots_entries`,
+`not_corollary522_printedRoots_entries`, `not_corollary6946_printedRoots_entries`).
+
 Sources. The paper's Table `tab:audit`, rows of Lemma 5.2 ("`[+c, +d] ⊎ [−c]` against `[−c, −d]`:
 consumption, separated by ⊥R alone, on sets"), Corollary 5.22 ("`([+c, +d], [−c], [−c, −d])`:
 consumption") and §69.46 ("as for Cor. 5.22, except that `([+c], [−c], [−c])` separates the two
@@ -572,6 +580,54 @@ theorem not_corollary6946_fin_counts : ¬ Corollary6946.{0, 0} Sym .opClosed .co
   fun h => not_orthogonal_fin_right_counts
     ((h Unit Unit Unit Φf Φa Φb allColours allColours_opClosed (noSharedRays_ab _)).mpr
       orthogonal_fin_staged_counts)
+
+/-! ## ⊥R with the roots as printed -/
+
+/-- `(Φf ⊎ Φa) ⊥R Φb` holds on sets with the roots as printed. -/
+theorem orthogonal_printedRoots_left_entries :
+    Orthogonal .entries .printedRoots allColours (union Φf Φa) Φb :=
+  (orthogonal_printedRoots_iff_roots (ground_Φf.union ground_Φa).groundTerms
+    ground_Φb.groundTerms).mpr orthogonal_roots_left_entries
+
+/-- `Φf ⊥R Φa ⊎ Φb` holds on sets with the roots as printed. -/
+theorem orthogonal_printedRoots_right_entries :
+    Orthogonal .entries .printedRoots allColours Φf (union Φa Φb) :=
+  (orthogonal_printedRoots_iff_roots ground_Φf.groundTerms
+    (ground_Φa.union ground_Φb).groundTerms).mpr orthogonal_roots_right_entries
+
+/-- `Ex(Φf ⊎ Φa) ⊥R Φb` fails in both readings with the roots as printed. -/
+theorem not_orthogonal_printedRoots_staged (r : Reading) :
+    ¬ Orthogonal r .printedRoots allColours (ex (union Φf Φa) allColours) Φb := fun h =>
+  not_orthogonal_roots_staged r
+    ((orthogonal_printedRoots_iff_roots
+      (groundTerms_ex (ground_Φf.union ground_Φa).groundTerms allColours)
+      ground_Φb.groundTerms).mp h)
+
+/-- **ES2022's Lemma 5.2 fails for ⊥R as printed, on sets.** -/
+theorem not_lemma52_printedRoots_entries : ¬ Lemma52.{0, 0} Sym .entries .printedRoots :=
+  fun h => not_orthogonal_printedRoots_staged .entries
+    ((h (Unit ⊕ Unit) Unit (union Φf Φa) Φb noSharedVariables_left).mp
+      orthogonal_printedRoots_left_entries)
+
+/-- **ES2022's Lemma 5.12 fails for ⊥R as printed, on sets**, through `{[−c, −d]}^⊥`. -/
+theorem not_lemma512_printedRoots_entries : ¬ Lemma512.{0, 0} Sym .entries .printedRoots :=
+  not_lemma512 (Φ := union Φf Φa) (Φ' := Φb) fun h =>
+    not_orthogonal_printedRoots_staged .entries (h.mp orthogonal_printedRoots_left_entries)
+
+/-- **ES2022's Corollary 5.22 fails for ⊥R as printed, on sets**, for selections closed under
+`op`. -/
+theorem not_corollary522_printedRoots_entries :
+    ¬ Corollary522.{0, 0} Sym .opClosed .entries .printedRoots :=
+  fun h => not_orthogonal_printedRoots_staged .entries
+    ((h Unit Unit Unit Φf Φa Φb allColours allColours_opClosed noSharedVariables_ab).mp
+      orthogonal_printedRoots_right_entries)
+
+/-- **The thesis's §69.46 fails for ⊥R as printed, on sets.** -/
+theorem not_corollary6946_printedRoots_entries :
+    ¬ Corollary6946.{0, 0} Sym .opClosed .entries .printedRoots :=
+  fun h => not_orthogonal_printedRoots_staged .entries
+    ((h Unit Unit Unit Φf Φa Φb allColours allColours_opClosed (noSharedRays_ab _)).mp
+      orthogonal_printedRoots_right_entries)
 
 end TwoColours
 

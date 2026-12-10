@@ -1,8 +1,14 @@
 # Transcendental Syntax
 
-A Lean 4 library on stellar resolution, the reference calculus of Girard's transcendental syntax, written in plain mathematical language. Its core definitions can be read without knowing transcendental syntax: terms and substitution, literals and clauses, interactions between clauses, which interactions are complete, execution, and composition. The vocabulary of Girard and of Eng and Seiller appears in one directory, `Sources/`, which states the sources' definitions in their own words and relates them to the library's. The library depends on nothing beyond Lean itself.
+A Lean 4 library for transcendental syntax.
 
-The calculus is general: any symbols, any terms, and programmes indexed by any type. Its correspondence target is the objective fragment of Eng and Seiller's 2022 paper (ES2022: *Multiplicative linear logic from a resolution-based tile system*, arXiv:2207.08465v1), where a ray is uncoloured, or a colour applied to uncoloured terms. The design, its vocabulary and the decisions it records are in [`docs/reconstruction.md`](docs/reconstruction.md).
+A programme is a family of clauses. Clauses interact by linking complementary literals and unifying their arguments. Executing a programme collects the results of its complete interactions.
+
+The library studies when execution can be divided into stages and what information is lost in doing so.
+
+Stellar resolution (Eng and Seiller, 2022) serves as a reference calculus. Its definitions and their relationship to the library are studied in `Sources/`.
+
+The library is written in plain mathematical language. Its core definitions can be read without knowing transcendental syntax: terms and substitution, literals and clauses, interactions between clauses, which interactions are complete, execution, and composition. The vocabulary of Girard and of Eng and Seiller appears only in `Sources/`, which states the sources' definitions in their own words. The calculus is general: any symbols, any terms, and programmes indexed by any type. Its correspondence target is the objective fragment of Eng and Seiller's 2022 paper (ES2022: *Multiplicative linear logic from a resolution-based tile system*, arXiv:2207.08465v1), where a ray is uncoloured, or a colour applied to uncoloured terms. The library depends on nothing beyond Lean itself. The design, its vocabulary and the decisions it records are in [`docs/reconstruction.md`](docs/reconstruction.md); [its §1](docs/reconstruction.md#1-aim-and-scope) records that transcendental syntax is the programme and stellar resolution its reference calculus, not its boundary.
 
 ## The objects
 
