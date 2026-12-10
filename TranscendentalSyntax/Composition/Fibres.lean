@@ -22,7 +22,8 @@ declarations), for arbitrary pieces and for the two completions.
   * it is finite (`exists_list_of_expandClass_eq`): the reattachments move each link end to
     one of finitely many positions;
   * expansion is injective at `ε` exactly when (Rig^exact) holds at `ε`
-    (`expandClass_injectiveAt_iff`).
+    (`expandClass_injectiveAt_iff`), and one-to-one when (Rig^exact) holds at every accepted
+    interaction (`expandClass_injective_of_rigidAt`).
 
   The proof is the paper's: the isomorphism maps copies onto copies
   (`Composition/Injectivity.lean`), and its composite with the isomorphism of expansions
@@ -44,10 +45,34 @@ declarations), for arbitrary pieces and for the two completions.
     fails, or (Rig^exact) fails at a staged class (`count_failure_maximal`), and under closure
     (Rig^exact) fails at a staged class (`count_failure_closed`).
 
-The paper states Proposition 4.10 for its star bracketing, structural maximality on all
+Sources. This is the paper's Proposition 4.10 (`prop:split`, item F39 of its appendix on Lean
+declarations): "(1) Assume (Sep). Choosing one contraction of each union class gives an
+entry-preserving injection `U_η → S_η`, so `|U_η| ≤ |S_η|` for every entry `η`. (2) Assume (L1)
+and (L2). The fibre of `q` over the class of `exp(ε)` consists of the classes of the
+reattachments of `ε`, and is finite. So `q` is injective at `ε` if and only if (Rig^exact) holds
+at `ε`, and under (Rig) it is injective, so that `|S_η| ≤ |U_η|` for every entry `η`. (Sep) is
+not needed. (3) Hence, if `|U_η| > |S_η|`, then (Sep) fails; and if `|S_η| > |U_η|`, then (L1) or
+(L2) fails, or (Rig^exact) fails at a staged class with entry `η`." Union classes are the classes
+of the direct execution, staged classes those of the staged execution, `q` is expansion on
+classes (`expandClass`, `expandClosed`, `expandMaximal`), and an entry is a clause up to
+variants. The reattachment `ε^α` and (Rig^exact) are defined in the paragraph before the
+proposition; here they are `reattach` and `RigidAt` (`Composition/Conditions.lean`).
+* The proof of item 1 is the paper's: "If `con(δ₁) ≅ con(δ₂)`, then `δ₁ ≅ δ₂`, since isomorphic
+  diagrams have isomorphic expansions (Lemma 4.5(2), which uses no condition)", with Lemma 4.6,
+  item 3, `exp(con(δ)) ≅ δ` (`Isomorphic.expand`, `Contraction.iso`).
+* The proof of item 2 follows the paper's: "an isomorphism `exp(ε₁) → exp(ε₂)` maps the
+  copies, which are the blocks, onto copies of the same `δ_κ`; on each copy it is an
+  automorphism `α_v`, and it induces an isomorphism from `ε₁^α` to `ε₂`." The paper gets
+  finiteness from "A finite diagram has finitely many automorphisms"; here the reattachments
+  are counted by the positions they move link ends to.
+* Under (Rig), (Rig^exact) holds at every accepted interaction (`RigidAt.of_rigid`), so
+  expansion on classes is one-to-one by `expandClass_injective_of_rigidAt`; this is also
+  `expandClass_injective` (`Composition/Injectivity.lean`).
+
+The paper states the proposition for its star bracketing, structural maximality on all
 symbols. Its sizes `|U_η|` and `|S_η|` are cardinals of countable sets; here they are compared
-by injections. Under closure, expansion needs no condition, and `Private` plays the part of
-(Sep).
+by injections, and item 3 is read as: no injection one way. Under closure, expansion needs no
+condition, and `Private` plays the part of (Sep).
 -/
 
 namespace TranscendentalSyntax
@@ -253,6 +278,21 @@ theorem expandClass_injectiveAt_iff (hrep : ∀ k, (rep k).Admissible Ψ A)
   · intro hrig κ hκ
     obtain ⟨α, rfl⟩ := (expandClass_eq_iff hrep hexp hp hsol hAC hinj hε κ).1 hκ
     exact (Execution.mk_eq_mk_iff _ _).2 (hrig α)
+
+/-- Expansion on classes is one-to-one when (Rig^exact) holds at every accepted interaction
+over the staged programme. By `RigidAt.of_rigid`, (Rig) is such a case. -/
+theorem expandClass_injective_of_rigidAt (hrep : ∀ k, (rep k).Admissible Ψ A)
+    (hexp : ∀ ε : Interaction (ι' ⊕ K), ε.Accepted (staged Ψ' Ψ rep) C c →
+      (expand Ψ rep ε).Accepted (direct Ψ' Ψ) C c)
+    (hp : ExposedPieces Ψ rep A) (hsol : ∀ k, (rep k).Solvable Ψ) (hAC : ∀ x, A x → C x)
+    (hinj : ∀ k k', Isomorphic (rep k) (rep k') → k = k')
+    (hrig : ∀ ε : Interaction (ι' ⊕ K), ε.Accepted (staged Ψ' Ψ rep) C c → RigidAt Ψ rep ε) :
+    Function.Injective (expandClass hrep hexp) := by
+  intro κ₁ κ₂ h
+  induction κ₂ using Quotient.ind with
+  | _ ε =>
+    obtain ⟨ε, hε⟩ := ε
+    exact (expandClass_injectiveAt_iff hrep hexp hp hsol hAC hinj hε).2 (hrig ε hε) κ₁ h
 
 end Classes
 
