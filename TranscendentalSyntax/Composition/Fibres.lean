@@ -1,3 +1,4 @@
+import TranscendentalSyntax.Composition.Counting
 import TranscendentalSyntax.Composition.Injectivity
 import TranscendentalSyntax.Composition.Reattachment
 
@@ -31,11 +32,14 @@ declarations), for arbitrary pieces and for the two completions.
   classes of the direct execution to those of the staged execution (`contractRep`). It keeps
   resolvents up to variants, expansion inverts it (`expandClass_contractRep`), and it is
   one-to-one (`contractRep_injective`): isomorphic contractions have isomorphic expansions,
-  and the expansion of a contraction is isomorphic to the interaction.
+  and the expansion of a contraction is isomorphic to the interaction. Under structural
+  maximality it needs (Sep) only (`contractMaximal`, `exists_injective_contract_maximal`);
+  the section of expansion in `Composition/Counting.lean` needs (L1) and (L2) as well.
 * **Item 3, the direction of failure.** For the classes with a given resolvent up to
   variants (the paper's entry `η`):
   * if there is no injection from the direct classes to the staged ones, (Sep) fails
-    (`not_separated_of_count`), or under closure `Private` fails (`not_private_of_count`);
+    (`not_separated_of_count`), or under closure `Private` fails (`not_private_of_count`, from
+    the injection `exists_injective_with_closed` of `Composition/Counting.lean`);
   * if there is no injection from the staged classes to the direct ones, then (L1) or (L2)
     fails, or (Rig^exact) fails at a staged class (`count_failure_maximal`), and under closure
     (Rig^exact) fails at a staged class (`count_failure_closed`).
@@ -415,19 +419,6 @@ theorem expandClosed_contractClosed (hAC : ∀ x, A x → C x) (hpriv : Private 
     expandClosed hAC (contractClosed hAC hpriv κ) = κ :=
   expandClass_contractRep _ _ _ _ κ
 
-/-- **Proposition 4.10, item 1, closure, by resolvent.** Under `Private`, the classes of the
-direct execution with a given resolvent up to variants inject into those of the staged
-execution. -/
-theorem exists_injective_contract_closed (hAC : ∀ x, A x → C x) (hpriv : Private Ψ' A)
-    (η : Clause Symbol) :
-    ∃ f : {κ : Execution (direct Ψ' Ψ) C .closed //
-          Clause.Variant (Execution.resolvent _ C .closed κ) η} →
-        {κ : Execution (staged Ψ' Ψ (Execution.rep Ψ A .closed)) C .closed //
-          Clause.Variant (Execution.resolvent _ C .closed κ) η},
-      Function.Injective f :=
-  ⟨fun κ => ⟨contractClosed hAC hpriv κ.1, (resolvent_contractClosed hAC hpriv κ.1).trans κ.2⟩,
-    fun _ _ h => Subtype.ext (contractClosed_injective hAC hpriv (congrArg Subtype.val h))⟩
-
 /-- **Proposition 4.10, item 2, closure, by resolvent.** When (Rig^exact) holds at the
 representative of every staged class with a given resolvent up to variants, those classes
 inject into the classes of the direct execution with that resolvent. -/
@@ -459,7 +450,7 @@ theorem not_private_of_count (hAC : ∀ x, A x → C x) (η : Clause Symbol)
           Clause.Variant (Execution.resolvent _ C .closed κ) η},
       Function.Injective f) :
     ¬ Private Ψ' A :=
-  fun hpriv => h (exists_injective_contract_closed hAC hpriv η)
+  fun hpriv => h (exists_injective_with_closed hAC hpriv η)
 
 /-- **Proposition 4.10, item 3, closure.** If the staged classes with a given resolvent do not
 inject into the direct ones, then (Rig^exact) fails at the representative of one of them. -/
@@ -567,9 +558,12 @@ theorem exists_injective_contract_maximal (hsep : Separated Ψ' Ψ A) (η : Clau
           Clause.Variant (Execution.resolvent _ A .maximal κ) η} →
         {κ : Execution (staged Ψ' Ψ (Execution.rep Ψ A .maximal)) A .maximal //
           Clause.Variant (Execution.resolvent _ A .maximal κ) η},
-      Function.Injective f :=
-  ⟨fun κ => ⟨contractMaximal hsep κ.1, (resolvent_contractMaximal hsep κ.1).trans κ.2⟩,
-    fun _ _ h => Subtype.ext (contractMaximal_injective hsep (congrArg Subtype.val h))⟩
+      Function.Injective f := by
+  obtain ⟨f, hf, -⟩ := Readings.exists_injective_with
+    (F := Execution.resolvent (staged Ψ' Ψ (Execution.rep Ψ A .maximal)) A .maximal)
+    (F' := Execution.resolvent (direct Ψ' Ψ) A .maximal) (contractMaximal hsep)
+    (contractMaximal_injective hsep) (resolvent_contractMaximal hsep) η
+  exact ⟨f, hf⟩
 
 /-- **Proposition 4.10, item 2, structural maximality, by resolvent.** Under (L1) and (L2), when
 (Rig^exact) holds at the representative of every staged class with a given resolvent up to
