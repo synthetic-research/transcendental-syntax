@@ -58,6 +58,8 @@ import TranscendentalSyntax.Composition.Hiding.PreExecution
 import TranscendentalSyntax.Composition.Hiding.Rigidity
 import TranscendentalSyntax.Examples.EnrichedLabels
 import TranscendentalSyntax.Composition.Injectivity
+import TranscendentalSyntax.Composition.Reattachment
+import TranscendentalSyntax.Composition.Fibres
 import TranscendentalSyntax.Composition.Counting
 import TranscendentalSyntax.Composition.Rigidity
 import TranscendentalSyntax.Composition.FiniteCase
