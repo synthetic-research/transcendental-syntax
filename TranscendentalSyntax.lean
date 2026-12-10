@@ -13,6 +13,7 @@ import TranscendentalSyntax.Interactions.Connectivity
 import TranscendentalSyntax.Interactions.Slots
 import TranscendentalSyntax.Interactions.Invariance
 import TranscendentalSyntax.Interactions.Transfer
+import TranscendentalSyntax.Interactions.VariableArguments
 import TranscendentalSyntax.Execution.Completion
 import TranscendentalSyntax.Execution.Execution
 import TranscendentalSyntax.Execution.Invariance
@@ -37,6 +38,7 @@ import TranscendentalSyntax.Examples.Shapes
 import TranscendentalSyntax.Examples.Cycles
 import TranscendentalSyntax.Examples.Eligibility
 import TranscendentalSyntax.Examples.WitnessSymmetry
+import TranscendentalSyntax.Examples.WitnessSymmetryBySymbols
 import TranscendentalSyntax.Examples.StagingBySymbols
 import TranscendentalSyntax.Sources.MLL
 import TranscendentalSyntax.Sources.RankedTerms
