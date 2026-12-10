@@ -110,7 +110,7 @@ def rename (r : Nat → Nat) (t : PortTuple Port Symbol) : PortTuple Port Symbol
 theorem rename_id (t : PortTuple Port Symbol) : rename id t = t := by
   funext p
   cases h : t p with
-  | none => rfl
+  | none => simp [rename, h]
   | some x => simp [rename, h, Item.rename_id_alpha]
 
 theorem rename_comp (r s : Nat → Nat) (t : PortTuple Port Symbol) :
