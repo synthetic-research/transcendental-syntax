@@ -33,7 +33,8 @@ kept, and the second stage is closed on `{c, e}` (`Examples.cAndE`). In the nota
   the literals of `G` must be linked too, and they have no partner. The first stage has no class
   (`DropOut.First.allClosed_not_accepted`), so the staged programme corresponds to `[−e]` alone
   (`DropOut.AllStaged.staged`), whose literal must be linked and has no partner. So the two
-  executions agree on counts (`DropOut.allClosed_sameCounts`), and so on sets.
+  executions agree on counts (`DropOut.allClosed_sameCounts`), and so on sets
+  (`Execution.SameCounts.sameResolvents`).
 
 **Why closure has no drop-out.** Under structural maximality the staged execution gains the
 resolvent `[−e]`, so the two executions differ on sets (`DropOut.not_sameResolvents`): `K`, which
@@ -51,7 +52,7 @@ as well (`Interaction.stuckClause_not_mem_instances_closed`). The design note,
 `docs/reconstruction.md`, §4.2, item 1: structural maximality's requirement shrinks when the
 clauses that carry a required literal's partners "produce no first-stage class (drop-out)", while
 closure's "depends only on symbols and survives staging". The computation under closure is the
-first hand computation of the scope audit's entry C1 (`docs/scope-audit.md`). The paper's nullary
+first hand computation of item C1 of the scope audit (`docs/scope-audit.md`). The paper's nullary
 colours are literals here, whose argument is the constant `nil`.
 -/
 

@@ -41,15 +41,16 @@ where they have no partner, so the clause occurs in no class of the first stage,
 have contributed is lost: here `[+c]`, whose only partner is the `−c` of `Ψ'`, and with it the
 direct class that links the two. Structural maximality requires only the literals that have a
 partner in the part being executed, so it does not require these in the first stage, and the clause
-passes through: here `[+c]` alone is a class of the first stage, and links in the second.
+can pass through: here `[+c]` alone is a class of the first stage, and links in the second.
 
 **The mirror of lost eligibility.** Structural maximality recomputes its requirement on the part
 being executed; closure does not. In lost eligibility (`Examples/Eligibility.lean`,
 `Examples/Consumption.lean`, `Examples/DropOut.lean`), the requirement recomputed on the staged
-programme drops literals that the direct programme requires, and structural maximality gains
-resolvents, which closure never does (`Staging.exists_variant_direct_closed`). Here the requirement
-recomputed on the part executed first drops literals whose partners lie in the second part, which
-closure keeps requiring, and closure loses a resolvent that structural maximality keeps.
+programme drops literals that the direct programme requires, and the staged execution gains
+resolvents under structural maximality, which it never does under closure
+(`Staging.exists_variant_direct_closed`). Here the requirement recomputed on the part executed first
+drops literals whose partners lie in the second part, which closure keeps requiring, and closure
+loses a resolvent that structural maximality keeps.
 
 The example on sets of `Examples/ClosedCompetition.lean` (`Competition.OnSets`) also loses links
 across the parts under closure, mixed with competition. There each clause of `Ψ` has partners in
@@ -58,13 +59,14 @@ resolvents `[d]` and `[a]` only: the direct classes that link a clause of `Ψ` t
 resolvents `[]` and `[d, a]`, have no staged counterpart. Here `[+c]` has no partner in `Ψ` at all,
 so nothing competes for it, and the loss is isolated.
 
-Sources. The paper's examples of loss under staging (Examples 3.4 and 3.5) are under structural
-maximality; this one is not in the paper. It belongs to the account of information loss of the
-design note, `docs/reconstruction.md`, §4.2, item 1, where closure's requirement "depends only on
-symbols and survives staging" and structural maximality's "is recomputed on resolvents". As the
-paper reports Maestracci's second staging law (Section 7.1), the law assumes that no edge of colour
-in `C` of the dependency graph joins `Φ` and `Φ'`; here an edge of colour `c` joins `[+c]` and
-`[−c]`. The paper's nullary colours are literals here, whose argument is the constant `nil`.
+Sources. The paper studies its mechanisms of loss (Section 3.2, `sec:mechanisms`: competition, lost
+eligibility and witness symmetry) under structural maximality; this example is not among them. It
+belongs to the account of information loss of the design note, `docs/reconstruction.md`, §4.2,
+item 1, where closure's requirement "depends only on symbols and survives staging" and structural
+maximality's "is recomputed on resolvents". As the paper reports Maestracci's second staging law
+(Section 7.1), the law assumes that no edge of colour in `C` of the dependency graph joins `Φ` and
+`Φ'`; here an edge of colour `c` joins `[+c]` and `[−c]`. The paper's nullary colours are literals
+here, whose argument is the constant `nil`.
 -/
 
 namespace TranscendentalSyntax

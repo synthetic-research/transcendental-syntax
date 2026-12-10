@@ -45,7 +45,7 @@ the paper's saturation is structural maximality. The design note, `docs/reconstr
 item 1: structural maximality's requirement shrinks when a required literal's "partners are linked
 in the first stage (consumption)", and "Competition, where each occurrence is used once, belongs to
 interaction itself and remains under closure." The computation under closure is the second hand
-computation of the scope audit's entry C1 (`docs/scope-audit.md`). The paper's nullary colours are
+computation of item C1 of the scope audit (`docs/scope-audit.md`). The paper's nullary colours are
 literals here, whose argument is the constant `nil`.
 -/
 
