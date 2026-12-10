@@ -185,6 +185,20 @@ noncomputable def restrictPrivateIso (O : Outer B) (P : Outer D)
     (iso_preservesBlocks O P A hO hP f hn hc)
     (iso_preservesBlocks P O A hP hO f.symm hm hd) hn hm i
 
+/-- The outer assignments derived from private links are mutually inverse.
+No independent block permutation is supplied by the caller. -/
+theorem isoBlock_inverse (O : Outer B) (P : Outer D)
+    (A : Symbol → Prop) (hO : Separates O A) (hP : Separates P A)
+    (f : Iso (expand O) (expand P))
+    (hn : ∀ i, 0 < (B i).family.size) (hc : ∀ i, (B i).Connected)
+    (hm : ∀ j, 0 < (D j).family.size) (hd : ∀ j, (D j).Connected) :
+    (∀ i, isoBlock P O f.symm hm (isoBlock O P f hn i) = i) ∧
+      (∀ j, isoBlock O P f hn (isoBlock P O f.symm hm j) = j) :=
+  Family.BlockMap.block_inverse f.familyIso (isoBlock O P f hn)
+    (isoBlock P O f.symm hm)
+    (iso_preservesBlocks O P A hO hP f hn hc)
+    (iso_preservesBlocks P O A hP hO f.symm hm hd) hn hm
+
 end Blocks
 
 end Symmetric.Presentation
