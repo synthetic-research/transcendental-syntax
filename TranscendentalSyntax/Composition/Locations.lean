@@ -23,7 +23,9 @@ item of its resolvent at the place of an unlinked literal `r` is `r` renamed
 * **(Inst)** (`Staging.KeepsEachPartner`), for any pieces admissible on `A`, when the first part
   is located on `A` and on the second-stage symbols `C` (`Located.keepsEachPartner`). A literal
   whose argument has at most one variable stays complementary to its partners when renamed by any
-  map (`Literal.Complementary.rename_left`).
+  map (`Literal.Complementary.rename_left`). When both parts are located on `C`, (Inst) holds for
+  any pieces (`Located.keepsEachPartner_direct`): every instance of a literal with a symbol of `C`
+  has a common instance with each literal of the other part with the other sign and its symbol.
 * **Semantic separation** (`Staging.OnlyRenames P A B`, a hypothesis of the staging results of
   `Composition/RenamingStages.lean`) when `P` is located on `A` and on `B`
   (`Located.onlyRenames`).
@@ -321,6 +323,27 @@ theorem keepsEachPartner {Ψ' : ι' → Clause Symbol} {Ψ : ι → Clause Symbo
   rw [hg] at ha
   obtain rfl := Item.literal.inj (Option.some.inj ha)
   exact hrs.rename_left (hC.literal_atMostOneVariable hr hCr) g
+
+/-- **Locatedness of the union gives (Inst) for any pieces.** If both parts are located on `C`,
+the item of any piece's resolvent at the place of an unlinked literal `r` with a symbol of `C` is
+an instance of `r`, and a literal `s` of `Ψ'` complementary to `r` has the symbol of `r`. So the
+arguments of `r` and `s` are renamings of one pattern, which has at most one variable, and every
+instance of `r` has a common instance with `s`. -/
+theorem keepsEachPartner_direct {Ψ' : ι' → Clause Symbol} {Ψ : ι → Clause Symbol}
+    {rep : K → Interaction ι} {C : Symbol → Prop} (hC : Located L (Staging.direct Ψ' Ψ) C) :
+    Staging.KeepsEachPartner Ψ' Ψ rep C := by
+  intro k p u r a hu hr ha hCr j q s hs hrs
+  have hres := Staging.getElem?_resolventWith_literal (μ := ((rep k).unifier Ψ).getD .var) hu hr
+  have ha' := Item.literal.inj (Option.some.inj (ha.symm.trans hres))
+  subst ha'
+  obtain ⟨i, -, hi⟩ := item_eq_some.1 (literal_eq_some.1 hr)
+  obtain ⟨g, -, hg⟩ := hC (.inr i) u.pos r hi hCr
+  obtain ⟨g', -, hg'⟩ := hC (.inl j) q s hs (hrs.2.1 ▸ hCr)
+  refine ⟨hrs.1, hrs.2.1, Term.var, fun _ => ((rep k).unifier Ψ).getD .var
+    (slot u.inst (g ((L.pattern r.symbol).vars.headD 0))), ?_⟩
+  show (r.arg.subst _).subst Term.var = s.arg.subst _
+  rw [Term.subst_id, hg, hg', Term.subst_rename, Term.subst_rename, ← hrs.2.1]
+  exact ((L.atMostOneVariable r.symbol).subst_eq _).symm
 
 /-- **Locatedness gives semantic separation** (`Staging.OnlyRenames`): if `P` is located on `A`
 and on `B`, executing `A` renames each unlinked literal with a symbol of `B` by an injective map
