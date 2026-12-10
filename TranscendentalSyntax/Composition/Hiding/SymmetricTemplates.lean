@@ -68,7 +68,7 @@ structure Groupoid (C : Type u) where
 namespace Groupoid
 
 private theorem discreteHom_eq {C : Type u} {c d : C}
-    (a b : {x : Unit // c = d}) : a = b := by
+    (a b : {_x : Unit // c = d}) : a = b := by
   cases a with
   | mk x hx =>
     cases b with
@@ -80,7 +80,7 @@ private theorem discreteHom_eq {C : Type u} {c d : C}
 /-- The discrete groupoid preserves the identity of indices, even when
 distinct indices carry equal decorated clauses. -/
 def discrete (C : Type u) : Groupoid.{u, 0} C where
-  hom c d := {x : Unit // c = d}
+  hom c d := {_x : Unit // c = d}
   id _ := ⟨(), rfl⟩
   comp h k := ⟨(), h.property.trans k.property⟩
   inv h := ⟨(), h.property.symm⟩
