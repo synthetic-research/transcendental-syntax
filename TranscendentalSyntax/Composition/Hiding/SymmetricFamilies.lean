@@ -64,21 +64,24 @@ def comp (f : Map G D E) (g : Map G E J) : Map G D J where
   atVertex i := G.comp (f.atVertex i) (g.atVertex (f.vertex i))
 
 theorem id_comp (f : Map G D E) : (id G D).comp f = f := by
-  apply eq_of_parts rfl
-  intro i
-  exact heq_of_eq (G.id_comp (f.atVertex i))
+  apply eq_of_parts
+  · rfl
+  · intro i
+    exact heq_of_eq (G.id_comp (f.atVertex i))
 
 theorem comp_id (f : Map G D E) : f.comp (id G E) = f := by
-  apply eq_of_parts rfl
-  intro i
-  exact heq_of_eq (G.comp_id (f.atVertex i))
+  apply eq_of_parts
+  · rfl
+  · intro i
+    exact heq_of_eq (G.comp_id (f.atVertex i))
 
 theorem comp_assoc (f : Map G D E) (g : Map G E J) (h : Map G J K) :
     (f.comp g).comp h = f.comp (g.comp h) := by
-  apply eq_of_parts rfl
-  intro i
-  exact heq_of_eq (G.assoc (f.atVertex i) (g.atVertex (f.vertex i))
-    (h.atVertex (g.vertex (f.vertex i))))
+  apply eq_of_parts
+  · rfl
+  · intro i
+    exact heq_of_eq (G.assoc (f.atVertex i) (g.atVertex (f.vertex i))
+      (h.atVertex (g.vertex (f.vertex i))))
 
 end Map
 
