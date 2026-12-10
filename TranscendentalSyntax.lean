@@ -22,6 +22,7 @@ import TranscendentalSyntax.Execution.Covers
 import TranscendentalSyntax.Execution.Rigidity
 import TranscendentalSyntax.Examples.Instantiation
 import TranscendentalSyntax.Examples.Loop
+import TranscendentalSyntax.Examples.Classes
 import TranscendentalSyntax.Sources.MLL
 import TranscendentalSyntax.Sources.RankedTerms
 import TranscendentalSyntax.Sources.ES2022

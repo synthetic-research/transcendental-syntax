@@ -1,0 +1,374 @@
+import TranscendentalSyntax.Execution.Invariance
+import TranscendentalSyntax.Execution.Trees
+import TranscendentalSyntax.Interactions.Transfer
+
+/-!
+# Counting the classes of an example
+
+Tools for the worked examples of `Examples/`, which count the classes of an execution that have a
+given resolvent and identify them up to isomorphism.
+
+* **Lists of classes** (`Execution.ListsClasses P A c E L`): the accepted interactions of the list
+  `L` represent, each exactly once, the classes of the execution of `P` on `A` with the completion
+  `c` whose resolvent satisfies `E`. Two such lists have the same length
+  (`Execution.ListsClasses.length_eq`). So "exactly `n` classes with resolvent `η`" is the existence
+  of such a list of length `n` for `E = (Clause.Variant · η)`, and "exactly `n` classes" the case
+  `E = fun _ => True` (`Execution.ListsClasses.oneClass` relates `n = 1` to `Execution.OneClass`).
+  A list for a weaker property restricts to one for a stronger property that is invariant under
+  variants (`Execution.ListsClasses.restrict`).
+* **The class of a representative.** A class whose representative is isomorphic to an accepted
+  interaction is the class of that interaction (`Execution.eq_mk_of_isomorphic`).
+* **Ground clauses** (`Clause.Ground`): no substitution changes them, and a clause is a variant of a
+  ground clause exactly when it is a permutation of it (`Clause.variant_iff_perm_of_ground`).
+* **Resolvents without literals.** A variant of a clause without literals has none
+  (`Clause.Variant.noLiteral`). When a resolvent has no literal, every occurrence that holds a
+  literal is linked (`Interaction.mem_endpoints_of_noLiteral`), and an interaction that links every
+  literal is complete for every completion (`Interaction.complete_of_linked`).
+* **Items of a resolvent.** Each item of a resolvent is shown by an unlinked occurrence
+  (`Interaction.mem_resolventWith`), and an occurrence holding a term is never linked in an
+  admissible interaction (`Interaction.Admissible.not_mem_endpoints_of_term`).
+* **Links.** An occurrence that is an end of a link is linked to some occurrence
+  (`Interaction.exists_linked_of_mem_endpoints`), and with disjoint links to only one
+  (`Interaction.Linked.eq_of_linked`). Under a solution, linked arguments are equal
+  (`Interaction.Linked.subst_eq`).
+* **Closed sets of instances.** A set of instances that each link enters exactly when it leaves
+  contains every instance of a connected interaction once it contains one
+  (`Interaction.mem_of_closed`). An interaction without links has one instance
+  (`Interaction.length_eq_one_of_links_nil`).
+* **Isomorphisms from a list of instances** (`Interaction.isomorphic_of_instances`): to show that
+  an interaction `δ₀` with `k` instances is isomorphic to `δ`, it suffices to list `k` distinct
+  instances of `δ` that cover it, with the labels of those of `δ₀`, such that the links of `δ₀`
+  go to links of `δ` and every link of `δ` comes from one of `δ₀`.
+
+No source statement is proved here.
+-/
+
+namespace TranscendentalSyntax
+
+universe u v
+
+variable {ι : Type u} {Symbol : Type v}
+
+/-! ## Lists of length two -/
+
+/-- **In a list of length two that contains two different elements, every element is one of
+them.** -/
+theorem List.eq_or_eq_of_length_eq_two {α : Type _} {l : List α} (hl : l.length = 2)
+    {x y z : α} (hx : x ∈ l) (hy : y ∈ l) (hxy : x ≠ y) (hz : z ∈ l) : z = x ∨ z = y := by
+  match l, hl with
+  | [p, q], _ =>
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at hx hy hz
+    rcases hx with rfl | rfl <;> rcases hy with rfl | rfl <;> rcases hz with rfl | rfl <;>
+      simp_all
+
+/-! ## Ground clauses and clauses without literals -/
+
+namespace Clause
+
+/-- A clause is *ground* when no substitution changes it. -/
+def Ground (η : Clause Symbol) : Prop :=
+  ∀ ρ : Nat → Term Symbol, η.subst ρ = η
+
+/-- **A clause is a variant of a ground clause exactly when it is a permutation of it.** -/
+theorem variant_iff_perm_of_ground {r η : Clause Symbol} (hη : η.Ground) :
+    Variant r η ↔ r.Perm η := by
+  refine ⟨fun h => ?_, Variant.of_perm⟩
+  obtain ⟨ρ, hρ⟩ := h.2
+  rw [hη ρ] at hρ
+  exact hρ.symm
+
+/-- A clause *has no literal* when each of its items is a term. -/
+def NoLiteral (r : Clause Symbol) : Prop :=
+  ∀ x ∈ r, x.literal? = none
+
+/-- **A variant of a clause with no literal has no literal.** -/
+theorem Variant.noLiteral {r η : Clause Symbol} (h : Variant r η) (hη : η.NoLiteral) :
+    r.NoLiteral := by
+  obtain ⟨ρ, hρ⟩ := h.2
+  intro x hx
+  have hx' : x ∈ η.map (Item.subst ρ) := hρ.symm.subset hx
+  obtain ⟨y, hy, rfl⟩ := List.mem_map.1 hx'
+  rw [Item.literal?_subst, hη y hy]
+  rfl
+
+end Clause
+
+/-! ## Lists of classes -/
+
+namespace Execution
+
+/-- **The classes with a given property of the resolvent, listed once each.** The accepted
+interactions of `L` have resolvents with the property `E`, no two of them are isomorphic, and every
+accepted interaction whose resolvent has the property `E` is isomorphic to one of them. So `L` has
+one member in each class of the execution of `P` on `A` with the completion `c` whose resolvent has
+the property `E`. -/
+structure ListsClasses [DecidableEq Symbol] (P : ι → Clause Symbol) (A : Symbol → Prop)
+    (c : Completion) (E : Clause Symbol → Prop) (L : List (Interaction ι)) : Prop where
+  accepted : ∀ δ ∈ L, δ.Accepted P A c
+  resolvent : ∀ δ ∈ L, E (δ.resolvent P)
+  pairwise : L.Pairwise fun δ δ' => ¬ Interaction.Isomorphic δ δ'
+  complete : ∀ δ : Interaction ι, δ.Accepted P A c → E (δ.resolvent P) →
+    ∃ δ' ∈ L, Interaction.Isomorphic δ δ'
+
+variable [DecidableEq Symbol] {P : ι → Clause Symbol} {A : Symbol → Prop} {c : Completion}
+  {E : Clause Symbol → Prop}
+
+theorem ListsClasses.length_le {L L' : List (Interaction ι)} (h : ListsClasses P A c E L)
+    (h' : ListsClasses P A c E L') : L.length ≤ L'.length := by
+  have hex : ∀ i, i < L.length → ∃ j, j < L'.length ∧
+      ∀ δ δ', L[i]? = some δ → L'[j]? = some δ' → Interaction.Isomorphic δ δ' := by
+    intro i hi
+    have hmem : L[i] ∈ L := List.getElem_mem hi
+    obtain ⟨δ', hδ', hiso⟩ := h'.complete _ (h.accepted _ hmem) (h.resolvent _ hmem)
+    obtain ⟨j, hj, rfl⟩ := List.getElem_of_mem hδ'
+    refine ⟨j, hj, fun δ₁ δ₂ h₁ h₂ => ?_⟩
+    rw [List.getElem?_eq_getElem hi, Option.some.injEq] at h₁
+    rw [List.getElem?_eq_getElem hj, Option.some.injEq] at h₂
+    subst h₁ h₂
+    exact hiso
+  let f : Nat → Nat := fun i => if hi : i < L.length then Classical.choose (hex i hi) else 0
+  have hf : ∀ i (hi : i < L.length), f i < L'.length ∧ ∀ δ δ', L[i]? = some δ →
+      L'[f i]? = some δ' → Interaction.Isomorphic δ δ' := by
+    intro i hi
+    simp only [f, hi, ↓reduceDIte]
+    exact Classical.choose_spec (hex i hi)
+  refine le_of_injective_below f (fun i hi => (hf i hi).1) fun i hi i' hi' hii' => ?_
+  have hlt := (hf i hi).1
+  have hδ' : L'[f i]? = some L'[f i] := List.getElem?_eq_getElem hlt
+  have e₁ := (hf i hi).2 L[i] L'[f i] (List.getElem?_eq_getElem hi) hδ'
+  have e₂ := (hf i' hi').2 L[i'] L'[f i] (List.getElem?_eq_getElem hi') (by rw [← hii']; exact hδ')
+  have hiso : Interaction.Isomorphic L[i] L[i'] := e₁.trans e₂.symm
+  have hpw := List.pairwise_iff_getElem.1 h.pairwise
+  rcases Nat.lt_trichotomy i i' with hlt' | heq | hgt
+  · exact absurd hiso (hpw i i' hi hi' hlt')
+  · exact heq
+  · exact absurd hiso.symm (hpw i' i hi' hi hgt)
+
+/-- **Two lists of the classes with a property have the same length**: the number of such classes
+is well defined. -/
+theorem ListsClasses.length_eq {L L' : List (Interaction ι)} (h : ListsClasses P A c E L)
+    (h' : ListsClasses P A c E L') : L.length = L'.length :=
+  Nat.le_antisymm (h.length_le h') (h'.length_le h)
+
+/-- A list of all classes with one member is exactly one class. -/
+theorem ListsClasses.oneClass {δ : Interaction ι} (h : ListsClasses P A c (fun _ => True) [δ]) :
+    OneClass P A c := by
+  refine ⟨δ, h.accepted δ (List.mem_singleton_self δ), fun δ' hδ' => ?_⟩
+  obtain ⟨δ'', hδ'', hiso⟩ := h.complete δ' hδ' trivial
+  rw [List.mem_singleton] at hδ''
+  subst hδ''
+  exact hiso.symm
+
+/-- **Restricting a list of classes.** From a list of the classes with a property `E`, the sublist
+of those with a stronger property `E'` that is invariant under variants lists the classes with
+`E'`. -/
+theorem ListsClasses.restrict {L L' : List (Interaction ι)} (h : ListsClasses P A c E L)
+    {E' : Clause Symbol → Prop} (hE' : ∀ r r', Clause.Variant r r' → E' r → E' r')
+    (hEE' : ∀ r, E' r → E r) (hsub : L'.Sublist L) (hin : ∀ δ ∈ L', E' (δ.resolvent P))
+    (hout : ∀ δ ∈ L, E' (δ.resolvent P) → δ ∈ L') : ListsClasses P A c E' L' where
+  accepted δ hδ := h.accepted δ (hsub.subset hδ)
+  resolvent := hin
+  pairwise := h.pairwise.sublist hsub
+  complete δ hδ hE := by
+    obtain ⟨δ', hδ', ⟨e⟩⟩ := h.complete δ hδ (hEE' _ hE)
+    exact ⟨δ', hout δ' hδ' (hE' _ _ (e.resolvent_variant P) hE), ⟨e⟩⟩
+
+omit [DecidableEq Symbol] in
+/-- **The class of a representative.** If the representative of a class is isomorphic to an
+accepted interaction, the class is the class of that interaction. -/
+theorem eq_mk_of_isomorphic {κ : Execution P A c} {δ : Interaction ι} (h : δ.Accepted P A c)
+    (hiso : Interaction.Isomorphic (rep P A c κ) δ) : κ = mk P A c δ h := by
+  have hκ : κ = mk P A c (rep P A c κ) (rep_accepted P A c κ) := (mk_out P A c κ).symm
+  rw [hκ]
+  exact (mk_eq_mk_iff _ _).2 hiso
+
+end Execution
+
+/-! ## Interactions -/
+
+namespace Interaction
+
+open FiniteUnification
+
+/-! ### Items of a resolvent and literals that must be linked -/
+
+/-- **Each item of a resolvent is shown by an unlinked occurrence.** -/
+theorem mem_resolventWith {P : ι → Clause Symbol} {δ : Interaction ι} {μ : Nat → Term Symbol}
+    {x : Item Symbol} :
+    x ∈ δ.resolventWith P μ ↔ ∃ o ∈ δ.unlinked P, ∃ y, δ.item P o = some y ∧
+      x = (y.rename (slot o.inst)).subst μ := by
+  unfold resolventWith
+  rw [List.mem_filterMap]
+  constructor
+  · rintro ⟨o, ho, h⟩
+    obtain ⟨y, hy, rfl⟩ := Option.map_eq_some_iff.1 h
+    exact ⟨o, ho, y, hy, rfl⟩
+  · rintro ⟨o, ho, y, hy, rfl⟩
+    exact ⟨o, ho, by rw [hy]; rfl⟩
+
+/-- **When a resolvent has no literal, every occurrence that holds a literal is linked.** -/
+theorem mem_endpoints_of_noLiteral {P : ι → Clause Symbol} {δ : Interaction ι}
+    {μ : Nat → Term Symbol} (h : (δ.resolventWith P μ).NoLiteral) {o : Occurrence}
+    {a : Literal Symbol} (ho : δ.literal P o = some a) : o ∈ δ.endpoints := by
+  refine Classical.byContradiction fun hn => ?_
+  have hitem := literal_eq_some.1 ho
+  have hunl : o ∈ δ.unlinked P := mem_unlinked.2 ⟨mem_occurrences_of_item_eq_some hitem, hn⟩
+  have hmem : ((Item.literal a).rename (slot o.inst)).subst μ ∈ δ.resolventWith P μ :=
+    mem_resolventWith.2 ⟨o, hunl, _, hitem, rfl⟩
+  have := h _ hmem
+  simp [Item.rename, Item.subst] at this
+
+/-- **An interaction that links every literal is complete**, for every completion. -/
+theorem complete_of_linked {P : ι → Clause Symbol} {A : Symbol → Prop} {c : Completion}
+    {δ : Interaction ι} (h : ∀ o a, δ.literal P o = some a → o ∈ δ.endpoints) :
+    δ.Complete P A c :=
+  fun o a ho _ => h o a ho
+
+/-- **An occurrence holding a term is not linked** in an admissible interaction. -/
+theorem Admissible.not_mem_endpoints_of_term {P : ι → Clause Symbol} {A : Symbol → Prop}
+    {δ : Interaction ι} (h : δ.Admissible P A) {o : Occurrence} {t : Term Symbol}
+    (ho : δ.item P o = some (.term t)) : o ∉ δ.endpoints := fun hmem => by
+  obtain ⟨a, ha⟩ := h.exists_literal hmem
+  rw [literal_eq_some, ho] at ha
+  cases ha
+
+/-! ### Links -/
+
+/-- **An end of a link is linked to some occurrence.** -/
+theorem exists_linked_of_mem_endpoints {δ : Interaction ι} {o : Occurrence}
+    (h : o ∈ δ.endpoints) : ∃ o', δ.Linked o o' := by
+  obtain ⟨l, hl, rfl | rfl⟩ := mem_endpoints.1 h
+  · exact ⟨l.2, Or.inl hl⟩
+  · exact ⟨l.1, Or.inr hl⟩
+
+/-- **With disjoint links, an occurrence is linked to at most one occurrence.** -/
+theorem Linked.eq_of_linked {δ : Interaction ι} (hnd : δ.endpoints.Nodup) {o o₁ o₂ : Occurrence}
+    (h₁ : δ.Linked o o₁) (h₂ : δ.Linked o o₂) : o₁ = o₂ := by
+  rcases h₁ with h₁ | h₁ <;> rcases h₂ with h₂ | h₂
+  · exact (Prod.mk.inj (link_eq_of_mem hnd h₁ h₂ (Or.inl rfl) (Or.inl rfl))).2
+  · obtain ⟨e₁, e₂⟩ := Prod.mk.inj (link_eq_of_mem hnd h₁ h₂ (Or.inl rfl) (Or.inr rfl))
+    exact e₂.trans e₁
+  · obtain ⟨e₁, e₂⟩ := Prod.mk.inj (link_eq_of_mem hnd h₁ h₂ (Or.inr rfl) (Or.inl rfl))
+    exact e₁.trans e₂
+  · exact (Prod.mk.inj (link_eq_of_mem hnd h₁ h₂ (Or.inr rfl) (Or.inr rfl))).1
+
+/-- **Under a solution, the arguments of two linked literals are equal.** -/
+theorem Linked.subst_eq {P : ι → Clause Symbol} {δ : Interaction ι} {o o' : Occurrence}
+    (hl : δ.Linked o o') {s t : Term Symbol} (hs : δ.argument P o = some s)
+    (ht : δ.argument P o' = some t) {ρ : Nat → Term Symbol} (hρ : Solves (δ.equations P) ρ) :
+    s.subst ρ = t.subst ρ := by
+  rcases hl with hl | hl
+  · exact hρ _ (mem_equations_of_mem_links hl hs ht)
+  · exact (hρ _ (mem_equations_of_mem_links hl ht hs)).symm
+
+/-! ### Closed sets of instances -/
+
+/-- **Reachability stays in a set of instances that each link enters exactly when it leaves.** -/
+theorem Reaches.closed {δ : Interaction ι} {S : Nat → Prop}
+    (hS : ∀ l ∈ δ.links, S l.1.inst ↔ S l.2.inst) {n m : Nat} (h : δ.Reaches n m) :
+    S n → S m := by
+  induction h with
+  | refl => exact id
+  | tail _ hadj ih =>
+    intro hn
+    obtain ⟨l, hl, h | h⟩ := hadj
+    · rw [← h.2]
+      exact (hS l hl).1 (h.1 ▸ ih hn)
+    · rw [← h.1]
+      exact (hS l hl).2 (h.2 ▸ ih hn)
+
+/-- **A closed set of instances that contains one instance of a connected interaction contains
+them all.** -/
+theorem mem_of_closed {δ : Interaction ι} (hc : ∀ m < δ.instances.length, δ.Reaches 0 m)
+    {S : Nat → Prop} (hS : ∀ l ∈ δ.links, S l.1.inst ↔ S l.2.inst) {a : Nat}
+    (ha : a < δ.instances.length) (hSa : S a) {m : Nat} (hm : m < δ.instances.length) : S m :=
+  Reaches.closed hS ((hc a ha).symm.trans (hc m hm)) hSa
+
+/-- **A connected interaction without links has one instance.** -/
+theorem length_eq_one_of_links_nil {δ : Interaction ι} (hne : δ.instances ≠ [])
+    (hc : ∀ m < δ.instances.length, δ.Reaches 0 m) (hl : δ.links = []) :
+    δ.instances.length = 1 := by
+  have hpos := List.length_pos_iff.2 hne
+  have hS : ∀ l ∈ δ.links, (l.1.inst = 0 ↔ l.2.inst = 0) := by
+    intro l h
+    rw [hl] at h
+    cases h
+  have := fun (hm : 1 < δ.instances.length) =>
+    mem_of_closed (S := fun m => m = 0) hc hS hpos rfl hm
+  omega
+
+/-- **A connected interaction without links is a single instance.** -/
+theorem eq_singleton_of_links_nil {δ : Interaction ι} (hne : δ.instances ≠ [])
+    (hc : ∀ m < δ.instances.length, δ.Reaches 0 m) (hl : δ.links = []) :
+    ∃ s, δ = ⟨[s], []⟩ := by
+  obtain ⟨s, hs⟩ := List.length_eq_one_iff.1 (length_eq_one_of_links_nil hne hc hl)
+  refine ⟨s, ?_⟩
+  cases δ
+  simp_all
+
+/-! ### Isomorphisms from a list of instances -/
+
+/-- The map of instance numbers given by a list: `i` goes to the `i`-th entry. -/
+def listMap (xs : List Nat) (i : Nat) : Nat :=
+  (xs[i]?).getD 0
+
+theorem listMap_of_lt {xs : List Nat} {i : Nat} (h : i < xs.length) : listMap xs i = xs[i] := by
+  simp [listMap, List.getElem?_eq_getElem h]
+
+/-- **An isomorphism from a list of instances.** If the distinct instances `xs` of `δ` cover it and
+have, in order, the labels of the instances of `δ₀`, the links of `δ₀` go to links of `δ`, and
+every link of `δ` is the image of a link of `δ₀`, in one order or the other, then `δ₀` is
+isomorphic to `δ`. -/
+theorem isomorphic_of_instances {δ₀ δ : Interaction ι} (xs : List Nat)
+    (hlen : xs.length = δ₀.instances.length) (hnd : xs.Nodup)
+    (hcover : ∀ m < δ.instances.length, m ∈ xs)
+    (hlabel : ∀ i < xs.length, δ.instances[listMap xs i]? = δ₀.instances[i]?)
+    (hin : ∀ l ∈ δ₀.links, l.1.inst < xs.length ∧ l.2.inst < xs.length)
+    (hfwd : ∀ l ∈ δ₀.links, δ.Linked (l.1.relabel (listMap xs)) (l.2.relabel (listMap xs)))
+    (hbwd : ∀ l ∈ δ.links, ∃ l₀ ∈ δ₀.links,
+      (l.1 = l₀.1.relabel (listMap xs) ∧ l.2 = l₀.2.relabel (listMap xs)) ∨
+      (l.1 = l₀.2.relabel (listMap xs) ∧ l.2 = l₀.1.relabel (listMap xs))) :
+    Isomorphic δ₀ δ := by
+  have hlt : ∀ i < xs.length, listMap xs i < δ.instances.length := by
+    intro i hi
+    have h := hlabel i hi
+    rw [List.getElem?_eq_getElem (by omega : i < δ₀.instances.length)] at h
+    exact (List.getElem?_eq_some_iff.1 h).1
+  have hleft : ∀ i < xs.length, xs.idxOf (listMap xs i) = i := by
+    intro i hi
+    rw [listMap_of_lt hi]
+    exact hnd.idxOf_getElem i hi
+  have hright : ∀ m < δ.instances.length, listMap xs (xs.idxOf m) = m := by
+    intro m hm
+    have h := List.idxOf_lt_length_iff.2 (hcover m hm)
+    rw [listMap_of_lt h]
+    exact List.getElem_idxOf h
+  have back : ∀ o : Occurrence, o.inst < xs.length →
+      (o.relabel (listMap xs)).relabel xs.idxOf = o := by
+    intro o ho
+    cases o
+    simp only [Occurrence.relabel, hleft _ ho]
+  refine ⟨⟨listMap xs, xs.idxOf, ?_, ?_, ?_, hright, ?_, hfwd, ?_⟩⟩
+  · intro i hi
+    exact hlt i (by omega)
+  · intro m hm
+    have := List.idxOf_lt_length_iff.2 (hcover m hm)
+    omega
+  · intro i hi
+    exact hleft i (by omega)
+  · intro i hi
+    exact hlabel i (by omega)
+  · intro l hl
+    obtain ⟨l₀, hl₀, h⟩ := hbwd l hl
+    have hb := hin l₀ hl₀
+    rcases h with ⟨h₁, h₂⟩ | ⟨h₁, h₂⟩
+    · left
+      rw [h₁, h₂, back _ hb.1, back _ hb.2]
+      exact hl₀
+    · right
+      rw [h₁, h₂, back _ hb.1, back _ hb.2]
+      exact hl₀
+
+end Interaction
+
+end TranscendentalSyntax
