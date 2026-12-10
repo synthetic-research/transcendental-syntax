@@ -45,8 +45,9 @@ symbols `C`.
   interaction (`inPieces_of_everyClauseInClass`). (Sep) follows when each literal of the union
   with a symbol of `A` has at most one partner (`AtMostOnePartner.separated`), so at most one
   partner, normalisation and (Inst) give the conditions (`ConditionsHold.of_atMostOnePartner`).
-  At most one partner holds in the union of either bracketing when it holds in the other
-  (`AtMostOnePartner.bracketing`).
+  At most one partner passes from the union of the right bracketing to that of the left one
+  (`AtMostOnePartner.bracketing`). (Inst) follows from (Hbr), the separation of variables
+  (`VariablesSeparated.keepsEachPartner`, the paper's Proposition 4.16).
 * **Associativity under the conditions for both bracketings**: on sets
   (`sameResolvents_bracketings`), on counts under (Rig) for both (`sameCounts_bracketings`), and
   on counts when the union has finitely many classes (`sameCounts_bracketings_of_finiteClasses`).
@@ -283,7 +284,7 @@ theorem sameCounts_unions (Φ₁ : ι₁ → Clause Symbol) (Φ₂ : ι₂ → C
 variable {Φ₁ : ι₁ → Clause Symbol} {Φ₂ : ι₂ → Clause Symbol} {Φ₃ : ι₃ → Clause Symbol}
 
 omit [DecidableEq Symbol] in
-/-- **At most one partner holds in both unions together**: it passes from the union of the right
+/-- **At most one partner passes from one union to the other**: from the union of the right
 bracketing to that of the left one. -/
 theorem AtMostOnePartner.bracketing {A : Symbol → Prop}
     (h : AtMostOnePartner (direct Φ₁ (Sum.elim Φ₂ Φ₃)) A) :
