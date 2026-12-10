@@ -40,9 +40,10 @@ every set of symbols is the `⌊A⌋` of such a selection (`underlyingSymbols_co
   (`Diagram.Embedding.toInteraction`, `Diagram.Embedding.ofInteraction`), and maximality for `⊑`
   is the absence of a strict extension (`Diagram.saturated_iff_not_strictlyExtends`): an
   embedding onto both the vertices and the edges is inverted (`Diagram.Embedding.inverse`), and
-  embeddings both ways between finite diagrams are onto (`Diagram.le_of_injective`,
-  `Diagram.surjective_of_injective`). `Interaction.complete_maximal_iff` then gives the paper's
-  Fact 2.10 (fact:sat, F32) for diagrams.
+  embeddings both ways between finite diagrams are onto (`le_of_injective`,
+  `surjective_of_injective`). With `Interaction.complete_maximal_iff`, this gives the
+  paper's Fact 2.10 (fact:sat, F32) in its own words: a diagram is saturated exactly when none of
+  its free ports is linkable (`Diagram.saturated_iff_not_linkable`).
 * **The executions correspond.** ES2022's execution on `A` (Definition 2.27, as classes: the
   paper's Definition 2.11 (def:execution), item 1, F7) and the execution of `programme Φ` on
   `⌊A⌋` for `Completion.maximal` are in bijection (`Execution.toExecution`,
@@ -105,6 +106,14 @@ theorem toItem_rename (f : Nat → Nat) (r : Ray Symbol) :
   toItem_subst _ r
 
 end Ray
+
+private theorem eq_literal_of_literal? {x : Item Symbol} {a : Literal Symbol}
+    (h : x.literal? = some a) : x = .literal a := by
+  cases x with
+  | term _ => cases h
+  | literal b =>
+      cases h
+      rfl
 
 /-- The programme of a constellation: each star as the clause of the items of its rays. -/
 def programme {ι : Type v} (Φ : ι → Star Symbol) (i : ι) : Clause Symbol :=
@@ -215,6 +224,76 @@ theorem Joined.symm {n m : Nat} {ends : Fin m → Port n × Port n} {v w : Fin n
   induction h with
   | refl => exact .refl _
   | step e _ hvw ih => exact (Joined.step e (.refl _) hvw.symm).trans ih
+
+/-! ## Ports, edges and finite maps -/
+
+/-- Moving ports along an injective map of vertices is injective. -/
+theorem Port.map_injective {n n' : Nat} {f : Fin n → Fin n'} (hf : ∀ v w, f v = f w → v = w)
+    {p q : Port n} (h : p.map f = q.map f) : p = q := by
+  obtain ⟨v, j⟩ := p
+  obtain ⟨w, k⟩ := q
+  simp only [Port.map, Port.mk.injEq] at h
+  obtain ⟨h₁, rfl⟩ := h
+  rw [hf v w h₁]
+
+/-- Ends that are the same once moved along an injective map of vertices are the same. -/
+theorem SameEnds.of_map {n n' : Nat} {f : Fin n → Fin n'} (hf : ∀ v w, f v = f w → v = w)
+    {a b : Port n × Port n} (h : SameEnds (mapEnds f a) (mapEnds f b)) : SameEnds a b := by
+  rcases h with h | h
+  · simp only [mapEnds, Prod.mk.injEq] at h
+    exact Or.inl (Prod.ext (Port.map_injective hf h.1) (Port.map_injective hf h.2))
+  · simp only [mapEnds, Prod.mk.injEq] at h
+    exact Or.inr (Prod.ext (Port.map_injective hf h.1) (Port.map_injective hf h.2))
+
+theorem mapEnds_mapEnds {n n' n'' : Nat} (f : Fin n → Fin n') (g : Fin n' → Fin n'')
+    (a : Port n × Port n) : mapEnds g (mapEnds f a) = mapEnds (g ∘ f) a :=
+  rfl
+
+/-- Moving ends along a map that fixes every vertex leaves them. -/
+theorem mapEnds_of_eq_id {n : Nat} {f : Fin n → Fin n} (hf : ∀ v, f v = v)
+    (a : Port n × Port n) : mapEnds f a = a := by
+  obtain ⟨⟨v, j⟩, ⟨w, k⟩⟩ := a
+  simp [mapEnds, Port.map, hf]
+
+/-- A map of vertices, on vertex numbers: the identity beyond the vertices. -/
+def vertexNumber {n n' : Nat} (f : Fin n → Fin n') (k : Nat) : Nat :=
+  if h : k < n then (f ⟨k, h⟩).val else k
+
+theorem vertexNumber_of_lt {n n' : Nat} (f : Fin n → Fin n') {k : Nat} (h : k < n) :
+    vertexNumber f k = (f ⟨k, h⟩).val := by
+  simp [vertexNumber, h]
+
+theorem vertexNumber_val {n n' : Nat} (f : Fin n → Fin n') (v : Fin n) :
+    vertexNumber f v.val = (f v).val :=
+  vertexNumber_of_lt f v.isLt
+
+/-- The numbers of the elements of `Fin n`, in order, are `0, …, n − 1`. -/
+theorem map_val_finRange (n : Nat) : (List.finRange n).map Fin.val = List.range n := by
+  apply List.ext_getElem <;> simp
+
+/-- An injective map from `Fin n` to `Fin m` gives `n ≤ m`. -/
+theorem le_of_injective {n m : Nat} (f : Fin n → Fin m) (hf : ∀ a b, f a = f b → a = b) :
+    n ≤ m := by
+  have hnd : ((List.finRange n).map f).Nodup :=
+    List.Pairwise.map f (fun a b hab h => hab (hf a b h)) (List.nodup_finRange n)
+  have := hnd.length_le_of_subset (by intro x _; exact List.mem_finRange x)
+  simpa using this
+
+/-- An injective map from `Fin n` to `Fin m` with `m ≤ n` is onto. -/
+theorem surjective_of_injective {n m : Nat} (f : Fin n → Fin m) (hf : ∀ a b, f a = f b → a = b)
+    (hmn : m ≤ n) (y : Fin m) : ∃ x, f x = y := by
+  refine Classical.byContradiction fun hy => ?_
+  have hnd : ((List.finRange n).map f).Nodup :=
+    List.Pairwise.map f (fun a b hab h => hab (hf a b h)) (List.nodup_finRange n)
+  have hsub : (List.finRange n).map f ⊆ (List.finRange m).erase y := by
+    intro x hx
+    obtain ⟨a, -, rfl⟩ := List.mem_map.mp hx
+    exact (List.mem_erase_of_ne fun h => hy ⟨a, h⟩).mpr (List.mem_finRange _)
+  have := hnd.length_le_of_subset hsub
+  rw [List.length_map, List.length_finRange, List.length_erase_of_mem (List.mem_finRange y),
+    List.length_finRange] at this
+  have := y.isLt
+  omega
 
 namespace Diagram
 
@@ -533,18 +612,6 @@ theorem ofInteraction_toInteraction (hA : OpClosed A) (δ : Diagram Φ A) :
 
 /-! ## Isomorphism -/
 
-/-- A map of vertices, on vertex numbers: the identity beyond the vertices. -/
-def vertexNumber {n n' : Nat} (f : Fin n → Fin n') (k : Nat) : Nat :=
-  if h : k < n then (f ⟨k, h⟩).val else k
-
-theorem vertexNumber_of_lt {n n' : Nat} (f : Fin n → Fin n') {k : Nat} (h : k < n) :
-    vertexNumber f k = (f ⟨k, h⟩).val := by
-  simp [vertexNumber, h]
-
-theorem vertexNumber_val {n n' : Nat} (f : Fin n → Fin n') (v : Fin n) :
-    vertexNumber f v.val = (f v).val :=
-  vertexNumber_of_lt f v.isLt
-
 /-- The link of an edge relabelled along a map of vertex numbers: the occurrences of its ends
 moved along the vertex map. -/
 theorem relabel_link {δ : Diagram Φ A} {n' : Nat} (f : Fin δ.vertexCount → Fin n')
@@ -602,15 +669,6 @@ theorem eq_of_sameEnds (δ : Diagram Φ A) {d d' : Fin δ.edgeCount}
   rcases h with h | h
   · exact δ.rayInjective d d' (δ.ends d).1 (Or.inl rfl) (Or.inl (by rw [h]))
   · exact δ.rayInjective d d' (δ.ends d).1 (Or.inl rfl) (Or.inr (by rw [h]))
-
-theorem mapEnds_mapEnds {n n' n'' : Nat} (f : Fin n → Fin n') (g : Fin n' → Fin n'')
-    (a : Port n × Port n) : mapEnds g (mapEnds f a) = mapEnds (g ∘ f) a :=
-  rfl
-
-theorem mapEnds_of_eq_id {n : Nat} {f : Fin n → Fin n} (hf : ∀ v, f v = v)
-    (a : Port n × Port n) : mapEnds f a = a := by
-  obtain ⟨⟨v, j⟩, ⟨w, k⟩⟩ := a
-  simp [mapEnds, Port.map, hf]
 
 /-- If the link of each edge of `δ`, relabelled along `F`, is linked in `δ′`, then each edge of
 `δ` has an edge of `δ′` with the same ends, up to the vertex map. -/
@@ -720,9 +778,6 @@ theorem principal_iff (δ : Diagram Φ A) (μ : Nat → Term Symbol) :
 
 /-! ## Actualisation is the resolvent -/
 
-theorem map_val_finRange (n : Nat) : (List.finRange n).map Fin.val = List.range n := by
-  apply List.ext_getElem <;> simp
-
 /-- The ports of a diagram are the occurrences of its interaction, in the same order. -/
 theorem ports_map (δ : Diagram Φ A) :
     δ.ports.map Port.toOccurrence = δ.toInteraction.occurrences (programme Φ) := by
@@ -789,22 +844,6 @@ theorem actualisation_variant [DecidableEq Symbol] (δ : Diagram Φ A) :
     exact Clause.Variant.refl _
 
 /-! ## The order of extension -/
-
-theorem Port.map_injective {n n' : Nat} {f : Fin n → Fin n'} (hf : ∀ v w, f v = f w → v = w)
-    {p q : Port n} (h : p.map f = q.map f) : p = q := by
-  obtain ⟨v, j⟩ := p
-  obtain ⟨w, k⟩ := q
-  simp only [Port.map, Port.mk.injEq] at h
-  obtain ⟨h₁, rfl⟩ := h
-  rw [hf v w h₁]
-
-theorem SameEnds.of_map {n n' : Nat} {f : Fin n → Fin n'} (hf : ∀ v w, f v = f w → v = w)
-    {a b : Port n × Port n} (h : SameEnds (mapEnds f a) (mapEnds f b)) : SameEnds a b := by
-  rcases h with h | h
-  · simp only [mapEnds, Prod.mk.injEq] at h
-    exact Or.inl (Prod.ext (Port.map_injective hf h.1) (Port.map_injective hf h.2))
-  · simp only [mapEnds, Prod.mk.injEq] at h
-    exact Or.inr (Prod.ext (Port.map_injective hf h.1) (Port.map_injective hf h.2))
 
 /-- An embedding of diagrams is an embedding of their interactions. -/
 def Embedding.toInteraction {δ δ' : Diagram Φ A} (φ : Embedding δ δ') :
@@ -889,30 +928,6 @@ noncomputable def Embedding.inverse {δ δ' : Diagram Φ A} (φ : Embedding δ �
       (fun v => φ.vertex_injective _ _ (Classical.choose_spec (hv (φ.vertex v))))] at h'
     exact h'.symm
 
-/-- An injective map from `Fin n` to `Fin m` gives `n ≤ m`. -/
-theorem le_of_injective {n m : Nat} (f : Fin n → Fin m) (hf : ∀ a b, f a = f b → a = b) :
-    n ≤ m := by
-  have hnd : ((List.finRange n).map f).Nodup :=
-    List.Pairwise.map f (fun a b hab h => hab (hf a b h)) (List.nodup_finRange n)
-  have := hnd.length_le_of_subset (by intro x _; exact List.mem_finRange x)
-  simpa using this
-
-/-- An injective map from `Fin n` to `Fin m` with `m ≤ n` is onto. -/
-theorem surjective_of_injective {n m : Nat} (f : Fin n → Fin m) (hf : ∀ a b, f a = f b → a = b)
-    (hmn : m ≤ n) (y : Fin m) : ∃ x, f x = y := by
-  refine Classical.byContradiction fun hy => ?_
-  have hnd : ((List.finRange n).map f).Nodup :=
-    List.Pairwise.map f (fun a b hab h => hab (hf a b h)) (List.nodup_finRange n)
-  have hsub : (List.finRange n).map f ⊆ (List.finRange m).erase y := by
-    intro x hx
-    obtain ⟨a, -, rfl⟩ := List.mem_map.mp hx
-    exact (List.mem_erase_of_ne fun h => hy ⟨a, h⟩).mpr (List.mem_finRange _)
-  have := hnd.length_le_of_subset hsub
-  rw [List.length_map, List.length_finRange, List.length_erase_of_mem (List.mem_finRange y),
-    List.length_finRange] at this
-  have := y.isLt
-  omega
-
 /-- If no interaction of a diagram strictly extends the interaction of `δ`, then `δ` is
 saturated: an embedding of `δ` into a diagram `δ′` is onto, so it is inverted. -/
 theorem saturated_of_not_strictlyExtends {δ : Diagram Φ A}
@@ -996,6 +1011,45 @@ theorem saturated_iff_complete (hA : OpClosed A) (δ : Diagram Φ A) :
     δ.Saturated ↔ δ.toInteraction.Complete (programme Φ) (underlyingSymbols A) .maximal := by
   rw [Interaction.complete_maximal_iff δ.toInteraction_admissible,
     saturated_iff_not_strictlyExtends hA]
+
+/-- A port is linkable when its ray is dual for `A` to some ray of the constellation (the
+paper's wording before its Fact 2.10 (fact:sat)). -/
+def Linkable (δ : Diagram Φ A) (p : Port δ.vertexCount) : Prop :=
+  ∃ r, δ.ray p = some r ∧
+    ∃ (i : ι) (k : Nat) (r' : Ray Symbol), (Φ i)[k]? = some r' ∧ Dual A r r'
+
+/-- Completeness for structural maximality is the absence of a linkable free port. -/
+theorem complete_iff_not_linkable (hA : OpClosed A) (δ : Diagram Φ A) :
+    δ.toInteraction.Complete (programme Φ) (underlyingSymbols A) .maximal ↔
+      ∀ p, δ.Free p → ¬ δ.Linkable p := by
+  constructor
+  · rintro hc p hp ⟨r, hr, i, k, r', hr', hd⟩
+    obtain ⟨a, b, ha, hb, hs, hab⟩ := hd.toItem
+    have hpartner : (programme Φ i)[k]? = some (.literal b) := by
+      rw [programme_getElem?, hr', Option.map_some, hb]
+    exact (mem_endpoints_toOccurrence δ p).mp
+      (hc p.toOccurrence a (literal_of_ray hr ha) ⟨hs, i, k, b, hpartner, hab⟩) hp
+  · rintro h o a ha ⟨hs, i, k, b, hb, hab⟩
+    have hlt : o.inst < δ.vertexCount := by
+      have := Interaction.inst_lt_of_literal_eq_some ha
+      rwa [length_instances] at this
+    let p : Port δ.vertexCount := ⟨⟨o.inst, hlt⟩, o.pos⟩
+    have hpo : p.toOccurrence = o := rfl
+    refine Classical.byContradiction fun ho => ?_
+    have hfree : δ.Free p := Classical.byContradiction fun hnf =>
+      ho (hpo ▸ (mem_endpoints_toOccurrence δ p).mpr hnf)
+    rw [← hpo, literal_toOccurrence, Option.bind_eq_some_iff] at ha
+    obtain ⟨r, hr, hra⟩ := ha
+    rw [programme_getElem?, Option.map_eq_some_iff] at hb
+    obtain ⟨r', hr', hrb⟩ := hb
+    exact h p hfree ⟨r, hr, i, k, r', hr',
+      (dual_iff hA).mpr ⟨a, b, eq_literal_of_literal? hra, hrb, hs, hab⟩⟩
+
+/-- **The paper's Fact 2.10** (fact:sat, F32): for a selection closed under `op`, a diagram is
+saturated exactly when none of its free ports is linkable. -/
+theorem saturated_iff_not_linkable (hA : OpClosed A) (δ : Diagram Φ A) :
+    δ.Saturated ↔ ∀ p, δ.Free p → ¬ δ.Linkable p :=
+  (saturated_iff_complete hA δ).trans (complete_iff_not_linkable hA δ)
 
 /-! ## Execution -/
 
