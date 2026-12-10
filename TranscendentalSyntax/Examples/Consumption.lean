@@ -16,14 +16,18 @@ interaction isomorphic to one of them, and the resolvent of each.
     (`TripleA.Union.listing`).
   * Right bracketing: `[+c] + [−c] + G` executes first, to two classes with resolvents `[]` and
     `G` (`TripleA.Right.listing`). The staged programme corresponds to the explicit programme
-    `[−c] + [] + G` (`TripleA.Right.staged`), which has three classes, with resolvents `[−c]`, `[]`
-    and `G` (`TripleA.RightStaged.listing`). So the right bracketing is unfaithful on sets: `[−c]`
+    `[−c] + [] + G` (`TripleA.RightStaged.staged`), which has three classes, with resolvents
+    `[−c]`, `[]` and `G` (`TripleA.RightStaged.listing`). So the right bracketing is unfaithful on sets: `[−c]`
     is a resolvent of the staged execution and of no class of the union
     (`TripleA.right_unfaithful`).
   * Left bracketing: `[−c] + [+c] + [−c]` executes first; it is `Three`, with two classes, both
     with resolvent `[]`. The staged programme corresponds to `G + [] + []`
-    (`TripleA.Left.staged`), which has three classes, with resolvents `G`, `[]` and `[]`
-    (`TripleA.LeftStaged.listing`), as the union does.
+    (`TripleA.LeftStaged.staged`), which has three classes, with resolvents `G`, `[]` and `[]`
+    (`TripleA.LeftStaged.listing`). These classes correspond to those of the union, with the
+    same resolvents, so the left bracketing is faithful on counts (`TripleA.left_faithful`).
+
+The staged programmes are those of `Composition/Staging.lean` (`Staging.staged`), with the
+representatives the execution of the first stage fixes.
 
 Sources. The paper's Example 2.14 (`ex:readings`): "`Ex([+c] ⊎ [−c] ⊎ [−c])` has two classes,
 `[+c] −c− [−c]` with either copy of `[−c]`, both with entry `[ ]`. As a set of entries it is
@@ -31,7 +35,8 @@ Sources. The paper's Example 2.14 (`ex:readings`): "`Ex([+c] ⊎ [−c] ⊎ [−
 (`ex:tripleA`, item F10) and its table: the union has three classes, the right bracketing gives
 `[−c] ⊎ [ ] ⊎ G` and the left one `[ ] ⊎ [ ] ⊎ G`; "the left bracketing is faithful even on
 counts, the right one not even on sets". Example 3.5(1) (`ex:eligibility`, consumption) is the
-right bracketing without `G`. Nullary colours are literals whose argument is the constant `nil`.
+right bracketing without `G`. The paper's nullary colours are literals here, whose argument is the
+constant `nil`.
 -/
 
 namespace TranscendentalSyntax
@@ -40,7 +45,8 @@ namespace Examples
 
 open Interaction Execution
 
-/-- `+c` is required wherever `−c` is in the programme. -/
+/-- On all symbols, under structural maximality, a literal of `lit σ s` is required as soon as the
+programme has a literal of the other sign on `s`. -/
 theorem requires_lit {ι : Type} {P : ι → Clause Sym} {σ σ' : Sign} {s : Sym} (hσ : σ ≠ σ') {j : ι}
     {k : Nat} (hj : (P j)[k]? = some (.literal (lit σ' s))) :
     Completion.maximal.Requires P all (lit σ s) :=
@@ -517,7 +523,8 @@ def Q : Unit ⊕ Right.Cls → Clause Sym :=
 /-- The staged programme of the right bracketing, `[−c]` next to the execution of
 `[+c] + [−c] + G`, corresponds to `Q`. -/
 noncomputable def staged :
-    Correspondence (Execution.staged (fun _ : Unit => [neg .c]) Right.P all .maximal) Q all
+    Correspondence
+      (Staging.staged (fun _ : Unit => [neg .c]) Right.P (rep Right.P all .maximal)) Q all
       .maximal :=
   Right.listing.stagedCorrespondence (fun _ => [neg .c]) Right.res
     (fun k => by
@@ -595,8 +602,9 @@ end RightStaged
 /-- **The right bracketing is unfaithful on sets.** A class of the staged execution has the
 resolvent `[−c]`, a variant of the resolvent of no accepted interaction of the union. -/
 theorem right_unfaithful :
-    ¬ SameSets (Execution.staged (fun _ : Unit => [neg .c]) Right.P all .maximal) all .maximal
-      Union.P all .maximal := by
+    ¬ SameSets
+      (Staging.staged (fun _ : Unit => [neg .c]) Right.P (rep Right.P all .maximal)) all
+      .maximal Union.P all .maximal := by
   rintro ⟨h, -⟩
   obtain ⟨δ, hδ, hv⟩ := h _ ((RightStaged.listing.transfer RightStaged.staged).accepted .lone)
   have h₁ := RightStaged.listing.resolvent_transfer RightStaged.staged .lone
@@ -620,7 +628,8 @@ def Q : Unit ⊕ Three.Cls → Clause Sym :=
 /-- The staged programme of the left bracketing, `G` next to the execution of
 `[+c] + [−c] + [−c]`, corresponds to `Q`. -/
 noncomputable def staged :
-    Correspondence (Execution.staged (fun _ : Unit => G) Three.P all .maximal) Q all .maximal :=
+    Correspondence (Staging.staged (fun _ : Unit => G) Three.P (rep Three.P all .maximal)) Q all
+      .maximal :=
   Three.listing.stagedCorrespondence (fun _ => G) (fun _ => [])
     (fun k => by
       show Clause.Variant ((Three.classes k).resolvent Three.P) []
@@ -703,8 +712,8 @@ end LeftStaged
 /-- **The left bracketing is faithful on counts**: the classes of the staged execution correspond to
 those of the union, with the same resolvents. -/
 theorem left_faithful :
-    SameCounts Union.P all .maximal (Execution.staged (fun _ : Unit => G) Three.P all .maximal) all
-      .maximal :=
+    SameCounts Union.P all .maximal
+      (Staging.staged (fun _ : Unit => G) Three.P (rep Three.P all .maximal)) all .maximal :=
   Union.listing.sameCounts (LeftStaged.listing.transfer LeftStaged.staged) LeftStaged.ofUnion
     LeftStaged.toUnion (fun k => by cases k <;> rfl) (fun k => by cases k <;> rfl)
     (fun k => by

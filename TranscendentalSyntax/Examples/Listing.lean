@@ -1,5 +1,6 @@
 import TranscendentalSyntax.Execution.Degree
 import TranscendentalSyntax.Testing.Orthogonality
+import TranscendentalSyntax.Composition.Staging
 
 /-!
 # Listing the classes of small executions
@@ -15,8 +16,8 @@ Tools to compute the executions of the small programmes of `Examples/`.
   are (`single_isomorphic_single`, `not_pair_isomorphic_single`, `pair_isomorphic_pair`).
 * **Classification** (`Admissible.single_or_pair`). When every clause occurring in an admissible
   interaction can be linked at one position at most, the interaction is one instance with no link,
-  or it is isomorphic to a pair linked at those positions. This is `Admissible.shape_of_degree_le_one`
-  of `Execution/Degree.lean`, with the positions.
+  or it is isomorphic to a pair linked at those positions. This is
+  `Admissible.shape_of_degree_le_one` of `Execution/Degree.lean`, with the positions.
 * **Clauses without variables.** When no substitution changes the clauses of a programme, the
   resolvent of an interaction is its unlinked items, with no unifier to compute
   (`resolvent_eq_of_ground`).
@@ -32,8 +33,9 @@ Tools to compute the executions of the small programmes of `Examples/`.
   (`SameCounts.sameSets`).
 * **The symbols of the examples** (`Examples.Sym`): literals `+s` and `−s` with the constant
   `nil` as argument stand for the paper's nullary colours (`Examples.pos`, `Examples.neg`).
-* **Staging** (`Execution.staged`, `Listing.stagedCorrespondence`). The staged programme puts the
-  resolvents of the classes of a first programme next to a second programme. Given a listing of the
+* **Staging** (`Listing.stagedCorrespondence`). The staged programme (`Staging.staged`, with the
+  representatives the execution fixes) puts the resolvents of the classes of a first programme
+  next to a second programme. Given a listing of the
   first execution, the staged programme corresponds to an explicit programme, the second one next
   to one clause for each listed class (`Execution.Correspondence.reindexVariant`), so that its
   execution can be computed in turn.
@@ -568,7 +570,8 @@ the other. -/
 def SameSets [DecidableEq Symbol] {ι' : Type u'} (P : ι → Clause Symbol) (A : Symbol → Prop)
     (c : Completion) (P' : ι' → Clause Symbol) (A' : Symbol → Prop) (c' : Completion) : Prop :=
   (∀ δ : Interaction ι, δ.Accepted P A c →
-      ∃ δ' : Interaction ι', δ'.Accepted P' A' c' ∧ Clause.Variant (δ.resolvent P) (δ'.resolvent P')) ∧
+      ∃ δ' : Interaction ι', δ'.Accepted P' A' c' ∧
+        Clause.Variant (δ.resolvent P) (δ'.resolvent P')) ∧
     ∀ δ' : Interaction ι', δ'.Accepted P' A' c' →
       ∃ δ : Interaction ι, δ.Accepted P A c ∧ Clause.Variant (δ'.resolvent P') (δ.resolvent P)
 
@@ -640,20 +643,17 @@ theorem SameCounts.sameSets [DecidableEq Symbol] {ι' : Type u'} {P : ι → Cla
 
 /-! ## Staging -/
 
-/-- The staged programme: the clauses of `P'`, next to the resolvents of the classes of `Ψ`. -/
-noncomputable def staged [DecidableEq Symbol] {ι' : Type u'} (P' : ι' → Clause Symbol)
-    (Ψ : ι → Clause Symbol) (A : Symbol → Prop) (c : Completion) :
-    ι' ⊕ Execution Ψ A c → Clause Symbol :=
-  Sum.elim P' (resolvent Ψ A c)
-
-/-- **Staged programmes made explicit.** Given a listing of the classes of `Ψ`, and for each listed
-class a variant `r k` of its resolvent, the staged programme corresponds to the explicit programme
+/-- **Staged programmes made explicit.** Take the staged programme of `Composition/Staging.lean`
+with the representatives that the execution of `Ψ` fixes: the clauses of `P'`, next to the
+resolvent of each class of `Ψ`. Given a listing of the classes of `Ψ`, and for each listed class a
+variant `r k` of its resolvent, the staged programme corresponds to the explicit programme
 `Sum.elim P' r`, for any selection and completion of the second stage. -/
 noncomputable def Listing.stagedCorrespondence [DecidableEq Symbol] {ι' : Type u'}
     {Ψ : ι → Clause Symbol} {A : Symbol → Prop} {c : Completion} {K : Type w}
     (L : Listing Ψ A c K) (P' : ι' → Clause Symbol) (r : K → Clause Symbol)
     (hr : ∀ k, Clause.Variant ((L.classes k).resolvent Ψ) (r k)) (A' : Symbol → Prop)
-    (c' : Completion) : Correspondence (staged P' Ψ A c) (Sum.elim P' r) A' c' :=
+    (c' : Completion) :
+    Correspondence (Staging.staged P' Ψ (rep Ψ A c)) (Sum.elim P' r) A' c' :=
   Correspondence.reindexVariant (Sum.map id L.classOf) (Sum.map id L.mkClass)
     (fun x => by cases x <;> simp [Listing.mkClass_classOf])
     (fun x => by cases x <;> simp [Listing.classOf_mkClass])

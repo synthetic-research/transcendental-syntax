@@ -15,7 +15,8 @@ it to its partners there.
   resolvent `[]` (`OnCounts.Staged.listing`). So the two executions are equal on sets and not on
   counts (`OnCounts.sameSets`, `OnCounts.not_sameCounts`).
 * **On sets.** With `Ψ = [+c, d] + [−c]` and `Ψ' = [−c, a] + [+c]`, the union has four classes,
-  with resolvents `[d]`, `[d, a]`, `[]` and `[a]` (`OnSets.Union.listing`, `OnSets.Union.resolventsAre`).
+  with resolvents `[d]`, `[d, a]`, `[]` and `[a]` (`OnSets.Union.listing`,
+  `OnSets.Union.resolventsAre`).
   `Ψ` executes first to one class with resolvent `[d]` (`OnSets.First.listing`), and the staged
   programme corresponds to `[−c, a] + [+c] + [d]` (`OnSets.Staged.staged`), with two classes, with
   resolvents `[a]` and `[d]` (`OnSets.Staged.listing`, `OnSets.Staged.resolventsAre`). The two
@@ -180,7 +181,7 @@ def Q : Pair.Idx ⊕ Unit → Clause Sym :=
 /-- The staged programme of the right bracketing, `[+c] + [−c]` next to the execution of
 `[+c] + [−c]`, corresponds to `Q`. -/
 noncomputable def staged :
-    Correspondence (Execution.staged Pair.P Pair.P all .maximal) Q all .maximal :=
+    Correspondence (Staging.staged Pair.P Pair.P (rep Pair.P all .maximal)) Q all .maximal :=
   Pair.listing.stagedCorrespondence Pair.P (fun _ => [])
     (fun _ => by
       show Clause.Variant ((pair Pair.Idx.x Pair.Idx.y 0 0).resolvent Pair.P) []
@@ -278,12 +279,13 @@ end Staged
 
 /-- **Equal on sets**: the union and the staged programme both have the resolvents `{[]}`. -/
 theorem sameSets :
-    SameSets Union.P all .maximal (Execution.staged Pair.P Pair.P all .maximal) all .maximal :=
+    SameSets Union.P all .maximal (Staging.staged Pair.P Pair.P (rep Pair.P all .maximal)) all
+      .maximal :=
   Union.resolventsAre.sameSets (Staged.staged.resolventsAre Staged.resolventsAre)
 
 /-- **Not equal on counts**: four classes against two. -/
 theorem not_sameCounts :
-    ¬ SameCounts Union.P all .maximal (Execution.staged Pair.P Pair.P all .maximal) all
+    ¬ SameCounts Union.P all .maximal (Staging.staged Pair.P Pair.P (rep Pair.P all .maximal)) all
       .maximal :=
   Union.listing.not_sameCounts (Staged.listing.transfer Staged.staged) fun g =>
     not_injective_of_three g (a₁ := .p₁n₁) (a₂ := .p₁n₂) (a₃ := .p₂n₁) (by decide) (by decide)
@@ -491,7 +493,7 @@ def Q : Idx ⊕ Unit → Clause Sym :=
 
 /-- The staged programme, `Ψ'` next to the execution of `Ψ`, corresponds to `Q`. -/
 noncomputable def staged :
-    Correspondence (Execution.staged P' First.P all .maximal) Q all .maximal :=
+    Correspondence (Staging.staged P' First.P (rep First.P all .maximal)) Q all .maximal :=
   First.listing.stagedCorrespondence P' (fun _ => [const .d])
     (fun _ => by
       show Clause.Variant ((pair First.Idx.pd First.Idx.n 0 0).resolvent First.P) [const .d]
@@ -600,8 +602,8 @@ end Staged
 /-- **Different on sets**: the union has the resolvent `[]`, and no class of the staged execution
 has a variant of it. -/
 theorem not_sameSets :
-    ¬ SameSets Union.P all .maximal (Execution.staged Staged.P' First.P all .maximal) all
-      .maximal := by
+    ¬ SameSets Union.P all .maximal (Staging.staged Staged.P' First.P (rep First.P all .maximal))
+      all .maximal := by
   rintro ⟨h, -⟩
   obtain ⟨δ', hδ', hv⟩ := h _ (Union.listing.accepted .pn)
   obtain ⟨r, hr, hv'⟩ := (Staged.staged.resolventsAre Staged.resolventsAre).1 δ' hδ'
