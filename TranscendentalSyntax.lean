@@ -99,6 +99,7 @@ import TranscendentalSyntax.Composition.Hiding.SymmetricAcceptance
 import TranscendentalSyntax.Composition.Hiding.SymmetricSolutions
 import TranscendentalSyntax.Composition.Hiding.SymmetricPrincipal
 import TranscendentalSyntax.Composition.Hiding.SymmetricResidual
+import TranscendentalSyntax.Composition.Hiding.SymmetricHide
 import TranscendentalSyntax.Composition.Hiding.Embedding
 import TranscendentalSyntax.Composition.Hiding.Union
 import TranscendentalSyntax.Composition.Hiding.Adequacy
