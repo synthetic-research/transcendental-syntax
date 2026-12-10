@@ -44,9 +44,12 @@ So under closure the two sides agree.
 Sources. The paper's Example 3.5, item 3 (`ex:eligibility`, *Instantiation*): "Ψ = [−c(X), +e(X)] ⊎
 [+c(a)] and Ψ' = [−e(b)] ⊎ [d]. The class of Ψ is [−c(X), +e(X)] ⋈_c [+c(a)], solved by X ↦ a, so
 Ex(Ψ) = [+e(a)], which is not dual to −e(b), and S = {[+e(a)], [−e(b)], [d]}. […] Hence no class
-contains that star, [−e(b)] is never saturated, and U = {[d]}", and Table 2 (`tab:irredundance`),
-row 4. The paper states the example for ES2022's saturation, which is structural maximality here;
-its staging executes the first stage on all symbols. The closure side is `docs/reconstruction.md`,
+contains that star, [−e(b)] is never saturated, and U = {[d]}", and Table 4 (`tab:irredundance`),
+row 4. Of item F12 of the paper's appendix on Lean declarations, this module proves the counts
+(`U` has exactly one class and `S` does not: `direct_maximal`, `staged_maximal`); its reading as a
+failure of ES2022's Corollary 5.22 is not stated here. The paper states the example for ES2022's
+saturation, which is structural maximality here; its staging executes the first stage on all
+symbols. The closure side is `docs/reconstruction.md`,
 §4.2, item 1: closure's requirement depends only on symbols and survives staging, while structural
 maximality's is recomputed on resolvents and shrinks, here by instantiation.
 -/

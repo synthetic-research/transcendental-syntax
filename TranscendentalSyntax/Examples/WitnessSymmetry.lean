@@ -46,14 +46,19 @@ The results hold in two settings: structural maximality on all symbols in both s
 So the resolvent `[a, d]` has one class in the direct execution and two in the staged one, under
 structural maximality and under closure alike.
 
-Sources. The paper's Example 3.6 (`ex:symmetry`, items F13 and F15 of its appendix on Lean
-declarations): "Let Ψ = [+b, −b, +e] and Ψ' = [−e, a] ⊎ [−e, d]. The classes of Ψ are the directed
-cycles C_k of k ≥ 1 copies, each +b linked to the next copy's −b; […] and Ex(Ψ) = {[+e^k] : k ≥ 1}
-[…]. But the entry [a, d] has multiplicity 1 in U and 2 in S", and Table 2 (`tab:irredundance`),
-row 7. The paper states the example for ES2022's saturation, which is structural maximality here,
-with the first stage on all symbols; here also under closure, first on `{b}`: witness symmetry
-survives closure (`docs/reconstruction.md`, §4.2, item 5). The automorphisms of the cycles (the
-rotations) are `Examples/Loop.lean`'s; the multiplicities of the other resolvents (such as
+The two settings are `direct_maximal` and `staged_maximal`, and `direct_closed` and
+`staged_closed`.
+
+Sources. The paper's Example 3.6 (`ex:symmetry`): "Let Ψ = [+b, −b, +e] and Ψ' = [−e, a] ⊎
+[−e, d]. The classes of Ψ are the directed cycles C_k of k ≥ 1 copies, each +b linked to the next
+copy's −b; […] and Ex(Ψ) = {[+e^k] : k ≥ 1} […]. But the entry [a, d] has multiplicity 1 in U and 2
+in S", and Table 4 (`tab:irredundance`), row 7. Item F15 of the paper's appendix on Lean
+declarations ("the expansion is not injective. Its counts are not formalised") is
+`expand_not_injective`; the count of `[a, d]` is formalised here as well. The paper states the
+example for ES2022's saturation, which is structural maximality here, with the first stage on all
+symbols; here also under closure, first on `{b}`: witness symmetry survives closure
+(`docs/reconstruction.md`, §4.2, item 5). Item F13, the automorphisms of the cycles (the
+rotations), is `Examples/Loop.lean`'s; the multiplicities of the other resolvents (such as
 `[a, a, d]`, three times staged) are not formalised here.
 -/
 
@@ -570,6 +575,317 @@ theorem direct_classes (hok : DirectOK C c) :
   complete δ hδ hE := ⟨U₀, List.mem_singleton_self _, (isomorphic_U₀ hok hδ hE).symm⟩
 
 end Direct
+
+/-! ## The staged execution -/
+
+section Staged
+
+variable {A C : Sym → Prop} {c : Completion}
+
+/-- The staged programme: the caps, and the resolvent of each class of the first stage. -/
+noncomputable abbrev S (A : Sym → Prop) (c : Completion) : Cap ⊕ Execution Ψ A c → Clause Sym :=
+  staged Ψ' Ψ (Execution.rep Ψ A c)
+
+/-- The width of a staged clause from the first stage: the number of instances of the
+representative of its class. -/
+noncomputable def width : Cap ⊕ Execution Ψ A c → Nat
+  | .inl _ => 0
+  | .inr κ => (Execution.rep Ψ A c κ).instances.length
+
+/-- **The staged clause of a class with `k` instances is `k` copies of `+e`.** -/
+theorem staged_piece (hok : FirstOK A c) (κ : Execution Ψ A c) :
+    S A c (.inr κ) = List.replicate (width (.inr κ)) (.literal plusE) :=
+  resolvent_first hok (Execution.rep_accepted Ψ A c κ)
+
+theorem width_pos (κ : Execution Ψ A c) : 0 < width (.inr κ) :=
+  List.length_pos_iff.2 (Execution.rep_accepted Ψ A c κ).admissible.nonempty
+
+theorem staged_κ₂ (hok : FirstOK A c) :
+    S A c (.inr (κ₂ hok)) = [.literal plusE, .literal plusE] := by
+  rw [staged_piece hok]
+  show List.replicate (Execution.rep Ψ A c (κ₂ hok)).instances.length _ = _
+  rw [length_rep_κ₂ hok]
+  rfl
+
+/-- **The literals of the staged programme.** -/
+theorem staged_literal (hok : FirstOK A c) {s : Cap ⊕ Execution Ψ A c} {k : Nat}
+    {x : Literal Sym} (h : (S A c s)[k]? = some (.literal x)) :
+    ((∃ κ, s = .inr κ) ∧ k < width s ∧ x = plusE) ∨
+      ((s = .inl .a ∨ s = .inl .d) ∧ k = 0 ∧ x = minusE) := by
+  rcases s with c' | κ
+  · right
+    rcases k with _ | _ | k
+    · simp only [S, staged, Sum.elim_inl, Ψ', List.getElem?_cons_zero, Option.some.injEq,
+        Item.literal.injEq] at h
+      subst h
+      cases c' <;> simp
+    · simp [S, staged, Ψ'] at h
+    · simp [S, staged, Ψ'] at h
+  · left
+    rw [staged_piece hok κ, List.getElem?_replicate] at h
+    split at h
+    · simp only [Option.some.injEq, Item.literal.injEq] at h
+      exact ⟨⟨κ, rfl⟩, by assumption, h.symm⟩
+    · exact nomatch h
+
+theorem literal_staged (hok : FirstOK A c) {ε : Interaction (Cap ⊕ Execution Ψ A c)}
+    {o : Occurrence} {x : Literal Sym} (h : ε.literal (S A c) o = some x) :
+    ((∃ s, ε.instances[o.inst]? = some s ∧ (∃ κ, s = .inr κ) ∧ o.pos < width s) ∧
+        x = plusE) ∨
+      ((ε.instances[o.inst]? = some (.inl .a) ∨ ε.instances[o.inst]? = some (.inl .d)) ∧
+        o.pos = 0 ∧ x = minusE) := by
+  obtain ⟨s, hs, hk⟩ := item_eq_some.1 (literal_eq_some.1 h)
+  rcases staged_literal hok hk with ⟨hP, hw, rfl⟩ | ⟨hc, h0, rfl⟩
+  · exact Or.inl ⟨⟨s, hs, hP, hw⟩, rfl⟩
+  · rcases hc with rfl | rfl
+    · exact Or.inr ⟨Or.inl hs, h0, rfl⟩
+    · exact Or.inr ⟨Or.inr hs, h0, rfl⟩
+
+theorem ground_staged (hok : FirstOK A c) (i : Cap ⊕ Execution Ψ A c) (k : Nat) (x : Literal Sym)
+    (h : (S A c i)[k]? = some (.literal x)) (ρ : Nat → Term Sym) : x.arg.subst ρ = x.arg := by
+  rcases staged_literal hok h with ⟨-, -, rfl⟩ | ⟨-, -, rfl⟩ <;> rfl
+
+/-- The completions of the staged programme: `+e` and `−e` are required. -/
+structure StagedOK (A C : Sym → Prop) (c : Completion) : Prop where
+  he : C .e
+  plusE : c.Requires (S A c) C plusE
+  minusE : c.Requires (S A c) C minusE
+
+end Staged
+
+theorem stagedOK_maximal : StagedOK all all .maximal where
+  he := trivial
+  plusE := ⟨trivial, .inl .a, 0, minusE, rfl, complementary_plusE_minusE⟩
+  minusE := by
+    refine ⟨trivial, .inr (κ₂ firstOK_maximal), 0, plusE, ?_, complementary_plusE_minusE.symm⟩
+    rw [staged_κ₂ firstOK_maximal]
+    rfl
+
+theorem stagedOK_closed : StagedOK onlyB bAndE .closed where
+  he := Or.inr rfl
+  plusE := Or.inr rfl
+  minusE := Or.inr rfl
+
+/-- **The two settings.** Structural maximality on all symbols in both stages, or closure, first
+on `{b}` and then on `{b, e}`. -/
+structure Setting (A C : Sym → Prop) (c : Completion) : Prop where
+  sub : ∀ s, A s → C s
+  first : FirstOK A c
+  direct : DirectOK C c
+  staged : StagedOK A C c
+
+theorem Setting.maximal : Setting all all .maximal :=
+  ⟨fun _ h => h, firstOK_maximal, directOK_maximal, stagedOK_maximal⟩
+
+theorem Setting.closed : Setting onlyB bAndE .closed :=
+  ⟨fun _ h => Or.inl h, firstOK_closed, directOK_closed, stagedOK_closed⟩
+
+section Staged
+
+variable {A C : Sym → Prop} {c : Completion}
+
+/-- **A staged class of `[a, d]`**: the resolvent `[+e, +e]` of the 2-cycle, its position `0`
+capped by `[−e, a]` and its position `1` by `[−e, d]`. -/
+noncomputable def S₁ (hok : FirstOK A c) : Interaction (Cap ⊕ Execution Ψ A c) :=
+  capped (.inr (κ₂ hok)) (.inl .a) (.inl .d)
+
+/-- **The other staged class of `[a, d]`**: position `0` capped by `[−e, d]` and position `1` by
+`[−e, a]`. -/
+noncomputable def S₂ (hok : FirstOK A c) : Interaction (Cap ⊕ Execution Ψ A c) :=
+  capped (.inr (κ₂ hok)) (.inl .d) (.inl .a)
+
+/-- A computable programme with the clauses of the staged one on the instances of `S₁` and
+`S₂`. -/
+def stagedModel : Cap ⊕ Execution Ψ A c → Clause Sym :=
+  Sum.elim Ψ' fun _ => [.literal plusE, .literal plusE]
+
+theorem unlinked_capped (hok : FirstOK A c) (u v : Cap) :
+    (capped (.inr (κ₂ hok)) (.inl u) (.inl v)).unlinked (S A c) = [⟨1, 1⟩, ⟨2, 1⟩] := by
+  rw [unlinked_congr (P' := stagedModel) ?_]
+  · rfl
+  · intro s hs
+    simp only [capped, List.mem_cons, List.not_mem_nil, or_false] at hs
+    rcases hs with rfl | rfl | rfl
+    · rw [staged_κ₂ hok]
+      rfl
+    · rfl
+    · rfl
+
+theorem capped_accepted (hs : Setting A C c) (u v : Cap) :
+    (capped (.inr (κ₂ hs.first)) (.inl u) (.inl v)).Accepted (S A c) C c := by
+  have hok := hs.first
+  have hl₀ : (capped (.inr (κ₂ hok)) (.inl u) (.inl v)).literal (S A c) ⟨0, 0⟩ = some plusE := by
+    simp [literal, item, capped, staged_κ₂ hok]
+  have hl₁ : (capped (.inr (κ₂ hok)) (.inl u) (.inl v)).literal (S A c) ⟨0, 1⟩ = some plusE := by
+    simp [literal, item, capped, staged_κ₂ hok]
+  have hadm : (capped (.inr (κ₂ hok)) (.inl u) (.inl v)).Admissible (S A c) C :=
+    { nonempty := by simp [capped]
+      complementary := by
+        intro l hl
+        simp only [capped, List.mem_cons, List.not_mem_nil, or_false] at hl
+        rcases hl with rfl | rfl
+        · exact ⟨plusE, minusE, hl₀, rfl, hs.staged.he, complementary_plusE_minusE⟩
+        · exact ⟨plusE, minusE, hl₁, rfl, hs.staged.he, complementary_plusE_minusE⟩
+      disjoint := by
+        show (([(⟨0, 0⟩, ⟨1, 0⟩), (⟨0, 1⟩, ⟨2, 0⟩)] : List Link).flatMap
+          fun l => [l.1, l.2]).Nodup
+        decide
+      connected := by
+        intro n hn
+        simp only [capped, List.length_cons, List.length_nil] at hn
+        match n, hn with
+        | 0, _ => exact .refl 0
+        | 1, _ => exact .single ⟨(⟨0, 0⟩, ⟨1, 0⟩), by simp [capped], Or.inl ⟨rfl, rfl⟩⟩
+        | 2, _ => exact .single ⟨(⟨0, 1⟩, ⟨2, 0⟩), by simp [capped], Or.inl ⟨rfl, rfl⟩⟩ }
+  refine ⟨hadm, hadm.solvable_of_ground (ground_staged hok),
+    complete_of_unlinked fun o ho a ha => ?_⟩
+  rw [unlinked_capped hok] at ho
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at ho
+  rcases ho with rfl | rfl <;> simp [literal, item, capped, S, staged, Ψ'] at ha
+
+theorem resolvent_capped (hok : FirstOK A c) (u v : Cap) :
+    (capped (.inr (κ₂ hok)) (.inl u) (.inl v)).resolvent (S A c) =
+      [.term (.symbol u.sym), .term (.symbol v.sym)] := by
+  rw [resolvent, resolventWith, unlinked_capped hok]
+  simp [item, capped, S, staged, Ψ', Item.rename, Item.subst]
+
+/-- **Every accepted staged interaction with the resolvent `[a, d]` is one of the two capped
+pieces.** -/
+theorem isomorphic_staged (hs : Setting A C c) {ε : Interaction (Cap ⊕ Execution Ψ A c)}
+    (h : ε.Accepted (S A c) C c) (hE : Clause.Variant (ε.resolvent (S A c)) ad) :
+    Isomorphic (S₁ hs.first) ε ∨ Isomorphic (S₂ hs.first) ε := by
+  have hok := hs.first
+  have hadm := h.admissible
+  have hlit : ∀ o x, ε.literal (S A c) o = some x → o ∈ ε.endpoints := by
+    intro o x hx
+    rcases literal_staged hok hx with ⟨-, rfl⟩ | ⟨-, -, rfl⟩
+    · exact h.complete o _ hx hs.staged.plusE
+    · exact h.complete o _ hx hs.staged.minusE
+  have hterm : ∀ o t, ε.item (S A c) o = some (.term t) →
+      ∃ c', ε.instances[o.inst]? = some (.inl c') ∧ o.pos = 1 := by
+    intro o t ht
+    obtain ⟨s, hs', hk⟩ := item_eq_some.1 ht
+    rcases o with ⟨n, k⟩
+    rcases s with c' | κ
+    · refine ⟨c', hs', ?_⟩
+      rcases k with _ | _ | k <;> simp [S, staged, Ψ'] at hk ⊢
+    · rw [staged_piece hok κ, List.getElem?_replicate] at hk
+      split at hk <;> simp at hk
+  obtain ⟨ma, md, hma, hmd, hua, hud⟩ :=
+    caps_of_resolvent (P := S A c) (fun _ => rfl) hadm hlit hterm hE
+  have hlink : ∀ l ∈ ε.links,
+      PieceKind ε (fun s => ∃ κ, s = .inr κ) width (.inl .a) (.inl .d) l.1 l.2 ∨
+        PieceKind ε (fun s => ∃ κ, s = .inr κ) width (.inl .a) (.inl .d) l.2 l.1 := by
+    intro l hl
+    obtain ⟨x, y, hx, hy, -, hxy⟩ := hadm.complementary l hl
+    rcases literal_staged hok hx with ⟨h₁, rfl⟩ | ⟨h₁, p₁, rfl⟩ <;>
+      rcases literal_staged hok hy with ⟨h₂, rfl⟩ | ⟨h₂, p₂, rfl⟩
+    · exact absurd hxy (by simp [Literal.Complementary, plusE])
+    · exact Or.inl ⟨h₁, h₂, p₂⟩
+    · exact Or.inr ⟨h₂, h₁, p₁⟩
+    · exact absurd hxy (by simp [Literal.Complementary, minusE])
+  have hcovw : ∀ m s, ε.instances[m]? = some s → (∃ κ, s = .inr κ) → ∀ j < width s,
+      (⟨m, j⟩ : Occurrence) ∈ ε.endpoints := by
+    rintro m s hm ⟨κ, rfl⟩ j hj
+    refine hlit ⟨m, j⟩ plusE ?_
+    simp only [literal, item, hm, Option.bind_some]
+    rw [staged_piece hok κ, List.getElem?_replicate_of_lt hj]
+    rfl
+  have hcovc : ∀ m, ε.instances[m]? = some (.inl .a) ∨ ε.instances[m]? = some (.inl .d) →
+      (⟨m, 0⟩ : Occurrence) ∈ ε.endpoints := by
+    intro m hm
+    rcases hm with hm | hm
+    · exact hlit ⟨m, 0⟩ minusE (by simp [literal, item, hm, S, staged, Ψ'])
+    · exact hlit ⟨m, 0⟩ minusE (by simp [literal, item, hm, S, staged, Ψ'])
+  obtain ⟨w, ⟨κ, rfl⟩, hw, hiso⟩ := isomorphic_capped (Piece := fun s => ∃ κ, s = .inr κ)
+    (width := width) (fun ⟨_, h⟩ => nomatch h) (fun ⟨_, h⟩ => nomatch h) (by simp) hlink hcovw
+    hcovc hma hmd hua hud (fun l hl => (hadm.inst_lt_of_mem_links hl).1) hadm.disjoint
+    hadm.connected
+  have hκ : κ = κ₂ hok := eq_cycleClass hok κ hw (by decide)
+  subst hκ
+  exact hiso
+
+/-- **The staged execution has exactly two classes with the resolvent `[a, d]`**: the resolvent
+`[+e, +e]` of the 2-cycle capped by `[−e, a]` and `[−e, d]` in either order. -/
+theorem staged_classes (hs : Setting A C c) :
+    Execution.ListsClasses (S A c) C c (Clause.Variant · ad) [S₁ hs.first, S₂ hs.first] where
+  accepted ε hε := by
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at hε
+    rcases hε with rfl | rfl
+    · exact capped_accepted hs _ _
+    · exact capped_accepted hs _ _
+  resolvent ε hε := by
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at hε
+    rcases hε with rfl | rfl
+    · rw [S₁, resolvent_capped]
+      exact Clause.Variant.refl _
+    · rw [S₂, resolvent_capped]
+      exact Clause.Variant.of_perm (List.Perm.swap _ _ _)
+  pairwise := List.pairwise_pair.2 (capped_not_isomorphic (by simp) (by simp) (by simp))
+  complete ε hε hE := by
+    rcases isomorphic_staged hs hε hE with h | h
+    · exact ⟨_, List.mem_cons_self .., h.symm⟩
+    · exact ⟨_, by simp, h.symm⟩
+
+/-! ## Expansion -/
+
+/-- **The expansion of a staged class of `[a, d]` is a direct class of `[a, d]`**:
+`Staging.expand_spec` gives admissibility, solvability and the resolvent, and a resolvent without
+literals leaves no literal unlinked. -/
+theorem expand_accepted (hs : Setting A C c) {ε : Interaction (Cap ⊕ Execution Ψ A c)}
+    (h : ε.Accepted (S A c) C c) (hE : Clause.Variant (ε.resolvent (S A c)) ad) :
+    (expand Ψ (Execution.rep Ψ A c) ε).Accepted (direct Ψ' Ψ) C c ∧
+      Clause.Variant ((expand Ψ (Execution.rep Ψ A c) ε).resolvent (direct Ψ' Ψ)) ad := by
+  obtain ⟨hadm, hsolv, hvar⟩ := expand_spec hs.sub h.admissible
+    (fun κ => (Execution.rep_accepted Ψ A c κ).admissible)
+    (fun κ => (Execution.rep_accepted Ψ A c κ).solvable) h.solvable
+  have hvar' := hvar.trans hE
+  exact ⟨⟨hadm, hsolv, complete_of_linked fun _ _ ha =>
+    mem_endpoints_of_noLiteral (hvar'.noLiteral noLiteral_ad) ha⟩, hvar'⟩
+
+/-- **Expansion is not injective on classes**: the two staged classes of `[a, d]` are not
+isomorphic, but their expansions are, both being the capped 2-cycle. -/
+theorem expand_not_injective (hs : Setting A C c) :
+    Isomorphic (expand Ψ (Execution.rep Ψ A c) (S₁ hs.first))
+        (expand Ψ (Execution.rep Ψ A c) (S₂ hs.first)) ∧
+      ¬ Isomorphic (S₁ hs.first) (S₂ hs.first) := by
+  have hS := staged_classes hs
+  have hU := direct_classes hs.direct
+  obtain ⟨h₁, v₁⟩ := expand_accepted hs (hS.accepted _ (List.mem_cons_self ..))
+    (hS.resolvent _ (List.mem_cons_self ..))
+  obtain ⟨h₂, v₂⟩ := expand_accepted hs (hS.accepted (S₂ hs.first) (by simp))
+    (hS.resolvent (S₂ hs.first) (by simp))
+  obtain ⟨δ₁, hδ₁, i₁⟩ := hU.complete _ h₁ v₁
+  obtain ⟨δ₂, hδ₂, i₂⟩ := hU.complete _ h₂ v₂
+  rw [List.mem_singleton] at hδ₁ hδ₂
+  subst hδ₁ hδ₂
+  exact ⟨i₁.trans i₂.symm, List.pairwise_pair.1 hS.pairwise⟩
+
+end Staged
+
+/-! ## The two settings -/
+
+/-- **Structural maximality on all symbols: one direct class of `[a, d]`.** -/
+theorem direct_maximal :
+    Execution.ListsClasses (direct Ψ' Ψ) all .maximal (Clause.Variant · ad) [U₀] :=
+  direct_classes directOK_maximal
+
+/-- **Closure on `{b, e}`: one direct class of `[a, d]`.** -/
+theorem direct_closed :
+    Execution.ListsClasses (direct Ψ' Ψ) bAndE .closed (Clause.Variant · ad) [U₀] :=
+  direct_classes directOK_closed
+
+/-- **Structural maximality on all symbols: two staged classes of `[a, d]`.** -/
+theorem staged_maximal :
+    Execution.ListsClasses (S all .maximal) all .maximal (Clause.Variant · ad)
+      [S₁ firstOK_maximal, S₂ firstOK_maximal] :=
+  staged_classes Setting.maximal
+
+/-- **Closure, first on `{b}` and then on `{b, e}`: two staged classes of `[a, d]`.** -/
+theorem staged_closed :
+    Execution.ListsClasses (S onlyB .closed) bAndE .closed (Clause.Variant · ad)
+      [S₁ firstOK_closed, S₂ firstOK_closed] :=
+  staged_classes Setting.closed
 
 end WitnessSymmetry
 
