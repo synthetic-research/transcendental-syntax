@@ -45,7 +45,7 @@ counts (`Execution.SameCounts`, the paper's `≃_#`).
   union is presented in the order of each bracketing, and the two presentations have the same
   counts (`sameCounts_unions`, `Composition/Associativity.lean`).
 * **The classification of failures** (Proposition 4.21, `prop:classification`, its claims on
-  sets). If `U ≢E S`, then (Sep), (L1) or (L2) fails (`not_conditions_of_not_sameResolvents`), and:
+  sets). If `U ≄_E S`, then (Sep), (L1) or (L2) fails (`not_conditions_of_not_sameResolvents`), and:
   1. a failure of (Sep) is a literal of `Ψ` with complementary literals both in `Ψ` and in `Ψ'`
      (`exists_competition_of_not_separated`): competition;
   2. a failure of (L2) at a literal `s` of `Ψ'`, with a complementary literal `r` of `Ψ` at
@@ -59,7 +59,7 @@ counts (`Execution.SameCounts`, the paper's `≃_#`).
      instance in the resolvent is complementary to none
      (`exists_instantiation_of_not_keepsPartners`): instantiation.
 
-  On counts (`exists_symmetry_of_not_sameCounts`): if (Sep), (L1) and (L2) hold and `U ≢N S`,
+  On counts (`exists_symmetry_of_not_sameCounts`): if (Sep), (L1) and (L2) hold and `U ≄_# S`,
   then (Rig) fails. Some class of `Ψ` with an instance in an accepted staged interaction has a
   representative with a self-isomorphism that moves the instance of an unlinked occurrence
   (witness symmetry). That representative is not a tree, and neither `Ψ` nor the union has
@@ -78,9 +78,9 @@ associativity up to presentation." Associativity is ES2022's Theorem 5.20,
 `Ex(Φ₁ ⊎ Φ₂) ⊎ Φ₃` is presented as `Φ₃` next to `Ex(Φ₁ ⊎ Φ₂)`. Finiteness is finitely many
 classes. The remark after the corollary ("Replacing its `+e(X)` by `+e(Y)` restores (Hbr), hence
 (Inst), and the two sides agree") is the case of `VariablesSeparated.sameResolvents`.
-Proposition 4.21 (`prop:classification`, no item of the appendix): "Suppose that `U ≢E S`. Then
+Proposition 4.21 (`prop:classification`, no item of the appendix): "Suppose that `U ≄_E S`. Then
 (Sep), (L1) or (L2) fails, and every such failure exhibits one of the mechanisms of Section 3.2",
-with cases 1 to 3 as above, and "Suppose instead that (Sep), (L1) and (L2) hold and `U ≢N S`.
+with cases 1 to 3 as above, and "Suppose instead that (Sep), (L1) and (L2) hold and `U ≄_# S`.
 Then (Rig) fails: some class of `Ψ` that occurs in a staged class has an automorphism that moves a
 free port (witness symmetry). That class is not a tree, and `Ex(Ψ)` and `Ex(Ψ' ⊎ Ψ)` both have
 infinitely many classes."

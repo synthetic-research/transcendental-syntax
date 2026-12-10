@@ -5,9 +5,9 @@ This audit compares each result the library proves for the paper with the paper'
 - **What was compared.** The library at `b7524a9c` and the paper *Compositionality and Information Loss in Stellar Resolution*, `tex/compositionality/main.tex` on the branch `paper/compositionality` at `347cc8c3`, with its numbers as compiled. The comparison is with the paper's statement, not with the old library's declaration that its appendix cites.
 - **How.** Each Lean statement was read from its elaborated type, and each paper statement from the source through its label. Every entry was checked against both.
 - **Names.** Modules are paths under `TranscendentalSyntax/`, without `.lean`. Declaration names omit the prefix `TranscendentalSyntax.`; inside an entry, a name may omit the namespace given just before it.
-- **Notation.** ≃_E and ≃_# are the paper's comparisons of two executions, the same resolvents and the same counts (`Execution.SameResolvents`, `Execution.SameCounts`). ≡E and ≡N are the contextual equivalences of hiding (`EnrichedObject.ContextEquivE`, `EnrichedObject.ContextEquivN`). U is the direct execution and S the staged one.
+- **Notation.** ≃_E and ≃_# are the paper's comparisons of two executions, the same resolvents and the same counts (`Execution.SameResolvents`, `Execution.SameCounts`). ≡E and ≡N, the paper's ≡_E and ≡_#, are the contextual equivalences of hiding (`EnrichedObject.ContextEquivE`, `EnrichedObject.ContextEquivN`). U is the direct execution and S the staged one.
 - **⊥R.** The library renames the roots of different clauses apart (`reconstruction.md`, §6, decision 12). The paper's ⊥R results were checked in the old library, which joined them as printed. Every ⊥R counterexample of the audit has ground terms, so it holds in both readings, and each has its twin for the roots as printed next to it.
-- **What the verdicts measure.** A verdict compares the library's statement with the paper's. It is not a measure of how much is formalised, and several verdicts carry a qualification (F9, for one, is narrower on the cycles). The Evidence column says what is not in Lean: 42 of the 56 entries are entirely in Lean, and the other 14 have parts argued by hand or read from a source. Results of the paper with no Lean counterpart, such as those of Section 6, are not entries.
+- **What the verdicts measure.** A verdict compares the library's statement with the paper's. It is not a measure of how much is formalised, and several verdicts carry a qualification (F9, for one, is narrower on the cycles). The Evidence column says what is not in Lean. 34 of the 56 entries are entirely in Lean. In 9 more, only the reading of a source is by hand: that a Lean statement says what the source says. In the other 13, part of the mathematics is argued by hand. Results of the paper with no Lean counterpart, such as those of Section 6, are not entries.
 
 Each entry has these fields:
 
@@ -24,30 +24,30 @@ Each entry has these fields:
 
 | Item | Paper | Compared with the paper | Completion | Observation | Evidence | For the rewrite |
 | --- | --- | --- | --- | --- | --- | --- |
-| F1 | Definition 2.1 | Reformulated, more general | Not applicable | Not applicable | Lean | The definitions |
-| F2 | Section 2.1 | Same | Not applicable | Not applicable | Lean | The definitions |
-| F3 | Section 2.1 | More general | ES2022's | Both readings | Lean | At most a line in the appendix |
+| F1 | Definition 2.1 | Reformulated, more general | Not applicable | Not applicable | Lean; a reading by hand | The definitions |
+| F2 | Section 2.1 | Same | Not applicable | Not applicable | Lean; a reading by hand | The definitions |
+| F3 | Section 2.1 | More general | ES2022's | Both readings | Lean; readings by hand | At most a line in the appendix |
 | F4 | Section 2.1 | Same | Not applicable | Not applicable | Lean | The definitions |
 | F5 | Section 2.3 | Same | ES2022's | Not applicable | Lean; a reading by hand | The appendix; a remark |
-| F6 | Definition 2.8 | Same | Not applicable | Not applicable | Lean | The appendix |
+| F6 | Definition 2.8 | Same | Not applicable | Not applicable | Lean; a reading by hand | The appendix |
 | F7 | Definition 2.11(1) | More general | Any | Resolvents up to variants | Lean | Core definition |
 | F8 | Definition 2.11(2) | Reformulated | Any | Sets | Lean | Core definition |
 | F9 | Remark 2.15 | More general; narrower on the cycles | Any; the resolvent for closure and structural maximality | Counts and sets | Lean | Example |
 | F10 | Table 2; Examples 3.4(1), 3.5(2); Table 4 | More general | Structural maximality; 𝒜′ also closure | Both readings; 𝒜′ on counts | Lean; readings by hand | Counterexamples |
 | F11 | Section 3.2; Example 3.5(1) | Same | Structural maximality | Both readings | Lean; a reading by hand | Mechanism |
 | F12 | Example 3.5(3); Tables 2 and 4 | More general | Structural maximality; under closure the two sides agree | Both readings | Lean; readings by hand | Central example |
-| F13 | Example 3.6 | Same, for the loop | Not applicable | Not applicable | Lean | Example |
+| F13 | Example 3.6 | Same, for the loop | Not applicable | Not applicable | Lean; Example 3.6's cycles by hand | Example |
 | F14 | Table 4; Example 3.4(2) | Same; rows 5 and 6 compute only the differing resolvent | Structural maximality; row 2 also closure | Sets | Lean | Proposition 4.20 |
 | F15 | Example 3.6; Table 4 | More general than the item; narrower than Example 3.6 | Structural maximality and closure | Counts for [a, d] | Lean; the rest by hand | Main example of witness symmetry |
 | F16 | Section 3.2; Table 2 | Same | Structural maximality; under closure neither side has a class | Both readings | Lean | Appendix |
-| F17 | Section 3.2; Table 2 | Same, on counts | Structural maximality | Counts | Lean | Appendix |
+| F17 | Section 3.2; Table 2 | Same, on counts | Structural maximality | Counts | Lean; sets by hand | Appendix |
 | F18 | Table 2 | Same | Structural maximality | Both readings; witness symmetry on counts | Lean | Appendix |
 | F19 | Table 2 | Same; more for the second witness | Structural maximality | As listed | Lean; "alone" by hand | Appendix |
 | F20 | Table 2 | Same | Structural maximality | As in F19 | Lean | Appendix |
 | F21 | Table 2 | Same | Structural maximality | Both readings | Lean | Appendix |
-| F22 | Table 2 | Same; ⊥R on sets fails too, by hand | Structural maximality | ⊥1 on sets | Lean | Appendix |
+| F22 | Table 2 | Same; ⊥R on sets fails too, by hand | Structural maximality | ⊥1 on sets | Lean; ⊥R on sets by hand | Appendix |
 | F23 | Table 2 | Same | Structural maximality | Both readings | Lean | Appendix |
-| F24 | Table 2 | Same | Structural maximality | Sets; counts | Lean | Appendix |
+| F24 | Table 2 | Same | Structural maximality | Sets; counts | Lean; ⊥1 and ⊥fin on sets by hand | Appendix |
 | F25 | Table 2 | More general | Structural maximality | Sets; counts | Lean; a reading by hand | Appendix |
 | F26 | Section 3.3 | More general | Not applicable | Not applicable | Lean for walks | Appendix |
 | F27 | Section 3.3 | More general | Not applicable | Not applicable | Lean | Appendix |
@@ -69,7 +69,7 @@ Each entry has these fields:
 | F43 | Proposition 4.15 | Same | Any | Not applicable | Lean | Lemma |
 | F44 | Proposition 4.16; Corollary 4.17 | Same | Any; structural maximality | Sets and counts | Lean; one example by hand | Positive associativity |
 | F45 | Proposition 5.3 | Reformulated | Hiding's; structural maximality | Classes | Lean | Lemma |
-| F46 | Theorem 5.11 | Narrower | Hiding's | Sets and counts | Lean; two parts by hand | Core theorem |
+| F46 | Theorem 5.11 | Narrower | Hiding's | Sets and counts | Lean; two parts and Remark 5.12 by hand | Core theorem |
 | F47 | Theorem 5.22(ii) | More general, for possibly finer relations | Hiding's | ≡E and ≡N | Lean | Core theorem |
 | F48 | Example 5.9(1) | Narrower | Hiding's; structural maximality | Classes | Lean; Exh_P(Ψ) by hand | Example |
 | F49 | Remark 5.25 | Same | Hiding's | Sets | Lean | Remark |
@@ -79,7 +79,7 @@ Each entry has these fields:
 | C3 | Design note §4.2, item 3 | New | Closure | Counts and tests | Lean | Core theorem, in the hiding setting |
 | C4 | Design note §4.2, item 4 | New | Closure | ⊥R | Lean | Counterexample |
 | C5 | Design note §4.2, item 5 | New | Closure and structural maximality | Counts | Lean; parts by hand | Counterexample |
-| C6 | Design note §4.2, item 6 | New | Closure against structural maximality | Tests | Lean; Theorem 4.31 a reading | Remark or appendix |
+| C6 | Design note §4.2, item 6 | New | Closure against structural maximality | Tests | Lean; Theorem 4.31 by hand | Remark or appendix |
 
 ## Findings
 
@@ -90,7 +90,7 @@ Each entry has these fields:
 3. **Example 5.9.** The design note (§4.5) and `Examples/EnrichedLabels` said that Ex(Ψ ⊎ T) = {[d]} is not proved. `Examples.Eligibility.direct_maximal` proves it for the same clauses.
 4. **A missing lemma.** The header of `Examples/Cycles` cited `cycleAt_unit`, which does not exist. The equation holds by definition.
 5. **Pointers.** The headers of `Composition/Counting`, `Composition/FiniteCase` and `Composition/Surjection` said that a result is "not proved here" without saying where it is proved. They now point to `Composition/FiniteCase`, `Composition/Fibres` and `Composition/Injectivity`.
-6. **Notation.** `Composition/Classification`, `Examples/Listing` and `Examples/Competition` wrote ≡E and ≡N for the paper's ≃_E and ≃_#. In the paper, and in `Composition/Hiding`, ≡E and ≡N are the contextual equivalences. The quotations of Corollary 4.17 and Example 3.4 are now verbatim, with the paper's (H2′); the library writes that condition (H2), and `Composition/Instantiation` now says so.
+6. **Notation.** `Composition/Classification`, `Examples/Listing` and `Examples/Competition` wrote ≡E and ≡N for the paper's ≃_E and ≃_#, and `Composition/Classification` wrote ≢E and ≢N for its ≄_E and ≄_#. In the paper (as ≡_E and ≡_#) and in `Composition/Hiding`, ≡E and ≡N are the contextual equivalences. The quotations of Corollary 4.17 and Example 3.4 are now verbatim, with the paper's (H2′); the library writes that condition (H2), and `Composition/Instantiation` now says so.
 7. **The results map.** Some rows omitted declarations that prove their item. Several row titles, copied from the paper's appendix, described less than is now proved (F33, F38, F39, F42, F44). F49's row attributed to Remark 5.25 results that compare objects with ≈_set and ≈, which belong to Proposition 5.21 and Theorem 5.22. The map now gives each row's verdict.
 
 ### Narrower than the paper, or not proved
@@ -258,7 +258,7 @@ For the rewrite. None of these affects a result.
 - **Hypotheses.** None beyond the paper's. The source premises are proved: the witnesses are ground, and the third party links nothing outside itself or is empty.
 - **Completion.** Structural maximality. Under closure only 𝒜′ is computed: on symbol c it still separates the bracketings on counts and not on sets (`Examples/ClosedCompetition`).
 - **Observation.** 𝒜 and ℬ in both readings; 𝒜′ on counts only, since the two sides agree on sets.
-- **Compared with the paper.** More general. The row theorems check every condition, and the source refutations hold for op-closed selections, which implies they hold as printed (`Theorem520.opClosed`).
+- **Compared with the paper.** More general. The row theorems check every condition, and the source refutations hold for op-closed selections, which implies they hold as printed (`ES2022.Theorem520.opClosed`).
 - **Evidence.** Lean. The readings of ES2022's Definition 3.15 and the thesis's §64.7 are by hand: walks with at least one edge, with the n-ary set computed inside the union.
 - **For the rewrite.** Counterexamples to associativity: consumption, competition and drop-out. The source statements go to the audit appendix. Under closure only 𝒜′ is computed in Lean. By hand, the drop-out of ℬ disappears under closure, and the consumption of Example 3.5(1) becomes competition (C1). Lean witnesses would let the paper present consumption and drop-out as effects of structural maximality.
 
@@ -282,7 +282,7 @@ For the rewrite. None of these affects a result.
   - `Examples.Eligibility.direct_maximal`: one class, [d]. `staged_maximal`: exactly three classes, [+e(a)], [−e(b)] and [d].
   - `Examples.Irredundance.BothFailByInstantiation.row`.
 - **Hypotheses.** None beyond the paper's. The premises are proved: Φa and Φb are ground, and no ray of one is dual to a ray of the other.
-- **Completion.** Structural maximality. Under closure both sides have the single class [d] (`direct_closed`, `staged_closed`).
+- **Completion.** Structural maximality. Under closure both sides have the single class [d] (`Examples.Eligibility.direct_closed`, `staged_closed`).
 - **Observation.** ⊥1 and ⊥R in both readings, and the classes and resolvents of both sides.
 - **Compared with the paper.** More general: S has exactly three classes, the failure holds in both readings, and row 4's conditions are checked.
 - **Evidence.** Lean. The readings of the premises are by hand.
@@ -297,7 +297,7 @@ For the rewrite. None of these affects a result.
 - **Hypotheses.** `0 < n`.
 - **Completion, observation.** Not applicable: these are automorphisms of interactions.
 - **Compared with the paper.** Same, for the cycles of the loop. The statement is not made for the cycles of Example 3.6, whose instances are of another clause. `Examples.Cycles.cycleAt i₀ n` has the same instances and links for every clause i₀, so the proof carries over unchanged; this is by hand.
-- **Evidence.** Lean.
+- **Evidence.** Lean for the cycles of the loop. For the cycles of Example 3.6 the proof carries over unchanged; this is by hand.
 - **For the rewrite.** An example, with F9 and Example 3.6. The words "in the library's experiments" are out of date.
 
 #### F14. Rows 2, 5 and 6 of Table 4
@@ -332,8 +332,8 @@ For the rewrite. None of these affects a result.
 - **Lean.**
   - `ES2022.ColourBracketing.not_theorem318` and `not_theorem6410`, for every reading.
   - `Examples.StagingBySymbols.first_maximal`, `staged_maximal` (two classes) and `direct_maximal` (none).
-- **Hypotheses.** None beyond the paper's. The premise holds by `noSharedVariables_empty`.
-- **Completion.** Structural maximality. Under closure neither side has a class (`staged_closed`, `direct_closed`), so nothing fails.
+- **Hypotheses.** None beyond the paper's. The premise holds by `ES2022.noSharedVariables_empty`.
+- **Completion.** Structural maximality. Under closure neither side has a class (`Examples.StagingBySymbols.staged_closed`, `direct_closed`), so nothing fails.
 - **Observation.** Both readings.
 - **Compared with the paper.** Same; the thesis's Theorem 64.10 fails as well.
 - **Evidence.** Lean.
@@ -409,12 +409,12 @@ For the rewrite. None of these affects a result.
 - **Completion.** Structural maximality.
 - **Observation.** ⊥1, on sets.
 - **Compared with the paper.** Same. Both understate the failure. Ex([−c] ⊎ [−c]) is [−c] ⊎ [−c], so this instance is also an instance of Corollary 5.22, which fails for ⊥R on sets (`not_corollary522_roots_entries`). So Theorem 5.21 fails for ⊥R on sets too. This is by hand; Lean does not state it.
-- **Evidence.** Lean.
+- **Evidence.** Lean for the paper's statement. That Theorem 5.21 fails for ⊥R on sets too is by hand.
 - **For the rewrite.** The audit appendix, adding ⊥R on sets.
 
 #### F23. The drop-out triples refute Theorem 5.21 and the thesis's §69.44
 - **Paper.** The drop-out triples refute ES2022's Theorem 5.21 and the thesis's §69.44, for ⊥1, ⊥R and ⊥fin in both readings, with an inert third party. The triples are ([−e], K, G), ([−e], K, [d]) and ([+f, −f, −e], K, ∅).
-- **Lean.** `ES2022.DropOut.not_theorem521_one`, `not_theorem6944_one`; `ES2022.DropOutUncoloured.not_theorem521_roots`, `not_theorem6944_roots`; `ES2022.DropOutCycles.not_theorem521_fin`, `not_theorem6944_fin`. All three hold in every reading, and the third parties are separated (`separated_G`, `separated_D`, `separated_empty`).
+- **Lean.** `ES2022.DropOut.not_theorem521_one`, `not_theorem6944_one`; `ES2022.DropOutUncoloured.not_theorem521_roots`, `not_theorem6944_roots`; `ES2022.DropOutCycles.not_theorem521_fin`, `not_theorem6944_fin`. All three hold in every reading, and the third parties are separated (`DropOut.separated_G`, `DropOutUncoloured.separated_D`, `DropOutCycles.separated_empty`).
 - **Hypotheses.** None beyond the paper's. The premise of §69.44 is proved by `noSharedRays₃_of_separated`.
 - **Completion.** Structural maximality.
 - **Observation.** Both readings, for each test.
@@ -451,7 +451,7 @@ For the rewrite. None of these affects a result.
 - **Lean.**
   - `ES2022.Separated`.
   - `ES2022.noSharedRays₃_of_separated` and `noSharedVariables₃_of_separated`: if any one of the three parties is separated, nothing is shared, for §64.7 read with walks and for Definition 3.15.
-  - `separated_of_isolated`, and the instances `separated_G`, `separated_D`, `separated_empty`.
+  - `separated_of_isolated`, and the instances `DropOut.separated_G`, `DropOutUncoloured.separated_D`, `DropOutCycles.separated_empty`.
 - **Hypotheses.** As stated.
 - **Completion, observation.** Not applicable.
 - **Compared with the paper.** More general: "our reading" is now a theorem, for walks, for any one of the parties, and for Definition 3.15 too.
@@ -498,7 +498,7 @@ For the rewrite. None of these affects a result.
   - `Staging.sameResolvents_bracketings_of_locatedLinear`: associativity on sets.
   - `Staging.sameCounts_bracketings_of_locatedLinear`: associativity on counts, when the union has finitely many classes.
   - `Orthogonal.trefoil_*_of_locatedLinear` and `adjunction_*_of_locatedLinear`: ⊥fin and ⊥1, on sets and on counts.
-  - The sketch's steps: `AtMostOnePartner.separated`, `Located.keepsEachPartner`, `Located.everyClauseInClass`, `ConditionsHold.rigid_of_finiteClasses_direct`.
+  - The sketch's steps: `AtMostOnePartner.separated`, `Located.keepsEachPartner`, `Located.everyClauseInClass`, `Staging.ConditionsHold.rigid_of_finiteClasses_direct`.
 - **Hypotheses.** Every stage is on A. One pattern per symbol replaces the old condition on locations.
 - **Completion.** Structural maximality.
 - **Observation.** Sets and counts, for ⊥fin and ⊥1.
@@ -613,6 +613,7 @@ Notation for this part:
 - **Completion.** Structural maximality, and closure.
 - **Observation.** (1) sets of resolvents; (2) maps of classes for each resolvent, and finite counts; (3) counts.
 - **Compared with the paper.** Same, for all three items.
+- **Evidence.** Lean.
 - **For the rewrite.** A corollary of Theorem 4.7 and Proposition 4.10(1); it could merge with them.
 
 #### F39. Proposition 4.10: injection, fibres and the direction of failure
@@ -727,7 +728,7 @@ In this part, "≈_set" and "≈" are `EnrichedObject.SameClauses` and `SameCoun
   2. the fibres are the classes of the reattachments, finitely many; q is injective at a class exactly when (Rig^exact) holds there; and ≃_# holds exactly when q is injective over every η for which U_η is finite;
   3. Rig_pub(A, B) holds exactly when q is injective for every such W, and it holds for trees and for finite Cl_A(X).
 - **Lean.**
-  - Item 1: `expansionClass`, `expansionClass_surjective`, `hiding_resolventsAgree`, `hiding_sameClauses`.
+  - Item 1: `EnrichedObject.expansionClass`, `expansionClass_surjective`, `hiding_resolventsAgree`, `hiding_sameClauses`.
   - Item 2: `expansionClass_eq_iff`, `exists_list_of_expansionClass_eq`, `expansionClass_injectiveAt_iff`. Also `injectiveOn_of_countsAgree` (≃_# gives injectivity over each η with finitely many classes) and `countsAgree_of_injectiveOn` (injectivity over every η gives ≃_#).
   - Item 3: `expansionClass_injective_of_rigidPub`, `hiding_sameCounts_of_rigidPub`, `rigidPub_of_isTree`, `rigidPub_of_finiteClasses`.
 - **Hypotheses.** A ⊆ B and `W.Avoids A`, as in the paper. Neither countability nor closure under op is needed.
@@ -752,7 +753,7 @@ In this part, "≈_set" and "≈" are `EnrichedObject.SameClauses` and `SameCoun
 #### F48. Example 5.9(1)
 - **Paper.** Ψ = [−c(X), +e(X)] ⊎ [+c(a)] with c private, and T = [−e(b)] ⊎ [d]. Exh_P(Ψ) is the labelled star [(+e(a) | +e(X))] with support {+e(X)}, and Ex(Exh_P(Ψ) ⊎ ι(T)) = {[d]} = Ex(Ψ ⊎ T), where plain staging gives {[+e(a)], [−e(b)], [d]}.
 - **Lean.**
-  - `Examples.EnrichedLabels.accepted_iff`, `class_eq_dClass`, `residual_dClass`: against ι(T), the only class is [d].
+  - `EnrichedLabels.accepted_iff`, `class_eq_dClass`, `residual_dClass`: against ι(T), the only class is [d].
   - `plain_value_accepted`: without the label, [+e(a)] is accepted.
   - Ex(Ψ ⊎ T) = {[d]} is `Examples.Eligibility.direct_maximal`, with `resolvent_direct_d`, for the same programmes, with T first in the union. The plain staged classes are `staged_maximal`.
 - **Hypotheses.** None.
@@ -796,7 +797,7 @@ The paper states none of these. They come from the design note's §4.2. Each ent
   - Competition remains under closure.
 - **In the paper.** Fact 2.10 is the requirement form, and Examples 3.4 and 3.5 show the mechanisms under structural maximality. Section 7.1 describes Maestracci's saturation, which is closure.
 - **Lean.**
-  - `Completion.Requires` and `accepted_maximal_of_closed`; `Interaction.complete_maximal_iff`.
+  - `Completion.Requires`; `Interaction.accepted_maximal_of_closed` and `complete_maximal_iff`.
   - Instantiation: `Examples.Eligibility` gives 1 direct class against 3 staged under structural maximality, and 1 against 1 under closure.
   - Competition under closure: `Examples/ClosedCompetition`, on counts (4 classes against 2) and on sets.
 - **Hypotheses.** None.
@@ -832,7 +833,7 @@ The paper states none of these. They come from the design note's §4.2. Each ent
 - **Hypotheses.** A ⊆ C, and `Private Ψ' A`.
 - **Completion.** Closure.
 - **Observation.** Maps of classes, trees, counts, and ⊥fin and ⊥1 in both readings.
-- **Compared with the paper.** New. "Finitely many over each direct class" follows from `exists_list_of_expandClosed_eq` and surjectivity; no single theorem states it. The design note's "closure removes (Sep), (L1) and (L2)" overstates the result: privacy takes their place, and with one selection for both stages privacy is degenerate. So these results concern a first stage on symbols private to the clauses executed first, as in hiding, and not the paper's star bracketing on every symbol.
+- **Compared with the paper.** New. "Finitely many over each direct class" follows from `Staging.exists_list_of_expandClosed_eq` and surjectivity; no single theorem states it. The design note's "closure removes (Sep), (L1) and (L2)" overstates the result: privacy takes their place, and with one selection for both stages privacy is degenerate. So these results concern a first stage on symbols private to the clauses executed first, as in hiding, and not the paper's star bracketing on every symbol.
 - **Evidence.** Lean.
 - **For the rewrite.** Core theorem in the hiding setting, with the invariance of ⊥fin and ⊥1 as a corollary.
 
@@ -874,5 +875,5 @@ The paper states none of these. They come from the design note's §4.2. Each ent
 - **Completion.** Closure against structural maximality.
 - **Observation.** Acceptance, classes, ⊥fin and ⊥1.
 - **Compared with the paper.** New.
-- **Evidence.** Lean for the agreement. "Theorem 4.31 carries over" is a reading, not a Lean result.
+- **Evidence.** Lean for the agreement. That ES2022's Theorem 4.31 carries over to closure follows from it by hand; the theorem itself is not rebuilt in Lean.
 - **For the rewrite.** A remark, or the appendix on sources.
