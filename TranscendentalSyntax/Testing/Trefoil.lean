@@ -1,4 +1,5 @@
 import TranscendentalSyntax.Composition.Associativity
+import TranscendentalSyntax.Composition.Locations
 import TranscendentalSyntax.Testing.Orthogonality
 import TranscendentalSyntax.Testing.Staging
 
@@ -22,6 +23,14 @@ do.
 * **The adjunction**, `Φ₁ ⊥ Φ₂ ⊎ Φ₃` exactly when `Ex(Φ₁ ⊎ Φ₂) ⊥ Φ₃`, under the conditions for the
   left bracketing alone: on sets (`adjunction_finiteResolvents`, `adjunction_oneResolvent`) and on
   counts (`adjunction_finiteClasses`, `adjunction_oneClass`), with no hypothesis on classes.
+* **Located linear triples.** When the union of the three programmes is located linear on `A`
+  (`LocatedLinear`, `Composition/Locations.lean`), with every stage on `A`, the conditions hold
+  for both bracketings. So the trefoil property holds on sets and on counts, for ⊥fin and ⊥1
+  (`trefoil_finiteResolvents_of_locatedLinear`, `trefoil_oneResolvent_of_locatedLinear`,
+  `trefoil_finiteClasses_of_locatedLinear`, `trefoil_oneClass_of_locatedLinear`), and so does the
+  adjunction (`adjunction_finiteResolvents_of_locatedLinear`,
+  `adjunction_oneResolvent_of_locatedLinear`, `adjunction_finiteClasses_of_locatedLinear`,
+  `adjunction_oneClass_of_locatedLinear`), with no hypothesis on classes.
 
 The tests are those of `Testing/Orthogonality.lean`: ⊥fin and ⊥1, each on counts (`FiniteClasses`,
 `OneClass`) and on sets (`FiniteResolvents`, `OneResolvent`). With every stage on the same symbols
@@ -40,9 +49,10 @@ Sources.
   `Locations.LinearPair.trefoil_orthogonalOne` (⊥1 on sets) and
   `Locations.LinearPair.trefoil_orthogonalFinClasses` (⊥fin on counts), and its adjunction,
   `Locations.LinearPair.adjunction_orthogonalFin`, `Locations.LinearPair.adjunction_orthogonalOne`
-  and `Locations.LinearPair.adjunction_orthogonalFinClasses`. The hypothesis on located linear pairs
-  is replaced by the conditions, as in `Composition/Associativity.lean`. ⊥1 on counts is not among
-  the old results.
+  and `Locations.LinearPair.adjunction_orthogonalFinClasses`. Their hypothesis,
+  `Locations.LinearPair` on the union, is `LocatedLinear` here, which the theorems named
+  `_of_locatedLinear` take; the others take the conditions it gives. ⊥1 on counts is not among the
+  old results.
 -/
 
 namespace TranscendentalSyntax
@@ -151,6 +161,74 @@ theorem adjunction_oneClass (hL : Staging.ConditionsHold Φ₃ (Sum.elim Φ₁ �
     (hL.oneClass_iff.symm.trans oneClass_comm)
 
 end Maximal
+
+/-! ### Item F30: located linear triples -/
+
+section LocatedLinear
+
+variable {L : Locations Symbol}
+
+/-- **Item F30, the trefoil property for ⊥fin on sets**, for three programmes whose union is
+located linear on `A`, with every stage on `A`. -/
+theorem trefoil_finiteResolvents_of_locatedLinear
+    (h : LocatedLinear L (Staging.direct Φ₁ (Sum.elim Φ₂ Φ₃)) A) :
+    FiniteResolvents Φ₁ (Execution.resolvent (Sum.elim Φ₂ Φ₃) A .maximal) A .maximal ↔
+      FiniteResolvents (Execution.resolvent (Sum.elim Φ₁ Φ₂) A .maximal) Φ₃ A .maximal :=
+  trefoil_finiteResolvents h.conditionsHold h.bracketing.conditionsHold
+
+/-- **Item F30, the trefoil property for ⊥1 on sets.** -/
+theorem trefoil_oneResolvent_of_locatedLinear
+    (h : LocatedLinear L (Staging.direct Φ₁ (Sum.elim Φ₂ Φ₃)) A) :
+    OneResolvent Φ₁ (Execution.resolvent (Sum.elim Φ₂ Φ₃) A .maximal) A .maximal ↔
+      OneResolvent (Execution.resolvent (Sum.elim Φ₁ Φ₂) A .maximal) Φ₃ A .maximal :=
+  trefoil_oneResolvent h.conditionsHold h.bracketing.conditionsHold
+
+/-- **Item F30, the trefoil property for ⊥fin on counts**, with no hypothesis on classes. -/
+theorem trefoil_finiteClasses_of_locatedLinear
+    (h : LocatedLinear L (Staging.direct Φ₁ (Sum.elim Φ₂ Φ₃)) A) :
+    FiniteClasses Φ₁ (Execution.resolvent (Sum.elim Φ₂ Φ₃) A .maximal) A .maximal ↔
+      FiniteClasses (Execution.resolvent (Sum.elim Φ₁ Φ₂) A .maximal) Φ₃ A .maximal :=
+  trefoil_finiteClasses h.conditionsHold h.bracketing.conditionsHold
+
+/-- **The trefoil property for ⊥1 on counts**, with no hypothesis on classes; not among the old
+results. -/
+theorem trefoil_oneClass_of_locatedLinear
+    (h : LocatedLinear L (Staging.direct Φ₁ (Sum.elim Φ₂ Φ₃)) A) :
+    OneClass Φ₁ (Execution.resolvent (Sum.elim Φ₂ Φ₃) A .maximal) A .maximal ↔
+      OneClass (Execution.resolvent (Sum.elim Φ₁ Φ₂) A .maximal) Φ₃ A .maximal :=
+  trefoil_oneClass h.conditionsHold h.bracketing.conditionsHold
+
+/-- **Item F30, the adjunction for ⊥fin on sets**, for three programmes whose union is located
+linear on `A`, with every stage on `A`. -/
+theorem adjunction_finiteResolvents_of_locatedLinear
+    (h : LocatedLinear L (Staging.direct Φ₁ (Sum.elim Φ₂ Φ₃)) A) :
+    FiniteResolvents Φ₁ (Sum.elim Φ₂ Φ₃) A .maximal ↔
+      FiniteResolvents (Execution.resolvent (Sum.elim Φ₁ Φ₂) A .maximal) Φ₃ A .maximal :=
+  adjunction_finiteResolvents h.bracketing.conditionsHold
+
+/-- **Item F30, the adjunction for ⊥1 on sets.** -/
+theorem adjunction_oneResolvent_of_locatedLinear
+    (h : LocatedLinear L (Staging.direct Φ₁ (Sum.elim Φ₂ Φ₃)) A) :
+    OneResolvent Φ₁ (Sum.elim Φ₂ Φ₃) A .maximal ↔
+      OneResolvent (Execution.resolvent (Sum.elim Φ₁ Φ₂) A .maximal) Φ₃ A .maximal :=
+  adjunction_oneResolvent h.bracketing.conditionsHold
+
+/-- **Item F30, the adjunction for ⊥fin on counts**, with no hypothesis on classes. -/
+theorem adjunction_finiteClasses_of_locatedLinear
+    (h : LocatedLinear L (Staging.direct Φ₁ (Sum.elim Φ₂ Φ₃)) A) :
+    FiniteClasses Φ₁ (Sum.elim Φ₂ Φ₃) A .maximal ↔
+      FiniteClasses (Execution.resolvent (Sum.elim Φ₁ Φ₂) A .maximal) Φ₃ A .maximal :=
+  adjunction_finiteClasses h.bracketing.conditionsHold
+
+/-- **The adjunction for ⊥1 on counts**, with no hypothesis on classes; not among the old
+results. -/
+theorem adjunction_oneClass_of_locatedLinear
+    (h : LocatedLinear L (Staging.direct Φ₁ (Sum.elim Φ₂ Φ₃)) A) :
+    OneClass Φ₁ (Sum.elim Φ₂ Φ₃) A .maximal ↔
+      OneClass (Execution.resolvent (Sum.elim Φ₁ Φ₂) A .maximal) Φ₃ A .maximal :=
+  adjunction_oneClass h.bracketing.conditionsHold
+
+end LocatedLinear
 
 end Orthogonal
 
