@@ -260,6 +260,67 @@ theorem Admissible.not_mem_endpoints_of_term {P : ι → Clause Symbol} {A : Sym
   rw [literal_eq_some, ho] at ha
   cases ha
 
+/-- **An interaction is complete when no unlinked occurrence holds a literal**, for every
+completion. -/
+theorem complete_of_unlinked {P : ι → Clause Symbol} {A : Symbol → Prop} {c : Completion}
+    {δ : Interaction ι} (h : ∀ o ∈ δ.unlinked P, ∀ a, δ.literal P o ≠ some a) :
+    δ.Complete P A c := by
+  intro o a ha _
+  refine Classical.byContradiction fun hn => h o ?_ a ha
+  exact mem_unlinked.2 ⟨mem_occurrences_of_item_eq_some (literal_eq_some.1 ha), hn⟩
+
+/-- **A linked literal has a complementary literal in the programme.** -/
+theorem Admissible.hasPartner {P : ι → Clause Symbol} {A : Symbol → Prop} {δ : Interaction ι}
+    (h : δ.Admissible P A) {o : Occurrence} (ho : o ∈ δ.endpoints) {x : Literal Symbol}
+    (hx : δ.literal P o = some x) : HasPartner P x := by
+  obtain ⟨l, hl, hol⟩ := mem_endpoints.1 ho
+  obtain ⟨a, b, ha, hb, -, hab⟩ := h.complementary l hl
+  rcases hol with rfl | rfl
+  · rw [hx, Option.some.injEq] at ha
+    subst ha
+    obtain ⟨j, -, hj⟩ := item_eq_some.1 (literal_eq_some.1 hb)
+    exact ⟨j, _, b, hj, hab⟩
+  · rw [hx, Option.some.injEq] at hb
+    subst hb
+    obtain ⟨j, -, hj⟩ := item_eq_some.1 (literal_eq_some.1 ha)
+    exact ⟨j, _, a, hj, hab.symm⟩
+
+/-- **With ground arguments, every admissible interaction is solvable**: complementary literals
+with ground arguments have equal arguments, so every equation is trivial. -/
+theorem Admissible.solvable_of_ground {P : ι → Clause Symbol} {A : Symbol → Prop}
+    {δ : Interaction ι} (h : δ.Admissible P A)
+    (hg : ∀ (i : ι) (k : Nat) (x : Literal Symbol), (P i)[k]? = some (.literal x) →
+      ∀ ρ : Nat → Term Symbol, x.arg.subst ρ = x.arg) :
+    δ.Solvable P := by
+  have ground : ∀ {o : Occurrence} {x : Literal Symbol}, δ.literal P o = some x →
+      ∀ ρ : Nat → Term Symbol, x.arg.subst ρ = x.arg := by
+    intro o x hx
+    obtain ⟨i, -, hi⟩ := item_eq_some.1 (literal_eq_some.1 hx)
+    exact hg i _ x hi
+  refine ⟨Term.var, fun e he => ?_⟩
+  obtain ⟨l, hl, hs, ht⟩ := mem_equations.1 he
+  obtain ⟨a, b, ha, hb, -, -, -, ρ, τ, hab⟩ := h.complementary l hl
+  simp only [argument, ha, hb, Option.map_some, Option.some.injEq] at hs ht
+  rw [← hs, ← ht, Term.rename, Term.rename, ground ha, ground hb, ← ground ha ρ, hab, ground hb]
+
+/-- The occurrences of an interaction depend only on the lengths of the clauses of its
+instances. -/
+theorem occurrences_congr {P P' : ι → Clause Symbol} {δ : Interaction ι}
+    (h : ∀ s ∈ δ.instances, (P s).length = (P' s).length) :
+    δ.occurrences P = δ.occurrences P' := by
+  unfold occurrences
+  congr 1
+  funext n
+  cases hn : δ.instances[n]? with
+  | none => rfl
+  | some s => simp only [h s (List.mem_of_getElem? hn)]
+
+theorem unlinked_congr {P P' : ι → Clause Symbol} {δ : Interaction ι}
+    (h : ∀ s ∈ δ.instances, (P s).length = (P' s).length) :
+    δ.unlinked P = δ.unlinked P' := by
+  unfold unlinked
+  rw [occurrences_congr h]
+
 /-! ### Links -/
 
 /-- **An end of a link is linked to some occurrence.** -/

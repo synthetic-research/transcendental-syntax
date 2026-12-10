@@ -11,7 +11,7 @@ position `1` of instance `(c + 1) % n`. For `i₀ = ()` it is `Examples.Loop.cyc
 * **The cycles are the covers of the loop** (`cover_loopAt`): the cover of degree `n` of the loop
   `loopAt i₀`, one instance with its position `0` linked to its position `1`, is `cycleAt i₀ n`. So
   when the loop is accepted, every cycle with at least one instance is accepted
-  (`Accepted.cycleAt`), and cycles of different lengths are not isomorphic
+  (`cycleAt_accepted`), and cycles of different lengths are not isomorphic
   (`cycleAt_not_isomorphic`).
 * **Classification** (`isomorphic_cycleAt`): an interaction whose instances are all instances of
   `i₀`, whose links each join position `0` of an instance to position `1` of an instance, in which
@@ -80,7 +80,7 @@ theorem loopAt_connected (i₀ : ι) : ∀ m < (loopAt i₀).instances.length, (
   exact .refl 0
 
 /-- **When the loop is accepted, so is every cycle with an instance.** -/
-theorem Accepted.cycleAt {Symbol : Type v} {P : ι → Clause Symbol} {A : Symbol → Prop}
+theorem cycleAt_accepted {Symbol : Type v} {P : ι → Clause Symbol} {A : Symbol → Prop}
     {c : Completion} {i₀ : ι} (h : (loopAt i₀).Accepted P A c) {n : Nat} (hn : 0 < n) :
     (cycleAt i₀ n).Accepted P A c := by
   rw [← cover_loopAt i₀ n]
