@@ -11,6 +11,7 @@ import TranscendentalSyntax.Interactions.Reachability
 import TranscendentalSyntax.Execution.Completion
 import TranscendentalSyntax.Execution.Execution
 import TranscendentalSyntax.Composition.Staging
+import TranscendentalSyntax.Composition.Expansion
 import TranscendentalSyntax.BinaryUnifierCorrespondence
 import TranscendentalSyntax.Syntax
 import TranscendentalSyntax.ConstellationIdentity

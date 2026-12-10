@@ -15,7 +15,12 @@ Bookkeeping facts about an interaction over a family of clauses:
   (`getElem?_resolventWith`), so a resolvent has one item per unlinked
   occurrence (`length_resolventWith`);
 * applying a substitution to a resolvent is computing the resolvent with the
-  composite substitution (`subst_resolventWith`).
+  composite substitution (`subst_resolventWith`);
+* a solution of one interaction's equations gives a solution of another's when
+  each link of the second has a link of the first whose ends show the same items
+  (`solves_of_links`), and two resolvents agree up to the order of their items
+  when their unlinked occurrences correspond item by item
+  (`perm_resolventWith_of_unlinked`).
 
 These facts serve expansion and contraction (`Composition/`); they are not
 results of the sources.
@@ -23,9 +28,11 @@ results of the sources.
 
 namespace TranscendentalSyntax
 
-universe u v
+universe u u' v
 
 namespace Interaction
+
+open FiniteUnification
 
 variable {ι : Type u} {Symbol : Type v}
 
@@ -133,18 +140,21 @@ private theorem length_filterMap_of_isSome {α β : Type _} (f : α → Option �
       have ih := length_filterMap_of_isSome f l (fun a' ha' => h a' (by simp [ha']))
       simp [hb, ih]
 
-/-- The item that the resolvent computes from an occurrence: the item there, renamed
-by its instance, with the substitution applied. -/
-theorem resolventWith_def (P : ι → Clause Symbol) (δ : Interaction ι)
+/-- The item at an occurrence as a resolvent computed with `ρ` shows it: renamed by
+its instance, with `ρ` applied. -/
+def itemWith (P : ι → Clause Symbol) (δ : Interaction ι) (ρ : Nat → Term Symbol)
+    (o : Occurrence) : Option (Item Symbol) :=
+  (δ.item P o).map fun x => (x.rename (slot o.inst)).subst ρ
+
+/-- A resolvent lists the items its unlinked occurrences show. -/
+theorem resolventWith_eq (P : ι → Clause Symbol) (δ : Interaction ι)
     (μ : Nat → Term Symbol) :
-    δ.resolventWith P μ = (δ.unlinked P).filterMap fun o =>
-      (δ.item P o).map fun x => (x.rename (slot o.inst)).subst μ := rfl
+    δ.resolventWith P μ = (δ.unlinked P).filterMap (δ.itemWith P μ) := rfl
 
 /-- The `p`-th item of a resolvent comes from the `p`-th unlinked occurrence. -/
 theorem getElem?_resolventWith (P : ι → Clause Symbol) (δ : Interaction ι)
     (μ : Nat → Term Symbol) (p : Nat) :
-    (δ.resolventWith P μ)[p]? = (δ.unlinked P)[p]?.bind fun o =>
-      (δ.item P o).map fun x => (x.rename (slot o.inst)).subst μ := by
+    (δ.resolventWith P μ)[p]? = (δ.unlinked P)[p]?.bind (δ.itemWith P μ) := by
   apply getElem?_filterMap_of_isSome
   intro o ho
   obtain ⟨x, hx⟩ := (mem_unlinked.1 ho).1
@@ -157,6 +167,145 @@ theorem length_resolventWith (P : ι → Clause Symbol) (δ : Interaction ι)
   intro o ho
   obtain ⟨x, hx⟩ := (mem_unlinked.1 ho).1
   simp [hx]
+
+/-- An occurrence that names an item lies in an instance of the interaction. -/
+theorem inst_lt_of_item {P : ι → Clause Symbol} {δ : Interaction ι} {o : Occurrence}
+    {x : Item Symbol} (h : δ.item P o = some x) : o.inst < δ.instances.length := by
+  obtain ⟨i, hi, -⟩ := item_eq_some_iff.1 h
+  exact (List.getElem?_eq_some_iff.1 hi).1
+
+/-- An unlinked occurrence lies in an instance of the interaction. -/
+theorem inst_lt_of_mem_unlinked {P : ι → Clause Symbol} {δ : Interaction ι}
+    {o : Occurrence} (h : o ∈ δ.unlinked P) : o.inst < δ.instances.length := by
+  obtain ⟨x, hx⟩ := (mem_unlinked.1 h).1
+  exact inst_lt_of_item hx
+
+/-- In an admissible interaction, both ends of a link hold literals. -/
+theorem Admissible.exists_literal {P : ι → Clause Symbol} {A : Symbol → Prop}
+    {δ : Interaction ι} (h : δ.Admissible P A) {o : Occurrence} (ho : o ∈ δ.endpoints) :
+    ∃ a, δ.literal P o = some a := by
+  obtain ⟨l, hl, rfl | rfl⟩ := mem_endpoints.1 ho
+  · obtain ⟨a, -, ha, -⟩ := h.complementary l hl
+    exact ⟨a, ha⟩
+  · obtain ⟨-, b, -, hb, -⟩ := h.complementary l hl
+    exact ⟨b, hb⟩
+
+/-- In an admissible interaction, both ends of a link are occurrences. -/
+theorem Admissible.exists_item {P : ι → Clause Symbol} {A : Symbol → Prop}
+    {δ : Interaction ι} (h : δ.Admissible P A) {o : Occurrence} (ho : o ∈ δ.endpoints) :
+    ∃ x, δ.item P o = some x := by
+  obtain ⟨a, ha⟩ := h.exists_literal ho
+  exact ⟨_, literal_eq_some_iff.1 ha⟩
+
+/-- The argument at an occurrence, with a substitution applied, read off the item that
+a resolvent computed with that substitution shows there. -/
+theorem argument_map_subst (P : ι → Clause Symbol) (δ : Interaction ι)
+    (ρ : Nat → Term Symbol) (o : Occurrence) :
+    (δ.argument P o).map (Term.subst ρ) =
+      (δ.itemWith P ρ o).bind fun x => x.literal?.map Literal.arg := by
+  unfold argument itemWith literal
+  cases δ.item P o with
+  | none => rfl
+  | some x =>
+      cases x with
+      | term t => rfl
+      | literal a => simp [Item.rename, Item.subst, Literal.subst, Term.rename]
+
+/-- The equations of an interaction, one per link whose ends hold literals. -/
+theorem mem_equations {P : ι → Clause Symbol} {δ : Interaction ι} {e : Equation Symbol} :
+    e ∈ δ.equations P ↔
+      ∃ l ∈ δ.links, δ.argument P l.1 = some e.1 ∧ δ.argument P l.2 = some e.2 := by
+  unfold equations
+  simp only [List.mem_filterMap]
+  constructor
+  · rintro ⟨l, hl, he⟩
+    refine ⟨l, hl, ?_⟩
+    split at he
+    · rename_i s t hs ht
+      cases he
+      exact ⟨hs, ht⟩
+    · cases he
+  · rintro ⟨l, hl, hs, ht⟩
+    refine ⟨l, hl, ?_⟩
+    rw [hs, ht]
+
+/-- A substitution solves an interaction's equations exactly when it unifies the
+arguments at the ends of each link. -/
+theorem solves_equations_iff {P : ι → Clause Symbol} {δ : Interaction ι}
+    {ρ : Nat → Term Symbol} :
+    Solves (δ.equations P) ρ ↔ ∀ l ∈ δ.links, ∀ s t, δ.argument P l.1 = some s →
+      δ.argument P l.2 = some t → s.subst ρ = t.subst ρ := by
+  constructor
+  · intro h l hl s t hs ht
+    exact h (s, t) (mem_equations.2 ⟨l, hl, hs, ht⟩)
+  · intro h e he
+    obtain ⟨l, hl, hs, ht⟩ := mem_equations.1 he
+    exact h l hl e.1 e.2 hs ht
+
+/-- The equation of a link `l₂` of `δ₂` is solved by `ρ₂` when a link `l₁` of `δ₁`,
+whose ends show under `ρ₁` the items that the ends of `l₂` show under `ρ₂`, has its
+equation solved by `ρ₁`. -/
+theorem link_solved_of_link {ι₂ : Type u'} {P₁ : ι → Clause Symbol}
+    {P₂ : ι₂ → Clause Symbol} {δ₁ : Interaction ι} {δ₂ : Interaction ι₂}
+    {ρ₁ ρ₂ : Nat → Term Symbol} {l₁ l₂ : Link}
+    (h₁ : ∀ s t, δ₁.argument P₁ l₁.1 = some s → δ₁.argument P₁ l₁.2 = some t →
+      s.subst ρ₁ = t.subst ρ₁)
+    (e₁ : δ₂.itemWith P₂ ρ₂ l₂.1 = δ₁.itemWith P₁ ρ₁ l₁.1)
+    (e₂ : δ₂.itemWith P₂ ρ₂ l₂.2 = δ₁.itemWith P₁ ρ₁ l₁.2) :
+    ∀ s t, δ₂.argument P₂ l₂.1 = some s → δ₂.argument P₂ l₂.2 = some t →
+      s.subst ρ₂ = t.subst ρ₂ := by
+  have key : ∀ (o o' : Occurrence) (s : Term Symbol),
+      δ₂.itemWith P₂ ρ₂ o = δ₁.itemWith P₁ ρ₁ o' → δ₂.argument P₂ o = some s →
+      ∃ s', δ₁.argument P₁ o' = some s' ∧ s'.subst ρ₁ = s.subst ρ₂ := by
+    intro o o' s heq hs
+    have h2 := argument_map_subst P₂ δ₂ ρ₂ o
+    have h1 := argument_map_subst P₁ δ₁ ρ₁ o'
+    rw [heq, ← h1, hs] at h2
+    cases hs' : δ₁.argument P₁ o' with
+    | none => rw [hs'] at h2; cases h2
+    | some s' =>
+        rw [hs'] at h2
+        exact ⟨s', rfl, (Option.some.inj h2).symm⟩
+  intro s t hs ht
+  obtain ⟨s', hs', es⟩ := key _ _ s e₁ hs
+  obtain ⟨t', ht', et⟩ := key _ _ t e₂ ht
+  rw [← es, ← et]
+  exact h₁ s' t' hs' ht'
+
+/-- A solution transfers along links whose ends show the same items: if each link of
+`δ₂` has a link of `δ₁` whose ends show, under `ρ₁`, the items that its own ends show
+under `ρ₂`, and `ρ₁` solves `δ₁`, then `ρ₂` solves `δ₂`. -/
+theorem solves_of_links {ι₂ : Type u'} {P₁ : ι → Clause Symbol} {P₂ : ι₂ → Clause Symbol}
+    {δ₁ : Interaction ι} {δ₂ : Interaction ι₂} {ρ₁ ρ₂ : Nat → Term Symbol}
+    (h₁ : Solves (δ₁.equations P₁) ρ₁)
+    (h : ∀ l ∈ δ₂.links, ∃ l' ∈ δ₁.links, δ₂.itemWith P₂ ρ₂ l.1 = δ₁.itemWith P₁ ρ₁ l'.1 ∧
+      δ₂.itemWith P₂ ρ₂ l.2 = δ₁.itemWith P₁ ρ₁ l'.2) :
+    Solves (δ₂.equations P₂) ρ₂ := by
+  refine solves_equations_iff.2 fun l hl => ?_
+  obtain ⟨l', hl', e1, e2⟩ := h l hl
+  exact link_solved_of_link (solves_equations_iff.1 h₁ l' hl') e1 e2
+
+/-- Mapping a list by two functions that agree on its members. -/
+private theorem filterMap_congr {α β : Type _} {f g : α → Option β} :
+    ∀ {l : List α}, (∀ a ∈ l, f a = g a) → l.filterMap f = l.filterMap g
+  | [], _ => rfl
+  | a :: l, h => by
+      rw [List.filterMap_cons, List.filterMap_cons, h a (by simp),
+        filterMap_congr (fun a' ha' => h a' (by simp [ha']))]
+
+/-- Two resolvents agree up to the order of their items when the unlinked occurrences
+of one are, up to order, the images of the unlinked occurrences of the other, each
+showing the same item. -/
+theorem perm_resolventWith_of_unlinked {ι₂ : Type u'} {P₁ : ι → Clause Symbol}
+    {P₂ : ι₂ → Clause Symbol} {δ₁ : Interaction ι} {δ₂ : Interaction ι₂}
+    {ρ₁ ρ₂ : Nat → Term Symbol} (f : Occurrence → Occurrence)
+    (hperm : (δ₂.unlinked P₂).Perm ((δ₁.unlinked P₁).map f))
+    (hitem : ∀ o ∈ δ₁.unlinked P₁, δ₂.itemWith P₂ ρ₂ (f o) = δ₁.itemWith P₁ ρ₁ o) :
+    (δ₂.resolventWith P₂ ρ₂).Perm (δ₁.resolventWith P₁ ρ₁) := by
+  rw [resolventWith_eq, resolventWith_eq]
+  refine (hperm.filterMap _).trans ?_
+  rw [List.filterMap_map]
+  exact List.Perm.of_eq (filterMap_congr hitem)
 
 /-- Applying a substitution to a resolvent is computing it with the composite
 substitution. -/
