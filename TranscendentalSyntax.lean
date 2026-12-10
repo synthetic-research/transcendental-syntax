@@ -1,6 +1,7 @@
 import TranscendentalSyntax.Terms.TotalExecutableUnifier
 import TranscendentalSyntax.Terms.UnificationStableStatus
 import TranscendentalSyntax.Terms.Lists
+import TranscendentalSyntax.Terms.StagedUnification
 import TranscendentalSyntax.Interactions.Literals
 import TranscendentalSyntax.Interactions.Variants
 import TranscendentalSyntax.Interactions.Interaction
@@ -10,6 +11,7 @@ import TranscendentalSyntax.Interactions.Occurrences
 import TranscendentalSyntax.Interactions.Connectivity
 import TranscendentalSyntax.Interactions.Slots
 import TranscendentalSyntax.Interactions.Invariance
+import TranscendentalSyntax.Interactions.Transfer
 import TranscendentalSyntax.Execution.Completion
 import TranscendentalSyntax.Execution.Execution
 import TranscendentalSyntax.Execution.Invariance
@@ -26,6 +28,9 @@ import TranscendentalSyntax.Examples.ListReading
 import TranscendentalSyntax.Sources.MLL
 import TranscendentalSyntax.Sources.RankedTerms
 import TranscendentalSyntax.Sources.ES2022
+import TranscendentalSyntax.Sources.Correspondence
+import TranscendentalSyntax.Composition.Staging
+import TranscendentalSyntax.Composition.Expansion
 import TranscendentalSyntax.BinaryUnifierCorrespondence
 import TranscendentalSyntax.Syntax
 import TranscendentalSyntax.ConstellationIdentity
