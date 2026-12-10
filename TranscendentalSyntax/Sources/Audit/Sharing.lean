@@ -24,8 +24,8 @@ of variables shared by `n` constellations with the associative notation
   (`Variable`, `Variable.Of`); `vars(r)` are the variables of the underlying term of `r`
   (`Ray.HasVariable`).
 * An edge path is a walk with at least one edge in the dependency graph (`Walk`), and the ray
-  `r′` of `Φω[i]` is the ray at the end of its last edge. The facts below hold as well when
-  edge paths repeat no vertex, or when `r′` must be the ray at position `j`.
+  `r′` of `Φω[i]` is the ray at the end of its last edge. Other readings (paths that repeat no
+  vertex; `r′` the ray at position `j`) are not stated here.
 * A sub-constellation `Φ ⊆ Φω` is a set of indices of `Φω` (`Accessible`); for `Φ₁ ⊎ Φ₂` these
   are the left and the right indices.
 * The `n`-ary set is computed inside the union of the `n` constellations: `X ∈ Φᵢ ⋒_A Φⱼ` when

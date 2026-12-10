@@ -20,8 +20,9 @@ the facts those computations use.
   (`Dual.of_subst`, the paper's Fact 2.3, `fact:F1`, F31), no two rays of `Ex_A(Φ)` are dual for
   `B` when no two rays of `Φ` are (`NoDual.ex`).
 * **Closed diagrams.** A diagram whose every ray is linked (ES2022, Notation 2.18: closed) is
-  saturated (`Diagram.saturated_of_closed`): an extension can add no vertex, since a new vertex
-  would be joined through an edge at a linked port. Its actualisation is the empty star
+  saturated among the ray-injective diagrams of `Sources/ES2022` (`Diagram.saturated_of_closed`):
+  an extension can add no vertex, since a new vertex would be joined through an edge at a port
+  that already carries one. Its actualisation is the empty star
   (`Diagram.actualisation_eq_nil_of_closed`).
 * **Isomorphic diagrams** have variant actualisations
   (`Diagram.actualisation_variant_of_isomorphic`), so the star of a class is a variant of the
