@@ -15,7 +15,11 @@ import TranscendentalSyntax.Execution.Invariance
 import TranscendentalSyntax.Execution.Maximality
 import TranscendentalSyntax.Execution.Stuck
 import TranscendentalSyntax.Execution.Agreement
+import TranscendentalSyntax.Execution.Trees
+import TranscendentalSyntax.Execution.Covers
+import TranscendentalSyntax.Execution.Rigidity
 import TranscendentalSyntax.Examples.Instantiation
+import TranscendentalSyntax.Examples.Loop
 import TranscendentalSyntax.Sources.MLL
 import TranscendentalSyntax.Sources.RankedTerms
 import TranscendentalSyntax.Sources.ES2022
