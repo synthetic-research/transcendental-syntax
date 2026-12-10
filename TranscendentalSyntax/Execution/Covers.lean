@@ -34,7 +34,7 @@ has finitely many classes, every accepted interaction is a tree.
   Hence **finitely many classes make every accepted interaction a tree**
   (`Execution.isTree_of_finiteClasses`, `Execution.isTree_rep_of_finiteClasses`).
 
-Sources. This is the paper's Fact 2.12 (`fact:F3`, item F34): "If a correct saturated
+Sources. This is the paper's Fact 2.17 (`fact:F3`, item F34): "If a correct saturated
 ray-injective diagram over Φ has an edge on a cycle, then Ex(Φ) has infinitely many classes.
 Hence, when Ex(Φ) is finite, every class of Φ is a tree: its multigraph has no cycle, no loop
 and no parallel edges." Here it holds for every completion, not only for structural
@@ -422,7 +422,7 @@ private theorem le_sum_of_mem {M : List Nat} {x : Nat} (h : x ∈ M) : x ≤ M.s
     · have := ih h
       omega
 
-/-- **Infinitely many classes** (the paper's Fact 2.12, `fact:F3`): if an accepted interaction has
+/-- **Infinitely many classes** (the paper's Fact 2.17, `fact:F3`): if an accepted interaction has
 a link that is not a bridge, no list of interactions represents every class. Its covers of degree
 `k + 1` are accepted, and a list that represented them would contain interactions with
 `N * (k + 1)` instances for every `k`. -/
@@ -440,7 +440,7 @@ theorem not_finiteClasses_of_not_isBridge {c : Completion} {δ : Interaction ι}
   have := Nat.le_mul_of_pos_left ((L.map fun δ' => δ'.instances.length).sum + 1) hN
   omega
 
-/-- **With finitely many classes, every accepted interaction is a tree** (the paper's Fact 2.12,
+/-- **With finitely many classes, every accepted interaction is a tree** (the paper's Fact 2.17,
 `fact:F3`, its second sentence). -/
 theorem isTree_of_finiteClasses {c : Completion} (h : FiniteClasses P A c) {δ : Interaction ι}
     (hδ : δ.Accepted P A c) : δ.IsTree :=
