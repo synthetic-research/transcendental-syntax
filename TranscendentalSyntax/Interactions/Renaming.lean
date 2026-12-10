@@ -17,7 +17,9 @@ the variables of `c` to variables. It maps them onto the variables of `c`, which
 many, so it is injective on them (`injective_of_onto`), and `ρ` can be undone on `c`.
 
 Also: a permutation of a list is given by a bijection of positions
-(`exists_positions_of_perm`).
+(`exists_positions_of_perm`); variants have the same length (`Clause.Variant.length_eq`); and a
+clause that no substitution changes, such as a clause without variables, is a variant of exactly
+its permutations (`Clause.variant_iff_perm`).
 
 Source: ES2022 takes stars up to renaming of their variables (Section 2.1). The results are
 standard facts of first-order terms.
@@ -421,5 +423,36 @@ theorem Clause.Variant.renaming {c c' : Clause Symbol} (h : Clause.Variant c c')
     rw [Item.subst_comp]
     refine (Item.subst_congr fun y hy => ?_).trans (Item.subst_var x)
     exact hback y (Clause.mem_vars.2 ⟨x, hx, hy⟩)
+
+/-! ## Lengths and clauses without variables -/
+
+namespace Clause
+
+variable {Symbol : Type v}
+
+theorem InstanceOf.length_eq {c c' : Clause Symbol} (h : InstanceOf c c') :
+    c.length = c'.length := by
+  obtain ⟨ρ, hρ⟩ := h
+  rw [← hρ.length_eq]
+  simp [Clause.subst]
+
+/-- Variants have the same length. -/
+theorem Variant.length_eq {c c' : Clause Symbol} (h : Variant c c') : c.length = c'.length :=
+  h.1.length_eq
+
+/-- A clause that no substitution changes, such as a clause without variables, has as instances
+only its permutations. -/
+theorem InstanceOf.perm_of_subst_eq {c c' : Clause Symbol} (hc : ∀ ρ, c.subst ρ = c)
+    (h : InstanceOf c c') : c.Perm c' := by
+  obtain ⟨ρ, hρ⟩ := h
+  rwa [hc ρ] at hρ
+
+/-- Two clauses that no substitution changes are variants exactly when they are permutations of
+each other. -/
+theorem variant_iff_perm {c c' : Clause Symbol} (hc : ∀ ρ, c.subst ρ = c) :
+    Variant c c' ↔ c.Perm c' :=
+  ⟨fun h => h.1.perm_of_subst_eq hc, Variant.of_perm⟩
+
+end Clause
 
 end TranscendentalSyntax
