@@ -44,6 +44,7 @@ import TranscendentalSyntax.Composition.Contraction
 import TranscendentalSyntax.Composition.Completeness
 import TranscendentalSyntax.Composition.Surjection
 import TranscendentalSyntax.Composition.Instantiation
+import TranscendentalSyntax.Composition.Classification
 import TranscendentalSyntax.Composition.Hiding.Enriched
 import TranscendentalSyntax.Composition.Hiding.Embedding
 import TranscendentalSyntax.Composition.Hiding.Union
