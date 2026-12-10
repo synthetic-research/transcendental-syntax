@@ -33,7 +33,7 @@ This is the type of the certified unifier in `FiniteModel/Term.lean`, with `atom
 
 - **Lists are notation.** With a designated symbol `nil`, the list `[t₁, …, tₙ]` is `pair t₁ (pair t₂ (… (pair tₙ nil)))`. Every nested list of the simplification series is a term built from `nil`. The converse fails: a pair whose second part is a variable, such as `[x | y]`, is a term but not a list.
 - **No grammar restriction.** Such pairs are kept. Unification is closed on all terms and no result needs proper lists, so restricting the grammar would only add preservation lemmas.
-- **Ranked terms are an encoding.** ES2022's terms have function symbols with arities. Its `f(t₁, …, tₙ)` is encoded as `pair (symbol f) [t₁, …, tₙ]`, and the encoding preserves and reflects principal unifiers. This is a theorem, not an identity. The five `BinaryUnifier*` modules already compile signed ranked terms into binary terms and carry principal solutions across [Lean]. They move to `Sources/`, where they state the correspondence with ES2022's terms.
+- **Ranked terms are an encoding.** ES2022's terms have function symbols with arities. Its `f(t₁, …, tₙ)` is encoded as `pair (symbol f) [t₁, …, tₙ]`, and the encoding preserves and reflects principal unifiers. This is a theorem, not an identity. The five `BinaryUnifier*` modules already compile signed ranked terms into binary terms and carry principal solutions across [Lean]. They import the old library, so `Sources/RankedTerms` proves the encoding again for the new terms [Lean], and the five modules stay in the archive (§6, decision 8).
 
 ### 2.2 Literals and clauses
 
@@ -58,7 +58,7 @@ abbrev Clause (Symbol : Type) := List (Item Symbol)
 - **One vocabulary of symbols.** A symbol occurs inside terms, or signed at the head of a literal. Nothing in the theory compares the two uses, so ES2022's separate colours and function symbols are recovered by taking `Symbol` to be their disjoint union.
 - **Signs occur only at the head of a literal, by construction.** Every clause is therefore in ES2022's objective fragment without a hypothesis, and substitution never turns a term into a literal. Mathematically `±f(t)` is a term with a signed head, so the items of a clause are its terms, as the user chose. Lean gives literals their own type only to keep signs at the head.
 - Two literals are **complementary** when their signs differ, their symbols are equal and their arguments unify after renaming apart. This is ES2022's duality (Definition 2.11): `r ⋈ r′` when `{r = op(r′)}` has a solution, where `op` flips the sign. No literal is complementary to itself, because its sign is not opposite to its own.
-- **Signs and symbols are structure, not an encoding in lists.** The simplification series encodes them in lists: `±c(t)` as `[c, [t]]` or `[[t], c]`, linked through the pattern `[[x, y], [y, x]]`. That encoding needs side conditions in every proof: no bare variable as a linking term, and no symbol that is a one-element list. It becomes a theorem in `Examples/`, not the definition.
+- **Signs and symbols are structure, not an encoding in lists.** The simplification series encodes them in lists: `±c(t)` as `[c, [t]]` or `[[t], c]`, linked through the pattern `[[x, y], [y, x]]`. That encoding needs side conditions in every proof: no bare variable as a linking term, and no symbol that is a one-element list. It becomes a theorem in `Examples/`, not the definition [Lean: `Examples/ListEncoding`, `Examples/ListReading`]. The exact side condition is that no term item has a two-element list as an instance: no term item is a variable, `[a, b]`, `[a | x]` or `[a, b | x]`. Excluding variables and two-element lists is not enough, since `[c | x]` links with the encoding of `−c(t)`. A symbol is never a one-element list, because symbols are atoms.
 - A **clause** is a finite list of items: terms and literals. Its variables are local: each use of a clause renames them apart.
 - A **programme** is a finite list of clauses when written. Theorems are stated for a **family** of clauses indexed by any type, because an execution (§2.6) can have infinitely many results and staging feeds them back as a programme.
 
@@ -83,6 +83,8 @@ An interaction is **solvable** when its equations, one per link between the two 
 ### 2.4 When two interactions are the same
 
 Two interactions over the same family are **isomorphic** when a bijection of their instances preserves the family index of each instance and carries links to links, positions included. Equal clauses at two different indices stay distinct, as stars at different indices do in the current library's `DiagramOverIsomorphism`. An isomorphism may exchange two instances of one index, but never two positions of one clause. Execution counts isomorphism classes. This is the paper's convention (Definitions 2.6 and 2.8) and Maestracci's (his thesis, Definitions 405 and 419). The results on witness symmetry depend on it.
+
+Among admissible interactions, `Interaction.Iso` is exactly this isomorphism. Outside them it is weaker. Its maps are unconstrained beyond the instances, so it can relate an interaction to one with a repeated link, or with a link at a missing instance. The definition is kept (§6, decision 10). Theorems that carry admissibility or acceptance along an isomorphism ask that the target's links be disjoint and name existing instances; those for solvability, resolvents and completeness need nothing.
 
 ### 2.5 Completion
 
@@ -113,6 +115,12 @@ Staging executes the symbols A first and then the symbols B. The second stage ru
 - **contraction** cuts a direct interaction into its components of A-links and replaces each by its class.
 
 Each completion then adds its own hypotheses. For closure, the symbols executed first must be private to their part. For structural maximality, the paper's conditions (Sep), (L1) and (L2) apply. Rigidity, meaning that no automorphism of a component moves its unlinked occurrences, concerns how classes are represented and is the same for every completion.
+
+The library states staging generically (§6, decision 9). A first part `Ψ` gives *pieces* `k : K`, each standing for an interaction `rep k` over `Ψ`. The rest `Ψ′` is kept, the first stage uses the symbols `A`, and the second stage uses symbols `C ⊇ A`. The staged programme is `Ψ′` with the resolvent of each piece; the direct programme is `Ψ′` with `Ψ`. Three cases are specialisations:
+
+- the paper's star bracketing: `A = C`, all symbols, with `K` the classes of the first execution and `rep` their representatives;
+- staging by symbols: no rest;
+- hiding: enriched executions as pieces.
 
 ### 2.8 Observations
 
@@ -201,7 +209,7 @@ The following stay at the archive tag:
 - **In `main`, by small pull requests**, next to the old library. There is no long-lived branch.
 - **The old library is frozen.** It gets no moves, renames or new results. The migration plan of the architecture document stops. The first implementation pull request retires its checks (the unit map, the DAG check and the declaration-move mode) and keeps the build, the axiom audit and the import check.
 - **New modules** live in new directories of `TranscendentalSyntax/` (§7), under names that cannot clash with the old ones. The certified unifier moved there whole, with `atom` renamed `symbol`, and the bridge imports it from there.
-- **A transitional correspondence** proves that structurally maximal execution here and the old `rayInjectiveExecutionRaw` agree on objective constellations: a bijection of classes that preserves resolvents. Old results can be carried across through it while their native proofs are written. It is deleted with the old library.
+- **A transitional correspondence** proves that structurally maximal execution here and the old `rayInjectiveExecutionRaw` agree on objective constellations: a bijection of classes that preserves resolvents. Old results can be carried across through it while their native proofs are written. It is deleted with the old library. *It was not built* (§6, decision 7): every result received a native proof, and `Sources/Correspondence` relates ES2022's own definitions to the new ones.
 - **Deletion.** An old module is deleted once nothing in §4 depends on it, or once its statements have new proofs. The old library is gone when §4.1 and §4.2 are covered. `Calibration`'s role passes to `Sources/`, and `Experiments` stays in the archive.
 - **Research pauses** during the reconstruction, except for what the reconstruction itself needs.
 
@@ -227,6 +235,14 @@ The first version of this note listed six choices. The user settled the vocabula
 4. The tests kept under closure are ⊥fin and ⊥1, with the failure of ⊥R recorded in `Sources/`. ES2022 states that ⊥1, like ⊥R, gives a fully complete model of MLL.
 5. ES2022's MLL criterion is in scope as an adequacy check, bounded as in §4.3.
 6. The archive tag is `pre-reconstruction`.
+
+These were settled during the rebuild, on 10 December 2026:
+
+7. No transitional correspondence (§5). Native proofs replaced it.
+8. The term bridge is proved again in `Sources/RankedTerms` (§2.1). The `BinaryUnifier*` modules import the old library and stay in the archive.
+9. Staging is generic over pieces, with first-stage symbols `A` inside second-stage symbols `C` (§2.7). Star bracketing, staging by symbols and hiding are cases of it, so expansion and contraction are proved once.
+10. `Interaction.Iso` keeps its definition, with the caveat of §2.4 stated in its documentation.
+11. The list encoding's side condition is the exact one of §2.2.
 
 ## 7. The final layout
 
