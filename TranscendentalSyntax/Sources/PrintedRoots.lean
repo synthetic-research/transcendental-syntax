@@ -1,4 +1,5 @@
 import TranscendentalSyntax.Examples.Classes
+import TranscendentalSyntax.Interactions.Slots
 import TranscendentalSyntax.Sources.Roots
 
 /-!
@@ -39,9 +40,16 @@ reading, kept for comparison, and proves that the two readings agree when the te
   execution, which staging puts in place of the first stage, has ground terms when the executed
   programme has (`Execution.groundTerms_resolvent`).
 
+* **The roots of clause by clause variants.** When each clause of `P` is an instance of the clause
+  of `P′` at the same index, the roots of `P` over any list are an instance of those of `P′`
+  (`instanceOf_roots`): the substitution of the clause at position `n`, renamed by `slot n`, acts
+  on its terms in the roots, and the slots of different positions do not meet
+  (`rootsFrom_subst_perm`). So the roots of clause by clause variants are variants
+  (`variant_roots`).
+
 When terms have variables the readings can differ: `Sources/RootsPresentation.lean` gives two
-presentations of one programme, clause by clause variants of each other, that ⊥R as printed tells
-apart, while ⊥R renamed apart fails for both.
+presentations of one programme, clause by clause variants of each other, whose printed roots are
+not variants and that ⊥R as printed tells apart, while ⊥R renamed apart fails for both.
 
 Sources. ES2022, Definition 5.1: "`Roots(Φ)` is the star of uncoloured rays in `Φ`". ES2022 takes
 each star up to renaming of its variables (Section 2.1) and does not say how the variables of
@@ -199,6 +207,64 @@ roots renamed apart. -/
 theorem printedRoots_eq_roots {P : ι → Clause Symbol} (hP : GroundTerms P) (L : List ι) :
     printedRoots P L = roots P L :=
   (rootsFrom_eq_printedRoots hP 0 L).symm
+
+/-! ## The roots of clause by clause variants -/
+
+/-- The terms of an instance of a clause are the instances of its terms. -/
+theorem Clause.terms_subst (ρ : Nat → Term Symbol) (c : Clause Symbol) :
+    (c.subst ρ).terms = c.terms.map (Item.subst ρ) := by
+  simp [Clause.terms, Clause.subst, List.filter_map, Function.comp_def, Item.isTerm_subst]
+
+/-- Renaming by `slot n` and then substituting `θ` is substituting `ρ` and then renaming by
+`slot n`, when `θ` sends `slot n y` to `ρ y` renamed by `slot n`. -/
+theorem Item.rename_slot_subst {x : Item Symbol} {θ ρ : Nat → Term Symbol} {n : Nat}
+    (h : ∀ y, θ (slot n y) = (ρ y).rename (slot n)) :
+    (x.rename (slot n)).subst θ = (x.subst ρ).rename (slot n) := by
+  rw [Item.rename, Item.rename, Item.subst_comp, Item.subst_comp]
+  exact congrArg (fun σ => Item.subst σ x) (funext h)
+
+/-- The roots from position `n`, with the substitution of the clause at each position renamed by
+its slot, are a permutation of the roots of the instances. -/
+theorem rootsFrom_subst_perm {P P' : ι → Clause Symbol} {ρ : ι → Nat → Term Symbol}
+    (hρ : ∀ i, ((P i).subst (ρ i)).Perm (P' i)) {θ : Nat → Term Symbol} :
+    ∀ (n : Nat) (L : List ι), (∀ k i, L[k]? = some i → ∀ y,
+        θ (slot (n + k) y) = (ρ i y).rename (slot (n + k))) →
+      ((rootsFrom P n L).subst θ).Perm (rootsFrom P' n L)
+  | _, [], _ => List.Perm.refl _
+  | n, i :: L, h => by
+    rw [rootsFrom, rootsFrom, Clause.subst, List.map_append]
+    refine List.Perm.append ?_ (rootsFrom_subst_perm hρ (n + 1) L fun k j hk y => ?_)
+    · have h₀ : ∀ y, θ (slot n y) = (ρ i y).rename (slot n) := fun y => h 0 i rfl y
+      rw [List.map_map]
+      have e : (P i).terms.map (Item.subst θ ∘ Item.rename (slot n)) =
+          ((P i).subst (ρ i)).terms.map (Item.rename (slot n)) := by
+        rw [Clause.terms_subst, List.map_map]
+        exact List.map_congr_left fun x _ => Item.rename_slot_subst h₀
+      rw [e]
+      exact ((hρ i).filter Item.isTerm).map _
+    · have e := h (k + 1) j hk y
+      rwa [show n + (k + 1) = n + 1 + k by omega] at e
+
+/-- **Clause by clause instances have instance roots.** If each clause of `P` is an instance of the
+clause of `P′` at the same index, then over any list the roots of `P` are an instance of the roots
+of `P′`: the substitution of the clause at position `n` of the list, renamed by `slot n`, acts on
+the terms of that clause in the roots. -/
+theorem instanceOf_roots {P P' : ι → Clause Symbol} (h : ∀ i, Clause.InstanceOf (P i) (P' i))
+    (L : List ι) : Clause.InstanceOf (roots P L) (roots P' L) := by
+  let ρ : ι → Nat → Term Symbol := fun i => Classical.choose (h i)
+  have hρ : ∀ i, ((P i).subst (ρ i)).Perm (P' i) := fun i => Classical.choose_spec (h i)
+  refine ⟨fun v => match unslot v with
+    | some (n, y) => match L[n]? with
+      | some i => (ρ i y).rename (slot n)
+      | none => .var v
+    | none => .var v, rootsFrom_subst_perm hρ 0 L fun k i hk y => ?_⟩
+  simp [unslot_slot, hk]
+
+/-- **Clause by clause variants have variant roots.** If each clause of `P` is a variant of the
+clause of `P′` at the same index, then over any list the roots of `P` and of `P′` are variants. -/
+theorem variant_roots {P P' : ι → Clause Symbol} (h : ∀ i, Clause.Variant (P i) (P' i))
+    (L : List ι) : Clause.Variant (roots P L) (roots P' L) :=
+  ⟨instanceOf_roots (fun i => (h i).1) L, instanceOf_roots (fun i => (h i).2) L⟩
 
 /-! ## The shapes of ⊥R's conditions, for any clause -/
 

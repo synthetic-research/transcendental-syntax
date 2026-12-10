@@ -29,6 +29,10 @@ for one term `t` (`Presentations.SharedArgument`).
   `Presentations.not_orthogonal_roots`): the clauses at two positions `n ≠ m` of the list give the
   roots `a(X)` renamed by `slot n` and `f(Y)` renamed by `slot m`, whose variables differ
   (`Presentations.not_sharedArgument_roots`).
+* **Only the printed roots see the presentation.** Over any list, the roots renamed apart of
+  `Ψa + T` and of `Ψb + T` are variants (`Presentations.variant_roots_presentations`, by
+  `variant_roots`), while over the clauses with terms their printed roots, `[a(X), f(X)]` and
+  `[a(X), f(Y)]`, are not (`Presentations.not_variant_printedRoots`).
 
 The terms `a(X)` and `f(Y)` have variables, so the agreement of the two readings on ground terms
 (`Orthogonal.printedRoots_iff_roots`) does not apply.
@@ -138,6 +142,21 @@ theorem not_orthogonal_rootsSets (y : Nat) : ¬ Orthogonal.RootsSets (Ψ y) T al
 /-- **⊥R renamed apart fails for both presentations, on counts.** -/
 theorem not_orthogonal_roots (y : Nat) : ¬ Orthogonal.Roots (Ψ y) T all .maximal :=
   fun h => not_orthogonal_rootsSets y h.sets
+
+/-! ## Which roots see the presentation -/
+
+/-- **The roots renamed apart do not see the presentation**: over any list, the roots of `Ψa + T`
+and of `Ψb + T` are variants. -/
+theorem variant_roots_presentations (L : List (Idx ⊕ Unit)) :
+    Clause.Variant (roots (U 0) L) (roots (U 1) L) :=
+  variant_roots (fun | .inl i => variant_Ψ 0 1 i | .inr () => Clause.Variant.refl _) L
+
+/-- **The printed roots do**: over `[a(X), +d(X)]` then `[+e(Y), f(Y)]`, the printed roots of
+`Ψa + T` and of `Ψb + T`, `[a(X), f(X)]` and `[a(X), f(Y)]`, are not variants. -/
+theorem not_variant_printedRoots :
+    ¬ Clause.Variant (printedRoots (U 0) termsList) (printedRoots (U 1) termsList) := fun hv =>
+  not_sharedArgument_printedRoots_b (listsTerms 1)
+    (SharedArgument.of_variant ⟨.var 0, by rw [printedRoots_a]⟩ hv)
 
 end Presentations
 
