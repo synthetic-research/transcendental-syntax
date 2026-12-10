@@ -1,3 +1,4 @@
+import TranscendentalSyntax.Composition.Associativity
 import TranscendentalSyntax.Composition.Blocks
 import TranscendentalSyntax.Composition.Completeness
 import TranscendentalSyntax.Composition.Contraction
@@ -9,7 +10,6 @@ import TranscendentalSyntax.Composition.Surjection
 import TranscendentalSyntax.Execution.Degree
 import TranscendentalSyntax.Execution.Invariance
 import TranscendentalSyntax.Execution.Readings
-import TranscendentalSyntax.Execution.Reindexing
 import TranscendentalSyntax.Execution.Rigidity
 import TranscendentalSyntax.Execution.Trees
 
@@ -42,8 +42,8 @@ counts (`Execution.SameCounts`, the paper's `≡N`).
   (`Composition/FiniteCase.lean`). So for three programmes without variables whose
   two bracketings satisfy (Sep) and (H2), and whose union has finitely many classes, the staged
   executions of the two bracketings have the same counts (`Ground.sameCounts_bracketings`): the
-  union is presented in the order of each bracketing, and the two presentations correspond
-  (`unionCorrespondence`).
+  union is presented in the order of each bracketing, and the two presentations have the same
+  counts (`sameCounts_unions`, `Composition/Associativity.lean`).
 * **The classification of failures** (Proposition 4.21, `prop:classification`, its claims on
   sets). If `U ≢E S`, then (Sep), (L1) or (L2) fails (`not_conditions_of_not_sameResolvents`), and:
   1. a failure of (Sep) is a literal of `Ψ` with complementary literals both in `Ψ` and in `Ψ'`
@@ -250,18 +250,6 @@ theorem Ground.sumElim {ι₁ : Type u} {ι₂ : Type u'} {Φ₁ : ι₁ → Cla
   · exact h₁ i p x hx ρ
   · exact h₂ i p x hx ρ
 
-/-- The union of a triple `Φ₁`, `Φ₂`, `Φ₃`, presented in the order of its right bracketing,
-`Φ₁` next to `Φ₂` and `Φ₃`, corresponds to the union presented in the order of its left
-bracketing, `Φ₃` next to `Φ₁` and `Φ₂`: the clauses are the same, reindexed. -/
-def unionCorrespondence {ι₁ : Type u} {ι₂ : Type u} {ι₃ : Type u} (Φ₁ : ι₁ → Clause Symbol)
-    (Φ₂ : ι₂ → Clause Symbol) (Φ₃ : ι₃ → Clause Symbol) (A : Symbol → Prop) (c : Completion) :
-    Execution.Correspondence (Sum.elim Φ₁ (Sum.elim Φ₂ Φ₃)) (Sum.elim Φ₃ (Sum.elim Φ₁ Φ₂)) A c :=
-  Execution.Correspondence.reindex
-    (Sum.elim (fun i => .inr (.inl i)) (Sum.elim (fun i => .inr (.inr i)) Sum.inl))
-    (Sum.elim (fun i => .inr (.inr i)) (Sum.elim Sum.inl fun i => .inr (.inl i)))
-    (by rintro (i | i | i) <;> rfl) (by rintro (i | i | i) <;> rfl)
-    (by rintro (i | i | i) <;> rfl) A c
-
 /-- **Corollary 4.17, triples** (`cor:ground`, item F44, its last sentence). Take three programmes
 `Φ₁`, `Φ₂`, `Φ₃` without variables. The right bracketing executes `Φ₂` and `Φ₃` first and keeps
 `Φ₁`; the left one executes `Φ₁` and `Φ₂` first and keeps `Φ₃`. If both satisfy (Sep) and (H2)
@@ -278,13 +266,9 @@ theorem Ground.sameCounts_bracketings {ι₁ : Type u} {ι₂ : Type u} {ι₃ :
     Execution.SameCounts
       (staged Φ₁ (Sum.elim Φ₂ Φ₃) (Execution.rep (Sum.elim Φ₂ Φ₃) A .maximal)) A .maximal
       (staged Φ₃ (Sum.elim Φ₁ Φ₂) (Execution.rep (Sum.elim Φ₁ Φ₂) A .maximal)) A .maximal := by
-  have C := unionCorrespondence Φ₁ Φ₂ Φ₃ A .maximal
+  have hU := sameCounts_unions Φ₁ Φ₂ Φ₃ A .maximal
   have hR := (h₂.sumElim h₃).sameCounts hsepR hinR (Or.inr hfin)
-  have hL := (h₁.sumElim h₂).sameCounts hsepL hinL (Or.inr (C.finiteClasses hfin))
-  have hU : Execution.SameCounts (direct Φ₁ (Sum.elim Φ₂ Φ₃)) A .maximal
-      (direct Φ₃ (Sum.elim Φ₁ Φ₂)) A .maximal :=
-    Execution.sameCounts_iff_exists_bijective.2 ⟨C.execution, C.execution_injective,
-      C.execution_surjective, fun κ => (C.resolvent_execution κ).symm⟩
+  have hL := (h₁.sumElim h₂).sameCounts hsepL hinL (Or.inr (hU.finiteClasses_iff.1 hfin))
   exact hR.symm.trans (hU.trans hL)
 
 /-! ### Proposition 4.21: the classification of failures, on sets -/
