@@ -1,5 +1,7 @@
 # A four-rule semantic audit of polarised unification
 
+> **Archive.** Notes, scripts and Lean code that this note cites and that are no longer in the repository are kept at the archive tag [`pre-reconstruction`](https://github.com/synthetic-research/transcendental-syntax/tree/pre-reconstruction), and its links to them point there.
+
 **19 October 2026 · source-first pencil-and-paper analysis · not Lean-checked**
 
 ## 0. Exact source and claim boundary
@@ -160,7 +162,7 @@ These are **algebraic demonstrations** whose universal validity follows from the
 
 ## 5. Where this leaves the exact one-edge §49.50 example
 
-The source example \([-f(+g(X))]+[Y,+f(Y)]\mapsto[+g(X)]\) is reproduced by extending **Open** to opposite heads and then solving the resulting **ordinary equality** \(+g(X)=Y\), as the prior [orientation audit](subjective-fusion-rule-disambiguation.md) calculated. This means it is plausible that the **operational rewrite scheme**, not strict recursive satisfaction, explains the exposition.
+The source example \([-f(+g(X))]+[Y,+f(Y)]\mapsto[+g(X)]\) is reproduced by extending **Open** to opposite heads and then solving the resulting **ordinary equality** \(+g(X)=Y\), as the prior [orientation audit](https://github.com/synthetic-research/transcendental-syntax/blob/pre-reconstruction/docs/subjective-fusion-rule-disambiguation.md) calculated. This means it is plausible that the **operational rewrite scheme**, not strict recursive satisfaction, explains the exposition.
 
 **But the four-rule audit proves that this does not automatically make B.2.3's standard unification-correctness theorem applicable to all polarised rays.** Under strict recursive satisfaction the compatible-head rewrite/solution is not guaranteed sound; under erased satisfaction the rewrite scheme does not cover all solvable coloured constraints. A precise new statement is required to relate:
 

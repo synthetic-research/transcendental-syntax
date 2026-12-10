@@ -9,7 +9,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - name: Enforce the import boundaries
+      - name: Check that every module is in the library's directories and reachable from the root
         run: |
           python3 .github/scripts/test_check_import_boundary.py
           python3 .github/scripts/check_import_boundary.py
@@ -24,27 +24,18 @@ jobs:
           lint: false
       - name: Check that every project import is used
         run: lake env lean --run .github/scripts/CheckImports.lean
-      - name: Check the declarations named in the blueprint's ledger
-        run: |
-          python3 .github/scripts/test_check_blueprint_ledger.py
-          lake env lean --run .github/scripts/ListDeclarations.lean > "$RUNNER_TEMP/declarations.tsv"
-          python3 .github/scripts/check_blueprint_ledger.py "$RUNNER_TEMP/declarations.tsv"
-      - name: Check the case-typed ledger and the CaseTyped imports
-        run: |
-          python3 .github/scripts/test_check_case_typed_ledger.py
-          python3 .github/scripts/check_case_typed_ledger.py "$RUNNER_TEMP/declarations.tsv"
-      - name: Audit the axioms of every library and the bridge
+      - name: Audit the axioms of every declaration
         run: lake env lean --run .github/scripts/CheckAxioms.lean
-      - name: Self-test the axiom audit on forbidden declarations planted in each library
+      - name: Self-test the axiom audit on forbidden declarations planted in the library
         timeout-minutes: 10
         run: |
-          libraries="TranscendentalSyntax Calibration Experiments"
-          for lib in $libraries; do
-            printf 'theorem %s.axiomAuditProbe : False := sorry\n' "$lib" > "$lib/AxiomAuditProbe.lean"
-          done
-          # The main library's probe also plants the other forbidden pathways: a
-          # `native_decide`, a project axiom, a use of it, and a use of that use.
-          cat >> TranscendentalSyntax/AxiomAuditProbe.lean <<'EOF'
+          # The probe plants a `sorry`, a `native_decide`, a project axiom, a use of
+          # it, and a use of that use. It goes in a subdirectory, where every module
+          # of the library lives, and the root does not import it, so the audit must
+          # find it by walking the source tree.
+          probe=TranscendentalSyntax/Terms/AxiomAuditProbe.lean
+          cat > "$probe" <<'EOF'
+          theorem TranscendentalSyntax.axiomAuditProbe : False := sorry
           theorem TranscendentalSyntax.axiomAuditNativeProbe : 2 + 2 = 4 := by native_decide
           axiom TranscendentalSyntax.axiomAuditAxiomProbe : 1 = 2
           theorem TranscendentalSyntax.axiomAuditUseProbe : 1 = 2 :=
@@ -52,9 +43,9 @@ jobs:
           theorem TranscendentalSyntax.axiomAuditTransitiveProbe : 2 = 1 :=
             TranscendentalSyntax.axiomAuditUseProbe.symm
           EOF
-          for lib in $libraries; do lake build "$lib.AxiomAuditProbe"; done
+          lake build TranscendentalSyntax.Terms.AxiomAuditProbe
           # Run the audit as above, naming no module, so that it must find the
-          # probes itself. Pass only if it fails *and* reports every planted
+          # probe itself. Pass only if it fails *and* reports every planted
           # declaration, so an unrelated failure of the audit cannot pass this step.
           if out=$(lake env lean --run .github/scripts/CheckAxioms.lean 2>&1); then
             echo "$out"
@@ -69,11 +60,9 @@ jobs:
             fi
           done <<'EOF'
           TranscendentalSyntax.axiomAuditProbe depends on [sorryAx]
-          Calibration.axiomAuditProbe depends on [sorryAx]
-          Experiments.axiomAuditProbe depends on [sorryAx]
           TranscendentalSyntax.axiomAuditNativeProbe depends on [
           TranscendentalSyntax.axiomAuditAxiomProbe depends on [TranscendentalSyntax.axiomAuditAxiomProbe]
           TranscendentalSyntax.axiomAuditUseProbe depends on [TranscendentalSyntax.axiomAuditAxiomProbe]
           TranscendentalSyntax.axiomAuditTransitiveProbe depends on [TranscendentalSyntax.axiomAuditAxiomProbe]
           EOF
-          for lib in $libraries; do rm "$lib/AxiomAuditProbe.lean"; done
+          rm "$probe"

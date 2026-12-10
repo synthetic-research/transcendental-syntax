@@ -3,18 +3,14 @@ import Lean
 /-!
 # CI check: the axioms of every project declaration
 
-Audits every declaration of the three libraries `TranscendentalSyntax`,
-`Calibration` and `Experiments`, including the certified unifier under
-`TranscendentalSyntax/Terms/` and the bridge `TranscendentalSyntax.BinaryUnifier*`.
-It fails if any of them depends on an axiom other than `propext`,
-`Classical.choice` and `Quot.sound`; `sorry` and `native_decide` both
-introduce such axioms.
+Audits every declaration of the library `TranscendentalSyntax`. It fails if
+any of them depends on an axiom other than `propext`, `Classical.choice` and
+`Quot.sound`; `sorry` and `native_decide` both introduce such axioms.
 
-The modules are found in the source tree: each library's aggregate root
-(`TranscendentalSyntax.lean`, `Calibration.lean`, `Experiments.lean`) and
-every `.lean` file under its directory. The audit therefore depends neither on
-what the roots import nor on the order of the libraries in `lakefile.toml`. A
-module that has not been built makes the check fail.
+The modules are found in the source tree: the root `TranscendentalSyntax.lean`
+and every `.lean` file under `TranscendentalSyntax/`, at any depth. The audit
+therefore does not depend on what the root imports. A module that has not been
+built makes the check fail.
 
 Each declaration's axioms are read from the sets that Lean records when it
 compiles a module, which `#print axioms` also reads. Within a cycle of
@@ -29,16 +25,16 @@ Run from the repository root after `lake build`:
     lake env lean --run .github/scripts/CheckAxioms.lean
 
 Extra module names on the command line are imported and audited too. CI checks
-that the audit, run as above, reports a `sorry` planted in a new module of
-each library, and, in the main library's, a `native_decide`, a project `axiom`,
-a use of it and a use of that use.
+that the audit, run as above, reports a `sorry`, a `native_decide`, a project
+`axiom`, a use of it and a use of that use, planted in a new module in a
+subdirectory of `TranscendentalSyntax/` that the root does not import.
 -/
 
 open Lean
 
-/-- The project's libraries. Each has an aggregate root `L.lean` and its
+/-- The project's libraries: the one library, with its root `L.lean` and its
 modules under `L/`. -/
-def libraries : List Name := [`TranscendentalSyntax, `Calibration, `Experiments]
+def libraries : List Name := [`TranscendentalSyntax]
 
 /-- The modules whose source files are under `dir`, at any depth. -/
 partial def modulesUnder (dir : System.FilePath) : IO (Array Name) := do
