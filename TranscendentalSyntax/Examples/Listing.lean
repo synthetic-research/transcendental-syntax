@@ -33,7 +33,9 @@ Tools to compute the executions of the small programmes of `Examples/`.
   (`SameCounts.sameSets`). Both are transitive, and two programmes that correspond are equal in
   both readings (`Correspondence.sameCounts`, `Correspondence.sameSets`).
 * **The symbols of the examples** (`Examples.Sym`): literals `+s` and `−s` with the constant
-  `nil` as argument stand for the paper's nullary colours (`Examples.pos`, `Examples.neg`).
+  `nil` as argument stand for the paper's nullary colours (`Examples.pos`, `Examples.neg`). When
+  no literal of a programme has a partner, its classes are its clauses alone
+  (`Examples.lonelyListing`).
 * **Staging** (`Listing.stagedCorrespondence`). The staged programme (`Staging.staged`, with the
   representatives the execution fixes) puts the resolvents of the classes of a first programme
   next to a second programme. Given a listing of the
@@ -776,6 +778,20 @@ theorem linkableAt_of_no_partner {ι : Type u} {P : ι → Clause Sym} {A : Sym 
     (h : ∀ i (k : Nat) (a : Literal Sym), (P i)[k]? = some (Item.literal a) → ¬ HasPartner P a) :
     Interaction.LinkableAt p P A δ :=
   fun i _ k a hk _ hpart => absurd hpart (h i k a hk)
+
+/-- **Programmes without partners.** When no literal has a partner, the classes are the clauses
+alone, one for each index. -/
+def lonelyListing {ι : Type u} {P : ι → Clause Sym} {A : Sym → Prop}
+    (h : ∀ i (k : Nat) (a : Literal Sym), (P i)[k]? = some (Item.literal a) → ¬ HasPartner P a) :
+    Execution.Listing P A .maximal ι where
+  classes i := Interaction.single i
+  accepted _ := Interaction.single_accepted fun _ _ hk hreq => h _ _ _ hk hreq.2
+  distinct _ _ e := Interaction.single_isomorphic_single e
+  exhaustive δ hδ := by
+    rcases hδ.admissible.single_or_pair (fun _ => 0) (linkableAt_of_no_partner _ h) with
+      ⟨i, rfl⟩ | ⟨i, j, a, b, -, ha, hb, -, hab⟩
+    · exact ⟨i, ⟨Interaction.Iso.refl _⟩⟩
+    · exact absurd ⟨j, _, b, hb, hab⟩ (h _ _ _ ha)
 
 /-- A literal has no complementary literal in a programme when no literal of the list `ls`, which
 contains every literal of the programme, has the other sign and the same symbol. Both conditions

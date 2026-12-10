@@ -27,6 +27,12 @@ interaction isomorphic to one of them, and the resolvent of each.
     with the same resolvents, so the left bracketing is faithful on counts
     (`TripleA.left_faithful`).
 
+* **Lost eligibility by consumption** (`Consumed`): `[−c]` next to `[+c] + [−c]`, the right
+  bracketing of 𝒜 without `G`. The direct programme is `Three` up to the order of its clauses
+  (`Consumed.direct`), so its resolvents are `{[]}`. The staged programme corresponds to
+  `[−c] + []` (`Consumed.staged`), whose literals have no partner: two classes, `[−c]` alone and
+  `[]` alone (`Consumed.listing`). The two executions differ on sets (`Consumed.not_sameSets`).
+
 The theorems compare the direct and the staged programmes of `Composition/Staging.lean`
 (`Staging.direct`, and `Staging.staged` with the representatives the execution of the first stage
 fixes). The direct programme of each bracketing is the union up to the order of its clauses
@@ -37,8 +43,9 @@ Sources. The paper's Example 2.14 (`ex:readings`): "`Ex([+c] ⊎ [−c] ⊎ [−
 `{[ ]}`, like `Ex([+c] ⊎ [−c])`; counting classes, it is `[ ] ⊎ [ ]`." The paper's Example 3.2
 (`ex:tripleA`, item F10) and its table: the union has three classes, the right bracketing gives
 `[−c] ⊎ [ ] ⊎ G` and the left one `[ ] ⊎ [ ] ⊎ G`; "the left bracketing is faithful even on
-counts, the right one not even on sets". Example 3.5(1) (`ex:eligibility`, consumption) is the
-right bracketing without `G`. The paper's nullary colours are literals here, whose argument is the
+counts, the right one not even on sets". Example 3.5(1) (`ex:eligibility`, consumption): "`Ψ =
+[+c] ⊎ [−c]` and `Ψ' = [−c]`. […] `Ex(Ψ) = [ ]`, so `S = {[ ], [−c]}`, while `U = {[ ]}`, from
+two classes". The paper's nullary colours are literals here, whose argument is the
 constant `nil`.
 -/
 
@@ -764,6 +771,88 @@ theorem left_faithful :
         exact Clause.Variant.refl _)
 
 end TripleA
+
+
+/-! ### Lost eligibility by consumption: `[−c]` next to `[+c] + [−c]` -/
+
+namespace Consumed
+
+/-- The direct programme, `[−c]` next to `[+c] + [−c]`, is `Three`, up to the order of its
+clauses. -/
+def direct :
+    Correspondence (Staging.direct (fun _ : Unit => [neg .c]) Pair.P) Three.P all .maximal :=
+  Correspondence.reindex
+    (fun | .inl () => .y₁ | .inr .x => .x | .inr .y => .y₂)
+    (fun | .y₁ => .inl () | .x => .inr .x | .y₂ => .inr .y)
+    (fun i => by
+      cases i with
+      | inl u => rfl
+      | inr i => cases i <;> rfl)
+    (fun i => by cases i <;> rfl)
+    (fun i => by
+      cases i with
+      | inl u => rfl
+      | inr i => cases i <;> rfl)
+    all .maximal
+
+/-- The explicit staged programme `[−c] + []`: `[−c]`, then one clause for the class of
+`[+c] + [−c]`. -/
+def Q : Unit ⊕ Unit → Clause Sym :=
+  Sum.elim (fun _ => [neg .c]) (fun _ => [])
+
+/-- The staged programme, `[−c]` next to the execution of `[+c] + [−c]`, corresponds to `Q`. -/
+noncomputable def staged :
+    Correspondence (Staging.staged (fun _ : Unit => [neg .c]) Pair.P (rep Pair.P all .maximal))
+      Q all .maximal :=
+  Pair.listing.stagedCorrespondence (fun _ => [neg .c]) (fun _ => [])
+    (fun _ => by
+      show Clause.Variant ((pair Pair.Idx.x Pair.Idx.y 0 0).resolvent Pair.P) []
+      rw [Pair.resolvent]
+      exact Clause.Variant.refl _)
+    all .maximal
+
+theorem ground (i : Unit ⊕ Unit) (ρ : Nat → Term Sym) : (Q i).subst ρ = Q i := by
+  cases i <;> rfl
+
+theorem noPartner (i : Unit ⊕ Unit) (k : Nat) (a : Literal Sym)
+    (hk : (Q i)[k]? = some (.literal a)) : ¬ HasPartner Q a :=
+  no_partner [lit .neg .c]
+    (fun i => by
+      cases i with
+      | inl u =>
+        cases u
+        decide
+      | inr u =>
+        cases u
+        decide)
+    (by decide) hk
+
+/-- **Two classes**, `[−c]` alone and `[]` alone: `[−c]` has lost its partner. -/
+def listing : Listing Q all .maximal (Unit ⊕ Unit) :=
+  lonelyListing noPartner
+
+theorem resolvent (i : Unit ⊕ Unit) : (single i).resolvent Q = Q i := by
+  rw [resolvent_eq_of_ground ground]
+  cases i <;> rfl
+
+/-- **Different on sets**: `[−c]` is a resolvent of the staged execution, and every class of the
+direct one has the resolvent `[]`. -/
+theorem not_sameSets :
+    ¬ SameSets
+      (Staging.staged (fun _ : Unit => [neg .c]) Pair.P (rep Pair.P all .maximal)) all .maximal
+      (Staging.direct (fun _ : Unit => [neg .c]) Pair.P) all .maximal := by
+  intro h
+  obtain ⟨h, -⟩ := h.trans direct.sameSets
+  obtain ⟨δ, hδ, hv⟩ := h _ ((listing.transfer staged).accepted (.inl ()))
+  have h₁ := listing.resolvent_transfer staged (.inl ())
+  rw [show listing.classes (.inl ()) = single (.inl ()) from rfl, resolvent] at h₁
+  obtain ⟨k, ⟨e⟩⟩ := Three.listing.exhaustive δ hδ
+  have h₂ := e.resolvent_variant Three.P
+  rw [show Three.listing.classes k = Three.classes k from rfl, Three.resolvent] at h₂
+  have hlen := (h₁.symm.trans (hv.trans h₂)).length_eq
+  simp [Q] at hlen
+
+end Consumed
 
 end Examples
 
