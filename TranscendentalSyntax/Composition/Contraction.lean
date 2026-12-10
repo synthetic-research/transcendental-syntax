@@ -534,6 +534,163 @@ noncomputable def iso (hδ : δ.Admissible (direct Ψ' Ψ) C)
       rw [e1, e2]
       exact hl''
 
+theorem iso_toFun (hδ : δ.Admissible (direct Ψ' Ψ) C) (hrep : ∀ k, (rep k).Admissible Ψ A) :
+    (c.iso hδ hrep).toFun = c.toFun := rfl
+
+/-! #### The contraction is accepted -/
+
+/-- Mapping a list by two functions that agree on its members. -/
+private theorem flatMap_congr_mem {α β : Type _} {f g : α → List β} :
+    ∀ {l : List α}, (∀ a ∈ l, f a = g a) → l.flatMap f = l.flatMap g
+  | [], _ => rfl
+  | a :: l, h => by
+      rw [List.flatMap_cons, List.flatMap_cons, h a (by simp),
+        flatMap_congr_mem (fun b hb => h b (by simp [hb]))]
+
+theorem not_inner_of_mem_filter {l : Link}
+    (hl : l ∈ δ.links.filter fun l => !innerTest Ψ' Ψ A δ l) :
+    l ∈ δ.links ∧ ¬ Inner Ψ' Ψ A δ l := by
+  obtain ⟨hl, hn⟩ := List.mem_filter.1 hl
+  refine ⟨hl, fun hi => ?_⟩
+  rw [innerTest_eq_true.2 hi] at hn
+  cases hn
+
+theorem endpoints_contracted :
+    c.contracted.endpoints = (δ.links.filter fun l => !innerTest Ψ' Ψ A δ l).flatMap
+      fun l => [c.occ l.1, c.occ l.2] := by
+  simp [Interaction.endpoints, contracted, List.flatMap_map]
+
+/-- No occurrence of the contraction is in two links. -/
+theorem nodup_endpoints_contracted (hδ : δ.Admissible (direct Ψ' Ψ) C)
+    (hrep : ∀ k, (rep k).Admissible Ψ A) : c.contracted.endpoints.Nodup := by
+  have hsub : ((δ.links.filter fun l => !innerTest Ψ' Ψ A δ l).flatMap
+      fun l => [l.1, l.2]).Sublist δ.endpoints := sublist_flatMap _ List.filter_sublist
+  have hmap : c.contracted.endpoints.map (image Ψ rep c.contracted) =
+      ((δ.links.filter fun l => !innerTest Ψ' Ψ A δ l).flatMap fun l => [l.1, l.2]).map
+        (Occurrence.relabel c.toFun) := by
+    rw [c.endpoints_contracted, List.map_flatMap, List.map_flatMap]
+    apply flatMap_congr_mem
+    intro l hl
+    obtain ⟨hl, hni⟩ := not_inner_of_mem_filter hl
+    simp [c.image_occ hδ hl hni (Or.inl rfl), c.image_occ hδ hl hni (Or.inr rfl)]
+  have hnd := nodup_map_of_injOn (f := Occurrence.relabel c.toFun) (hsub.nodup hδ.disjoint)
+    fun a ha b hb hab => (c.iso hδ hrep).relabel_injective
+      (hδ.inst_lt_of_mem_endpoints (hsub.subset ha))
+      (hδ.inst_lt_of_mem_endpoints (hsub.subset hb)) hab
+  rw [← hmap] at hnd
+  exact List.Pairwise.of_map _ (fun a b h hab => h (congrArg _ hab)) hnd
+
+/-- The contraction is connected: a path of `δ` passes through units joined by links that
+are not inner. -/
+theorem reaches_contracted (hδ : δ.Admissible (direct Ψ' Ψ) C) :
+    ∀ u < c.contracted.instances.length, c.contracted.Reaches 0 u := by
+  intro u hu
+  rw [length_contracted] at hu
+  obtain ⟨s, -, hsN, hst, rfl⟩ := getElem?_starters_of_lt hu
+  have hN : 0 < δ.instances.length := by omega
+  have hf : ∀ n m, δ.Adjacent n m → c.contracted.Reaches
+      (unitIndex Ψ' Ψ A δ (lead Ψ' Ψ A δ n)) (unitIndex Ψ' Ψ A δ (lead Ψ' Ψ A δ m)) := by
+    intro n m ⟨l, hl, hends⟩
+    by_cases hi : Inner Ψ' Ψ A δ l
+    · have hlead := lead_congr (Ψ' := Ψ') (Ψ := Ψ) (A := A) hi.1.lt (same_of_inner hl hi)
+      rcases hends with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+      · rw [hlead]
+        exact Reaches.refl _
+      · rw [hlead]
+        exact Reaches.refl _
+    · have hm := c.mem_contracted_links.2 ⟨l, hl, hi, rfl⟩
+      refine Reaches.single ⟨_, hm, ?_⟩
+      rcases hends with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+      · exact Or.inl ⟨rfl, rfl⟩
+      · exact Or.inr ⟨rfl, rfl⟩
+  have := Reaches.lift _ hf (hδ.connected s hsN)
+  rwa [lead_zero hN, unitIndex_zero, lead_eq_of_starts hst (Same.refl s) hsN] at this
+
+variable [DecidableEq Symbol]
+
+/-- The contraction has an item at each end of its links. -/
+theorem exists_item_contracted (hδ : δ.Admissible (direct Ψ' Ψ) C) :
+    ∀ o ∈ c.contracted.endpoints, ∃ x, c.contracted.item (Staging.staged Ψ' Ψ rep) o = some x := by
+  intro o ho
+  obtain ⟨l, hl, ho⟩ := mem_endpoints.1 ho
+  obtain ⟨l', hl', hni, rfl⟩ := c.mem_contracted_links.1 hl
+  rcases ho with rfl | rfl
+  · exact c.item_occ hδ hl' hni (Or.inl rfl)
+  · exact c.item_occ hδ hl' hni (Or.inr rfl)
+
+/-- The links of the contraction join complementary literals with a symbol of `C`: a
+solution of `δ` factors on each block through the piece's principal unifier. -/
+theorem complementary_contracted (hδ : δ.Admissible (direct Ψ' Ψ) C)
+    (hsol : δ.Solvable (direct Ψ' Ψ)) (hrep : ∀ k, (rep k).Admissible Ψ A)
+    (hreps : ∀ k, (rep k).Solvable Ψ) :
+    ∀ l ∈ c.contracted.links, ∃ a b, c.contracted.literal (Staging.staged Ψ' Ψ rep) l.1 = some a ∧
+      c.contracted.literal (Staging.staged Ψ' Ψ rep) l.2 = some b ∧ C a.symbol ∧
+        a.Complementary b := by
+  obtain ⟨σ, hσ⟩ := (c.iso hδ hrep).solvable (direct Ψ' Ψ) hsol
+  have hrepv : ∀ k, ∀ u ∈ (rep k).endpoints, u.inst < (rep k).instances.length :=
+    fun k u hu => (hrep k).inst_lt_of_mem_endpoints hu
+  obtain ⟨ν, hν⟩ := exists_compatible (fun k => principal_pieceUnifier (hreps k)) hrepv hσ
+  intro l hl
+  obtain ⟨l', hl', hni, rfl⟩ := c.mem_contracted_links.1 hl
+  obtain ⟨x₁, hx₁⟩ := c.item_occ hδ hl' hni (Or.inl rfl)
+  obtain ⟨x₂, hx₂⟩ := c.item_occ hδ hl' hni (Or.inr rfl)
+  have himg : (image Ψ rep c.contracted (c.occ l'.1), image Ψ rep c.contracted (c.occ l'.2)) ∈
+      (expand Ψ rep c.contracted).links :=
+    List.mem_append_right _ (List.mem_map.2 ⟨_, hl, rfl⟩)
+  refine complementary_of_itemWith (ρ₁ := ν) ?_ (solves_equations_iff.1 hσ _ himg)
+    ⟨x₁, hx₁⟩ ⟨x₂, hx₂⟩ (itemWith_image hν hx₁).symm (itemWith_image hν hx₂).symm
+  obtain ⟨a, b, ha, hb, hC, hab⟩ := hδ.complementary l' hl'
+  have h1 := hδ.inst_lt_of_mem_endpoints (mem_endpoints.2 ⟨l', hl', Or.inl rfl⟩)
+  have h2 := hδ.inst_lt_of_mem_endpoints (mem_endpoints.2 ⟨l', hl', Or.inr rfl⟩)
+  refine ⟨a, b, ?_, ?_, hC, hab⟩
+  · show (expand Ψ rep c.contracted).literal (direct Ψ' Ψ) (image Ψ rep c.contracted
+      (c.occ l'.1)) = some a
+    rw [c.image_occ hδ hl' hni (Or.inl rfl), ← c.iso_toFun hδ hrep,
+      (c.iso hδ hrep).literal_relabel (direct Ψ' Ψ) h1]
+    exact ha
+  · show (expand Ψ rep c.contracted).literal (direct Ψ' Ψ) (image Ψ rep c.contracted
+      (c.occ l'.2)) = some b
+    rw [c.image_occ hδ hl' hni (Or.inr rfl), ← c.iso_toFun hδ hrep,
+      (c.iso hδ hrep).literal_relabel (direct Ψ' Ψ) h2]
+    exact hb
+
+/-- **Lemma 4.6, item 2 (admissibility).** The contraction of a solvable interaction
+admissible on `C` is admissible on `C`. -/
+theorem admissible (hδ : δ.Admissible (direct Ψ' Ψ) C) (hsol : δ.Solvable (direct Ψ' Ψ))
+    (hrep : ∀ k, (rep k).Admissible Ψ A) (hreps : ∀ k, (rep k).Solvable Ψ) :
+    c.contracted.Admissible (Staging.staged Ψ' Ψ rep) C where
+  nonempty := by
+    intro h
+    have hz : (starters Ψ' Ψ A δ).length = 0 := by
+      rw [← length_contracted c, h]
+      rfl
+    have := unitIndex_lt (Ψ' := Ψ') (Ψ := Ψ) (A := A) (List.length_pos_iff.2 hδ.nonempty)
+      starts_zero
+    omega
+  complementary := c.complementary_contracted hδ hsol hrep hreps
+  disjoint := c.nodup_endpoints_contracted hδ hrep
+  connected := c.reaches_contracted hδ
+
+/-- **Lemma 4.6, item 2 (solvability).** The contraction of a solvable interaction is
+solvable. -/
+theorem solvable (hδ : δ.Admissible (direct Ψ' Ψ) C) (hsol : δ.Solvable (direct Ψ' Ψ))
+    (hrep : ∀ k, (rep k).Admissible Ψ A) (hreps : ∀ k, (rep k).Solvable Ψ) :
+    c.contracted.Solvable (Staging.staged Ψ' Ψ rep) :=
+  (solvable_expand_iff (c.exists_item_contracted hδ) hreps
+    (fun k _ hu => (hrep k).inst_lt_of_mem_endpoints hu)).1
+      ((c.iso hδ hrep).solvable (direct Ψ' Ψ) hsol)
+
+/-- **Lemma 4.6, item 2 (resolvents).** The resolvent of the contraction is a variant of
+the resolvent of `δ`. -/
+theorem resolvent_variant (hδ : δ.Admissible (direct Ψ' Ψ) C) (hsol : δ.Solvable (direct Ψ' Ψ))
+    (hrep : ∀ k, (rep k).Admissible Ψ A) (hreps : ∀ k, (rep k).Solvable Ψ) :
+    Clause.Variant (c.contracted.resolvent (Staging.staged Ψ' Ψ rep))
+      (δ.resolvent (direct Ψ' Ψ)) :=
+  (variant_resolvent_expand (c.exists_item_contracted hδ) hreps
+    (fun k _ hu => (hrep k).inst_lt_of_mem_endpoints hu)
+    (c.solvable hδ hsol hrep hreps)).symm.trans
+    ((c.iso hδ hrep).resolvent_variant (direct Ψ' Ψ)).symm
+
 end Contraction
 
 end Contraction
