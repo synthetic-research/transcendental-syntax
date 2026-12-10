@@ -64,8 +64,10 @@ Sources. The paper's Table `tab:audit`, rows of Lemma 5.2 ("`G ⊎ K` against `[
 drop-out, for ⊥fin in both counts"), Lemma 5.12 ("the same, through behaviours"), Theorem 5.21 and
 §69.44 ("`([+f, −f, −e], K, ∅)` for ⊥fin: drop-out, in both counts, with an inert third party"),
 and its paragraph "Two witnesses in words", which computes the classes of `J`. The old library
-proves the failure of Theorem 5.21 as `Calibration.TrefoilCounterexample.trefoil_fin_fails_holds`,
-with `W = [+b, −b, −e]`, the same star up to a renaming of colours.
+proves the failures of Lemmas 5.2 and 5.12 in `Calibration/StuckStarCounterexample.lean`
+(`lemma5_2_fails`, `lemma5_2_fails_classes`, `lemma5_12_fails`, `lemma5_12_fails_classes`), and
+that of Theorem 5.21 in `Calibration/TrefoilCounterexample.lean` (`trefoil_fin_fails_holds`), with
+`W = [+b, −b, −e]`, the same star up to a renaming of colours.
 -/
 
 namespace TranscendentalSyntax
@@ -398,7 +400,8 @@ def gkh :
     all .maximal
 
 /-- `G ⊎ K` is the programme `K + G` of `Examples/DropOut`. -/
-def gk : Correspondence (programme (union Consumption.ΦG DropOut.ΦK)) DropOut.First.P all .maximal :=
+def gk :
+    Correspondence (programme (union Consumption.ΦG DropOut.ΦK)) DropOut.First.P all .maximal :=
   Correspondence.reindex (Sum.elim (fun _ => .g) (fun _ => .k))
     (fun | .k => .inr () | .g => .inl ())
     (fun | .inl () => rfl | .inr () => rfl)

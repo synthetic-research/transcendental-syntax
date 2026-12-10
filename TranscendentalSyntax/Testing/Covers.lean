@@ -25,8 +25,8 @@ has infinitely many resolvents, up to variants.
 Sources. This is the argument of the paper's Section `sec:audit` (*Two witnesses in words*) for the
 clause `J = [+f, −f, −e]`: "the classes of `J` are the `f`-cycles of `k ≥ 1` copies of `J`, whose
 `k` rays `−e` stay free, since `J` has no `+e`; their entries `[−e, …, −e]` are pairwise distinct,
-so `Ex(J ⊎ Ex(K)) = Ex(J)` is infinite". The old library proves the case of cycles as
-`not_orthogonalFin_of_onCycle`.
+so `Ex(J ⊎ Ex(K)) = Ex(J)` is infinite". The old library proves it for a cycle of links through
+an unlinked occurrence, as `not_orthogonalFin_of_onCycle` (`CyclicCovers.lean`).
 -/
 
 namespace TranscendentalSyntax

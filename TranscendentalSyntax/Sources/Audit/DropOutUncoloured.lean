@@ -54,8 +54,8 @@ ray of it is dual to a ray of the triple (`separated_D`), and the three share no
 Sources. The paper's Table `tab:audit`, rows of Lemma 5.2 ("`K ⊎ [d]` against `[−e]`: drop-out, for
 ⊥1 and ⊥R in both counts"), Lemma 5.12 ("the same, through behaviours"), Theorem 5.21 and §69.44
 ("`([−e], K, [d])` for ⊥R […]: drop-out, in both counts, with an inert third party"). The old
-library proves them as `Calibration.TrefoilCounterexample.lemma5_2_oneClasses_fails_holds`,
-`lemma5_2_rootsClasses_fails_holds`, `lemma5_2_dropOut_sets` and `trefoil_roots_fails_holds`.
+library proves them in `Calibration/TrefoilCounterexample.lean` (`lemma5_2_oneClasses_fails_holds`,
+`lemma5_2_rootsClasses_fails_holds`, `lemma5_2_dropOut_sets`, `trefoil_roots_fails_holds`).
 -/
 
 namespace TranscendentalSyntax

@@ -61,10 +61,11 @@ of `Φb` (`noSharedRays_ab`).
 Sources. The paper's Table `tab:audit`, rows of Lemma 5.2 ("`[+c, +d] ⊎ [−c]` against `[−c, −d]`:
 consumption, separated by ⊥R alone, on sets"), Corollary 5.22 ("`([+c, +d], [−c], [−c, −d])`:
 consumption") and §69.46 ("as for Cor. 5.22, except that `([+c], [−c], [−c])` separates the two
-sides only on sets, while the thesis counts classes"). The old library proves the count failures as
-`Calibration.AdjunctionCounterexample.Classes.adjunction_fails_fin` and `adjunction_fails_one`, and
-`Calibration.BehavioursClassesExamples.finClasses_lemma5_12_fails`, and the failure on sets as
-`Calibration.TrefoilCounterexample.lemma5_2_roots_fails_twoColour`.
+sides only on sets, while the thesis counts classes"). The old library proves the count failures
+in `Calibration/AdjunctionCounterexample.lean` (`Classes.adjunction_fails_fin`,
+`Classes.adjunction_fails_one`) and `Calibration/BehavioursClassesExamples.lean`
+(`finClasses_lemma5_12_fails`), and the failure on sets in `Calibration/TrefoilCounterexample.lean`
+(`lemma5_2_roots_fails_twoColour_holds`).
 -/
 
 namespace TranscendentalSyntax
