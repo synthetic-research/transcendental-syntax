@@ -73,9 +73,9 @@ in `W` serves the converse, contraction:
 Source: the paper's Theorem `thm:HA` (F46), item 1, with its proof's paragraphs *Contraction*
 and *Expansion*. The paper writes `Hide_A(X) ⊎ W` and `X ⊎ W`; the context comes first here,
 as in the staged programmes. The paper assumes `A` and `B` closed under `op`; a selection here
-is a set of symbols, read with both signs, so the assumption always holds. Not proved here: the
-rest of item 2 (the fibres of `q` are the reattachments, and `≃_#` holds only if `q` is injective
-over the resolvents with finitely many classes) and item 3, whose part on hidden classes is in
+is a set of symbols, read with both signs, so the assumption always holds. The rest of item 2
+(the fibres of `q` are the reattachments, and finite) and item 3 on counts are in
+`Composition/Hiding/Fibres.lean`, and the part of item 3 on hidden classes is in
 `Composition/Hiding/Rigidity.lean`.
 -/
 

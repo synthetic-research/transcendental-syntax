@@ -63,6 +63,9 @@ import TranscendentalSyntax.Composition.Hiding.Adequacy
 import TranscendentalSyntax.Composition.Hiding.Algebra
 import TranscendentalSyntax.Composition.Hiding.PreExecution
 import TranscendentalSyntax.Composition.Hiding.Rigidity
+import TranscendentalSyntax.Composition.Hiding.Objects
+import TranscendentalSyntax.Composition.Hiding.Coherence
+import TranscendentalSyntax.Composition.Hiding.Fibres
 import TranscendentalSyntax.Examples.EnrichedLabels
 import TranscendentalSyntax.Examples.Irredundance
 import TranscendentalSyntax.Composition.Injectivity
