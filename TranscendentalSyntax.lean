@@ -37,6 +37,7 @@ import TranscendentalSyntax.Composition.Blocks
 import TranscendentalSyntax.Composition.Contraction
 import TranscendentalSyntax.Composition.Completeness
 import TranscendentalSyntax.Composition.Surjection
+import TranscendentalSyntax.Composition.Injectivity
 import TranscendentalSyntax.BinaryUnifierCorrespondence
 import TranscendentalSyntax.Syntax
 import TranscendentalSyntax.ConstellationIdentity
