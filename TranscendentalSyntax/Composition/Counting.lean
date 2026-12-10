@@ -35,7 +35,8 @@ What is proved, in each case:
 **Closure with no privacy.** Under closure, half of item 1 holds without `Private Ψ' A`: each
 staged class has a direct class with a variant resolvent, its expansion, so staging adds no
 resolvent (`exists_variant_direct_closed`). Privacy is needed for the other half: without it,
-staging can lose a resolvent, as in the example on sets of `Examples/ClosedCompetition.lean`.
+staging can lose a resolvent, as in `Examples/Stranding.lean` and in the example on sets of
+`Examples/ClosedCompetition.lean`.
 
 The arguments are about families of clauses, and hold for every surjection of indices under which
 corresponding clauses are variants (`Readings.sameClauses_of_surjective`,
