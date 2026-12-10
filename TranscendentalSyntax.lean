@@ -42,6 +42,8 @@ import TranscendentalSyntax.Examples.EnrichedLabels
 import TranscendentalSyntax.Composition.Conditions
 import TranscendentalSyntax.Composition.Blocks
 import TranscendentalSyntax.Composition.Contraction
+import TranscendentalSyntax.Composition.Completeness
+import TranscendentalSyntax.Composition.Surjection
 import TranscendentalSyntax.BinaryUnifierCorrespondence
 import TranscendentalSyntax.Syntax
 import TranscendentalSyntax.ConstellationIdentity
