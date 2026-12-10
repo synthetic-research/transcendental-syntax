@@ -24,24 +24,30 @@ resolvent is complementary to a literal of the resolvent of some class.
   in the resolvents of the first stage, no literal with a symbol of `A` is complementary to a
   literal of a resolvent (`noPartnersOn_resolvent`).
 * Under (Lc), executing `A` and then `B` gives the same resolvents as executing `A ∪ B` at once
-  (`sameResolvents_twoStages`).
+  (`sameResolvents_twoStages`). Under the rigidity hypothesis of Proposition 4.18 as well
+  (`RigidSecondStage`), it gives the same counts (`sameCounts_twoStages`).
 
 **Closure.** With no condition, executing `A` and then `B` gives the same resolvents as executing
-`A ∪ B` at once (`sameResolvents_twoStages_closed`). The second stage on `B` and on `A ∪ B` agree
-because closed resolvents keep no literal with a symbol of `A` (`private_resolvent_closed`).
+`A ∪ B` at once (`sameResolvents_twoStages_closed`), and under the rigidity hypothesis the same
+counts (`sameCounts_twoStages_closed`). The second stage on `B` and on `A ∪ B` agree because
+closed resolvents keep no literal with a symbol of `A` (`private_resolvent_closed`).
 
 **Readings.** Two readings of one programme that accept the same interactions have the same counts
 (`Execution.sameCounts_of_accepted_iff`).
 
-Sources. The paper's Proposition 4.18 (`prop:colour`), the first claim, on sets: "If (Lc) holds,
-then `Ex_B(Ex_A(Φ)) ≡_E Ex_{A∪B}(Φ)`". The paper's (Lc): "for every `A`-class `κ` of `Φ` and every
-free port of `δ_κ` whose template `r` has a colour in `B`: if `r` is dual for `B` to some ray of
-`Φ`, then `u_κ(r)` is dual for `B` to some ray of `Ex_A(Φ)`". The paper assumes `A` and `B`
-disjoint; the proofs here do not use it. Its proof sketch runs the second stage on `B`; the
-identification with the second stage on `A ∪ B` is the step "a ray with a colour in `B` has no
-partner for `A`, and conversely", made precise by Corollary 2.18 (`cor:exposed`). The closure case
-is `docs/reconstruction.md`, §5, item 2 ("Staging by symbols holds with no premise"). The counts
-claim of Proposition 4.18, under its rigidity hypothesis, is not proved here.
+Sources. The paper's Proposition 4.18 (`prop:colour`): "If (Lc) holds, then
+`Ex_B(Ex_A(Φ)) ≡_E Ex_{A∪B}(Φ)`. If moreover every `A`-class whose star labels a vertex of a
+correct saturated `B`-diagram over `Ex_A(Φ)` fixes its free ports under all its automorphisms,
+then `Ex_B(Ex_A(Φ)) ≡_N Ex_{A∪B}(Φ)`". The paper's (Lc): "for every `A`-class `κ` of `Φ` and
+every free port of `δ_κ` whose template `r` has a colour in `B`: if `r` is dual for `B` to some ray
+of `Φ`, then `u_κ(r)` is dual for `B` to some ray of `Ex_A(Φ)`". The paper assumes `A` and `B`
+disjoint and closed under `op`, and `Φ` objective. The proofs here do not use disjointness; the
+other two hold by construction, since symbols are selected by name and signs occur only at the
+head of a literal. Its proof sketch runs the second stage on `B`; the identification
+with the second stage on `A ∪ B` is the step "a ray with a colour in `B` has no partner for `A`,
+and conversely", made precise by Corollary 2.18 (`cor:exposed`). The closure case is
+`docs/reconstruction.md`, §4.2, item 2 ("Staging by symbols holds with no premise"), here with its
+counts under rigidity as well.
 -/
 
 namespace TranscendentalSyntax
