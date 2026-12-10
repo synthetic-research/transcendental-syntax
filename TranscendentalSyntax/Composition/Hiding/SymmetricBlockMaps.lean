@@ -74,19 +74,17 @@ def flatten (f : BlockMap G B D) : Map G (Family.flatten B) (Family.flatten D) w
   vertex j :=
     (BlockIndex.encoding (fun i => (D i).size)).encode
       (f.leafMap ((BlockIndex.encoding (fun i => (B i).size)).decode j))
-  atVertex j := by
+  atVertex j :=
     let p := (BlockIndex.encoding (fun i => (B i).size)).decode j
-    change G.hom (leafTemplate B p)
-      ((Family.flatten D).template
-        ((BlockIndex.encoding (fun i => (D i).size)).encode (f.leafMap p)))
-    rw [Family.flatten_template_encode]
-    exact f.leafArrow p
+    cast (congrArg (fun c => G.hom (leafTemplate B p) c)
+      (Family.flatten_template_encode D (f.leafMap p)).symm) (f.leafArrow p)
 
 theorem flatten_vertex_encode (f : BlockMap G B D) (p : Leaves B) :
     f.flatten.vertex ((BlockIndex.encoding (fun i => (B i).size)).encode p) =
       (BlockIndex.encoding (fun i => (D i).size)).encode (f.leafMap p) := by
-  unfold flatten
-  rw [(BlockIndex.encoding (fun i => (B i).size)).decode_encode]
+  exact congrArg (fun q : Leaves B =>
+    (BlockIndex.encoding (fun i => (D i).size)).encode (f.leafMap q))
+    ((BlockIndex.encoding (fun i => (B i).size)).decode_encode p)
 
 theorem flatten_vertex_bijective (f : BlockMap G B D)
     (h : (∀ p q, f.leafMap p = f.leafMap q → p = q) ∧
@@ -136,6 +134,62 @@ theorem vertex_eq_of_flatten_eq {f g : BlockMap G B D}
     f.vertex = g.vertex :=
   vertex_eq_of_leafMap_eq hn
     (leafMap_eq_of_flatten_vertex_eq (congrArg Map.vertex h))
+
+/-- A transport changes the type of an arrow, not the arrow itself. -/
+private theorem cast_heq_original {α β : Type w} (e : α = β) (a : α) :
+    HEq (cast e a) a := by
+  cases e
+  rfl
+
+private theorem dependent_heq {α : Type} {T : α → Type w}
+    (f : (a : α) → T a) {a b : α} (e : a = b) :
+    HEq (f a) (f b) := by
+  cases e
+  rfl
+
+/-- Recover the actual local arrow from the flattened arrow at the
+encoded leaf, up to the endpoint transports of the encoding. -/
+theorem flatten_atVertex_encode (f : BlockMap G B D) (p : Leaves B) :
+    HEq (f.flatten.atVertex ((BlockIndex.encoding (fun i => (B i).size)).encode p))
+      (f.leafArrow p) := by
+  let e := BlockIndex.encoding (fun i => (B i).size)
+  have h : HEq (f.flatten.atVertex (e.encode p))
+      (f.leafArrow (e.decode (e.encode p))) :=
+    cast_heq_original _ _
+  exact h.trans (dependent_heq f.leafArrow (e.decode_encode p))
+
+private theorem map_atVertex_heq {J K : Family C} {f g : Map G J K}
+    (h : f = g) (i : Fin J.size) : HEq (f.atVertex i) (g.atVertex i) := by
+  cases h
+  rfl
+
+/-- Equality of flattened arrows recovers ALL local arrows and the
+outer instance function, provided the source blocks are nonempty. -/
+theorem eq_of_flatten_eq {f g : BlockMap G B D}
+    (hn : ∀ i, 0 < (B i).size) (h : f.flatten = g.flatten) : f = g := by
+  have hv := vertex_eq_of_flatten_eq hn h
+  have hl := leafMap_eq_of_flatten_vertex_eq (congrArg Map.vertex h)
+  have ha (p : Leaves B) : HEq (f.leafArrow p) (g.leafArrow p) :=
+    (f.flatten_atVertex_encode p).symm.trans
+      ((map_atVertex_heq h _).trans (g.flatten_atVertex_encode p))
+  cases f with
+  | mk vf lf =>
+    cases g with
+    | mk vg lg =>
+      change vf = vg at hv
+      subst vg
+      have he : lf = lg := by
+        funext i
+        apply Map.eq_of_parts
+        · funext j
+          have hj := congrFun hl ⟨i, j⟩
+          change (⟨vf i, (lf i).vertex j⟩ : Leaves D) =
+            ⟨vf i, (lg i).vertex j⟩ at hj
+          exact eq_of_heq (Sigma.mk.inj_iff.mp hj).2
+        · intro j
+          exact ha ⟨i, j⟩
+      cases he
+      rfl
 
 end BlockMap
 
