@@ -1,10 +1,9 @@
 % Compositionality and Information Loss in Transcendental Syntax. Draft,
 % rewritten on branch paper/compositionality from the text at 347cc8c3 after
 % the reconstruction of the library (plan: issue #58, records 7580386456 and
-% 7582255737). Lean names are declarations of the library at main 2b4c9b5d,
-% which this branch contains, in the namespace TranscendentalSyntax, except
-% the closure witnesses of C1, which are on PR 655 (head 60310aef) until it
-% lands; Appendix D numbers them F1-F50 and C1-C6 as the repository's
+% 7582255737). Lean names are declarations of the library at main b95839e9,
+% which this branch contains, in the namespace TranscendentalSyntax;
+% Appendix D numbers them F1-F50 and C1-C6 as the repository's
 % docs/results-map.md does.
 %
 % Conventions of this draft.
@@ -1322,8 +1321,8 @@ both sides have the one class $[-c] \lk{c} [+c]$.
 % Examples.Stranding.maximal_sameResolvents,
 % Examples.Stranding.maximal_sameCounts (C1). These, the closure forms of
 % the consumption and drop-out examples and
-% Staging.exists_variant_direct_closed come with PR 655 (the closure
-% witnesses); they resolve once it lands.
+% Staging.exists_variant_direct_closed came with PR 655 (the closure
+% witnesses), merged as main b95839e9.
 
 Lean proves both halves (\leanref{C1}). Stranding, like competition, needs a
 link between the two parts on a symbol executed first. Maestracci's second
@@ -5227,7 +5226,7 @@ experimental proof of concept.
 
 Our library \cite{TSRepo} formalises the calculus of
 Section~\ref{sec:calculus} in Lean~4 and depends on nothing beyond Lean
-itself; we cite it at commit \texttt{2b4c9b5d}. Its continuous integration
+itself; we cite it at commit \texttt{b95839e9}. Its continuous integration
 builds it with every warning treated as an error, and runs an axiom audit,
 which checks that every declaration depends only on the axioms
 \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}, and fails
@@ -5245,7 +5244,8 @@ Appendix~\ref{app:lean}, the modules that prove it; its scope audit
 statement of an earlier version of this paper, and says whether it is the
 same, more general, narrower, reformulated or new. The results of
 Section~\ref{sec:limits} are not formalised.
-% Claims about the library from README.md and docs/ at 2b4c9b5d: Lean 4
+% Claims about the library from README.md and docs/ at 2b4c9b5d, which
+% b95839e9 leaves unchanged apart from the closure rows of docs/: Lean 4
 % (v4.35.0, lean-toolchain), no dependency beyond Lean, lake build --wfail
 % in CI, the axiom audit (.github/scripts/CheckAxioms.lean: propext,
 % Classical.choice, Quot.sound; it fails on sorry, native_decide and any
@@ -6310,14 +6310,13 @@ sides do not.
 % ===========================================================================
 % Rewritten in the library's vocabulary (stage 4 of the rewrite). Items,
 % numbers and declarations follow docs/results-map.md at the library's
-% tree (main 2b4c9b5d with PR 655, head 60310aef); the comparisons follow
+% tree (main b95839e9, which holds PR 655); the comparisons follow
 % docs/scope-audit.md, restated against this text. The scope audit compared
 % the text at 347cc8c3; where this text already states Lean's form, the
 % entry describes it without a verdict.
 The declarations below are in the library \cite{TSRepo} at commit
-\texttt{2b4c9b5d}; their names omit the prefix
+\texttt{b95839e9}; their names omit the prefix
 \texttt{TranscendentalSyntax}.
-% CHECK: the commit becomes main after PR 655 lands.
 Items F1--F50 and C1--C6 have the numbers of the repository's results map
 (\texttt{docs/results-map.md}), which also names the modules that prove
 them. Each entry says what the text uses the item for. Where a Lean
