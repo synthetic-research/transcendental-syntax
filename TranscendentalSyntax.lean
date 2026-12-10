@@ -56,6 +56,8 @@ import TranscendentalSyntax.Sources.Audit.Witnesses
 import TranscendentalSyntax.Sources.Audit.Consumption
 import TranscendentalSyntax.Sources.Audit.DropOut
 import TranscendentalSyntax.Sources.Audit.Competition
+import TranscendentalSyntax.Sources.Audit.ColourBracketing
+import TranscendentalSyntax.Sources.Audit.Adjunction
 import TranscendentalSyntax.Composition.Staging
 import TranscendentalSyntax.Composition.Expansion
 import TranscendentalSyntax.Examples.Listing
