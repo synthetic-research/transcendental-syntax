@@ -59,6 +59,8 @@ import TranscendentalSyntax.Examples.EnrichedLabels
 import TranscendentalSyntax.Composition.Injectivity
 import TranscendentalSyntax.Composition.Counting
 import TranscendentalSyntax.Composition.Rigidity
+import TranscendentalSyntax.Composition.FiniteCase
+import TranscendentalSyntax.Testing.Staging
 import TranscendentalSyntax.Sources.RootsStaging
 import TranscendentalSyntax.BinaryUnifierCorrespondence
 import TranscendentalSyntax.Syntax
