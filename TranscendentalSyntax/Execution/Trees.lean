@@ -22,9 +22,9 @@ This module removes a link, and defines bridges and trees.
   second end of a link (`Interaction.fst_ne_snd`). The link at an occurrence is then unique
   (`Interaction.link_eq_of_mem`, in `Interactions/Occurrences.lean`).
 * Walks (`Interaction.IsWalk`): every reachable instance is reached by a walk
-  (`Interaction.Reaches.exists_walk`). In a tree, a walk that never comes straight back visits
-  no instance twice (`Interaction.IsWalk.ne_of_isTree`), so in an admissible tree it is shorter
-  than the number of instances (`Interaction.IsWalk.lt_length_of_isTree`).
+  (`Interaction.Reaches.exists_walk`). In a connected tree, a walk that never comes straight back
+  visits no instance twice (`Interaction.IsWalk.ne_of_isTree`), so in an admissible tree it is
+  shorter than the number of instances (`Interaction.IsWalk.lt_length_of_isTree`).
 * Counting: an injective map from the numbers below `a` to those below `b` has `a ≤ b`
   (`le_of_injective_below`).
 
