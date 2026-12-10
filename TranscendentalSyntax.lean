@@ -14,6 +14,7 @@ import TranscendentalSyntax.Execution.Execution
 import TranscendentalSyntax.Execution.Invariance
 import TranscendentalSyntax.Interactions.Renaming
 import TranscendentalSyntax.Execution.Reindexing
+import TranscendentalSyntax.Execution.Degree
 import TranscendentalSyntax.BinaryUnifierCorrespondence
 import TranscendentalSyntax.Syntax
 import TranscendentalSyntax.ConstellationIdentity
