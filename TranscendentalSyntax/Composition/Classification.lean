@@ -1,6 +1,7 @@
 import TranscendentalSyntax.Composition.Blocks
 import TranscendentalSyntax.Composition.Completeness
 import TranscendentalSyntax.Composition.Contraction
+import TranscendentalSyntax.Composition.Counting
 import TranscendentalSyntax.Composition.FiniteCase
 import TranscendentalSyntax.Composition.Instantiation
 import TranscendentalSyntax.Composition.Rigidity
@@ -35,9 +36,10 @@ counts (`Execution.SameCounts`, the paper's `≡N`).
   representatives.
 * **The ground case** (Corollary 4.17, `cor:ground`). When `Ψ` has no variables, (Sep) and (H2)
   give `U ≡E S` (`Ground.sameResolvents`). More generally (Sep), (H2) and (Hbr) do
-  (`VariablesSeparated.sameResolvents`), by Propositions 4.15 and 4.16. If moreover the first
-  stage or the direct execution has finitely many classes, `U ≡N S` (`Ground.sameCounts`), by
-  Corollary 4.13 (`Composition/FiniteCase.lean`). So for three programmes without variables whose
+  (`VariablesSeparated.sameResolvents`), by Propositions 4.15 and 4.16 and Corollary 4.8, item 1
+  (`sameResolvents_maximal`, `Composition/Counting.lean`). If moreover the first stage or the
+  direct execution has finitely many classes, `U ≡N S` (`Ground.sameCounts`), by Corollary 4.13
+  (`Composition/FiniteCase.lean`). So for three programmes without variables whose
   two bracketings satisfy (Sep) and (H2), and whose union has finitely many classes, the staged
   executions of the two bracketings have the same counts (`Ground.sameCounts_bracketings`): the
   union is presented in the order of each bracketing, and the two presentations correspond
@@ -203,25 +205,18 @@ theorem not_keepsPartners_or_not_findsPartners_of_staged_only
   obtain ⟨κ', hv⟩ := exists_direct_of_keepsPartners hL1 hL2 κ
   exact h κ' hv
 
-/-- (Sep), (L1) and (L2) give the same resolvents: both inclusions. -/
-private theorem sameResolvents_of_conditions (hsep : Separated Ψ' Ψ A)
-    (hL1 : KeepsPartners Ψ' Ψ (Execution.rep Ψ A .maximal) A)
-    (hL2 : FindsPartners Ψ' Ψ (Execution.rep Ψ A .maximal) A) :
-    Execution.SameResolvents (direct Ψ' Ψ) A .maximal
-      (staged Ψ' Ψ (Execution.rep Ψ A .maximal)) A .maximal :=
-  ⟨exists_staged_of_separated hsep, exists_direct_of_keepsPartners hL1 hL2⟩
-
 /-! ### Corollary 4.17: the ground case, on sets -/
 
 /-- **(Sep), (H2) and (Hbr) give the same resolvents.** Propositions 4.15 and 4.16 give (L1) and
-(L2) (`VariablesSeparated.keepsPartners_findsPartners`), and Corollary 4.9 both inclusions. -/
+(L2) (`VariablesSeparated.keepsPartners_findsPartners`), and Corollary 4.8, item 1, the same
+resolvents (`sameResolvents_maximal`). -/
 theorem VariablesSeparated.sameResolvents (h : VariablesSeparated Ψ' Ψ A A)
     (hsep : Separated Ψ' Ψ A) (hin : InPieces Ψ' Ψ (Execution.rep Ψ A .maximal) A) :
     Execution.SameResolvents (direct Ψ' Ψ) A .maximal
       (staged Ψ' Ψ (Execution.rep Ψ A .maximal)) A .maximal := by
   obtain ⟨hL1, hL2⟩ := h.keepsPartners_findsPartners
     (fun κ => (Execution.rep_accepted Ψ A .maximal κ).admissible) hsep hin
-  exact sameResolvents_of_conditions hsep hL1 hL2
+  exact (sameResolvents_maximal hsep hL1 hL2).symm
 
 /-- **Corollary 4.17, on sets** (`cor:ground`, item F44). When `Ψ` has no variables, (Sep) and
 (H2) give the direct and the staged execution the same resolvents. -/
@@ -307,7 +302,7 @@ theorem not_conditions_of_not_sameResolvents
     Classical.byContradiction fun h1 => hn (Or.inr (Or.inl h1))
   have hL2 : FindsPartners Ψ' Ψ (Execution.rep Ψ A .maximal) A :=
     Classical.byContradiction fun h2 => hn (Or.inr (Or.inr h2))
-  exact sameResolvents_of_conditions hsep hL1 hL2
+  exact (sameResolvents_maximal hsep hL1 hL2).symm
 
 omit [DecidableEq Symbol] in
 /-- **Proposition 4.21, case 1 (competition).** If (Sep) fails, a literal of `Ψ` with a symbol of
