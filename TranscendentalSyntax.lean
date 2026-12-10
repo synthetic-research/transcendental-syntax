@@ -38,6 +38,10 @@ import TranscendentalSyntax.Sources.ES2022
 import TranscendentalSyntax.Sources.Correspondence
 import TranscendentalSyntax.Composition.Staging
 import TranscendentalSyntax.Composition.Expansion
+import TranscendentalSyntax.Examples.Listing
+import TranscendentalSyntax.Examples.Consumption
+import TranscendentalSyntax.Examples.Competition
+import TranscendentalSyntax.Examples.DropOut
 import TranscendentalSyntax.Composition.Conditions
 import TranscendentalSyntax.Composition.Blocks
 import TranscendentalSyntax.Composition.Contraction
@@ -55,6 +59,7 @@ import TranscendentalSyntax.Examples.EnrichedLabels
 import TranscendentalSyntax.Composition.Injectivity
 import TranscendentalSyntax.Composition.Counting
 import TranscendentalSyntax.Composition.Rigidity
+import TranscendentalSyntax.Sources.RootsStaging
 import TranscendentalSyntax.BinaryUnifierCorrespondence
 import TranscendentalSyntax.Syntax
 import TranscendentalSyntax.ConstellationIdentity
