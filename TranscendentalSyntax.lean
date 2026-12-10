@@ -107,3 +107,5 @@ import TranscendentalSyntax.Testing.Trefoil
 import TranscendentalSyntax.Examples.LocatedLinear
 import TranscendentalSyntax.Sources.RootsStaging
 import TranscendentalSyntax.Sources.PrintedRoots
+import TranscendentalSyntax.Examples.Presentations
+import TranscendentalSyntax.Sources.RootsPresentation

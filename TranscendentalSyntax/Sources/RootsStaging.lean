@@ -55,7 +55,8 @@ where `p` is a constant and `a` is private to `Φ`.
   agree here: ⊥R as printed holds at once under closure (`RootsStaging.direct_printedRoots`) and
   fails in the three other cases, on sets and on counts (`RootsStaging.staged_not_printedRootsSets`,
   `RootsStaging.staged_not_printedRoots`, `RootsStaging.Maximal.direct_not_printedRootsSets`,
-  `RootsStaging.Maximal.direct_not_printedRoots`, `RootsStaging.Maximal.staged_not_printedRootsSets`,
+  `RootsStaging.Maximal.direct_not_printedRoots`,
+  `RootsStaging.Maximal.staged_not_printedRootsSets`,
   `RootsStaging.Maximal.staged_not_printedRoots`).
 
 Tools: `Interaction.fork`, an instance linked to two others, and `Interaction.fork_isomorphic`,

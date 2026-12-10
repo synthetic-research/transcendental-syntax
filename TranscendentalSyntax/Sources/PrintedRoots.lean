@@ -18,18 +18,18 @@ reading, kept for comparison, and proves that the two readings agree when the te
   variant of `η` (`Execution.OneResolventWith`). ⊥R's conditions are these shapes at the roots
   (`Execution.rootsClass_iff_oneClassWith`, `Execution.rootsResolvent_iff_oneResolventWith`). One
   class and the resolvent of an accepted interaction give the first shape
-  (`Execution.oneClassWith_of_oneClass`); counts imply sets (`Execution.OneClassWith.oneResolventWith`);
-  both shapes depend on `η` only up to variants (`Execution.OneClassWith.of_variant`,
-  `Execution.OneResolventWith.of_variant`).
+  (`Execution.oneClassWith_of_oneClass`); counts imply sets
+  (`Execution.OneClassWith.oneResolventWith`); both shapes depend on `η` only up to variants
+  (`Execution.OneClassWith.of_variant`, `Execution.OneResolventWith.of_variant`).
 * **⊥R with the roots as printed**, on counts (`Orthogonal.PrintedRoots`) and on sets
   (`Orthogonal.PrintedRootsSets`): `Orthogonal.Roots` and `Orthogonal.RootsSets`, over the same
   lists (`ListsTerms`), with the printed roots in place of the roots. Counts imply sets
   (`Orthogonal.PrintedRoots.sets`), and each implies ⊥1 in its reading
   (`Orthogonal.PrintedRoots.oneClass`, `Orthogonal.PrintedRootsSets.oneResolvent`).
 * **Ground agreement.** When every term of every clause of a programme is ground (`GroundTerms`),
-  its roots as printed are its roots renamed apart, over every list (`printedRoots_eq_roots`). So for
-  two programmes with ground terms the two readings of ⊥R are equivalent, on counts and on sets, for
-  every selection of symbols and every completion (`Orthogonal.printedRoots_iff_roots`,
+  its roots as printed are its roots renamed apart, over every list (`printedRoots_eq_roots`). So
+  for two programmes with ground terms the two readings of ⊥R are equivalent, on counts and on sets,
+  for every selection of symbols and every completion (`Orthogonal.printedRoots_iff_roots`,
   `Orthogonal.printedRootsSets_iff_rootsSets`).
 * **Which programmes have ground terms.** Those whose clauses no substitution changes
   (`groundTerms_of_subst_eq`), those without terms (`groundTerms_of_terms_eq_nil`), unions of two
@@ -38,6 +38,10 @@ reading, kept for comparison, and proves that the two readings agree when the te
   term of a clause, renamed and substituted. So the programme of the resolvents of the classes of an
   execution, which staging puts in place of the first stage, has ground terms when the executed
   programme has (`Execution.groundTerms_resolvent`).
+
+When terms have variables the readings can differ: `Sources/RootsPresentation.lean` gives two
+presentations of one programme, clause by clause variants of each other, that ⊥R as printed tells
+apart, while ⊥R renamed apart fails for both.
 
 Sources. ES2022, Definition 5.1: "`Roots(Φ)` is the star of uncoloured rays in `Φ`". ES2022 takes
 each star up to renaming of its variables (Section 2.1) and does not say how the variables of
