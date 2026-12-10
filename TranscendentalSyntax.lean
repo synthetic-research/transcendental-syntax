@@ -14,6 +14,7 @@ import TranscendentalSyntax.Execution.Execution
 import TranscendentalSyntax.Execution.Invariance
 import TranscendentalSyntax.Sources.RankedTerms
 import TranscendentalSyntax.Sources.ES2022
+import TranscendentalSyntax.Sources.Correspondence
 import TranscendentalSyntax.BinaryUnifierCorrespondence
 import TranscendentalSyntax.Syntax
 import TranscendentalSyntax.ConstellationIdentity
