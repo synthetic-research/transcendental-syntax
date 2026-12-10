@@ -21,6 +21,7 @@ import TranscendentalSyntax.Execution.Agreement
 import TranscendentalSyntax.Execution.Trees
 import TranscendentalSyntax.Execution.Covers
 import TranscendentalSyntax.Execution.Rigidity
+import TranscendentalSyntax.Execution.Readings
 import TranscendentalSyntax.Examples.Instantiation
 import TranscendentalSyntax.Examples.Loop
 import TranscendentalSyntax.Examples.ListEncoding
