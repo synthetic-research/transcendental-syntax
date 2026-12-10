@@ -42,9 +42,9 @@ outside `A` may have partners in `Ψ`, and (L1*) asks that they are not all lost
   the staged and the direct executions have the same resolvents
   (`sameResolvents_of_keepsDirectPartners`).
 * The corollary "exposed values never link", in the form needed here: an unlinked literal with a
-  symbol of `A`, in an interaction structurally maximal on `A`, is complementary to no literal of the
-  programme (`not_hasPartner_of_mem_unlinked`), in particular to no unlinked literal of another such
-  interaction (`not_complementary_of_mem_unlinked`); and a literal with a symbol of `A` in the
+  symbol of `A`, in an interaction structurally maximal on `A`, is complementary to no literal of
+  the programme (`not_hasPartner_of_mem_unlinked`), in particular to no unlinked literal of another
+  such interaction (`not_complementary_of_mem_unlinked`); and a literal with a symbol of `A` in the
   resolvent of a piece structurally maximal on `A` is complementary to no literal of the resolvent
   of any piece (`not_hasPartner_resolvents`).
 
@@ -114,12 +114,12 @@ theorem not_complementary_of_mem_unlinked (hc : δ.Complete P A .maximal) {u : O
 
 variable [DecidableEq Symbol]
 
-/-- The literal at the `p`-th unlinked occurrence gives the `p`-th item of the resolvent: an
-instance of it. -/
+/-- The literal at the `p`-th unlinked occurrence gives the `p`-th item of the resolvent: its
+instance under the unifier, read at the occurrence's instance. -/
 theorem getElem?_resolvent_of_literal {p : Nat} {u : Occurrence} {r : Literal Symbol}
     (hu : (δ.unlinked P)[p]? = some u) (hr : δ.literal P u = some r) :
-    ∃ σ : Nat → Term Symbol, (δ.resolvent P)[p]? = some (.literal (r.subst σ)) := by
-  refine ⟨fun y => ((δ.unifier P).getD .var) (slot u.inst y), ?_⟩
+    (δ.resolvent P)[p]? =
+      some (.literal (r.subst fun y => ((δ.unifier P).getD .var) (slot u.inst y))) := by
   unfold resolvent
   rw [getElem?_resolventWith, hu, Option.bind_some, itemWith_of_literal hr]
 
@@ -143,9 +143,9 @@ the resolvent is an instance of `r`. -/
 theorem eq_subst_of_getElem?_resolvent {p : Nat} {u : Occurrence} {r a : Literal Symbol}
     (hu : (δ.unlinked P)[p]? = some u) (hr : δ.literal P u = some r)
     (ha : (δ.resolvent P)[p]? = some (.literal a)) : ∃ σ : Nat → Term Symbol, a = r.subst σ := by
-  obtain ⟨σ, hσ⟩ := getElem?_resolvent_of_literal hu hr
-  rw [ha] at hσ
-  exact ⟨σ, Item.literal.inj (Option.some.inj hσ)⟩
+  have h := getElem?_resolvent_of_literal hu hr
+  rw [ha] at h
+  exact ⟨_, Item.literal.inj (Option.some.inj h)⟩
 
 end Unlinked
 
