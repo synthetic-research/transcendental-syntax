@@ -21,14 +21,16 @@ This module proves that such presentations have the same execution.
 * **Correspondences.** Both constructions are `Correspondence`s: maps of interactions in both
   directions that preserve acceptance and isomorphism, are inverse up to isomorphism and preserve
   resolvents up to variants. A correspondence gives mutually inverse maps between the executions
-  (`Correspondence.execution`, `Correspondence.executionInv`), and carries the observations
-  `Execution.FiniteClasses` and `Execution.OneClass` across.
+  (`Correspondence.execution`, `Correspondence.executionInv`) that preserve the resolvent of each
+  class up to variants (`Correspondence.resolvent_execution`), and carries the observations
+  `Execution.FiniteClasses` and `Execution.OneClass` across. Both constructions combine
+  (`Correspondence.reindexVariant`).
 
 The purpose is to replace a first-stage execution, inside a staged programme, by an explicit list
 of clauses.
 
 Sources: an execution is a collection of classes of interactions, each with its resolvent (ES2022,
-Definition 2.27; the paper's Definition 2.8). That a constellation is a multiset of stars, each up
+Definition 2.27; the paper's Definition 2.11, `def:execution`). That a constellation is a multiset of stars, each up
 to renaming, is ES2022's convention (Section 2.1); this module proves that the execution respects
 it. No source states these results.
 -/
@@ -811,8 +813,8 @@ theorem finiteClasses_iff (C : Correspondence P Q A c) :
 theorem oneClass (C : Correspondence P Q A c) (h : OneClass P A c) : OneClass Q A c := by
   obtain ⟨δ, hδ, hall⟩ := h
   refine ⟨C.toFun δ, C.accepted_toFun δ hδ, fun δ' hδ' => ?_⟩
-  exact (C.isomorphic_toFun _ _ hδ (C.accepted_invFun δ' hδ') (hall _ (C.accepted_invFun δ' hδ'))).trans
-    (C.toFun_invFun δ' hδ')
+  have hinv := C.accepted_invFun δ' hδ'
+  exact (C.isomorphic_toFun _ _ hδ hinv (hall _ hinv)).trans (C.toFun_invFun δ' hδ')
 
 theorem oneClass_iff (C : Correspondence P Q A c) : OneClass P A c ↔ OneClass Q A c :=
   ⟨C.oneClass, C.symm.oneClass⟩

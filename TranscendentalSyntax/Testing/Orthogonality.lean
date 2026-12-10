@@ -4,8 +4,8 @@ import TranscendentalSyntax.Execution.Reindexing
 # Orthogonality: the tests ⊥fin and ⊥1
 
 Two programmes `P₁` and `P₂` are tested together: the test executes their union
-`Sum.elim P₁ P₂` on the selected symbols `A`, with a completion `c`, and observes the execution. Each
-test has two readings.
+`Sum.elim P₁ P₂` on the selected symbols `A`, with a completion `c`, and observes the execution.
+Each test has two readings.
 
 * **Counts.** The execution is a collection of classes, and the test counts them. `P₁` and `P₂` are
   orthogonal for ⊥fin when the union has finitely many classes (`Orthogonal.FiniteClasses`), and
@@ -36,8 +36,10 @@ when `|Ex_A(Φ₁ ⊎ Φ₂)| = 1`, where `Ex_A` is the execution on the colours
 structurally maximal interactions (`Completion.maximal`); the tests here take the completion as a
 parameter. ES2022 states symmetry ("orthogonality relations are symmetric", after Definition 5.1)
 without proof; here it is `Orthogonal.finiteClasses_comm` and its companions. The paper's two
-readings of an execution, on counts and on sets, are its Definition 2.11 (`def:execution`, items F7
-and F8). ⊥R, the third test of Definition 5.1, is in `Sources/Roots.lean`.
+readings of an execution, on counts and on sets, are its Definition 2.13 (`def:readings`), over the
+two presentations of its Definition 2.11 (`def:execution`, items F7 and F8): one clause for each
+class, and the set of resolvents up to variants. ⊥R, the third test of ES2022's Definition 5.1, is
+in `Sources/Roots.lean`.
 -/
 
 namespace TranscendentalSyntax

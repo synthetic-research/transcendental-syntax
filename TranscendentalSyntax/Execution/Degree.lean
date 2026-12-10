@@ -23,13 +23,14 @@ about the shape of an interaction, as the examples need them.
   (`Admissible.shape_of_degree_le_one`).
 * **Bounds.** The degree is at most the number of positions its link ends can take
   (`degree_le_length`).
-* **Stars.** If every link joins an instance in a set `S` to one outside it, and every instance
+* **Centres.** If every link joins an instance in a set `S` to one outside it, and every instance
   outside `S` has degree at most one, then everything reachable from an instance in `S` is adjacent
-  to it (`reaches_of_star`), and a connected interaction has at most one instance in `S`
-  (`eq_of_star`).
+  to it (`reaches_of_centre`), and a connected interaction has at most one instance in `S`
+  (`eq_of_centre`).
 
-No source statement is proved here. In ES2022 the degree of a vertex counts the edges of the
-diagram at it (Definition 2.14); its diagrams have no edge from a ray to itself.
+No source states these results. ES2022's diagrams are graph homomorphisms from non-empty finite
+connected multigraphs (Definition 2.16); `degree` is the degree of a vertex of the multigraph of an
+interaction, a link from an instance to itself counting twice.
 -/
 
 namespace TranscendentalSyntax
@@ -368,12 +369,12 @@ theorem Admissible.shape_of_degree_le_one {P : ι → Clause Symbol} {A : Symbol
         rw [List.mem_singleton] at hl
         rw [hl]
 
-/-! ## Stars -/
+/-! ## Centres -/
 
-/-- **Stars.** Suppose that every link joins an instance in `S` to an instance outside `S`, and that
-every instance outside `S` has degree at most one. Then an instance reachable from an instance `n`
-in `S` is `n` itself or an instance outside `S` adjacent to `n`. -/
-theorem reaches_of_star {δ : Interaction ι} {S : Nat → Prop}
+/-- **Centres.** Suppose that every link joins an instance in `S` to an instance outside `S`, and
+that every instance outside `S` has degree at most one. Then an instance reachable from an instance
+`n` in `S` is `n` itself or an instance outside `S` adjacent to `n`. -/
+theorem reaches_of_centre {δ : Interaction ι} {S : Nat → Prop}
     (hlink : ∀ l ∈ δ.links, (S l.1.inst ∧ ¬ S l.2.inst) ∨ (S l.2.inst ∧ ¬ S l.1.inst))
     (hdeg : ∀ n, ¬ S n → δ.degree n ≤ 1) {n k : Nat} (hn : S n) (h : δ.Reaches n k) :
     k = n ∨ (¬ S k ∧ δ.Adjacent n k) := by
@@ -399,14 +400,14 @@ theorem reaches_of_star {δ : Interaction ι} {S : Nat → Prop}
       left
       rcases h₁ with ⟨a, b⟩ | ⟨a, b⟩ <;> rcases h₂ with ⟨c, d⟩ | ⟨c, d⟩ <;> simp_all
 
-/-- In a connected interaction shaped as in `reaches_of_star`, at most one instance is in `S`. -/
-theorem eq_of_star {δ : Interaction ι} {S : Nat → Prop}
+/-- In a connected interaction shaped as in `reaches_of_centre`, at most one instance is in `S`. -/
+theorem eq_of_centre {δ : Interaction ι} {S : Nat → Prop}
     (hlink : ∀ l ∈ δ.links, (S l.1.inst ∧ ¬ S l.2.inst) ∨ (S l.2.inst ∧ ¬ S l.1.inst))
     (hdeg : ∀ n, ¬ S n → δ.degree n ≤ 1)
     (hconn : ∀ n < δ.instances.length, δ.Reaches 0 n) {n m : Nat}
     (hn : n < δ.instances.length) (hm : m < δ.instances.length) (hSn : S n) (hSm : S m) :
     n = m := by
-  rcases reaches_of_star hlink hdeg hSn ((hconn n hn).symm.trans (hconn m hm)) with h | ⟨h, -⟩
+  rcases reaches_of_centre hlink hdeg hSn ((hconn n hn).symm.trans (hconn m hm)) with h | ⟨h, -⟩
   · exact h.symm
   · exact absurd hSm h
 
