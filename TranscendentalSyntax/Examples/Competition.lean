@@ -10,8 +10,8 @@ it to its partners there.
 * **On counts** (the right bracketing of the triple `𝒜' = ([−c] + [+c], [+c] + [−c], ∅)`). The
   union `[−c] + [+c] + [+c] + [−c]` has four classes, one for each pairing of a `+c` with a `−c`,
   all with resolvent `[]` (`OnCounts.Union.listing`). `[+c] + [−c]` executes first to one class
-  with resolvent `[]` (`Examples.Pair`), and the staged programme corresponds to the explicit
-  programme `[−c] + [+c] + []` (`OnCounts.Staged.staged`), which has two classes, both with
+  with resolvent `[]` (`Examples.Pair.listing`), and the staged programme corresponds to the
+  explicit programme `[−c] + [+c] + []` (`OnCounts.Staged.staged`), which has two classes, both with
   resolvent `[]` (`OnCounts.Staged.listing`). So the direct and the staged execution are equal on
   sets and not on counts (`OnCounts.sameSets`, `OnCounts.not_sameCounts`). The left bracketing
   executes the union first, then nothing: its staged programme corresponds to four empty clauses

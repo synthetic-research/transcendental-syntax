@@ -9,8 +9,9 @@ partners when the clauses that carry them produce no class of the first stage.
 
 Take `K = [−c, +c, +c, +e]`, which is stuck (`Execution/Stuck.lean`): it is the only clause with a
 literal of symbol `c`, and it has two `+c` for one `−c`, so it occurs in no accepted interaction
-(`DropOut.not_mem_k`, `DropOut.First.not_mem_k`). With `G = [+b, +b']` as in the triple 𝒜, take
-the right bracketing of `ℬ = ([−e], K, G)`: `Ψ = K + G` executes first and `Ψ' = [−e]` is kept.
+(`DropOut.Union.not_mem_k`, `DropOut.First.not_mem_k`, `DropOut.Left.not_mem_k`). With
+`G = [+b, +b']` as in the triple 𝒜, take the right bracketing of `ℬ = ([−e], K, G)`: `Ψ = K + G`
+executes first and `Ψ' = [−e]` is kept.
 
 * The union `[−e] + K + G` has one class, `G` alone (`DropOut.Union.listing`): the only partner of
   `−e` is the `+e` of `K`, so an accepted interaction with an instance of `[−e]` would need one of
