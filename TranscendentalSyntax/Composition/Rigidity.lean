@@ -27,10 +27,10 @@ occurrence. An admissible tree has no self-isomorphism other than the identity o
 
 Sources. This is the paper's Proposition 4.12 (`prop:rig-finite`, item F41 of its appendix on Lean
 declarations): "(Rig) holds in each of the following cases: (1) `Ex(Ψ)` is finite; (2)
-`Ex(Ψ' ⊎ Ψ)` is finite, and (L1) and (L2) hold." Its proof: "(1) By Fact 2.12, every class of `Ψ`
+`Ex(Ψ' ⊎ Ψ)` is finite, and (L1) and (L2) hold." Its proof: "(1) By Fact 2.17, every class of `Ψ`
 is a tree, and Lemma 4.11 applies. (2) If `x_κ` labels a vertex of a correct saturated `ε`, then
-`exp(ε)` is a union class by Lemma 4.5, hence a tree by Fact 2.12; the copy of `δ_κ` in it is a
-connected subgraph of a tree, hence a tree, and Lemma 4.11 applies." Fact 2.12 (`fact:F3`, item F34)
+`exp(ε)` is a union class by Lemma 4.5, hence a tree by Fact 2.17; the copy of `δ_κ` in it is a
+connected subgraph of a tree, hence a tree, and Lemma 4.11 applies." Fact 2.17 (`fact:F3`, item F34)
 is `Execution.isTree_of_finiteClasses`, Lemma 4.11 (`lem:rigidity`, item F40) is
 `Interaction.Iso.toFun_eq_self_of_isTree`, and Lemma 4.5 (`lem:expansion`, item F36) is
 `accepted_expand_closed` and `accepted_expand_maximal`. Finiteness of an execution means finitely
