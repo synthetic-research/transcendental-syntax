@@ -58,6 +58,7 @@ import TranscendentalSyntax.Composition.Instantiation
 import TranscendentalSyntax.Composition.MaximalStaging
 import TranscendentalSyntax.Composition.StagingBySymbols
 import TranscendentalSyntax.Composition.RenamingStages
+import TranscendentalSyntax.Composition.Classification
 import TranscendentalSyntax.Composition.Hiding.Enriched
 import TranscendentalSyntax.Composition.Hiding.Embedding
 import TranscendentalSyntax.Composition.Hiding.Union
@@ -67,8 +68,10 @@ import TranscendentalSyntax.Composition.Hiding.PreExecution
 import TranscendentalSyntax.Composition.Hiding.Rigidity
 import TranscendentalSyntax.Composition.Hiding.Objects
 import TranscendentalSyntax.Composition.Hiding.Coherence
+import TranscendentalSyntax.Composition.Hiding.Fibres
 import TranscendentalSyntax.Examples.EnrichedLabels
 import TranscendentalSyntax.Examples.OnlyRenames
+import TranscendentalSyntax.Examples.Irredundance
 import TranscendentalSyntax.Composition.Injectivity
 import TranscendentalSyntax.Composition.Reattachment
 import TranscendentalSyntax.Composition.Fibres

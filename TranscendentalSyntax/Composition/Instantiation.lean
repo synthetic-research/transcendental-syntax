@@ -1,6 +1,7 @@
 import TranscendentalSyntax.Composition.Conditions
 import TranscendentalSyntax.Composition.Contraction
 import TranscendentalSyntax.Execution.Completion
+import TranscendentalSyntax.Execution.Degree
 import TranscendentalSyntax.Interactions.Interaction
 import TranscendentalSyntax.Interactions.Invariance
 import TranscendentalSyntax.Interactions.Literals
@@ -75,7 +76,7 @@ the clause of an instance of the representative of some class. With every symbol
 conditions on symbols are vacuous, and each definition is then the paper's condition.
 
 Corollary 4.17 itself, which also needs the surjection of Theorem 4.7 (`thm:surjection`, item
-F37), is not proved here.
+F37), is proved on sets in `Composition/Classification.lean`.
 -/
 
 namespace TranscendentalSyntax
@@ -132,27 +133,6 @@ private theorem literal_subst_var (b : Literal Symbol) : b.subst Term.var = b :=
   cases b
   simp [Literal.subst, Term.subst_id]
 
-/-- In an interaction admissible on `A`, the literal at a linked occurrence has a symbol of `A`
-and a complementary literal in the programme. -/
-theorem symbol_hasPartner_of_mem_endpoints {P : ι → Clause Symbol} {A : Symbol → Prop}
-    {δ : Interaction ι} (hδ : δ.Admissible P A) {o : Occurrence} (ho : o ∈ δ.endpoints)
-    {a : Literal Symbol} (ha : δ.literal P o = some a) : A a.symbol ∧ HasPartner P a := by
-  have clause_of : ∀ {o' : Occurrence} {b : Literal Symbol}, δ.literal P o' = some b →
-      ∃ i, (P i)[o'.pos]? = some (.literal b) := fun hb => by
-    obtain ⟨i, -, hi⟩ := item_eq_some.1 (literal_eq_some.1 hb)
-    exact ⟨i, hi⟩
-  obtain ⟨l, hl, hol⟩ := mem_endpoints.1 ho
-  obtain ⟨a₁, a₂, h₁, h₂, hA, h12⟩ := hδ.complementary l hl
-  rcases hol with rfl | rfl
-  · rw [h₁] at ha
-    cases ha
-    obtain ⟨i, hi⟩ := clause_of h₂
-    exact ⟨hA, i, _, a₂, hi, h12⟩
-  · rw [h₂] at ha
-    cases ha
-    obtain ⟨i, hi⟩ := clause_of h₁
-    exact ⟨h12.2.1 ▸ hA, i, _, a₁, hi, h12.symm⟩
-
 /-- **Partners in `Ψ'` stay unlinked.** Under (Sep) on `A`, a literal of `Ψ` that is
 complementary to a literal of `Ψ'` is unlinked in every interaction over `Ψ` admissible on `A`. If
 its symbol is in `A`, (Sep) leaves it no complementary literal in `Ψ` to be linked to; if not, the
@@ -161,9 +141,11 @@ theorem not_mem_endpoints_of_hasPartner {Ψ' : ι' → Clause Symbol} {Ψ : ι �
     {A : Symbol → Prop} (hsep : Separated Ψ' Ψ A) {δ : Interaction ι} (hδ : δ.Admissible Ψ A)
     {o : Occurrence} {r : Literal Symbol} (hr : δ.literal Ψ o = some r)
     (hr' : HasPartner Ψ' r) : o ∉ δ.endpoints := fun ho => by
-  obtain ⟨hA, hΨ⟩ := symbol_hasPartner_of_mem_endpoints hδ ho hr
+  obtain ⟨a, ha, hA, hΨ⟩ := hδ.hasPartner_of_mem_endpoints ho
+  rw [hr] at ha
+  cases ha
   obtain ⟨i, -, hi⟩ := item_eq_some.1 (literal_eq_some.1 hr)
-  exact hsep i o.pos r hi hA hΨ hr'
+  exact hsep i o.pos _ hi hA hΨ hr'
 
 /-- The `p`-th item of a resolvent, when the `p`-th unlinked occurrence holds a literal `r`, is
 the literal `r` renamed by its instance, with the substitution applied. -/
@@ -266,8 +248,10 @@ theorem VariablesSeparated.unused (h : VariablesSeparated Ψ' Ψ A C) {δ : Inte
     obtain ⟨i', hi', hbi⟩ := item_eq_some.1 (literal_eq_some.1 hb)
     rw [hn, hi] at hi'
     cases hi'
-    obtain ⟨hA, hΨ⟩ := symbol_hasPartner_of_mem_endpoints hδ ho hb
-    rcases h i u.pos o.pos r b hri hC hr' hbi hA hΨ y with hry | hby
+    obtain ⟨b', hb', hA, hΨ⟩ := hδ.hasPartner_of_mem_endpoints ho
+    rw [hb] at hb'
+    cases hb'
+    rcases h i u.pos o.pos r _ hri hC hr' hbi hA hΨ y with hry | hby
     · exact hy hry
     · exact hz (hzy' ▸ hby)
   intro e he

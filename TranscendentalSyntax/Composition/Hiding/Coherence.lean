@@ -1,15 +1,16 @@
 import TranscendentalSyntax.Composition.Hiding.Adequacy
 import TranscendentalSyntax.Composition.Hiding.Algebra
+import TranscendentalSyntax.Composition.Hiding.Fibres
 import TranscendentalSyntax.Composition.Hiding.Objects
 
 /-!
-# Hiding twice, composition and idempotence on sets
+# Hiding twice, composition and idempotence
 
-This module proves the parts of the paper's Theorem `thm:algebra` that need no injectivity:
-hiding twice (item (iii)) and the associativity of composition (item (v)), each in the reading
-`≈_set` (`EnrichedObject.SameClauses`), item (v) also against contexts, the idempotence of
-hiding (item (vi)) in the reading `≈` (`EnrichedObject.SameCounts`), and item (i) against
-contexts.
+This module proves items (i), (iii), (v) and (vi) of the paper's Theorem `thm:algebra`: hiding
+twice (item (iii)) and the associativity of composition (item (v)), each in the reading `≈_set`
+(`EnrichedObject.SameClauses`), and in the reading `≈` (`EnrichedObject.SameCounts`) under
+rigidity, item (v) also against contexts, the idempotence of hiding (item (vi)) in the reading
+`≈`, and item (i) against contexts.
 
 * **Unlinkable labels.** An object has *unlinkable labels* on the symbols `A` when no label is
   linkable on `A`: none with a symbol of `A` is complementary to an obligation
@@ -32,6 +33,13 @@ contexts.
   (`EnrichedObject.compose`), when no symbol of `A` occurs in `Z` and none of `D` in `X`,
   `(X ;_A Y) ;_D Z ≈_set X ;_A (Y ;_D Z)` (`EnrichedObject.compose_assoc_sameClauses`): both are
   `≈_set` to `Hide_{A∪D}` of the union of the three, read along a bijection of indices.
+* **Counts under rigidity.** When every self-isomorphism of the representative of every class
+  of `X` for `A` fixes its unlinked occurrences with a symbol of `D` (`Rig_pub(A, D)`), the map
+  `q` is injective (`EnrichedObject.expansionClass_injective_of_rigidPub`), so the relations of
+  hiding twice hold in the reading `≈` (`EnrichedObject.hide_union_hide_sameCounts`,
+  `EnrichedObject.hide_hide_sameCounts`), and so does associativity when `X ⊎ Y` satisfies
+  `Rig_pub(A, D)` and `Y ⊎ Z` satisfies `Rig_pub(D, A)`
+  (`EnrichedObject.compose_assoc_sameCounts`).
 * **Idempotence.** Over an object with unlinkable labels on `A`, the accepted interactions on
   `A` are the single instances, each a class of its own, with its clause as residual up to
   variants. So `Y ≈ Hide_A(Y)` (`EnrichedObject.sameCounts_hide`), and in particular
@@ -46,15 +54,19 @@ contexts.
   `(X ;_A Y) ;_D Z ≡E X ;_A (Y ;_D Z)` for `A ∪ D` under the hypotheses of item (v)
   (`EnrichedObject.compose_assoc_contextEquivE`).
 
-Source: the paper's Theorem `thm:algebra`, items (iii), (v) and (vi), and Proposition
-`prop:coherence` on sets; the paper's appendix of Lean declarations lists none of them. The
-paper assumes `A` and `D` disjoint in items (iii) and (v); the proofs here do not use it.
-Selections are sets of symbols, read with both signs, so they are closed under `op`. The
-readings `≈_set` and `≈` here are finer than the paper's (`Composition/Hiding/Objects.lean`).
-Not proved here: the clauses of items (iii) to (v) that give `≈` under rigidity, which need the
-injectivity of `q`; item (iv), staging, which compares supports up to inert literals; and the
-general step from `≈_set` to `≡E` and from `≈` to `≡N` (the paragraph after Definition
-`def:ctx-equiv`), which needs labelled clauses to be renamings of their variants.
+Source: the paper's Theorem `thm:algebra`, items (i), (iii), (v) and (vi), and Proposition
+`prop:coherence`, its "in particular" clause on counts; the paper's appendix of Lean
+declarations lists none of them. The paper assumes `A` and `D` disjoint in items (iii) and (v);
+the proofs here do not use it. Selections are sets of symbols, read with both signs, so they are
+closed under `op`. The readings `≈_set` and `≈` here are finer than the paper's
+(`Composition/Hiding/Objects.lean`). The paper's rigidity condition for item (v) is on the
+classes of `X ⊎ Y ⊎ Z`; here it is on those of `X ⊎ Y` for `A` and of `Y ⊎ Z` for `D`, which
+are among them when no symbol of `A` occurs in `Z` and none of `D` in `X`. Not proved here:
+item (iv), staging, which compares supports up to inert literals; the equivalence of
+Proposition `prop:coherence` between `≈` and the injectivity of `q` over each labelled residual,
+up to variants, that finitely many classes have; and the general step from `≈_set` to `≡E` and from `≈` to `≡N` (the
+paragraph after Definition `def:ctx-equiv`), which needs labelled clauses to be renamings of
+their variants.
 -/
 
 namespace TranscendentalSyntax
@@ -251,6 +263,30 @@ noncomputable def compose (X : EnrichedObject ι Symbol) (A : Symbol → Prop)
     (Y : EnrichedObject κ Symbol) : EnrichedObject (EnrichedExecution (X.union Y) A) Symbol :=
   (X.union Y).hide A
 
+/-- The left side of associativity: `Hide_A(X ⊎ Y) ⊎ Z` swapped to `Z ⊎ Hide_A(X ⊎ Y)`. -/
+private theorem compose_compose_isomorphic (X : EnrichedObject ι Symbol)
+    (Y : EnrichedObject κ Symbol) (Z : EnrichedObject ζ Symbol) (A D : Symbol → Prop) :
+    ((X.compose A Y).compose D Z).Isomorphic ((Z.union ((X.union Y).hide A)).hide D) := by
+  show ((((X.union Y).hide A).union Z).hide D).Isomorphic _
+  rw [union_comm ((X.union Y).hide A) Z]
+  exact hide_reindex_isomorphic swap_swap swap_swap D
+
+/-- The two unions of associativity differ by a bijection of indices, and `A ∪ D = D ∪ A`. -/
+private theorem hide_union_union_isomorphic (X : EnrichedObject ι Symbol)
+    (Y : EnrichedObject κ Symbol) (Z : EnrichedObject ζ Symbol) (A D : Symbol → Prop) :
+    ((Z.union (X.union Y)).hide fun s => A s ∨ D s).Isomorphic
+      ((X.union (Y.union Z)).hide fun s => D s ∨ A s) := by
+  have hsel : (fun s => A s ∨ D s) = fun s => D s ∨ A s := funext fun _ => propext Or.comm
+  have hre : Z.union (X.union Y) =
+      (X.union (Y.union Z)).reindex fun s => sumAssoc (Sum.swap s) := by
+    rw [union_comm Z, union_assoc]
+    rfl
+  rw [hsel, hre]
+  refine hide_reindex_isomorphic (g := fun s => Sum.swap (sumAssocInv s)) (fun s => ?_)
+    (fun s => ?_) _
+  · rw [swap_swap, sumAssoc_sumAssocInv]
+  · rw [sumAssocInv_sumAssoc, swap_swap]
+
 /-- **Associativity of composition, on sets** (the paper's Theorem `thm:algebra`, item (v), on
 sets). When no symbol of `A` occurs in `Z` and none of `D` in `X`, `(X ;_A Y) ;_D Z` and
 `X ;_A (Y ;_D Z)` have the same clauses. Both have the same clauses as `Hide_{A∪D}` of the
@@ -258,31 +294,57 @@ union of the three, by hiding twice with a context, and the two unions differ by
 of indices. `A` and `D` need not be disjoint. -/
 theorem compose_assoc_sameClauses (X : EnrichedObject ι Symbol) (Y : EnrichedObject κ Symbol)
     (Z : EnrichedObject ζ Symbol) (hZ : Z.Avoids A) (hX : X.Avoids D) :
-    ((X.compose A Y).compose D Z).SameClauses (X.compose A (Y.compose D Z)) := by
-  -- The left side: swap `Hide_A(X ⊎ Y) ⊎ Z` to `Z ⊎ Hide_A(X ⊎ Y)`, then hide twice.
-  have hL : ((X.compose A Y).compose D Z).SameClauses
-      ((Z.union (X.union Y)).hide fun s => A s ∨ D s) := by
-    have hiso : ((((X.union Y).hide A).union Z).hide D).Isomorphic
-        ((Z.union ((X.union Y).hide A)).hide D) := by
-      rw [union_comm ((X.union Y).hide A) Z]
-      exact hide_reindex_isomorphic swap_swap swap_swap D
-    exact hiso.sameCounts.sameClauses.trans (hide_union_hide_sameClauses (X.union Y) hZ D)
-  -- The right side: hide twice with `X` as the context.
-  have hR := hide_union_hide_sameClauses (Y.union Z) hX A
-  -- The two unions differ by a bijection of indices, and `A ∪ D = D ∪ A`.
-  have hM : ((Z.union (X.union Y)).hide fun s => A s ∨ D s).Isomorphic
-      ((X.union (Y.union Z)).hide fun s => D s ∨ A s) := by
-    have hsel : (fun s => A s ∨ D s) = fun s => D s ∨ A s := funext fun _ => propext Or.comm
-    have hre : Z.union (X.union Y) =
-        (X.union (Y.union Z)).reindex fun s => sumAssoc (Sum.swap s) := by
-      rw [union_comm Z, union_assoc]
-      rfl
-    rw [hsel, hre]
-    refine hide_reindex_isomorphic (g := fun s => Sum.swap (sumAssocInv s)) (fun s => ?_)
-      (fun s => ?_) _
-    · rw [swap_swap, sumAssoc_sumAssocInv]
-    · rw [sumAssocInv_sumAssoc, swap_swap]
-  exact hL.trans (hM.sameCounts.sameClauses.trans hR.symm)
+    ((X.compose A Y).compose D Z).SameClauses (X.compose A (Y.compose D Z)) :=
+  (compose_compose_isomorphic X Y Z A D).sameCounts.sameClauses.trans
+    ((hide_union_hide_sameClauses (X.union Y) hZ D).trans
+      ((hide_union_union_isomorphic X Y Z A D).sameCounts.sameClauses.trans
+        (hide_union_hide_sameClauses (Y.union Z) hX A).symm))
+
+/-! ## Counts under rigidity -/
+
+omit [DecidableEq Symbol] in
+/-- `Rig_pub(A, D)` gives `Rig_pub(A, A ∪ D)`: the occurrences to fix are those with a symbol of
+`D` and none of `A` in both. -/
+theorem RigidPub.or_left {X : EnrichedObject ι Symbol} {D : Symbol → Prop}
+    (h : RigidPub X A D) : RigidPub X A fun s => A s ∨ D s :=
+  fun c e u b hu hb hB hA => h c e u b hu hb (hB.resolve_left hA) hA
+
+/-- **Hiding twice with a context, on counts.** When no symbol of `A` occurs in `W` and `X`
+satisfies `Rig_pub(A, D)`, `Hide_D(W ⊎ Hide_A(X)) ≈ Hide_{A∪D}(W ⊎ X)`: the map `q` of hiding
+adequacy on `A ∪ D` is then injective (the paper's Theorem `thm:HA`, item 3). -/
+theorem hide_union_hide_sameCounts (X : EnrichedObject ι Symbol) {W : EnrichedObject κ Symbol}
+    (hW : W.Avoids A) (D : Symbol → Prop) (hrig : RigidPub X A D) :
+    ((W.union (X.hide A)).hide D).SameCounts ((W.union X).hide fun s => A s ∨ D s) := by
+  have hiso := hide_or_isomorphic ((labelsUnlinkable_hide X A).union hW) D
+  have hAB : ∀ s, A s → A s ∨ D s := fun _ h => Or.inl h
+  have hq : ((W.union (X.hide A)).hide fun s => A s ∨ D s).SameCounts
+      ((W.union X).hide fun s => A s ∨ D s) :=
+    ⟨expansionClass X A W _ hAB, expansionClass_injective_of_rigidPub hAB hW hrig.or_left,
+      expansionClass_surjective hAB hW, fun c => (residual_expansionClass hAB c).symm,
+      fun _ => obligation_hide.trans ((obligation_union_hide X A).trans obligation_hide.symm)⟩
+  exact hiso.symm.sameCounts.trans hq
+
+/-- **Hiding twice, on counts** (the paper's Theorem `thm:algebra`, item (iii), and Proposition
+`prop:coherence`, "in particular"): when every self-isomorphism of the representative of every
+class of `X` for `A` fixes its unlinked occurrences with a symbol of `D`,
+`Hide_D(Hide_A(X)) ≈ Hide_{A∪D}(X)`. -/
+theorem hide_hide_sameCounts (X : EnrichedObject ι Symbol) (A D : Symbol → Prop)
+    (hrig : RigidPub X A D) : ((X.hide A).hide D).SameCounts (X.hide fun s => A s ∨ D s) :=
+  (hide_empty_union_isomorphic (X.hide A) D).symm.sameCounts.trans
+    ((hide_union_hide_sameCounts X (avoids_empty A) D hrig).trans
+      (hide_empty_union_isomorphic X _).sameCounts)
+
+/-- **Associativity of composition, on counts** (the paper's Theorem `thm:algebra`, item (v)).
+When no symbol of `A` occurs in `Z` and none of `D` in `X`, `X ⊎ Y` satisfies `Rig_pub(A, D)`
+and `Y ⊎ Z` satisfies `Rig_pub(D, A)`, `(X ;_A Y) ;_D Z ≈ X ;_A (Y ;_D Z)`. -/
+theorem compose_assoc_sameCounts (X : EnrichedObject ι Symbol) (Y : EnrichedObject κ Symbol)
+    (Z : EnrichedObject ζ Symbol) (hZ : Z.Avoids A) (hX : X.Avoids D)
+    (hXY : RigidPub (X.union Y) A D) (hYZ : RigidPub (Y.union Z) D A) :
+    ((X.compose A Y).compose D Z).SameCounts (X.compose A (Y.compose D Z)) :=
+  (compose_compose_isomorphic X Y Z A D).sameCounts.trans
+    ((hide_union_hide_sameCounts (X.union Y) hZ D hXY).trans
+      ((hide_union_union_isomorphic X Y Z A D).sameCounts.trans
+        (hide_union_hide_sameCounts (Y.union Z) hX A hYZ).symm))
 
 /-! ## Idempotence -/
 
