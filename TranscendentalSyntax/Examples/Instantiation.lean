@@ -29,7 +29,7 @@ calls instantiation. Staging itself is not formalised here.
 Sources. The paper, after its Fact 2.10 (`fact:sat`, item F32): "Saturation is thus decided on
 templates, before and independently of correctness: a diagram is not saturated as soon as a free
 template is dual to some ray, even if every extension at that port is incorrect. This is the
-source of the mechanism we call instantiation."
+source of the mechanism we call instantiation".
 -/
 
 namespace TranscendentalSyntax
