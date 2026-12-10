@@ -29,7 +29,7 @@ The proof has the two steps of the paper's.
     come straight back and are arbitrarily long (`Interaction.Iso.exists_long_walk`), against the
     number of instances (`Interaction.IsWalk.lt_length_of_isTree`).
 
-Sources. This is the paper's Lemma 4.8 (`lem:rigidity`, item F40): "A ray-injective diagram over an
+Sources. This is the paper's Lemma 4.11 (`lem:rigidity`, item F40): "A ray-injective diagram over an
 objective constellation whose multigraph is a finite tree has no automorphism other than the
 identity." An isomorphism (`Interaction.Iso`) keeps the clause index of each instance and carries
 links to links, positions included, as the paper's isomorphisms of diagrams do (Definitions 2.6
@@ -109,7 +109,7 @@ theorem fixes_of_reaches (hd : δ.endpoints.Nodup) (e : Iso δ δ) {a b : Nat}
       exact fixes_fst_of_fixes_snd hd e hl (by rw [h2]; exact ih)
 
 /-- **An automorphism of an admissible interaction that fixes one instance fixes every instance**
-(the first step of the proof of the paper's Lemma 4.8, `lem:rigidity`). -/
+(the first step of the proof of the paper's Lemma 4.11, `lem:rigidity`). -/
 theorem toFun_eq_self_of_fixes {P : ι → Clause Symbol} {A : Symbol → Prop}
     (hδ : δ.Admissible P A) (e : Iso δ δ) {v : Nat} (hv : v < δ.instances.length)
     (hfix : e.toFun v = v) : ∀ n < δ.instances.length, e.toFun n = n := by
@@ -204,7 +204,7 @@ theorem exists_long_walk {P : ι → Clause Symbol} {A : Symbol → Prop} (hδ :
             (hyw.lt_length hδ hpos (by omega)) h)
 
 /-- **Every automorphism of an admissible tree fixes an instance** (the second step of the proof of
-the paper's Lemma 4.8, `lem:rigidity`). By induction on the length `d` of a walk `x` from an
+the paper's Lemma 4.11, `lem:rigidity`). By induction on the length `d` of a walk `x` from an
 instance `x 0` to its image. A walk of length `0` ends at a fixed instance, and a walk that comes
 straight back somewhere shortens by two. If the automorphism sends `x 1` to `x (d - 1)`, the walk
 from `x 1` to `x (d - 1)` is shorter by two, or, for `d = 1`, the automorphism exchanges the ends of
@@ -273,7 +273,7 @@ theorem exists_fixed_of_isTree {P : ι → Clause Symbol} {A : Symbol → Prop}
   obtain ⟨d, x, h0, hd, hw⟩ := (hδ.connected (e.toFun 0) (e.toFun_lt 0 hN)).exists_walk
   exact main d x (by rw [h0]; exact hN) hw (by rw [hd, h0])
 
-/-- **Rigidity** (the paper's Lemma 4.8, `lem:rigidity`): an admissible interaction that is a tree
+/-- **Rigidity** (the paper's Lemma 4.11, `lem:rigidity`): an admissible interaction that is a tree
 has no automorphism other than the identity. Every automorphism fixes an instance
 (`exists_fixed_of_isTree`), and so fixes every instance (`toFun_eq_self_of_fixes`). -/
 theorem toFun_eq_self_of_isTree {P : ι → Clause Symbol} {A : Symbol → Prop}
