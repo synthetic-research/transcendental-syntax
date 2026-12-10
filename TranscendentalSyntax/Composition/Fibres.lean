@@ -23,7 +23,12 @@ declarations), for arbitrary pieces and for the two completions.
     one of finitely many positions;
   * expansion is injective at `ε` exactly when (Rig^exact) holds at `ε`
     (`expandClass_injectiveAt_iff`), and one-to-one when (Rig^exact) holds at every accepted
-    interaction (`expandClass_injective_of_rigidAt`).
+    interaction (`expandClass_injective_of_rigidAt`);
+  * for the completions, when (Rig^exact) holds at the staged classes with a given resolvent
+    up to variants, they inject into the direct classes with that resolvent
+    (`exists_injective_expand_closed`, `exists_injective_expand_maximal`), and in counts no
+    more staged than direct classes have it (`exactlyWith_le_expand_closed`,
+    `exactlyWith_le_expand_maximal`).
 
   The proof is the paper's: the isomorphism maps copies onto copies
   (`Composition/Injectivity.lean`), and its composite with the isomorphism of expansions
@@ -34,8 +39,9 @@ declarations), for arbitrary pieces and for the two completions.
   resolvents up to variants, expansion inverts it (`expandClass_contractRep`), and it is
   one-to-one (`contractRep_injective`): isomorphic contractions have isomorphic expansions,
   and the expansion of a contraction is isomorphic to the interaction. Under structural
-  maximality it needs (Sep) only (`contractMaximal`, `exists_injective_contract_maximal`);
-  the section of expansion in `Composition/Counting.lean` needs (L1) and (L2) as well.
+  maximality it needs (Sep) only (`contractMaximal`, `exists_injective_contract_maximal`, in
+  counts `exactlyWith_le_separated`); the section of expansion in `Composition/Counting.lean`
+  needs (L1) and (L2) as well. Under closure it needs `Private` (`contractClosed`).
 * **Item 3, the direction of failure.** For the classes with a given resolvent up to
   variants (the paper's entry `η`):
   * if there is no injection from the direct classes to the staged ones, (Sep) fails
@@ -71,13 +77,40 @@ proposition; here they are `reattach` and `RigidAt` (`Composition/Conditions.lea
 
 The paper states the proposition for its star bracketing, structural maximality on all
 symbols. Its sizes `|U_η|` and `|S_η|` are cardinals of countable sets; here they are compared
-by injections, and item 3 is read as: no injection one way. Under closure, expansion needs no
-condition, and `Private` plays the part of (Sep).
+by injections, and item 3 is read as: no injection one way. When the numbers are finite, the
+forms in counts compare them (`Readings.ExactlyWith.le_of_injective_with`), and item 3 in counts
+is their contrapositive. Under closure, expansion needs no condition, and `Private` plays the
+part of (Sep).
 -/
 
 namespace TranscendentalSyntax
 
-universe u u' w v
+universe u u' w w' v
+
+namespace Readings
+
+variable {Symbol : Type v} {κ : Type w} {κ' : Type w'} {F : κ → Clause Symbol}
+  {F' : κ' → Clause Symbol}
+
+/-- **An injection between the indices that carry a variant of a clause compares their
+numbers**: if it goes from the indices of `F'` to those of `F`, exactly `n` indices of `F'` and
+exactly `m` of `F` carry a variant of `η`, then `n ≤ m`. -/
+theorem ExactlyWith.le_of_injective_with {η : Clause Symbol}
+    (f : {k' // Clause.Variant (F' k') η} → {k // Clause.Variant (F k) η})
+    (hf : Function.Injective f) {n m : Nat} (h' : ExactlyWith F' η n) (h : ExactlyWith F η m) :
+    n ≤ m := by
+  obtain ⟨L', hL', rfl, hmem'⟩ := h'
+  obtain ⟨L, -, rfl, hmem⟩ := h
+  have hnd : (L'.pmap (fun k' hk' => (f ⟨k', hk'⟩).1) fun k' hk' => (hmem' k').2 hk').Nodup := by
+    rw [List.Nodup, List.pairwise_pmap]
+    exact hL'.imp fun hab _ _ e => hab (congrArg Subtype.val (hf (Subtype.ext e)))
+  have hsub : (L'.pmap (fun k' hk' => (f ⟨k', hk'⟩).1) fun k' hk' => (hmem' k').2 hk') ⊆ L := by
+    intro k hk
+    obtain ⟨k', hk', rfl⟩ := List.mem_pmap.1 hk
+    exact (hmem _).1 (f _).2
+  simpa using hnd.length_le_of_subset hsub
+
+end Readings
 
 namespace Staging
 
@@ -481,6 +514,18 @@ theorem exists_injective_expand_closed (hAC : ∀ x, A x → C x) (η : Clause S
   have := hat κ₁.1 (hq.trans (congrArg (expandClosed hAC) hmk.symm))
   exact this.trans hmk
 
+/-- **Proposition 4.10, item 2, closure, in counts.** When (Rig^exact) holds at the
+representative of every staged class whose resolvent is a variant of `η`, if exactly `m` staged
+classes and exactly `n` direct classes have such a resolvent, then `m ≤ n`. -/
+theorem exactlyWith_le_expand_closed (hAC : ∀ x, A x → C x) {η : Clause Symbol}
+    (hrig : ∀ κ : Execution (staged Ψ' Ψ (Execution.rep Ψ A .closed)) C .closed,
+      Clause.Variant (Execution.resolvent _ C .closed κ) η →
+        RigidAt Ψ (Execution.rep Ψ A .closed) (Execution.rep _ C .closed κ)) {n m : Nat}
+    (hS : Execution.ExactlyWith (staged Ψ' Ψ (Execution.rep Ψ A .closed)) C .closed η m)
+    (hU : Execution.ExactlyWith (direct Ψ' Ψ) C .closed η n) : m ≤ n := by
+  obtain ⟨f, hf⟩ := exists_injective_expand_closed hAC η hrig
+  exact Readings.ExactlyWith.le_of_injective_with f hf hS hU
+
 /-- **Proposition 4.10, item 3, closure.** If the classes of the direct execution with a given
 resolvent do not inject into the staged ones, then `Private` fails. -/
 theorem not_private_of_count (hAC : ∀ x, A x → C x) (η : Clause Symbol)
@@ -605,6 +650,16 @@ theorem exists_injective_contract_maximal (hsep : Separated Ψ' Ψ A) (η : Clau
     (contractMaximal_injective hsep) (resolvent_contractMaximal hsep) η
   exact ⟨f, hf⟩
 
+/-- **Proposition 4.10, item 1, structural maximality, in counts.** Under (Sep), if exactly `n`
+direct classes and exactly `m` staged classes have a resolvent that is a variant of `η`, then
+`n ≤ m`. -/
+theorem exactlyWith_le_separated (hsep : Separated Ψ' Ψ A) {η : Clause Symbol} {n m : Nat}
+    (hU : Execution.ExactlyWith (direct Ψ' Ψ) A .maximal η n)
+    (hS : Execution.ExactlyWith (staged Ψ' Ψ (Execution.rep Ψ A .maximal)) A .maximal η m) :
+    n ≤ m :=
+  Readings.ExactlyWith.le_of_injective (contractMaximal hsep) (contractMaximal_injective hsep)
+    (resolvent_contractMaximal hsep) hU hS
+
 /-- **Proposition 4.10, item 2, structural maximality, by resolvent.** Under (L1) and (L2), when
 (Rig^exact) holds at the representative of every staged class with a given resolvent up to
 variants, those classes inject into the classes of the direct execution with that
@@ -629,6 +684,20 @@ theorem exists_injective_expand_maximal (hL1 : KeepsPartners Ψ' Ψ (Execution.r
     (Execution.rep_accepted _ A .maximal κ₂.1)).2 (hrig κ₂.1 κ₂.2)
   have := hat κ₁.1 (hq.trans (congrArg (expandMaximal hL1 hL2) hmk.symm))
   exact this.trans hmk
+
+/-- **Proposition 4.10, item 2, structural maximality, in counts.** Under (L1) and (L2), when
+(Rig^exact) holds at the representative of every staged class whose resolvent is a variant of
+`η`, if exactly `m` staged classes and exactly `n` direct classes have such a resolvent, then
+`m ≤ n`. -/
+theorem exactlyWith_le_expand_maximal (hL1 : KeepsPartners Ψ' Ψ (Execution.rep Ψ A .maximal) A)
+    (hL2 : FindsPartners Ψ' Ψ (Execution.rep Ψ A .maximal) A) {η : Clause Symbol}
+    (hrig : ∀ κ : Execution (staged Ψ' Ψ (Execution.rep Ψ A .maximal)) A .maximal,
+      Clause.Variant (Execution.resolvent _ A .maximal κ) η →
+        RigidAt Ψ (Execution.rep Ψ A .maximal) (Execution.rep _ A .maximal κ)) {n m : Nat}
+    (hS : Execution.ExactlyWith (staged Ψ' Ψ (Execution.rep Ψ A .maximal)) A .maximal η m)
+    (hU : Execution.ExactlyWith (direct Ψ' Ψ) A .maximal η n) : m ≤ n := by
+  obtain ⟨f, hf⟩ := exists_injective_expand_maximal hL1 hL2 η hrig
+  exact Readings.ExactlyWith.le_of_injective_with f hf hS hU
 
 /-- **Proposition 4.10, item 3, structural maximality.** If the classes of the direct execution
 with a given resolvent do not inject into the staged ones, then (Sep) fails. -/
