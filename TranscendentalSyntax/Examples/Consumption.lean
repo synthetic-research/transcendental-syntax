@@ -17,8 +17,8 @@ interaction isomorphic to one of them, and the resolvent of each.
   * Right bracketing: `[+c] + [−c] + G` executes first, to two classes with resolvents `[]` and
     `G` (`TripleA.Right.listing`). The staged programme corresponds to the explicit programme
     `[−c] + [] + G` (`TripleA.RightStaged.staged`), which has three classes, with resolvents
-    `[−c]`, `[]` and `G` (`TripleA.RightStaged.listing`). So the right bracketing is unfaithful on sets: `[−c]`
-    is a resolvent of the staged execution and of no class of the union
+    `[−c]`, `[]` and `G` (`TripleA.RightStaged.listing`). So the right bracketing is unfaithful
+    on sets: `[−c]` is a resolvent of the staged execution and of no class of the union
     (`TripleA.right_unfaithful`).
   * Left bracketing: `[−c] + [+c] + [−c]` executes first; it is `Three`, with two classes, both
     with resolvent `[]`. The staged programme corresponds to `G + [] + []`
