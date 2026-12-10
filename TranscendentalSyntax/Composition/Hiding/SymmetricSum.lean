@@ -102,10 +102,10 @@ def sum : Groupoid (C ⊕ D) where
       | inl b =>
         obtain ⟨L, hL⟩ := G.finite_hom a b
         exact ⟨L.map ULift.up, fun f => List.mem_map.mpr ⟨f.down, hL _, rfl⟩⟩
-      | inr b => exact ⟨[], PEmpty.elim⟩
+      | inr b => exact ⟨[], fun f => PEmpty.elim f⟩
     | inr a =>
       cases b with
-      | inl b => exact ⟨[], PEmpty.elim⟩
+      | inl b => exact ⟨[], fun f => PEmpty.elim f⟩
       | inr b =>
         obtain ⟨L, hL⟩ := K.finite_hom a b
         exact ⟨L.map ULift.up, fun f => List.mem_map.mpr ⟨f.down, hL _, rfl⟩⟩
