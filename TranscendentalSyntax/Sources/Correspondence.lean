@@ -1,6 +1,7 @@
 import TranscendentalSyntax.Interactions.Occurrences
 import TranscendentalSyntax.Interactions.Invariance
 import TranscendentalSyntax.Execution.Invariance
+import TranscendentalSyntax.Execution.Maximality
 import TranscendentalSyntax.Sources.ES2022
 
 /-!
@@ -489,6 +490,14 @@ theorem vertexNumber_val {n n' : Nat} (f : Fin n → Fin n') (v : Fin n) :
     vertexNumber f v.val = (f v).val :=
   vertexNumber_of_lt f v.isLt
 
+/-- The link of an edge relabelled along a map of vertex numbers: the occurrences of its ends
+moved along the vertex map. -/
+theorem relabel_link {δ : Diagram Φ A} {n' : Nat} (f : Fin δ.vertexCount → Fin n')
+    {F : Nat → Nat} (hF : ∀ v, F v.val = (f v).val) (e : Fin δ.edgeCount) :
+    (δ.link e).1.relabel F = ((δ.ends e).1.map f).toOccurrence ∧
+      (δ.link e).2.relabel F = ((δ.ends e).2.map f).toOccurrence := by
+  simp [link, Occurrence.relabel, Port.toOccurrence, Port.map, hF]
+
 /-- An edge whose ends are those of another edge, up to a map of vertices, links the images of
 the occurrences of the other's link. -/
 theorem linked_of_sameEnds {δ δ' : Diagram Φ A} (f : Fin δ.vertexCount → Fin δ'.vertexCount)
@@ -496,10 +505,7 @@ theorem linked_of_sameEnds {δ δ' : Diagram Φ A} (f : Fin δ.vertexCount → F
     (h : SameEnds (δ'.ends e') (mapEnds f (δ.ends e))) :
     δ'.toInteraction.Linked ((δ.link e).1.relabel (vertexNumber f))
       ((δ.link e).2.relabel (vertexNumber f)) := by
-  have h₁ : (δ.link e).1.relabel (vertexNumber f) = ((δ.ends e).1.map f).toOccurrence := by
-    simp [link, Occurrence.relabel, Port.toOccurrence, Port.map, vertexNumber_val]
-  have h₂ : (δ.link e).2.relabel (vertexNumber f) = ((δ.ends e).2.map f).toOccurrence := by
-    simp [link, Occurrence.relabel, Port.toOccurrence, Port.map, vertexNumber_val]
+  obtain ⟨h₁, h₂⟩ := relabel_link f (vertexNumber_val f) e
   rw [h₁, h₂]
   rcases h with h | h
   · exact Or.inl (mem_links.mpr ⟨e', link_eq_iff.mpr h⟩)
@@ -551,6 +557,23 @@ theorem mapEnds_of_eq_id {n : Nat} {f : Fin n → Fin n} (hf : ∀ v, f v = v)
   obtain ⟨⟨v, j⟩, ⟨w, k⟩⟩ := a
   simp [mapEnds, Port.map, hf]
 
+/-- If the link of each edge of `δ`, relabelled along `F`, is linked in `δ′`, then each edge of
+`δ` has an edge of `δ′` with the same ends, up to the vertex map. -/
+theorem exists_edge_of_linked {δ δ' : Diagram Φ A} (f : Fin δ.vertexCount → Fin δ'.vertexCount)
+    {F : Nat → Nat} (hF : ∀ v, F v.val = (f v).val)
+    (hl : ∀ l ∈ δ.toInteraction.links,
+      δ'.toInteraction.Linked (l.1.relabel F) (l.2.relabel F))
+    (d : Fin δ.edgeCount) :
+    ∃ d' : Fin δ'.edgeCount, SameEnds (δ'.ends d') (mapEnds f (δ.ends d)) := by
+  have h := hl (δ.link d) (mem_links.mpr ⟨d, rfl⟩)
+  obtain ⟨h₁, h₂⟩ := relabel_link f hF d
+  rw [h₁, h₂] at h
+  rcases h with h | h
+  · obtain ⟨d', hd'⟩ := mem_links.mp h
+    exact ⟨d', Or.inl (link_eq_iff.mp hd')⟩
+  · obtain ⟨d', hd'⟩ := mem_links.mp h
+    exact ⟨d', Or.inr (link_eq_iff.mp hd')⟩
+
 /-- An isomorphism of the interactions of two diagrams gives an isomorphism of the diagrams:
 its instance maps are the vertex maps, and each edge goes to the edge whose link is the image
 of its link. -/
@@ -568,30 +591,8 @@ theorem isomorphic_of_interaction {δ δ' : Diagram Φ A}
     Fin.ext (ψ.left_inv v.val (by rw [length_instances]; exact v.isLt))
   have hfg : ∀ w, f (g w) = w := fun w =>
     Fin.ext (ψ.right_inv w.val (by rw [length_instances]; exact w.isLt))
-  have hfwd : ∀ d : Fin δ.edgeCount, ∃ d' : Fin δ'.edgeCount,
-      SameEnds (δ'.ends d') (mapEnds f (δ.ends d)) := by
-    intro d
-    have hl := ψ.links_fwd (δ.link d) (mem_links.mpr ⟨d, rfl⟩)
-    have h₁ : (δ.link d).1.relabel ψ.toFun = ((δ.ends d).1.map f).toOccurrence := rfl
-    have h₂ : (δ.link d).2.relabel ψ.toFun = ((δ.ends d).2.map f).toOccurrence := rfl
-    rw [h₁, h₂] at hl
-    rcases hl with hl | hl
-    · obtain ⟨d', hd'⟩ := mem_links.mp hl
-      exact ⟨d', Or.inl (link_eq_iff.mp hd')⟩
-    · obtain ⟨d', hd'⟩ := mem_links.mp hl
-      exact ⟨d', Or.inr (link_eq_iff.mp hd')⟩
-  have hbwd : ∀ d' : Fin δ'.edgeCount, ∃ d : Fin δ.edgeCount,
-      SameEnds (δ.ends d) (mapEnds g (δ'.ends d')) := by
-    intro d'
-    have hl := ψ.links_bwd (δ'.link d') (mem_links.mpr ⟨d', rfl⟩)
-    have h₁ : (δ'.link d').1.relabel ψ.invFun = ((δ'.ends d').1.map g).toOccurrence := rfl
-    have h₂ : (δ'.link d').2.relabel ψ.invFun = ((δ'.ends d').2.map g).toOccurrence := rfl
-    rw [h₁, h₂] at hl
-    rcases hl with hl | hl
-    · obtain ⟨d, hd⟩ := mem_links.mp hl
-      exact ⟨d, Or.inl (link_eq_iff.mp hd)⟩
-    · obtain ⟨d, hd⟩ := mem_links.mp hl
-      exact ⟨d, Or.inr (link_eq_iff.mp hd)⟩
+  have hfwd := exists_edge_of_linked f (fun _ => rfl) ψ.links_fwd
+  have hbwd := exists_edge_of_linked g (fun _ => rfl) ψ.links_bwd
   refine ⟨{
     vertex := f
     vertexInv := g
@@ -732,7 +733,301 @@ theorem actualisation_variant [DecidableEq Symbol] (δ : Diagram Φ A) :
     rw [hμ, hν]
     exact Clause.Variant.refl _
 
+/-! ## The order of extension -/
+
+theorem Port.map_injective {n n' : Nat} {f : Fin n → Fin n'} (hf : ∀ v w, f v = f w → v = w)
+    {p q : Port n} (h : p.map f = q.map f) : p = q := by
+  obtain ⟨v, j⟩ := p
+  obtain ⟨w, k⟩ := q
+  simp only [Port.map, Port.mk.injEq] at h
+  obtain ⟨h₁, rfl⟩ := h
+  rw [hf v w h₁]
+
+theorem SameEnds.of_map {n n' : Nat} {f : Fin n → Fin n'} (hf : ∀ v w, f v = f w → v = w)
+    {a b : Port n × Port n} (h : SameEnds (mapEnds f a) (mapEnds f b)) : SameEnds a b := by
+  rcases h with h | h
+  · simp only [mapEnds, Prod.mk.injEq] at h
+    exact Or.inl (Prod.ext (Port.map_injective hf h.1) (Port.map_injective hf h.2))
+  · simp only [mapEnds, Prod.mk.injEq] at h
+    exact Or.inr (Prod.ext (Port.map_injective hf h.1) (Port.map_injective hf h.2))
+
+/-- An embedding of diagrams is an embedding of their interactions. -/
+def Embedding.toInteraction {δ δ' : Diagram Φ A} (φ : Embedding δ δ') :
+    Interaction.Embedding δ.toInteraction δ'.toInteraction where
+  toFun := vertexNumber φ.vertex
+  toFun_lt n hn := by
+    rw [length_instances] at hn ⊢
+    rw [vertexNumber_of_lt _ hn]
+    exact (φ.vertex _).isLt
+  injective n hn m hm h := by
+    rw [length_instances] at hn hm
+    rw [vertexNumber_of_lt _ hn, vertexNumber_of_lt _ hm] at h
+    exact congrArg Fin.val (φ.vertex_injective _ _ (Fin.ext h))
+  label n hn := by
+    rw [length_instances] at hn
+    rw [vertexNumber_of_lt _ hn, instances_getElem?, instances_getElem?]
+    simp [hn, φ.star]
+  links_map l hl := by
+    obtain ⟨e, rfl⟩ := mem_links.mp hl
+    exact linked_of_sameEnds φ.vertex (φ.ends e)
+
+theorem toFun_lt_of_embedding {δ δ' : Diagram Φ A}
+    (f : Interaction.Embedding δ.toInteraction δ'.toInteraction) (v : Fin δ.vertexCount) :
+    f.toFun v.val < δ'.vertexCount := by
+  have := f.toFun_lt v.val (by rw [length_instances]; exact v.isLt)
+  rwa [length_instances] at this
+
+/-- The vertex map of an embedding of the interactions of two diagrams. -/
+def vertexOfEmbedding {δ δ' : Diagram Φ A}
+    (f : Interaction.Embedding δ.toInteraction δ'.toInteraction) (v : Fin δ.vertexCount) :
+    Fin δ'.vertexCount :=
+  ⟨f.toFun v.val, toFun_lt_of_embedding f v⟩
+
+theorem exists_edge_of_embedding {δ δ' : Diagram Φ A}
+    (f : Interaction.Embedding δ.toInteraction δ'.toInteraction) (d : Fin δ.edgeCount) :
+    ∃ d' : Fin δ'.edgeCount, SameEnds (δ'.ends d') (mapEnds (vertexOfEmbedding f) (δ.ends d)) :=
+  exists_edge_of_linked _ (fun _ => rfl) f.links_map d
+
+/-- An embedding of the interactions of two diagrams gives an embedding of the diagrams: its
+instance map is the vertex map, and each edge goes to an edge whose link is the image of its
+link. -/
+noncomputable def Embedding.ofInteraction {δ δ' : Diagram Φ A}
+    (f : Interaction.Embedding δ.toInteraction δ'.toInteraction) : Embedding δ δ' where
+  vertex := vertexOfEmbedding f
+  edge d := Classical.choose (exists_edge_of_embedding f d)
+  vertex_injective v w h := Fin.ext (f.injective v.val (by rw [length_instances]; exact v.isLt)
+    w.val (by rw [length_instances]; exact w.isLt) (congrArg Fin.val h))
+  edge_injective d d' h := by
+    have h₁ := Classical.choose_spec (exists_edge_of_embedding f d)
+    have h₂ := Classical.choose_spec (exists_edge_of_embedding f d')
+    rw [h] at h₁
+    refine δ.eq_of_sameEnds (SameEnds.of_map (f := vertexOfEmbedding f) ?_ (h₁.symm.trans h₂))
+    intro v w hvw
+    exact Fin.ext (f.injective v.val (by rw [length_instances]; exact v.isLt)
+      w.val (by rw [length_instances]; exact w.isLt) (congrArg Fin.val hvw))
+  star v := by
+    have h := f.label v.val (by rw [length_instances]; exact v.isLt)
+    rw [instances_getElem?, instances_getElem?] at h
+    simp [toFun_lt_of_embedding f v, v.isLt] at h
+    exact h
+  ends d := Classical.choose_spec (exists_edge_of_embedding f d)
+
+/-- An embedding onto both the vertices and the edges is inverted by an embedding. -/
+noncomputable def Embedding.inverse {δ δ' : Diagram Φ A} (φ : Embedding δ δ')
+    (hv : ∀ w, ∃ v, φ.vertex v = w) (he : ∀ e', ∃ e, φ.edge e = e') : Embedding δ' δ where
+  vertex w := Classical.choose (hv w)
+  edge e' := Classical.choose (he e')
+  vertex_injective w w' h := by
+    rw [← Classical.choose_spec (hv w), ← Classical.choose_spec (hv w'), h]
+  edge_injective e e' h := by
+    rw [← Classical.choose_spec (he e), ← Classical.choose_spec (he e'), h]
+  star w := by
+    have h := φ.star (Classical.choose (hv w))
+    rw [Classical.choose_spec (hv w)] at h
+    exact h.symm
+  ends e' := by
+    have h := φ.ends (Classical.choose (he e'))
+    rw [Classical.choose_spec (he e')] at h
+    have h' := h.map fun w => Classical.choose (hv w)
+    rw [mapEnds_mapEnds, mapEnds_of_eq_id
+      (f := (fun w => Classical.choose (hv w)) ∘ φ.vertex)
+      (fun v => φ.vertex_injective _ _ (Classical.choose_spec (hv (φ.vertex v))))] at h'
+    exact h'.symm
+
+/-- An injective map from `Fin n` to `Fin m` gives `n ≤ m`. -/
+theorem le_of_injective {n m : Nat} (f : Fin n → Fin m) (hf : ∀ a b, f a = f b → a = b) :
+    n ≤ m := by
+  have hnd : ((List.finRange n).map f).Nodup :=
+    List.Pairwise.map f (fun a b hab h => hab (hf a b h)) (List.nodup_finRange n)
+  have := hnd.length_le_of_subset (by intro x _; exact List.mem_finRange x)
+  simpa using this
+
+/-- An injective map from `Fin n` to `Fin m` with `m ≤ n` is onto. -/
+theorem surjective_of_injective {n m : Nat} (f : Fin n → Fin m) (hf : ∀ a b, f a = f b → a = b)
+    (hmn : m ≤ n) (y : Fin m) : ∃ x, f x = y := by
+  refine Classical.byContradiction fun hy => ?_
+  have hnd : ((List.finRange n).map f).Nodup :=
+    List.Pairwise.map f (fun a b hab h => hab (hf a b h)) (List.nodup_finRange n)
+  have hsub : (List.finRange n).map f ⊆ (List.finRange m).erase y := by
+    intro x hx
+    obtain ⟨a, -, rfl⟩ := List.mem_map.mp hx
+    exact (List.mem_erase_of_ne fun h => hy ⟨a, h⟩).mpr (List.mem_finRange _)
+  have := hnd.length_le_of_subset hsub
+  rw [List.length_map, List.length_finRange, List.length_erase_of_mem (List.mem_finRange y),
+    List.length_finRange] at this
+  have := y.isLt
+  omega
+
+/-- If no interaction of a diagram strictly extends the interaction of `δ`, then `δ` is
+saturated: an embedding of `δ` into a diagram `δ′` is onto, so it is inverted. -/
+theorem saturated_of_not_strictlyExtends {δ : Diagram Φ A}
+    (h : ∀ δ' : Diagram Φ A, ¬ δ'.toInteraction.StrictlyExtends δ.toInteraction) :
+    δ.Saturated := by
+  rintro δ' ⟨φ⟩
+  have hnot := h δ'
+  have hv : ∀ w : Fin δ'.vertexCount, ∃ v, φ.vertex v = w := by
+    intro w
+    refine Classical.byContradiction fun hw => hnot ⟨φ.toInteraction, Or.inl ⟨w.val,
+      by rw [length_instances]; exact w.isLt, fun n hn hfn => hw ?_⟩⟩
+    rw [length_instances] at hn
+    refine ⟨⟨n, hn⟩, Fin.ext ?_⟩
+    rw [← hfn]
+    exact (vertexNumber_of_lt φ.vertex hn).symm
+  have he : ∀ e' : Fin δ'.edgeCount, ∃ e, φ.edge e = e' := by
+    intro e'
+    refine Classical.byContradiction fun he' => hnot ⟨φ.toInteraction, Or.inr ⟨δ'.link e',
+      mem_links.mpr ⟨e', rfl⟩, fun himg => he' ?_⟩⟩
+    obtain ⟨l, hl, hcase⟩ := himg
+    obtain ⟨d, rfl⟩ := mem_links.mp hl
+    obtain ⟨h₁, h₂⟩ := relabel_link φ.vertex (vertexNumber_val φ.vertex) d
+    have hφ : SameEnds (δ'.ends e') (mapEnds φ.vertex (δ.ends d)) := by
+      rcases hcase with ⟨k₁, k₂⟩ | ⟨k₁, k₂⟩
+      · refine Or.inl (Prod.ext ?_ ?_)
+        · exact Port.toOccurrence_injective (k₁.symm.trans h₁)
+        · exact Port.toOccurrence_injective (k₂.symm.trans h₂)
+      · refine Or.inr (Prod.ext ?_ ?_)
+        · exact Port.toOccurrence_injective (k₂.symm.trans h₂)
+        · exact Port.toOccurrence_injective (k₁.symm.trans h₁)
+    exact ⟨d, δ'.eq_of_sameEnds ((φ.ends d).trans hφ.symm)⟩
+  exact ⟨φ.inverse hv he⟩
+
+/-- A saturated diagram is not strictly extended by the interaction of a diagram: embeddings
+both ways between finite diagrams are onto, on vertices and on edges. -/
+theorem not_strictlyExtends_of_saturated {δ : Diagram Φ A} (hs : δ.Saturated)
+    (δ' : Diagram Φ A) : ¬ δ'.toInteraction.StrictlyExtends δ.toInteraction := by
+  rintro ⟨f, hf⟩
+  let φ := Embedding.ofInteraction f
+  obtain ⟨ψ⟩ := hs δ' ⟨φ⟩
+  have hv := surjective_of_injective φ.vertex φ.vertex_injective
+    (le_of_injective ψ.vertex ψ.vertex_injective)
+  have he := surjective_of_injective φ.edge φ.edge_injective
+    (le_of_injective ψ.edge ψ.edge_injective)
+  rcases hf with ⟨m, hm, hmiss⟩ | ⟨l', hl', hnot⟩
+  · rw [length_instances] at hm
+    obtain ⟨v, hv'⟩ := hv ⟨m, hm⟩
+    exact hmiss v.val (by rw [length_instances]; exact v.isLt) (congrArg Fin.val hv')
+  · obtain ⟨e', rfl⟩ := mem_links.mp hl'
+    obtain ⟨d, rfl⟩ := he e'
+    apply hnot
+    obtain ⟨h₁, h₂⟩ := relabel_link φ.vertex (F := f.toFun) (fun _ => rfl) d
+    refine ⟨δ.link d, mem_links.mpr ⟨d, rfl⟩, ?_⟩
+    rcases φ.ends d with h | h
+    · refine Or.inl ⟨?_, ?_⟩
+      · rw [h₁]; simp only [link, h]; rfl
+      · rw [h₂]; simp only [link, h]; rfl
+    · refine Or.inr ⟨?_, ?_⟩
+      · rw [h₁]; simp only [link, h]; rfl
+      · rw [h₂]; simp only [link, h]; rfl
+
+/-- **Saturation is the absence of a strict extension.** For a selection `A` closed under `op`,
+a diagram is saturated, maximal for ES2022's order `⊑`, exactly when no interaction admissible
+on the underlying symbols of `A` strictly extends its interaction. -/
+theorem saturated_iff_not_strictlyExtends (hA : OpClosed A) (δ : Diagram Φ A) :
+    δ.Saturated ↔ ¬ ∃ δ' : Interaction ι,
+      δ'.Admissible (programme Φ) (underlyingSymbols A) ∧ δ'.StrictlyExtends δ.toInteraction := by
+  constructor
+  · rintro hs ⟨δ', h', hext⟩
+    rw [← toInteraction_ofInteraction hA δ' h'] at hext
+    exact not_strictlyExtends_of_saturated hs _ hext
+  · intro h
+    exact saturated_of_not_strictlyExtends fun δ' hext =>
+      h ⟨_, δ'.toInteraction_admissible, hext⟩
+
+/-- **Saturation is completeness for structural maximality.** For a selection `A` closed under
+`op`, a diagram is saturated exactly when its interaction is complete for `Completion.maximal` on
+the underlying symbols of `A`. With `Interaction.complete_maximal_iff`, the paper's Fact 2.10
+(fact:sat, F32). -/
+theorem saturated_iff_complete (hA : OpClosed A) (δ : Diagram Φ A) :
+    δ.Saturated ↔ δ.toInteraction.Complete (programme Φ) (underlyingSymbols A) .maximal := by
+  rw [Interaction.complete_maximal_iff δ.toInteraction_admissible,
+    saturated_iff_not_strictlyExtends hA]
+
+/-! ## Execution -/
+
+/-- A correct saturated diagram gives an accepted interaction. -/
+theorem accepted_toInteraction (hA : OpClosed A) {δ : Diagram Φ A}
+    (h : δ.Correct ∧ δ.Saturated) :
+    δ.toInteraction.Accepted (programme Φ) (underlyingSymbols A) .maximal where
+  admissible := δ.toInteraction_admissible
+  solvable := (correct_iff_solvable δ).mp h.1
+  complete := (saturated_iff_complete hA δ).mp h.2
+
+/-- An accepted interaction gives a correct saturated diagram. -/
+theorem correctSaturated_ofInteraction (hA : OpClosed A) {δ : Interaction ι}
+    (h : δ.Accepted (programme Φ) (underlyingSymbols A) .maximal) :
+    (ofInteraction hA δ h.admissible).Correct ∧ (ofInteraction hA δ h.admissible).Saturated := by
+  constructor
+  · rw [correct_iff_solvable, toInteraction_ofInteraction]
+    exact h.solvable
+  · rw [saturated_iff_complete hA, toInteraction_ofInteraction]
+    exact h.complete
+
 end Diagram
+
+namespace Execution
+
+variable {ι : Type v} {Φ : ι → Star Symbol} {A : Colour Symbol → Prop}
+
+/-- The class of the interaction of a correct saturated diagram: ES2022's execution on `A` to
+the execution of the programme on the underlying symbols of `A`, for structural maximality. -/
+def toExecution (hA : OpClosed A) :
+    Execution Φ A →
+      _root_.TranscendentalSyntax.Execution (programme Φ) (underlyingSymbols A) .maximal :=
+  Quotient.lift
+    (fun δ => _root_.TranscendentalSyntax.Execution.mk (programme Φ) (underlyingSymbols A)
+      .maximal δ.1.toInteraction (Diagram.accepted_toInteraction hA δ.2))
+    (fun _ _ h => Quotient.sound (Diagram.isomorphic_iff.mp h))
+
+/-- The class of the diagram of an accepted interaction. -/
+def ofExecution (hA : OpClosed A) :
+    _root_.TranscendentalSyntax.Execution (programme Φ) (underlyingSymbols A) .maximal →
+      Execution Φ A :=
+  Quotient.lift
+    (fun δ => mk Φ A (Diagram.ofInteraction hA δ.1 δ.2.admissible)
+      (Diagram.correctSaturated_ofInteraction hA δ.2))
+    (fun δ δ' h => Quotient.sound
+      ((Diagram.isomorphic_ofInteraction_iff hA δ.2.admissible δ'.2.admissible).mpr h))
+
+theorem toExecution_mk (hA : OpClosed A) (δ : Diagram Φ A) (h : δ.Correct ∧ δ.Saturated) :
+    toExecution hA (mk Φ A δ h) =
+      _root_.TranscendentalSyntax.Execution.mk (programme Φ) (underlyingSymbols A) .maximal
+        δ.toInteraction (Diagram.accepted_toInteraction hA h) :=
+  rfl
+
+/-- **The executions correspond.** `ofExecution` undoes `toExecution`. -/
+theorem ofExecution_toExecution (hA : OpClosed A) (κ : Execution Φ A) :
+    ofExecution hA (toExecution hA κ) = κ := by
+  induction κ using Quotient.ind with
+  | _ δ => exact Quotient.sound (Diagram.ofInteraction_toInteraction hA δ.1)
+
+/-- **The executions correspond.** `toExecution` undoes `ofExecution`. -/
+theorem toExecution_ofExecution (hA : OpClosed A)
+    (κ : _root_.TranscendentalSyntax.Execution (programme Φ) (underlyingSymbols A) .maximal) :
+    toExecution hA (ofExecution hA κ) = κ := by
+  induction κ using Quotient.ind with
+  | _ δ =>
+      show Quotient.mk _ ⟨_, _⟩ = Quotient.mk _ δ
+      congr 1
+      exact Subtype.ext (Diagram.toInteraction_ofInteraction hA δ.1 δ.2.admissible)
+
+/-- **The resolvents agree.** The resolvent of the class that `toExecution` gives is a variant
+of the items of the actualisation of the class. -/
+theorem actualisation_variant_resolvent [DecidableEq Symbol] (hA : OpClosed A)
+    (κ : Execution Φ A) :
+    Clause.Variant ((actualisation Φ A κ).map Ray.toItem)
+      (_root_.TranscendentalSyntax.Execution.resolvent (programme Φ) (underlyingSymbols A)
+        .maximal (toExecution hA κ)) := by
+  have ht : toExecution hA κ =
+      _root_.TranscendentalSyntax.Execution.mk (programme Φ) (underlyingSymbols A) .maximal
+        (representative Φ A κ).toInteraction
+        (Diagram.accepted_toInteraction hA (representative_correctSaturated Φ A κ)) := by
+    show toExecution hA κ = toExecution hA (Quotient.mk _ (out Φ A κ))
+    rw [mk_out]
+  rw [ht]
+  exact (Diagram.actualisation_variant _).trans
+    (_root_.TranscendentalSyntax.Execution.resolvent_mk_variant _).symm
+
+end Execution
 
 end ES2022
 
