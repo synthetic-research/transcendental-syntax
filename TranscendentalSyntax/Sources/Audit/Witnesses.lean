@@ -2,6 +2,7 @@ import TranscendentalSyntax.Sources.Audit.Constellations
 import TranscendentalSyntax.Sources.Audit.Sharing
 import TranscendentalSyntax.Sources.Correspondence
 import TranscendentalSyntax.Sources.ES2022
+import TranscendentalSyntax.Sources.PrintedRoots
 import TranscendentalSyntax.Terms.UnificationObstructions
 
 /-!
@@ -15,7 +16,11 @@ This module proves the facts about them that the audit uses.
   variable (`ground_constellation`), and a union of constellations without variables has none
   (`Ground.union`). Such constellations share no variable (`noSharedVariables_of_ground`), which
   is the paper's reading that every ground witness meets ES2022's premises (Section `sec:audit`,
-  *Premises read by hand*).
+  *Premises read by hand*). No substitution changes a term without variables
+  (`subst_eq_self_of_not_occurs`), so the translated programme of a constellation without variables
+  has ground terms (`Ground.groundTerms`). On constellations with ground terms, ⊥R with the roots
+  as printed is ⊥R with the roots renamed apart (`orthogonal_printedRoots_iff_roots`, in
+  `Sources/Audit/Orthogonality`).
 * **Parts that link nothing.** When no ray of a part has a colour opposite to the colour of a ray
   of the constellation (`Ray.opposite`, checked by `decide`), the part links nothing outside
   itself (`separated_of_isolated`), and two constellations with no such pair across them have no
@@ -62,6 +67,32 @@ theorem Ground.union {ι : Type v} {ι' : Type v'} {Φ : ι → Star Symbol} {Φ
   rintro (i | i) j r hr x
   · exact h i j r hr x
   · exact h' i j r hr x
+
+/-- No substitution changes a term in which no variable occurs. -/
+theorem subst_eq_self_of_not_occurs (ρ : Nat → Term Symbol) :
+    ∀ t : Term Symbol, (∀ x, ¬ UnificationObstructions.Occurs x t) → t.subst ρ = t
+  | .var y, h => absurd rfl (h y)
+  | .symbol _, _ => rfl
+  | .pair a b, h => by
+    rw [Term.subst_pair, subst_eq_self_of_not_occurs ρ a fun x hx => h x (Or.inl hx),
+      subst_eq_self_of_not_occurs ρ b fun x hx => h x (Or.inr hx)]
+
+/-- **A constellation without variables has ground terms**: no substitution changes a term of its
+translated programme. -/
+theorem Ground.groundTerms {ι : Type v} {Φ : ι → Star Symbol} (h : Ground Φ) :
+    GroundTerms (programme Φ) := by
+  intro i x hx ρ
+  obtain ⟨r, hr, rfl⟩ := List.mem_map.1 (List.mem_filter.1 hx).1
+  obtain ⟨j, hj⟩ := List.mem_iff_getElem?.1 hr
+  have hs := subst_eq_self_of_not_occurs ρ r.underlying (h i j r hj)
+  rw [← Ray.toItem_subst]
+  congr 1
+  cases r with
+  | uncoloured t => exact congrArg Ray.uncoloured hs
+  | coloured c t =>
+    simp only [Ray.underlying, Term.subst_pair, Term.subst_symbol, Term.pair.injEq,
+      true_and] at hs
+    exact congrArg (Ray.coloured c) hs
 
 /-! ## All colours -/
 

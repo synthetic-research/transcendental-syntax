@@ -53,6 +53,14 @@ and §69.44 are refuted for the selections closed under `op`, which their printe
 ray of it is dual to a ray of the triple (`separated_D`), and the three share no ray
 (`noSharedRays₃_of_separated`).
 
+**⊥R with the roots as printed** (`Test.printedRoots`, the old library's reading). The witnesses
+have no variable, so they and their executions have ground terms (`Ground.groundTerms`,
+`groundTerms_ex`), and on them ⊥R as printed is ⊥R (`orthogonal_printedRoots_iff_roots`). So the
+facts above hold as printed, in both readings (`orthogonal_printedRoots_union`,
+`not_orthogonal_printedRoots_staged`, `not_orthogonal_printedRoots_left`,
+`orthogonal_printedRoots_right`), and so do the four failures (`not_lemma52_printedRoots`,
+`not_lemma512_printedRoots`, `not_theorem521_printedRoots`, `not_theorem6944_printedRoots`).
+
 Sources. The paper's Table `tab:audit`, rows of Lemma 5.2 ("`K ⊎ [d]` against `[−e]`: drop-out, for
 ⊥1 and ⊥R in both counts"), Lemma 5.12 ("the same, through behaviours"), Theorem 5.21 and §69.44
 ("`([−e], K, [d])` for ⊥R […]: drop-out, in both counts, with an inert third party"). The old
@@ -522,6 +530,62 @@ theorem not_theorem6944_roots (r : Reading) : ¬ Theorem6944.{0, 0} Sym .opClose
   fun h => not_orthogonal_roots_left r
     ((h Unit Unit Unit DropOut.Φe DropOut.ΦK ΦD allColours allColours_opClosed
       (noSharedRays₃_of_separated 2 (separated_D _))).mpr (orthogonal_roots_right r))
+
+/-! ## ⊥R with the roots as printed -/
+
+/-- `(K ⊎ [d]) ⊥R [−e]` holds in both readings with the roots as printed. -/
+theorem orthogonal_printedRoots_union (r : Reading) :
+    Orthogonal r .printedRoots allColours (union DropOut.ΦK ΦD) DropOut.Φe :=
+  (orthogonal_printedRoots_iff_roots (DropOut.ground_ΦK.union ground_ΦD).groundTerms
+    DropOut.ground_Φe.groundTerms).mpr (orthogonal_roots_union r)
+
+/-- `Ex(K ⊎ [d]) ⊥R [−e]` fails in both readings with the roots as printed. -/
+theorem not_orthogonal_printedRoots_staged (r : Reading) :
+    ¬ Orthogonal r .printedRoots allColours (ex (union DropOut.ΦK ΦD) allColours) DropOut.Φe :=
+  fun h => not_orthogonal_roots_staged r
+    ((orthogonal_printedRoots_iff_roots
+      (groundTerms_ex (DropOut.ground_ΦK.union ground_ΦD).groundTerms allColours)
+      DropOut.ground_Φe.groundTerms).mp h)
+
+/-- `[−e] ⊥R Ex(K ⊎ [d])` fails in both readings with the roots as printed. -/
+theorem not_orthogonal_printedRoots_left (r : Reading) :
+    ¬ Orthogonal r .printedRoots allColours DropOut.Φe (ex (union DropOut.ΦK ΦD) allColours) :=
+  fun h => not_orthogonal_roots_left r
+    ((orthogonal_printedRoots_iff_roots DropOut.ground_Φe.groundTerms
+      (groundTerms_ex (DropOut.ground_ΦK.union ground_ΦD).groundTerms allColours)).mp h)
+
+/-- `Ex([−e] ⊎ K) ⊥R [d]` holds in both readings with the roots as printed. -/
+theorem orthogonal_printedRoots_right (r : Reading) :
+    Orthogonal r .printedRoots allColours (ex (union DropOut.Φe DropOut.ΦK) allColours) ΦD :=
+  (orthogonal_printedRoots_iff_roots
+    (groundTerms_ex (DropOut.ground_Φe.union DropOut.ground_ΦK).groundTerms allColours)
+    ground_ΦD.groundTerms).mpr (orthogonal_roots_right r)
+
+/-- **ES2022's Lemma 5.2 fails for ⊥R as printed**, in both readings. -/
+theorem not_lemma52_printedRoots (r : Reading) : ¬ Lemma52.{0, 0} Sym r .printedRoots := fun h =>
+  not_orthogonal_printedRoots_staged r
+    ((h (Unit ⊕ Unit) Unit (union DropOut.ΦK ΦD) DropOut.Φe noSharedVariables_union).mp
+      (orthogonal_printedRoots_union r))
+
+/-- **ES2022's Lemma 5.12 fails for ⊥R as printed**, in both readings, through `{[−e]}^⊥`. -/
+theorem not_lemma512_printedRoots (r : Reading) : ¬ Lemma512.{0, 0} Sym r .printedRoots :=
+  not_lemma512 (Φ := union DropOut.ΦK ΦD) (Φ' := DropOut.Φe) fun h =>
+    not_orthogonal_printedRoots_staged r (h.mp (orthogonal_printedRoots_union r))
+
+/-- **ES2022's Theorem 5.21 fails for ⊥R as printed**, in both readings, with `([−e], K, [d])`, for
+selections closed under `op`. -/
+theorem not_theorem521_printedRoots (r : Reading) :
+    ¬ Theorem521.{0, 0} Sym .opClosed r .printedRoots :=
+  fun h => not_orthogonal_printedRoots_left r
+    ((h Unit Unit Unit DropOut.Φe DropOut.ΦK ΦD allColours allColours_opClosed
+      (ground_triple _)).mpr (orthogonal_printedRoots_right r))
+
+/-- **The thesis's §69.44 fails for ⊥R as printed**, in both readings, with `([−e], K, [d])`. -/
+theorem not_theorem6944_printedRoots (r : Reading) :
+    ¬ Theorem6944.{0, 0} Sym .opClosed r .printedRoots :=
+  fun h => not_orthogonal_printedRoots_left r
+    ((h Unit Unit Unit DropOut.Φe DropOut.ΦK ΦD allColours allColours_opClosed
+      (noSharedRays₃_of_separated 2 (separated_D _))).mpr (orthogonal_printedRoots_right r))
 
 end DropOutUncoloured
 
