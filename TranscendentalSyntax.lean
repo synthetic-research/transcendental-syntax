@@ -37,6 +37,10 @@ import TranscendentalSyntax.Sources.ES2022
 import TranscendentalSyntax.Sources.Correspondence
 import TranscendentalSyntax.Sources.Audit.Constellations
 import TranscendentalSyntax.Sources.Audit.Sharing
+import TranscendentalSyntax.Sources.Audit.Orthogonality
+import TranscendentalSyntax.Sources.Audit.Diagrams
+import TranscendentalSyntax.Sources.Audit.Statements
+import TranscendentalSyntax.Sources.Audit.SignedSelections
 import TranscendentalSyntax.Composition.Staging
 import TranscendentalSyntax.Composition.Expansion
 import TranscendentalSyntax.Composition.Conditions
