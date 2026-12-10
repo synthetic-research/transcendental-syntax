@@ -39,6 +39,10 @@ namespace TranscendentalSyntax
 
 universe u v
 
+theorem Occurrence.relabel_id (o : Occurrence) : o.relabel id = o := by
+  cases o
+  rfl
+
 namespace Interaction
 
 variable {ι : Type u} {Symbol : Type v}
@@ -243,10 +247,6 @@ theorem addLink_admissible (h : δ.Admissible P A) {a b : Literal Symbol}
       subst hn'
       exact .tail ((h.connected o.inst ho).mono hsub) ⟨_, hnew, Or.inl ⟨rfl, rfl⟩⟩
 
-theorem relabel_id (o : Occurrence) : o.relabel id = o := by
-  cases o
-  rfl
-
 /-- The interaction with the added link strictly extends the original: the identity embedding
 misses the fresh instance. -/
 theorem addLink_strictlyExtends : (δ.addLink i o k).StrictlyExtends δ := by
@@ -260,7 +260,7 @@ theorem addLink_strictlyExtends : (δ.addLink i o k).StrictlyExtends δ := by
     exact addLink_getElem?_of_lt hn
   · intro l hl
     left
-    rw [relabel_id, relabel_id]
+    rw [Occurrence.relabel_id, Occurrence.relabel_id]
     exact List.mem_append_left _ hl
   · rw [addLink_instances_length]
     exact Nat.lt_succ_self _
