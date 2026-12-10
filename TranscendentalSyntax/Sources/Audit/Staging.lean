@@ -124,6 +124,41 @@ noncomputable def exUnionCorrespondence {ι : Type v} {ι' : Type v'} {Φ : ι �
       | inr x => exact Clause.Variant.refl _)
     A' c'
 
+/-- **`Ex_A(Φ)` is the programme of the resolvents** of the classes of the translated programme of
+`Φ`. -/
+noncomputable def exCorrespondence {ι : Type v} {Φ : ι → Star Symbol} {A : Colour Symbol → Prop}
+    (hA : OpClosed A) {P : ι → Clause Symbol} {S : Symbol → Prop} (hP : programme Φ = P)
+    (hS : underlyingSymbols A = S) (A' : Symbol → Prop) (c' : Completion) :
+    Correspondence (programme (ex Φ A)) (fun κ => (rep P S .maximal κ).resolvent P) A' c' := by
+  subst hP hS
+  exact Correspondence.reindexVariant (Execution.toExecution hA) (Execution.ofExecution hA)
+    (Execution.ofExecution_toExecution hA) (Execution.toExecution_ofExecution hA)
+    (fun κ => (Execution.matching hA).variant κ) A' c'
+
+omit [DecidableEq Symbol] in
+theorem programme_empty : programme (empty (Symbol := Symbol)) = Empty.elim :=
+  funext fun e => e.elim
+
+/-- A programme next to nothing is the programme. -/
+def sumEmptyCorrespondence {ι : Type v} (P : ι → Clause Symbol) (A : Symbol → Prop)
+    (c : Completion) : Correspondence (Sum.elim P (Empty.elim : Empty → Clause Symbol)) P A c :=
+  Correspondence.reindex (Sum.elim id Empty.elim) Sum.inl
+    (fun | .inl _ => rfl | .inr e => e.elim)
+    (fun _ => rfl)
+    (fun | .inl _ => rfl | .inr e => e.elim)
+    A c
+
+/-- A staged programme that keeps nothing is the programme of the resolvents of the first stage. -/
+def emptyStagedCorrespondence {ι : Type v} {K : Type w} (P : ι → Clause Symbol)
+    (rp : K → Interaction ι) (A : Symbol → Prop) (c : Completion) :
+    Correspondence (Staging.staged (Empty.elim : Empty → Clause Symbol) P rp)
+      (fun k => (rp k).resolvent P) A c :=
+  Correspondence.reindex (Sum.elim Empty.elim id) Sum.inr
+    (fun | .inl e => e.elim | .inr _ => rfl)
+    (fun _ => rfl)
+    (fun | .inl e => e.elim | .inr _ => rfl)
+    A c
+
 /-- **A correspondence of first stages gives one of staged programmes**: the classes of the first
 stages correspond, with variant resolvents. -/
 noncomputable def stagedCorrespondence {ι : Type v} {ι₀ : Type v'} {ι' : Type v''}
@@ -171,6 +206,19 @@ theorem not_same_counts_of_correspondences (hU : OpClosed U) (hS : underlyingSym
   intro h'
   exact h (((Reading.Holds.of_correspondence .counts C₁).symm.trans
     ((same_ex_ex_iff hU hU .counts).mp h')).trans (Reading.Holds.of_correspondence .counts C₂))
+
+/-- **An execution with a class differs from one without**, in both readings: the translated
+programme of `X` has an accepted interaction on the underlying symbols of `U`, and that of `Y` has
+none on those of `V`. -/
+theorem not_same_of_accepted {V : Colour Symbol → Prop} (hU : OpClosed U) (hV : OpClosed V)
+    {δ : Interaction ι} (hδ : δ.Accepted (programme X) (underlyingSymbols U) .maximal)
+    (hY : ∀ δ' : Interaction ι', ¬ δ'.Accepted (programme Y) (underlyingSymbols V) .maximal)
+    (r : Reading) : ¬ Same r (ex X U) (ex Y V) := by
+  refine Same.not_of_not_entries (fun h => ?_) r
+  obtain ⟨κ', -⟩ := (same_entries_iff.mp h).1
+    (Execution.ofExecution hU (_root_.TranscendentalSyntax.Execution.mk _ _ _ δ hδ))
+  exact hY _ (_root_.TranscendentalSyntax.Execution.rep_accepted _ _ _
+    (Execution.toExecution hV κ'))
 
 end Failures
 
@@ -248,6 +296,47 @@ theorem orthogonal_roots_entries_of (hA : OpClosed A) (hS : underlyingSymbols A 
     rw [List.mem_singleton] at hρ'
     subst hρ'
     exact hv.trans hroots
+
+/-- **⊥R on counts holds** when a programme that corresponds to the union has one class, whose
+resolvent is, up to variants, `ρ`, a variant of the roots of the union over a list that names its
+clauses with terms. -/
+theorem orthogonal_roots_counts_of (hA : OpClosed A) (hS : underlyingSymbols A = S)
+    (C : Correspondence (programme (union Φ₁ Φ₂)) Q S .maximal)
+    (hone : Execution.OneClass Q S .maximal) {ρ : Clause Symbol}
+    (hρ : Execution.ResolventsAre Q S .maximal [ρ]) (L : List (ι₁ ⊕ ι₂))
+    (hL : ListsTerms (Sum.elim (programme Φ₁) (programme Φ₂)) L)
+    (hroots : Clause.Variant ρ (_root_.TranscendentalSyntax.roots
+      (Sum.elim (programme Φ₁) (programme Φ₂)) L)) :
+    Orthogonal .counts .roots A Φ₁ Φ₂ := by
+  subst hS
+  rw [orthogonal_roots_counts_iff hA]
+  have h := C.resolventsAre hρ
+  have hone' := C.symm.oneClass_iff.mp hone
+  rw [programme_union] at h hone'
+  obtain ⟨δ, hδ, hall⟩ := hone'
+  refine ⟨L, hL, δ, hδ, hall, ?_⟩
+  obtain ⟨ρ', hρ', hv⟩ := h.1 δ hδ
+  rw [List.mem_singleton] at hρ'
+  subst hρ'
+  exact hv.trans hroots
+
+/-- **⊥1 holds in both readings** when a programme that corresponds to the union has one class. -/
+theorem orthogonal_one_of_oneClass (r : Reading) (hA : OpClosed A)
+    (hS : underlyingSymbols A = S) (C : Correspondence (programme (union Φ₁ Φ₂)) Q S .maximal)
+    (h : Execution.OneClass Q S .maximal) : Orthogonal r .one A Φ₁ Φ₂ := by
+  cases r with
+  | entries => exact (orthogonal_one_entries_iff_of hA hS C).mpr h.oneResolvent
+  | counts => exact (orthogonal_one_counts_iff_of hA hS C).mpr h
+
+/-- **⊥1 fails in both readings** when a programme that corresponds to the union has neither one
+class nor one resolvent. -/
+theorem not_orthogonal_one_of (r : Reading) (hA : OpClosed A) (hS : underlyingSymbols A = S)
+    (C : Correspondence (programme (union Φ₁ Φ₂)) Q S .maximal)
+    (hc : ¬ Execution.OneClass Q S .maximal) (hr : ¬ Execution.OneResolvent Q S .maximal) :
+    ¬ Orthogonal r .one A Φ₁ Φ₂ := by
+  cases r with
+  | entries => exact fun h => hr ((orthogonal_one_entries_iff_of hA hS C).mp h)
+  | counts => exact fun h => hc ((orthogonal_one_counts_iff_of hA hS C).mp h)
 
 /-- Two listed classes whose resolvents have different lengths refute exactly one resolvent. -/
 theorem not_oneResolvent_of_lengths {K : Type w'}

@@ -41,9 +41,6 @@ open TranscendentalSyntax.Execution (Correspondence rep)
 
 /-! ## The executions -/
 
-theorem programme_empty : programme (empty (Symbol := Sym)) = Empty.elim :=
-  funext fun e => e.elim
-
 /-- `[+c] ⊎ [−c] ⊎ ∅` is `[+c] + [−c]`. -/
 def pairEmpty : Correspondence (programme (union Φpair empty)) Pair.P all .maximal :=
   Correspondence.reindex (Sum.elim id Empty.elim) Sum.inl
