@@ -28,7 +28,6 @@ The readings on sets are defined for any programme (`Execution.FiniteResolvents`
   …).
 
 The readings differ: two classes with the same resolvent count twice but give one resolvent.
-`Examples/` computes witnesses.
 
 Sources. ES2022, Definition 5.1: `Φ₁ ⊥fin_A Φ₂` when `|Ex_A(Φ₁ ⊎ Φ₂)| < ∞`, and `Φ₁ ⊥1_A Φ₂`
 when `|Ex_A(Φ₁ ⊎ Φ₂)| = 1`, where `Ex_A` is the execution on the colours `A` (Definition 2.27) and
