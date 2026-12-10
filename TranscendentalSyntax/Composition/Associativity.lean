@@ -42,7 +42,11 @@ symbols `C`.
   With `A = C`, (Sep), (L1) and (L2) give the conditions (`ConditionsHold.of_keepsPartners`), so
   (Sep), (H2) and (Inst) do (`ConditionsHold.of_keepsEachPartner`). (H2) follows from
   normalisation, every clause of the first part being the clause of an instance of an accepted
-  interaction (`inPieces_of_everyClauseInClass`).
+  interaction (`inPieces_of_everyClauseInClass`). (Sep) follows when each literal of the union
+  with a symbol of `A` has at most one partner (`AtMostOnePartner.separated`), so at most one
+  partner, normalisation and (Inst) give the conditions (`ConditionsHold.of_atMostOnePartner`).
+  At most one partner holds in the union of either bracketing when it holds in the other
+  (`AtMostOnePartner.bracketing`).
 * **Associativity under the conditions for both bracketings**: on sets
   (`sameResolvents_bracketings`), on counts under (Rig) for both (`sameCounts_bracketings`), and
   on counts when the union has finitely many classes (`sameCounts_bracketings_of_finiteClasses`).
@@ -50,7 +54,10 @@ symbols `C`.
   and exactly one class together (`oneClass_bracketings_iff`). With every stage on the same
   symbols `A`, under (Sep), (H2) and (Inst) for both bracketings:
   `sameResolvents_bracketings_of_keepsEachPartner` and
-  `sameCounts_bracketings_of_keepsEachPartner`.
+  `sameCounts_bracketings_of_keepsEachPartner`. **Item F30 restated**: under at most one partner
+  in the union, normalisation of both first parts and (Inst) for both bracketings
+  (`sameResolvents_bracketings_of_atMostOnePartner`, and on counts when the union has finitely
+  many classes, `sameCounts_bracketings_of_atMostOnePartner`).
 * **Associativity under closure**, when the symbols executed first in each bracketing are private
   to its rest: on sets with no other condition (`sameResolvents_bracketings_closed`), and on
   counts when the union has finitely many classes
@@ -77,9 +84,13 @@ Sources.
   how Corollary 4.8, items 1 and 3, subsume these results: "Colour separation with at most one
   partner supplies (Sep); locatedness supplies (Inst), hence (L1); with at most one partner and
   finite support, its renaming links give normalisation, hence (L2) by Proposition 4.15; and
-  finitely many classes supply (Rig)." The last two steps are proved here
-  (`inPieces_of_everyClauseInClass` with `ConditionsHold.of_keepsEachPartner`, and
-  `ConditionsHold.rigid_of_finiteClasses_direct`); the first two need locations and are not.
+  finitely many classes supply (Rig)." Here at most one partner alone gives (Sep): a literal with
+  partners in both parts would have two (`AtMostOnePartner.separated`). Normalisation gives (H2),
+  hence (L1) and (L2) with (Sep) and (Inst) (`inPieces_of_everyClauseInClass`,
+  `ConditionsHold.of_keepsEachPartner`). Finitely many classes of the union give (Rig)
+  (`ConditionsHold.rigid_of_finiteClasses_direct`). That locatedness gives (Inst), and that at
+  most one partner with finite support gives normalisation, are not proved: they need locations
+  and the old library's renaming links, which this library does not have.
 * The paper's Corollary 4.8 (`cor:surjection`, item F38), items 1 and 3; Proposition 4.12
   (`prop:rig-finite`, item F41), item 2; Corollary 4.13 (`cor:finite`, item F42); and
   Proposition 4.15 (`prop:instantiation`, item F43). The paper states them for its star
@@ -111,6 +122,29 @@ theorem inPieces_of_everyClauseInClass {Ψ' : ι' → Clause Symbol} {Ψ : ι �
     {A C : Symbol → Prop} (h : EveryClauseInClass Ψ A) :
     InPieces Ψ' Ψ (Execution.rep Ψ A .maximal) C :=
   fun i _ _ _ _ _ => h.exists_rep i
+
+/-- **At most one partner on `A`**: a literal of `P` with a symbol of `A` is complementary to the
+literal at one place of `P` at most, one clause and one position. -/
+def AtMostOnePartner (P : ι → Clause Symbol) (A : Symbol → Prop) : Prop :=
+  ∀ i (p : Nat) a j (q : Nat) b j' (q' : Nat) b', (P i)[p]? = some (.literal a) → A a.symbol →
+    (P j)[q]? = some (.literal b) → (P j')[q']? = some (.literal b') → a.Complementary b →
+      a.Complementary b' → j = j' ∧ q = q'
+
+/-- **At most one partner passes to a reindexing** by a one-to-one map of clauses. -/
+theorem AtMostOnePartner.of_injective {P : ι → Clause Symbol} {Q : ι' → Clause Symbol}
+    {A : Symbol → Prop} (h : AtMostOnePartner Q A) {e : ι → ι'} (he : Function.Injective e)
+    (hPQ : ∀ i, Q (e i) = P i) : AtMostOnePartner P A := by
+  intro i p a j q b j' q' b' hp hA hb hb' hab hab'
+  rw [← hPQ] at hp hb hb'
+  obtain ⟨hj, hq⟩ := h (e i) p a (e j) q b (e j') q' b' hp hA hb hb' hab hab'
+  exact ⟨he hj, hq⟩
+
+/-- **At most one partner in the union gives (Sep)**: a literal of the first part with a
+complementary literal in the first part and one in the rest would have two. -/
+theorem AtMostOnePartner.separated {Ψ' : ι' → Clause Symbol} {Ψ : ι → Clause Symbol}
+    {A : Symbol → Prop} (h : AtMostOnePartner (direct Ψ' Ψ) A) : Separated Ψ' Ψ A := by
+  rintro i p a hp hA ⟨j, q, b, hb, hab⟩ ⟨j', q', b', hb', hab'⟩
+  cases (h (.inr i) p a (.inr j) q b (.inl j') q' b' hp hA hb hb' hab hab').1
 
 variable [DecidableEq Symbol]
 
@@ -208,6 +242,14 @@ theorem of_keepsEachPartner (hsep : Separated Ψ' Ψ A)
     (fun κ => (Execution.rep_accepted Ψ A .maximal κ).admissible) hsep hin hinst
   of_keepsPartners hsep h.1 h.2
 
+/-- **With `A = C`, at most one partner in the union, normalisation and (Inst) give the
+conditions**: at most one partner gives (Sep) (`AtMostOnePartner.separated`), and normalisation
+gives (H2) (`inPieces_of_everyClauseInClass`). -/
+theorem of_atMostOnePartner (h : AtMostOnePartner (direct Ψ' Ψ) A)
+    (hnorm : EveryClauseInClass Ψ A)
+    (hinst : KeepsEachPartner Ψ' Ψ (Execution.rep Ψ A .maximal) A) : ConditionsHold Ψ' Ψ A A :=
+  of_keepsEachPartner h.separated (inPieces_of_everyClauseInClass hnorm) hinst
+
 end ConditionsHold
 
 end Conditions
@@ -239,6 +281,17 @@ theorem sameCounts_unions (Φ₁ : ι₁ → Clause Symbol) (Φ₂ : ι₂ → C
     E.execution_surjective, fun κ => (E.resolvent_execution κ).symm⟩
 
 variable {Φ₁ : ι₁ → Clause Symbol} {Φ₂ : ι₂ → Clause Symbol} {Φ₃ : ι₃ → Clause Symbol}
+
+omit [DecidableEq Symbol] in
+/-- **At most one partner holds in both unions together**: it passes from the union of the right
+bracketing to that of the left one. -/
+theorem AtMostOnePartner.bracketing {A : Symbol → Prop}
+    (h : AtMostOnePartner (direct Φ₁ (Sum.elim Φ₂ Φ₃)) A) :
+    AtMostOnePartner (direct Φ₃ (Sum.elim Φ₁ Φ₂)) A := by
+  refine h.of_injective
+    (e := Sum.elim (fun i => .inr (.inr i)) (Sum.elim Sum.inl fun i => .inr (.inl i)))
+    ?_ (by rintro (i | i | i) <;> rfl)
+  rintro (x | x | x) (y | y | y) hxy <;> simp_all
 
 /-! #### Associativity from faithfulness -/
 
@@ -415,6 +468,42 @@ theorem sameCounts_bracketings_of_keepsEachPartner
       (staged Φ₃ (Sum.elim Φ₁ Φ₂) (Execution.rep (Sum.elim Φ₁ Φ₂) A .maximal)) A .maximal :=
   sameCounts_bracketings_of_finiteClasses (.of_keepsEachPartner hsepR hinR hinstR)
     (.of_keepsEachPartner hsepL hinL hinstL) hU
+
+/-- **Item F30 restated, on sets.** With every stage on the same symbols `A`: if each literal of
+the union with a symbol of `A` has at most one partner, the first part of each bracketing is
+normalising (every clause in some class), and (Inst) holds for both bracketings, the staged
+executions of the two bracketings have the same resolvents. -/
+theorem sameResolvents_bracketings_of_atMostOnePartner
+    (h : AtMostOnePartner (direct Φ₁ (Sum.elim Φ₂ Φ₃)) A)
+    (hnormR : EveryClauseInClass (Sum.elim Φ₂ Φ₃) A)
+    (hinstR :
+      KeepsEachPartner Φ₁ (Sum.elim Φ₂ Φ₃) (Execution.rep (Sum.elim Φ₂ Φ₃) A .maximal) A)
+    (hnormL : EveryClauseInClass (Sum.elim Φ₁ Φ₂) A)
+    (hinstL :
+      KeepsEachPartner Φ₃ (Sum.elim Φ₁ Φ₂) (Execution.rep (Sum.elim Φ₁ Φ₂) A .maximal) A) :
+    Execution.SameResolvents
+      (staged Φ₁ (Sum.elim Φ₂ Φ₃) (Execution.rep (Sum.elim Φ₂ Φ₃) A .maximal)) A .maximal
+      (staged Φ₃ (Sum.elim Φ₁ Φ₂) (Execution.rep (Sum.elim Φ₁ Φ₂) A .maximal)) A .maximal :=
+  sameResolvents_bracketings (.of_atMostOnePartner h hnormR hinstR)
+    (.of_atMostOnePartner h.bracketing hnormL hinstL)
+
+/-- **Item F30 restated, on counts.** Under the hypotheses of
+`sameResolvents_bracketings_of_atMostOnePartner`, when the union has finitely many classes, the
+staged executions of the two bracketings have the same counts. -/
+theorem sameCounts_bracketings_of_atMostOnePartner
+    (h : AtMostOnePartner (direct Φ₁ (Sum.elim Φ₂ Φ₃)) A)
+    (hnormR : EveryClauseInClass (Sum.elim Φ₂ Φ₃) A)
+    (hinstR :
+      KeepsEachPartner Φ₁ (Sum.elim Φ₂ Φ₃) (Execution.rep (Sum.elim Φ₂ Φ₃) A .maximal) A)
+    (hnormL : EveryClauseInClass (Sum.elim Φ₁ Φ₂) A)
+    (hinstL :
+      KeepsEachPartner Φ₃ (Sum.elim Φ₁ Φ₂) (Execution.rep (Sum.elim Φ₁ Φ₂) A .maximal) A)
+    (hU : Execution.FiniteClasses (direct Φ₁ (Sum.elim Φ₂ Φ₃)) A .maximal) :
+    Execution.SameCounts
+      (staged Φ₁ (Sum.elim Φ₂ Φ₃) (Execution.rep (Sum.elim Φ₂ Φ₃) A .maximal)) A .maximal
+      (staged Φ₃ (Sum.elim Φ₁ Φ₂) (Execution.rep (Sum.elim Φ₁ Φ₂) A .maximal)) A .maximal :=
+  sameCounts_bracketings_of_finiteClasses (.of_atMostOnePartner h hnormR hinstR)
+    (.of_atMostOnePartner h.bracketing hnormL hinstL) hU
 
 end Maximal
 
