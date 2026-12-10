@@ -23,6 +23,7 @@ import TranscendentalSyntax.Examples.Loop
 import TranscendentalSyntax.Sources.MLL
 import TranscendentalSyntax.Sources.RankedTerms
 import TranscendentalSyntax.Sources.ES2022
+import TranscendentalSyntax.Sources.Correspondence
 import TranscendentalSyntax.BinaryUnifierCorrespondence
 import TranscendentalSyntax.Syntax
 import TranscendentalSyntax.ConstellationIdentity
