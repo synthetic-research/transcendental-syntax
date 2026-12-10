@@ -155,8 +155,10 @@ theorem innerAdjacent_map_of_iso (O : Outer B) (P : Outer D)
   apply (innerAdjacent_iff_private P A hP _ _).mpr
   refine ⟨Family.Map.portMap X f.familyIso.forward a,
     Family.Map.portMap X f.familyIso.forward b, f.privateLink_map hab, ?_, ?_⟩
-  · rw [decodedVertex_of_port, ha]
-  · rw [decodedVertex_of_port, hb]
+  · exact (decodedVertex_of_port (B := B) (D := D) f.familyIso.forward a).trans
+      (congrArg (Family.BlockMap.decodedVertex f.familyIso.forward) ha)
+  · exact (decodedVertex_of_port (B := B) (D := D) f.familyIso.forward b).trans
+      (congrArg (Family.BlockMap.decodedVertex f.familyIso.forward) hb)
 
 /-- The forced outer block assignment of an expanded matching arrow. -/
 def isoBlock (O : Outer B) (P : Outer D) (f : Iso (expand O) (expand P))
