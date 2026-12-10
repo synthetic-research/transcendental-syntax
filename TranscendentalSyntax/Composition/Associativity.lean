@@ -58,7 +58,8 @@ symbols `C`.
   `sameCounts_bracketings_of_keepsEachPartner`. **Item F30 restated**: under at most one partner
   in the union, normalisation of both first parts and (Inst) for both bracketings
   (`sameResolvents_bracketings_of_atMostOnePartner`, and on counts when the union has finitely
-  many classes, `sameCounts_bracketings_of_atMostOnePartner`).
+  many classes, `sameCounts_bracketings_of_atMostOnePartner`). Item F30 with the old library's
+  hypothesis, a located linear union, is in `Composition/Locations.lean`.
 * **Associativity under closure**, when the symbols executed first in each bracketing are private
   to its rest: on sets with no other condition (`sameResolvents_bracketings_closed`), and on
   counts when the union has finitely many classes
@@ -80,18 +81,18 @@ Sources.
   colour-separated linear pairs, `Locations.LinearPair.executionAssoc_entries` on sets and
   `Locations.LinearPair.executionAssoc_presentationEquivalent` on counts when the union has
   finitely many classes, with every stage on one selection. Its hypothesis,
-  `Locations.LinearPair` on the union, is stated with locations, which this library does not
-  have. The paper's subsection on the relation to the library (`sec:library-relation`) sketches
-  how Corollary 4.8, items 1 and 3, subsume these results: "Colour separation with at most one
-  partner supplies (Sep); locatedness supplies (Inst), hence (L1); with at most one partner and
-  finite support, its renaming links give normalisation, hence (L2) by Proposition 4.15; and
-  finitely many classes supply (Rig)." Here at most one partner alone gives (Sep): a literal with
-  partners in both parts would have two (`AtMostOnePartner.separated`). Normalisation gives (H2),
-  hence (L1) and (L2) with (Sep) and (Inst) (`inPieces_of_everyClauseInClass`,
-  `ConditionsHold.of_keepsEachPartner`). Finitely many classes of the union give (Rig)
-  (`ConditionsHold.rigid_of_finiteClasses_direct`). That locatedness gives (Inst), and that at
-  most one partner with finite support gives normalisation, are not proved: they need locations
-  and the old library's renaming links, which this library does not have.
+  `Locations.LinearPair` on the union, is `LocatedLinear` in `Composition/Locations.lean`, which
+  proves item F30 under it. The paper's subsection on the relation to the library
+  (`sec:library-relation`) sketches how Corollary 4.8, items 1 and 3, subsume these results:
+  "Colour separation with at most one partner supplies (Sep); locatedness supplies (Inst), hence
+  (L1); with at most one partner and finite support, its renaming links give normalisation, hence
+  (L2) by Proposition 4.15; and finitely many classes supply (Rig)." Here at most one partner
+  alone gives (Sep): a literal with partners in both parts would have two
+  (`AtMostOnePartner.separated`). Normalisation gives (H2), hence (L1) and (L2) with (Sep) and
+  (Inst) (`inPieces_of_everyClauseInClass`, `ConditionsHold.of_keepsEachPartner`). Finitely many
+  classes of the union give (Rig) (`ConditionsHold.rigid_of_finiteClasses_direct`). That
+  locatedness gives (Inst), and that at most one partner, locatedness and finitely many clauses
+  give normalisation, are proved in `Composition/Locations.lean`.
 * The paper's Corollary 4.8 (`cor:surjection`, item F38), items 1 and 3; Proposition 4.12
   (`prop:rig-finite`, item F41), item 2; Corollary 4.13 (`cor:finite`, item F42); and
   Proposition 4.15 (`prop:instantiation`, item F43). The paper states them for its star
