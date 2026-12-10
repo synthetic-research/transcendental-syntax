@@ -34,6 +34,7 @@ import TranscendentalSyntax.Composition.Hiding.Union
 import TranscendentalSyntax.Composition.Hiding.Adequacy
 import TranscendentalSyntax.Composition.Hiding.Algebra
 import TranscendentalSyntax.Composition.Hiding.PreExecution
+import TranscendentalSyntax.Composition.Hiding.Rigidity
 import TranscendentalSyntax.Examples.EnrichedLabels
 import TranscendentalSyntax.Composition.Conditions
 import TranscendentalSyntax.Composition.Blocks
