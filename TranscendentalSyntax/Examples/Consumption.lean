@@ -21,10 +21,11 @@ interaction isomorphic to one of them, and the resolvent of each.
     on sets: `[−c]` is a resolvent of the staged execution and of no class of the union
     (`TripleA.right_unfaithful`).
   * Left bracketing: `[−c] + [+c] + [−c]` executes first; up to the order of its clauses it is
-    `Three`, with two classes, both with resolvent `[]`. The staged programme corresponds to `G + [] + []`
-    (`TripleA.LeftStaged.staged`), which has three classes, with resolvents `G`, `[]` and `[]`
-    (`TripleA.LeftStaged.listing`). These classes correspond to those of the union, with the
-    same resolvents, so the left bracketing is faithful on counts (`TripleA.left_faithful`).
+    `Three`, with two classes, both with resolvent `[]`. The staged programme corresponds to
+    `G + [] + []` (`TripleA.LeftStaged.staged`), which has three classes, with resolvents `G`,
+    `[]` and `[]` (`TripleA.LeftStaged.listing`). These classes correspond to those of the union,
+    with the same resolvents, so the left bracketing is faithful on counts
+    (`TripleA.left_faithful`).
 
 The theorems compare the direct and the staged programmes of `Composition/Staging.lean`
 (`Staging.direct`, and `Staging.staged` with the representatives the execution of the first stage
