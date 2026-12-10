@@ -2,6 +2,7 @@ import TranscendentalSyntax.Terms.TotalExecutableUnifier
 import TranscendentalSyntax.Terms.UnificationStableStatus
 import TranscendentalSyntax.Terms.Lists
 import TranscendentalSyntax.Terms.StagedUnification
+import TranscendentalSyntax.Terms.PrincipalRenaming
 import TranscendentalSyntax.Interactions.Literals
 import TranscendentalSyntax.Interactions.Variants
 import TranscendentalSyntax.Interactions.Interaction
@@ -42,6 +43,7 @@ import TranscendentalSyntax.Composition.Blocks
 import TranscendentalSyntax.Composition.Contraction
 import TranscendentalSyntax.Composition.Completeness
 import TranscendentalSyntax.Composition.Surjection
+import TranscendentalSyntax.Composition.Instantiation
 import TranscendentalSyntax.Composition.Hiding.Enriched
 import TranscendentalSyntax.Composition.Hiding.Embedding
 import TranscendentalSyntax.Composition.Hiding.Union
