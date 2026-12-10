@@ -25,7 +25,9 @@ selected in the final execution.
 
 Source: the paper's Example `ex:enriched`, item 1 (F48), and its Figure `fig:labels`. As in the
 paper's appendix, `Exh_P(Ψ)` is given as the paper computes it by hand: its computation from
-`Ψ` is not proved here, and neither is the paper's comparison `Ex(Ψ ⊎ T) = {[d]}`.
+`Ψ` is not proved here. The paper's comparison `Ex(Ψ ⊎ T) = {[d]}` is proved, for the same
+clauses over that module's symbols, by `Examples.Eligibility.direct_maximal` and
+`Examples.Eligibility.resolvent_direct_d`.
 -/
 
 namespace TranscendentalSyntax

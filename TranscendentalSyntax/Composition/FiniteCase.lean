@@ -68,8 +68,9 @@ paper states its results for its star bracketing, structural maximality on all s
 closure, none of (Sep), (L1) and (L2) is assumed: privacy of the first-stage symbols replaces them,
 and the second stage may select more symbols than the first.
 
-Not proved here: §4.2, item 3 also says that expansion has finitely many staged classes over each
-direct class. That is the paper's Proposition 4.10 (`prop:split`), item 2.
+§4.2, item 3 also says that expansion has finitely many staged classes over each direct class.
+That is the paper's Proposition 4.10 (`prop:split`), item 2, proved in `Composition/Fibres.lean`
+(`exists_list_of_expandMaximal_eq`, `exists_list_of_expandClosed_eq`).
 -/
 
 namespace TranscendentalSyntax
