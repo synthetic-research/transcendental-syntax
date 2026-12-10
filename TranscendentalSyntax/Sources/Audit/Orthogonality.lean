@@ -303,7 +303,7 @@ theorem programme_union {ι₁ : Type v₁} {ι₂ : Type v₂} (Φ₁ : ι₁ �
 
 section Library
 
-variable [DecidableEq Symbol] {ι₁ : Type v} {ι₂ : Type v}
+variable [DecidableEq Symbol] {ι₁ : Type v₁} {ι₂ : Type v₂}
 
 variable {Φ₁ : ι₁ → Star Symbol} {Φ₂ : ι₂ → Star Symbol} {A : Colour Symbol → Prop}
 
