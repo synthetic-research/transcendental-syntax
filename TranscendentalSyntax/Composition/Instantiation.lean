@@ -35,6 +35,9 @@ The conditions:
   symbol of `A` complementary to a literal of `Ψ`.
 * `Ground Ψ`: `Ψ` has no variables, that is, every substitution fixes each of its items.
 
+The paper's (Sep) is `Separated Ψ' Ψ A` (`Composition/Conditions.lean`), on the literals with a
+symbol of `A`.
+
 Proved here, for pieces admissible on `A`:
 
 * **Proposition 4.15** (`prop:instantiation`, item F43 of the paper's appendix on Lean
