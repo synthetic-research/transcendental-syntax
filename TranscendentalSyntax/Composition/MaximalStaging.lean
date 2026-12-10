@@ -180,9 +180,10 @@ variable (Ψ' : ι' → Clause Symbol) (Ψ : ι → Clause Symbol) [DecidableEq 
 
 /-- **(L1\*)**. Let `u` be the `p`-th unlinked occurrence of a piece, holding a literal `r` with a
 symbol of `C` that is complementary to a literal of the direct programme. Then the `p`-th item of
-the piece's resolvent is a literal complementary to a literal of the staged programme. In the
-paper's words: if the template `r` of a free port of `δ_κ` is dual to some ray of `Ψ' ⊎ Ψ`, then
-`u_κ(r)` is dual to some ray of `Ψ' ⊎ Ex(Ψ)`. -/
+the piece's resolvent is a literal complementary to a literal of the staged programme. This is
+not a condition of the paper. Its (L1) (Definition 4.3) reads, in its words: "if the template `r`
+of a free port of `δ_κ` is dual to some ray of `Ψ'`, then `u_κ(r)` is dual to some ray of `Ψ'`";
+(L1\*) reads `Ψ' ⊎ Ψ` for the first `Ψ'` and `Ψ' ⊎ Ex(Ψ)` for the second. -/
 def KeepsDirectPartners (rep : K → Interaction ι) (C : Symbol → Prop) : Prop :=
   ∀ k (p : Nat) u r a, ((rep k).unlinked Ψ)[p]? = some u → (rep k).literal Ψ u = some r →
     ((rep k).resolvent Ψ)[p]? = some (.literal a) → C r.symbol →

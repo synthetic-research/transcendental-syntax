@@ -59,6 +59,7 @@ import TranscendentalSyntax.Composition.Hiding.Algebra
 import TranscendentalSyntax.Composition.Hiding.PreExecution
 import TranscendentalSyntax.Composition.Hiding.Rigidity
 import TranscendentalSyntax.Examples.EnrichedLabels
+import TranscendentalSyntax.Examples.OnlyRenames
 import TranscendentalSyntax.Composition.Injectivity
 import TranscendentalSyntax.Composition.Counting
 import TranscendentalSyntax.Composition.Rigidity
