@@ -13,7 +13,10 @@ it to its partners there.
   with resolvent `[]` (`Examples.Pair`), and the staged programme corresponds to the explicit
   programme `[−c] + [+c] + []` (`OnCounts.Staged.staged`), which has two classes, both with
   resolvent `[]` (`OnCounts.Staged.listing`). So the direct and the staged execution are equal on
-  sets and not on counts (`OnCounts.sameSets`, `OnCounts.not_sameCounts`).
+  sets and not on counts (`OnCounts.sameSets`, `OnCounts.not_sameCounts`). The left bracketing
+  executes the union first, then nothing: its staged programme corresponds to four empty clauses
+  (`OnCounts.LeftStaged.staged`), with four classes (`OnCounts.LeftStaged.listing`), so the two
+  bracketings differ on counts and associativity fails (`OnCounts.bracketings_differ`).
 * **On sets.** With `Ψ = [+c, d] + [−c]` and `Ψ' = [−c, a] + [+c]`, the union has four classes,
   with resolvents `[d]`, `[d, a]`, `[]` and `[a]` (`OnSets.Union.listing`,
   `OnSets.Union.resolventsAre`).
@@ -307,6 +310,47 @@ theorem not_sameCounts :
   (Union.listing.transfer direct).not_sameCounts (Staged.listing.transfer Staged.staged) fun g =>
     not_injective_of_three g (a₁ := .p₁n₁) (a₂ := .p₁n₂) (a₃ := .p₂n₁) (by decide) (by decide)
       (by decide) fun x y z => by cases x <;> cases y <;> cases z <;> simp
+
+/-! #### The left bracketing of `𝒜'`: the union first, then nothing -/
+
+namespace LeftStaged
+
+/-- The explicit staged programme of the left bracketing: one empty clause for each class of the
+union `[−c] + [+c] + [+c] + [−c]`, next to the empty programme. -/
+def Q : Empty ⊕ Union.Cls → Clause Sym :=
+  Sum.elim Empty.elim (fun _ => [])
+
+/-- The staged programme of the left bracketing, nothing next to the execution of the union,
+corresponds to `Q`. -/
+noncomputable def staged :
+    Correspondence (Staging.staged Empty.elim Union.P (rep Union.P all .maximal)) Q all .maximal :=
+  Union.listing.stagedCorrespondence Empty.elim (fun _ => [])
+    (fun k => by
+      show Clause.Variant ((Union.classes k).resolvent Union.P) []
+      rw [Union.resolvent]
+      exact Clause.Variant.refl _)
+    all .maximal
+
+theorem noPartner (i : Empty ⊕ Union.Cls) (k : Nat) (a : Literal Sym)
+    (hk : (Q i)[k]? = some (.literal a)) : ¬ HasPartner Q a := by
+  cases i with
+  | inl e => exact e.elim
+  | inr _ => simp [Q] at hk
+
+/-- **Four classes**, one for each class of the union. -/
+def listing : Listing Q all .maximal (Empty ⊕ Union.Cls) :=
+  lonelyListing noPartner
+
+end LeftStaged
+
+/-- **Associativity fails**: the left bracketing of `𝒜'` has four classes and the right one two. -/
+theorem bracketings_differ :
+    ¬ SameCounts (Staging.staged Empty.elim Union.P (rep Union.P all .maximal)) all .maximal
+      (Staging.staged Pair.P Pair.P (rep Pair.P all .maximal)) all .maximal :=
+  (LeftStaged.listing.transfer LeftStaged.staged).not_sameCounts
+    (Staged.listing.transfer Staged.staged) fun g =>
+      not_injective_of_three g (a₁ := .inr .p₁n₁) (a₂ := .inr .p₁n₂) (a₃ := .inr .p₂n₁)
+        (by simp) (by simp) (by simp) fun x y z => by cases x <;> cases y <;> cases z <;> simp
 
 end OnCounts
 

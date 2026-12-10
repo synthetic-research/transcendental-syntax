@@ -26,6 +26,8 @@ interaction isomorphic to one of them, and the resolvent of each.
     `[]` and `[]` (`TripleA.LeftStaged.listing`). These classes correspond to those of the union,
     with the same resolvents, so the left bracketing is faithful on counts
     (`TripleA.left_faithful`).
+  * So the two bracketings differ on sets, and associativity fails
+    (`TripleA.bracketings_differ`).
 
 * **Lost eligibility by consumption** (`Consumed`): `[−c]` next to `[+c] + [−c]`, the right
   bracketing of 𝒜 without `G`. The direct programme is `Three` up to the order of its clauses
@@ -769,6 +771,14 @@ theorem left_faithful :
           ((Union.classes k).resolvent Union.P)
         rw [LeftStaged.resolvent, Union.resolvent]
         exact Clause.Variant.refl _)
+
+/-- **Associativity fails**: the two bracketings of the triple differ on sets. -/
+theorem bracketings_differ :
+    ¬ SameSets
+      (Staging.staged (fun _ : Unit => [neg .c]) Right.P (rep Right.P all .maximal)) all .maximal
+      (Staging.staged (fun _ : Unit => G) Three.P (rep Three.P all .maximal)) all .maximal :=
+  fun h => right_unfaithful <| h.trans <| left_faithful.sameSets.symm.trans <|
+    directLeft.sameSets.trans directRight.sameSets.symm
 
 end TripleA
 

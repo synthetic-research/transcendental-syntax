@@ -21,6 +21,10 @@ the right bracketing of `ℬ = ([−e], K, G)`: `Ψ = K + G` executes first and 
 * So the direct and the staged execution differ on sets: `[−e]` is a resolvent of the staged
   execution and of no class of the direct one (`DropOut.not_sameSets`). The direct programme of
   `Composition/Staging.lean` is the union up to the order of its clauses (`DropOut.direct`).
+* The left bracketing executes `[−e] + K` first. It has no class (`DropOut.Left.not_accepted`), so
+  the staged programme corresponds to `G` alone (`DropOut.LeftStaged.staged`), with one class
+  (`DropOut.LeftStaged.listing`). The two bracketings differ on sets, and associativity fails
+  (`DropOut.bracketings_differ`).
 
 Sources. The paper's Example 3.5(2) (`ex:eligibility`, drop-out): "`Ψ = K ⊎ G` and `Ψ' = [−e]`.
 By Lemma 3.3, `K` lies in no class, so `Ex(Ψ) = G` and `S = {[−e], G}`. In the union, the only
@@ -302,6 +306,118 @@ theorem not_sameSets :
   rw [Union.resolvent] at h₂
   have hlen := (h₁.symm.trans (hv.trans h₂)).length_eq
   simp [Staged.res, TripleA.G] at hlen
+
+/-! ### The left bracketing of `ℬ`: `[−e] + K` first, then `G` -/
+
+namespace Left
+
+/-- `[−e] + K`. -/
+inductive Idx where
+  | ne
+  | k
+  deriving DecidableEq, Repr
+
+/-- The programme executed first in the left bracketing. -/
+def P : Idx → Clause Sym
+  | .ne => [neg .e]
+  | .k => K
+
+/-- **`K` is stuck** (Lemma 3.3): no accepted interaction has an instance of it. -/
+theorem not_mem_k {δ : Interaction Idx} (h : δ.Accepted P all .maximal) : Idx.k ∉ δ.instances :=
+  fun hk => stuckClause_not_mem_instances_maximal (by decide) trivial
+    (only_k fun i => by cases i <;> simp [P]) h.admissible h.complete _ hk rfl
+
+theorem linkableAt {δ : Interaction Idx} (hk : Idx.k ∉ δ.instances) :
+    LinkableAt (fun _ => 0) P all δ := by
+  intro i hi k a hka _ _
+  cases i
+  · rcases k with _ | k
+    · rfl
+    · simp [P] at hka
+  · exact absurd hi hk
+
+/-- **No class**: `[−e]` needs the `+e` of `K`, which is stuck. -/
+theorem not_accepted (δ : Interaction Idx) : ¬ δ.Accepted P all .maximal := by
+  intro h
+  rcases h.admissible.single_or_pair _ (linkableAt (not_mem_k h)) with
+    ⟨i, rfl⟩ | ⟨i, j, a, b, -, ha, hb, -, hab⟩
+  · cases i
+    · exact single_not_accepted (k := 0) rfl (requires_lit (s := .e) (by decide)
+        (j := Idx.k) (k := 3) rfl) h
+    · exact not_mem_k h (List.mem_singleton_self _)
+  · cases i <;> cases j <;> simp [P, K, pos, neg] at ha hb <;> subst ha hb <;>
+      simp [lit_complementary_iff] at hab
+
+/-- The execution of `[−e] + K` has no class. -/
+def listing : Listing P all .maximal Empty where
+  classes e := e.elim
+  accepted e := e.elim
+  distinct e := e.elim
+  exhaustive δ h := absurd h (not_accepted δ)
+
+end Left
+
+namespace LeftStaged
+
+/-- The explicit staged programme of the left bracketing: `G`, and no clause for the execution of
+`[−e] + K`. -/
+def Q : Unit ⊕ Empty → Clause Sym :=
+  Sum.elim (fun _ => TripleA.G) Empty.elim
+
+/-- The staged programme of the left bracketing, `G` next to the execution of `[−e] + K`,
+corresponds to `Q`. -/
+noncomputable def staged :
+    Correspondence (Staging.staged (fun _ : Unit => TripleA.G) Left.P (rep Left.P all .maximal))
+      Q all .maximal :=
+  Left.listing.stagedCorrespondence (fun _ => TripleA.G) Empty.elim (fun e => e.elim) all .maximal
+
+theorem ground (i : Unit ⊕ Empty) (ρ : Nat → Term Sym) : (Q i).subst ρ = Q i := by
+  cases i with
+  | inl u => rfl
+  | inr e => exact e.elim
+
+theorem noPartner (i : Unit ⊕ Empty) (k : Nat) (a : Literal Sym)
+    (hk : (Q i)[k]? = some (.literal a)) : ¬ HasPartner Q a :=
+  no_partner [lit .pos .b, lit .pos .b']
+    (fun i => by
+      cases i with
+      | inl u =>
+        cases u
+        decide
+      | inr e => exact e.elim)
+    (by decide) hk
+
+/-- **One class**, `G` alone. -/
+def listing : Listing Q all .maximal (Unit ⊕ Empty) :=
+  lonelyListing noPartner
+
+theorem resolvent : (single (Sum.inl () : Unit ⊕ Empty)).resolvent Q = TripleA.G := by
+  rw [resolvent_eq_of_ground ground]
+  rfl
+
+end LeftStaged
+
+/-- **Associativity fails**: `[−e]` is a resolvent of the right bracketing of `ℬ`, and the left
+bracketing has the resolvent `G` only. -/
+theorem bracketings_differ :
+    ¬ SameSets
+      (Staging.staged (fun _ : Unit => [neg .e]) First.P (rep First.P all .maximal)) all .maximal
+      (Staging.staged (fun _ : Unit => TripleA.G) Left.P (rep Left.P all .maximal)) all
+      .maximal := by
+  rintro ⟨h, -⟩
+  obtain ⟨δ, hδ, hv⟩ := h _ ((Staged.listing.transfer Staged.staged).accepted .lone)
+  have h₁ := Staged.listing.resolvent_transfer Staged.staged .lone
+  rw [show Staged.listing.classes .lone = Staged.classes .lone from rfl,
+    Staged.resolvent] at h₁
+  obtain ⟨k, ⟨e⟩⟩ := (LeftStaged.listing.transfer LeftStaged.staged).exhaustive δ hδ
+  have h₂ := (e.resolvent_variant _).trans
+    (LeftStaged.listing.resolvent_transfer LeftStaged.staged k)
+  rcases k with ⟨⟩ | k
+  · rw [show LeftStaged.listing.classes (.inl ()) = single (.inl ()) from rfl,
+      LeftStaged.resolvent] at h₂
+    have hlen := (h₁.symm.trans (hv.trans h₂)).length_eq
+    simp [Staged.res, TripleA.G] at hlen
+  · exact k.elim
 
 end DropOut
 
