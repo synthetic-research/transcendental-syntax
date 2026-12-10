@@ -78,7 +78,11 @@ def encoding : {n : Nat} → (s : Fin n → Nat) → Encoding s
             apply Fin.ext
             simp
           simp only [enc, Fin.cases_succ, dec, hnot, dite_false]
-          simp only [he, b.decode_encode]
+          change (let p := b.decode (⟨s 0 + (b.encode ⟨k, j⟩).val - s 0, by
+            have := (b.encode ⟨k, j⟩).isLt
+            omega⟩ : Fin (total (fun i : Fin n => s i.succ)))
+            ; (⟨p.1.succ, p.2⟩ : Leaf s)) = ⟨k.succ, j⟩
+          rw [he, b.decode_encode]
       · intro j
         by_cases h : j.val < s 0
         · apply Fin.ext
@@ -125,7 +129,9 @@ theorem flatten_template_encode (B : Fin n → Family C)
     (p : BlockIndex.Leaf (fun i => (B i).size)) :
     (flatten B).template ((BlockIndex.encoding (fun i => (B i).size)).encode p) =
       (B p.1).template p.2 := by
-  unfold flatten
+  change (let q := (BlockIndex.encoding (fun i => (B i).size)).decode
+    ((BlockIndex.encoding (fun i => (B i).size)).encode p)
+    ; (B q.1).template q.2) = (B p.1).template p.2
   rw [(BlockIndex.encoding (fun i => (B i).size)).decode_encode]
 
 end Family
