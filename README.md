@@ -34,6 +34,7 @@ Each module's header states what it proves and under which hypotheses. `Terms/` 
 
 - **The paper's results.** The paper *Compositionality and Information Loss in Stellar Resolution* cites 50 Lean declarations, F1–F50 of its appendix, by their names at the archive tag below. [`docs/reconstruction.md`, §4.1](docs/reconstruction.md#41-the-papers-results) groups them and names the directory where each group's statements are proved again. What is rebuilt is their statements, not the declarations: one general theorem may replace several of them. The statements of ES2022 and Eng's thesis that fail belong to `Sources/`.
 - **The closure results.** [`docs/reconstruction.md`, §4.2](docs/reconstruction.md#42-the-closure-results) lists six results about closure: structural maximality as closure on the required literals, staging under closure, counting under closure, the failure of ⊥R under staging, witness symmetry under closure, and the agreement of closure and structural maximality on ES2022's MLL vehicles and tests. They belong to `Execution/`, `Composition/` and `Testing/`, and the design records the failure of ⊥R in `Sources/` (§6, decision 4).
+- **The results map.** Every item F1–F50 and every closure result is proved. [`docs/results-map.md`](docs/results-map.md) has a row for each: the paper's statement, the modules that prove it, and their main declarations. [`docs/reconstruction.md`, §4.5](docs/reconstruction.md#45-beyond-the-appendix-and-what-is-not-proved) lists what is proved beyond the paper's appendix and what is not proved.
 
 ## The archive
 

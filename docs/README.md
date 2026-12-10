@@ -1,12 +1,13 @@
 # Documents
 
-The design of the library, and readings of its sources. The other documents that were here describe the old library: its ledgers, plans, study notes and phase reports. They are kept at the archive tag [`pre-reconstruction`](https://github.com/synthetic-research/transcendental-syntax/tree/pre-reconstruction/docs), with the code they describe.
+The design of the library, the map of where its results are proved, and readings of its sources. The other documents that were here describe the old library: its ledgers, plans, study notes and phase reports. They are kept at the archive tag [`pre-reconstruction`](https://github.com/synthetic-research/transcendental-syntax/tree/pre-reconstruction/docs), with the code they describe.
 
 ## The library
 
 | Document | Contents |
 | --- | --- |
-| [Reconstruction](reconstruction.md) | The design approved on 9 December 2026: rebuild the library in plain mathematical language before the paper is rewritten. It covers the objects (terms, literals, clauses, interactions, completion, execution, composition, observations), the vocabulary, what is rebuilt, how the change happens, the decisions it records and the final layout. Its §4.1 places the paper's results F1–F50 by group and directory, and its §4.2 lists the closure results. |
+| [Reconstruction](reconstruction.md) | The design approved on 9 December 2026: rebuild the library in plain mathematical language before the paper is rewritten. It covers the objects (terms, literals, clauses, interactions, completion, execution, composition, observations), the vocabulary, what is rebuilt, how the change happens, the decisions it records and the final layout. Its §4.1 places the paper's results F1–F50 by group and directory, its §4.2 lists the closure results, and its §4.5 says what is proved beyond the paper's appendix and what is not proved. |
+| [Results map](results-map.md) | Where each result is proved: one row for each item F1–F50 of the paper's appendix on Lean declarations and for each closure result of the design's §4.2, with the paper's statement, the modules that prove it and their main declarations. |
 
 ## Readings of the sources
 
