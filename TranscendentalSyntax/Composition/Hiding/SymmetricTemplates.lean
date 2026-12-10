@@ -67,6 +67,16 @@ structure Groupoid (C : Type u) where
 
 namespace Groupoid
 
+private theorem discreteHom_eq {C : Type u} {c d : C}
+    (a b : {x : Unit // c = d}) : a = b := by
+  cases a with
+  | mk x hx =>
+    cases b with
+    | mk y hy =>
+      cases x
+      cases y
+      rfl
+
 /-- The discrete groupoid preserves the identity of indices, even when
 distinct indices carry equal decorated clauses. -/
 def discrete (C : Type u) : Groupoid.{u, 0} C where
@@ -74,16 +84,16 @@ def discrete (C : Type u) : Groupoid.{u, 0} C where
   id _ := ⟨(), rfl⟩
   comp h k := ⟨(), h.property.trans k.property⟩
   inv h := ⟨(), h.property.symm⟩
-  id_comp _ := Subsingleton.elim _ _
-  comp_id _ := Subsingleton.elim _ _
-  assoc _ _ _ := Subsingleton.elim _ _
-  comp_inv _ := Subsingleton.elim _ _
-  inv_comp _ := Subsingleton.elim _ _
+  id_comp _ := discreteHom_eq _ _
+  comp_id _ := discreteHom_eq _ _
+  assoc _ _ _ := discreteHom_eq _ _
+  comp_inv _ := discreteHom_eq _ _
+  inv_comp _ := discreteHom_eq _ _
   finite_hom c d := by
     classical
     by_cases h : c = d
     · refine ⟨[⟨(), h⟩], fun k => ?_⟩
-      exact List.mem_singleton.mpr (Subsingleton.elim _ _)
+      exact List.mem_singleton.mpr (discreteHom_eq _ _)
     · exact ⟨[], fun k => (h k.property).elim⟩
 
 end Groupoid
@@ -183,7 +193,7 @@ def ofEnriched {C : Type u} {Symbol : Type v}
 theorem ofEnriched_locallyFree {C : Type u} {Symbol : Type v}
     (X : EnrichedObject C Symbol) : (ofEnriched X).LocallyFree := by
   intro c h p _
-  exact Subsingleton.elim _ _
+  exact Groupoid.discreteHom_eq _ _
 
 end Symmetric
 
