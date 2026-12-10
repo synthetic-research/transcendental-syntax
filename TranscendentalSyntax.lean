@@ -91,6 +91,7 @@ import TranscendentalSyntax.Composition.Classification
 import TranscendentalSyntax.Composition.Hiding.Enriched
 import TranscendentalSyntax.Composition.Hiding.SymmetricTemplates
 import TranscendentalSyntax.Composition.Hiding.SymmetricFamilies
+import TranscendentalSyntax.Composition.Hiding.SymmetricPresentations
 import TranscendentalSyntax.Composition.Hiding.SymmetricEligibility
 import TranscendentalSyntax.Composition.Hiding.Embedding
 import TranscendentalSyntax.Composition.Hiding.Union
