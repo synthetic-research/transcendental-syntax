@@ -29,12 +29,12 @@ The programme `Φ b` has the one clause `[+b(X), −b(X)]`, with the symbol `b` 
   (`rotation_inj`), and the rotation by `k` is the rotation by one composed `k` times
   (`rotationPow_toFun`). So the automorphisms of `cycle n`, as maps of instances, are the `n`
   powers of the rotation by one (`aut_cyclic`), added modulo `n`: the cyclic group of order `n`.
-* For `n ≥ 2` the rotation by one moves instance `0`, so by rigidity (the paper's Lemma 4.8,
+* For `n ≥ 2` the rotation by one moves instance `0`, so by rigidity (the paper's Lemma 4.11,
   `Interaction.Iso.toFun_eq_self_of_isTree`) `cycle n` is not a tree (`cycle_not_isTree`).
 
 Under `Completion.all` nothing is required, and nothing is claimed here about resolvents.
 
-Sources. The paper's Remark 2.11 (`rem:finite`, item F9): "the star [+b(X), −b(X)] has infinitely
+Sources. The paper's Remark 2.15 (`rem:finite`, item F9): "the star [+b(X), −b(X)] has infinitely
 many classes, its cyclic covers, and the single entry [ ]". Here the classes are infinitely many
 for every completion, and the resolvent of every class is `[]` for closure and for structural
 maximality; that every class is a cycle is not proved. The paper's Example 3.6 (`ex:symmetry`,
@@ -174,7 +174,7 @@ theorem loop_not_isBridge : ¬ loop.IsBridge loopLink :=
 
 /-! ## Infinitely many classes, one resolvent -/
 
-/-- **Infinitely many classes** (the paper's Remark 2.11, `rem:finite`): for every completion, no
+/-- **Infinitely many classes** (the paper's Remark 2.15, `rem:finite`): for every completion, no
 list of interactions represents every class of the programme. -/
 theorem not_finiteClasses (hb : A b) (c : Completion) : ¬ Execution.FiniteClasses (Φ b) A c :=
   Execution.not_finiteClasses_of_not_isBridge (loop_accepted hb c) (List.mem_singleton_self _)
@@ -198,7 +198,7 @@ theorem resolvent_eq_nil [DecidableEq Symbol] (hb : A b) {c : Completion} (hc : 
     {δ : Interaction Unit} (h : δ.Accepted (Φ b) A c) : δ.resolvent (Φ b) = [] := by
   simp only [resolvent, resolventWith, unlinked_eq_nil hb hc h, List.filterMap_nil]
 
-/-- **Every class has the resolvent `[]`** (the paper's Remark 2.11, `rem:finite`), for closure and
+/-- **Every class has the resolvent `[]`** (the paper's Remark 2.15, `rem:finite`), for closure and
 for structural maximality. -/
 theorem execution_resolvent_eq_nil [DecidableEq Symbol] (hb : A b) {c : Completion}
     (hc : c ≠ .all) (κ : Execution (Φ b) A c) : Execution.resolvent (Φ b) A c κ = [] :=
@@ -371,7 +371,7 @@ theorem aut_cyclic {n : Nat} (hn : 0 < n) (e : Iso (cycle n) (cycle n)) :
   rw [eq_rotation e m hm, rotationPow_toFun hm]
 
 /-- **A cycle of length `n ≥ 2` is not a tree**: the rotation by one moves instance `0`, and an
-automorphism of an admissible tree moves no instance (the paper's Lemma 4.8, `lem:rigidity`). -/
+automorphism of an admissible tree moves no instance (the paper's Lemma 4.11, `lem:rigidity`). -/
 theorem cycle_not_isTree {n : Nat} (hn : 2 ≤ n) : ¬ (cycle n).IsTree := fun ht => by
   have hδ :=
     (cycle_accepted (b := ()) (A := fun _ => True) (n := n) trivial .all (by omega)).admissible
