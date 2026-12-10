@@ -5,30 +5,53 @@ import TranscendentalSyntax.Execution.Maximality
 import TranscendentalSyntax.Sources.ES2022
 
 /-!
-# ES2022's diagrams are the library's interactions
+# ES2022's execution is the execution of the translated programme
 
-A constellation `Φ` translates into a programme (`programme Φ`): each ray into an item
-(`Ray.toItem`), an uncoloured ray into a term and a coloured ray `c(t)` into the literal with the
-polarity of `c` as sign, the underlying symbol of `c` as symbol and `t` as argument. Fix a
-selection `A` closed under `op` (the paper's Choice 2, F2), with underlying symbols `⌊A⌋`.
+ES2022's objective fragment, as `Sources/ES2022` states it, agrees with the library's
+definitions. A constellation `Φ` translates into a programme (`programme Φ`) ray by ray
+(`Ray.toItem`): an uncoloured ray into a term, and a coloured ray `c(t)` into the literal with the
+polarity of `c` as its sign, the underlying symbol of `c` as its symbol and `t` as its argument.
+Every programme is a translation (`programme_constellation`). A selection `A` of colours closed
+under `op` (the paper's Choice 2, F2) has its underlying symbols `⌊A⌋` (`underlyingSymbols`), and
+every set of symbols is the `⌊A⌋` of such a selection (`underlyingSymbols_colours`). Fix such an
+`A`.
 
 * **Duality is complementarity** (`dual_iff`): two rays are dual for `A` (ES2022,
-  Definition 2.11) exactly when their items are complementary literals on `⌊A⌋`.
-* **Diagrams are admissible interactions.** A diagram on `A` over `Φ` gives an interaction
-  admissible on `⌊A⌋` (`Diagram.toInteraction_admissible`), and an interaction admissible on `⌊A⌋`
-  gives a diagram (`Diagram.ofInteraction`). The interaction of the diagram of an interaction is
-  that interaction (`Diagram.toInteraction_ofInteraction`), and the diagram of the interaction of
-  a diagram is isomorphic to it (`Diagram.ofInteraction_toInteraction`).
+  Definition 2.11) exactly when their items are complementary literals whose symbol is in `⌊A⌋`.
+* **Diagrams are admissible interactions.** A diagram on `A` over `Φ` (ES2022, Definitions 2.14
+  and 2.16, ray-injective by the paper's Choice 3) gives an interaction admissible on `⌊A⌋`
+  (`Diagram.toInteraction_admissible`): ray-injectivity is disjointness. An interaction
+  admissible on `⌊A⌋` gives a diagram (`Diagram.ofInteraction`). The interaction of the diagram of
+  an interaction is that interaction (`Diagram.toInteraction_ofInteraction`), and the diagram of
+  the interaction of a diagram is isomorphic to it (`Diagram.ofInteraction_toInteraction`).
 * **Isomorphism agrees** (`Diagram.isomorphic_iff`): two diagrams are isomorphic (the paper's
-  Definition 2.6 (def:diagram)) exactly when their interactions are. `Interaction.Iso` misbehaves
-  on interactions whose links repeat or name missing instances; the agreement holds on the
-  interactions of diagrams, which are the admissible ones (`isomorphic_ofInteraction_iff`).
-* **Correctness is solvability** (`Diagram.solves_equations_iff`,
-  `Diagram.correct_iff_solvable`): ES2022's underlying problem (Definitions 2.21 and 2.23) and the
-  equations of the interaction have the same solutions.
+  Definition 2.6 (def:diagram)) exactly when their interactions are. `Interaction.Iso` relates
+  interactions whose links repeat or name missing instances to others; the agreement is stated
+  for the interactions of diagrams, which are the admissible ones
+  (`Diagram.isomorphic_ofInteraction_iff`).
+* **Correctness is solvability** (`Diagram.solves_equations_iff`, `Diagram.correct_iff_solvable`):
+  ES2022's underlying problem (Definitions 2.21 and 2.23), which erases colours, has the
+  solutions of the equations of the interaction (the paper's Definition 2.8 (def:correct), F6).
 * **Actualisation is the resolvent** (`Diagram.actualisationWith_map`): with the same
-  substitution, the actualisation (Definition 2.23) is the resolvent, item by item; with their
-  own principal solutions they are variants (`Diagram.actualisation_variant`).
+  substitution, the items of the actualisation (Definition 2.23) are the resolvent, in order. With
+  their own principal solutions they are variants (`Diagram.actualisation_variant`).
+* **Saturation is completeness for structural maximality** (`Diagram.saturated_iff_complete`).
+  Embeddings of diagrams, ES2022's order `⊑` (Definition 2.19), are embeddings of interactions
+  (`Diagram.Embedding.toInteraction`, `Diagram.Embedding.ofInteraction`), and maximality for `⊑`
+  is the absence of a strict extension (`Diagram.saturated_iff_not_strictlyExtends`): an
+  embedding onto both the vertices and the edges is inverted (`Diagram.Embedding.inverse`), and
+  embeddings both ways between finite diagrams are onto (`Diagram.le_of_injective`,
+  `Diagram.surjective_of_injective`). `Interaction.complete_maximal_iff` then gives the paper's
+  Fact 2.10 (fact:sat, F32) for diagrams.
+* **The executions correspond.** ES2022's execution on `A` (Definition 2.27, as classes: the
+  paper's Definition 2.11 (def:execution), item 1, F7) and the execution of `programme Φ` on
+  `⌊A⌋` for `Completion.maximal` are in bijection (`Execution.toExecution`,
+  `Execution.ofExecution`, `Execution.ofExecution_toExecution`,
+  `Execution.toExecution_ofExecution`). The items of the actualisation of a class and the
+  resolvent of its image are variants (`Execution.actualisation_variant_resolvent`): each is an
+  instance of the other up to the order of its items (`Clause.Variant`). The paper compares the
+  stars of an execution as entries, up to renaming of variables and reordering of rays (its
+  Definition 2.11, item 2, F8).
 -/
 
 namespace TranscendentalSyntax
@@ -94,6 +117,38 @@ theorem programme_getElem? {ι : Type v} (Φ : ι → Star Symbol) (i : ι) (k :
 theorem programme_length {ι : Type v} (Φ : ι → Star Symbol) (i : ι) :
     (programme Φ i).length = (Φ i).length := by
   simp [programme]
+
+/-- The constellation of a programme: each clause as the star of the rays of its items. -/
+def constellation {ι : Type v} (P : ι → Clause Symbol) (i : ι) : Star Symbol :=
+  (P i).map Ray.ofItem
+
+/-- Every programme is the programme of a constellation. -/
+theorem programme_constellation {ι : Type v} (P : ι → Clause Symbol) :
+    programme (constellation P) = P := by
+  funext i
+  simp [programme, constellation, Function.comp_def]
+
+theorem constellation_programme {ι : Type v} (Φ : ι → Star Symbol) :
+    constellation (programme Φ) = Φ := by
+  funext i
+  simp [programme, constellation, Function.comp_def]
+
+/-- The colours of a set of symbols: both polarities of each. -/
+def colours (B : Symbol → Prop) (c : Colour Symbol) : Prop :=
+  B c.symbol
+
+theorem colours_opClosed (B : Symbol → Prop) : OpClosed (colours B) :=
+  fun _ h => h
+
+/-- Every set of symbols is the set of underlying symbols of a selection closed under `op`. -/
+theorem underlyingSymbols_colours (B : Symbol → Prop) : underlyingSymbols (colours B) = B := by
+  funext f
+  apply propext
+  constructor
+  · rintro ⟨c, hc, rfl⟩
+    exact hc
+  · intro hf
+    exact ⟨⟨.pos, f⟩, hf, rfl⟩
 
 /-! ## Duality is complementarity -/
 
