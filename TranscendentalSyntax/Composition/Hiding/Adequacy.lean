@@ -44,6 +44,11 @@ in `W` serves the converse, contraction, whose first step is proved here:
   obligations of `X` is `EnrichedObject.complete_blockOf`: a label of a block complementary to
   an obligation of `X` is linked in the interaction, and the link is inner, since its symbol is
   in `A` and `W` has no literal with that symbol.
+* **Back from expansions.** Completeness relative to the obligations is carried along
+  isomorphisms (`EnrichedObject.complete_of_iso`, `EnrichedObject.accepted_of_iso`). An
+  interaction over `W ⊎ Hide_A(X)` that is admissible, and whose expansion is accepted over
+  `W ⊎ X`, is accepted (`EnrichedObject.accepted_of_accepted_expand`): an unlinked occurrence
+  goes to an unlinked occurrence of the expansion with the same label.
 
 Source: the paper's Theorem `thm:HA` (F46), item 1: the map `q`, its preservation of entries
 and labelled entries, and the first step of contraction (the proof's paragraph *Contraction*).
@@ -505,6 +510,71 @@ theorem accepted_blockOf (hAB : ∀ s, A s → B s) {W : EnrichedObject κ Symbo
     rw [← values_union_eq_direct]
     exact hδ.solvable
   exact ⟨admissible_blockOf hδa hs, solvable_blockOf hδs hs, complete_blockOf hAB hW hδ hs⟩
+
+/-! ## Acceptance along isomorphisms, and back from expansions -/
+
+omit [DecidableEq Symbol] in
+/-- Completeness relative to the obligations is carried along an isomorphism. -/
+theorem complete_of_iso {Y : EnrichedObject κ Symbol} {δ δ' : Interaction κ}
+    (e : Interaction.Iso δ δ') (h : Y.Complete B δ) : Y.Complete B δ' := by
+  intro o' a ha hlink
+  have hlt := Interaction.inst_lt_of_literal_eq_some ha
+  have ha' : δ.literal Y.labels (o'.relabel e.invFun) = some a := by
+    rw [← Interaction.Iso.symm_toFun, e.symm.literal_relabel Y.labels hlt]
+    exact ha
+  have := e.relabel_mem_endpoints (h _ a ha' hlink)
+  rwa [← Interaction.Iso.symm_toFun, ← Interaction.Iso.symm_invFun,
+    e.symm.relabel_relabel hlt] at this
+
+omit [DecidableEq Symbol] in
+/-- Acceptance is carried along an isomorphism to an interaction admissible on the values. -/
+theorem accepted_of_iso {Y : EnrichedObject κ Symbol} {δ δ' : Interaction κ}
+    (e : Interaction.Iso δ δ') (h : Y.Accepted B δ) (h' : δ'.Admissible Y.values B) :
+    Y.Accepted B δ' :=
+  ⟨h', e.solvable Y.values h.solvable, complete_of_iso e h.complete⟩
+
+/-- **Completeness comes back from the expansion.** If the expansion of an interaction over
+`W ⊎ Hide_A(X)` is complete over `W ⊎ X`, the interaction is complete: an unlinked occurrence
+goes to an unlinked occurrence of the expansion with the same label. -/
+theorem complete_of_complete_expand {W : EnrichedObject κ Symbol}
+    {ε : Interaction (κ ⊕ EnrichedExecution X A)}
+    (hεv : ∀ o ∈ ε.endpoints,
+      ∃ x, ε.item (staged W.values X.values (EnrichedExecution.rep X A)) o = some x)
+    (h : (W.union X).Complete B (expand X.values (EnrichedExecution.rep X A) ε)) :
+    (W.union (X.hide A)).Complete B ε := by
+  intro o a ha hlink
+  refine Classical.byContradiction fun hno => ?_
+  have hitem := Interaction.literal_eq_some.mp ha
+  have hocc : o ∈ ε.occurrences (staged W.values X.values (EnrichedExecution.rep X A)) := by
+    rw [Interaction.mem_occurrences_iff, ← values_union_hide]
+    have h1 := isSome_item_labels (W.union (X.hide A)) ε o
+    rw [hitem] at h1
+    exact Option.isSome_iff_exists.mp h1.symm
+  have hun := Interaction.mem_unlinked.mpr ⟨hocc, hno⟩
+  have hun' := (perm_unlinked_expand hεv (rep_endpoints_lt X A)).mem_iff.mpr
+    (List.mem_map.mpr ⟨o, hun, rfl⟩)
+  have hlab := item_labels_image hitem
+  exact (Interaction.mem_unlinked.mp hun').2
+    (h _ a (Interaction.literal_eq_some.mpr hlab) ((linkable_union_hide X A).mp hlink))
+
+/-- **Acceptance comes back from the expansion.** An interaction over `W ⊎ Hide_A(X)`,
+admissible on `B`, whose expansion is accepted over `W ⊎ X`, is accepted. -/
+theorem accepted_of_accepted_expand {W : EnrichedObject κ Symbol}
+    {ε : Interaction (κ ⊕ EnrichedExecution X A)}
+    (hεa : ε.Admissible (staged W.values X.values (EnrichedExecution.rep X A)) B)
+    (h : (W.union X).Accepted B (expand X.values (EnrichedExecution.rep X A) ε)) :
+    (W.union (X.hide A)).Accepted B ε := by
+  have hεv : ∀ o ∈ ε.endpoints,
+      ∃ x, ε.item (staged W.values X.values (EnrichedExecution.rep X A)) o = some x :=
+    fun _ ho => hεa.exists_item ho
+  refine ⟨?_, ?_, complete_of_complete_expand hεv h.complete⟩
+  · rw [values_union_hide]
+    exact hεa
+  · rw [values_union_hide]
+    have hs := h.solvable
+    rw [values_union_eq_direct] at hs
+    exact (solvable_expand_iff hεv (fun c => (EnrichedExecution.rep_accepted X A c).solvable)
+      (rep_endpoints_lt X A)).mp hs
 
 end EnrichedObject
 
