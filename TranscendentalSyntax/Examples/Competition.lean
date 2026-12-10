@@ -291,6 +291,330 @@ theorem not_sameCounts :
 
 end OnCounts
 
+
+namespace OnSets
+
+namespace Union
+
+/-- `[+c, d] + [−c] + [−c, a] + [+c]`. -/
+inductive Idx where
+  | pd
+  | n
+  | na
+  | p
+  deriving DecidableEq, Repr
+
+/-- The union `Ψ + Ψ'`, with `Ψ = [+c, d] + [−c]` and `Ψ' = [−c, a] + [+c]`. -/
+def P : Idx → Clause Sym
+  | .pd => [pos .c, const .d]
+  | .n => [neg .c]
+  | .na => [neg .c, const .a]
+  | .p => [pos .c]
+
+theorem ground (i : Idx) (ρ : Nat → Term Sym) : (P i).subst ρ = P i := by
+  cases i <;> rfl
+
+theorem head (i : Idx) {k : Nat} {a : Literal Sym} (hk : (P i)[k]? = some (.literal a)) :
+    k = 0 := by
+  rcases k with _ | _ | k
+  · rfl
+  · cases i <;> simp [P, const] at hk
+  · cases i <;> simp [P] at hk
+
+theorem linkableAt (δ : Interaction Idx) : LinkableAt (fun _ => 0) P all δ :=
+  fun i _ _ _ hk _ _ => head i hk
+
+/-- The four classes: each `+c` linked to each `−c`. -/
+inductive Cls where
+  | dn
+  | dna
+  | pn
+  | pna
+  deriving DecidableEq, Repr
+
+/-- The interactions listed. -/
+def classes : Cls → Interaction Idx
+  | .dn => pair .pd .n 0 0
+  | .dna => pair .pd .na 0 0
+  | .pn => pair .p .n 0 0
+  | .pna => pair .p .na 0 0
+
+/-- Their resolvents. -/
+def res : Cls → Clause Sym
+  | .dn => [const .d]
+  | .dna => [const .d, const .a]
+  | .pn => []
+  | .pna => [const .a]
+
+theorem accepted (k : Cls) : (classes k).Accepted P all .maximal := by
+  cases k <;>
+    exact ⟨pair_admissible (a := lit .pos .c) (b := lit .neg .c) rfl rfl trivial
+        (lit_complementary_iff.2 ⟨by decide, rfl⟩),
+      pair_solvable (a := lit .pos .c) (b := lit .neg .c) rfl rfl Term.var rfl,
+      pair_complete (fun _ _ hk _ => head _ hk) (fun _ _ hk _ => head _ hk)⟩
+
+theorem exhaustive (δ : Interaction Idx) (h : δ.Accepted P all .maximal) :
+    ∃ k, δ.Isomorphic (classes k) := by
+  rcases h.admissible.single_or_pair _ (linkableAt δ) with
+    ⟨i, rfl⟩ | ⟨i, j, a, b, hiso, ha, hb, -, hab⟩
+  · exfalso
+    cases i
+    · exact single_not_accepted (k := 0) rfl (requires_lit (s := .c) (by decide)
+        (j := Idx.n) (k := 0) rfl) h
+    · exact single_not_accepted (k := 0) rfl (requires_lit (s := .c) (by decide)
+        (j := Idx.p) (k := 0) rfl) h
+    · exact single_not_accepted (k := 0) rfl (requires_lit (s := .c) (by decide)
+        (j := Idx.p) (k := 0) rfl) h
+    · exact single_not_accepted (k := 0) rfl (requires_lit (s := .c) (by decide)
+        (j := Idx.n) (k := 0) rfl) h
+  · cases i <;> cases j <;> simp [P, pos, neg] at ha hb <;> subst ha hb <;>
+      simp [lit_complementary_iff] at hab <;>
+      first
+      | exact ⟨.dn, hiso⟩
+      | exact ⟨.dna, hiso⟩
+      | exact ⟨.pn, hiso⟩
+      | exact ⟨.pna, hiso⟩
+      | exact ⟨.dn, hiso.trans (pair_isomorphic_swap _ _ _ _)⟩
+      | exact ⟨.dna, hiso.trans (pair_isomorphic_swap _ _ _ _)⟩
+      | exact ⟨.pn, hiso.trans (pair_isomorphic_swap _ _ _ _)⟩
+      | exact ⟨.pna, hiso.trans (pair_isomorphic_swap _ _ _ _)⟩
+
+theorem distinct (k k' : Cls) (h : (classes k).Isomorphic (classes k')) : k = k' := by
+  cases k <;> cases k' <;>
+    first
+    | rfl
+    | (exfalso; rcases pair_isomorphic_pair h with ⟨h₁, h₂⟩ | ⟨h₁, h₂⟩ <;> cases h₁ <;> cases h₂)
+
+/-- **Four classes**, with resolvents `[d]`, `[d, a]`, `[]` and `[a]`. -/
+def listing : Listing P all .maximal Cls :=
+  ⟨classes, accepted, distinct, exhaustive⟩
+
+theorem resolvent (k : Cls) : (classes k).resolvent P = res k := by
+  rw [resolvent_eq_of_ground ground]
+  cases k <;> rfl
+
+/-- On sets, the union is `{[], [d], [a], [d, a]}`. -/
+theorem resolventsAre :
+    ResolventsAre P all .maximal [[], [const .d], [const .a], [const .d, const .a]] :=
+  listing.resolventsAre _
+    (fun k => ⟨res k, by cases k <;> simp [res], by
+      show Clause.Variant ((classes k).resolvent P) (res k)
+      rw [resolvent]
+      exact Clause.Variant.refl _⟩)
+    (fun r hr => by
+      simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
+      have hv : ∀ k, Clause.Variant ((listing.classes k).resolvent P) (res k) := fun k => by
+        show Clause.Variant ((classes k).resolvent P) (res k)
+        rw [resolvent]
+        exact Clause.Variant.refl _
+      rcases hr with rfl | rfl | rfl | rfl
+      · exact ⟨.pn, hv .pn⟩
+      · exact ⟨.dn, hv .dn⟩
+      · exact ⟨.pna, hv .pna⟩
+      · exact ⟨.dna, hv .dna⟩)
+
+end Union
+
+namespace First
+
+/-- `Ψ = [+c, d] + [−c]`. -/
+inductive Idx where
+  | pd
+  | n
+  deriving DecidableEq, Repr
+
+/-- The programme executed first. -/
+def P : Idx → Clause Sym
+  | .pd => [pos .c, const .d]
+  | .n => [neg .c]
+
+theorem ground (i : Idx) (ρ : Nat → Term Sym) : (P i).subst ρ = P i := by
+  cases i <;> rfl
+
+theorem head (i : Idx) {k : Nat} {a : Literal Sym} (hk : (P i)[k]? = some (.literal a)) :
+    k = 0 := by
+  rcases k with _ | _ | k
+  · rfl
+  · cases i <;> simp [P, const] at hk
+  · cases i <;> simp [P] at hk
+
+theorem accepted : (pair Idx.pd Idx.n 0 0).Accepted P all .maximal :=
+  ⟨pair_admissible (a := lit .pos .c) (b := lit .neg .c) rfl rfl trivial
+      (lit_complementary_iff.2 ⟨by decide, rfl⟩),
+    pair_solvable (a := lit .pos .c) (b := lit .neg .c) rfl rfl Term.var rfl,
+    pair_complete (fun _ _ hk _ => head _ hk) (fun _ _ hk _ => head _ hk)⟩
+
+theorem exhaustive (δ : Interaction Idx) (h : δ.Accepted P all .maximal) :
+    δ.Isomorphic (pair Idx.pd Idx.n 0 0) := by
+  rcases h.admissible.single_or_pair _ (fun i _ _ _ hk _ _ => head i hk) with
+    ⟨i, rfl⟩ | ⟨i, j, a, b, hiso, ha, hb, -, hab⟩
+  · cases i
+    · exact absurd h (single_not_accepted (k := 0) rfl (requires_lit (s := .c) (by decide)
+        (j := Idx.n) (k := 0) rfl))
+    · exact absurd h (single_not_accepted (k := 0) rfl (requires_lit (s := .c) (by decide)
+        (j := Idx.pd) (k := 0) rfl))
+  · cases i <;> cases j <;> simp [P, pos, neg] at ha hb <;> subst ha hb <;>
+      simp [lit_complementary_iff] at hab
+    · exact hiso
+    · exact hiso.trans (pair_isomorphic_swap _ _ _ _)
+
+/-- **One class**, with resolvent `[d]`. -/
+def listing : Listing P all .maximal Unit where
+  classes _ := pair Idx.pd Idx.n 0 0
+  accepted _ := accepted
+  distinct _ _ _ := rfl
+  exhaustive δ h := ⟨(), exhaustive δ h⟩
+
+theorem resolvent : (pair Idx.pd Idx.n 0 0).resolvent P = [const .d] := by
+  rw [resolvent_eq_of_ground ground]
+  rfl
+
+end First
+
+namespace Staged
+
+/-- `Ψ' = [−c, a] + [+c]`. -/
+inductive Idx where
+  | na
+  | p
+  deriving DecidableEq, Repr
+
+/-- The programme executed second. -/
+def P' : Idx → Clause Sym
+  | .na => [neg .c, const .a]
+  | .p => [pos .c]
+
+/-- The explicit staged programme `[−c, a] + [+c] + [d]`: `Ψ'`, then one clause for the class of
+`Ψ`. -/
+def Q : Idx ⊕ Unit → Clause Sym :=
+  Sum.elim P' (fun _ => [const .d])
+
+/-- The staged programme, `Ψ'` next to the execution of `Ψ`, corresponds to `Q`. -/
+noncomputable def staged :
+    Correspondence (Execution.staged P' First.P all .maximal) Q all .maximal :=
+  First.listing.stagedCorrespondence P' (fun _ => [const .d])
+    (fun _ => by
+      show Clause.Variant ((pair First.Idx.pd First.Idx.n 0 0).resolvent First.P) [const .d]
+      rw [First.resolvent]
+      exact Clause.Variant.refl _)
+    all .maximal
+
+theorem ground (i : Idx ⊕ Unit) (ρ : Nat → Term Sym) : (Q i).subst ρ = Q i := by
+  cases i with
+  | inl i => cases i <;> rfl
+  | inr u => rfl
+
+theorem head (i : Idx ⊕ Unit) {k : Nat} {a : Literal Sym} (hk : (Q i)[k]? = some (.literal a)) :
+    k = 0 := by
+  rcases k with _ | _ | k
+  · rfl
+  · cases i with
+    | inl i => cases i <;> simp [Q, P', const] at hk
+    | inr u => simp [Q] at hk
+  · cases i with
+    | inl i => cases i <;> simp [Q, P'] at hk
+    | inr u => simp [Q] at hk
+
+/-- The two classes: the link inside `Ψ'`, and `[d]` alone. -/
+inductive Cls where
+  | link
+  | d
+  deriving DecidableEq, Repr
+
+/-- The interactions listed. -/
+def classes : Cls → Interaction (Idx ⊕ Unit)
+  | .link => pair (.inl .p) (.inl .na) 0 0
+  | .d => single (.inr ())
+
+/-- Their resolvents. -/
+def res : Cls → Clause Sym
+  | .link => [const .a]
+  | .d => [const .d]
+
+theorem accepted (k : Cls) : (classes k).Accepted Q all .maximal := by
+  cases k
+  · exact ⟨pair_admissible (a := lit .pos .c) (b := lit .neg .c) rfl rfl trivial
+        (lit_complementary_iff.2 ⟨by decide, rfl⟩),
+      pair_solvable (a := lit .pos .c) (b := lit .neg .c) rfl rfl Term.var rfl,
+      pair_complete (fun _ _ hk _ => head _ hk) (fun _ _ hk _ => head _ hk)⟩
+  · exact single_accepted fun k _ hk _ => by
+      rcases k with _ | k <;> simp [Q, const] at hk
+
+theorem exhaustive (δ : Interaction (Idx ⊕ Unit)) (h : δ.Accepted Q all .maximal) :
+    ∃ k, δ.Isomorphic (classes k) := by
+  rcases h.admissible.single_or_pair _ (fun i _ _ _ hk _ _ => head i hk) with
+    ⟨i, rfl⟩ | ⟨i, j, a, b, hiso, ha, hb, -, hab⟩
+  · cases i with
+    | inl i =>
+      exfalso
+      cases i
+      · exact single_not_accepted (k := 0) rfl (requires_lit (s := .c) (by decide)
+          (j := Sum.inl Idx.p) (k := 0) rfl) h
+      · exact single_not_accepted (k := 0) rfl (requires_lit (s := .c) (by decide)
+          (j := Sum.inl Idx.na) (k := 0) rfl) h
+    | inr u => exact ⟨.d, ⟨Iso.refl _⟩⟩
+  · rcases i with i | u <;> rcases j with j | u'
+    · cases i <;> cases j <;> simp [Q, P', pos, neg] at ha hb <;> subst ha hb <;>
+        simp [lit_complementary_iff] at hab <;>
+        first
+        | exact ⟨.link, hiso⟩
+        | exact ⟨.link, hiso.trans (pair_isomorphic_swap _ _ _ _)⟩
+    · simp [Q, const] at hb
+    · simp [Q, const] at ha
+    · simp [Q, const] at ha
+
+theorem distinct (k k' : Cls) (h : (classes k).Isomorphic (classes k')) : k = k' := by
+  cases k <;> cases k' <;>
+    first
+    | rfl
+    | exact absurd h not_pair_isomorphic_single
+    | exact absurd h.symm not_pair_isomorphic_single
+
+/-- **Two classes**, with resolvents `[a]` and `[d]`. -/
+def listing : Listing Q all .maximal Cls :=
+  ⟨classes, accepted, distinct, exhaustive⟩
+
+theorem resolvent (k : Cls) : (classes k).resolvent Q = res k := by
+  rw [resolvent_eq_of_ground ground]
+  cases k <;> rfl
+
+/-- On sets, the staged execution is `{[d], [a]}`. -/
+theorem resolventsAre : ResolventsAre Q all .maximal [[const .d], [const .a]] :=
+  listing.resolventsAre _
+    (fun k => ⟨res k, by cases k <;> simp [res], by
+      show Clause.Variant ((classes k).resolvent Q) (res k)
+      rw [resolvent]
+      exact Clause.Variant.refl _⟩)
+    (fun r hr => by
+      simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
+      have hv : ∀ k, Clause.Variant ((listing.classes k).resolvent Q) (res k) := fun k => by
+        show Clause.Variant ((classes k).resolvent Q) (res k)
+        rw [resolvent]
+        exact Clause.Variant.refl _
+      rcases hr with rfl | rfl
+      · exact ⟨.d, hv .d⟩
+      · exact ⟨.link, hv .link⟩)
+
+end Staged
+
+/-- **Different on sets**: the union has the resolvent `[]`, and no class of the staged execution
+has a variant of it. -/
+theorem not_sameSets :
+    ¬ SameSets Union.P all .maximal (Execution.staged Staged.P' First.P all .maximal) all
+      .maximal := by
+  rintro ⟨h, -⟩
+  obtain ⟨δ', hδ', hv⟩ := h _ (Union.listing.accepted .pn)
+  obtain ⟨r, hr, hv'⟩ := (Staged.staged.resolventsAre Staged.resolventsAre).1 δ' hδ'
+  have h₀ : Clause.Variant [] ((Union.listing.classes .pn).resolvent Union.P) := by
+    show Clause.Variant [] ((Union.classes .pn).resolvent Union.P)
+    rw [Union.resolvent]
+    exact Clause.Variant.refl _
+  have hlen := (h₀.trans (hv.trans hv')).length_eq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
+  rcases hr with rfl | rfl <;> simp at hlen
+
+end OnSets
+
 end Competition
 
 end Examples
