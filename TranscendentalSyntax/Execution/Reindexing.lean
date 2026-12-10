@@ -1,5 +1,5 @@
 import TranscendentalSyntax.Execution.Execution
-import TranscendentalSyntax.Interactions.Variants
+import TranscendentalSyntax.Interactions.Renaming
 
 /-!
 # Executions do not depend on how a programme is presented
@@ -289,6 +289,477 @@ theorem Isomorphic.reindex (e : ι → ι') {δ δ' : Interaction ι} (h : δ.Is
     (δ.reindex e).Isomorphic (δ'.reindex e) :=
   h.elim fun f => ⟨f.reindex e⟩
 
+/-! ## Moving positions -/
+
+/-- Move an occurrence by a bijection of positions for each index: the position of an occurrence
+at an instance with index `i` is moved by `π i`. An occurrence at no instance stays. -/
+def moveOccurrence (π : ι → Nat → Nat) (δ : Interaction ι) (o : Occurrence) : Occurrence :=
+  match δ.instances[o.inst]? with
+  | some i => ⟨o.inst, π i o.pos⟩
+  | none => o
+
+/-- Move each end of each link of an interaction to its new position. The instances stay. -/
+def movePositions (π : ι → Nat → Nat) (δ : Interaction ι) : Interaction ι where
+  instances := δ.instances
+  links := δ.links.map fun l => (δ.moveOccurrence π l.1, δ.moveOccurrence π l.2)
+
+@[simp] theorem movePositions_instances (π : ι → Nat → Nat) (δ : Interaction ι) :
+    (δ.movePositions π).instances = δ.instances := rfl
+
+@[simp] theorem movePositions_links (π : ι → Nat → Nat) (δ : Interaction ι) :
+    (δ.movePositions π).links =
+      δ.links.map fun l => (δ.moveOccurrence π l.1, δ.moveOccurrence π l.2) := rfl
+
+@[simp] theorem moveOccurrence_inst (π : ι → Nat → Nat) (δ : Interaction ι) (o : Occurrence) :
+    (δ.moveOccurrence π o).inst = o.inst := by
+  unfold moveOccurrence
+  split <;> rfl
+
+theorem moveOccurrence_of_some {π : ι → Nat → Nat} {δ : Interaction ι} {o : Occurrence} {i : ι}
+    (h : δ.instances[o.inst]? = some i) : δ.moveOccurrence π o = ⟨o.inst, π i o.pos⟩ := by
+  simp [moveOccurrence, h]
+
+theorem moveOccurrence_of_none {π : ι → Nat → Nat} {δ : Interaction ι} {o : Occurrence}
+    (h : δ.instances[o.inst]? = none) : δ.moveOccurrence π o = o := by
+  simp [moveOccurrence, h]
+
+section Inverse
+
+variable {π π' : ι → Nat → Nat} (hinv : ∀ i k, π' i (π i k) = k)
+include hinv
+
+theorem moveOccurrence_moveOccurrence (δ : Interaction ι) (o : Occurrence) :
+    (δ.movePositions π).moveOccurrence π' (δ.moveOccurrence π o) = o := by
+  cases h : δ.instances[o.inst]? with
+  | none =>
+    rw [moveOccurrence_of_none h, moveOccurrence_of_none (by simpa using h)]
+  | some i =>
+    rw [moveOccurrence_of_some h, moveOccurrence_of_some (i := i) (by simpa using h), hinv]
+
+theorem movePositions_movePositions (δ : Interaction ι) :
+    (δ.movePositions π).movePositions π' = δ := by
+  obtain ⟨I, L⟩ := δ
+  simp only [movePositions, List.map_map, mk.injEq, true_and]
+  conv => rhs; rw [← List.map_id L]
+  refine List.map_congr_left fun l _ => ?_
+  have h := moveOccurrence_moveOccurrence hinv ⟨I, L⟩
+  simp only [movePositions] at h
+  simp [h]
+
+theorem moveOccurrence_injective (δ : Interaction ι) {o o' : Occurrence}
+    (h : δ.moveOccurrence π o = δ.moveOccurrence π o') : o = o' := by
+  rw [← moveOccurrence_moveOccurrence hinv δ o, h, moveOccurrence_moveOccurrence hinv δ o']
+
+end Inverse
+
+theorem endpoints_movePositions (π : ι → Nat → Nat) (δ : Interaction ι) :
+    (δ.movePositions π).endpoints = δ.endpoints.map (δ.moveOccurrence π) := by
+  simp [endpoints, movePositions, List.flatMap_map, List.map_flatMap]
+
+theorem adjacent_movePositions_iff (π : ι → Nat → Nat) (δ : Interaction ι) {n m : Nat} :
+    (δ.movePositions π).Adjacent n m ↔ δ.Adjacent n m := by
+  constructor
+  · rintro ⟨l', hl', h⟩
+    obtain ⟨l, hl, rfl⟩ := List.mem_map.1 hl'
+    exact ⟨l, hl, by simpa using h⟩
+  · rintro ⟨l, hl, h⟩
+    exact ⟨_, List.mem_map_of_mem hl, by simpa using h⟩
+
+theorem reaches_movePositions_iff (π : ι → Nat → Nat) (δ : Interaction ι) {n m : Nat} :
+    (δ.movePositions π).Reaches n m ↔ δ.Reaches n m := by
+  constructor
+  · intro h
+    induction h with
+    | refl => exact .refl _
+    | tail _ ha ih => exact .tail ih ((adjacent_movePositions_iff π δ).1 ha)
+  · intro h
+    induction h with
+    | refl => exact .refl _
+    | tail _ ha ih => exact .tail ih ((adjacent_movePositions_iff π δ).2 ha)
+
+open Classical in
+/-- The substitution that applies `σ i` to the variables of each instance with index `i`, keeping
+instances apart: it maps `slot n x` to `σ iₙ x` renamed by `slot n`. -/
+noncomputable def instanceSubst {Symbol : Type v} (σ : ι → Nat → Term Symbol)
+    (δ : Interaction ι) : Nat → Term Symbol := fun v =>
+  if h : ∃ p : Nat × Nat, slot p.1 p.2 = v then
+    match δ.instances[(Classical.choose h).1]? with
+    | some i => (σ i (Classical.choose h).2).rename (slot (Classical.choose h).1)
+    | none => .var v
+  else .var v
+
+theorem instanceSubst_slot {Symbol : Type v} (σ : ι → Nat → Term Symbol) (δ : Interaction ι)
+    {n : Nat} {i : ι} (hn : δ.instances[n]? = some i) (x : Nat) :
+    δ.instanceSubst σ (slot n x) = (σ i x).rename (slot n) := by
+  unfold instanceSubst
+  split
+  · rename_i hex
+    have hp := slot_injective (Classical.choose_spec hex)
+    rw [hp.1, hp.2, hn]
+  · rename_i hne
+    exact absurd ⟨(n, x), rfl⟩ hne
+
+/-- An item of the clause of instance `n`, transformed by `σ` of its index and renamed by `slot n`,
+is the renamed item under the instance substitution. -/
+theorem rename_subst_eq_subst_instanceSubst {Symbol : Type v} (σ : ι → Nat → Term Symbol)
+    (δ : Interaction ι) {n : Nat} {i : ι} (hn : δ.instances[n]? = some i) (x : Item Symbol) :
+    (x.subst (σ i)).rename (slot n) = (x.rename (slot n)).subst (δ.instanceSubst σ) := by
+  simp only [Item.rename, Item.subst_comp, Term.subst_var, instanceSubst_slot σ δ hn, Term.rename]
+
+theorem term_rename_subst_eq_subst_instanceSubst {Symbol : Type v} (σ : ι → Nat → Term Symbol)
+    (δ : Interaction ι) {n : Nat} {i : ι} (hn : δ.instances[n]? = some i) (t : Term Symbol) :
+    (t.subst (σ i)).rename (slot n) = (t.rename (slot n)).subst (δ.instanceSubst σ) := by
+  simp only [Term.rename, Term.subst_comp, Term.subst_var, instanceSubst_slot σ δ hn]
+
+section Renaming
+
+variable {P Q : ι → Clause Symbol} (R : ∀ i, Clause.Renaming (P i) (Q i))
+
+/-- The positions of the renamings. -/
+def Renamings.pos (_R : ∀ i, Clause.Renaming (P i) (Q i)) : ι → Nat → Nat :=
+  fun i => (_R i).pos
+
+theorem item_movePositions (δ : Interaction ι) (o : Occurrence) :
+    (δ.movePositions (Renamings.pos R)).item Q (δ.moveOccurrence (Renamings.pos R) o) =
+      match δ.instances[o.inst]? with
+      | some i => (δ.item P o).map (Item.subst (R i).forward)
+      | none => none := by
+  cases h : δ.instances[o.inst]? with
+  | none =>
+    rw [moveOccurrence_of_none h]
+    simp [item_eq_bind, h]
+  | some i =>
+    rw [moveOccurrence_of_some h]
+    simp [item_eq_bind, h, Renamings.pos, (R i).getElem?_pos]
+
+theorem literal_movePositions (δ : Interaction ι) (o : Occurrence) :
+    (δ.movePositions (Renamings.pos R)).literal Q (δ.moveOccurrence (Renamings.pos R) o) =
+      match δ.instances[o.inst]? with
+      | some i => (δ.literal P o).map (Literal.subst (R i).forward)
+      | none => none := by
+  have h := item_movePositions R δ o
+  cases hn : δ.instances[o.inst]? with
+  | none =>
+    rw [hn] at h
+    simp [literal, h]
+  | some i =>
+    rw [hn] at h
+    simp only [literal, h]
+    cases δ.item P o with
+    | none => rfl
+    | some x => cases x <;> rfl
+
+/-- A literal at an occurrence lies in the clause of the occurrence's instance. -/
+theorem exists_of_literal_eq_some {P : ι → Clause Symbol} {δ : Interaction ι} {o : Occurrence}
+    {a : Literal Symbol} (h : δ.literal P o = some a) :
+    ∃ i, δ.instances[o.inst]? = some i ∧ (P i)[o.pos]? = some (.literal a) := by
+  simp only [literal, item_eq_bind] at h
+  cases hn : δ.instances[o.inst]? with
+  | none => simp [hn] at h
+  | some i =>
+    simp only [hn, Option.bind_some] at h
+    refine ⟨i, rfl, ?_⟩
+    cases hk : (P i)[o.pos]? with
+    | none => simp [hk] at h
+    | some x =>
+      simp only [hk, Option.bind_some] at h
+      cases x with
+      | term t => simp at h
+      | literal b => simp at h; rw [h]
+
+theorem argument_movePositions (δ : Interaction ι) (o : Occurrence) :
+    (δ.movePositions (Renamings.pos R)).argument Q (δ.moveOccurrence (Renamings.pos R) o) =
+      (δ.argument P o).map (Term.subst (δ.instanceSubst fun i => (R i).forward)) := by
+  simp only [argument, literal_movePositions R, moveOccurrence_inst]
+  cases hn : δ.instances[o.inst]? with
+  | none =>
+    have : δ.literal P o = none := by simp [literal, item_eq_bind, hn]
+    simp [this]
+  | some i =>
+    cases δ.literal P o with
+    | none => rfl
+    | some a =>
+      simp only [Option.map_some, Literal.subst_arg]
+      rw [term_rename_subst_eq_subst_instanceSubst (fun i => (R i).forward) δ hn]
+
+theorem equations_movePositions (δ : Interaction ι) :
+    (δ.movePositions (Renamings.pos R)).equations Q =
+      FiniteUnification.transform (δ.instanceSubst fun i => (R i).forward) (δ.equations P) := by
+  unfold equations
+  rw [movePositions_links, List.filterMap_map, FiniteUnification.transform, List.map_filterMap]
+  congr 1
+  funext l
+  simp only [Function.comp, argument_movePositions R]
+  cases δ.argument P l.1 <;> cases δ.argument P l.2 <;> rfl
+
+theorem solvable_of_movePositions {δ : Interaction ι}
+    (h : (δ.movePositions (Renamings.pos R)).Solvable Q) : δ.Solvable P := by
+  obtain ⟨ρ, hρ⟩ := h
+  rw [equations_movePositions R δ, FiniteUnification.solves_transform_iff] at hρ
+  exact ⟨_, hρ⟩
+
+/-- The positions of the inverse renamings. -/
+theorem pos_symm : (Renamings.pos fun i => (R i).symm) = fun i => (R i).posInv := rfl
+
+theorem movePositions_symm_movePositions (δ : Interaction ι) :
+    (δ.movePositions (Renamings.pos R)).movePositions (Renamings.pos fun i => (R i).symm) = δ :=
+  movePositions_movePositions (fun i => (R i).posInv_pos) δ
+
+theorem movePositions_movePositions_symm (δ : Interaction ι) :
+    (δ.movePositions (Renamings.pos fun i => (R i).symm)).movePositions (Renamings.pos R) = δ :=
+  movePositions_movePositions (fun i => (R i).pos_posInv) δ
+
+/-- Every occurrence of the moved interaction is the image of an occurrence. -/
+theorem moveOccurrence_symm (δ : Interaction ι) (o' : Occurrence) :
+    δ.moveOccurrence (Renamings.pos R)
+      ((δ.movePositions (Renamings.pos R)).moveOccurrence (Renamings.pos fun i => (R i).symm) o') =
+      o' := by
+  have h := moveOccurrence_moveOccurrence (π := Renamings.pos fun i => (R i).symm)
+    (π' := Renamings.pos R) (fun i => (R i).pos_posInv) (δ.movePositions (Renamings.pos R)) o'
+  rwa [movePositions_symm_movePositions] at h
+
+theorem mem_endpoints_movePositions_iff (δ : Interaction ι) (o : Occurrence) :
+    δ.moveOccurrence (Renamings.pos R) o ∈ (δ.movePositions (Renamings.pos R)).endpoints ↔
+      o ∈ δ.endpoints := by
+  rw [endpoints_movePositions, List.mem_map]
+  constructor
+  · rintro ⟨o₀, h₀, he⟩
+    rwa [moveOccurrence_injective (fun i => (R i).posInv_pos) δ he] at h₀
+  · intro h
+    exact ⟨o, h, rfl⟩
+
+private theorem nodup_map_of_injective {α : Type u} {β : Type u'} {f : α → β} {l : List α}
+    (hf : ∀ a b, f a = f b → a = b) (h : l.Nodup) : (l.map f).Nodup :=
+  List.pairwise_map.2 (h.imp fun hne he => hne (hf _ _ he))
+
+theorem unlinked_movePositions_perm (δ : Interaction ι) :
+    ((δ.movePositions (Renamings.pos R)).unlinked Q).Perm
+      ((δ.unlinked P).map (δ.moveOccurrence (Renamings.pos R))) := by
+  refine (List.perm_ext_iff_of_nodup (nodup_unlinked _ _)
+    (nodup_map_of_injective (fun _ _ e => moveOccurrence_injective (fun i => (R i).posInv_pos) δ e)
+      (nodup_unlinked _ _))).2 fun o' => ?_
+  rw [List.mem_map]
+  constructor
+  · intro h
+    refine ⟨_, ?_, moveOccurrence_symm R δ o'⟩
+    rw [← moveOccurrence_symm R δ o'] at h
+    obtain ⟨⟨x, hx⟩, hne⟩ := mem_unlinked.1 h
+    refine mem_unlinked.2 ⟨?_, fun he => hne ((mem_endpoints_movePositions_iff R δ _).2 he)⟩
+    rw [item_movePositions R] at hx
+    split at hx
+    · obtain ⟨y, hy, -⟩ := Option.map_eq_some_iff.1 hx
+      exact ⟨y, hy⟩
+    · cases hx
+  · rintro ⟨o, ho, rfl⟩
+    obtain ⟨⟨x, hx⟩, hne⟩ := mem_unlinked.1 ho
+    refine mem_unlinked.2 ⟨?_, fun he => hne ((mem_endpoints_movePositions_iff R δ _).1 he)⟩
+    show ∃ y, (δ.movePositions (Renamings.pos R)).item Q
+      (δ.moveOccurrence (Renamings.pos R) o) = some y
+    rw [item_movePositions R]
+    cases hn : δ.instances[o.inst]? with
+    | none => simp [item_eq_bind, hn] at hx
+    | some i => exact ⟨_, by rw [hx]; rfl⟩
+
+theorem resolventWith_movePositions_perm (δ : Interaction ι) (μ : Nat → Term Symbol) :
+    ((δ.movePositions (Renamings.pos R)).resolventWith Q μ).Perm
+      (δ.resolventWith P fun v => (δ.instanceSubst (fun i => (R i).forward) v).subst μ) := by
+  unfold resolventWith
+  refine ((unlinked_movePositions_perm R δ).filterMap _).trans (List.Perm.of_eq ?_)
+  rw [List.filterMap_map]
+  congr 1
+  funext o
+  simp only [Function.comp, moveOccurrence_inst, item_movePositions R]
+  cases hn : δ.instances[o.inst]? with
+  | none =>
+    have : δ.item P o = none := by simp [item_eq_bind, hn]
+    simp [this]
+  | some i =>
+    cases δ.item P o with
+    | none => rfl
+    | some x =>
+      simp only [Option.map_some]
+      rw [rename_subst_eq_subst_instanceSubst (fun i => (R i).forward) δ hn x, Item.subst_comp]
+
+end Renaming
+
+/-- Applying a substitution after the resolvent's substitution instantiates the resolvent. -/
+theorem resolventWith_subst (P : ι → Clause Symbol) (δ : Interaction ι)
+    (μ θ : Nat → Term Symbol) :
+    δ.resolventWith P (fun v => (μ v).subst θ) = (δ.resolventWith P μ).subst θ := by
+  unfold resolventWith Clause.subst
+  rw [List.map_filterMap]
+  congr 1
+  funext o
+  cases δ.item P o <;> simp [Item.subst_comp]
+
+/-- The links of an admissible interaction join occurrences at its instances. -/
+theorem Admissible.inst_lt {P : ι → Clause Symbol} {A : Symbol → Prop} {δ : Interaction ι}
+    (h : δ.Admissible P A) {o : Occurrence} (ho : o ∈ δ.endpoints) :
+    o.inst < δ.instances.length := by
+  obtain ⟨l, hl, hlo⟩ := mem_endpoints.1 ho
+  obtain ⟨a, b, ha, hb, -⟩ := h.complementary l hl
+  have hlit : ∃ a, δ.literal P o = some a := by
+    rcases hlo with rfl | rfl
+    · exact ⟨a, ha⟩
+    · exact ⟨b, hb⟩
+  obtain ⟨a, ha⟩ := hlit
+  obtain ⟨i, hi, -⟩ := exists_of_literal_eq_some ha
+  rcases Nat.lt_or_ge o.inst δ.instances.length with h | h
+  · exact h
+  · simp [List.getElem?_eq_none h] at hi
+
+/-- Moving positions carries an isomorphism of interactions whose links join occurrences at
+instances to an isomorphism, with the same maps of instances. -/
+def Iso.movePositions (π : ι → Nat → Nat) {δ₁ δ₂ : Interaction ι} (f : Iso δ₁ δ₂)
+    (h₁ : ∀ o ∈ δ₁.endpoints, o.inst < δ₁.instances.length)
+    (h₂ : ∀ o ∈ δ₂.endpoints, o.inst < δ₂.instances.length) :
+    Iso (δ₁.movePositions π) (δ₂.movePositions π) where
+  toFun := f.toFun
+  invFun := f.invFun
+  toFun_lt := f.toFun_lt
+  invFun_lt := f.invFun_lt
+  left_inv := f.left_inv
+  right_inv := f.right_inv
+  label := f.label
+  links_fwd l' hl' := by
+    rw [movePositions_links] at hl'
+    obtain ⟨l, hl, rfl⟩ := List.mem_map.1 hl'
+    have key : ∀ o ∈ δ₁.endpoints, (δ₁.moveOccurrence π o).relabel f.toFun =
+        δ₂.moveOccurrence π (o.relabel f.toFun) := by
+      intro o ho
+      have hlt := h₁ o ho
+      obtain ⟨i, hi⟩ : ∃ i, δ₁.instances[o.inst]? = some i :=
+        ⟨δ₁.instances[o.inst], List.getElem?_eq_getElem hlt⟩
+      have hi' : δ₂.instances[(o.relabel f.toFun).inst]? = some i := by
+        rw [Occurrence.relabel_inst, f.label o.inst hlt, hi]
+      rw [moveOccurrence_of_some hi, moveOccurrence_of_some hi']
+      rfl
+    have e1 : l.1 ∈ δ₁.endpoints := mem_endpoints.2 ⟨l, hl, Or.inl rfl⟩
+    have e2 : l.2 ∈ δ₁.endpoints := mem_endpoints.2 ⟨l, hl, Or.inr rfl⟩
+    simp only
+    rw [key _ e1, key _ e2]
+    rcases f.links_fwd l hl with h | h
+    · exact Or.inl (List.mem_map.2 ⟨_, h, rfl⟩)
+    · exact Or.inr (List.mem_map.2 ⟨_, h, rfl⟩)
+  links_bwd l' hl' := by
+    rw [movePositions_links] at hl'
+    obtain ⟨l, hl, rfl⟩ := List.mem_map.1 hl'
+    have key : ∀ o ∈ δ₂.endpoints, (δ₂.moveOccurrence π o).relabel f.invFun =
+        δ₁.moveOccurrence π (o.relabel f.invFun) := by
+      intro o ho
+      have hlt := h₂ o ho
+      obtain ⟨i, hi⟩ : ∃ i, δ₂.instances[o.inst]? = some i :=
+        ⟨δ₂.instances[o.inst], List.getElem?_eq_getElem hlt⟩
+      have hi' : δ₁.instances[(o.relabel f.invFun).inst]? = some i :=
+        (f.symm.label o.inst hlt).trans hi
+      rw [moveOccurrence_of_some hi, moveOccurrence_of_some hi']
+      rfl
+    have e1 : l.1 ∈ δ₂.endpoints := mem_endpoints.2 ⟨l, hl, Or.inl rfl⟩
+    have e2 : l.2 ∈ δ₂.endpoints := mem_endpoints.2 ⟨l, hl, Or.inr rfl⟩
+    simp only
+    rw [key _ e1, key _ e2]
+    rcases f.links_bwd l hl with h | h
+    · exact Or.inl (List.mem_map.2 ⟨_, h, rfl⟩)
+    · exact Or.inr (List.mem_map.2 ⟨_, h, rfl⟩)
+
+section Renaming
+
+variable {P Q : ι → Clause Symbol} (R : ∀ i, Clause.Renaming (P i) (Q i))
+
+theorem instanceOf_resolvent_movePositions [DecidableEq Symbol] {δ : Interaction ι}
+    (hδ : δ.Solvable P) (hδ' : (δ.movePositions (Renamings.pos R)).Solvable Q) :
+    Clause.InstanceOf (δ.resolvent P) ((δ.movePositions (Renamings.pos R)).resolvent Q) := by
+  obtain ⟨μ, hμ⟩ := solvable_iff_unifier.1 hδ
+  obtain ⟨μ', hμ'⟩ := solvable_iff_unifier.1 hδ'
+  have hs : FiniteUnification.Solves (δ.equations P)
+      (fun v => (δ.instanceSubst (fun i => (R i).forward) v).subst μ') := by
+    have h := (unifier_principal hμ').1
+    rw [equations_movePositions R δ, FiniteUnification.solves_transform_iff] at h
+    exact h
+  obtain ⟨θ, hθ⟩ := (unifier_principal hμ).2 _ hs
+  refine ⟨θ, ?_⟩
+  simp only [resolvent, hμ, hμ', Option.getD_some]
+  rw [← resolventWith_subst]
+  have : (fun v => (μ v).subst θ) =
+      fun v => (δ.instanceSubst (fun i => (R i).forward) v).subst μ' :=
+    funext fun v => (hθ v).symm
+  rw [this]
+  exact (resolventWith_movePositions_perm R δ μ').symm
+
+theorem admissible_movePositions {A : Symbol → Prop} {δ : Interaction ι}
+    (h : δ.Admissible P A) : (δ.movePositions (Renamings.pos R)).Admissible Q A := by
+  refine ⟨h.nonempty, ?_, ?_, ?_⟩
+  · intro l' hl'
+    rw [movePositions_links] at hl'
+    obtain ⟨l, hl, rfl⟩ := List.mem_map.1 hl'
+    obtain ⟨a, b, ha, hb, hA, hab⟩ := h.complementary l hl
+    obtain ⟨i, hi, hai⟩ := exists_of_literal_eq_some ha
+    obtain ⟨j, hj, hbj⟩ := exists_of_literal_eq_some hb
+    refine ⟨a.subst (R i).forward, b.subst (R j).forward, ?_, ?_, hA, ?_⟩
+    · rw [literal_movePositions R, hi, ha]
+      rfl
+    · rw [literal_movePositions R, hj, hb]
+      rfl
+    · apply Literal.Complementary.of_subst (σ := (R i).backward) (τ := (R j).backward)
+      have ea : (a.subst (R i).forward).subst (R i).backward = a := by
+        have := (R i).backward_forward (.literal a) (List.mem_of_getElem? hai)
+        simpa [Item.subst] using this
+      have eb : (b.subst (R j).forward).subst (R j).backward = b := by
+        have := (R j).backward_forward (.literal b) (List.mem_of_getElem? hbj)
+        simpa [Item.subst] using this
+      rw [ea, eb]
+      exact hab
+  · rw [endpoints_movePositions]
+    exact nodup_map_of_injective
+      (fun _ _ e => moveOccurrence_injective (fun i => (R i).posInv_pos) δ e) h.disjoint
+  · intro n hn
+    exact (reaches_movePositions_iff _ δ).2 (h.connected n (by simpa using hn))
+
+theorem hasPartner_of_subst_forward {a : Literal Symbol} {j : ι}
+    (h : HasPartner Q (a.subst (R j).forward)) : HasPartner P a := by
+  obtain ⟨i, k, b', hb', hab⟩ := h
+  have hk := (R i).getElem?_pos ((R i).posInv k)
+  rw [(R i).pos_posInv, hb'] at hk
+  cases hx : (P i)[(R i).posInv k]? with
+  | none =>
+    rw [hx] at hk
+    cases hk
+  | some x =>
+    rw [hx] at hk
+    cases x with
+    | term t => simp [Item.subst] at hk
+    | literal b =>
+      have hb : b' = b.subst (R i).forward := by
+        simp only [Option.map_some, Option.some.injEq, Item.subst, Item.literal.injEq] at hk
+        exact hk
+      subst hb
+      exact ⟨i, (R i).posInv k, b, hx, Literal.Complementary.of_subst hab⟩
+
+theorem complete_movePositions {A : Symbol → Prop} {c : Completion} {δ : Interaction ι}
+    (h : δ.Complete P A c) : (δ.movePositions (Renamings.pos R)).Complete Q A c := by
+  intro o' a' ho' hreq
+  rw [← moveOccurrence_symm R δ o'] at ho' ⊢
+  rw [literal_movePositions R] at ho'
+  split at ho'
+  · rename_i i _
+    obtain ⟨a, ha, rfl⟩ := Option.map_eq_some_iff.1 ho'
+    have hreqP : c.Requires P A a := by
+      cases c with
+      | all => exact hreq.elim
+      | closed => exact hreq
+      | maximal => exact ⟨hreq.1, hasPartner_of_subst_forward R hreq.2⟩
+    exact (mem_endpoints_movePositions_iff R δ _).2 (h _ a ha hreqP)
+  · cases ho'
+
+theorem accepted_movePositions {A : Symbol → Prop} {c : Completion} {δ : Interaction ι}
+    (h : δ.Accepted P A c) : (δ.movePositions (Renamings.pos R)).Accepted Q A c := by
+  refine ⟨admissible_movePositions R h.admissible, ?_, complete_movePositions R h.complete⟩
+  have hs := h.solvable
+  rw [← movePositions_symm_movePositions R δ] at hs
+  exact solvable_of_movePositions (fun i => (R i).symm) hs
+
+end Renaming
+
 end Interaction
 
 namespace Execution
@@ -481,6 +952,52 @@ def reindex (e : ι → ι') (e' : ι' → ι) (h₁ : ∀ i, e' (e i) = i) (h�
     resolvent_invFun := fun δ _ => by
       rw [Interaction.resolvent_reindex he']
       exact Clause.Variant.refl _ }
+
+/-- **Renaming clauses.** Replacing each clause by a renaming of it, its items permuted and its
+variables renamed, gives a correspondence: links move with the positions. -/
+def ofRenaming {P Q : ι → Clause Symbol} (R : ∀ i, Clause.Renaming (P i) (Q i))
+    (A : Symbol → Prop) (c : Completion) : Correspondence P Q A c where
+  toFun := Interaction.movePositions (Interaction.Renamings.pos R)
+  invFun := Interaction.movePositions (Interaction.Renamings.pos fun i => (R i).symm)
+  accepted_toFun _ h := Interaction.accepted_movePositions R h
+  accepted_invFun _ h := Interaction.accepted_movePositions (fun i => (R i).symm) h
+  isomorphic_toFun _ _ h h' hi :=
+    hi.elim fun f => ⟨f.movePositions _ (fun _ => h.admissible.inst_lt)
+      (fun _ => h'.admissible.inst_lt)⟩
+  isomorphic_invFun _ _ h h' hi :=
+    hi.elim fun f => ⟨f.movePositions _ (fun _ => h.admissible.inst_lt)
+      (fun _ => h'.admissible.inst_lt)⟩
+  invFun_toFun δ _ := by
+    rw [Interaction.movePositions_symm_movePositions]
+    exact Interaction.Isomorphic.refl δ
+  toFun_invFun δ _ := by
+    rw [Interaction.movePositions_movePositions_symm]
+    exact Interaction.Isomorphic.refl δ
+  resolvent_toFun δ h := by
+    have h' := Interaction.accepted_movePositions R h
+    refine ⟨?_, Interaction.instanceOf_resolvent_movePositions R h.solvable h'.solvable⟩
+    have h'' := Interaction.instanceOf_resolvent_movePositions (fun i => (R i).symm) h'.solvable
+      (by rw [Interaction.movePositions_symm_movePositions]; exact h.solvable)
+    rwa [Interaction.movePositions_symm_movePositions] at h''
+  resolvent_invFun δ h := by
+    have h' := Interaction.accepted_movePositions (fun i => (R i).symm) h
+    refine ⟨?_, Interaction.instanceOf_resolvent_movePositions (fun i => (R i).symm) h.solvable
+      h'.solvable⟩
+    have h'' := Interaction.instanceOf_resolvent_movePositions R h'.solvable
+      (by rw [Interaction.movePositions_movePositions_symm]; exact h.solvable)
+    rwa [Interaction.movePositions_movePositions_symm] at h''
+
+/-- **Variants of clauses.** Replacing each clause by a variant of it gives a correspondence. -/
+noncomputable def ofVariant {P Q : ι → Clause Symbol} (hv : ∀ i, Clause.Variant (P i) (Q i))
+    (A : Symbol → Prop) (c : Completion) : Correspondence P Q A c :=
+  ofRenaming (fun i => Classical.choice (hv i).renaming) A c
+
+/-- **Reindexing up to variants.** A bijection of index types that carries each clause to a variant
+of it gives a correspondence. -/
+noncomputable def reindexVariant (e : ι → ι') (e' : ι' → ι) (h₁ : ∀ i, e' (e i) = i)
+    (h₂ : ∀ i', e (e' i') = i') (hv : ∀ i, Clause.Variant (P i) (Q (e i)))
+    (A : Symbol → Prop) (c : Completion) : Correspondence P Q A c :=
+  (ofVariant (Q := fun i => Q (e i)) hv A c).trans (reindex e e' h₁ h₂ (fun _ => rfl) A c)
 
 end Correspondence
 

@@ -7,6 +7,7 @@ import TranscendentalSyntax.Interactions.Solvability
 import TranscendentalSyntax.Interactions.Isomorphism
 import TranscendentalSyntax.Execution.Completion
 import TranscendentalSyntax.Execution.Execution
+import TranscendentalSyntax.Interactions.Renaming
 import TranscendentalSyntax.Execution.Reindexing
 import TranscendentalSyntax.BinaryUnifierCorrespondence
 import TranscendentalSyntax.Syntax
