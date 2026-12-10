@@ -97,7 +97,8 @@ private theorem valueWith_literal (D : Presentation X) (μ : Nat → Term Symbol
   | literal a =>
     refine ⟨a, rfl, ?_⟩
     have he : (a.rename (slot p.1.val)).subst μ = b :=
-      Item.literal.inj (by simpa only [valueWith, hv] using h)
+      Item.literal.inj (show Item.literal ((a.rename (slot p.1.val)).subst μ) =
+        Item.literal b from by rw [valueWith, hv] at h; exact h)
     exact congrArg Literal.arg he
 
 /-- A target solution pulls back to a source solution, simultaneously
