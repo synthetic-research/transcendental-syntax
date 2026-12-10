@@ -26,6 +26,7 @@ import TranscendentalSyntax.Execution.Stuck
 import TranscendentalSyntax.Execution.Agreement
 import TranscendentalSyntax.Execution.Trees
 import TranscendentalSyntax.Execution.Covers
+import TranscendentalSyntax.Testing.Covers
 import TranscendentalSyntax.Execution.Rigidity
 import TranscendentalSyntax.Execution.Readings
 import TranscendentalSyntax.Examples.Instantiation
@@ -56,6 +57,10 @@ import TranscendentalSyntax.Sources.Audit.DropOut
 import TranscendentalSyntax.Sources.Audit.Competition
 import TranscendentalSyntax.Sources.Audit.ColourBracketing
 import TranscendentalSyntax.Sources.Audit.Adjunction
+import TranscendentalSyntax.Sources.Audit.Linking
+import TranscendentalSyntax.Sources.Audit.TwoColours
+import TranscendentalSyntax.Sources.Audit.DropOutUncoloured
+import TranscendentalSyntax.Sources.Audit.DropOutCycles
 import TranscendentalSyntax.Composition.Staging
 import TranscendentalSyntax.Composition.Expansion
 import TranscendentalSyntax.Examples.Listing
