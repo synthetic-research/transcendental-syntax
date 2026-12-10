@@ -28,7 +28,7 @@ abbrev Leaf (B : Fin n → Presentation X) :=
 
 /-- Adjacency entirely inside a block. Outer edges are not used. -/
 def InnerAdjacent (B : Fin n → Presentation X) (p q : Leaf B) : Prop :=
-  ∃ i (a b : Fin (B i).family.size), p = ⟨i, a⟩ ∧ q = ⟨i, b⟩ ∧
+  ∃ (i : Fin n) (a b : Fin (B i).family.size), p = ⟨i, a⟩ ∧ q = ⟨i, b⟩ ∧
     (B i).Adjacent a b
 
 theorem innerAdjacent_same_block {B : Fin n → Presentation X}
