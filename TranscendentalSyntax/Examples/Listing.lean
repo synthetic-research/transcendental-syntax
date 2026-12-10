@@ -28,6 +28,11 @@ Tools to compute the executions of the small programmes of `Examples/`.
   (`Listing.mkClass`, `Listing.classOf`), the observations on counts (`Listing.finiteClasses`,
   `Listing.oneClass`, `Listing.not_oneClass`) and on sets (`Listing.resolventsAre`, where
   `Execution.ResolventsAre` says which clauses, up to variants, are the resolvents).
+* **Changing the selection and the completion.** Two selections of symbols that agree on the
+  symbols of the literals of a programme accept the same interactions
+  (`Interaction.accepted_iff_of_symbols`). When two selections and completions accept the same
+  interactions, a listing for one is a listing for the other, with the same resolvents
+  (`Listing.change`, `ResolventsAre.change`).
 * **The two readings**, those of `Execution/Readings.lean` (`Execution.SameCounts`,
   `Execution.SameResolvents`). Two listings whose classes correspond with variant resolvents give
   the same counts (`Listing.sameCounts`), two listings with no injection between their index types
@@ -428,6 +433,36 @@ theorem resolvent_eq_of_ground [DecidableEq Symbol] (hg : ∀ i ρ, (P i).subst 
 
 end Ground
 
+/-! ## Changing the selected symbols -/
+
+/-- **Selections that agree on the literals.** Two selections of symbols that agree on the symbol of
+every literal of a programme accept the same interactions, under any completion. -/
+theorem accepted_iff_of_symbols {P : ι → Clause Symbol} {A A' : Symbol → Prop}
+    (h : ∀ i (k : Nat) (a : Literal Symbol), (P i)[k]? = some (Item.literal a) →
+      (A a.symbol ↔ A' a.symbol))
+    (c : Completion) (δ : Interaction ι) : δ.Accepted P A c ↔ δ.Accepted P A' c := by
+  have hlit : ∀ {o : Occurrence} {a : Literal Symbol}, δ.literal P o = some a →
+      (A a.symbol ↔ A' a.symbol) := fun ho => by
+    obtain ⟨i, -, hk⟩ := item_eq_some.1 (literal_eq_some.1 ho)
+    exact h i _ _ hk
+  have hreq : ∀ {o : Occurrence} {a : Literal Symbol}, δ.literal P o = some a →
+      (c.Requires P A a ↔ c.Requires P A' a) := fun ho => by
+    cases c with
+    | all => exact Iff.rfl
+    | closed => exact hlit ho
+    | maximal => exact and_congr_left' (hlit ho)
+  have hadm : ∀ {B B' : Symbol → Prop},
+      (∀ {o : Occurrence} {a : Literal Symbol}, δ.literal P o = some a → B a.symbol → B' a.symbol) →
+      δ.Admissible P B → δ.Admissible P B' := fun hBB' hδ =>
+    { hδ with
+      complementary := fun l hl => by
+        obtain ⟨a, b, ha, hb, hB, hab⟩ := hδ.complementary l hl
+        exact ⟨a, b, ha, hb, hBB' ha hB, hab⟩ }
+  exact ⟨fun hδ => ⟨hadm (fun ho => (hlit ho).1) hδ.admissible, hδ.solvable,
+      fun o a ho hr => hδ.complete o a ho ((hreq ho).2 hr)⟩,
+    fun hδ => ⟨hadm (fun ho => (hlit ho).2) hδ.admissible, hδ.solvable,
+      fun o a ho hr => hδ.complete o a ho ((hreq ho).1 hr)⟩⟩
+
 end Interaction
 
 namespace Execution
@@ -560,6 +595,25 @@ theorem Listing.resolvent_transfer [DecidableEq Symbol] {ι' : Type u'} {P : ι 
     (L : Listing Q A c K) (C : Correspondence P Q A c) (k : K) :
     Clause.Variant (((L.transfer C).classes k).resolvent P) ((L.classes k).resolvent Q) :=
   C.resolvent_invFun _ (L.accepted k)
+
+/-- **Changing the selection and the completion.** A listing for one selection and completion is
+one for another that accepts the same interactions. -/
+def Listing.change {P : ι → Clause Symbol} {A A' : Symbol → Prop} {c c' : Completion} {K : Type w}
+    (L : Listing P A c K) (h : ∀ δ : Interaction ι, δ.Accepted P A c ↔ δ.Accepted P A' c') :
+    Listing P A' c' K where
+  classes := L.classes
+  accepted k := (h _).1 (L.accepted k)
+  distinct := L.distinct
+  exhaustive δ hδ := L.exhaustive δ ((h δ).2 hδ)
+
+/-- The resolvents stay the same under a change of selection and completion that accepts the same
+interactions. -/
+theorem ResolventsAre.change [DecidableEq Symbol] {P : ι → Clause Symbol} {A A' : Symbol → Prop}
+    {c c' : Completion} {rs : List (Clause Symbol)} (hr : ResolventsAre P A c rs)
+    (h : ∀ δ : Interaction ι, δ.Accepted P A c ↔ δ.Accepted P A' c') : ResolventsAre P A' c' rs :=
+  ⟨fun δ hδ => hr.1 δ ((h δ).2 hδ), fun r hr' => by
+    obtain ⟨δ, hδ, hv⟩ := hr.2 r hr'
+    exact ⟨δ, (h δ).1 hδ, hv⟩⟩
 
 /-! ## The two readings
 
