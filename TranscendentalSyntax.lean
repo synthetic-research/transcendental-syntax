@@ -110,6 +110,7 @@ import TranscendentalSyntax.Composition.Hiding.SymmetricBlockMaps
 import TranscendentalSyntax.Composition.Hiding.SymmetricBlockIsomorphism
 import TranscendentalSyntax.Composition.Hiding.SymmetricMatchingExpansion
 import TranscendentalSyntax.Composition.Hiding.SymmetricBlockComponents
+import TranscendentalSyntax.Composition.Hiding.SymmetricPrivateLinks
 import TranscendentalSyntax.Composition.Hiding.Embedding
 import TranscendentalSyntax.Composition.Hiding.Union
 import TranscendentalSyntax.Composition.Hiding.Adequacy
