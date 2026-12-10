@@ -17,6 +17,8 @@ import TranscendentalSyntax.Execution.Reindexing
 import TranscendentalSyntax.Execution.Degree
 import TranscendentalSyntax.Testing.Orthogonality
 import TranscendentalSyntax.Sources.Roots
+import TranscendentalSyntax.Examples.Listing
+import TranscendentalSyntax.Examples.Consumption
 import TranscendentalSyntax.BinaryUnifierCorrespondence
 import TranscendentalSyntax.Syntax
 import TranscendentalSyntax.ConstellationIdentity
