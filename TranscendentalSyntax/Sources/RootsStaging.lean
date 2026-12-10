@@ -1,5 +1,6 @@
 import TranscendentalSyntax.Sources.Roots
 import TranscendentalSyntax.Examples.Listing
+import TranscendentalSyntax.Execution.Agreement
 
 /-!
 # ⊥R is not invariant under staging
@@ -7,8 +8,9 @@ import TranscendentalSyntax.Examples.Listing
 ES2022's ⊥R asks that the union of a programme and a test execute to one class whose resolvent is
 the clause of all the terms of the union (`Sources/Roots.lean`). Staging replaces the clauses of the
 first stage by the resolvents of its classes, and so changes the terms that ⊥R expects. In the
-example below, staging keeps the one class and its resolvent, but not the terms, and ⊥R fails.
-Every computation is under closure (`Completion.closed`). Take
+example below, under closure (`Completion.closed`), staging keeps the one class and its resolvent,
+but not the terms, and ⊥R fails. Under structural maximality (`Completion.maximal`) ⊥R fails on
+both sides, so the change is closure's. Take
 
   `Φ = [p, +a, +b] + [−a] + [−a, +d]` against the test `T = [−b]`,
 
@@ -30,16 +32,34 @@ where `p` is a constant and `a` is private to `Φ`.
   accepted interaction (`RootsStaging.Staged.not_xz`). But both clauses of the first stage carry the
   term `p`, so the roots of the staged programme have at least two items, and ⊥R fails, on sets and
   on counts (`RootsStaging.staged_not_rootsSets`, `RootsStaging.staged_not_roots`).
+* **Under structural maximality**, the `+d` of `[−a, +d]` has no partner
+  (`RootsStaging.Direct.noPartner_d`), so it is not required, and the class with `+d` is kept on
+  both sides.
+  * Executed at once, there are two classes, `[p, +a, +b]` linked to `[−b]` and to `[−a]` or to
+    `[−a, +d]` (`RootsStaging.Direct.isomorphic_fork_maximal`,
+    `RootsStaging.Maximal.directListing`), with resolvents `[p]` and `[p, +d]`
+    (`RootsStaging.Maximal.direct_resolvent`).
+  * Staged, the first stage has the same two classes as under closure, its literals on `a` having
+    partners (`RootsStaging.Maximal.firstListing`), and the staged programme again corresponds to
+    `[−b] + [p, +b] + [p, +b, +d]` (`RootsStaging.Maximal.staged`). This has two classes, `[−b]`
+    linked to `[p, +b]` or to `[p, +b, +d]` (`RootsStaging.Maximal.stagedListing`), with resolvents
+    `[p]` and `[p, +d]` (`RootsStaging.Staged.resolvent`, `RootsStaging.Maximal.Cz_resolvent`).
+  * Both sides fail ⊥R, on sets and on counts, since two resolvents of different lengths are not
+    variants of one clause (`RootsStaging.Maximal.direct_not_rootsSets`,
+    `RootsStaging.Maximal.direct_not_roots`, `RootsStaging.Maximal.staged_not_rootsSets`,
+    `RootsStaging.Maximal.staged_not_roots`).
 
 Tools: `Interaction.fork`, an instance linked to two others, and `Interaction.fork_isomorphic`,
-which recognises it; `Clause.InstanceOf.length_terms` and `Clause.Variant.length_terms`: a clause
-and its instances and variants have as many terms.
+which recognises it (in the union, `RootsStaging.Direct.isomorphic_fork_of`);
+`Clause.InstanceOf.length_terms` and `Clause.Variant.length_terms`: a clause and its instances and
+variants have as many terms.
 
 Sources. ES2022, Definition 5.1 (⊥R), with the selected symbols, the completion and the two readings
-of `Sources/Roots.lean`, here under closure. The example is `docs/reconstruction.md`, §4.2, item 4,
-where it is computed by hand; the design note gives it as the reason why ⊥R stays in `Sources/`
-and the library's tests are ⊥fin and ⊥1 (§2.8). The design's further remark, that under
-structural maximality the class with `+d` is kept and both sides fail ⊥R, is not proved here.
+of `Sources/Roots.lean`; ES2022's own completion is structural maximality (its saturation,
+Definition 2.19). The example is `docs/reconstruction.md`, §4.2, item 4, where it is computed by
+hand; the design note gives it as the reason why ⊥R stays in `Sources/` and the library's tests are
+⊥fin and ⊥1 (§2.8). Its last remark, "Under structural maximality the class with +d is kept, and
+both sides fail ⊥R. The failure is closure's", is the `RootsStaging.Maximal` part.
 -/
 
 namespace TranscendentalSyntax
@@ -289,37 +309,24 @@ theorem linked_unique (hnd : δ.endpoints.Nodup) {o o₁ o₂ : Occurrence} (h�
     simp only [Prod.mk.injEq] at this
     exact this.1
 
-variable (hδ : δ.Accepted D all .closed)
-include hδ
-
-/-- Under closure on all symbols, no accepted interaction has an instance of `[−a, +d]`: its `+d`
-has no partner. -/
-theorem not_z {n : Nat} (hn : δ.instances[n]? = some (.inr .z)) : False := by
-  have ho : δ.literal D ⟨n, 1⟩ = some (lit .pos .d) :=
-    literal_eq_some.2 (item_eq_some.2 ⟨_, hn, rfl⟩)
-  have := pos_eq_zero hδ.admissible (hδ.complete _ _ ho trivial) (by
-    show δ.instances[n]? ≠ _
-    rw [hn]
-    simp)
-  cases this
-
-/-- The other end of the link at the `+a` of `[p, +a, +b]` is the `−a` of `[−a]`. -/
-theorem partner_a {n₀ : Nat} {o : Occurrence} (h : δ.Linked ⟨n₀, 1⟩ o) :
-    ∃ m : Nat, o = ⟨m, 0⟩ ∧ δ.instances[m]? = some (.inr .y) := by
-  rcases h with h | h <;> obtain ⟨n, m, -, hm⟩ := link_shape hδ.admissible h <;>
+/-- The other end of the link at the `+a` of `[p, +a, +b]` is the `−a` of `[−a]` or of
+`[−a, +d]`. -/
+theorem partner_a_of (hadm : δ.Admissible D all) {n₀ : Nat} {o : Occurrence}
+    (h : δ.Linked ⟨n₀, 1⟩ o) :
+    ∃ m : Nat, o = ⟨m, 0⟩ ∧
+      (δ.instances[m]? = some (.inr .y) ∨ δ.instances[m]? = some (.inr .z)) := by
+  rcases h with h | h <;> obtain ⟨n, m, -, hm⟩ := link_shape hadm h <;>
     rcases hm with ⟨hm, e | e⟩ | ⟨hm, e | e⟩ <;>
     simp only [Prod.mk.injEq, Occurrence.mk.injEq] at e <;>
     (try omega) <;>
-    rcases hm with hm | hm <;>
     first
     | exact ⟨m, e.2, hm⟩
     | exact ⟨m, e.1, hm⟩
-    | exact (not_z hδ hm).elim
 
 /-- The other end of the link at the `+b` of `[p, +a, +b]` is the `−b` of the test. -/
-theorem partner_b {n₀ : Nat} {o : Occurrence} (h : δ.Linked ⟨n₀, 2⟩ o) :
-    ∃ m : Nat, o = ⟨m, 0⟩ ∧ δ.instances[m]? = some (.inl ()) := by
-  rcases h with h | h <;> obtain ⟨n, m, -, hm⟩ := link_shape hδ.admissible h <;>
+theorem partner_b_of (hadm : δ.Admissible D all) {n₀ : Nat} {o : Occurrence}
+    (h : δ.Linked ⟨n₀, 2⟩ o) : ∃ m : Nat, o = ⟨m, 0⟩ ∧ δ.instances[m]? = some (.inl ()) := by
+  rcases h with h | h <;> obtain ⟨n, m, -, hm⟩ := link_shape hadm h <;>
     rcases hm with ⟨hm, e | e⟩ | ⟨hm, e | e⟩ <;>
     simp only [Prod.mk.injEq, Occurrence.mk.injEq] at e <;>
     (try omega) <;>
@@ -327,43 +334,41 @@ theorem partner_b {n₀ : Nat} {o : Occurrence} (h : δ.Linked ⟨n₀, 2⟩ o) 
     | exact ⟨m, e.2, hm⟩
     | exact ⟨m, e.1, hm⟩
 
-/-- Some instance is `[p, +a, +b]`. -/
-theorem exists_x : ∃ n₀ : Nat, δ.instances[n₀]? = some (.inr .x) := by
+/-- Some instance is `[p, +a, +b]`, in an admissible and complete interaction, under a completion
+that requires every literal of the union except `+d`. -/
+theorem exists_x_of (hadm : δ.Admissible D all) {c : Completion} (hcomp : δ.Complete D all c)
+    (hreq : ∀ i (k : Nat) (a : Literal Sym), (D i)[k]? = some (.literal a) → a.symbol ≠ .d →
+      c.Requires D all a) :
+    ∃ n₀ : Nat, δ.instances[n₀]? = some (.inr .x) := by
   obtain ⟨i, hi⟩ : ∃ i, δ.instances[0]? = some i := by
     cases hδ' : δ.instances with
-    | nil => exact absurd hδ' hδ.admissible.nonempty
+    | nil => exact absurd hδ' hadm.nonempty
     | cons i t => exact ⟨i, rfl⟩
-  obtain ⟨k, a, hk⟩ : ∃ (k : Nat) (a : Literal Sym), (D i)[k]? = some (.literal a) := by
+  obtain ⟨k, a, hk, hd⟩ : ∃ (k : Nat) (a : Literal Sym), (D i)[k]? = some (.literal a) ∧
+      a.symbol ≠ .d := by
     rcases i with ⟨⟩ | (_ | _ | _)
-    · exact ⟨0, _, rfl⟩
-    · exact ⟨1, _, rfl⟩
-    · exact ⟨0, _, rfl⟩
-    · exact ⟨0, _, rfl⟩
-  have ho := hδ.complete ⟨0, k⟩ a (literal_eq_some.2 (item_eq_some.2 ⟨i, hi, hk⟩)) trivial
+    · exact ⟨0, _, rfl, by decide⟩
+    · exact ⟨1, _, rfl, by decide⟩
+    · exact ⟨0, _, rfl, by decide⟩
+    · exact ⟨0, _, rfl, by decide⟩
+  have ho := hcomp ⟨0, k⟩ a (literal_eq_some.2 (item_eq_some.2 ⟨i, hi, hk⟩)) (hreq i k a hk hd)
   obtain ⟨l, hl, -⟩ := mem_endpoints.1 ho
-  obtain ⟨n, -, hn, -⟩ := link_shape hδ.admissible hl
+  obtain ⟨n, -, hn, -⟩ := link_shape hadm hl
   exact ⟨n, hn⟩
 
-omit hδ in
-/-- `[p, +a, +b]` linked from `+a` to `[−a]` and from `+b` to the test `[−b]`. -/
-abbrev F : Interaction (Unit ⊕ Idx) :=
-  fork (.inr .x) (.inr .y) (.inl ()) 1 0 2 0
-
-/-- **One class.** Every accepted interaction of the union is `F`. -/
-theorem isomorphic_fork : F.Isomorphic δ := by
-  have hadm := hδ.admissible
-  obtain ⟨n₀, h₀⟩ := exists_x hδ
+/-- **Forks.** An admissible interaction of the union in which an instance of `[p, +a, +b]` has its
+`+a` linked to the `−a` of an instance of a clause `j` and its `+b` to the `−b` of an instance of
+the test is the fork of the three. -/
+theorem isomorphic_fork_of (hadm : δ.Admissible D all) {j : Idx} {n₀ n₁ n₂ : Nat}
+    (h₀ : δ.instances[n₀]? = some (.inr .x)) (h₁ : δ.instances[n₁]? = some (.inr j))
+    (h₂ : δ.instances[n₂]? = some (.inl ())) (hj : j ≠ .x) (hl₁ : δ.Linked ⟨n₀, 1⟩ ⟨n₁, 0⟩)
+    (hl₂ : δ.Linked ⟨n₀, 2⟩ ⟨n₂, 0⟩) :
+    (fork (.inr .x) (.inr j) (.inl ()) 1 0 2 0).Isomorphic δ := by
   have b₀ := lt_of_getElem?_eq_some h₀
   have huniq : ∀ n, δ.instances[n]? = some (.inr .x) → n = n₀ := fun n hn =>
     eq_of_centre (link_centre hadm) (fun _ => degree_le_one hadm) hadm.connected
       (lt_of_getElem?_eq_some hn) b₀ hn h₀
-  obtain ⟨o₁, hl₁⟩ := hδ.complete.exists_linked (o := ⟨n₀, 1⟩) (a := lit .pos .a)
-    (literal_eq_some.2 (item_eq_some.2 ⟨_, h₀, rfl⟩)) trivial
-  obtain ⟨n₁, rfl, h₁⟩ := partner_a hδ hl₁
-  obtain ⟨o₂, hl₂⟩ := hδ.complete.exists_linked (o := ⟨n₀, 2⟩) (a := lit .pos .b)
-    (literal_eq_some.2 (item_eq_some.2 ⟨_, h₀, rfl⟩)) trivial
-  obtain ⟨n₂, rfl, h₂⟩ := partner_b hδ hl₂
-  have h01 : n₀ ≠ n₁ := fun e => by rw [e, h₁] at h₀; simp at h₀
+  have h01 : n₀ ≠ n₁ := fun e => hj (by rw [e, h₁] at h₀; simpa using h₀)
   have h02 : n₀ ≠ n₂ := fun e => by rw [e, h₂] at h₀; simp at h₀
   have h12 : n₁ ≠ n₂ := fun e => by rw [e, h₂] at h₁; simp at h₁
   have hlinks : ∀ l ∈ δ.links, (l.1 = ⟨n₀, 1⟩ ∧ l.2 = ⟨n₁, 0⟩) ∨
@@ -402,6 +407,51 @@ theorem isomorphic_fork : F.Isomorphic δ := by
         rcases hall 3 (by omega) with e3 | e3 | e3 <;> omega
   exact fork_isomorphic hlen h₀ h₁ h₂ h01 h02 h12 hl₁ hl₂ hlinks
 
+variable (hδ : δ.Accepted D all .closed)
+include hδ
+
+/-- Under closure on all symbols, no accepted interaction has an instance of `[−a, +d]`: its `+d`
+has no partner. -/
+theorem not_z {n : Nat} (hn : δ.instances[n]? = some (.inr .z)) : False := by
+  have ho : δ.literal D ⟨n, 1⟩ = some (lit .pos .d) :=
+    literal_eq_some.2 (item_eq_some.2 ⟨_, hn, rfl⟩)
+  have := pos_eq_zero hδ.admissible (hδ.complete _ _ ho trivial) (by
+    show δ.instances[n]? ≠ _
+    rw [hn]
+    simp)
+  cases this
+
+/-- The other end of the link at the `+a` of `[p, +a, +b]` is the `−a` of `[−a]`. -/
+theorem partner_a {n₀ : Nat} {o : Occurrence} (h : δ.Linked ⟨n₀, 1⟩ o) :
+    ∃ m : Nat, o = ⟨m, 0⟩ ∧ δ.instances[m]? = some (.inr .y) := by
+  obtain ⟨m, e, hm | hm⟩ := partner_a_of hδ.admissible h
+  · exact ⟨m, e, hm⟩
+  · exact (not_z hδ hm).elim
+
+/-- The other end of the link at the `+b` of `[p, +a, +b]` is the `−b` of the test. -/
+theorem partner_b {n₀ : Nat} {o : Occurrence} (h : δ.Linked ⟨n₀, 2⟩ o) :
+    ∃ m : Nat, o = ⟨m, 0⟩ ∧ δ.instances[m]? = some (.inl ()) :=
+  partner_b_of hδ.admissible h
+
+/-- Some instance is `[p, +a, +b]`. -/
+theorem exists_x : ∃ n₀ : Nat, δ.instances[n₀]? = some (.inr .x) :=
+  exists_x_of hδ.admissible hδ.complete fun _ _ _ _ _ => trivial
+
+omit hδ in
+/-- `[p, +a, +b]` linked from `+a` to `[−a]` and from `+b` to the test `[−b]`. -/
+abbrev F : Interaction (Unit ⊕ Idx) :=
+  fork (.inr .x) (.inr .y) (.inl ()) 1 0 2 0
+
+/-- **One class.** Every accepted interaction of the union is `F`. -/
+theorem isomorphic_fork : F.Isomorphic δ := by
+  obtain ⟨n₀, h₀⟩ := exists_x hδ
+  obtain ⟨o₁, hl₁⟩ := hδ.complete.exists_linked (o := ⟨n₀, 1⟩) (a := lit .pos .a)
+    (literal_eq_some.2 (item_eq_some.2 ⟨_, h₀, rfl⟩)) trivial
+  obtain ⟨n₁, rfl, h₁⟩ := partner_a hδ hl₁
+  obtain ⟨o₂, hl₂⟩ := hδ.complete.exists_linked (o := ⟨n₀, 2⟩) (a := lit .pos .b)
+    (literal_eq_some.2 (item_eq_some.2 ⟨_, h₀, rfl⟩)) trivial
+  obtain ⟨n₂, rfl, h₂⟩ := partner_b hδ hl₂
+  exact isomorphic_fork_of hδ.admissible h₀ h₁ h₂ (by decide) hl₁ hl₂
 
 omit hδ
 
@@ -456,6 +506,100 @@ theorem listsTerms : ListsTerms D [.inr .x] where
 /-- The roots of the union are `[p]`. -/
 theorem roots_eq : roots D [.inr .x] = [const .p] :=
   rfl
+
+/-! #### Under structural maximality -/
+
+/-- The `+d` of `[−a, +d]` has no partner in the union. -/
+theorem noPartner_d : ¬ HasPartner D (lit .pos .d) :=
+  not_hasPartner [lit .neg .b, lit .pos .a, lit .pos .b, lit .neg .a, lit .pos .d]
+    (fun i => by
+      rcases i with u | i
+      · cases u
+        decide
+      · cases i <;> decide)
+    (by decide)
+
+/-- Every other literal of the union has a partner. -/
+theorem hasPartner_of_ne_d (i : Unit ⊕ Idx) (k : Nat) (a : Literal Sym)
+    (hk : (D i)[k]? = some (.literal a)) (hd : a.symbol ≠ .d) : HasPartner D a := by
+  rcases i with ⟨⟩ | (_ | _ | _) <;> rcases k with _ | _ | _ | k <;>
+    simp [T, Φ, pos, neg, const] at hk <;> subst hk <;>
+    first
+    | exact absurd rfl hd
+    | exact ⟨.inr .x, 2, _, rfl, lit_complementary_iff.2 ⟨by decide, rfl⟩⟩
+    | exact ⟨.inr .x, 1, _, rfl, lit_complementary_iff.2 ⟨by decide, rfl⟩⟩
+    | exact ⟨.inr .y, 0, _, rfl, lit_complementary_iff.2 ⟨by decide, rfl⟩⟩
+    | exact ⟨.inl (), 0, _, rfl, lit_complementary_iff.2 ⟨by decide, rfl⟩⟩
+
+/-- `[p, +a, +b]` linked from `+a` to `[−a, +d]` and from `+b` to the test `[−b]`. -/
+abbrev Fz : Interaction (Unit ⊕ Idx) :=
+  fork (.inr .x) (.inr .z) (.inl ()) 1 0 2 0
+
+theorem fork_accepted_maximal : F.Accepted D all .maximal :=
+  accepted_maximal_of_closed fork_accepted
+
+/-- Under structural maximality the fork with `[−a, +d]` is accepted: `+d`, with no partner, is
+not required. -/
+theorem forkZ_accepted : Fz.Accepted D all .maximal where
+  admissible := {
+    nonempty := by simp
+    complementary := by
+      intro l hl
+      simp only [fork_links, List.mem_cons, List.not_mem_nil, or_false] at hl
+      rcases hl with rfl | rfl
+      · exact ⟨lit .pos .a, lit .neg .a, rfl, rfl, trivial,
+          lit_complementary_iff.2 ⟨by decide, rfl⟩⟩
+      · exact ⟨lit .pos .b, lit .neg .b, rfl, rfl, trivial,
+          lit_complementary_iff.2 ⟨by decide, rfl⟩⟩
+    disjoint := by decide
+    connected := by
+      intro n hn
+      simp only [fork_instances, List.length_cons, List.length_nil] at hn
+      rcases (by omega : n = 0 ∨ n = 1 ∨ n = 2) with rfl | rfl | rfl
+      · exact .refl _
+      · exact .single ⟨_, List.mem_cons_self, Or.inl ⟨rfl, rfl⟩⟩
+      · exact .single ⟨_, List.mem_cons_of_mem _ List.mem_cons_self, Or.inl ⟨rfl, rfl⟩⟩ }
+  solvable := ⟨Term.var, by
+    intro e he
+    simp [equations, argument, literal, item, D, T, Φ, pos, neg, const, lit] at he
+    rcases he with rfl | rfl <;> rfl⟩
+  complete := by
+    rintro ⟨n, k⟩ a ho hreq
+    obtain ⟨i, hi, hk⟩ := item_eq_some.1 (literal_eq_some.1 ho)
+    rcases n with _ | _ | _ | n <;> simp at hi <;> subst hi <;>
+      rcases k with _ | _ | _ | k <;> simp [T, Φ, pos, neg, const] at hk <;>
+      first
+      | decide
+      | (subst hk; exact absurd hreq.2 noPartner_d)
+
+theorem forkZ_resolvent : Fz.resolvent D = [const .p, pos .d] := by
+  rw [resolvent_eq_of_ground ground]
+  rfl
+
+/-- The two forks are not isomorphic: only the second has an instance of `[−a, +d]`. -/
+theorem not_isomorphic_forkZ : ¬ F.Isomorphic Fz := by
+  rintro ⟨e⟩
+  have h := e.symm.getElem?_toFun (n := 1) (i := .inr .z) rfl
+  generalize e.symm.toFun 1 = m at h
+  rcases m with _ | _ | _ | m <;> simp at h
+
+/-- **Two classes under structural maximality.** Every accepted interaction of the union is one of
+the two forks. -/
+theorem isomorphic_fork_maximal (hδ : δ.Accepted D all .maximal) :
+    F.Isomorphic δ ∨ Fz.Isomorphic δ := by
+  have hreq : ∀ i (k : Nat) (a : Literal Sym), (D i)[k]? = some (.literal a) → a.symbol ≠ .d →
+      Completion.maximal.Requires D all a := fun i k a hk hd =>
+    ⟨trivial, hasPartner_of_ne_d i k a hk hd⟩
+  obtain ⟨n₀, h₀⟩ := exists_x_of hδ.admissible hδ.complete hreq
+  obtain ⟨o₁, hl₁⟩ := hδ.complete.exists_linked (o := ⟨n₀, 1⟩) (a := lit .pos .a)
+    (literal_eq_some.2 (item_eq_some.2 ⟨_, h₀, rfl⟩)) (hreq (.inr .x) 1 _ rfl (by decide))
+  obtain ⟨n₁, rfl, h₁⟩ := partner_a_of hδ.admissible hl₁
+  obtain ⟨o₂, hl₂⟩ := hδ.complete.exists_linked (o := ⟨n₀, 2⟩) (a := lit .pos .b)
+    (literal_eq_some.2 (item_eq_some.2 ⟨_, h₀, rfl⟩)) (hreq (.inr .x) 2 _ rfl (by decide))
+  obtain ⟨n₂, rfl, h₂⟩ := partner_b_of hδ.admissible hl₂
+  rcases h₁ with h₁ | h₁
+  · exact Or.inl (isomorphic_fork_of hδ.admissible h₀ h₁ h₂ (by decide) hl₁ hl₂)
+  · exact Or.inr (isomorphic_fork_of hδ.admissible h₀ h₁ h₂ (by decide) hl₁ hl₂)
 
 end Direct
 
@@ -717,6 +861,182 @@ theorem staged_not_rootsSets :
 theorem staged_not_roots :
     ¬ Orthogonal.Roots T (Execution.resolvent Φ first .closed) all .closed :=
   fun h => staged_not_rootsSets h.sets
+
+
+/-! ### Under structural maximality: both sides fail ⊥R -/
+
+namespace Maximal
+
+/-! #### Executed at once -/
+
+/-- The classes of the union, by the clause linked to `+a`: `[−a]` (`xy`) or `[−a, +d]` (`xz`). -/
+def directClasses : First.Cls → Interaction (Unit ⊕ Idx)
+  | .xy => Direct.F
+  | .xz => Direct.Fz
+
+/-- Their resolvents. -/
+def directRes : First.Cls → Clause Sym
+  | .xy => [const .p]
+  | .xz => [const .p, pos .d]
+
+/-- **Two classes**, the fork with `[−a]` and the fork with `[−a, +d]`. -/
+def directListing : Listing Direct.D all .maximal First.Cls where
+  classes := directClasses
+  accepted k := by
+    cases k
+    · exact Direct.fork_accepted_maximal
+    · exact Direct.forkZ_accepted
+  distinct k k' h := by
+    cases k <;> cases k'
+    · rfl
+    · exact (Direct.not_isomorphic_forkZ h).elim
+    · exact (Direct.not_isomorphic_forkZ h.symm).elim
+    · rfl
+  exhaustive δ h := by
+    rcases Direct.isomorphic_fork_maximal h with e | e
+    · exact ⟨.xy, e.symm⟩
+    · exact ⟨.xz, e.symm⟩
+
+theorem direct_resolvent (k : First.Cls) : (directClasses k).resolvent Direct.D = directRes k := by
+  cases k
+  · exact Direct.fork_resolvent
+  · exact Direct.forkZ_resolvent
+
+/-- **⊥R fails at once**, on sets: the resolvents `[p]` and `[p, +d]` of the two classes are not
+variants of one clause. -/
+theorem direct_not_rootsSets : ¬ Orthogonal.RootsSets T Φ all .maximal := by
+  rintro ⟨L, -, -, hres⟩
+  have h₁ := (hres _ Direct.fork_accepted_maximal).length_eq
+  have h₂ := (hres _ Direct.forkZ_accepted).length_eq
+  rw [Direct.fork_resolvent] at h₁
+  rw [Direct.forkZ_resolvent] at h₂
+  simp only [List.length_cons, List.length_nil] at h₁ h₂
+  omega
+
+/-- **⊥R fails at once**, on counts. -/
+theorem direct_not_roots : ¬ Orthogonal.Roots T Φ all .maximal :=
+  fun h => direct_not_rootsSets h.sets
+
+/-! #### Staged -/
+
+/-- The literals of `Φ` on `a` have partners, so the first stage is the same as under closure. -/
+theorem first_hasPartner : EveryLiteralHasPartner Φ first := by
+  intro i k a hk ha
+  cases i <;> rcases k with _ | _ | _ | k <;> simp [Φ, pos, neg, const] at hk <;> subst hk <;>
+    first
+    | exact ⟨.y, 0, _, rfl, lit_complementary_iff.2 ⟨by decide, rfl⟩⟩
+    | exact ⟨.x, 1, _, rfl, lit_complementary_iff.2 ⟨by decide, rfl⟩⟩
+    | simp [first, lit] at ha
+
+/-- **Two classes** in the first stage, with resolvents `[p, +b]` and `[p, +b, +d]`
+(`First.resolvent`). -/
+def firstListing : Listing Φ first .maximal First.Cls :=
+  First.listing.change (EveryLiteralHasPartner.accepted_iff first_hasPartner)
+
+/-- The staged programme corresponds to `[−b] + [p, +b] + [p, +b, +d]`, as under closure. -/
+noncomputable def staged :
+    Correspondence (Staging.staged T Φ (rep Φ first .maximal)) Staged.Q all .maximal :=
+  firstListing.stagedCorrespondence T First.res
+    (fun k => by
+      show Clause.Variant ((First.classes k).resolvent Φ) (First.res k)
+      rw [First.resolvent]
+      exact Clause.Variant.refl _)
+    all .maximal
+
+/-- The test linked to `[p, +b, +d]`. -/
+abbrev Cz : Interaction (Unit ⊕ First.Cls) :=
+  pair (.inl ()) (.inr .xz) 0 1
+
+/-- Under structural maximality the test linked to `[p, +b, +d]` is accepted: `+d` is not
+required. -/
+theorem Cz_accepted : Cz.Accepted Staged.Q all .maximal :=
+  ⟨pair_admissible (a := lit .neg .b) (b := lit .pos .b) rfl rfl trivial
+      (lit_complementary_iff.2 ⟨by decide, rfl⟩),
+    pair_solvable (a := lit .neg .b) (b := lit .pos .b) rfl rfl Term.var rfl,
+    pair_complete
+      (fun k _ hk _ => by
+        rcases k with _ | k
+        · rfl
+        · simp [Staged.Q, T] at hk)
+      (fun k _ hk hreq => by
+        rcases k with _ | _ | _ | k <;> simp [Staged.Q, First.res, pos, const] at hk <;>
+          first
+          | rfl
+          | (subst hk; exact absurd hreq.2 Staged.noPartner))⟩
+
+theorem Cz_resolvent : Cz.resolvent Staged.Q = [const .p, pos .d] := by
+  rw [resolvent_eq_of_ground Staged.ground]
+  rfl
+
+theorem staged_exhaustive (δ : Interaction (Unit ⊕ First.Cls))
+    (h : δ.Accepted Staged.Q all .maximal) : δ.Isomorphic Staged.C ∨ δ.Isomorphic Cz := by
+  rcases h.admissible.single_or_pair Staged.p (Staged.linkableAt δ) with
+    ⟨i, rfl⟩ | ⟨i, j, a, b, hiso, ha, hb, -, hab⟩
+  · exfalso
+    rcases i with ⟨⟩ | (_ | _)
+    · exact single_not_accepted (P := Staged.Q) (A := all) (c := .maximal) (k := 0)
+        (a := lit .neg .b) rfl
+        ⟨trivial, .inr .xy, 1, _, rfl, lit_complementary_iff.2 ⟨by decide, rfl⟩⟩ h
+    · exact single_not_accepted (P := Staged.Q) (A := all) (c := .maximal) (k := 1)
+        (a := lit .pos .b) rfl
+        ⟨trivial, .inl (), 0, _, rfl, lit_complementary_iff.2 ⟨by decide, rfl⟩⟩ h
+    · exact single_not_accepted (P := Staged.Q) (A := all) (c := .maximal) (k := 1)
+        (a := lit .pos .b) rfl
+        ⟨trivial, .inl (), 0, _, rfl, lit_complementary_iff.2 ⟨by decide, rfl⟩⟩ h
+  · rcases i with ⟨⟩ | (_ | _) <;> rcases j with ⟨⟩ | (_ | _) <;>
+      simp [Staged.Q, T, First.res, pos, neg, const, Staged.p] at ha hb <;> subst ha hb <;>
+      simp [lit_complementary_iff] at hab
+    · exact Or.inl hiso
+    · exact Or.inr hiso
+    · exact Or.inl (hiso.trans (pair_isomorphic_swap _ _ _ _))
+    · exact Or.inr (hiso.trans (pair_isomorphic_swap _ _ _ _))
+
+/-- The classes of the staged programme: the test linked to `[p, +b]` (`xy`) or to `[p, +b, +d]`
+(`xz`). -/
+def stagedClasses : First.Cls → Interaction (Unit ⊕ First.Cls)
+  | .xy => Staged.C
+  | .xz => Cz
+
+/-- **Two classes**, with resolvents `[p]` (`Staged.resolvent`) and `[p, +d]` (`Cz_resolvent`). -/
+def stagedListing : Listing Staged.Q all .maximal First.Cls where
+  classes := stagedClasses
+  accepted k := by
+    cases k
+    · exact accepted_maximal_of_closed Staged.accepted
+    · exact Cz_accepted
+  distinct k k' h := by
+    cases k <;> cases k'
+    all_goals first
+      | rfl
+      | (rcases pair_isomorphic_pair h with ⟨-, ⟨⟩⟩ | ⟨⟨⟩, -⟩)
+  exhaustive δ h := by
+    rcases staged_exhaustive δ h with e | e
+    · exact ⟨.xy, e⟩
+    · exact ⟨.xz, e⟩
+
+/-- **⊥R fails after staging**, on sets: the staged programme has accepted interactions with
+resolvents of lengths one and two, which are not variants of one clause. -/
+theorem staged_not_rootsSets :
+    ¬ Orthogonal.RootsSets T (Execution.resolvent Φ first .maximal) all .maximal := by
+  rintro ⟨L, -, -, hres⟩
+  have C : Correspondence (Sum.elim T (Execution.resolvent Φ first .maximal)) Staged.Q all
+      .maximal := staged
+  have hC := accepted_maximal_of_closed Staged.accepted
+  have h₁ := (C.resolvent_invFun _ hC).length_eq
+  have h₂ := (C.resolvent_invFun _ Cz_accepted).length_eq
+  have h₁' := (hres _ (C.accepted_invFun _ hC)).length_eq
+  have h₂' := (hres _ (C.accepted_invFun _ Cz_accepted)).length_eq
+  rw [Staged.resolvent] at h₁
+  rw [Cz_resolvent] at h₂
+  simp only [List.length_cons, List.length_nil] at h₁ h₂
+  omega
+
+/-- **⊥R fails after staging**, on counts. -/
+theorem staged_not_roots :
+    ¬ Orthogonal.Roots T (Execution.resolvent Φ first .maximal) all .maximal :=
+  fun h => staged_not_rootsSets h.sets
+
+end Maximal
 
 end RootsStaging
 

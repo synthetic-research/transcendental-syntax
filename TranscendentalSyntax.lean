@@ -49,6 +49,7 @@ import TranscendentalSyntax.Examples.Listing
 import TranscendentalSyntax.Examples.Consumption
 import TranscendentalSyntax.Examples.Competition
 import TranscendentalSyntax.Examples.DropOut
+import TranscendentalSyntax.Examples.ClosedCompetition
 import TranscendentalSyntax.Composition.Conditions
 import TranscendentalSyntax.Composition.Blocks
 import TranscendentalSyntax.Composition.Contraction
@@ -64,8 +65,12 @@ import TranscendentalSyntax.Composition.Hiding.PreExecution
 import TranscendentalSyntax.Composition.Hiding.Rigidity
 import TranscendentalSyntax.Examples.EnrichedLabels
 import TranscendentalSyntax.Composition.Injectivity
+import TranscendentalSyntax.Composition.Reattachment
+import TranscendentalSyntax.Composition.Fibres
 import TranscendentalSyntax.Composition.Counting
 import TranscendentalSyntax.Composition.Rigidity
+import TranscendentalSyntax.Composition.FiniteCase
+import TranscendentalSyntax.Testing.Staging
 import TranscendentalSyntax.Sources.RootsStaging
 import TranscendentalSyntax.BinaryUnifierCorrespondence
 import TranscendentalSyntax.Syntax
