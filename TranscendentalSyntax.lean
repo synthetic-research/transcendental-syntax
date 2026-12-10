@@ -63,6 +63,7 @@ import TranscendentalSyntax.Sources.Audit.Linking
 import TranscendentalSyntax.Sources.Audit.TwoColours
 import TranscendentalSyntax.Sources.Audit.DropOutUncoloured
 import TranscendentalSyntax.Sources.Audit.DropOutCycles
+import TranscendentalSyntax.Sources.Audit.WitnessSymmetry
 import TranscendentalSyntax.Composition.Staging
 import TranscendentalSyntax.Composition.Expansion
 import TranscendentalSyntax.Examples.Listing
