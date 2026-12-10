@@ -44,7 +44,9 @@ So:
   does **the thesis's §69.44** (p. 331), whose third party `[d]` links nothing
   (`not_theorem6944_roots`).
 
-Each is refuted for the selections closed under `op`, hence as printed.
+Lemmas 5.2 and 5.12 are stated with every colour selected (`Lemma52`, `Lemma512`). Theorem 5.21
+and §69.44 are refuted for the selections closed under `op`, which their printed forms imply
+(`Theorem521.opClosed`, `Theorem6944.opClosed`).
 
 **Premises.** The witnesses have no variable, so they meet ES2022's premises on shared variables
 (`noSharedVariables_of_ground`). For the thesis, the third party `[d]` has no coloured ray, so no

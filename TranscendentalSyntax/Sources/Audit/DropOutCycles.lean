@@ -54,7 +54,9 @@ So:
   (`not_theorem521_fin`, F23): `J ⊥fin Ex(K ⊎ ∅)` fails and `Ex(J ⊎ K) ⊥fin ∅` holds. So does
   **the thesis's §69.44** (p. 331), whose third party is empty (`not_theorem6944_fin`).
 
-Each is refuted for the selections closed under `op`, hence as printed.
+Lemmas 5.2 and 5.12 are stated with every colour selected (`Lemma52`, `Lemma512`). Theorem 5.21
+and §69.44 are refuted for the selections closed under `op`, which their printed forms imply
+(`Theorem521.opClosed`, `Theorem6944.opClosed`).
 
 **Premises.** The witnesses have no variable, so they meet ES2022's premises on shared variables
 (`noSharedVariables_of_ground`). For the thesis, the third party is empty, so the three share no

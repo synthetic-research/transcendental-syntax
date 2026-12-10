@@ -29,7 +29,8 @@ colour selected. No other module computes it, so this module does (`Union`, `Fir
   `[+c, +d]` and `[−c, −d]` linked on `c` and on `d` form an accepted interaction whose links are
   not bridges, so its covers are pairwise different classes (`Union.not_finiteClasses`). Each of
   its literals has a partner, so every class links every ray, and every entry is `[]`
-  (`Union.resolventsAre`), the star of uncoloured rays.
+  (`Union.resolventsAre`). That is the roots, the star of the uncoloured rays, of which the union
+  has none.
 * **`Ex([+c, +d] ⊎ [−c])`** has one class, `[+c, +d]` linked to `[−c]` on `c`, with the entry
   `[+d]` (`First.listing`, `First.resolvent`).
 * **`Ex([+c, +d] ⊎ [−c]) ⊎ [−c, −d]`** has one class, `[+d]` linked to `[−c, −d]` on `d`, with the
@@ -50,9 +51,9 @@ So, with `Φ = [+c, +d] ⊎ [−c]` and `Φ′ = [−c, −d]`, or `Φ = Φf ⊎
   (`not_corollary6946_roots_entries`, `not_corollary6946_one_counts`,
   `not_corollary6946_fin_counts`, F25).
 
-Each is refuted for the selections closed under `op`, hence as printed. On sets, ⊥1 and ⊥fin hold on
-both sides, and on counts ⊥R fails on both sides, so these are all the separations this witness
-gives.
+Lemmas 5.2 and 5.12 are stated with every colour selected (`Lemma52`, `Lemma512`). Corollary 5.22
+and §69.46 are refuted for the selections closed under `op`, which their printed forms imply
+(`Corollary522.opClosed`, `Corollary6946.opClosed`).
 
 **Premises.** The witnesses have no variable, so they meet ES2022's premises on shared variables
 (`noSharedVariables_of_ground`). For §69.46, read over `Φa ⊎ Φb`, no ray of `Φa` is dual to a ray
