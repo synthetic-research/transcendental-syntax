@@ -57,8 +57,8 @@ theorem leafMap_bijective (f : BlockMap G B D)
     have he : i = j := hi i j (congrArg Sigma.fst h)
     subst j
     have h' : (f.localMap i).vertex a = (f.localMap i).vertex b := by
-      have hh := Sigma.mk.inj_iff.mp h
-      exact eq_of_heq hh.2
+      apply Fin.ext
+      exact congrArg (fun q : Leaves D => q.2.val) h
     have hab := hli i a b h'
     subst b
     rfl
@@ -100,7 +100,8 @@ theorem flatten_vertex_bijective (f : BlockMap G B D)
   · intro j
     obtain ⟨p, hp⟩ := h.2 ((BlockIndex.encoding (fun i => (D i).size)).decode j)
     refine ⟨(BlockIndex.encoding (fun i => (B i).size)).encode p, ?_⟩
-    rw [flatten_vertex_encode, hp, (BlockIndex.encoding (fun i => (D i).size)).encode_decode]
+    rw [flatten_vertex_encode, hp]
+    exact (BlockIndex.encoding (fun i => (D i).size)).encode_decode j
 
 /-- Flattening of bijective block maps yields a genuine family isomorphism
 with the prescribed local arrows. -/
@@ -185,7 +186,8 @@ theorem eq_of_flatten_eq {f g : BlockMap G B D}
           have hj := congrFun hl ⟨i, j⟩
           change (⟨vf i, (lf i).vertex j⟩ : Leaves D) =
             ⟨vf i, (lg i).vertex j⟩ at hj
-          exact eq_of_heq (Sigma.mk.inj_iff.mp hj).2
+          apply Fin.ext
+          exact congrArg (fun q : Leaves D => q.2.val) hj
         · intro j
           exact ha ⟨i, j⟩
       cases he
