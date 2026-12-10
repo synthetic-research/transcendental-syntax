@@ -1,34 +1,25 @@
-% Compositionality and Information Loss in Stellar Resolution.
-% Draft, written on branch paper/compositionality; Lean statuses at main
-% 5991ff9d (PR 610). The scope of the formalisation was frozen at aece8687
-% (record 7554687492); PRs 608 to 610 moved or consolidated declarations
-% and changed no cited name or statement (all 94 cited names checked at
-% 5991ff9d by the coordinator, 2026-12-09).
+% Compositionality and Information Loss in Transcendental Syntax.
+% Draft, rewritten on branch paper/compositionality from the text at 347cc8c3
+% after the reconstruction of the library (plan: issue #58, records
+% 7580386456 and 7582255737). Lean names are declarations of the library at
+% main 2b4c9b5d, which this branch contains, in the namespace
+% TranscendentalSyntax; Appendix D numbers them F1-F50 and C1-C6 as the
+% repository's docs/results-map.md does.
 %
 % Conventions of this draft.
 % - The preamble uses only standard packages (mathpazo, microtype, amsmath,
-%   amssymb, amsthm, booktabs, array, longtable, tabularx, cite, hyperref).
-%   The file is plain ASCII. It compiles with pdfLaTeX and BibTeX from Debian
-%   13's TeX Live packages (pdfTeX 1.40.26) with no error, no warning and no
-%   overfull box, and embeds outline fonts only; two lines are slightly loose
-%   (underfull, badness at most 1448).
+%   amssymb, amsthm, booktabs, array, longtable, tabularx, tikz, cite,
+%   hyperref). The file is plain ASCII. It compiles with pdfLaTeX and BibTeX.
 % - After each theorem, proposition, lemma, corollary, fact, claim and
 %   conjecture, a comment gives its status:
-%     % status: Lean <declaration>
-%     % status: hand proof, checked (record <id>)
-%     % status: hand result, reported (<agent>, record <id>)
-%     % status: hand, coordinator, to be checked (record <id>)
+%     % status: Lean <declarations> (<item>)
+%     % status: by hand, <where the proof is>, <how it was checked>
+%     % status: partly Lean: <what>; by hand: <what>
 %     % status: conjecture | open
-%     % status: ...; Lean, main branch (PR <n>, records <id>): <declarations>
-%       (a Lean proof that landed on main after this draft's first
-%       statuses; the records are its proof record and its landing record)
 %   Record numbers are comments on issue #58 of the repository.
-% - Lean names are declarations at main 5991ff9d, in the namespace
-%   TranscendentalSyntax.SourceStellar unless stated otherwise. Nothing
-%   that is not in Lean at that commit is given a Lean name.
-% - Comments "% TODO(author-walkthrough)" mark places where a worked example
-%   or a proof outline is still missing; "% TODO" in references.bib marks
-%   bibliographic data not yet known.
+% - Comments "% TODO(rewrite)" mark text not yet rewritten in the library's
+%   vocabulary. Until then such text keeps the old words (ray, star,
+%   constellation, diagram, saturation) and may cite old Lean names.
 % - Quotations are exact, from text extractions of the PDFs. Those
 %   extractions drop subscripts and superscripts, print the symbol \uplus
 %   as "]" (the thesis) and put the "?" of an equation to be solved on a
@@ -97,20 +88,21 @@
 \setlength{\LTcapwidth}{\textwidth}
 % Allow a little extra stretch before a line is left overfull.
 \setlength{\emergencystretch}{2em}
-% Lean declarations are listed in Appendix app:lean and cited there and in
-% the text as F1, F2, ..., in the order of first citation.
-\newcounter{leanentry}
-\renewcommand{\theleanentry}{F\arabic{leanentry}}
+% Lean declarations are listed in Appendix app:lean under the item numbers of
+% the repository's results map, F1-F50 and C1-C6, and cited by those numbers.
 \newcommand{\leanref}[1]{\ref{lean:#1}}
 \newenvironment{leanindex}
   {\begin{list}{}{\setlength{\leftmargin}{2.8em}\setlength{\labelwidth}{2.4em}%
      \setlength{\labelsep}{0.4em}\setlength{\itemsep}{4pt plus 1pt}%
      \setlength{\parsep}{0pt}}\raggedright}
   {\end{list}}
-\newcommand{\leanitem}[3]{\refstepcounter{leanentry}%
-  \item[\theleanentry]\label{lean:#1}#2\par\nopagebreak{\small #3\par}}
+\makeatletter
+\newcommand{\leanitem}[3]{\item[#1]\phantomsection
+  \protected@edef\@currentlabel{#1}\label{lean:#1}#2\par\nopagebreak
+  {\small #3\par}}
+\makeatother
 
-\newcommand{\papertitle}{Compositionality and Information Loss in Stellar Resolution}
+\newcommand{\papertitle}{Compositionality and Information Loss in Transcendental Syntax}
 
 % ---------------------------------------------------------------------------
 % Theorem-like environments
@@ -134,6 +126,9 @@
 % Notation
 % ---------------------------------------------------------------------------
 \newcommand{\Ex}{\operatorname{Ex}}
+% Execution under closure and under structural maximality.
+\newcommand{\Excl}{\operatorname{Ex}^{\mathrm{cl}}}
+\newcommand{\Exsm}{\operatorname{Ex}^{\mathrm{sm}}}
 \newcommand{\Exlab}{\operatorname{Ex}^{\mathrm{lab}}}
 \newcommand{\Exh}{\widehat{\operatorname{Ex}}}
 \newcommand{\op}{\operatorname{op}}
@@ -181,13 +176,13 @@
 \newcommand{\Rigx}{\textup{(Rig$^{\mathrm{exact}}$)}}
 \newcommand{\RigP}[2]{\textup{(Rig$_{\mathrm{pub}}(#1, #2)$)}}
 \newcommand{\Inst}{\textup{(Inst)}}
-\newcommand{\Htwo}{\textup{(H2$'$)}}
+\newcommand{\Htwo}{\textup{(H2)}}
 \newcommand{\Hbr}{\textup{(H1-br)}}
 \newcommand{\Lc}{\textup{(L1c)}}
 
 \title{\papertitle}
 \author{Rin Arakaki}
-\date{Draft of 8 December 2026}
+\date{Draft of 10 December 2026}
 
 \begin{document}
 
@@ -249,7 +244,6 @@ hiding adequacy, on sets and, under rigidity, on counts.
 \end{abstract}
 
 \tableofcontents
-
 % ===========================================================================
 \section{Introduction}\label{sec:intro}
 % ===========================================================================
@@ -446,278 +440,267 @@ Section~\ref{sec:formal} the formal verification and open problems.
 \section{The calculus}\label{sec:calculus}
 % ===========================================================================
 
-We work with the stellar resolution of Eng and Seiller
+We work with the calculus of the library \cite{TSRepo}, a reformulation of
+the stellar resolution of Eng and Seiller
 \cite{EngSeiller2020,EngSeiller2022,Eng2023}, which formalises the dynamics of
-Girard's transcendental syntax \cite{Girard2017TS1,Girard2016TS2}. Our results
-concern a reconstruction of the calculus that has been formalised in Lean. It
-makes three choices where the sources leave room, and we state each of them
-with the passage it settles: the objective fragment
-(Section~\ref{sec:rays}), selections closed under $\op$
-(Section~\ref{sec:rays}) and ray-injective diagrams
-(Section~\ref{sec:diagrams}). Everything else follows ES2022
-\cite{EngSeiller2022}.
+Girard's transcendental syntax \cite{Girard2017TS1,Girard2016TS2}. Its objects
+are those of resolution: terms, literals, clauses and programmes. Its
+executions are those of stellar resolution, with one change: the completion,
+which decides which interactions an execution keeps, is a parameter, and we
+study two. Appendix~\ref{app:correspondence} relates each definition to
+ES2022's \cite{EngSeiller2022} and states the correspondence proved in Lean;
+the sources' own words (rays, stars, constellations, diagrams, saturation)
+appear there and in quotations.
 
-\subsection{Rays, colours and duality}\label{sec:rays}
+\subsection{Terms, literals and clauses}\label{sec:terms}
 
-Fix a first-order signature of function symbols with arities, a countable set
-of variables, and a set $C$ of \emph{colour names}. Terms are the first-order
-terms over these. Each colour name $c$ gives two \emph{coloured symbols}, $+c$
-and $-c$, of opposite polarities, and $\op$ exchanges them:
-$\op(+c) = -c$ and $\op(-c) = +c$. Some definitions and constructions below use
-\emph{fresh} colour names or constants, which occur in none of the objects at
-hand. Each such use presupposes that enough of them exist: one for each use,
-and, for the gadget of Section~\ref{sec:representations}, one for each
-labelled star. They exist when $C$ and the set of constants of the signature
-are infinite and the objects at hand use only finitely many of them. In
-general they can be supplied by adding new names to $C$ and new constants to
-the signature, which changes no execution of the objects at hand: their
-diagrams, the principal solutions of their equations, and their saturation
-involve none of the new names.
-% Coordinator's addition (2026-12-09), after the walkthrough's check: the
-% limits section's markers (Theorems thm:C1prime and thm:C1star), stubs and
-% sealing use fresh constants or colours, which a fixed signature and a fixed
-% C may lack. Hiding adequacy's probe needs neither: see its proof.
-% Extended after the external review (its M4): the gadget needs one fresh
-% colour per labelled star, so possibly infinitely many, and extending C
-% and the signature is conservative for the objects at hand.
-
-\begin{definition}[Rays]\label{def:rays}
-A \emph{ray} is either an uncoloured term $t$, or a coloured ray
-$+c(t_1, \ldots, t_n)$ or $-c(t_1, \ldots, t_n)$ whose arguments $t_i$ are
-uncoloured terms. For a coloured ray $r$, $\op(r)$ is $r$ with its polarity
-inverted; for an uncoloured term, $\op(t) = t$. A \emph{selection} is a set
-$A \subseteq C$ of colour names, and a coloured ray has a colour in $A$ when
-its colour name lies in $A$.
+\begin{definition}[Terms and literals]\label{def:terms}
+Fix a set of \emph{symbols}, containing a designated symbol $\mathit{nil}$, and
+a countable set of variables $X, Y, \ldots$.
+\begin{enumerate}
+\item A \emph{term} is a variable, a symbol, or a pair $(t, u)$ of terms.
+  A \emph{substitution} replaces variables by terms.
+\item A \emph{literal} $+f(t)$ or $-f(t)$ is a \emph{sign}, $+$ or $-$, a symbol
+  $f$ and a term $t$, its \emph{argument}. We write $\pm f$ for
+  $\pm f(\mathit{nil})$.
+\item An \emph{item} is a term or a literal.
+\end{enumerate}
+Lists are notation: $[t_1, \ldots, t_n]$ is
+$(t_1, (t_2, \ldots (t_n, \mathit{nil})))$. We write $f(t)$ for the term
+$(f, t)$, and $f(t_1, \ldots, t_n)$ for $(f, [t_1, \ldots, t_n])$ when
+$n \ge 2$; a constant is a symbol.
 \end{definition}
 
-\paragraph{Choice 1: the objective fragment.}
-ES2022 defines rays with colours anywhere inside terms, but announces that
-``only rays with colours as prefix will be used, hence rays
-$c(t_1, \ldots, t_n)$ such that $c \in C$ and the terms $t_i$ are
-uncoloured'' \cite[p.~9]{EngSeiller2022}. Eng's thesis calls a ray
-\emph{objective} ``if it is either uncoloured or it is a coloured ray
-$r = c(r_1, \ldots, r_n)$ such that $c$ is coloured and $r_1, \ldots, r_n$ are
-uncoloured'' \cite[\S48.7, p.~229]{Eng2023}. Definition~\ref{def:rays} keeps
-to this fragment (\leanref{kObjectiveRay}).
-Every witness in this paper lies in it.
+Signs occur only at the head of a literal, so substitution never turns a term
+into a literal. The sources' terms have function symbols with arities; they
+are encoded as terms, and the encoding preserves and reflects principal
+unifiers (Appendix~\ref{app:correspondence}).
 
-\begin{definition}[Duality]\label{def:dual}
-Two rays $r$ and $s$ are \emph{dual} for a selection $A$, written
-$r \dual_A s$, when both are coloured with a colour name in $A$ and, once the
-variables of $s$ are renamed apart from those of $r$, the equation
-$r = \op(s)$ has a solution. We write $r \dual s$ when the selection is fixed
-by the context, and call $s$ a \emph{partner} of $r$.
+Some constructions below use \emph{fresh} symbols, which occur in none of the
+programmes at hand. Each such use presupposes that enough of them exist: one
+for each use, and, for the gadget of Section~\ref{sec:representations}, one
+for each labelled clause. They exist when the set of symbols is infinite and
+the programmes at hand use only finitely many of them. In general they can be
+supplied by adding new symbols, which changes no execution of the programmes
+at hand: their interactions, the principal unifiers of their equations and
+the literals they require involve none of the new symbols.
+
+\begin{definition}[Complementary literals]\label{def:complementary}
+Two literals $a = \sigma f(t)$ and $b = \sigma' g(u)$ are
+\emph{complementary}, written $a \dual b$, when their signs differ, their
+symbols are equal, and their arguments have a common instance once renamed
+apart: $\rho(t) = \tau(u)$ for some substitutions $\rho$ and $\tau$. A
+\emph{partner} of a literal is a literal complementary to it.
 \end{definition}
 
-\paragraph{Choice 2: selections closed under $\op$.}
-ES2022's Definition~2.11 reads: ``Two rays $r$ and $r'$ are dual w.r.t.\ a set
-of colours $A \subseteq C$, written $r \bowtie_A r'$, when both have at least
-one colour $c \in A$ and $\{r \stackrel{?}{=} \op(r')\}$ has a solution''
-\cite[p.~11]{EngSeiller2022}.
-% The text extraction prints the "?" of "=?" on a line of its own; restored.
-If the elements of $A$ are signed colours, a selection may contain $+a$ without
-$-a$. We read selections as sets of colour names, that is, as sets of signed
-colours closed under $\op$, which is how Example~2.13 uses them: ``We have
-$+c(X) \bowtie_{\{c\}} -c(0)$'' \cite[p.~11]{EngSeiller2022}
-(\leanref{kOpClosed}). Signed selections that are not closed under $\op$ allow a
-further failure of confluence, a link that is dual for $A \cup B$ but for
-neither $A$ nor $B$ (\leanref{kConfluenceCounterexamplePrefixtheorem318fails});
-it lies outside our scope.
+Complementarity is symmetric, and no literal is complementary to itself, since
+its sign is not opposite to its own (\leanref{F4}). It is ES2022's duality
+\cite[Def.~2.11]{EngSeiller2022}; there, the set of symbols on which rays are
+linked is part of the relation, and here it is part of the interactions
+(Definition~\ref{def:interaction}).
 
-Duality is symmetric, and no objective ray is dual to itself, since its
-polarity would have to face itself (\leanref{knotdualself}). We use one further
-property throughout.
-
-\begin{fact}[Duality descends from instances]\label{fact:F1}
-Let $r$ and $s$ be coloured rays and $\mu$, $\nu$ substitutions. If
-$\mu(r) \dual \nu(s)$, then $r \dual s$.
+\begin{fact}[Complementarity descends from instances]\label{fact:descent}
+Let $a$ and $b$ be literals and $\mu$, $\nu$ substitutions. If
+$\mu(a) \dual \nu(b)$, then $a \dual b$.
 \end{fact}
-% status: Lean SourceDualDescent.dual_of_subst
+% status: Lean Literal.Complementary.of_subst (F31)
 
-Indeed a common instance of $\mu(r)$ and $\op(\nu(s))$ is a common instance of
-$r$ and $\op(s)$.
+Indeed a common instance of the arguments of $\mu(a)$ and $\nu(b)$ is a common
+instance of those of $a$ and $b$ (\leanref{F31}).
 
-\begin{example}[Duality]\label{ex:duality}
-Let $c$ and $e$ be unary colours, $f$ a unary function symbol, and $a$, $b$
-constants.
+\begin{example}[Complementary literals]\label{ex:complementary}
+Let $c$ and $e$ be symbols used in literals, $f$ a symbol used in terms, and
+$a$, $b$ constants.
 \begin{itemize}
-\item $+c(X) \dual -c(a)$: the equation $+c(X) = \op(-c(a)) = +c(a)$ is solved
-  by $X \mapsto a$.
+\item $+c(X) \dual -c(a)$: the arguments $X$ and $a$ unify by $X \mapsto a$.
 \item $+c(a) \ndual -c(b)$, since $a$ and $b$ do not unify; and
-  $+c(X) \ndual +c(a)$, since the polarities do not face each other.
+  $+c(X) \ndual +c(a)$, since the signs are equal.
 \item $-c(f(X)) \dual +c(X)$: once the variables are renamed apart, the
-  equation is $-c(f(X)) = -c(X')$, solved by $X' \mapsto f(X)$. Without
-  renaming apart it would be $X = f(X)$, which has no solution.
-\item Fact~\ref{fact:F1} goes one way only: $+e(X) \dual -e(b)$, but the
-  instance $+e(a)$ of $+e(X)$ is not dual to $-e(b)$. What this loses is the
-  mechanism we call instantiation (Section~\ref{sec:mechanisms}).
+  arguments are $f(X)$ and $X'$, unified by $X' \mapsto f(X)$. Without renaming
+  apart the equation would be $X = f(X)$, which has no solution.
+\item Fact~\ref{fact:descent} goes one way only: $+e(X) \dual -e(b)$, but the
+  instance $+e(a)$ of $+e(X)$ is not complementary to $-e(b)$. What this loses
+  is the mechanism we call instantiation (Section~\ref{sec:mechanisms}).
 \end{itemize}
 \end{example}
 
-\subsection{Stars and constellations}\label{sec:stars}
-
-\begin{definition}[Stars and constellations]\label{def:stars}
-A \emph{star} $[r_1, \ldots, r_n]$ is a finite family of rays indexed by its
-\emph{positions} $1, \ldots, n$; its variables are local to it, and stars are
-taken up to renaming of variables. A \emph{constellation} is a countable
-family of stars; a star may occur several times. We write
-$\Phi \uplus \Phi'$ for the disjoint union of two constellations, also
-when listing stars, as in $[+c] \uplus [-c]$. The sources write
-$\Phi + \Phi'$; we keep $+$ for polarities, and in quotations.
+\begin{definition}[Clauses and programmes]\label{def:clauses}
+A \emph{clause} $[x_1, \ldots, x_n]$ is a finite list of items, indexed by its
+\emph{positions}. Its variables are local to it: each use of a clause renames
+them apart. A \emph{programme} is a family of clauses $(\Phi_i)_{i \in I}$,
+indexed by any set $I$; a clause may occur at several indices. We write
+$\Phi \uplus \Phi'$ for the disjoint union of two programmes, also when
+listing clauses, as in $[+c] \uplus [-c]$. The sources write $\Phi + \Phi'$; we
+keep $+$ for signs, and in quotations.
 \end{definition}
 
-ES2022 explains why constellations are families rather than sets:
-``The purpose of defining constellations as multiset (actually indexed
-families) is to allow a quantitative analysis in the normal form''
-\cite[p.~17]{EngSeiller2022}. A star with no coloured ray, such as $[d]$ for an
-uncoloured term $d$ or the empty star $[\,]$, takes part in no link.
+ES2022 explains why its constellations, our programmes, are families rather
+than sets: ``The purpose of defining constellations as multiset (actually
+indexed families) is to allow a quantitative analysis in the normal form''
+\cite[p.~17]{EngSeiller2022}. ES2022's constellations are countable; ours may be
+indexed by any set, because an execution can have infinitely many results and
+staging feeds them back as a programme. Every result below holds for any index
+set, except the two that say otherwise (Theorem~\ref{thm:HA}, item~2, and
+Remark~\ref{rem:rig-not-necessary}). A clause with no literal, such as $[d]$
+for a term $d$ or the empty clause $[\,]$, takes part in no link.
 
-\subsection{Diagrams}\label{sec:diagrams}
+\subsection{Interactions}\label{sec:interactions}
 
-\begin{definition}[Diagrams]\label{def:diagram}
-Let $\Phi$ be a constellation and $A$ a selection. A \emph{diagram} $\delta$
-over $\Phi$ is a finite, non-empty, connected multigraph whose vertices are
-labelled by stars of $\Phi$ and whose edges are labelled by pairs of
-positions, such that an edge labelled $(j, k)$ between vertices $v$ and $w$
-joins the \emph{port} $(v, j)$ to the port $(w, k)$, and the rays at these
-ports are dual for $A$. Loops ($v = w$, $j \neq k$) and parallel edges are
-allowed. The ray of $v$'s star at position $j$ is the \emph{template} of the
-port $(v, j)$. An \emph{isomorphism} of diagrams is a bijection on vertices
-and edges that preserves incidence, the labels of vertices and the labels of
-edges, hence positions. A \emph{class} is an isomorphism class of diagrams.
+\begin{definition}[Interactions]\label{def:interaction}
+Let $\Phi$ be a programme and $A$ a set of symbols. An \emph{interaction}
+$\delta$ over $\Phi$ is a list of \emph{instances}, indices $i_1, \ldots, i_k$
+of $\Phi$, and a list of \emph{links}. Instance $n$ is a copy of the clause
+$\Phi_{i_n}$, whose variables are renamed apart, $X \mapsto X_n$. An
+\emph{occurrence} $(n, p)$ is position $p$ of instance $n$, and a link joins two
+occurrences. The interaction is \emph{admissible on $A$} when
+\begin{enumerate}
+\item it has at least one instance, and every occurrence it names exists;
+\item each link joins two complementary literals whose symbol lies in $A$;
+\item its links are \emph{disjoint}: no occurrence lies in two links, and no
+  link joins an occurrence to itself;
+\item it is \emph{connected}: every instance is reached from the first by
+  links.
+\end{enumerate}
+Loops, links between two positions of one instance, and parallel links are
+allowed. An occurrence in no link is \emph{unlinked}, and so is its item.
+Two interactions over $\Phi$ are \emph{isomorphic} when a bijection of their
+instances preserves the index of each instance and carries links to links,
+positions included. A \emph{class} is an isomorphism class of interactions.
 \end{definition}
 
-This is ES2022's definition of a diagram
-\cite[Def.~2.16, pp.~11--12]{EngSeiller2022}, a graph homomorphism into the
-dependency graph of its Definition~2.14.
+An isomorphism may exchange two instances of one clause, but never two
+positions of a clause, and equal clauses at two indices of $\Phi$ stay
+distinct. Execution counts classes in this sense; the results on witness
+symmetry depend on it (Section~\ref{sec:mechanisms}). Interactions are
+ES2022's diagrams with disjoint links; Appendix~\ref{app:correspondence}
+explains why the sources' diagrams must be read so.
 
-\begin{definition}[Ray-injectivity]\label{def:ri}
-A diagram is \emph{ray-injective} when each of its ports carries at most one
-edge. A port that carries no edge is \emph{free}, and its template is a
-\emph{free ray} of the diagram.
+\begin{definition}[Solvability and resolvent]\label{def:solvable}
+Let $\delta$ be an interaction over $\Phi$. A link between a literal
+$\sigma f(t)$ of instance $n$ and a literal $\sigma' f(u)$ of instance $m$
+gives the equation $t_n = u_m$, between the arguments renamed apart. The
+interaction is \emph{solvable} when its equations have a common unifier. They
+then have a \emph{principal} (most general) unifier $u_\delta$, unique up to
+renaming. The \emph{resolvent} of $\delta$ is the clause of its unlinked
+items, by instance and then by position, under $u_\delta$. For an unlinked
+occurrence with item $x$ of instance $n$, the item $u_\delta(x_n)$ of the
+resolvent is the \emph{value} of that occurrence.
 \end{definition}
 
-\paragraph{Choice 3: ray-injective diagrams.}
-The thesis builds ray-injectivity into its definition of diagrams, with the
-condition ``ensuring that all selected rays are distinct (in particular, it
-implies that a same ray cannot be connected to other rays since it appears
-only once)'' \cite[\S49.16, p.~236]{Eng2023}, and so does ES2020
-\cite[Def.~18]{EngSeiller2020}. ES2022's Definition~2.16 requires
-instead ``that a diagram has a ray linking graph which is a simple graph (A
-graph without loop on vertices and without multiple edges between two
-vertices)'' \cite[p.~13]{EngSeiller2022}, whose vertices are the rays of the
-diagram tagged with their stars. Read with occurrences of rays as vertices,
-this leaves no saturated diagram with an edge
-(\leanref{knotstructurallySaturatedofedge}); the other literal readings are
-analysed in our audit of the sources \cite{TSNoteSources} and contradict
-the paper's own examples of infinite executions. All diagrams in this paper are
-ray-injective.
-% The source audit's analysis (record 7522064441) of the other literal
-% readings of Def 2.16 is a
-% hand analysis that the coordinator did not check.
+The resolvent is defined up to renaming of its variables, and it depends on
+the order of the instances: isomorphic solvable interactions have resolvents
+that are \emph{variants} of each other, equal up to a renaming and a
+permutation (\leanref{F7}). A solvable interaction with no unlinked occurrence
+has the resolvent $[\,]$. The library computes principal unifiers with a
+unifier proved total and principal in Lean \cite{TSRepo}.
 
-\begin{definition}[Correctness and actualisation]\label{def:correct}
-Let $\delta$ be a diagram over $\Phi$. Rename the variables of the star at each
-vertex $v$ apart, $x \mapsto x_v$. Each edge between the ports $(v, j)$ and
-$(w, k)$, with templates $r$ and $s$, gives the equation $r_v = \op(s_w)$, and
-these equations form the \emph{problem} $P(\delta)$. The diagram is
-\emph{correct} when $P(\delta)$ has a solution. It then has a principal
-(most general) solution $u_\delta$, unique up to renaming. The
-\emph{actualisation} $\act\delta$ is the star of the free rays of $\delta$
-under $u_\delta$, indexed by the free ports. For a free port with template
-$r$ at $v$, the ray $u_\delta(r_v)$ is its \emph{exposed value}.
+\subsection{Completion and execution}\label{sec:completion}
+
+Resolution keeps every solvable admissible interaction. Stellar resolution
+keeps only those that are complete in a sense the sources call saturation. We
+treat the completion as a parameter.
+
+\begin{definition}[Completion]\label{def:completion}
+Let $\delta$ be an interaction over $\Phi$, admissible on $A$. A completion
+says which literals of $\delta$ are \emph{required}, and $\delta$ is
+\emph{complete} when it links every required literal.
+\begin{enumerate}
+\item \emph{Closure on $A$} requires every literal whose symbol lies in $A$.
+\item \emph{Structural maximality on $A$} requires every literal whose symbol
+  lies in $A$ and that is complementary to a literal of $\Phi$.
+\end{enumerate}
+An interaction is \emph{accepted} when it is admissible, solvable and
+complete.
 \end{definition}
 
-In ES2022 these are Definitions~2.21 and~2.23, whose unification
-problem \cite[pp.~14--15]{EngSeiller2022} erases colours first, which comes to the same for
-dual objective rays (\leanref{kDiagramOvercorrect2022}). A correct diagram with
-no free port is kept: its actualisation is the empty star $[\,]$. ES2020's
-notion of correctness also asks for a free ray \cite[Def.~25]{EngSeiller2020}.
+Closure is the saturation of Maestracci's thesis \cite[p.~126 and
+Def.~431, p.~128]{Maestracci2025}. On all symbols it keeps the interactions
+whose resolvents have no literal, as Girard's normal forms do
+(Section~\ref{sec:explicit-forms}). Structural maximality is ES2022's
+saturation, by the next fact. Closure's requirement
+depends only on symbols; structural maximality's depends on the whole
+programme, through complementarity. Section~\ref{sec:loss} shows what each
+dependence costs under staging.
 
-\begin{definition}[Saturation]\label{def:saturated}
+\begin{fact}[Structural maximality is maximality]\label{fact:maximality}
 ES2022 orders diagrams by extension: ``$\delta \sqsubseteq \delta'$ if there
 exists an isomorphism $\phi$ from a graph $H \subseteq G_{\delta'}$ to
 $G_\delta$ such that $\delta = \delta' \circ \phi$. A maximal $A$-diagram
 w.r.t.\ $\sqsubseteq$ is called saturated'' \cite[Def.~2.19,
-p.~13]{EngSeiller2022}. We take maximality among ray-injective diagrams.
-\end{definition}
-
-A port is \emph{linkable} in $\Phi$ when its template is dual to some ray of
-$\Phi$; a ray is linkable or unlinkable in $\Phi$ in the same sense.
-
-\begin{fact}[Saturation is the absence of linkable free ports]\label{fact:sat}
-A ray-injective diagram over $\Phi$ is saturated if and only if none of its
-free ports is linkable in $\Phi$.
+p.~13]{EngSeiller2022}. An interaction admissible on $A$ is complete for
+structural maximality on $A$ exactly when no interaction admissible on $A$
+extends it strictly, by instances and links.
 \end{fact}
-% status: Lean rayInjectiveSaturated_iff_freePort_not_linkable
+% status: Lean Interaction.complete_maximal_iff; in ES2022's words
+% ES2022.Diagram.saturated_iff_complete and
+% ES2022.Diagram.saturated_iff_not_strictlyExtends (F32)
 
-Saturation is thus decided on templates, before and independently of
-correctness: a diagram is not saturated as soon as a free template is dual to
-some ray, even if every extension at that port is incorrect. This is the
-source of the mechanism we call instantiation (Section~\ref{sec:mechanisms}).
+The order ignores solvability, hence \emph{structurally} maximal
+(\leanref{F32}). In $[+a(X), +b(X)] \uplus [-a(c)] \uplus [-b(d)]$, the interaction
+that links $+a(X)$ to $-a(c)$ is solvable, and no solvable interaction extends
+it, since linking $+b(X)$ to $-b(d)$ as well would need $X \mapsto c$ and
+$X \mapsto d$. Yet it is not structurally maximal, because $+b(X)$ is
+complementary to $-b(d)$. Completeness is thus decided on the clauses of the
+programme, before and independently of solvability. This is the source of the
+mechanism we call instantiation (Section~\ref{sec:mechanisms}).
 
 \begin{definition}[Execution]\label{def:execution}
-ES2022 defines execution as
-``$\Ex_A(\Phi) := \act\mathrm{CSatDiags}_A(\Phi)$, where
-$\act\mathrm{CSatDiags}_A(\Phi) := \{\act\delta \mid \delta \in
-\mathrm{CSatDiags}_A(\Phi)\}$'', the actualisations of the correct saturated
-diagrams \cite[Def.~2.27, p.~17]{EngSeiller2022}. We write $\Ex(\Phi)$ when
-$A$ is the set of all colour names, and use two presentations.
+The \emph{execution} of $\Phi$ on $A$, written $\Excl_A(\Phi)$ for closure and
+$\Exsm_A(\Phi)$ for structural maximality, is the set of classes of accepted
+interactions, $\Cl^{\mathrm{cl}}_A(\Phi)$ or $\Cl^{\mathrm{sm}}_A(\Phi)$, each
+with the resolvent of a representative that the execution fixes. We drop the
+completion from the notation when a statement holds for both, and write
+$\Ex(\Phi)$ when $A$ is the set of all symbols. We use two presentations.
 \begin{enumerate}
-\item \emph{As a constellation.} For each class $\kappa$ of correct saturated
-  ray-injective diagrams over $\Phi$, fix a representative $\delta_\kappa$ with
-  principal solution $u_\kappa$. Then $\Ex(\Phi)$ has one star for each class,
-  $\act\delta_\kappa$ with its variables renamed apart
-  (\leanref{krayInjectiveExecutionRaw}). The ray at the position of a free port
-  with template $r$ is $u_\kappa(r)$; we say that $r$ is its template.
-\item \emph{As a set of entries.} An \emph{entry} is a star up to renaming of
-  variables and reordering of rays. The entries of $\Ex(\Phi)$ are those of the
-  stars $\act\delta$ for correct saturated $\delta$
-  (\leanref{krayInjectiveExecutionEntries}).
+\item \emph{As a programme}: one clause for each class, its resolvent, with its
+  variables renamed apart. Staging feeds an execution back in this form.
+\item \emph{As a set of resolvents}, each compared up to variants.
 \end{enumerate}
-We write $\Cl_A(\Phi)$ for the set of classes of correct saturated
-ray-injective diagrams over $\Phi$ for $A$, and $\Cl(\Phi)$ when $A$ is the set
-of all colour names; as a constellation, $\Ex_A(\Phi)$ has one star for each
-element of $\Cl_A(\Phi)$.
 \end{definition}
 
-We draw a diagram in words: its stars, with two linked rays joined by a dash
-marked with their colour. Figure~\ref{fig:two-classes} shows how the figures
-draw one.
+The resolvent of a class does not depend on its representative, up to
+variants (\leanref{F7}). Under structural maximality on all symbols, this is
+ES2022's execution, the actualisations of the correct saturated diagrams
+\cite[Def.~2.27]{EngSeiller2022}; the library proves the two in bijection
+(Appendix~\ref{app:correspondence}).
+
+We draw an interaction in words: its clauses, with two linked literals joined
+by a dash marked with their symbol. Figure~\ref{fig:two-classes} shows how
+the figures draw one.
 
 \begin{example}[A first execution]\label{ex:first-execution}
-Let $c$ be a unary colour, $d$ an uncoloured unary symbol, $a$ and $b$
+Let $c$ be a symbol used in literals, $d$ a symbol used in terms, $a$ and $b$
 constants, and
 \[
   \Phi := [+c(X), d(X)] \uplus [-c(a)].
 \]
-Each star has one coloured ray, so in a ray-injective diagram each vertex
-carries at most one edge, and there are three diagrams up to isomorphism.
+Each clause has one literal, so in an admissible interaction each instance
+lies in at most one link, and there are three interactions up to isomorphism.
 \begin{center}
 \begin{tabularx}{\textwidth}{@{}ll>{\raggedright\arraybackslash}X@{}}
 \toprule
-Diagram & Correct & Saturated \\
+Interaction & Solvable & Complete, for either completion on $\{c\}$ \\
 \midrule
-$[+c(X), d(X)]$ alone & yes & no: $+c(X)$ is linkable to $-c(a)$ \\
-$[-c(a)]$ alone & yes & no: $-c(a)$ is linkable to $+c(X)$ \\
-$[+c(X), d(X)] \lk{c} [-c(a)]$ & yes, by $X \mapsto a$ & yes: its free ray
-  $d(X)$ is uncoloured \\
+$[+c(X), d(X)]$ alone & yes & no: $+c(X)$ is required and unlinked \\
+$[-c(a)]$ alone & yes & no: $-c(a)$ is required and unlinked \\
+$[+c(X), d(X)] \lk{c} [-c(a)]$ & yes, by $X \mapsto a$ & yes: its unlinked
+  item $d(X)$ is a term \\
 \bottomrule
 \end{tabularx}
 \end{center}
-So $\Phi$ has one class; its actualisation is $[d(a)]$, the exposed value of
-the template $d(X)$, and $\Ex(\Phi) = [d(a)]$. Adding the star $[-c(b)]$ adds
-the class $[+c(X), d(X)] \lk{c} [-c(b)]$, and $\Ex$ becomes $[d(a)] \uplus [d(b)]$:
-the first star is used twice, in two classes (Figure~\ref{fig:two-classes}).
-By contrast,
+So $\Phi$ has one class for either completion; its resolvent is $[d(a)]$, and
+$\Ex(\Phi) = [d(a)]$. Adding the clause $[-c(b)]$ adds the class
+$[+c(X), d(X)] \lk{c} [-c(b)]$, and $\Ex$ becomes $[d(a)] \uplus [d(b)]$: the
+first clause is used twice, in two classes (Figure~\ref{fig:two-classes}). By
+contrast,
 \[
   \Ex([+c(X), +e(X)] \uplus [-c(a)] \uplus [-e(b)]) = \emptyset
 \]
-for a unary colour $e$: a saturated diagram must link both rays of the first
-star, since each is linkable, and $[-e(b)] \lk{e} [+c(X), +e(X)] \lk{c}
-[-c(a)]$ needs $X \mapsto a$ and $X \mapsto b$. The single stars are not
-saturated either. Finally, $[+c]$ with two copies of $[-c]$ attached to its
-one port is not ray-injective.
+for either completion: an accepted interaction must link both literals of the
+first clause, since each is required, and
+$[-e(b)] \lk{e} [+c(X), +e(X)] \lk{c} [-c(a)]$ needs $X \mapsto a$ and
+$X \mapsto b$. Finally, $[+c]$ with two instances of $[-c]$ linked to its one
+occurrence is not admissible: links are disjoint.
 \end{example}
 
 \begin{figure}[tbp]
@@ -730,104 +713,119 @@ one port is not ray-injective.
   \draw[ts link] (s1\cst.one south) to[bend right=40]
     node[ts colour, below] {$c$} (s2\cst.south);
   \node[ts note, anchor=west] at ($(s2\cst.east)+(8mm,0)$)
-    {principal solution $X \mapsto \cst$, actualisation $[d(\cst)]$};
+    {principal unifier $X \mapsto \cst$, resolvent $[d(\cst)]$};
 }
 \end{tikzpicture}
 \caption{The two classes of $[+c(X), d(X)] \uplus [-c(a)] \uplus [-c(b)]$
-(Example~\ref{ex:first-execution}). A star is drawn as a row of boxes, one for
-each ray in the order of positions, and a link as an arc between two boxes,
-marked with its colour. The first star occurs in both classes; its box $d(X)$
-is the one free port.}
+(Example~\ref{ex:first-execution}). An instance is drawn as a row of boxes, one
+for each item in the order of positions, and a link as an arc between two
+boxes, marked with its symbol. The first clause occurs in both classes; its box
+$d(X)$ is the one unlinked occurrence.}
 \label{fig:two-classes}
 \end{figure}
 
 \begin{definition}[Two readings]\label{def:readings}
-For constellations $\Phi$ and $\Phi'$:
+For executions $E$ and $E'$:
 \begin{itemize}
-\item $\Phi \eqE \Phi'$ when they have the same set of entries;
-\item $\Phi \eqN \Phi'$ when there is a bijection between their stars that preserves
-  entries, that is, when they have the same entries with the same
-  multiplicities.
+\item $E \eqE E'$, \emph{the same resolvents}, when every resolvent of each is
+  a variant of a resolvent of the other;
+\item $E \eqN E'$, \emph{the same counts}, when a bijection between their
+  classes carries the resolvent of each class to a variant.
 \end{itemize}
-Thus $\Ex(\Phi) \eqN \Ex(\Phi')$ means that there is an entry-preserving bijection
-from $\Cl(\Phi)$ to $\Cl(\Phi')$.
 \end{definition}
 
-The sources support both readings. ES2022's Definition~2.27 forms a set, while
-its p.~17 asks for indexed families (above); the thesis counts classes:
+These are ES2022's two ways of reading an execution
+(\leanref{F8}). ES2022's Definition~2.27 forms a set, while its p.~17 asks for
+indexed families (above); the thesis counts classes:
 ``$\mathrm{AEx}([X, +c(X)] + [-c(X)]) = [X]$ but
 $\mathrm{AEx}([X, +c(X)] + [-c(X)] + [-c(X)]) = [X] + [X]$''
 \cite[\S52.3, p.~259]{Eng2023}. We state every result for the reading it
 covers.
 
 \begin{example}[Two readings]\label{ex:readings}
-$\Ex([+c] \uplus [-c] \uplus [-c])$ has two classes, $[+c] \lk{c} [-c]$ with either copy
-of $[-c]$, both with entry $[\,]$. As a set of entries it is $\{[\,]\}$, like
-$\Ex([+c] \uplus [-c])$; counting classes, it is $[\,] \uplus [\,]$, and the two
-executions differ. The thesis's example above is of the same kind.
+$\Ex([+c] \uplus [-c] \uplus [-c])$ has two classes, $[+c] \lk{c} [-c]$ with either
+instance of $[-c]$, both with resolvent $[\,]$, for either completion. As a set
+of resolvents it is $\{[\,]\}$, like $\Ex([+c] \uplus [-c])$; counting classes,
+it is $[\,] \uplus [\,]$, and the two executions differ
+(\lean{Examples.Three.listing}, \lean{Examples.Pair.oneClass}, for structural
+maximality; closure accepts the same interactions here, since every literal has
+a partner, \lean{EveryLiteralHasPartner.accepted\_iff}). The thesis's example
+above is of the same kind.
 \end{example}
 
 \begin{remark}[Finite means finitely many classes]\label{rem:finite}
-We say that $\Ex(\Phi)$ is \emph{finite} when $\Cl(\Phi)$ is finite. A finite set
-of entries is not enough for what follows: the star $[+b(X), -b(X)]$ has
-infinitely many classes, its cyclic covers, and the single entry $[\,]$
-(\leanref{kCyclicCoversExamplesloopnotfiniteClasses}).
+We say that an execution is \emph{finite} when it has finitely many classes. A
+finite set of resolvents is not enough for what follows: the clause
+$[+b(X), -b(X)]$, executed on $\{b\}$, has infinitely many classes, its cyclic
+covers, for both completions, and the single resolvent $[\,]$
+(\leanref{F9}). Every class is a cycle: each instance has both of its
+literals required, hence linked, and a connected multigraph in which every
+vertex has degree two is a cycle. This last step is by hand.
 \end{remark}
 
-\subsection{Two facts about solutions and cycles}\label{sec:facts}
+\subsection{Three facts}\label{sec:facts}
 
-\begin{fact}[Staged unification]\label{fact:F2}
-Let $P$ and $Q$ be finite sets of equations and $u$ a principal solution of
+\begin{fact}[Staged unification]\label{fact:staged-unification}
+Let $P$ and $Q$ be finite sets of equations and $u$ a principal unifier of
 $P$.
 \begin{enumerate}
-\item Every solution $\sigma$ of $P \cup Q$ factors as $\sigma = \mu \circ u$.
-\item If $\tau$ is a principal solution of $u(Q)$, then $\tau \circ u$ is a
-  principal solution of $P \cup Q$.
+\item Every unifier $\sigma$ of $P \cup Q$ factors as $\sigma = \mu \circ u$.
+\item If $\tau$ is a principal unifier of $u(Q)$, then $\tau \circ u$ is a
+  principal unifier of $P \cup Q$; and $P \cup Q$ is solvable exactly when
+  $u(Q)$ is.
 \end{enumerate}
 \end{fact}
-% status: (1) Lean ScopedEquation.PrincipalFamilySolution.factor_substAcross
-% and DiagramOver.PrincipalProblemSolution.actualisation_factor (the form
-% used for actualisations); (2) standard fact of first-order unification,
-% proved below by hand from (1), not cited from Lean.
+% status: Lean FiniteUnification.Principal.factor_append,
+% FiniteUnification.Principal.compose_append,
+% FiniteUnification.Principal.solvable_append_iff (F33)
 
-For (2): $\tau \circ u$ solves $P$ because $u$ does, and $Q$ because $\tau$ solves
-$u(Q)$. If $\sigma$ solves $P \cup Q$, then $\sigma = \mu \circ u$ by (1), and
-$\mu$ solves $u(Q)$, so $\mu = \nu \circ \tau$ and $\sigma = \nu \circ (\tau \circ u)$.
-For instance, with $P = \{X = f(Y)\}$ and $Q = \{Y = a\}$, the principal
-solution $u$ of $P$ maps $X$ to $f(Y)$, $u(Q) = \{Y = a\}$ has the principal
-solution $\tau \colon Y \mapsto a$, and $\tau \circ u$, which maps $X$ to $f(a)$ and $Y$
-to $a$, is a principal solution of $P \cup Q$. Section~\ref{sec:conditions}
-uses (2) to solve a diagram one block at a time, and (1) to cut a solution
-into blocks.
+Both items are in Lean (\leanref{F33}). For instance, with
+$P = \{X = f(Y)\}$ and $Q = \{Y = a\}$, the principal unifier $u$ of $P$ maps
+$X$ to $f(Y)$, $u(Q) = \{Y = a\}$ has the principal unifier
+$\tau \colon Y \mapsto a$, and $\tau \circ u$, which maps $X$ to $f(a)$ and $Y$ to
+$a$, is a principal unifier of $P \cup Q$. Sections~\ref{sec:closure}
+and~\ref{sec:maximality} use (2) to solve an interaction one block at a time,
+and (1) to cut a unifier into blocks.
 
-\begin{fact}[Covers]\label{fact:F3}
-If a correct saturated ray-injective diagram over $\Phi$ has an edge on a
-cycle, then $\Ex(\Phi)$ has infinitely many classes. Hence, when $\Ex(\Phi)$ is
-finite, every class of $\Phi$ is a tree: its multigraph has no cycle, no loop
-and no parallel edges.
+\begin{fact}[Covers]\label{fact:covers}
+If an accepted interaction over $\Phi$ has a link on a cycle, then the
+execution has infinitely many classes. Hence, when the execution is finite,
+every class is a tree: it has no cycle, no loop and no parallel links.
 \end{fact}
-% status: Lean RawConstellation.not_finiteClasses_of_onCycle
+% status: Lean Execution.not_finiteClasses_of_not_isBridge,
+% Execution.isTree_of_finiteClasses, Interaction.IsTree.not_loop,
+% Interaction.IsTree.not_parallel (F34), for every completion
 
-The correct saturated covers of a cycle of every degree are pairwise
-non-isomorphic, which gives infinitely many classes. Without finiteness,
-correct saturated diagrams need not be trees; cycles and parallel edges occur
-throughout Section~\ref{sec:obstructions}.
+The accepted covers of a cycle of every degree are pairwise non-isomorphic,
+which gives infinitely many classes (\leanref{F34}). Without finiteness,
+accepted interactions need not be trees; cycles and parallel links occur
+throughout Section~\ref{sec:loss}.
 
-\begin{corollary}[Exposed values never link]\label{cor:exposed}
-No two rays of $\Ex(\Psi)$ are dual. More precisely, if $r$ and $r'$ are the
-templates of free ports of correct saturated diagrams over $\Psi$, with
-principal solutions $u$ and $u'$, then $u(r) \ndual u'(r')$.
+\begin{corollary}[Resolvents never link]\label{cor:exposed}
+Let $x$ and $x'$ be unlinked literals of accepted interactions $\delta$ and
+$\delta'$ over $\Psi$ on $A$, with principal unifiers $u$ and $u'$. Then
+$u(x)$ and $u'(x')$ are not two complementary literals whose symbol lies in
+$A$.
 \end{corollary}
-% status: hand proof, checked (record 7523996610)
+% status: by hand, proof below (the structurally maximal case was checked
+% for the old text, record 7523996610)
 
 \begin{proof}
-If $u(r) \dual u'(r')$, then $r \dual r'$ by Fact~\ref{fact:F1}. But $r'$ is a
-ray of $\Psi$ and $r$ is the template of a free port of a saturated diagram
-over $\Psi$, which is unlinkable in $\Psi$ by Fact~\ref{fact:sat}.
+Under closure on $A$, every literal of $\delta$ whose symbol lies in $A$ is
+required, hence linked; so the symbol of $x$ is not in $A$. Under structural
+maximality on $A$, suppose that $u(x) \dual u'(x')$ with their symbol in $A$.
+Then $x \dual x'$ by Fact~\ref{fact:descent}. But $x'$ is a literal of $\Psi$,
+up to renaming, so $x$ is required, and it is unlinked in the complete
+interaction $\delta$.
 \end{proof}
 
+So the resolvents of an execution on $A$ cannot be linked to each other on
+$A$; under closure they contain no literal whose symbol lies in $A$ at all.
+
 % ===========================================================================
-\section{Compositional obstructions}\label{sec:obstructions}
+\section{Where information is lost}\label{sec:loss}\label{sec:obstructions}
+% TODO(rewrite): stage 2 rewrites this section around the account of
+% closure result C1 (issue #58, record 7582255737).
 % ===========================================================================
 
 \subsection{Bracketings}\label{sec:bracketings}
@@ -929,7 +927,7 @@ ray-injective diagram over $\Phi$ contains $K$.
 
 \begin{proof}
 In a saturated diagram with $n \ge 1$ copies of $K$, every port of colour $c$
-is linkable, hence linked (Fact~\ref{fact:sat}), and only to another port of
+is linkable, hence linked (Fact~\ref{fact:maximality}), and only to another port of
 colour $c$ of a copy of $K$. The $n$ copies have $2n$ ports $+c$ and $n$ ports
 $-c$, and a perfect matching between them would need $2n = n$.
 \end{proof}
@@ -1054,23 +1052,23 @@ position~2 with $d$, or the converse, gives two classes.
 % Ragged right: the long Lean names leave justified lines too loose.
 These examples are checked by hand, and by bounded enumeration, in the
 project's notes \cite{TSNoteCMP}. In Lean, the triples $\mathcal{A}'$ and $\mathcal{B}$
-(\leanref{kAssociativityWithoutSharingCounterexamplecompetitionNotAssocholds}) give
+(\leanref{F10}) give
 items~1 of Example~\ref{ex:competition} and~2 of Example~\ref{ex:eligibility} as
 failures of associativity, the constellations of
-\leanref{kSharedRayCounterexamplelemma317fails} give the consumption example,
-and those of \leanref{kLocatedBehavioursExamplesadjunctionfails} the
+\leanref{F11} give the consumption example,
+and those of \leanref{F12} the
 instantiation example, where Lean proves that $U$ has exactly one class and $S$
 does not. The automorphism groups of the covers of the loop
 $[+b(X), -b(X)]$ are cyclic
-(\leanref{kWitnessSymmetryloopCoverAutCyclicholds}, in the library's
+(\leanref{F13}, in the library's
 experiments). Example~\ref{ex:competition}(2) and the two separations of
 Section~\ref{sec:irredundance} are rows 2, 5 and~6 of
 Table~\ref{tab:irredundance}. For each, Lean proves that the conditions hold
 and fail as the row says, and that the row's differing entry is an entry of
 one side and not of the other
-(\leanref{kStagedExecutionWitnessesseparationIrredundantholds}). Of
+(\leanref{F14}). Of
 Example~\ref{ex:symmetry}, Lean proves only that the expansion is not
-injective (\leanref{kStagedExecutionWitnessesrigidIrredundantholds}); its
+injective (\leanref{F15}); its
 multiplicities are checked by hand and by bounded enumeration only.
 % Lean at main 5991ff9d (landed with PR 594, record 7533626445). Record
 % 7524947836 names
@@ -1084,10 +1082,10 @@ $[+a(X), +b(X)] \uplus [-b(0)] \uplus [-a(Y), +c(Y)] \uplus [-c(1)]$, executing 
 leaves $[+a(0)] \uplus [-a(1)]$, which no longer link, while executing everything
 at once gives no class, since the one saturated diagram needs $X = 0$, $X = Y$
 and $Y = 1$: this is instantiation
-(\leanref{kPreExecutionCounterexampletheorem318fails}). Another constellation
+(\leanref{F16}). Another constellation
 has two staged classes that expand to one class, through an automorphism of a
 $2$-cycle: witness symmetry
-(\leanref{kMultiplicityCounterexampletheorem318fails}).
+(\leanref{F17}).
 
 \begin{remark}[Mechanisms without disagreement]\label{rem:coincidence}
 A mechanism can be present while the two sides agree. In
@@ -1097,229 +1095,26 @@ partner by drop-out, yet $U = S = \emptyset$ in both readings, because the star
 of $\Psi'$ is itself stuck, as in Lemma~\ref{lem:stuck}.
 \end{remark}
 
-\subsection{Published statements that fail as printed}\label{sec:audit}
+% ===========================================================================
+\section{Composition under closure}\label{sec:closure}
+% ===========================================================================
+% TODO(rewrite): stage 2 writes this section from the closure results C2-C4
+% and C6, with the Lean witnesses of C1.
 
-Table~\ref{tab:audit} lists the compositional statements of ES2022 and of the
-thesis that fail as printed, on the reconstruction of
-Section~\ref{sec:calculus}, with witnesses that meet their premises. It is
-drawn from our audit of the sources \cite{TSNoteSources} and from the
-library's index of findings (\nolinkurl{docs/findings.md} in the repository
-\cite{TSRepo}). A
-dagger marks the premises whose satisfaction
-we check by hand: neither Definition~3.15 of ES2022 nor \S64.7 of the thesis is
-formalised as such.
-
-Each failure is proved in Lean on the reconstruction. That it also refutes the
-published statement rests on the choices of Section~\ref{sec:calculus} and,
-for a daggered premise, on our reading of that premise. The paragraph
-\emph{Premises read by hand} below gives these readings and says which
-failures survive the others. Under ES2022's stronger gloss of its
-Definition~3.15, for instance, Lemma~5.2 has no witness here, while
-Lemma~3.17 and Corollary~5.22 still fail. Statements that fail only under
-particular readings are listed at the end of this section, not in the table.
-
-\begingroup
-\small
-\begin{longtable}{@{}L{0.17\textwidth}L{0.16\textwidth}L{0.42\textwidth}L{0.12\textwidth}@{}}
-\toprule
-Statement & Premise & Witness and mechanism & Lean \\
-\midrule
-\endfirsthead
-\multicolumn{4}{@{}l}{\emph{Table~\ref{tab:audit}, continued}} \\
-\toprule
-Statement & Premise & Witness and mechanism & Lean \\
-\midrule
-\endhead
-\bottomrule
-\endfoot
-\bottomrule
-\caption{Compositional statements that fail as printed. All witnesses are
-ground except the instantiation witnesses. Mechanisms as in
-Section~\ref{sec:mechanisms}; $\perp^1$, $\perp^R$ and $\perp^{\mathrm{fin}}$ are
-the orthogonalities of ES2022's Definition~5.1 (for the thesis, those of its
-\S69.4, on $\mathrm{AEx}$), read on sets of entries or counting classes, and
-``both counts'' means both readings. In $[d]$, the ray $d$ is uncoloured; in
-$\pm d$, $d$ is a colour.}
-\label{tab:audit}
-\endlastfoot
-ES2022 Lemma~3.17 (p.~28) & Def.~3.15$^\dagger$; at $\Phi' = \emptyset$ for
-  the colour-bracketing witnesses &
-  $[+c] \uplus [-c]$ against $[-c]$: consumption; the colour-bracketing
-  witnesses above: instantiation, witness symmetry &
-  \leanref{kSharedRayCounterexamplelemma317fails};
-  \leanref{kPreExecutionCounterexamplelemma317fails} \\
-ES2022 Thm.~3.18 (p.~29) & unbound $\Phi'$; the proof sets $\Phi' := \emptyset$ &
-  instantiation; witness symmetry &
-  \leanref{kPreExecutionCounterexampletheorem318fails};
-  \leanref{kMultiplicityCounterexampletheorem318fails} \\
-Thesis Lemma~64.9 (p.~302), Thm.~64.10 (p.~304) & \S64.7$^\dagger$ at
-  $\Phi' = \emptyset$; none &
-  as for Thm.~3.18 & as for Thm.~3.18 \\
-ES2022 Lemma~5.2 (p.~45) & Def.~3.15$^\dagger$ &
-  $[+c] \uplus [-c]$ against $[-c]$: consumption, for $\perp^1$ and $\perp^R$ on
-  sets; $[+c, +d] \uplus [-c]$ against $[-c, -d]$: consumption, separated by
-  $\perp^R$ alone, on sets; $K \uplus [d]$ against $[-e]$: drop-out, for $\perp^1$
-  and $\perp^R$ in both counts; $G \uplus K$ against $[-b, -b', -e]$: drop-out, for
-  $\perp^{\mathrm{fin}}$ in both counts &
-  \leanref{kSharedRayCounterexamplelemma52fails} \\
-ES2022 Lemma~5.12 (p.~48) & none &
-  the same, through behaviours &
-  \leanref{kBehavioursExamplessharedRaylemma512fails} \\
-ES2022 Thm.~5.20 (p.~50) & Def.~3.15$^\dagger$ &
-  $([+c], [-c], [-c])$ and $\mathcal{A} = ([-c], [+c] \uplus [-c], G)$:
-  consumption; $\mathcal{A}'$: competition, on counts;
-  $\mathcal{B} = ([-e], K, G)$: drop-out &
-  \leanref{kAssociativityCounterexampleassociativityfails};
-  \leanref{kAssociativityWithoutSharingCounterexamplecompetitionNotAssocholds} \\
-ES2022 Thm.~5.21 (p.~50) & Def.~3.15$^\dagger$ &
-  $([+c], [-c], [-c])$: consumption, for $\perp^1$ on sets; $([-e], K, G)$ for
-  $\perp^1$, $([-e], K, [d])$ for $\perp^R$ and $([+f, -f, -e], K, \emptyset)$
-  for $\perp^{\mathrm{fin}}$: drop-out, in both counts, with an inert third
-  party &
-  \leanref{kAssociativityCounterexampletrefoilfails};
-  \leanref{kTrefoilCounterexampletrefoilonefailsholds} \\
-ES2022 Cor.~5.22 (p.~51) & Def.~3.15$^\dagger$ &
-  $([+c], [-c], [-c])$, on sets, and
-  $([+c, +d],\allowbreak [-c],\allowbreak [-c, -d])$: consumption; the
-  instantiation example: instantiation &
-  \leanref{kAdjunctionCounterexampleSetsadjunctionfails};
-  \leanref{kLocatedBehavioursExamplesadjunctionfails} \\
-Thesis \S69.43 (p.~330) & \S64.7$^\dagger$ &
-  $\mathcal{A}$, $\mathcal{A}'$, $\mathcal{B}$ & \leanref{kAssociativityWithoutSharingCounterexamplecompetitionNotAssocholds} \\
-Thesis \S69.44 (p.~331) & \S64.7$^\dagger$ &
-  $([-e], K, G)$ for $\perp^1$, $([-e], K, [d])$ for $\perp^R$ and
-  $([+f, -f, -e], K, \emptyset)$ for $\perp^{\mathrm{fin}}$: drop-out, in both
-  counts, with an inert third party &
-  \leanref{kTrefoilCounterexampletrefoilonefailsholds} \\
-Thesis \S69.46 (p.~331) & \S64.7$^\dagger$, read over
-  $\Phi_a \uplus \Phi_b$ & as for Cor.~5.22, except that $([+c], [-c], [-c])$
-  separates the two sides only on sets, while the thesis counts classes
-  (\S\S69.3--69.4) &
-  \leanref{kTrefoilCounterexampleadjunction6946failsholds};
-  \leanref{kLocatedBehavioursExamplesadjunctionfails} \\
-\end{longtable}
-\endgroup
-% Lean's W (TrefoilCounterexample.starW) is [+b, -b, -e], over the signature
-% of StuckStarCounterexample, where G is not part of that triple; we keep the
-% source audit's [+f, -f, -e]. The two differ by a renaming of colours.
-% Scope of the TrefoilCounterexample theorems, from their docstrings: the
-% library's ray-injective execution, with ES2022's correctness and structural
-% saturation, every colour selected, for every hMGU; entries are stars up to
-% alpha-renaming and reindexing, and classes are counted up to diagram
-% isomorphism. Each trefoil theorem also proves that the third party is inert
-% (AssociativityWithoutSharingCounterexample.ThirdInert) and that the union is
-% objective. The adjunction theorem uses RawConstellation.NoLinkAcross as the
-% surrogate of the premise of thesis Section 69.46, since Section 64.7 is not
-% formalised; it does not cover the instantiation example.
-
-\paragraph{Two witnesses in words.}
-In the triple $\mathcal{B} = ([-e], K, G)$, the right bracketing executes $K \uplus G$ first:
-$K$ drops out, so $\Ex(K \uplus G) = G$ and
-$\Ex([-e] \uplus \Ex(K \uplus G)) = [-e] \uplus G$. The left bracketing executes
-$[-e] \uplus K$ first: $[-e]$ can only be linked to the $+e$ of $K$, which is stuck,
-so $\Ex([-e] \uplus K) = \emptyset$ and $\Ex(\Ex([-e] \uplus K) \uplus G) = G$, which is
-also the union. In the triple $(J, K, \emptyset)$, with $J := [+f, -f, -e]$, the
-classes of $J$ are the $f$-cycles of $k \ge 1$ copies of $J$, whose $k$ rays
-$-e$ stay free, since $J$ has no $+e$; their entries $[-e, \ldots, -e]$ are
-pairwise distinct, so $\Ex(J \uplus \Ex(K)) = \Ex(J)$ is infinite and
-$J \perp^{\mathrm{fin}} \Ex(K)$ fails. In $J \uplus K$, each $-e$ is linkable to
-the $+e$ of $K$, which is stuck, so $\Ex(J \uplus K) = \emptyset$, and
-$\Ex(J \uplus K) \perp^{\mathrm{fin}} \emptyset$ holds: the two sides of
-Theorem~5.21 differ. The definition reads ``$\Phi_1 \perp^{\mathrm{fin}}_A
-\Phi_2$ when $|\Ex_A(\Phi_1 \uplus \Phi_2)| < \infty$''
-\cite[Def.~5.1, p.~44]{EngSeiller2022}.
-% The text extraction drops the superscript "fin" and the subscripts, and
-% breaks the line after "fin"; restored.
-Lean proves both failures, and that of $([-e], K, [d])$ for $\perp^R$, on sets
-of entries and counting classes (Table~\ref{tab:audit}).
-
-\paragraph{Premises read by hand.}
-\emph{ES2022 Definition~3.15.} The set of shared variables is empty for
-constellations without variables, so every ground witness meets the premises
-$\Phi \Cap_{A \cup B} \Phi' = \emptyset$ and
-$\Phi_1 \Cap_A \Phi_2 \Cap_A \Phi_3 = \emptyset$. ES2022 glosses the two-party
-premise more strongly: for disjoint behaviours, ``there is no path from one
-constellation to the other in $\mathfrak{D}[\Phi_A \uplus \Phi_B]$''
-\cite[p.~49]{EngSeiller2022}. The two-party ground witnesses of Lemmas~3.17
-and~5.2 link across the two parties, so they meet the premise as
-Definition~3.15 prints it but not that gloss. Under the gloss, Lemma~5.2 has
-no witness here, Lemma~3.17 still fails through the colour-bracketing
-witnesses, at $\Phi' = \emptyset$, and the witnesses of Corollary~5.22 meet the
-gloss too. In the instantiation example,
-read as the adjunction triple $(\Phi_f, \Phi_a, \Phi_b) =
-([-c(X), +e(X)], [+c(a)], [-e(b)] \uplus [d])$, Lean proves that $\Phi_a$ and
-$\Phi_b$ have no variable; that this meets the premise
-$\Phi_a \Cap_A \Phi_b = \emptyset$ is again our reading of Definition~3.15.
-\emph{Thesis \S64.7.} In the triples $\mathcal{A}$, $\mathcal{A}'$ and $\mathcal{B}$, and in the trefoil
-triples of Table~\ref{tab:audit}, the third constellation links nothing
-outside itself or is empty, so no ray is reachable from all three, whether
-reachability is read with walks, paths or single links. Lean proves that the
-third constellation is inert
-(\leanref{kAssociativityWithoutSharingCounterexampleThirdInert}); that this
-empties the set of \S64.7 is our reading. The two-party premise of \S69.46,
-$\Cap_C(\Phi_a, \Phi_b) = \emptyset$, read over $\Phi_a \uplus \Phi_b$ as its
-notation suggests, holds for the witnesses of Corollary~5.22 under every
-reading, since their $\Phi_a$ and $\Phi_b$ do not link to each other
-\cite{TSNoteSources}; read over $\Phi_f \uplus \Phi_a \uplus \Phi_b$ with
-walks, it would exclude them. For the two consumption triples Lean proves that
-no ray of $\Phi_a$ is dual to a ray of $\Phi_b$
-(\leanref{kRawConstellationNoLinkAcross}),
-again as a surrogate for the premise. Two-party premises are delicate in
-general: read with walks, a single link between $\Phi$ and $\Phi'$ makes both of
-its rays shared, so the premise forbids all interaction between the parties.
-% The source audit (record 7522064441) notes that, under walks, Sections
-% 69.8 and 69.31 hold but are idle, and that Section 69.46's premise,
-% evaluated over Phi_f + Phi_a + Phi_b with walks, would exclude its
-% witnesses.
-
-\begin{remark}[An inert third party]\label{rem:inert}
-A premise that restricts only what all three constellations share holds as
-soon as one of them is empty or inert. When $\Phi_3$ is empty, associativity is
-exactly the two-party comparison of $\Ex(\Phi_1 \uplus \Ex(\Phi_2))$ with
-$\Ex(\Ex(\Phi_1 \uplus \Phi_2))$, which, as $\Ex(\Ex(\Phi)) \eqN \Ex(\Phi)$ by
-Corollary~\ref{cor:exposed}, is Lemma~3.17 without a premise. When $\Phi_3$ is
-inert, both sides gain the same stars $\Ex(\Phi_3)$. The triple $\mathcal{A}'$ has an
-empty third party, and $\mathcal{A}$ and $\mathcal{B}$ an inert one. So no premise of the three-way
-kind can make associativity hold.
-\end{remark}
-% status: hand result, reported (PSR, record 7522064441); immediate.
-% Checked by the coordinator on 2026-12-09, who separated the two cases: an
-% empty third party gives exactly the two-party law; an inert one adds the
-% same stars Ex(Phi_3) to both sides, which on sets could hide a difference,
-% so the conclusion rests on A' (Lean), whose third party is empty.
-
-\paragraph{What the sources diagnose.}
-Both sources identify competition and consumption between two parties. ES2022
-writes that
-``The problem is that stars from two disjoint constellations can alter a same
-variable and a partial execution will erase some potential connexions which
-were present'' \cite[p.~27]{EngSeiller2022}, and the thesis that ``stars from
-two distinct constellations want to access the same ray and an execution of a
-constellation may erase some potential connections which were present and
-required by another constellation'' \cite[\S64.1, p.~300]{Eng2023}. For
-associativity, ES2022 notes: ``We need a restriction on the interaction between
-constellations as in Seiller's works [98, Proposition 12][99, Theorem 24] where
-the same problem exists'' \cite[p.~50]{EngSeiller2022}, where [98] and [99] are
-Seiller's \emph{Interaction graphs: multiplicatives} \cite{Seiller2012IGM} and
-\emph{Interaction graphs: additives} \cite{Seiller2016IGA}. In the sources
-searched by our
-survey of the literature (Section~\ref{sec:related}), we did not find
-drop-out or instantiation as separate routes, the failure of confluence at
-$\Phi' = \emptyset$, the effect on multiplicities, or the observation that
-three-way premises are vacuous when one party is inert. The thesis does use the
-mechanism behind drop-out, non-saturation, to erase a constellation by design:
-its black holes \cite[\S62.5, pp.~294--295]{Eng2023}.
-% The survey's caveat (record 7522065264) applies: this is a statement about the sources searched,
-% not a proof that these observations are new.
-
-Some further statements fail only under particular readings (thesis
-\S\S69.8 and~69.31 under the narrow reading of \S64.7, a signed-selection
-instance of Theorem~3.18) or for reasons unrelated to composition (ES2022's
-Lemmas~6.5 and~6.6, which concern divergent tests). Our audit of the sources
-lists them \cite{TSNoteSources}; we do not discuss them here.
+Under closure the requirement of an interaction depends only on symbols.
+Staging by symbols composes with no premise, and staging by parts composes
+when the symbols executed first are private to their part, on sets of
+resolvents (\leanref{C2}). Under the same privacy, expansion maps the classes
+of the staged execution onto those of the direct one, with finitely many over
+each, and it is a bijection when either side is finite, so $\perp^{\mathrm{fin}}$
+and $\perp^1$ are invariant under staging (\leanref{C3}); $\perp^R$ is not
+(\leanref{C4}). Where every literal has a partner, as in ES2022's proof
+structures of multiplicative linear logic, closure and structural maximality
+agree (\leanref{C6}).
 
 % ===========================================================================
-\section{Conditions for compositionality}\label{sec:conditions}
+\section{Composition under structural maximality}\label{sec:maximality}\label{sec:conditions}
+% TODO(rewrite): stage 3.
 % ===========================================================================
 
 Throughout this section, $\Psi$ and $\Psi'$ are constellations in the objective
@@ -1468,7 +1263,7 @@ Hence, under \Lone{} and \Ltwo{}, expansion induces an entry-preserving map
 \begin{proof}
 \emph{Outline.} The expansion is solved in two stages: first inside each copy,
 which is what $\Ex(\Psi)$ recorded, then along the edges of $\varepsilon$,
-which is what the correctness of $\varepsilon$ provides; Fact~\ref{fact:F2}(2)
+which is what the correctness of $\varepsilon$ provides; Fact~\ref{fact:staged-unification}(2)
 glues the stages. A free port of the expansion is either a free port of a
 copy, which \Lone{} keeps unlinkable towards $\Psi'$, or a free port of a
 $\Psi'$-vertex, which \Ltwo{} keeps unlinkable towards $\Psi$.
@@ -1477,7 +1272,7 @@ $\Psi'$-vertex, which \Ltwo{} keeps unlinkable towards $\Psi$.
 inside the copies are edges of the $\delta_\kappa$. An edge of $\varepsilon$
 between position $p$ of $x_\kappa$, whose ray is $u_\kappa(r)$ for the template
 $r$ of $p$, and a $\Psi'$-port with template $s$ has $u_\kappa(r) \dual s$, so
-$r \dual s$ by Fact~\ref{fact:F1}, and it becomes a legitimate cross edge.
+$r \dual s$ by Fact~\ref{fact:descent}, and it becomes a legitimate cross edge.
 The expansion is connected because $\varepsilon$ and the $\delta_\kappa$ are,
 and ray-injective because they are and each free port of a copy receives at
 most the one edge at its position in $\varepsilon$. Its problem is
@@ -1490,7 +1285,7 @@ principal solution $u := \bigsqcup_v u_v$, with one part for each copy: two
 vertices with the same label get two renamings of $u_\kappa$. Up to renaming,
 $u(Q)$ is the
 problem $P(\varepsilon)$, which has a principal solution $\tau$ since
-$\varepsilon$ is correct. By Fact~\ref{fact:F2}(2), $\tau \circ u$ is a principal
+$\varepsilon$ is correct. By Fact~\ref{fact:staged-unification}(2), $\tau \circ u$ is a principal
 solution of the expansion's problem. Its free ports are the free ports of
 $\varepsilon$, and $\tau \circ u$ gives each of them the ray it has in
 $\act\varepsilon$.
@@ -1510,7 +1305,7 @@ $\varepsilon$.
 $\varepsilon$ is saturated, $s$ is dual to no ray of $\Psi'$ and to no ray of
 $\Ex(\Psi)$; by \Ltwo{} it is then dual to no ray of $\Psi$ either.
 So no free port of $\exp(\varepsilon)$ is linkable in $\Psi' \uplus \Psi$,
-and $\exp(\varepsilon)$ is saturated by Fact~\ref{fact:sat}.
+and $\exp(\varepsilon)$ is saturated by Fact~\ref{fact:maximality}.
 \end{proof}
 
 The duality of the cross edges and the correctness of the expansion need no
@@ -1543,8 +1338,8 @@ class of $\Psi$, because a port of the block that meets a cross edge has a
 partner in $\Psi'$, hence, by \Sep, none in $\Psi$. Replace each block by the
 star of its class. The cross edges survive, because a solution of the whole
 diagram factors through the principal solution of each block
-(Fact~\ref{fact:F2}(1)), and the result is saturated, because exposed values
-are less linkable than their templates (Fact~\ref{fact:F1}) and never link to
+(Fact~\ref{fact:staged-unification}(1)), and the result is saturated, because exposed values
+are less linkable than their templates (Fact~\ref{fact:descent}) and never link to
 each other (Corollary~\ref{cor:exposed}).
 
 (1) The block $\beta$ is connected by definition, and ray-injective as a subgraph of
@@ -1555,7 +1350,7 @@ vertex of $\beta$ belongs to $\beta$, so either $p$ is free in $\delta$, and $r$
 unlinkable in $\Psi' \uplus \Psi$ because $\delta$ is saturated, or $p$ carries
 a cross edge, and then $r$ is dual to a ray of $\Psi'$, hence by \Sep{} to no
 ray of $\Psi$. In both cases $r$ is unlinkable in $\Psi$, so $\beta$ is saturated
-over $\Psi$ by Fact~\ref{fact:sat}.
+over $\Psi$ by Fact~\ref{fact:maximality}.
 
 (2) Let $u_\beta$ be the principal solution of $\beta$; through $\phi_\beta$ it is
 $u_{\kappa(\beta)}$ up to renaming. A cross edge of $\delta$ between a port $p$ of
@@ -1563,7 +1358,7 @@ $\beta$ with template $r$ and a $\Psi'$-port with template $s$ becomes an edge
 between the position $\phi_\beta(p)$ of $x_{\kappa(\beta)}$, whose ray is $u_\beta(r)$ up to
 renaming, and the same $\Psi'$-port. The solution $\sigma$ of $P(\delta)$ solves
 the problem of $\beta$, so it factors as $\mu \circ u_\beta$ there
-(Fact~\ref{fact:F2}(1)); then $\mu(u_\beta(r)) = \sigma(r)$ and $\sigma(\op(s))$
+(Fact~\ref{fact:staged-unification}(1)); then $\mu(u_\beta(r)) = \sigma(r)$ and $\sigma(\op(s))$
 coincide, so $u_\beta(r)$ and $\op(s)$ have a common instance and
 $u_\beta(r) \dual s$. Thus $\mathrm{con}(\delta)$ is a diagram. It is connected
 because $\delta$ and the blocks are, and ray-injective because each position
@@ -1571,14 +1366,14 @@ of $x_{\kappa(\beta)}$ is one free port of $\beta$. Write
 $P(\delta) = P_{\mathrm{blocks}} \cup Q$, with $Q$ the equations of the edges
 outside the blocks, and $u = \bigsqcup_\beta u_\beta$. Then $P(\mathrm{con}(\delta))$ is
 $u(Q)$ up to renaming, and $\mu$ solves it, so $\mathrm{con}(\delta)$ is
-correct; by Fact~\ref{fact:F2}(2) it has the same entry as $\delta$, as in
+correct; by Fact~\ref{fact:staged-unification}(2) it has the same entry as $\delta$, as in
 Lemma~\ref{lem:expansion}(1).
 It remains to see that $\mathrm{con}(\delta)$ is saturated. A free
 $\Psi'$-port has a template $s$ unlinkable in $\Psi' \uplus \Psi$; if $s$ were
 dual to a ray $u_\kappa(r)$ of $\Ex(\Psi)$, then $s \dual r$ by
-Fact~\ref{fact:F1}. A free position of $x_{\kappa(\beta)}$ is a free port of
+Fact~\ref{fact:descent}. A free position of $x_{\kappa(\beta)}$ is a free port of
 $\delta$ in $\beta$, with a template $r$ unlinkable in $\Psi' \uplus \Psi$; its ray
-$u_\beta(r)$ is dual to no ray of $\Psi'$, by Fact~\ref{fact:F1} again, and to no
+$u_\beta(r)$ is dual to no ray of $\Psi'$, by Fact~\ref{fact:descent} again, and to no
 ray of $\Ex(\Psi)$, by Corollary~\ref{cor:exposed}.
 
 (3) Expanding $\mathrm{con}(\delta)$ puts a copy of $\delta_{\kappa(\beta)}$ in
@@ -1831,7 +1626,7 @@ star, and $\alpha(e)$ is an edge between $v$ and $w$, hence $e$ itself, as a
 tree has no parallel edges. Since $\alpha$ preserves positions, $\alpha(e)$
 occupies the ports $(w, i)$ and $(v, j)$; so $i = j$, and the two ends of $e$
 carry the same template $r$. Then $r \dual r$, which is impossible for an
-objective ray (\leanref{knotdualself}).
+objective ray (\leanref{F4}).
 \end{proof}
 
 \begin{proposition}[Rigidity from finiteness]\label{prop:rig-finite}
@@ -1851,10 +1646,10 @@ objective ray (\leanref{knotdualself}).
 % applies"; neither uses objectivity.
 
 \begin{proof}
-(1) By Fact~\ref{fact:F3}, every class of $\Psi$ is a tree, and
+(1) By Fact~\ref{fact:covers}, every class of $\Psi$ is a tree, and
 Lemma~\ref{lem:rigidity} applies. (2) If $x_\kappa$ labels a vertex of a
 correct saturated $\varepsilon$, then $\exp(\varepsilon)$ is a union class by
-Lemma~\ref{lem:expansion}, hence a tree by Fact~\ref{fact:F3}; the copy of
+Lemma~\ref{lem:expansion}, hence a tree by Fact~\ref{fact:covers}; the copy of
 $\delta_\kappa$ in it is a connected subgraph of a tree, hence a tree, and
 Lemma~\ref{lem:rigidity} applies.
 \end{proof}
@@ -1968,7 +1763,7 @@ Lemma~\ref{lem:contraction}(1), and contracting them gives a correct saturated
 $B$-diagram over $\Ex_A(\Phi)$ with the same entry. Conversely, the expansion of
 a correct saturated $B$-diagram over $\Ex_A(\Phi)$ is a correct diagram with the
 same entry, as in Lemma~\ref{lem:expansion}(1); edges between two expanded
-vertices are now allowed, and are dual by Fact~\ref{fact:F1}. Every free port
+vertices are now allowed, and are dual by Fact~\ref{fact:descent}. Every free port
 of the expansion is a free port of a copy of some $\delta_\kappa$, unlinkable
 for $A$ since $\delta_\kappa$ is $A$-saturated, and unlinkable for $B$ by \Lc{}
 and the saturation of the $B$-diagram. No analogue of \Ltwo{} is needed,
@@ -1989,7 +1784,7 @@ witness fails the rigidity hypothesis.
 
 \begin{remark}[The library's hypotheses]\label{rem:library-confluence}
 The library proves colour-staged confluence on sets of entries
-(\leanref{krayInjectiveExecutionEntriesconfluence}) under two hypotheses for
+(\leanref{F28}) under two hypotheses for
 each order of the stages: \emph{semantic separation}, that executing for the
 first selection only renames the free rays coloured in the second, and
 \emph{normalisation}, that every star lies in a class for the first
@@ -2116,7 +1911,7 @@ cases are exhaustive, and in case~(c) $u_\kappa(r) \ndual s$ because \Ltwo{}
 fails at $s$. For the last claim, $q$ is not injective by
 Corollary~\ref{cor:surjection}(3), so \Rig{} fails by
 Theorem~\ref{thm:surjection}. The class $\kappa$ at fault is not a tree by
-Lemma~\ref{lem:rigidity}, so $\Ex(\Psi)$ is infinite by Fact~\ref{fact:F3}; and
+Lemma~\ref{lem:rigidity}, so $\Ex(\Psi)$ is infinite by Fact~\ref{fact:covers}; and
 $\delta_\kappa$ is a block of the expansion of a staged class, which is a union
 class by Lemma~\ref{lem:expansion}, so $\Ex(\Psi' \uplus \Psi)$ is infinite too.
 \end{proof}
@@ -2138,7 +1933,7 @@ failures on sets are failures of \Lc, by drop-out or instantiation.
 The library already proves a form of partial pre-execution with a second
 constellation $\Phi'$, on sets of entries, when no ray of $\Phi'$ has a colour
 in the first stage's selection, under semantic separation and normalisation
-(\leanref{krayInjectiveExecutionEntriesexpansiondisjointUnion}). When the
+(\leanref{F29}). When the
 internal links of $\Psi$ use only colours that no ray of $\Psi'$ has, that
 theorem, with those colours as the first stage's selection, gives the
 faithfulness of the star bracketing on sets, under its hypotheses: then
@@ -2155,7 +1950,7 @@ conditions that are irredundant (Proposition~\ref{prop:irredundance}).
 % with Psi' only other colours", was weaker than the theorem's hypothesis.
 The library also proves associativity, the trefoil property and the
 adjunction on colour-separated linear pairs, where each ray has at most one
-partner (\leanref{kLocationsLinearPairexecutionAssocentries}). A sketch in one of the
+partner (\leanref{F30}). A sketch in one of the
 project's notes \cite[Section~9.1]{TSSpec}, not checked here, argues that
 items~(1) and~(3) of Corollary~\ref{cor:surjection} subsume the results on
 entries and on counts for linear pairs. Colour separation with at
@@ -2172,7 +1967,8 @@ partner for each ray and still fails, because it is not located.
 % earlier draft named Theorem thm:surjection and Proposition prop:split.
 
 % ===========================================================================
-\section{Enriched execution}\label{sec:enriched}
+\section{Hiding}\label{sec:hiding-section}\label{sec:enriched}
+% TODO(rewrite): stage 3.
 % ===========================================================================
 % DRAFT, rewritten from agent SPEC's specification of the enriched calculus
 % (research branch research/compositionality-spec, commit 812167fc,
@@ -2297,7 +2093,7 @@ indices of stars and positions.
 \end{definition}
 
 Values, labels and templates are rays, so they are objective
-(Definition~\ref{def:rays}): each has at most one colour, at its head, and
+(Definition~\ref{def:terms}): each has at most one colour, at its head, and
 the colour of a template, which inertness reads below, is that one. The
 operations below form supports from unions of supports and from the templates
 or labels of countable families, so supports stay countable, and the stubs of
@@ -2315,7 +2111,7 @@ Section~\ref{sec:representations} form a constellation.
 \begin{definition}[Execution of an enriched object]\label{def:enriched-execution}
 Let $X = (L, \Sigma)$ be an enriched object and $B$ a selection. A diagram over
 $X$ for $B$ is a diagram over the stars of $L$, as in
-Definition~\ref{def:diagram}, whose edges join ports with labels dual for $B$.
+Definition~\ref{def:interaction}, whose edges join ports with labels dual for $B$.
 It is \emph{correct} when the equations between the values at the ends of its
 edges have a solution, the values of each vertex being renamed apart from
 those of the others, and \emph{saturated} when no free port has a label dual
@@ -2354,7 +2150,7 @@ $\Ex(\iota(\Psi) \uplus \iota(T)) = \Ex(\Psi \uplus T)$.
 \begin{proof}
 Edges compare labels, which are the rays; equations compare values, which are
 the rays; and $O(\iota(\Phi))$ is the set of rays of $\Phi$, so saturation is
-that of Fact~\ref{fact:sat}.
+that of Fact~\ref{fact:maximality}.
 \end{proof}
 
 \begin{definition}[Hiding, enrichment and composition]\label{def:hiding}
@@ -2650,7 +2446,7 @@ $\eta$.
   every such $W$; it is not necessary for that
   (Remark~\ref{rem:rig-not-necessary}).
 \end{enumerate}
-The proof uses none of \Sep, \Lone, \Ltwo{} and Fact~\ref{fact:F1}, and, for
+The proof uses none of \Sep, \Lone, \Ltwo{} and Fact~\ref{fact:descent}, and, for
 sets, no finiteness.
 \end{theorem}
 % status: hand proof (SPEC), checked by the coordinator (record 7527128604);
@@ -2696,7 +2492,7 @@ $\Sigma$, and $\beta$ must avoid them too. So $\beta$ lies in a class $\kappa$.
 Choose an isomorphism $\phi_\beta \colon \beta \to \delta_\kappa$, replace
 $\beta$ by one vertex labelled $\rho_\kappa$, and attach each remaining edge at
 the position that $\phi_\beta$ gives its end. The reattached edges join ports
-with the same labels as before, so they are edges. By Fact~\ref{fact:F2}, the
+with the same labels as before, so they are edges. By Fact~\ref{fact:staged-unification}, the
 equations split into those inside the components and the rest, so the result
 $\mathrm{con}(\delta)$ is correct, with the same residual. It is saturated,
 because it has the same free ports, with the same labels, and the same
@@ -2704,7 +2500,7 @@ obligations: $O(\Hide_A(X) \uplus W) = O(X \uplus W)$.
 
 \emph{Expansion.} Conversely, let $\delta'$ be a correct diagram over
 $\Hide_A(X) \uplus W$, saturated relative to its obligations. Its expansion is
-correct, with the same residual, by Fact~\ref{fact:F2}, and has the same free
+correct, with the same residual, by Fact~\ref{fact:staged-unification}, and has the same free
 ports with the same labels, since every internal port of a copy of
 $\delta_\kappa$ is used. The obligations are equal, so $\exp(\delta')$ is
 saturated. This is where the support $\Sigma \cup \labels(L)$ matters: it keeps
@@ -2750,7 +2546,7 @@ each probe vertex, and it preserves positions. Yet both expand to isomorphic
 diagrams. Finally, a tree
 has only the identity automorphism, by the proof of Lemma~\ref{lem:rigidity}
 read on labels, and finitely many classes are trees, by the covering argument
-of Fact~\ref{fact:F3} read on labelled diagrams: a cover is solved by copying
+of Fact~\ref{fact:covers} read on labelled diagrams: a cover is solved by copying
 the principal solution to each sheet.
 \end{proof}
 
@@ -2868,7 +2664,7 @@ For a set $\Sigma$ of templates and a fresh colour $z$, let $\Stub(\Sigma)$ have
 one star $[t, +z, +z, -z]$ for each $t \in \Sigma$, renamed apart, and write
 $\Stub(\Psi) := \Stub(\Sigma_\Psi)$. Supports are countable
 (Definition~\ref{def:enriched}), so $\Stub(\Sigma)$ is a constellation, and a
-fresh colour can always be supplied (Section~\ref{sec:rays}). No saturated
+fresh colour can always be supplied (Section~\ref{sec:terms}). No saturated
 diagram with $z$ selected
 contains a stub: every $z$-port is linkable, only to $z$-ports, which occur only
 in stubs, and $n$ stubs have $2n$ ports $+z$ and $n$ ports $-z$, as in
@@ -3016,7 +2812,7 @@ variables, $\sigma$ is the matcher with $\sigma(\ell'_i) = y_i$, which exists by
 \textup{(W1)} since the $\ell'_i$ have disjoint variables, and $d_s$ is a fresh
 private colour, a different one for each such star $s$. So the encoding needs
 one fresh colour for each labelled star it replaces, possibly infinitely many,
-and they can be supplied as in Section~\ref{sec:rays}; $R$ is countable, so the
+and they can be supplied as in Section~\ref{sec:terms}; $R$ is countable, so the
 encoding is a constellation. The other labelled stars are replaced by the
 plain stars of their values. In a saturated diagram each $G_s$ is linked to
 one $M_s$, and merging the pair gives back $s$. Together with stubs for the
@@ -3081,7 +2877,7 @@ library's hypotheses, semantic
 separation and normalisation for $B$, labels and support are redundant, and
 plain and enriched execution agree: semantic separation guards against
 instantiation, and normalisation against drop-out. This explains the library's
-theorem (\leanref{krayInjectiveExecutionEntriesexpansiondisjointUnion};
+theorem (\leanref{F29};
 Proposition~\ref{prop:redundancy}).
 % status: the counterexample: hand, reported (SPEC, record 7527128604, the
 % note's Section 9.2), recomputed by hand by MS (no record), and computed
@@ -3357,7 +3153,7 @@ labelled stars.
 % sentence only compares with Proposition prop:coherence, which is not.
 
 Plain contexts are as strong as enriched ones when they may use fresh colours,
-as many as the gadget and the stubs need (Section~\ref{sec:rays}): then the
+as many as the gadget and the stubs need (Section~\ref{sec:terms}): then the
 equivalences of Definition~\ref{def:ctx-equiv} are the same whether they
 quantify over plain or over enriched contexts, through the gadget and the
 stubs (Corollary~\ref{cor:plain-contexts}). If contexts are confined to narrow
@@ -3394,6 +3190,7 @@ needs a private cycle.
 
 % ===========================================================================
 \section{Limits of reconstruction}\label{sec:limits}
+% TODO(rewrite): stage 3.
 % ===========================================================================
 
 This section proves three limits. Each is stated for the class of
@@ -3488,13 +3285,13 @@ link.
 \emph{Outline.} The probe $p$ is a ray whose only partners in $\Psi$ are the
 sealed rays: in the union it is always linked, and in the sealed module never.
 
-A ray of $\Psi$ dual to $p$ is dual to $s$ by Fact~\ref{fact:F1}, so it lies in
+A ray of $\Psi$ dual to $p$ is dual to $s$ by Fact~\ref{fact:descent}, so it lies in
 $R_\lambda$, and is recoloured in $\Psi^{\lambda}$. So $p$ is unlinkable in
 $\Psi^{\lambda} \uplus [p]$, and $[p]$ is a class there, with entry $[p]$. In
 $\Psi \uplus [p]$, on the other hand, $p$ is dual to $r$, so it is linked in
 every class that contains it. A free ray of a class of $\Psi \uplus [p]$ whose
 value is a renaming of $p$ would have a template $t$ of $\Psi$ with an instance
-dual to $r$, hence $t \dual r$ by Fact~\ref{fact:F1}, and $t$ would be linkable.
+dual to $r$, hence $t \dual r$ by Fact~\ref{fact:descent}, and $t$ would be linkable.
 So no entry of $\Ex(\Psi \uplus [p])$ contains the value of $p$, and in
 particular $[p]$ is not one.
 \end{proof}
@@ -3524,10 +3321,10 @@ Then:
 $\op(p_r)$ and $p_s$ coincide, and $r$ and $\op(p_r) = u(r)$ have a common
 instance; symmetrically for $p_s$ and $s$. (2) Since $p_r$ is an instance of $s$
 and $p_s$ one of $r$, a ray dual to a probe is dual to $s$ or to $r$ by
-Fact~\ref{fact:F1}, hence lies in $R_\lambda$. In $\Psi^{\lambda}$ these rays have
+Fact~\ref{fact:descent}, hence lies in $R_\lambda$. In $\Psi^{\lambda}$ these rays have
 the fresh colour, and the other rays of $\Psi^{\lambda}$ are not dual to a probe.
 The rays of $\Ex(\Psi^{\lambda})$ and of $\Ex(\Psi)$ are instances of free rays of
-saturated diagrams, which are not in $R_\lambda$, and Fact~\ref{fact:F1} applies
+saturated diagrams, which are not in $R_\lambda$, and Fact~\ref{fact:descent} applies
 again. (3) A free port of a class has an unlinkable template, which by~(2) is
 dual to no probe either.
 \end{proof}
@@ -3561,7 +3358,7 @@ class of $\Psi^{\lambda}$, which is impossible whether or not $t' \in R_\lambda$
 stubs occur in no saturated diagram, and a probe is linkable to the stub of $r$
 or of $s$ but saturated only in the pair. So there are again $N + 1$ classes.
 \emph{Union side.} By Lemma~\ref{lem:probes}(3), the $N$ classes of $\Psi$
-remain classes, and the probe pair is one more. By Fact~\ref{fact:F3},
+remain classes, and the probe pair is one more. By Fact~\ref{fact:covers},
 $\delta_\kappa$ is a tree, so removing the edge $\lambda$ splits it into two subtrees;
 let $\delta_r$ be the one containing the port of $r$. Attaching $p_r$ at that
 port gives a correct diagram, solved by $u$ extended to the variables of $p_r$,
@@ -3637,7 +3434,7 @@ $E_\lambda^{\mathrm{lab}}$ in place of $E_\lambda$.
 % on 2026-12-09.
 
 \begin{proof}[Proof sketch; the full proof is in Appendix~\ref{app:limits}]
-\emph{Executed sides.} By Lemma~\ref{lem:probes}(2), no ray or label that comes
+\emph{Executed sides.} By item~(2) of Lemma~\ref{lem:probes}, no ray or label that comes
 from $\Psi^{\lambda}$ is dual to a probe. The probe $p_r$ is dual to the template
 $r$, which is in the support of $E_\lambda^{\mathrm{lab}}$ and has a stub in
 $E_\lambda$, so it is linkable, and so is $p_s$. Their partners are each other and
@@ -3676,7 +3473,7 @@ $[-c]$ on its own.
 
 What remains on sets is a live public link $\lambda$ such that every class
 containing $\lambda$ has no free port and has $\lambda$ on a cycle. Such a link forces
-$\Ex(\Psi)$ to have infinitely many classes, by Fact~\ref{fact:F3}, and
+$\Ex(\Psi)$ to have infinitely many classes, by Fact~\ref{fact:covers}, and
 Theorem~\ref{thm:C1star} separates it on counts. On sets both outcomes occur.
 \begin{itemize}
 \item \emph{The identity wire is executed invisibly.} Let $\Psi := [+c, -c]$,
@@ -3888,6 +3685,7 @@ the solution, diverge, and a constellation records only values.
 
 % ===========================================================================
 \section{Related work}\label{sec:related}
+% TODO(rewrite): stage 3.
 % ===========================================================================
 % Drawn from the related-work survey (record 7522065264 on issue #58).
 % Quotations are taken from the text files of the sources where we have
@@ -3956,7 +3754,7 @@ saturated for a set $C$ of colours when none of its free rays has a colour in
 $C$, whether or not that ray has a partner \cite[p.~126 and Def.~431,
 p.~128]{Maestracci2025}. So $[+c(a)] \uplus [-c(b)]$, whose two rays are not
 dual, executes to no star there and to both stars here
-(Definition~\ref{def:saturated}); with all colours selected, the diagrams kept
+(Definition~\ref{def:completion}); with all colours selected, the diagrams kept
 there are those whose actualisations are uncoloured, as in Girard's normal
 forms (Section~\ref{sec:explicit-forms}). For this execution the thesis states
 colour staging, $\Ex_D(\Ex_C(\Phi)) = \Ex_{C \cup D}(\Phi)$ for disjoint $C$
@@ -4289,7 +4087,7 @@ analogies; we prove nothing about them.
   Section~\ref{sec:enriched} keeps the templates against which a free ray
   counts as linkable, those of stars that dropped out included. Unlike a
   refusal set, which depends on the trace, it is one set for the whole object,
-  since saturation is decided on templates (Fact~\ref{fact:sat}).
+  since saturation is decided on templates (Fact~\ref{fact:maximality}).
 \item \emph{Open systems.} For open Petri nets, the reachability semantics is
   only laxly compositional, because a token can cross the boundary back and
   forth, while the operational semantics composes strictly
@@ -4345,6 +4143,8 @@ experimental proof of concept.
 
 % ===========================================================================
 \section{Formal verification and discussion}\label{sec:formal}
+% TODO(rewrite): to be dissolved into the introduction, Section 8 and
+% Appendix D.
 % ===========================================================================
 % DRAFT. Statuses as at main 5991ff9d, which adds to aece8687 only PRs 608
 % to 610 (wording, a pure relocation and near-copy removal; records
@@ -4369,11 +4169,11 @@ actualisations and as a set of entries. The witnesses of
 Section~\ref{sec:obstructions} are proved against these definitions. The
 library also proves positive results that this paper uses or extends:
 colour-staged confluence on sets of entries under semantic separation and
-normalisation (\leanref{krayInjectiveExecutionEntriesconfluence}), pre-execution
+normalisation (\leanref{F28}), pre-execution
 with a second constellation that avoids the first stage's colours
-(\leanref{krayInjectiveExecutionEntriesexpansiondisjointUnion}), and
+(\leanref{F29}), and
 associativity and the trefoil property for colour-separated linear pairs
-(\leanref{kLocationsLinearPairexecutionAssocentries}).
+(\leanref{F30}).
 
 Tables~\ref{tab:corr-a} and~\ref{tab:corr-b} give the status of each result.
 ``Lean'' gives entries of the index of Lean declarations in
@@ -4467,62 +4267,62 @@ Result & Status & Lean \\
 to~\ref{sec:conditions}.}
 \label{tab:corr-a}
 \endlastfoot
-Fact~\ref{fact:F1} & Lean & \leanref{kSourceDualDescentdualofsubst} \\
-Fact~\ref{fact:sat} & Lean &
-  \leanref{krayInjectiveSaturatedifffreePortnotlinkable} \\
-Fact~\ref{fact:F2}(1) & Lean &
-  \leanref{kScopedEquationPrincipalFamilySolutionfactorsubstAcross} \\
-Fact~\ref{fact:F2}(2) & standard; proved in the text & --- \\
-Fact~\ref{fact:F3} & Lean &
-  \leanref{kRawConstellationnotfiniteClassesofonCycle} \\
+Fact~\ref{fact:descent} & Lean & \leanref{F31} \\
+Fact~\ref{fact:maximality} & Lean &
+  \leanref{F32} \\
+Fact~\ref{fact:staged-unification}(1) & Lean &
+  \leanref{F33} \\
+Fact~\ref{fact:staged-unification}(2) & standard; proved in the text & --- \\
+Fact~\ref{fact:covers} & Lean &
+  \leanref{F34} \\
 Corollary~\ref{cor:exposed} & hand proof, checked by the coordinator & --- \\
-Lemma~\ref{lem:stuck} & Lean & \leanref{kStuckStarCounterexampleKstuck} \\
+Lemma~\ref{lem:stuck} & Lean & \leanref{F35} \\
 Examples~\ref{ex:competition}(1) and~\ref{ex:eligibility} & Lean, as failures of
   associativity, pre-execution or adjunction &
-  \leanref{kAssociativityWithoutSharingCounterexamplecompetitionNotAssocholds}, \leanref{kSharedRayCounterexamplelemma317fails}, \leanref{kLocatedBehavioursExamplesadjunctionfails} \\
+  \leanref{F10}, \leanref{F11}, \leanref{F12} \\
 Example~\ref{ex:competition}(2) & Lean, that $[\,]$ is an entry of $U$ and
   not of $S$ (row~2 of Table~\ref{tab:irredundance}) &
-  \leanref{kStagedExecutionWitnessesseparationIrredundantholds} \\
+  \leanref{F14} \\
 Example~\ref{ex:symmetry} & hand proof, checked by the coordinator; bounded
   enumeration; Lean, that the covers of the loop have cyclic automorphism
-  groups & \leanref{kWitnessSymmetryloopCoverAutCyclicholds} \\
+  groups & \leanref{F13} \\
 Table~\ref{tab:audit} & Lean; premises marked with a dagger read by hand,
   with Lean surrogates for \S64.7 & in Table~\ref{tab:audit} \\
 Lemmas~\ref{lem:expansion} and~\ref{lem:contraction} & hand proof, checked by
   the coordinator, re-derived by a second agent; Lean &
-  \leanref{kstagedExpansionLiftholds} \\
+  \leanref{F36} \\
 Theorem~\ref{thm:surjection} & hand proof, checked by the coordinator; Lean &
-  \leanref{kstagedExpansionSurjectiveholds} \\
+  \leanref{F37} \\
 Corollary~\ref{cor:surjection} & hand proof, checked by the coordinator; Lean,
-  item~(2) as a surjection $S_\eta \to U_\eta$ & \leanref{kstagedEntriesAgreeholds} \\
+  item~(2) as a surjection $S_\eta \to U_\eta$ & \leanref{F38} \\
 Corollary~\ref{cor:inclusions} & hand proof, checked by the coordinator,
   re-derived by a second agent; immediate from the two lemmas, in Lean &
-  \leanref{kstagedExpansionLiftholds} \\
+  \leanref{F36} \\
 Proposition~\ref{prop:split} & hand proof, checked by the coordinator; Lean
   for item~(1) and the injectivity under \Rig{} in item~(2) &
-  \leanref{kstagedContractionInjectivePerEntryholds} \\
+  \leanref{F39} \\
 Lemma~\ref{lem:rigidity} & hand proof, checked by the coordinator; Lean,
   over every constellation, objective or not &
-  \leanref{kDiagramOverIsomorphismeqreflofnotonCycle} \\
+  \leanref{F40} \\
 Proposition~\ref{prop:rig-finite} & hand proof, checked by the coordinator;
-  Lean, both cases, without objectivity & \leanref{kstagedRigidOfFinite} \\
+  Lean, both cases, without objectivity & \leanref{F41} \\
 Corollary~\ref{cor:finite} & hand proof, checked by the coordinator; Lean,
   as a bijection $S_\eta \to U_\eta$ for every entry $\eta$ &
-  \leanref{kstagedExpansionBijectiveOfFinite} \\
+  \leanref{F42} \\
 Proposition~\ref{prop:instantiation} & hand proof, checked by the coordinator;
-  Lean & \leanref{kstagedConditionsOfInstancesholds} \\
+  Lean & \leanref{F43} \\
 Proposition~\ref{prop:hbr}, Corollary~\ref{cor:ground} & hand proof, checked by
   the coordinator; \Inst{} for ground $\Psi$: Lean &
-  \leanref{kgroundInstancesKeepLinksholds} \\
+  \leanref{F44} \\
 Proposition~\ref{prop:colour} & hand proof, checked by the coordinator &
-  compare \leanref{krayInjectiveExecutionEntriesconfluence} \\
+  compare \leanref{F28} \\
 Remark~\ref{rem:library-confluence} & hand proof, checked by the coordinator,
   with the library's hypotheses read in Lean &
-  compare \leanref{krayInjectiveExecutionEntriesconfluence} \\
+  compare \leanref{F28} \\
 Proposition~\ref{prop:irredundance} & rows 1 to 6: Lean; row 7: that the
   expansion is not injective, Lean, and its counts, hand proof, checked by
   the coordinator, and computed &
-  \leanref{kAssociativityWithoutSharingCounterexamplecompetitionNotAssocholds}, \leanref{kLocatedBehavioursExamplesadjunctionfails}, \leanref{kStagedExecutionWitnessesseparationIrredundantholds}, \leanref{kStagedExecutionWitnessesrigidIrredundantholds} \\
+  \leanref{F10}, \leanref{F12}, \leanref{F14}, \leanref{F15} \\
 Proposition~\ref{prop:classification} & hand proof, checked by the coordinator &
   --- \\
 \end{longtable}
@@ -4549,13 +4349,13 @@ and~\ref{sec:limits}.}
 \endlastfoot
 Proposition~\ref{prop:embedding} & hand proof, checked by the coordinator and
   by an adversarial check; Lean, for every constellation, objective or not &
-  \leanref{kEnrichedObjectembedDiagrams} \\
+  \leanref{F45} \\
 Proposition~\ref{prop:enrichment-hiding}, Lemmas~\ref{lem:pruning}
   and~\ref{lem:support-after-hiding} & hand proof, checked by the coordinator
   and by an adversarial check, with uncoloured templates inert & --- \\
 Theorem~\ref{thm:HA} & hand proof, checked by the coordinator and by an
   adversarial check; Lean: (1), and, of (3), the sufficiency of \RigP{A}{B}
-  and the tree and finite cases & \leanref{khidingExpansionClassSurjective} \\
+  and the tree and finite cases & \leanref{F46} \\
 Remark~\ref{rem:rig-not-necessary} & hand proof, checked by the coordinator
   and by an adversarial check & --- \\
 Corollaries~\ref{cor:T7} and~\ref{cor:N2} & instances of
@@ -4567,22 +4367,22 @@ Proposition~\ref{prop:coherence}, Remark~\ref{rem:counting-obstruction} & hand
 Theorem~\ref{thm:algebra} & hand proof, checked by the coordinator and by an
   adversarial check, which corrected idempotence in (vi); of (ii), the
   congruence of $\equivE$ for hiding: Lean &
-  \leanref{kEnrichedObjectContextEquivEhide} \\
+  \leanref{F47} \\
 Example~\ref{ex:enriched}(3), Example~\ref{ex:hiding-twice} & computed, and
   checked by hand by the coordinator & --- \\
 Example~\ref{ex:enriched}(1) and~(2) & hand, checked by the coordinator; of
   (1), with $\Exh_P(\Psi)$ as computed by hand, that $[d]$ is the only class
-  against $\iota(T)$: Lean & \leanref{kEnrichedExampleclasseqdClass} \\
+  against $\iota(T)$: Lean & \leanref{F48} \\
 Remark~\ref{rem:adequacy-gives} & immediate from Theorem~\ref{thm:HA},
   checked by the coordinator; Lean &
-  \leanref{kEnrichedObjecthidehideentriesAgree};
-  \leanref{kEnrichedObjectContextEquivEhide} \\
+  \leanref{F49};
+  \leanref{F47} \\
 Labels and sharing (Section~\ref{sec:representations}) & hand proof, checked by
   the coordinator and by an adversarial check & --- \\
 Proposition~\ref{prop:H} & an instance of Theorem~\ref{thm:HA}, checked by
   the coordinator and by an adversarial check; Lean, the counts as a
   bijection for each entry &
-  \leanref{kEnrichedObjectentrieshideembedunion} \\
+  \leanref{F50} \\
 Theorem~\ref{thm:stubs} & hand proof, checked by the coordinator & --- \\
 Propositions~\ref{prop:plain-residuals}, \ref{prop:gadget}
   and~\ref{prop:redundancy}, Corollary~\ref{cor:plain-contexts}, (N1-obs) &
@@ -4699,8 +4499,333 @@ that; we do not pursue logical or type-theoretic interpretations here.
 \endgroup
 
 % ===========================================================================
+
 \appendix
-\section{Proofs of the representation results}\label{app:representations}
+
+% ===========================================================================
+\section{The sources' statements that fail as printed}\label{app:sources}\label{sec:audit}
+% ===========================================================================
+% TODO(rewrite): moved from Section 3.3 of the old text; to be rewritten in
+% the library's vocabulary, with F3 as one line (plan, decision 8).
+
+Table~\ref{tab:audit} lists the compositional statements of ES2022 and of the
+thesis that fail as printed, on the reconstruction of
+Section~\ref{sec:calculus}, with witnesses that meet their premises. It is
+drawn from our audit of the sources \cite{TSNoteSources} and from the
+library's index of findings (\nolinkurl{docs/findings.md} in the repository
+\cite{TSRepo}). A
+dagger marks the premises whose satisfaction
+we check by hand: neither Definition~3.15 of ES2022 nor \S64.7 of the thesis is
+formalised as such.
+
+Each failure is proved in Lean on the reconstruction. That it also refutes the
+published statement rests on the choices of Section~\ref{sec:calculus} and,
+for a daggered premise, on our reading of that premise. The paragraph
+\emph{Premises read by hand} below gives these readings and says which
+failures survive the others. Under ES2022's stronger gloss of its
+Definition~3.15, for instance, Lemma~5.2 has no witness here, while
+Lemma~3.17 and Corollary~5.22 still fail. Statements that fail only under
+particular readings are listed at the end of this section, not in the table.
+
+\begingroup
+\small
+\begin{longtable}{@{}L{0.17\textwidth}L{0.16\textwidth}L{0.42\textwidth}L{0.12\textwidth}@{}}
+\toprule
+Statement & Premise & Witness and mechanism & Lean \\
+\midrule
+\endfirsthead
+\multicolumn{4}{@{}l}{\emph{Table~\ref{tab:audit}, continued}} \\
+\toprule
+Statement & Premise & Witness and mechanism & Lean \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\bottomrule
+\caption{Compositional statements that fail as printed. All witnesses are
+ground except the instantiation witnesses. Mechanisms as in
+Section~\ref{sec:mechanisms}; $\perp^1$, $\perp^R$ and $\perp^{\mathrm{fin}}$ are
+the orthogonalities of ES2022's Definition~5.1 (for the thesis, those of its
+\S69.4, on $\mathrm{AEx}$), read on sets of entries or counting classes, and
+``both counts'' means both readings. In $[d]$, the ray $d$ is uncoloured; in
+$\pm d$, $d$ is a colour.}
+\label{tab:audit}
+\endlastfoot
+ES2022 Lemma~3.17 (p.~28) & Def.~3.15$^\dagger$; at $\Phi' = \emptyset$ for
+  the colour-bracketing witnesses &
+  $[+c] \uplus [-c]$ against $[-c]$: consumption; the colour-bracketing
+  witnesses above: instantiation, witness symmetry &
+  \leanref{F11};
+  \leanref{F18} \\
+ES2022 Thm.~3.18 (p.~29) & unbound $\Phi'$; the proof sets $\Phi' := \emptyset$ &
+  instantiation; witness symmetry &
+  \leanref{F16};
+  \leanref{F17} \\
+Thesis Lemma~64.9 (p.~302), Thm.~64.10 (p.~304) & \S64.7$^\dagger$ at
+  $\Phi' = \emptyset$; none &
+  as for Thm.~3.18 & as for Thm.~3.18 \\
+ES2022 Lemma~5.2 (p.~45) & Def.~3.15$^\dagger$ &
+  $[+c] \uplus [-c]$ against $[-c]$: consumption, for $\perp^1$ and $\perp^R$ on
+  sets; $[+c, +d] \uplus [-c]$ against $[-c, -d]$: consumption, separated by
+  $\perp^R$ alone, on sets; $K \uplus [d]$ against $[-e]$: drop-out, for $\perp^1$
+  and $\perp^R$ in both counts; $G \uplus K$ against $[-b, -b', -e]$: drop-out, for
+  $\perp^{\mathrm{fin}}$ in both counts &
+  \leanref{F19} \\
+ES2022 Lemma~5.12 (p.~48) & none &
+  the same, through behaviours &
+  \leanref{F20} \\
+ES2022 Thm.~5.20 (p.~50) & Def.~3.15$^\dagger$ &
+  $([+c], [-c], [-c])$ and $\mathcal{A} = ([-c], [+c] \uplus [-c], G)$:
+  consumption; $\mathcal{A}'$: competition, on counts;
+  $\mathcal{B} = ([-e], K, G)$: drop-out &
+  \leanref{F21};
+  \leanref{F10} \\
+ES2022 Thm.~5.21 (p.~50) & Def.~3.15$^\dagger$ &
+  $([+c], [-c], [-c])$: consumption, for $\perp^1$ on sets; $([-e], K, G)$ for
+  $\perp^1$, $([-e], K, [d])$ for $\perp^R$ and $([+f, -f, -e], K, \emptyset)$
+  for $\perp^{\mathrm{fin}}$: drop-out, in both counts, with an inert third
+  party &
+  \leanref{F22};
+  \leanref{F23} \\
+ES2022 Cor.~5.22 (p.~51) & Def.~3.15$^\dagger$ &
+  $([+c], [-c], [-c])$, on sets, and
+  $([+c, +d],\allowbreak [-c],\allowbreak [-c, -d])$: consumption; the
+  instantiation example: instantiation &
+  \leanref{F24};
+  \leanref{F12} \\
+Thesis \S69.43 (p.~330) & \S64.7$^\dagger$ &
+  $\mathcal{A}$, $\mathcal{A}'$, $\mathcal{B}$ & \leanref{F10} \\
+Thesis \S69.44 (p.~331) & \S64.7$^\dagger$ &
+  $([-e], K, G)$ for $\perp^1$, $([-e], K, [d])$ for $\perp^R$ and
+  $([+f, -f, -e], K, \emptyset)$ for $\perp^{\mathrm{fin}}$: drop-out, in both
+  counts, with an inert third party &
+  \leanref{F23} \\
+Thesis \S69.46 (p.~331) & \S64.7$^\dagger$, read over
+  $\Phi_a \uplus \Phi_b$ & as for Cor.~5.22, except that $([+c], [-c], [-c])$
+  separates the two sides only on sets, while the thesis counts classes
+  (\S\S69.3--69.4) &
+  \leanref{F25};
+  \leanref{F12} \\
+\end{longtable}
+\endgroup
+% Lean's W (TrefoilCounterexample.starW) is [+b, -b, -e], over the signature
+% of StuckStarCounterexample, where G is not part of that triple; we keep the
+% source audit's [+f, -f, -e]. The two differ by a renaming of colours.
+% Scope of the TrefoilCounterexample theorems, from their docstrings: the
+% library's ray-injective execution, with ES2022's correctness and structural
+% saturation, every colour selected, for every hMGU; entries are stars up to
+% alpha-renaming and reindexing, and classes are counted up to diagram
+% isomorphism. Each trefoil theorem also proves that the third party is inert
+% (AssociativityWithoutSharingCounterexample.ThirdInert) and that the union is
+% objective. The adjunction theorem uses RawConstellation.NoLinkAcross as the
+% surrogate of the premise of thesis Section 69.46, since Section 64.7 is not
+% formalised; it does not cover the instantiation example.
+
+\paragraph{Two witnesses in words.}
+In the triple $\mathcal{B} = ([-e], K, G)$, the right bracketing executes $K \uplus G$ first:
+$K$ drops out, so $\Ex(K \uplus G) = G$ and
+$\Ex([-e] \uplus \Ex(K \uplus G)) = [-e] \uplus G$. The left bracketing executes
+$[-e] \uplus K$ first: $[-e]$ can only be linked to the $+e$ of $K$, which is stuck,
+so $\Ex([-e] \uplus K) = \emptyset$ and $\Ex(\Ex([-e] \uplus K) \uplus G) = G$, which is
+also the union. In the triple $(J, K, \emptyset)$, with $J := [+f, -f, -e]$, the
+classes of $J$ are the $f$-cycles of $k \ge 1$ copies of $J$, whose $k$ rays
+$-e$ stay free, since $J$ has no $+e$; their entries $[-e, \ldots, -e]$ are
+pairwise distinct, so $\Ex(J \uplus \Ex(K)) = \Ex(J)$ is infinite and
+$J \perp^{\mathrm{fin}} \Ex(K)$ fails. In $J \uplus K$, each $-e$ is linkable to
+the $+e$ of $K$, which is stuck, so $\Ex(J \uplus K) = \emptyset$, and
+$\Ex(J \uplus K) \perp^{\mathrm{fin}} \emptyset$ holds: the two sides of
+Theorem~5.21 differ. The definition reads ``$\Phi_1 \perp^{\mathrm{fin}}_A
+\Phi_2$ when $|\Ex_A(\Phi_1 \uplus \Phi_2)| < \infty$''
+\cite[Def.~5.1, p.~44]{EngSeiller2022}.
+% The text extraction drops the superscript "fin" and the subscripts, and
+% breaks the line after "fin"; restored.
+Lean proves both failures, and that of $([-e], K, [d])$ for $\perp^R$, on sets
+of entries and counting classes (Table~\ref{tab:audit}).
+
+\paragraph{Premises read by hand.}
+\emph{ES2022 Definition~3.15.} The set of shared variables is empty for
+constellations without variables, so every ground witness meets the premises
+$\Phi \Cap_{A \cup B} \Phi' = \emptyset$ and
+$\Phi_1 \Cap_A \Phi_2 \Cap_A \Phi_3 = \emptyset$. ES2022 glosses the two-party
+premise more strongly: for disjoint behaviours, ``there is no path from one
+constellation to the other in $\mathfrak{D}[\Phi_A \uplus \Phi_B]$''
+\cite[p.~49]{EngSeiller2022}. The two-party ground witnesses of Lemmas~3.17
+and~5.2 link across the two parties, so they meet the premise as
+Definition~3.15 prints it but not that gloss. Under the gloss, Lemma~5.2 has
+no witness here, Lemma~3.17 still fails through the colour-bracketing
+witnesses, at $\Phi' = \emptyset$, and the witnesses of Corollary~5.22 meet the
+gloss too. In the instantiation example,
+read as the adjunction triple $(\Phi_f, \Phi_a, \Phi_b) =
+([-c(X), +e(X)], [+c(a)], [-e(b)] \uplus [d])$, Lean proves that $\Phi_a$ and
+$\Phi_b$ have no variable; that this meets the premise
+$\Phi_a \Cap_A \Phi_b = \emptyset$ is again our reading of Definition~3.15.
+\emph{Thesis \S64.7.} In the triples $\mathcal{A}$, $\mathcal{A}'$ and $\mathcal{B}$, and in the trefoil
+triples of Table~\ref{tab:audit}, the third constellation links nothing
+outside itself or is empty, so no ray is reachable from all three, whether
+reachability is read with walks, paths or single links. Lean proves that the
+third constellation is inert
+(\leanref{F26}); that this
+empties the set of \S64.7 is our reading. The two-party premise of \S69.46,
+$\Cap_C(\Phi_a, \Phi_b) = \emptyset$, read over $\Phi_a \uplus \Phi_b$ as its
+notation suggests, holds for the witnesses of Corollary~5.22 under every
+reading, since their $\Phi_a$ and $\Phi_b$ do not link to each other
+\cite{TSNoteSources}; read over $\Phi_f \uplus \Phi_a \uplus \Phi_b$ with
+walks, it would exclude them. For the two consumption triples Lean proves that
+no ray of $\Phi_a$ is dual to a ray of $\Phi_b$
+(\leanref{F27}),
+again as a surrogate for the premise. Two-party premises are delicate in
+general: read with walks, a single link between $\Phi$ and $\Phi'$ makes both of
+its rays shared, so the premise forbids all interaction between the parties.
+% The source audit (record 7522064441) notes that, under walks, Sections
+% 69.8 and 69.31 hold but are idle, and that Section 69.46's premise,
+% evaluated over Phi_f + Phi_a + Phi_b with walks, would exclude its
+% witnesses.
+
+\begin{remark}[An inert third party]\label{rem:inert}
+A premise that restricts only what all three constellations share holds as
+soon as one of them is empty or inert. When $\Phi_3$ is empty, associativity is
+exactly the two-party comparison of $\Ex(\Phi_1 \uplus \Ex(\Phi_2))$ with
+$\Ex(\Ex(\Phi_1 \uplus \Phi_2))$, which, as $\Ex(\Ex(\Phi)) \eqN \Ex(\Phi)$ by
+Corollary~\ref{cor:exposed}, is Lemma~3.17 without a premise. When $\Phi_3$ is
+inert, both sides gain the same stars $\Ex(\Phi_3)$. The triple $\mathcal{A}'$ has an
+empty third party, and $\mathcal{A}$ and $\mathcal{B}$ an inert one. So no premise of the three-way
+kind can make associativity hold.
+\end{remark}
+% status: hand result, reported (PSR, record 7522064441); immediate.
+% Checked by the coordinator on 2026-12-09, who separated the two cases: an
+% empty third party gives exactly the two-party law; an inert one adds the
+% same stars Ex(Phi_3) to both sides, which on sets could hide a difference,
+% so the conclusion rests on A' (Lean), whose third party is empty.
+
+\paragraph{What the sources diagnose.}
+Both sources identify competition and consumption between two parties. ES2022
+writes that
+``The problem is that stars from two disjoint constellations can alter a same
+variable and a partial execution will erase some potential connexions which
+were present'' \cite[p.~27]{EngSeiller2022}, and the thesis that ``stars from
+two distinct constellations want to access the same ray and an execution of a
+constellation may erase some potential connections which were present and
+required by another constellation'' \cite[\S64.1, p.~300]{Eng2023}. For
+associativity, ES2022 notes: ``We need a restriction on the interaction between
+constellations as in Seiller's works [98, Proposition 12][99, Theorem 24] where
+the same problem exists'' \cite[p.~50]{EngSeiller2022}, where [98] and [99] are
+Seiller's \emph{Interaction graphs: multiplicatives} \cite{Seiller2012IGM} and
+\emph{Interaction graphs: additives} \cite{Seiller2016IGA}. In the sources
+searched by our
+survey of the literature (Section~\ref{sec:related}), we did not find
+drop-out or instantiation as separate routes, the failure of confluence at
+$\Phi' = \emptyset$, the effect on multiplicities, or the observation that
+three-way premises are vacuous when one party is inert. The thesis does use the
+mechanism behind drop-out, non-saturation, to erase a constellation by design:
+its black holes \cite[\S62.5, pp.~294--295]{Eng2023}.
+% The survey's caveat (record 7522065264) applies: this is a statement about the sources searched,
+% not a proof that these observations are new.
+
+Some further statements fail only under particular readings (thesis
+\S\S69.8 and~69.31 under the narrow reading of \S64.7, a signed-selection
+instance of Theorem~3.18) or for reasons unrelated to composition (ES2022's
+Lemmas~6.5 and~6.6, which concern divergent tests). Our audit of the sources
+lists them \cite{TSNoteSources}; we do not discuss them here.
+
+% ===========================================================================
+\section{Correspondence with ES2022's definitions}\label{app:correspondence}
+% ===========================================================================
+
+The library states ES2022's definitions in ES2022's own words and proves that
+they agree with those of Section~\ref{sec:calculus} \cite{TSRepo}. This appendix
+gives the correspondence, and the three places where the sources leave room,
+each with the passage it settles. These three are statements of scope: our
+results are about the calculus they delimit.
+
+\paragraph{Words.} ES2022's words translate as follows. A ray is an item: an
+uncoloured ray is a term, a coloured ray a literal. A colour $\pm f$ is a
+signed symbol, ``a polarity juxtaposed to a symbol'', its underlying symbol
+\cite[Def.~2.1]{EngSeiller2022}; ES2022 compares coloured rays to ``atomic
+first-order formulas $P(t)$, $\neg P(t)$'' \cite[Section~2.1]{EngSeiller2022}. A
+star is a clause, a constellation a programme, duality complementarity, a
+diagram an interaction, correctness solvability, an actualisation a resolvent,
+and saturation structural maximality. A selection of colours is a set of
+symbols.
+
+\paragraph{Terms.} ES2022's terms are first-order terms over function symbols
+with arities. The term $f(t_1, \ldots, t_n)$ is encoded as
+$(f, [t_1, \ldots, t_n])$, and the ray $\pm f(t_1, \ldots, t_n)$ as the
+literal $\pm f([t_1, \ldots, t_n])$. The encoding is injective, and it
+preserves and reflects solutions and principal solutions
+(\lean{RankedTerm.encode\_injective}, \lean{RankedTerm.solvable\_iff},
+\lean{RankedTerm.principal\_encodeSubst\_iff}); every solvable system has a
+principal solution (\lean{RankedTerm.exists\_principal}), which is the
+existence of ES2022's $\mathrm{solution}(P)$ \cite[Theorem~A.6]{EngSeiller2022}.
+
+\paragraph{Scope 1: the objective fragment.}
+ES2022 defines rays with colours anywhere inside terms, but announces that
+``only rays with colours as prefix will be used, hence rays
+$c(t_1, \ldots, t_n)$ such that $c \in C$ and the terms $t_i$ are
+uncoloured'' \cite[p.~9]{EngSeiller2022}. Eng's thesis calls a ray
+\emph{objective} ``if it is either uncoloured or it is a coloured ray
+$r = c(r_1, \ldots, r_n)$ such that $c$ is coloured and $r_1, \ldots, r_n$ are
+uncoloured'' \cite[\S48.7, p.~229]{Eng2023}. In our calculus signs occur only
+at the head of a literal, so every clause is objective by construction, and
+every programme is the translation of an objective constellation
+(\leanref{F1}). Inside the calculus the word marks nothing. Against the
+sources it is a real restriction: rays with colours inside their arguments are
+outside our scope.
+
+\paragraph{Scope 2: selections are sets of symbols.}
+ES2022's Definition~2.11 reads: ``Two rays $r$ and $r'$ are dual w.r.t.\ a set
+of colours $A \subseteq C$, written $r \bowtie_A r'$, when both have at least
+one colour $c \in A$ and $\{r \stackrel{?}{=} \op(r')\}$ has a solution''
+\cite[p.~11]{EngSeiller2022}.
+% The text extraction prints the "?" of "=?" on a line of its own; restored.
+If the elements of $A$ are signed colours, a selection may contain $+a$ without
+$-a$. A set of symbols contains both signs of each, so it is a set of signed
+colours closed under $\op$, which is how ES2022's Example~2.13 uses selections:
+``We have $+c(X) \bowtie_{\{c\}} -c(0)$'' \cite[p.~11]{EngSeiller2022}
+(\leanref{F2}). Signed selections that are not closed under $\op$ allow a
+further failure of confluence (Appendix~\ref{app:sources}); they are outside
+our scope.
+
+\paragraph{Scope 3: interactions have disjoint links.}
+The thesis builds ray-injectivity into its definition of diagrams, with the
+condition ``ensuring that all selected rays are distinct (in particular, it
+implies that a same ray cannot be connected to other rays since it appears
+only once)'' \cite[\S49.16, p.~236]{Eng2023}, and so does ES2020
+\cite[Def.~18]{EngSeiller2020}. ES2022's Definition~2.16 requires
+instead ``that a diagram has a ray linking graph which is a simple graph (A
+graph without loop on vertices and without multiple edges between two
+vertices)'' \cite[p.~13]{EngSeiller2022}, whose vertices are the rays of the
+diagram tagged with their stars. Read with occurrences of rays as vertices,
+this leaves no saturated diagram with an edge (\leanref{F5}); the other
+literal readings are analysed in our audit of the sources
+\cite{TSNoteSources} and contradict the paper's own examples of infinite
+executions. Our interactions are diagrams whose links are disjoint
+(Definition~\ref{def:interaction}).
+% The source audit's analysis of the other literal readings of Def 2.16 is a
+% hand analysis that was not checked by the coordinator.
+
+\paragraph{Correctness.} ES2022's Definitions~2.21 and~2.23 state the
+unification problem of a diagram after erasing colours
+\cite[pp.~14--15]{EngSeiller2022}. For links between complementary literals
+this comes to our equations between arguments, so a diagram is correct exactly
+when the interaction is solvable (\leanref{F6}). A correct diagram with no free
+ray is kept: its actualisation is the empty star, our $[\,]$. ES2020's notion of
+correctness also asks for a free ray \cite[Def.~25]{EngSeiller2020}.
+
+\paragraph{Saturation and execution.} ES2022's saturated diagrams are the
+structurally maximal interactions (Fact~\ref{fact:maximality},
+\leanref{F32}). ES2022's execution on a selection $A$ closed under $\op$, the
+actualisations of the correct saturated diagrams \cite[Def.~2.27,
+p.~17]{EngSeiller2022}, is in bijection with the classes of $\Exsm_{A'}(\Phi)$,
+where $A'$ is the set of the symbols of $A$, with each actualisation a variant
+of the corresponding resolvent (\leanref{F7}); read as a set of entries it is
+the set of resolvents (\leanref{F8}).
+
+% ===========================================================================
+\section{Proofs by hand}\label{app:proofs}
+% ===========================================================================
+% TODO(rewrite): stage 4.
+
+\subsection{The representation results}\label{app:representations}
 % ===========================================================================
 % Written by the coordinator on 2026-12-09, as the hand check of the results
 % that the project's notes reported without a checked proof (the external
@@ -4713,7 +4838,7 @@ without a full proof. As in Section~\ref{sec:enriched}, rays are objective,
 selections are closed under $\op$, diagrams are ray-injective, and all colours
 are selected in a final execution. Two facts recur. A template at a free port
 of a class of $\Psi$ for a selection $A$, with a colour in $A$, is dual for
-$A$ to no ray of $\Psi$, by saturation. And by Fact~\ref{fact:F1}, if a value
+$A$ to no ray of $\Psi$, by saturation. And by Fact~\ref{fact:descent}, if a value
 is dual to a ray, or to another value, then its template is dual to that ray,
 or to the other value's template.
 
@@ -4738,7 +4863,7 @@ same support; their labels differ only at ports where a value is not a
 renaming of its label, which are private or uncoloured. A private port, with
 template $r$, is a free port of a class of $\Psi$ for $P$, so $r$ is dual to no
 ray of $\Psi$. Hence its label $r$ is dual to no label or template of either
-object, and by Fact~\ref{fact:F1} its value is dual to no value of $R$; the
+object, and by Fact~\ref{fact:descent} its value is dual to no value of $R$; the
 templates of $\Sigma_\Psi$ are public, and $W$ has no colour of $P$. So private
 ports are dual to nothing on either side, and uncoloured ports never are. At a
 public port, label and value are renamings of each other, so they are dual to
@@ -4866,7 +4991,7 @@ same correct saturated diagrams for $A \cup B$, with the same residual values.
 So Proposition~\ref{prop:H} gives
 $\Ex_{A \cup B}(\Ex_B(\Phi) \uplus \Phi') \eqE \Ex_{A \cup B}(\Phi \uplus \Phi')$,
 which is the library's theorem
-(\leanref{krayInjectiveExecutionEntriesexpansiondisjointUnion}).
+(\leanref{F29}).
 \end{proposition}
 % status: hand proof by the coordinator (2026-12-09) of the note's Proposition
 % 9.3 (TSSpec, reported in record 7527128604).
@@ -4876,7 +5001,7 @@ Consider a free port of the representative $\delta_\kappa$ of a class
 $\kappa \in \Cl_B(\Phi)$, with template $r$ and value $u_\kappa(r)$. If $r$ has
 a colour in $A$, then $u_\kappa(r)$ is a renaming of
 $r$, by semantic separation. If $r$ has a colour in $B$, then $r$ is dual for
-$B$ to no ray of $\Phi$, by saturation, so by Fact~\ref{fact:F1} $u_\kappa(r)$
+$B$ to no ray of $\Phi$, by saturation, so by Fact~\ref{fact:descent} $u_\kappa(r)$
 is dual to no value of $\Ex_B(\Phi)$; and no ray of $\Phi'$ has a colour in
 $B$. Other ports are not dual for $A \cup B$ to anything. So the same pairs of
 ports are dual on both sides, and the two objects have the same diagrams.
@@ -4915,9 +5040,9 @@ vertex labelled $\rho_\kappa$ by a fresh copy of $\delta_\kappa$, attaching each
 edge at position $p$ to the free port $p$ of the copy. The edges join ports
 with the same templates as before, so the result is a diagram over
 $\Psi \uplus \Psi'$. It is correct, with the same residual, by
-Fact~\ref{fact:F2}. Its free ports are those of $\delta'$, with the same
+Fact~\ref{fact:staged-unification}. Its free ports are those of $\delta'$, with the same
 templates, and the obligations of $X \uplus \iota(\Psi')$ are the rays of
-$\Psi \uplus \Psi'$, so it is saturated, by Fact~\ref{fact:sat}. This gives an
+$\Psi \uplus \Psi'$, so it is saturated, by Fact~\ref{fact:maximality}. This gives an
 entry-preserving map from the labelled classes to the classes of
 $\Psi \uplus \Psi'$, under no hypothesis.
 
@@ -4929,7 +5054,7 @@ edge, and then its template is dual to a ray of $\Psi'$, hence, by \Sep, to no
 ray of $\Psi$. So $\beta$ is correct and saturated over $\Psi$, and lies in a
 class $\kappa$. Replacing each block by a vertex labelled $\rho_\kappa$,
 through an isomorphism to $\delta_\kappa$, gives a correct diagram over
-$X \uplus \iota(\Psi')$ by Fact~\ref{fact:F2}, with the same free ports and
+$X \uplus \iota(\Psi')$ by Fact~\ref{fact:staged-unification}, with the same free ports and
 labels, hence saturated, whose expansion is isomorphic to $\delta$. So the map
 is onto, and the sets of entries agree.
 
@@ -4944,7 +5069,7 @@ residual labels a vertex of a correct saturated labelled diagram. Indeed,
 such a diagram, with values in place of labels, is a correct saturated diagram
 over $\Psi' \uplus \Ex(\Psi)$: its edges join values that unify, hence dual
 ones, and a free port whose value were dual to a ray of $\Psi'$ or of
-$\Ex(\Psi)$ would, by Fact~\ref{fact:F1}, have a template dual to a ray of
+$\Ex(\Psi)$ would, by Fact~\ref{fact:descent}, have a template dual to a ray of
 $\Psi'$ or of $\Psi$. So under \Sep{} and \Rig{} the map is a bijection that
 preserves entries. \Sep{} cannot be dropped, since competition remains: for
 the triple $\mathcal{A}^*$ of Section~\ref{sec:public-links}, with $\Psi = [+c] \uplus [-c] \uplus G$
@@ -4956,7 +5081,8 @@ the union gives $\{[d], [\,], G\}$.
 % Sep as well, which the Remark now states.
 
 % ===========================================================================
-\section{Proofs of the limit results}\label{app:limits}
+
+\subsection{The limit results}\label{app:limits}
 % ===========================================================================
 
 \paragraph{Proof of Theorem~\ref{thm:C1star}.}
@@ -4971,7 +5097,7 @@ $\Ex(\Psi^{\lambda})$ is dual to no probe (Lemma~\ref{lem:probes}(2)), to no ray
 $\Ex(\Psi^{\lambda})$ (Corollary~\ref{cor:exposed}), and to no ray of a stub. For
 the last, if it were dual to the template $t$ of a stub, then its template $q$,
 a free template of a class of $\Psi^{\lambda}$, would be dual to $t$ by
-Fact~\ref{fact:F1}. If $t \notin R_\lambda$, then $t$ is a ray of $\Psi^{\lambda}$,
+Fact~\ref{fact:descent}. If $t \notin R_\lambda$, then $t$ is a ray of $\Psi^{\lambda}$,
 against saturation. If $t \in R_\lambda$, then $q$, as a ray of $\Psi$, is a
 partner of $t$, hence in $R_\lambda$, so in $\Psi^{\lambda}$ it has the fresh colour,
 which $t$ does not have. So each star of $\Ex(\Psi^{\lambda})$ is a class by itself,
@@ -5057,114 +5183,133 @@ $[m(Z_1, Z_2), n(Z_2, Z_1)]$, and the executed sides do not.
 % status: hand proof by the coordinator (2026-12-09) of SPEC's reported
 % computations (TSSpec, record 7527128604).
 
+% ===========================================================================
 \section{Lean declarations}\label{app:lean}
-The declarations below are on the main branch of the library \cite{TSRepo}
-at commit \texttt{5991ff9d}. The text cites them by the numbers on the left,
-which follow the order of first citation. Each entry says what the text uses
-the declarations for; Tables~\ref{tab:corr-a} and~\ref{tab:corr-b} say how
-much of each result they cover.
+% ===========================================================================
+% TODO(rewrite): stage 4 rewrites the descriptions in the library's
+% vocabulary and adds where Lean is narrower than the text (F9, F13, F46,
+% F48).
+The declarations below are in the library \cite{TSRepo} at commit
+\texttt{2b4c9b5d}. Items F1--F50 and C1--C6 have the numbers of the
+repository's results map (\texttt{docs/results-map.md}), which also names
+the modules that prove them, and its scope audit
+(\texttt{docs/scope-audit.md}) compares each item's Lean statement with the
+statement in the text. Each entry says what the text uses the declarations
+for.
 
 \begin{leanindex}
-\leanitem{kObjectiveRay}{Objective rays and objective constellations, the fragment of Definition~\ref{def:rays}.}
-  {\lean{ObjectiveRay}, \lean{RawConstellation.Objective}}
-\leanitem{kOpClosed}{Selections closed under $\op$ (Section~\ref{sec:rays}).}
-  {\lean{OpClosed}}
-\leanitem{kConfluenceCounterexamplePrefixtheorem318fails}{With signed selections that are not closed under $\op$, a link that is dual for $A \cup B$ but for neither $A$ nor $B$ gives a further failure of ES2022's Theorem~3.18 (Section~\ref{sec:rays}).}
-  {\lean{ConfluenceCounterexample.Prefix.theorem3\_18\_fails}}
-\leanitem{knotdualself}{No objective ray is dual to itself.}
-  {\lean{not\_dual\_self}}
-\leanitem{knotstructurallySaturatedofedge}{Read with occurrences of rays as vertices, ES2022's condition that the ray linking graph be simple leaves no saturated diagram with an edge (Section~\ref{sec:diagrams}).}
-  {\lean{not\_structurallySaturated\_of\_edge}}
-\leanitem{kDiagramOvercorrect2022}{ES2022's correctness, whose unification problem erases colours first; for dual objective rays it comes to the same as Definition~\ref{def:correct}.}
-  {\lean{DiagramOver.correct2022}}
-\leanitem{krayInjectiveExecutionRaw}{Execution as a constellation, one star for each class (Definition~\ref{def:execution}(1)).}
-  {\lean{rayInjectiveExecutionRaw}}
-\leanitem{krayInjectiveExecutionEntries}{Execution as a set of entries (Definition~\ref{def:execution}(2)).}
-  {\lean{rayInjectiveExecutionEntries}}
-\leanitem{kCyclicCoversExamplesloopnotfiniteClasses}{The star $[+b(X), -b(X)]$ has infinitely many classes and the single entry $[\,]$ (Remark~\ref{rem:finite}).}
-  {\lean{CyclicCoversExamples.loop\_not\_finiteClasses}, \lean{CyclicCoversExamples.loop\_singleEntry}}
-\leanitem{kAssociativityWithoutSharingCounterexamplecompetitionNotAssocholds}{The triples $\mathcal{A}$ (consumption), $\mathcal{A}'$ (competition, on counts) and $\mathcal{B}$ (drop-out) as failures of associativity: ES2022's Theorem~5.20 and the thesis's \S69.43 (Table~\ref{tab:audit}). Through $\mathcal{A}'$ and $\mathcal{B}$ they give Examples~\ref{ex:competition}(1) and~\ref{ex:eligibility}(2), and rows~1 and~3 of Table~\ref{tab:irredundance}.}
-  {\lean{AssociativityWithoutSharingCounterexample.competitionNotAssoc\_holds}, \lean{AssociativityWithoutSharingCounterexample.competitionClassesNotAssoc\_holds}, \lean{AssociativityWithoutSharingCounterexample.stuckNotAssoc\_holds}}
-\leanitem{kSharedRayCounterexamplelemma317fails}{The consumption example, $[+c] \uplus [-c]$ against $[-c]$, as a failure of ES2022's Lemma~3.17 (Section~\ref{sec:mechanisms}, Table~\ref{tab:audit}).}
-  {\lean{SharedRayCounterexample.lemma3\_17\_fails}}
-\leanitem{kLocatedBehavioursExamplesadjunctionfails}{The instantiation example as a failure of the adjunction: $U$ has exactly one class and $S$ does not. It serves ES2022's Corollary~5.22 and the thesis's \S69.46 (Table~\ref{tab:audit}) and row~4 of Table~\ref{tab:irredundance}.}
-  {\lean{LocatedBehavioursExamples.adjunction\_fails}}
-\leanitem{kWitnessSymmetryloopCoverAutCyclicholds}{The automorphism groups of the covers of the loop $[+b(X), -b(X)]$ are cyclic (Example~\ref{ex:symmetry}); in the library's experiments.}
-  {\lean{WitnessSymmetry.loopCoverAutCyclic\_holds}}
-\leanitem{kStagedExecutionWitnessesseparationIrredundantholds}{Rows 2, 5 and~6 of Table~\ref{tab:irredundance}, in this order: the conditions hold and fail as the row says, and the row's differing entry is an entry of one side and not of the other. Row~2 is Example~\ref{ex:competition}(2).}
-  {\lean{StagedExecutionWitnesses.separationIrredundant\_holds}, \lean{StagedExecutionWitnesses.exposedLinkableIrredundant\_holds}, \lean{StagedExecutionWitnesses.partnersSurviveIrredundant\_holds}}
-\leanitem{kStagedExecutionWitnessesrigidIrredundantholds}{Row~7 of Table~\ref{tab:irredundance}, Example~\ref{ex:symmetry}: the expansion is not injective. Its counts are not formalised.}
-  {\lean{StagedExecutionWitnesses.rigidIrredundant\_holds}}
-\leanitem{kPreExecutionCounterexampletheorem318fails}{The witness of colour bracketing by instantiation, as a failure of ES2022's Theorem~3.18 (Section~\ref{sec:mechanisms}, Table~\ref{tab:audit}).}
-  {\lean{PreExecutionCounterexample.theorem3\_18\_fails}}
-\leanitem{kMultiplicityCounterexampletheorem318fails}{The witness of colour bracketing by witness symmetry, as a failure of ES2022's Theorem~3.18 (Section~\ref{sec:mechanisms}, Table~\ref{tab:audit}).}
-  {\lean{MultiplicityCounterexample.theorem3\_18\_fails}}
-\leanitem{kPreExecutionCounterexamplelemma317fails}{The two witnesses of colour bracketing, by instantiation and by witness symmetry, as failures of ES2022's Lemma~3.17 at $\Phi' = \emptyset$ (Table~\ref{tab:audit}).}
-  {\lean{PreExecutionCounterexample.lemma3\_17\_fails}, \lean{MultiplicityCounterexample.lemma3\_17\_fails}}
-\leanitem{kSharedRayCounterexamplelemma52fails}{ES2022's Lemma~5.2 (Table~\ref{tab:audit}): one group of declarations, separated by semicolons, for each witness of its row, in order.}
-  {\lean{SharedRayCounterexample.lemma5\_2\_fails}, \lean{TrefoilCounterexample.lemma5\_2\_roots\_fails\_holds}; \lean{TrefoilCounterexample.lemma5\_2\_roots\_fails\_twoColour\_holds}; \lean{TrefoilCounterexample.lemma5\_2\_oneClasses\_fails\_holds}, \lean{TrefoilCounterexample.lemma5\_2\_rootsClasses\_fails\_holds}, \lean{TrefoilCounterexample.lemma5\_2\_dropOut\_sets}; \lean{StuckStarCounterexample.lemma5\_2\_fails}, \lean{StuckStarCounterexample.lemma5\_2\_fails\_classes}}
-\leanitem{kBehavioursExamplessharedRaylemma512fails}{ES2022's Lemma~5.12 (Table~\ref{tab:audit}): the witnesses of Lemma~5.2, through behaviours.}
-  {\lean{BehavioursExamples.sharedRay\_lemma5\_12\_fails}, \lean{BehavioursClassesExamples.finClasses\_lemma5\_12\_fails}, \lean{BehavioursClassesExamples.oneClasses\_lemma5\_12\_fails}, \lean{StuckStarCounterexample.lemma5\_12\_fails}, \lean{StuckStarCounterexample.lemma5\_12\_fails\_classes}}
-\leanitem{kAssociativityCounterexampleassociativityfails}{The consumption triple $([+c], [-c], [-c])$ as a failure of associativity, ES2022's Theorem~5.20 (Table~\ref{tab:audit}).}
-  {\lean{AssociativityCounterexample.associativity\_fails}}
-\leanitem{kAssociativityCounterexampletrefoilfails}{The consumption triple $([+c], [-c], [-c])$ as a failure of ES2022's Theorem~5.21, for $\perp^1$ on sets (Table~\ref{tab:audit}).}
-  {\lean{AssociativityCounterexample.trefoil\_fails}}
-\leanitem{kTrefoilCounterexampletrefoilonefailsholds}{The drop-out triples, for $\perp^1$, $\perp^R$ and $\perp^{\mathrm{fin}}$ in both counts, with an inert third party, as failures of ES2022's Theorem~5.21 and of the thesis's \S69.44 (Table~\ref{tab:audit}).}
-  {\lean{TrefoilCounterexample.trefoil\_one\_fails\_holds}, \lean{TrefoilCounterexample.trefoil\_roots\_fails\_holds}, \lean{TrefoilCounterexample.trefoil\_fin\_fails\_holds}}
-\leanitem{kAdjunctionCounterexampleSetsadjunctionfails}{ES2022's Corollary~5.22 (Table~\ref{tab:audit}): its consumption witnesses.}
-  {\lean{AdjunctionCounterexample.Sets.adjunction\_fails}, \lean{AdjunctionCounterexample.Classes.adjunction\_fails\_fin}, \lean{AdjunctionCounterexample.Classes.adjunction\_fails\_one}}
-\leanitem{kTrefoilCounterexampleadjunction6946failsholds}{The thesis's \S69.46 (Table~\ref{tab:audit}), for the two consumption triples, with no link across $\Phi_a$ and $\Phi_b$ (\leanref{kRawConstellationNoLinkAcross}) as a surrogate for the premise.}
-  {\lean{TrefoilCounterexample.adjunction69\_46\_fails\_holds}}
-\leanitem{kAssociativityWithoutSharingCounterexampleThirdInert}{The third constellation is inert, as a surrogate for the premise of the thesis's \S64.7 (Section~\ref{sec:audit}, \emph{Premises read by hand}).}
-  {\lean{AssociativityWithoutSharingCounterexample.ThirdInert}}
-\leanitem{kRawConstellationNoLinkAcross}{For the two consumption triples, no ray of $\Phi_a$ is dual to a ray of $\Phi_b$, as a surrogate for the premise of the thesis's \S69.46 (Section~\ref{sec:audit}, \emph{Premises read by hand}).}
-  {\lean{RawConstellation.NoLinkAcross}}
-\leanitem{krayInjectiveExecutionEntriesconfluence}{The library's colour-staged confluence on sets of entries, under semantic separation and normalisation for each order of the stages (Remark~\ref{rem:library-confluence}); compare Proposition~\ref{prop:colour}.}
-  {\lean{rayInjectiveExecutionEntries\_confluence}}
-\leanitem{krayInjectiveExecutionEntriesexpansiondisjointUnion}{The library's partial pre-execution with a second constellation that has no ray with a colour of the first stage, on sets of entries, under semantic separation and normalisation (Section~\ref{sec:library-relation}, Proposition~\ref{prop:redundancy}).}
-  {\lean{rayInjectiveExecutionEntries\_expansion\_disjointUnion}}
-\leanitem{kLocationsLinearPairexecutionAssocentries}{The library's associativity and trefoil property for colour-separated linear pairs, where each ray has at most one partner (Section~\ref{sec:library-relation}).}
-  {\lean{Locations.LinearPair.executionAssoc\_entries}, \lean{Locations.LinearPair.trefoil\_orthogonalFin}}
-\leanitem{kSourceDualDescentdualofsubst}{Fact~\ref{fact:F1}, duality descends from instances.}
-  {\lean{SourceDualDescent.dual\_of\_subst}}
-\leanitem{krayInjectiveSaturatedifffreePortnotlinkable}{Fact~\ref{fact:sat}, saturation is the absence of linkable free ports.}
-  {\lean{rayInjectiveSaturated\_iff\_freePort\_not\_linkable}}
-\leanitem{kScopedEquationPrincipalFamilySolutionfactorsubstAcross}{Fact~\ref{fact:F2}(1), staged unification.}
-  {\lean{ScopedEquation.PrincipalFamilySolution.factor\_substAcross}}
-\leanitem{kRawConstellationnotfiniteClassesofonCycle}{Fact~\ref{fact:F3}, covers.}
-  {\lean{RawConstellation.not\_finiteClasses\_of\_onCycle}}
-\leanitem{kStuckStarCounterexampleKstuck}{Lemma~\ref{lem:stuck}, a stuck star.}
-  {\lean{StuckStarCounterexample.K\_stuck}}
-\leanitem{kstagedExpansionLiftholds}{Lemmas~\ref{lem:expansion} and~\ref{lem:contraction}, expansion and contraction; Corollary~\ref{cor:inclusions} is immediate from them.}
-  {\lean{stagedExpansionLift\_holds}, \lean{stagedContractionLift\_holds}}
-\leanitem{kstagedExpansionSurjectiveholds}{Theorem~\ref{thm:surjection}, expansion is a surjection.}
-  {\lean{stagedExpansionSurjective\_holds}, \lean{stagedExpansionBijective\_holds}}
-\leanitem{kstagedEntriesAgreeholds}{Corollary~\ref{cor:surjection}, item~(2) as a surjection $S_\eta \to U_\eta$.}
-  {\lean{stagedEntriesAgree\_holds}, \lean{stagedExpansionSurjectivePerEntry\_holds}, \lean{stagedExpansionBijectivePerEntry\_holds}}
-\leanitem{kstagedContractionInjectivePerEntryholds}{Proposition~\ref{prop:split}: item~(1), and the injectivity under \Rig{} in item~(2).}
-  {\lean{stagedContractionInjectivePerEntry\_holds}, \lean{stagedExpansionInjectivePerEntry\_holds}}
-\leanitem{kDiagramOverIsomorphismeqreflofnotonCycle}{Lemma~\ref{lem:rigidity}, rigidity, over every constellation, objective or not.}
-  {\lean{DiagramOverIsomorphism.eq\_refl\_of\_not\_onCycle}}
-\leanitem{kstagedRigidOfFinite}{Proposition~\ref{prop:rig-finite}, rigidity from finiteness, in both cases, without objectivity.}
-  {\lean{stagedRigidOfFinite}, \lean{stagedRigidOfUnionFinite}}
-\leanitem{kstagedExpansionBijectiveOfFinite}{Corollary~\ref{cor:finite}, the finite case, as a bijection $S_\eta \to U_\eta$ for every entry~$\eta$.}
-  {\lean{stagedExpansionBijectiveOfFinite}}
-\leanitem{kstagedConditionsOfInstancesholds}{Proposition~\ref{prop:instantiation}.}
-  {\lean{stagedConditionsOfInstances\_holds}}
-\leanitem{kgroundInstancesKeepLinksholds}{Proposition~\ref{prop:hbr} and Corollary~\ref{cor:ground}: \Inst{} for ground $\Psi$.}
-  {\lean{groundInstancesKeepLinks\_holds}}
-\leanitem{kEnrichedObjectembedDiagrams}{Proposition~\ref{prop:embedding}, for every constellation, objective or not.}
-  {\lean{EnrichedObject.embedDiagrams}, \lean{EnrichedObject.embedClasses}, \lean{EnrichedObject.embedEntries}, \lean{EnrichedObject.embedResidualLabels}, \lean{EnrichedObject.embed\_disjointUnion}, \lean{EnrichedObject.embedUnionExecution}}
-\leanitem{khidingExpansionClassSurjective}{Theorem~\ref{thm:HA}, hiding adequacy: item~(1), and, of~(3), the sufficiency of \RigP{A}{B} and the tree and finite cases.}
-  {\lean{hidingExpansionClassSurjective}, \lean{hidingEntriesAgree}, \lean{hidingExpansionSurjectivePerEntry}, \lean{HidingRigidity.expansionClass\_injective}, \lean{hidingExpansionBijectivePerEntry}, \lean{hidingCountsOfRigid}, \lean{hidingRigidOfTrees}, \lean{hidingTreesOfFinite}}
-\leanitem{kEnrichedObjectContextEquivEhide}{Theorem~\ref{thm:algebra}(ii), the congruence of $\equivE$ for hiding; also used in Remark~\ref{rem:adequacy-gives}.}
-  {\lean{EnrichedObject.ContextEquivE.hide}, \lean{EnrichedObject.ContextEquivE.hide\_colour}}
-\leanitem{kEnrichedExampleclasseqdClass}{Example~\ref{ex:enriched}(1): with $\Exh_P(\Psi)$ as computed by hand, $[d]$ is the only class against $\iota(T)$.}
-  {\lean{EnrichedExample.class\_eq\_dClass}}
-\leanitem{kEnrichedObjecthidehideentriesAgree}{Remark~\ref{rem:adequacy-gives}, hiding twice, on sets.}
-  {\lean{EnrichedObject.hide\_hide\_entriesAgree}, \lean{EnrichedObject.hide\_hide\_contextEquivE}}
-\leanitem{kEnrichedObjectentrieshideembedunion}{Proposition~\ref{prop:H}, the counts as a bijection for each entry.}
-  {\lean{EnrichedObject.entries\_hide\_embed\_union}, \lean{EnrichedObject.classesWithEntry\_hide\_embed\_union}}
+\leanitem{F1}{Objective rays and objective constellations, the fragment of Definition~\ref{def:terms}.}
+  {By construction: signs occur only at the head of a literal (\lean{Literal}, \lean{Item}, \lean{Clause}). In ES2022's words: \lean{ES2022.Ray}, \lean{ES2022.Ray.toItem}, and every programme is a translation, \lean{ES2022.programme\_constellation}}
+\leanitem{F2}{Selections closed under $\op$ (Section~\ref{sec:terms}).}
+  {Automatic, since a selection is a set of symbols. In ES2022's words: \lean{ES2022.OpClosed}, \lean{ES2022.OpClosed.mem\_iff}, \lean{ES2022.colours\_opClosed}, \lean{ES2022.underlyingSymbols\_colours}}
+\leanitem{F3}{With signed selections that are not closed under $\op$, a link that is dual for $A \cup B$ but for neither $A$ nor $B$ gives a further failure of ES2022's Theorem~3.18 (Section~\ref{sec:terms}).}
+  {\lean{ES2022.SignedSelections.not\_theorem318}, \lean{ES2022.SignedSelections.not\_theorem318\_second}, \lean{ES2022.SignedSelections.not\_theorem6410}}
+\leanitem{F4}{No objective ray is dual to itself.}
+  {\lean{Literal.not\_complementary\_self}; \lean{ES2022.not\_dual\_self}}
+\leanitem{F5}{Read with occurrences of rays as vertices, ES2022's condition that the ray linking graph be simple leaves no saturated diagram with an edge (Section~\ref{sec:interactions}).}
+  {\lean{ES2022.SimpleDiagram.not\_saturated\_of\_edge}, \lean{ES2022.SimpleDiagram.edgeCount\_eq\_zero\_of\_saturated}}
+\leanitem{F6}{ES2022's correctness, whose unification problem erases colours first; for dual objective rays it comes to the same as Definition~\ref{def:solvable}.}
+  {\lean{ES2022.Diagram.Correct}, \lean{ES2022.Diagram.solves\_problem\_iff}, \lean{ES2022.Diagram.solves\_equations\_iff}, \lean{ES2022.Diagram.correct\_iff\_solvable}}
+\leanitem{F7}{Execution as a constellation, one star for each class (Definition~\ref{def:execution}(1)).}
+  {\lean{Execution}, \lean{Execution.rep}, \lean{Execution.resolvent}, \lean{Execution.resolvent\_mk\_variant}, \lean{Interaction.Iso.resolvent\_variant}. ES2022's execution as classes, \lean{ES2022.Execution}, is in bijection with the library's (\lean{ES2022.Execution.toExecution}, \lean{ES2022.Execution.ofExecution}, \lean{ES2022.Execution.ofExecution\_toExecution}, \lean{ES2022.Execution.toExecution\_ofExecution}, \lean{ES2022.Execution.actualisation\_variant\_resolvent}); as a constellation it is \lean{ES2022.ex}}
+\leanitem{F8}{Execution as a set of entries (Definition~\ref{def:execution}(2)).}
+  {\lean{Execution.SameResolvents}, \lean{Execution.sameResolvents\_iff}, \lean{Readings.SameClauses}, \lean{Execution.SameCounts}; variants differ by a permutation and a renaming, \lean{Clause.Variant.renaming}; in ES2022's words \lean{ES2022.same\_entries\_iff}}
+\leanitem{F9}{The star $[+b(X), -b(X)]$ has infinitely many classes and the single entry $[\,]$ (Remark~\ref{rem:finite}).}
+  {\lean{Examples.Loop.not\_finiteClasses} (every completion), \lean{Examples.Loop.execution\_resolvent\_eq\_nil}, \lean{Examples.Loop.execution\_resolvent\_variant}, \lean{Examples.Loop.nonempty\_execution}; the cycles are covers of the loop and accepted, \lean{Examples.Loop.cover\_loop}, \lean{Examples.Loop.cycle\_accepted}, \lean{Examples.Loop.cycle\_not\_isomorphic}. Not stated: that every class is a cycle}
+\leanitem{F10}{The triples $\mathcal{A}$ (consumption), $\mathcal{A}'$ (competition, on counts) and $\mathcal{B}$ (drop-out) as failures of associativity: ES2022's Theorem~5.20 and the thesis's \S69.43 (Table~\ref{tab:audit}). Through $\mathcal{A}'$ and $\mathcal{B}$ they give Examples~\ref{ex:competition}(1) and~\ref{ex:eligibility}(2), and rows~1 and~3 of Table~\ref{tab:irredundance}.}
+  {$\mathcal{A}$: \lean{ES2022.Consumption.not\_theorem520\_tripleA}, \lean{ES2022.Consumption.not\_theorem6943\_tripleA}, \lean{Examples.TripleA.bracketings\_differ}, \lean{Examples.TripleA.left\_faithful}, \lean{Examples.TripleA.right\_unfaithful}. $\mathcal{A}'$: \lean{ES2022.Competition.not\_theorem520\_counts}, \lean{ES2022.Competition.not\_theorem6943\_counts}, \lean{Examples.Competition.OnCounts.bracketings\_differ}, \lean{Examples.Competition.OnCounts.sameResolvents}, \lean{Examples.Competition.OnCounts.not\_sameCounts}. $\mathcal{B}$: \lean{ES2022.DropOut.not\_theorem520}, \lean{ES2022.DropOut.not\_theorem6943}, \lean{Examples.DropOut.bracketings\_differ}, \lean{Examples.DropOut.not\_sameResolvents}. Rows 1 and 3: \lean{Examples.Irredundance.SeparatedFailsOnCounts.row}, \lean{Examples.Irredundance.FindsPartnersFailsByDropOut.row}}
+\leanitem{F11}{The consumption example, $[+c] \uplus [-c]$ against $[-c]$, as a failure of ES2022's Lemma~3.17 (Section~\ref{sec:mechanisms}, Table~\ref{tab:audit}).}
+  {\lean{ES2022.Consumption.not\_lemma317}, \lean{ES2022.Consumption.not\_lemma317\_all}; the executions: \lean{Examples.Consumed.not\_sameResolvents}, with their classes listed by \lean{Examples.Consumed.listing} and \lean{Examples.Three.listing}}
+\leanitem{F12}{The instantiation example as a failure of the adjunction: $U$ has exactly one class and $S$ does not. It serves ES2022's Corollary~5.22 and the thesis's \S69.46 (Table~\ref{tab:audit}) and row~4 of Table~\ref{tab:irredundance}.}
+  {\lean{ES2022.Adjunction.not\_corollary522\_one}, \lean{ES2022.Adjunction.not\_corollary522\_roots}, \lean{ES2022.Adjunction.not\_corollary6946\_one}, \lean{ES2022.Adjunction.not\_corollary6946\_roots}; the counts: \lean{Examples.Eligibility.direct\_maximal}, \lean{Examples.Eligibility.staged\_maximal}; row 4: \lean{Examples.Irredundance.BothFailByInstantiation.row}}
+\leanitem{F13}{The automorphism groups of the covers of the loop $[+b(X), -b(X)]$ are cyclic (Example~\ref{ex:symmetry}); in the library's experiments.}
+  {\lean{Examples.Loop.aut\_cyclic}, \lean{Examples.Loop.eq\_rotation}, \lean{Examples.Loop.rotation\_trans}, \lean{Examples.Loop.rotation\_inj}, \lean{Examples.Loop.cycle\_not\_isomorphic}, \lean{Examples.Loop.cover\_loop}. Not stated for the cycles of Example 3.6, whose instances are of another clause}
+\leanitem{F14}{Rows 2, 5 and~6 of Table~\ref{tab:irredundance}, in this order: the conditions hold and fail as the row says, and the row's differing entry is an entry of one side and not of the other. Row~2 is Example~\ref{ex:competition}(2).}
+  {\lean{Examples.Irredundance.SeparatedFailsOnSets.row}, \lean{Examples.Irredundance.KeepsPartnersFails.row}, \lean{Examples.Irredundance.FindsPartnersFails.row}; Example 3.4(2): \lean{Examples.Competition.OnSets.not\_sameResolvents}, with the sets \lean{Examples.Competition.OnSets.Union.resolventsAre}, \lean{Examples.Competition.OnSets.Staged.resolventsAre}. For rows 5 and 6 only the differing entry is computed}
+\leanitem{F15}{Row~7 of Table~\ref{tab:irredundance}, Example~\ref{ex:symmetry}: the expansion is not injective. Its counts are not formalised.}
+  {\lean{Examples.WitnessSymmetry.expand\_not\_injective}, \lean{Examples.Irredundance.RigidFails.row}. The counts, which the item leaves out: \lean{Examples.WitnessSymmetry.direct\_maximal}, \lean{Examples.WitnessSymmetry.staged\_maximal}, \lean{Examples.Irredundance.RigidFails.not\_sameCounts}, \lean{Examples.Irredundance.RigidFails.not\_rigid}, \lean{Examples.Irredundance.RigidFails.symmetry}; under closure, \lean{Examples.WitnessSymmetry.direct\_closed}, \lean{Examples.WitnessSymmetry.staged\_closed}}
+\leanitem{F16}{The witness of colour bracketing by instantiation, as a failure of ES2022's Theorem~3.18 (Section~\ref{sec:mechanisms}, Table~\ref{tab:audit}).}
+  {\lean{ES2022.ColourBracketing.not\_theorem318}, \lean{ES2022.ColourBracketing.not\_theorem6410}; the classes: \lean{Examples.StagingBySymbols.first\_maximal}, \lean{Examples.StagingBySymbols.direct\_maximal}, \lean{Examples.StagingBySymbols.staged\_maximal}; under closure neither side has a class, \lean{Examples.StagingBySymbols.direct\_closed}, \lean{Examples.StagingBySymbols.staged\_closed}}
+\leanitem{F17}{The witness of colour bracketing by witness symmetry, as a failure of ES2022's Theorem~3.18 (Section~\ref{sec:mechanisms}, Table~\ref{tab:audit}).}
+  {\lean{ES2022.WitnessSymmetry.not\_theorem318\_counts}, \lean{ES2022.WitnessSymmetry.not\_theorem6410\_counts}; the classes: \lean{Examples.WitnessSymmetryBySymbols.direct\_maximal}, \lean{Examples.WitnessSymmetryBySymbols.staged\_maximal}, \lean{Examples.WitnessSymmetryBySymbols.expand\_not\_injective}}
+\leanitem{F18}{The two witnesses of colour bracketing, by instantiation and by witness symmetry, as failures of ES2022's Lemma~3.17 at $\Phi' = \emptyset$ (Table~\ref{tab:audit}).}
+  {Instantiation: \lean{ES2022.ColourBracketing.not\_lemma317}, \lean{ES2022.ColourBracketing.not\_lemma649}. Witness symmetry: \lean{ES2022.WitnessSymmetry.not\_lemma317\_counts}, \lean{ES2022.WitnessSymmetry.not\_lemma649\_counts}}
+\leanitem{F19}{ES2022's Lemma~5.2 (Table~\ref{tab:audit}): one group of declarations, separated by semicolons, for each witness of its row, in order.}
+  {Consumption: \lean{ES2022.Consumption.not\_lemma52\_one\_entries}, \lean{ES2022.Consumption.not\_lemma52\_roots\_entries}. Two colours: \lean{ES2022.TwoColours.not\_lemma52\_roots\_entries}, \lean{ES2022.TwoColours.not\_lemma52\_one\_counts}, \lean{ES2022.TwoColours.not\_lemma52\_fin\_counts}. Drop-out: \lean{ES2022.DropOutUncoloured.not\_lemma52\_one}, \lean{ES2022.DropOutUncoloured.not\_lemma52\_roots}, \lean{ES2022.DropOutCycles.not\_lemma52\_fin}; a further witness, not in Table 2, \lean{ES2022.DropOut.not\_lemma52\_one}}
+\leanitem{F20}{ES2022's Lemma~5.12 (Table~\ref{tab:audit}): the witnesses of Lemma~5.2, through behaviours.}
+  {\lean{ES2022.not\_lemma512}; \lean{ES2022.Consumption.not\_lemma512\_one\_entries}, \lean{ES2022.Consumption.not\_lemma512\_roots\_entries}, \lean{ES2022.TwoColours.not\_lemma512\_roots\_entries}, \lean{ES2022.TwoColours.not\_lemma512\_one\_counts}, \lean{ES2022.TwoColours.not\_lemma512\_fin\_counts}, \lean{ES2022.DropOut.not\_lemma512\_one}, \lean{ES2022.DropOutUncoloured.not\_lemma512\_one}, \lean{ES2022.DropOutUncoloured.not\_lemma512\_roots}, \lean{ES2022.DropOutCycles.not\_lemma512\_fin}}
+\leanitem{F21}{The consumption triple $([+c], [-c], [-c])$ as a failure of associativity, ES2022's Theorem~5.20 (Table~\ref{tab:audit}).}
+  {\lean{ES2022.Consumption.not\_theorem520}}
+\leanitem{F22}{The consumption triple $([+c], [-c], [-c])$ as a failure of ES2022's Theorem~5.21, for $\perp^1$ on sets (Table~\ref{tab:audit}).}
+  {\lean{ES2022.Consumption.not\_theorem521\_one\_entries}}
+\leanitem{F23}{The drop-out triples, for $\perp^1$, $\perp^R$ and $\perp^{\mathrm{fin}}$ in both counts, with an inert third party, as failures of ES2022's Theorem~5.21 and of the thesis's \S69.44 (Table~\ref{tab:audit}).}
+  {$\perp^1$: \lean{ES2022.DropOut.not\_theorem521\_one}, \lean{ES2022.DropOut.not\_theorem6944\_one}. $\perp^R$: \lean{ES2022.DropOutUncoloured.not\_theorem521\_roots}, \lean{ES2022.DropOutUncoloured.not\_theorem6944\_roots}. $\perp^{\mathrm{fin}}$: \lean{ES2022.DropOutCycles.not\_theorem521\_fin}, \lean{ES2022.DropOutCycles.not\_theorem6944\_fin}}
+\leanitem{F24}{ES2022's Corollary~5.22 (Table~\ref{tab:audit}): its consumption witnesses.}
+  {\lean{ES2022.Consumption.not\_corollary522\_one\_entries}, \lean{ES2022.Consumption.not\_corollary522\_roots\_entries}, \lean{ES2022.TwoColours.not\_corollary522\_roots\_entries}, \lean{ES2022.TwoColours.not\_corollary522\_one\_counts}, \lean{ES2022.TwoColours.not\_corollary522\_fin\_counts}}
+\leanitem{F25}{The thesis's \S69.46 (Table~\ref{tab:audit}), for the two consumption triples, with no link across $\Phi_a$ and $\Phi_b$ (\leanref{F27}) as a surrogate for the premise.}
+  {\lean{ES2022.Consumption.not\_corollary6946\_one\_entries}, \lean{ES2022.Consumption.not\_corollary6946\_roots\_entries}, \lean{ES2022.TwoColours.not\_corollary6946\_roots\_entries}, \lean{ES2022.TwoColours.not\_corollary6946\_one\_counts}, \lean{ES2022.TwoColours.not\_corollary6946\_fin\_counts}}
+\leanitem{F26}{The third constellation is inert, as a surrogate for the premise of the thesis's \S64.7 (Section~\ref{sec:audit}, \emph{Premises read by hand}).}
+  {\lean{ES2022.Separated}, \lean{ES2022.noSharedVariables$_3$\_of\_separated}, \lean{ES2022.noSharedRays$_3$\_of\_separated}, \lean{ES2022.separated\_of\_isolated}; the third parties of F23, \lean{ES2022.DropOut.separated\_G}, \lean{ES2022.DropOutUncoloured.separated\_D}, \lean{ES2022.DropOutCycles.separated\_empty}}
+\leanitem{F27}{For the two consumption triples, no ray of $\Phi_a$ is dual to a ray of $\Phi_b$, as a surrogate for the premise of the thesis's \S69.46 (Section~\ref{sec:audit}, \emph{Premises read by hand}).}
+  {\lean{ES2022.NoLinkAcross}, \lean{ES2022.NoLinkAcross.noSharedVariables}, \lean{ES2022.NoLinkAcross.noSharedRays}, \lean{ES2022.noLinkAcross\_of\_isolated}; the premise of F25, \lean{ES2022.Consumption.noSharedRays\_minusMinus}, \lean{ES2022.TwoColours.noSharedRays\_ab}}
+\leanitem{F28}{The library's colour-staged confluence on sets of entries, under semantic separation and normalisation for each order of the stages (Remark~\ref{rem:library-confluence}); compare Proposition~\ref{prop:colour}.}
+  {\lean{Staging.sameResolvents\_confluence}, \lean{Staging.sameResolvents\_stages\_comm}, under \lean{Staging.OnlyRenames} and \lean{Staging.EveryClauseInClass}; they give (Lc): \lean{Staging.keepsPartnersInResolvents\_of\_onlyRenames}; the converse fails, \lean{Examples.OnlyRenames.not\_onlyRenames}, \lean{Examples.OnlyRenames.sameResolvents\_twoStages\_example}}
+\leanitem{F29}{The library's partial pre-execution with a second constellation that has no ray with a colour of the first stage, on sets of entries, under semantic separation and normalisation (Section~\ref{sec:library-relation}, Proposition~\ref{prop:redundancy}).}
+  {\lean{Staging.sameResolvents\_preExecution}, \lean{Staging.sameResolvents\_preExecution\_second}}
+\leanitem{F30}{The library's associativity and trefoil property for colour-separated linear pairs, where each ray has at most one partner (Section~\ref{sec:library-relation}).}
+  {\lean{LocatedLinear}, \lean{LocatedLinear.conditionsHold}, \lean{LocatedLinear.bracketing}, \lean{Staging.sameResolvents\_bracketings\_of\_locatedLinear}, \lean{Staging.sameCounts\_bracketings\_of\_locatedLinear}; \lean{Orthogonal.trefoil\_finiteResolvents\_of\_locatedLinear}, \lean{Orthogonal.trefoil\_oneResolvent\_of\_locatedLinear}, \lean{Orthogonal.trefoil\_finiteClasses\_of\_locatedLinear}, \lean{Orthogonal.trefoil\_oneClass\_of\_locatedLinear}, \lean{Orthogonal.adjunction\_finiteResolvents\_of\_locatedLinear}, \lean{Orthogonal.adjunction\_oneResolvent\_of\_locatedLinear}, \lean{Orthogonal.adjunction\_finiteClasses\_of\_locatedLinear}, \lean{Orthogonal.adjunction\_oneClass\_of\_locatedLinear}; a triple with a variable that meets every hypothesis: \lean{Examples.LocatedLinear.triple}. Not stated: the located corollaries of F28 and F29}
+\leanitem{F31}{Fact~\ref{fact:descent}, duality descends from instances.}
+  {\lean{Literal.Complementary.of\_subst}; \lean{ES2022.Dual.of\_subst}}
+\leanitem{F32}{Fact~\ref{fact:maximality}, saturation is the absence of linkable free ports.}
+  {\lean{Interaction.complete\_maximal\_iff}; in ES2022's words \lean{ES2022.Diagram.saturated\_iff\_not\_linkable}, \lean{ES2022.Diagram.saturated\_iff\_complete}, \lean{ES2022.Diagram.saturated\_iff\_not\_strictlyExtends}}
+\leanitem{F33}{Fact~\ref{fact:staged-unification}(1), staged unification.}
+  {\lean{FiniteUnification.Principal.factor\_append}, \lean{FiniteUnification.Principal.compose\_append}, \lean{FiniteUnification.Principal.solvable\_append\_iff}}
+\leanitem{F34}{Fact~\ref{fact:covers}, covers.}
+  {\lean{Execution.not\_finiteClasses\_of\_not\_isBridge}, \lean{Execution.isTree\_of\_finiteClasses}, \lean{Execution.isTree\_rep\_of\_finiteClasses}, \lean{Interaction.cover\_not\_isomorphic}, \lean{Interaction.Accepted.cover}, \lean{Interaction.not\_isBridge\_iff}; for every completion. A tree has no loop and no parallel links, \lean{Interaction.IsTree.not\_loop}, \lean{Interaction.IsTree.not\_parallel}}
+\leanitem{F35}{Lemma~\ref{lem:stuck}, a stuck star.}
+  {\lean{Interaction.stuckClause\_not\_mem\_instances\_maximal}, \lean{Interaction.stuckClause\_not\_mem\_instances\_closed}, \lean{Interaction.not\_mem\_instances\_of\_countLiterals\_ne}}
+\leanitem{F36}{Lemmas~\ref{lem:expansion} and~\ref{lem:contraction}, expansion and contraction; Corollary~\ref{cor:inclusions} is immediate from them.}
+  {Lemma 4.5: \lean{Staging.admissible\_expand}, \lean{Staging.solvable\_expand\_iff}, \lean{Staging.variant\_resolvent\_expand}, \lean{Staging.expand\_spec}, \lean{Staging.Isomorphic.expand}, \lean{Staging.complete\_expand\_maximal}, \lean{Staging.complete\_expand\_closed}, combined in \lean{Staging.accepted\_expand\_maximal}, \lean{Staging.accepted\_expand\_closed}. Lemma 4.6, item (1): \lean{Staging.admissible\_blockOf}, \lean{Staging.solvable\_blockOf}, \lean{Staging.complete\_blockOf\_maximal}, \lean{Staging.complete\_blockOf\_closed}. Items (2) and (3): \lean{Staging.Contraction.admissible}, \lean{Staging.Contraction.solvable}, \lean{Staging.Contraction.resolvent\_variant}, \lean{Staging.Contraction.iso}, \lean{Staging.Contraction.complete}; contractions exist, \lean{Staging.Contraction.nonempty}, \lean{Staging.exists\_class\_of\_blocks}. Corollary 4.9: \lean{Staging.not\_separated\_of\_direct\_only}, \lean{Staging.not\_keepsPartners\_or\_not\_findsPartners\_of\_staged\_only}, from \lean{Staging.exists\_staged\_of\_separated}, \lean{Staging.exists\_direct\_of\_keepsPartners}}
+\leanitem{F37}{Theorem~\ref{thm:surjection}, expansion is a surjection.}
+  {\lean{Staging.expandMaximal}, \lean{Staging.resolvent\_expandMaximal}, \lean{Staging.expandMaximal\_surjective}; \lean{Staging.expandClosed}, \lean{Staging.resolvent\_expandClosed}, \lean{Staging.expandClosed\_surjective}; for generic pieces \lean{Staging.expandClass}, \lean{Staging.resolvent\_expandClass}, \lean{Staging.expandClass\_surjective}. Under (Rig): \lean{Staging.expandMaximal\_bijective}, \lean{Staging.expandClosed\_bijective}, \lean{Staging.expandClass\_injective}; injectivity needs no (Sep), \lean{Staging.expandMaximal\_injective}, \lean{Staging.expandClosed\_injective}}
+\leanitem{F38}{Corollary~\ref{cor:surjection}, item~(2) as a surjection $S_\eta \to U_\eta$.}
+  {Items 1 and 2: \lean{Staging.sameResolvents\_maximal}, \lean{Staging.exists\_surjective\_with\_maximal}, \lean{Staging.exists\_injective\_with\_maximal}, \lean{Staging.exactlyWith\_le\_maximal}, and their \texttt{\_closed} forms. Item 3: \lean{Staging.sameCounts\_maximal}, \lean{Staging.exists\_bijective\_with\_maximal}, \lean{Staging.sameCounts\_closed}}
+\leanitem{F39}{Proposition~\ref{prop:split}: item~(1), and the injectivity under \Rig{} in item~(2).}
+  {Item 1: \lean{Staging.contractMaximal}, \lean{Staging.contractRep}, \lean{Staging.contractMaximal\_injective}, \lean{Staging.exists\_injective\_contract\_maximal}, \lean{Staging.exactlyWith\_le\_separated}. Item 2: \lean{Staging.expandMaximal\_eq\_iff}, \lean{Staging.exists\_list\_of\_expandMaximal\_eq}, \lean{Staging.expandMaximal\_injectiveAt\_iff}, \lean{Staging.exists\_injective\_expand\_maximal}, \lean{Staging.exactlyWith\_le\_expand\_maximal}, \lean{Staging.RigidAt.of\_rigid}, \lean{Staging.expandMaximal\_injective}, and their \texttt{\_closed} forms; for generic pieces \lean{Staging.expandClass\_eq\_iff}, \lean{Staging.exists\_list\_of\_expandClass\_eq}, \lean{Staging.expandClass\_injectiveAt\_iff}, \lean{Staging.expandClass\_injective\_of\_rigidAt}, \lean{Staging.accepted\_reattach}, \lean{Staging.isomorphic\_expand\_reattach}. Item 3: \lean{Staging.not\_separated\_of\_count}, \lean{Staging.count\_failure\_maximal}}
+\leanitem{F40}{Lemma~\ref{lem:rigidity}, rigidity, over every constellation, objective or not.}
+  {\lean{Interaction.Iso.toFun\_eq\_self\_of\_isTree}, \lean{Interaction.Iso.exists\_fixed\_of\_isTree}}
+\leanitem{F41}{Proposition~\ref{prop:rig-finite}, rigidity from finiteness, in both cases, without objectivity.}
+  {\lean{Staging.Rigid.of\_finiteClasses}, \lean{Staging.Rigid.of\_finiteClasses\_direct\_maximal}, \lean{Staging.Rigid.of\_finiteClasses\_direct\_closed}, for generic pieces \lean{Staging.Rigid.of\_finiteClasses\_direct}, \lean{Staging.Rigid.of\_isTree}, \lean{Staging.isTree\_of\_isTree\_expand}}
+\leanitem{F42}{Corollary~\ref{cor:finite}, the finite case, as a bijection $S_\eta \to U_\eta$ for every entry~$\eta$.}
+  {\lean{Staging.sameCounts\_maximal\_of\_finiteClasses}, \lean{Staging.exists\_bijective\_with\_maximal\_of\_finiteClasses}, and their \texttt{\_closed} forms. Under (Sep), (L1) and (L2) the staged execution is finite exactly when the direct one is, \lean{Staging.finiteClasses\_iff\_maximal}; when either is, expansion is a bijection, \lean{Staging.bijective\_of\_finiteClasses\_maximal}, \lean{Staging.bijective\_of\_finiteClasses\_closed}}
+\leanitem{F43}{Proposition~\ref{prop:instantiation}.}
+  {\lean{Staging.keepsPartners\_findsPartners\_of\_keepsEachPartner}, \lean{Staging.KeepsEachPartner.keepsPartners}, \lean{Staging.KeepsEachPartner.findsPartners}}
+\leanitem{F44}{Proposition~\ref{prop:hbr} and Corollary~\ref{cor:ground}: \Inst{} for ground $\Psi$.}
+  {\lean{Staging.VariablesSeparated.keepsEachPartner}, \lean{Staging.Ground.variablesSeparated}, \lean{Staging.Ground.keepsEachPartner}, \lean{Staging.Ground.keepsPartners\_findsPartners}, \lean{FiniteUnification.Principal.undo\_unused}. Corollary 4.17 itself: \lean{Staging.Ground.sameResolvents}, \lean{Staging.Ground.sameCounts}, \lean{Staging.Ground.sameCounts\_bracketings}; on sets under (Hbr) without groundness, \lean{Staging.VariablesSeparated.sameResolvents}}
+\leanitem{F45}{Proposition~\ref{prop:embedding}, for every constellation, objective or not.}
+  {\lean{EnrichedObject.embedding}, \lean{EnrichedObject.embedding\_union}, \lean{EnrichedObject.accepted\_embed}, \lean{EnrichedObject.complete\_embed}, \lean{EnrichedObject.embedClass}, \lean{EnrichedObject.embedClassInv}, \lean{EnrichedObject.embedClassInv\_embedClass}, \lean{EnrichedObject.embedClass\_embedClassInv}, \lean{EnrichedObject.resolvent\_embedClass}, \lean{EnrichedObject.residual\_embed\_values}, \lean{EnrichedObject.residual\_embed\_labels}, \lean{EnrichedObject.embed\_union}}
+\leanitem{F46}{Theorem~\ref{thm:HA}, hiding adequacy: item~(1), and, of~(3), the sufficiency of \RigP{A}{B} and the tree and finite cases.}
+  {Item 1: \lean{EnrichedObject.expansionClass}, \lean{EnrichedObject.expansionClass\_surjective}, \lean{EnrichedObject.expansionClass\_surjective\_withResolvent}, \lean{EnrichedObject.residual\_expansionClass}, \lean{EnrichedObject.hiding\_resolventsAgree}, \lean{EnrichedObject.hiding\_sameClauses}. Item 3: \lean{EnrichedObject.RigidPub}, \lean{EnrichedObject.rigidAt\_of\_rigidPub}, \lean{EnrichedObject.expansionClass\_injective\_of\_rigidPub}, \lean{EnrichedObject.hiding\_sameCounts\_of\_rigidPub}, \lean{EnrichedObject.rigidPub\_of\_isTree}, \lean{EnrichedObject.rigidPub\_of\_finiteClasses}, \lean{EnrichedObject.expansionClass\_injective\_of\_isTree}, \lean{EnrichedObject.expansionClass\_injective\_of\_finiteClasses}. Item 2, which the item leaves out: \lean{EnrichedObject.expansionClass\_eq\_iff}, \lean{EnrichedObject.exists\_list\_of\_expansionClass\_eq}, \lean{EnrichedObject.expansionClass\_injectiveAt\_iff}, \lean{EnrichedObject.injectiveOn\_of\_countsAgree}, \lean{EnrichedObject.countsAgree\_of\_injectiveOn}}
+\leanitem{F47}{Theorem~\ref{thm:algebra}(ii), the congruence of $\equivE$ for hiding; also used in Remark~\ref{rem:adequacy-gives}.}
+  {\lean{EnrichedObject.ContextEquivE.hide}, \lean{EnrichedObject.ContextEquivE.hide\_symbol}. The rest of item (ii): \lean{EnrichedObject.ContextEquivE.union}, \lean{EnrichedObject.ContextEquivN.union}, and for $\equiv$N under rigidity \lean{EnrichedObject.ContextEquivN.hide}, \lean{EnrichedObject.ContextEquivN.hide\_symbol}}
+\leanitem{F48}{Example~\ref{ex:enriched}(1): with $\Exh_P(\Psi)$ as computed by hand, $[d]$ is the only class against $\iota(T)$.}
+  {\lean{EnrichedLabels.class\_eq\_dClass}, \lean{EnrichedLabels.residual\_dClass}, \lean{EnrichedLabels.accepted\_iff}; with the label forgotten, \lean{EnrichedLabels.plain\_value\_accepted}. The comparison Ex($\Psi$ $\uplus$ T) = $\{[d]\}$, for the same clauses: \lean{Examples.Eligibility.direct\_maximal}, \lean{Examples.Eligibility.resolvent\_direct\_d}}
+\leanitem{F49}{Remark~\ref{rem:adequacy-gives}, hiding twice, on sets.}
+  {\lean{EnrichedObject.hide\_hide\_resolventsAgree}, \lean{EnrichedObject.hide\_hide\_contextEquivE}; the congruence for hiding is F47's. Beyond the remark, comparing objects with the finer $\approx_{\mathrm{set}}$ and $\approx$: \lean{EnrichedObject.hide\_hide\_sameClauses}, \lean{EnrichedObject.hide\_union\_hide\_sameClauses}, and under rigidity \lean{EnrichedObject.hide\_hide\_sameCounts}}
+\leanitem{F50}{Proposition~\ref{prop:H}, the counts as a bijection for each entry.}
+  {\lean{EnrichedObject.hide\_embed\_sameClauses}, \lean{EnrichedObject.embed\_union\_sameCounts}, \lean{EnrichedObject.hide\_embed\_sameCounts\_of\_injective}, \lean{EnrichedObject.hide\_embed\_sameCounts\_of\_rigidPub}, \lean{EnrichedObject.hide\_embed\_bijective\_withResolvent}}
+\leanitem{C1}{Structural maximality is closure on the required literals. Closure's requirement depends only on symbols; structural maximality's is recomputed on resolvents and shrinks by instantiation, consumption and drop-out; competition remains under closure (Section~\ref{sec:loss}).}
+  {\lean{Completion}, \lean{Completion.Requires}, \lean{Interaction.Complete}, \lean{Interaction.complete\_maximal\_iff}. Instantiation: \lean{Examples.Eligibility.direct\_maximal} and \lean{Examples.Eligibility.staged\_maximal} differ, \lean{Examples.Eligibility.direct\_closed} and \lean{Examples.Eligibility.staged\_closed} agree. Consumption: \lean{Examples.Consumed.not\_sameResolvents}. Drop-out: \lean{Examples.DropOut.not\_sameResolvents}. Competition under closure: \lean{Examples.maximal\_iff\_closed}, \lean{Examples.Competition.OnSets.closed\_not\_sameResolvents}, \lean{Examples.Competition.OnCounts.closed\_not\_sameCounts}}
+\leanitem{C2}{Closure composes: staging by symbols with no premise, and staging by parts when the symbols executed first are private to their part, on sets of resolvents (Section~\ref{sec:closure}).}
+  {\lean{Staging.sameResolvents\_twoStages\_closed} (and on counts under rigidity \lean{Staging.sameCounts\_twoStages\_closed}), \lean{Staging.sameResolvents\_closed} under \lean{Staging.Private}}
+\leanitem{C3}{Counting under closure: finitely many staged classes over each direct class; if either side is finite, every direct class is a tree and expansion is a bijection; so $\perp^{\mathrm{fin}}$ and $\perp^1$ are invariant under staging (Section~\ref{sec:closure}).}
+  {\lean{Staging.expandClosed\_surjective}, \lean{Staging.exists\_list\_of\_expandClosed\_eq}, \lean{Staging.isTree\_of\_finiteClasses\_closed}, \lean{Staging.bijective\_of\_finiteClasses\_closed}, \lean{Staging.sameCounts\_closed\_of\_finiteClasses}, \lean{Staging.finiteClasses\_iff\_closed}, \lean{Staging.oneClass\_iff\_closed}; \lean{Orthogonal.finiteClasses\_staged\_iff\_closed}, \lean{Orthogonal.oneClass\_staged\_iff\_closed}, \lean{Orthogonal.finiteResolvents\_staged\_iff\_closed}, \lean{Orthogonal.oneResolvent\_staged\_iff\_closed}}
+\leanitem{C4}{$\perp^R$ is not invariant under staging (Section~\ref{sec:closure}).}
+  {\lean{Examples.RootsStaging.direct\_roots}, \lean{Examples.RootsStaging.staged\_oneClass}, \lean{Examples.RootsStaging.staged\_not\_roots}, \lean{Examples.RootsStaging.staged\_not\_rootsSets}; under structural maximality both sides fail, \lean{Examples.RootsStaging.Maximal.direct\_not\_roots}, \lean{Examples.RootsStaging.Maximal.staged\_not\_roots}}
+\leanitem{C5}{Witness symmetry survives closure (Section~\ref{sec:loss}).}
+  {\lean{Examples.WitnessSymmetry.direct\_closed}, \lean{Examples.WitnessSymmetry.staged\_closed}, \lean{Examples.WitnessSymmetryBySymbols.direct\_closed}, \lean{Examples.WitnessSymmetryBySymbols.staged\_closed}. That Example 3.6 refutes the counted forms of Maestracci's staging laws is by hand (the paper, \S7.1)}
+\leanitem{C6}{Where every literal has a partner, as in ES2022's proof structures of multiplicative linear logic, closure and structural maximality agree (Section~\ref{sec:closure}).}
+  {\lean{EveryLiteralHasPartner.accepted\_iff}, \lean{EveryLiteralHasPartner.complete\_iff}, \lean{EveryLiteralHasPartner.finiteClasses\_iff}, \lean{EveryLiteralHasPartner.oneClass\_iff}; \lean{ES2022.MLL.ProofStructure.everyLiteralHasPartner}, \lean{ES2022.MLL.ProofStructure.accepted\_iff}, \lean{ES2022.MLL.ProofStructure.oneClass\_iff}, \lean{ES2022.MLL.ProofStructure.finiteClasses\_iff}. ES2022's Theorem 4.31 itself is not rebuilt (\texttt{reconstruction.md}, \S4.3)}
 \end{leanindex}
 
 \end{document}
