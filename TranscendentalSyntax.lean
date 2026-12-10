@@ -72,6 +72,7 @@ import TranscendentalSyntax.Examples.Competition
 import TranscendentalSyntax.Examples.DropOut
 import TranscendentalSyntax.Examples.ClosedCompetition
 import TranscendentalSyntax.Examples.ClosedConsumption
+import TranscendentalSyntax.Examples.ClosedDropOut
 import TranscendentalSyntax.Composition.Conditions
 import TranscendentalSyntax.Composition.Blocks
 import TranscendentalSyntax.Composition.Contraction
