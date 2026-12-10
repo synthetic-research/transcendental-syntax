@@ -119,7 +119,7 @@ variable {C : Type u} {n : Nat}
 
 /-- Flatten a family of families, with the ordinal encoding used only
 to present the dependent leaf set as an existing Family. -/
-def flatten (B : Fin n → Family C) : Family C where
+abbrev flatten (B : Fin n → Family C) : Family C where
   size := BlockIndex.total (fun i => (B i).size)
   template j :=
     let p := (BlockIndex.encoding (fun i => (B i).size)).decode j
