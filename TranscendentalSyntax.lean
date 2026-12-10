@@ -95,6 +95,7 @@ import TranscendentalSyntax.Composition.Hiding.SymmetricFamilyInverse
 import TranscendentalSyntax.Composition.Hiding.SymmetricPresentations
 import TranscendentalSyntax.Composition.Hiding.SymmetricFiniteness
 import TranscendentalSyntax.Composition.Hiding.SymmetricEligibility
+import TranscendentalSyntax.Composition.Hiding.SymmetricAcceptance
 import TranscendentalSyntax.Composition.Hiding.Embedding
 import TranscendentalSyntax.Composition.Hiding.Union
 import TranscendentalSyntax.Composition.Hiding.Adequacy
