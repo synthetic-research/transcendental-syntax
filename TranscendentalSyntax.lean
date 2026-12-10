@@ -89,6 +89,7 @@ import TranscendentalSyntax.Composition.StagingBySymbols
 import TranscendentalSyntax.Composition.RenamingStages
 import TranscendentalSyntax.Composition.Classification
 import TranscendentalSyntax.Composition.Hiding.Enriched
+import TranscendentalSyntax.Composition.Hiding.SymmetricTemplates
 import TranscendentalSyntax.Composition.Hiding.Embedding
 import TranscendentalSyntax.Composition.Hiding.Union
 import TranscendentalSyntax.Composition.Hiding.Adequacy
