@@ -1,3 +1,4 @@
+import TranscendentalSyntax.Composition.StagingBySymbols
 import TranscendentalSyntax.Execution.Maximality
 import TranscendentalSyntax.Examples.Shapes
 
@@ -12,7 +13,8 @@ where `0` and `1` are constants. Staging by symbols executes the whole programme
 `{b, c}` first, and then the resolvents of the classes of that stage on all symbols; the direct
 execution runs `Φ` on all symbols at once. The staged programme `T` is indexed by the classes of
 the first stage, each with the resolvent of its representative. It is `Execution.resolvent Φ bc c`,
-which PR #639's `Staging.stagedCorrespondence` relates to `staged noRest Φ (Execution.rep Φ bc c)`.
+and on each class it is the staged programme with no rest, `staged noRest Φ (Execution.rep Φ bc c)`
+of `Composition/StagingBySymbols.lean` (`T_eq_staged`).
 
 **The first stage, on `{b, c}`**, under structural maximality and under closure alike, has exactly
 two classes (`first_maximal`, `first_closed`): `δb`, which links `+b(X)` to `−b(0)`, with the
@@ -584,6 +586,11 @@ variable {c : Completion}
 on `{b, c}`, the resolvent of its representative. -/
 noncomputable abbrev T (c : Completion) : Execution Φ bc c → Clause Sym :=
   fun κ => (Execution.rep Φ bc c κ).resolvent Φ
+
+/-- **`T` is the staged programme with no rest**, on each class of the first stage. -/
+theorem T_eq_staged (κ : Execution Φ bc c) :
+    T c κ = Staging.staged Staging.noRest Φ (Execution.rep Φ bc c) (.inr κ) :=
+  rfl
 
 /-- The class of `δb`. -/
 noncomputable def κb (c : Completion) : Execution Φ bc c :=

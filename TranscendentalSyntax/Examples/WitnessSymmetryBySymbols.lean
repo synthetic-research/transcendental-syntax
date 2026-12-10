@@ -1,4 +1,5 @@
 import TranscendentalSyntax.Composition.Expansion
+import TranscendentalSyntax.Composition.StagingBySymbols
 import TranscendentalSyntax.Examples.Cycles
 import TranscendentalSyntax.Examples.Shapes
 import TranscendentalSyntax.Interactions.VariableArguments
@@ -55,9 +56,10 @@ maximality and under closure alike: `direct_maximal`, `staged_maximal`, `direct_
 `staged_closed`. Any two lists of the classes have the same length
 (`Execution.ListsClasses.length_eq`), so these counts are well defined.
 
-The staged programme `T c` is `staged Empty.elim Φ (Execution.rep Φ onlyB c)` and the direct
-programme `D` is `direct Empty.elim Φ` (`Composition/Staging.lean`); PR #639's `Staging.noRest` is
-`Empty.elim`, so once it lands they are `staged noRest Φ …` and `direct noRest Φ`.
+The staged programme `T c` is `staged noRest Φ (Execution.rep Φ onlyB c)` and the direct programme
+`D` is `direct noRest Φ`: the forms of `Composition/Staging.lean` with no other clause, as in
+`Composition/StagingBySymbols.lean`, whose `Staging.sameCounts_direct_noRest` gives `D` and `Φ`
+the same counts.
 
 Sources. The paper, Section 3.2 (`sec:mechanisms`): "Another constellation has two staged classes
 that expand to one class, through an automorphism of a 2-cycle: witness symmetry", and the rows of
@@ -441,15 +443,15 @@ end First
 
 /-! ## The staged programme and the direct programme -/
 
-/-- **The staged programme**: the resolvent of each class of the first stage, and no other
-clause. -/
+/-- **The staged programme**: the resolvent of each class of the first stage, and no other clause
+(`Staging.noRest`). -/
 noncomputable abbrev T (c : Completion) : Empty ⊕ Execution Φ onlyB c → Clause Sym :=
-  staged (Empty.elim : Empty → Clause Sym) Φ (Execution.rep Φ onlyB c)
+  staged noRest Φ (Execution.rep Φ onlyB c)
 
 /-- **The direct programme**: `Φ`, indexed by `Empty ⊕ Cl` as the direct programme of a staging
 with no other clause. -/
 abbrev D : Empty ⊕ Cl → Clause Sym :=
-  direct (Empty.elim : Empty → Clause Sym) Φ
+  direct noRest Φ
 
 /-- Every literal of the staged programme has a variable as its argument. -/
 theorem varArgs_T {c : Completion} : VarArgs (T c) := by
