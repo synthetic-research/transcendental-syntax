@@ -42,9 +42,7 @@ theorem boundaryMap_val (f : FiniteIso δ δ') (o : Boundary P δ) :
     (f.boundaryMap P o).val = o.val.relabel f.toIso.toFun := by
   change (⟨(f.toFun ⟨o.val.inst, inst_lt_of_mem_unlinked o.property⟩).val,
     o.val.pos⟩ : Occurrence) = _
-  rw [f.toIso_spec]
-  cases o.val
-  rfl
+  rw [f.toIso_spec] <;> rfl
 
 /-- The original item is unchanged, before renaming instance variables or
 applying a principal unifier. -/
@@ -57,8 +55,7 @@ theorem boundaryMap_refl (o : Boundary P δ) :
     (refl δ).boundaryMap P o = o := by
   apply Subtype.ext
   change (⟨o.val.inst, o.val.pos⟩ : Occurrence) = o.val
-  cases o.val
-  rfl
+  cases o.val <;> rfl
 
 theorem boundaryMap_trans (f : FiniteIso δ δ') (g : FiniteIso δ' δ'')
     (o : Boundary P δ) :
