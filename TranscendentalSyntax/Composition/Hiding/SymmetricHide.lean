@@ -104,16 +104,19 @@ theorem hide_value_alpha_of_principal (X : Object.{u, v, w, z} C Symbol)
     {μ : Nat → Term Symbol} (hμ : D.val.Principal μ) :
     PortTuple.Alpha (fun p : (X.hide A).port D => some ((X.hide A).item D p).value)
       (fun p => some (D.val.residualItem μ p).value) := by
-  obtain ⟨r, s, hr, hs⟩ := Presentation.Iso.residual_alpha
+  change PortTuple.Alpha
+    (fun p : Presentation.Boundary D.val =>
+      some (D.val.residualItem (Presentation.principalSolution D) p).value)
+    (fun p => some (D.val.residualItem μ p).value)
+  have h := Presentation.Iso.residual_alpha
     (Presentation.Iso.refl D.val) (Presentation.principalSolution_principal D) hμ
-  have he (p : Presentation.Boundary D.val) :
-      (Presentation.Iso.refl D.val).boundaryMap p = p :=
-    Presentation.Iso.boundaryMap_refl p
-  refine ⟨r, s, ?_, ?_⟩
-  · funext p
-    exact (by simpa only [he] using congrFun hr p)
-  · funext p
-    exact (by simpa only [he] using congrFun hs p)
+  have he : (fun p : Presentation.Boundary D.val =>
+      some (D.val.residualItem μ ((Presentation.Iso.refl D.val).boundaryMap p)).value) =
+      (fun p => some (D.val.residualItem μ p).value) := by
+    funext p
+    rw [Presentation.Iso.boundaryMap_refl]
+  rw [he] at h
+  exact h
 
 end Object
 
