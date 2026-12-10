@@ -102,6 +102,7 @@ import TranscendentalSyntax.Composition.Hiding.SymmetricResidual
 import TranscendentalSyntax.Composition.Hiding.SymmetricHide
 import TranscendentalSyntax.Composition.Hiding.SymmetricNormality
 import TranscendentalSyntax.Composition.Hiding.SymmetricSum
+import TranscendentalSyntax.Composition.Hiding.SymmetricContext
 import TranscendentalSyntax.Composition.Hiding.Embedding
 import TranscendentalSyntax.Composition.Hiding.Union
 import TranscendentalSyntax.Composition.Hiding.Adequacy
