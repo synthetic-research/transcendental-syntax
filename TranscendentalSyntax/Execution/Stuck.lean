@@ -78,7 +78,8 @@ private theorem sum_map_ite {α : Type _} (p : α → Bool) (n : Nat) (f : α �
       cases p x <;> simp [Nat.add_comm]
 
 private theorem countP_clause
-    (honly : ∀ (i : ι) (k : Nat) (b : Literal Symbol), (P i)[k]? = some (.literal b) → b.symbol = s → P i = K)
+    (honly : ∀ (i : ι) (k : Nat) (b : Literal Symbol), (P i)[k]? = some (.literal b) →
+      b.symbol = s → P i = K)
     (σ : Sign) (i : ι) :
     (P i).countP (Item.isLiteralWith σ s) = if P i = K then K.countLiterals σ s else 0 := by
   by_cases h : P i = K
@@ -134,8 +135,10 @@ only clause of the programme with literals of symbol `s`, and whose `s`-literals
 has no instance in an interaction that is admissible and complete. -/
 theorem not_mem_instances_of_countLiterals_ne
     (hcount : K.countLiterals .pos s ≠ K.countLiterals .neg s)
-    (honly : ∀ (i : ι) (k : Nat) (b : Literal Symbol), (P i)[k]? = some (.literal b) → b.symbol = s → P i = K)
-    (hreq : ∀ (k : Nat) (b : Literal Symbol), K[k]? = some (.literal b) → b.symbol = s → c.Requires P A b)
+    (honly : ∀ (i : ι) (k : Nat) (b : Literal Symbol), (P i)[k]? = some (.literal b) →
+      b.symbol = s → P i = K)
+    (hreq : ∀ (k : Nat) (b : Literal Symbol), K[k]? = some (.literal b) → b.symbol = s →
+      c.Requires P A b)
     (hadm : δ.Admissible P A) (hcomp : δ.Complete P A c) :
     ∀ i ∈ δ.instances, P i ≠ K := by
   intro i₀ hi₀ hK
@@ -164,7 +167,8 @@ theorem not_mem_instances_of_countLiterals_ne
 /-- For closure, the `s`-literals are required once `s` is selected. -/
 theorem not_mem_instances_closed (hs : A s)
     (hcount : K.countLiterals .pos s ≠ K.countLiterals .neg s)
-    (honly : ∀ (i : ι) (k : Nat) (b : Literal Symbol), (P i)[k]? = some (.literal b) → b.symbol = s → P i = K)
+    (honly : ∀ (i : ι) (k : Nat) (b : Literal Symbol), (P i)[k]? = some (.literal b) →
+      b.symbol = s → P i = K)
     (hadm : δ.Admissible P A) (hcomp : δ.Complete P A .closed) :
     ∀ i ∈ δ.instances, P i ≠ K :=
   not_mem_instances_of_countLiterals_ne (A := A) (c := .closed) hcount honly
@@ -174,7 +178,8 @@ theorem not_mem_instances_closed (hs : A s)
 complementary to a literal of `K`. -/
 theorem not_mem_instances_maximal (hs : A s)
     (hcount : K.countLiterals .pos s ≠ K.countLiterals .neg s)
-    (honly : ∀ (i : ι) (k : Nat) (b : Literal Symbol), (P i)[k]? = some (.literal b) → b.symbol = s → P i = K)
+    (honly : ∀ (i : ι) (k : Nat) (b : Literal Symbol), (P i)[k]? = some (.literal b) →
+      b.symbol = s → P i = K)
     (hpartner : ∀ (k : Nat) (b : Literal Symbol), K[k]? = some (.literal b) → b.symbol = s →
       ∃ (k' : Nat) (b' : Literal Symbol), K[k']? = some (.literal b') ∧ b.Complementary b')
     (hadm : δ.Admissible P A) (hcomp : δ.Complete P A .maximal) :
@@ -205,7 +210,8 @@ theorem stuckClause_countLiterals [DecidableEq Symbol] (hce : c ≠ e) :
 /-- Each literal of symbol `c` of the stuck clause is complementary to another of its literals. -/
 theorem stuckClause_partner (hce : c ≠ e) :
     ∀ (k : Nat) (b : Literal Symbol), (stuckClause c e t u)[k]? = some (.literal b) → b.symbol = c →
-      ∃ (k' : Nat) (b' : Literal Symbol), (stuckClause c e t u)[k']? = some (.literal b') ∧ b.Complementary b' := by
+      ∃ (k' : Nat) (b' : Literal Symbol), (stuckClause c e t u)[k']? = some (.literal b') ∧
+        b.Complementary b' := by
   have hneg : Literal.Complementary ⟨.neg, c, t⟩ ⟨.pos, c, t⟩ :=
     ⟨(fun h => nomatch h), rfl, Term.var, Term.var, rfl⟩
   intro k b hk hb
@@ -236,7 +242,8 @@ theorem stuckClause_partner (hce : c ≠ e) :
 clause with a literal of symbol `c`, and `c` is selected, no admissible interaction complete for
 closure has an instance of it. -/
 theorem stuckClause_not_mem_instances_closed (hce : c ≠ e) (hc : A c)
-    (honly : ∀ (i : ι) (k : Nat) (b : Literal Symbol), (P i)[k]? = some (.literal b) → b.symbol = c → P i = stuckClause c e t u)
+    (honly : ∀ (i : ι) (k : Nat) (b : Literal Symbol), (P i)[k]? = some (.literal b) →
+      b.symbol = c → P i = stuckClause c e t u)
     (hadm : δ.Admissible P A) (hcomp : δ.Complete P A .closed) :
     ∀ i ∈ δ.instances, P i ≠ stuckClause c e t u := by
   classical
@@ -247,7 +254,8 @@ theorem stuckClause_not_mem_instances_closed (hce : c ≠ e) (hc : A c)
 the only clause with a literal of symbol `c`, and `c` is selected, no admissible interaction
 complete for structural maximality has an instance of it. -/
 theorem stuckClause_not_mem_instances_maximal (hce : c ≠ e) (hc : A c)
-    (honly : ∀ (i : ι) (k : Nat) (b : Literal Symbol), (P i)[k]? = some (.literal b) → b.symbol = c → P i = stuckClause c e t u)
+    (honly : ∀ (i : ι) (k : Nat) (b : Literal Symbol), (P i)[k]? = some (.literal b) →
+      b.symbol = c → P i = stuckClause c e t u)
     (hadm : δ.Admissible P A) (hcomp : δ.Complete P A .maximal) :
     ∀ i ∈ δ.instances, P i ≠ stuckClause c e t u := by
   classical
