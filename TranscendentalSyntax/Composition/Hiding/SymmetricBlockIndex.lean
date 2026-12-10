@@ -129,10 +129,9 @@ theorem flatten_template_encode (B : Fin n → Family C)
     (p : BlockIndex.Leaf (fun i => (B i).size)) :
     (flatten B).template ((BlockIndex.encoding (fun i => (B i).size)).encode p) =
       (B p.1).template p.2 := by
-  change (let q := (BlockIndex.encoding (fun i => (B i).size)).decode
-    ((BlockIndex.encoding (fun i => (B i).size)).encode p)
-    ; (B q.1).template q.2) = (B p.1).template p.2
-  rw [(BlockIndex.encoding (fun i => (B i).size)).decode_encode]
+  exact congrArg (fun q : BlockIndex.Leaf (fun i => (B i).size) =>
+    (B q.1).template q.2)
+    ((BlockIndex.encoding (fun i => (B i).size)).decode_encode p)
 
 end Family
 
