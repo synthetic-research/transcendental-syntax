@@ -28,7 +28,7 @@ This module removes a link, and defines bridges and trees.
 * Counting: an injective map from the numbers below `a` to those below `b` has `a ≤ b`
   (`le_of_injective_below`).
 
-Sources. The paper's Fact 2.12 (`fact:F3`, item F34) and Lemma 4.8 (`lem:rigidity`, item F40)
+Sources. The paper's Fact 2.17 (`fact:F3`, item F34) and Lemma 4.11 (`lem:rigidity`, item F40)
 speak of a diagram whose multigraph is a tree, "no cycle, no loop and no parallel edges". On a
 connected multigraph this is the condition that every edge is a bridge, which is the reading
 here; ES2022 requires the multigraph of a diagram to be connected (Definition 2.16). The old
