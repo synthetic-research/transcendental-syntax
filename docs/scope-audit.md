@@ -7,7 +7,7 @@ This audit compares each result the library proves for the paper with the paper'
 - **Names.** Modules are paths under `TranscendentalSyntax/`, without `.lean`. Declaration names omit the prefix `TranscendentalSyntax.`; inside an entry, a name may omit the namespace given just before it.
 - **Notation.** ≃_E and ≃_# are the paper's comparisons of two executions, the same resolvents and the same counts (`Execution.SameResolvents`, `Execution.SameCounts`). ≡E and ≡N, the paper's ≡_E and ≡_#, are the contextual equivalences of hiding (`EnrichedObject.ContextEquivE`, `EnrichedObject.ContextEquivN`). U is the direct execution and S the staged one.
 - **⊥R.** The library renames the roots of different clauses apart (`reconstruction.md`, §6, decision 12). The paper's ⊥R results were checked in the old library, which joined them as printed. Every ⊥R counterexample of the audit has ground terms, so it holds in both readings, and each has its twin for the roots as printed next to it.
-- **What the verdicts measure.** A verdict compares the library's statement with the paper's. It is not a measure of how much is formalised, and several verdicts carry a qualification (F9, for one, is narrower on the cycles). The Evidence column says what is not in Lean. 34 of the 56 entries are entirely in Lean. In 9 more, only the reading of a source is by hand: that a Lean statement says what the source says. In the other 13, part of the mathematics is argued by hand. Results of the paper with no Lean counterpart, such as those of Section 6, are not entries.
+- **What the verdicts measure.** A verdict compares the library's statement with the paper's. It is not a measure of how much is formalised, and several verdicts carry a qualification (F9, for one, is narrower on the cycles). The Evidence column says what is not in Lean. 35 of the 56 entries are entirely in Lean. In 9 more, only the reading of a source is by hand: that a Lean statement says what the source says. In the other 12, part of the mathematics is argued by hand. Results of the paper with no Lean counterpart, such as those of Section 6, are not entries.
 
 Each entry has these fields:
 
@@ -74,7 +74,7 @@ Each entry has these fields:
 | F48 | Example 5.9(1) | Narrower | Hiding's; structural maximality | Classes | Lean; Exh_P(Ψ) by hand | Example |
 | F49 | Remark 5.25 | Same | Hiding's | Sets | Lean | Remark |
 | F50 | Proposition 5.19 | More general | Hiding's; structural maximality | Sets and counts | Lean | Core theorem |
-| C1 | Design note §4.2, item 1 | New | Closure and structural maximality | Sets and counts | Lean; two cases by hand | The account of loss |
+| C1 | Design note §4.2, item 1 | New | Closure and structural maximality | Sets and counts | Lean | The account of loss |
 | C2 | Design note §4.2, item 2 | New | Closure | Sets; counts | Lean | Core theorem |
 | C3 | Design note §4.2, item 3 | New | Closure | Counts and tests | Lean | Core theorem, in the hiding setting |
 | C4 | Design note §4.2, item 4 | New | Closure | ⊥R | Lean | Counterexample |
@@ -101,7 +101,6 @@ Each entry has these fields:
 - **F9 and F13.** That every class of the loop is a cycle. The automorphisms of the cycles of Example 3.6, whose instances are of another clause (the proof for the loop carries over unchanged).
 - **F15.** The other multiplicities of Example 3.6, such as [a, a, d], and U ≃_E S there.
 - **F30.** The located corollaries of F28 and F29.
-- **C1.** Consumption and drop-out under closure are computed by hand only.
 - **C5.** Maestracci's first law in the order e then b, and the identification with his multisets.
 - **C6.** ES2022's Theorem 4.31 itself.
 
@@ -256,11 +255,11 @@ For the rewrite. None of these affects a result.
   - ℬ: `ES2022.DropOut.not_theorem520`, `not_theorem6943`, for every reading; `Examples.DropOut.bracketings_differ`, `not_sameResolvents`.
   - Rows 1 and 3: `Examples.Irredundance.SeparatedFailsOnCounts.row` and `FindsPartnersFailsByDropOut.row`, each with every condition of Definition 4.3 checked.
 - **Hypotheses.** None beyond the paper's. The source premises are proved: the witnesses are ground, and the third party links nothing outside itself or is empty.
-- **Completion.** Structural maximality. Under closure only 𝒜′ is computed: on symbol c it still separates the bracketings on counts and not on sets (`Examples/ClosedCompetition`).
+- **Completion.** Structural maximality. Under closure, on symbol c, 𝒜′ still separates the bracketings on counts and not on sets (`Examples/ClosedCompetition`). The staging of Example 3.5(1), 𝒜's right bracketing without its third clause, keeps the resolvents and changes the counts (`Examples/ClosedConsumption`). ℬ's right bracketing, where drop-out occurs, gives the same resolvents and the same counts (`Examples/ClosedDropOut`).
 - **Observation.** 𝒜 and ℬ in both readings; 𝒜′ on counts only, since the two sides agree on sets.
 - **Compared with the paper.** More general. The row theorems check every condition, and the source refutations hold for op-closed selections, which implies they hold as printed (`ES2022.Theorem520.opClosed`).
 - **Evidence.** Lean. The readings of ES2022's Definition 3.15 and the thesis's §64.7 are by hand: walks with at least one edge, with the n-ary set computed inside the union.
-- **For the rewrite.** Counterexamples to associativity: consumption, competition and drop-out. The source statements go to the audit appendix. Under closure only 𝒜′ is computed in Lean. By hand, the drop-out of ℬ disappears under closure, and the consumption of Example 3.5(1) becomes competition (C1). Lean witnesses would let the paper present consumption and drop-out as effects of structural maximality.
+- **For the rewrite.** Counterexamples to associativity: consumption, competition and drop-out. The source statements go to the audit appendix. Under closure the drop-out of ℬ disappears, and the consumption of Example 3.5(1) becomes competition, in Lean (C1), so the paper can present consumption and drop-out as effects of structural maximality.
 
 #### F11. Consumption refutes ES2022's Lemma 3.17
 - **Paper.** [+c] ⊎ [−c] against [−c] refutes ES2022's Lemma 3.17 (Section 3.2, Table 2). Example 3.5(1): S = {[ ], [−c]}, while U = {[ ]}, from two classes.
@@ -795,19 +794,22 @@ The paper states none of these. They come from the design note's §4.2. Each ent
   - Closure's requirement depends only on symbols, and it survives staging.
   - Structural maximality's requirement is recomputed on resolvents, and it shrinks by instantiation, consumption and drop-out.
   - Competition remains under closure.
-- **In the paper.** Fact 2.10 is the requirement form, and Examples 3.4 and 3.5 show the mechanisms under structural maximality. Section 7.1 describes Maestracci's saturation, which is closure.
+  - So under closure staging adds no resolvent. It loses by competition, and by stranding: a clause of the first part whose selected literals have all their partners in the second part occurs in no class of the first stage.
+- **In the paper.** Fact 2.10 is the requirement form, and Examples 3.4 and 3.5 show the mechanisms under structural maximality. Section 7.1 describes Maestracci's saturation, which is closure. The paper has no example of stranding.
 - **Lean.**
   - `Completion.Requires`; `Interaction.accepted_maximal_of_closed` and `complete_maximal_iff`.
   - Instantiation: `Examples.Eligibility` gives 1 direct class against 3 staged under structural maximality, and 1 against 1 under closure.
   - Competition under closure: `Examples/ClosedCompetition`, on counts (4 classes against 2) and on sets.
+  - Under closure staging adds no resolvent, with no premise: `Staging.exists_variant_direct_closed`.
+  - Consumption under closure, Ψ = [+c] ⊎ [−c] first, then Ψ′ = [−c], with c selected: the same resolvents, {[ ]}, and not the same counts, 1 staged class against 2 direct (`Examples.Consumed.closed_sameResolvents`, `closed_not_sameCounts`).
+  - Drop-out under closure, Ψ = K ⊎ G first on {c}, then Ψ′ = [−e] on {c, e}: both sides are {G}, on sets and on counts (`Examples.DropOut.closed_sameResolvents`, `closed_sameCounts`); on every symbol both sides are empty (`allClosed_sameCounts`).
+  - Stranding, Ψ = [+c] first, then Ψ′ = [−c], with c selected: under closure the staged execution is empty and the direct one is {[ ]} (`Examples.Stranding.closed_not_sameResolvents`); under structural maximality on every symbol both have the one class [ ] (`maximal_sameResolvents`, `maximal_sameCounts`).
 - **Hypotheses.** None.
 - **Completion.** Closure, and structural maximality.
 - **Observation.** Acceptance, lists of classes, sets and counts.
 - **Compared with the paper.** New, apart from Fact 2.10.
-- **Evidence.** Lean, except two hand computations; consumption and drop-out under closure are not computed in Lean.
-  - Drop-out, Ψ = K ⊎ G first on {c}, then Ψ′ = [−e] on {c, e}: K occurs in no interaction (F35), and −e must be linked but has no partner other than K's +e, so both sides are {G}. On every symbol both sides are empty, since the literals of G must be linked too.
-  - Consumption, Ψ = [+c] ⊎ [−c] first, then Ψ′ = [−c], with c selected: the direct execution has two classes, one for each −c linked to the +c, both with resolvent [ ]. The staged programme is [−c] ⊎ [ ], whose −c has no partner but must be linked, so the staged execution has the single class [ ]. The sets agree and the counts differ: consumption becomes competition.
-- **For the rewrite.** The account of information loss: which losses belong to structural maximality and which survive closure. Lean witnesses for consumption and drop-out under closure would complete it.
+- **Evidence.** Lean.
+- **For the rewrite.** The account of information loss: lost eligibility belongs to structural maximality, competition survives closure, and stranding is closure's own loss.
 
 #### C2. Closure composes
 - **Design note.** §4.2, item 2: staging by symbols holds with no premise, and staging by parts holds when the symbols executed first are private, on sets of resolvents.
@@ -816,7 +818,7 @@ The paper states none of these. They come from the design note's §4.2. Each ent
   - `Staging.sameResolvents_twoStages_closed`: Ex_B(Ex_A Φ) ≃_E Ex_{A∪B} Φ, with no hypothesis.
   - `sameCounts_twoStages_closed`: the same on counts, under `RigidSecondStage`.
   - `sameResolvents_closed`: staging by parts, under `Private Ψ' A`.
-- **Hypotheses.** Staging by parts needs `Private Ψ' A`: no literal of Ψ′ has a symbol of A. When both stages execute the same symbols, this leaves Ψ′ no literal to link, so its content is in a first stage on fewer symbols than the second.
+- **Hypotheses.** Staging by parts needs `Private Ψ' A`: no literal of Ψ′ has a symbol of A. When both stages execute the same symbols, this leaves Ψ′ no literal to link, so its content is in a first stage on fewer symbols than the second. Without privacy half of it holds: staging adds no resolvent (`Staging.exists_variant_direct_closed`, C1).
 - **Completion.** Closure.
 - **Observation.** Sets of resolvents, and counts under rigidity.
 - **Compared with the paper.** New. Against Maestracci's laws as the paper reports them: the first law is more general (the stages need not be disjoint), and the second is narrower (`Private` is stronger than "no edge of colour in C between Φ and Φ′").
