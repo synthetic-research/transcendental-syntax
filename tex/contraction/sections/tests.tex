@@ -1,0 +1,133 @@
+% ===========================================================================
+\section{Tests as conditions on one measurement}\label{sec:tests}
+% ===========================================================================
+
+Transcendental syntax builds logic from tests: a programme is tested by
+executing it against another, and types are sets of programmes closed under
+passing the same tests \cite{Girard2017TS1,EngSeiller2022}. Eng and Seiller
+define three tests, which they call orthogonalities
+\cite[Def.~5.1]{EngSeiller2022}, and the first paper reads them on counts:
+for a programme $P$ and a test $T$, executed together on $A$
+\cite[Def.~4.3]{CIL},
+\begin{leftdisplay}
+&T \perp^{\mathrm{fin}} P &&\iff \text{the execution has finitely many
+  classes},\\
+&T \perp^{1} P &&\iff \text{it has exactly one class},\\
+&T \perp^{R} P &&\iff \text{it has exactly one class, whose resolvent}\\
+& && \phantom{\iff{}} \text{is a variant of the roots}.
+\end{leftdisplay}
+The \emph{roots} of a family are the configuration of all the terms of its
+clauses, with different clauses renamed apart: the product of the
+configurations of terms of its clauses. This section shows that the three
+tests are conditions on hiding, the first two on a single number.
+
+\begin{definition}[Interaction measurement]\label{def:measurement}
+The \emph{interaction measurement} of programmes $S$ and $T$ on $A$ is
+\[
+  \Meas_A(S, T) := \aug\bigl(\Hid_A(S + T)\bigr)
+  = \log \aug\Bigl(\E_A\bigl[e^{S + T}\bigr]\Bigr) \in z\field[\![z]\!].
+\]
+\end{definition}
+
+The two expressions agree because the augmentation is an algebra
+homomorphism, so it commutes with the logarithm. By
+Theorem~\ref{thm:correspondence}, for families $P$ and $Q$,
+\[
+  \Meas_A(S_P, S_Q) = \sum_{[\Gamma]}
+    \frac{w(\Gamma) \, z^{\deg\Gamma}}{|\Aut\Gamma|},
+\]
+over the classes of connected, solvable, closed interactions of $P + Q$ on
+$A$: the total symmetry weight of the classes, whatever their residuals. With
+nonnegative real weights, $\Meas_A(S, T)(1) \in [0, \infty]$ is its value at
+$z = 1$ (Definition~\ref{def:augmentation}).
+
+\begin{lemma}[Free action]\label{lem:free-action}
+The automorphism group of a connected interaction acts freely on its
+instances. So $|\Aut\Gamma|$ is at most the number of instances of $\Gamma$
+of any one index.
+\end{lemma}
+% status: by hand, proof in the paper
+
+\begin{proof}
+An automorphism that fixes an instance fixes its positions, hence the links
+at that instance, hence the instances at their other ends. By connectedness
+it fixes every instance.
+\end{proof}
+
+\begin{proposition}[Tests as conditions on the measurement]\label{prop:tests}
+Let $P$ and $T$ be finite families with degrees and weights $1$, executed
+together on $A$, and write $\Meas := \Meas_A(S_P, S_T)(1)$. Then
+\begin{leftdisplay}
+&T \perp^{\mathrm{fin}} P &&\iff \Meas < \infty,\\
+&T \perp^{1} P &&\iff \Meas = 1,\\
+&T \perp^{R} P &&\iff \Hid_A(S_P + S_T)(1) = \text{the roots of } P + T,
+\end{leftdisplay}
+where $\Hid_A(S)(1)$ is evaluated at $z = 1$ coefficientwise.
+\end{proposition}
+% status: by hand, from Theorem thm:correspondence and the first paper's
+% Fact 2.16 (Lean, F34), proof in the paper
+
+\begin{proof}
+If the execution has finitely many classes, each is a tree
+\cite[Fact~2.16]{CIL}, hence rigid (proof of
+Corollary~\ref{cor:staging-counts}), and $\Meas$ is the number of classes.
+If it has infinitely many, then either every class is a tree, and each of
+infinitely many classes contributes $1$; or a class $\Gamma$ has a link on a
+cycle. In the second case its covers of each degree $d$ are classes
+\cite[Fact~2.16]{CIL}, with $d \, |V_\Gamma|$ instances, so of symmetry
+weight at least $1/(d \, |V_\Gamma|)$ by Lemma~\ref{lem:free-action}, and
+$\sum_d 1/(d \, |V_\Gamma|) = \infty$. Either way $\Meas = \infty$. This
+proves the first equivalence. For the second: one class is a rigid tree, so
+$\Meas = 1$; conversely, $\Meas = 1$ is finite, so the classes are finitely
+many rigid trees, and there is one. For the third: if $\Hid_A(S_P +
+S_T)(1)$ is the roots, with coefficient $1$, then $\Meas = 1$, so there is
+one class, and its residual is the roots; the converse is clear.
+\end{proof}
+
+The first two tests thus ask whether one number is finite, or equal to $1$.
+The third asks for the residual too: it is a condition on $\Hid_A$, not only
+on its augmentation. Read on sets, the tests concern the configurations with
+a nonzero coefficient rather than a number. In Girard's geometry of
+interaction and Seiller's interaction graphs, orthogonality is a third
+condition on the measurement, that it be neither $0$ nor $\infty$
+\cite{Girard2011GoI5,Seiller2012IGM}; Section~\ref{sec:goi} identifies
+their measurement with the coefficient of the empty configuration.
+
+Staging gives the tests against a staged programme without any condition on
+symmetries.
+
+\begin{corollary}[Tests after staging]\label{cor:tests-staging}
+If no literal of $T$ has its symbol in $A$, then
+\[
+  \Meas_B\bigl(\Hid_A(S), T\bigr) = \Meas_{A \cup B}(S, T).
+\]
+In particular, with the notation of Proposition~\ref{prop:tests},
+$T \perp^{\mathrm{fin}} P$ on $A \cup B$ exactly when
+$\Meas_B(\Hid_A(S_P), S_T)(1)$ is finite, and $T \perp^1 P$ exactly when it
+is $1$.
+\end{corollary}
+% status: by hand, from Corollary cor:staging
+
+\begin{proof}
+Apply the augmentation to Corollary~\ref{cor:staging}.
+\end{proof}
+
+The first paper proves the corresponding equivalences on counts, for
+$A \subseteq B$, with the staged programme counted with weight $1$ on each
+class \cite[Cor.~4.4]{CIL}. Here the staged programme keeps its symmetry
+weights, and the identity holds for every $A$ and $B$, before any test is
+applied.
+
+\begin{remark}[Side by side]\label{rem:side-by-side}
+If the pairs $(S_1, T_1)$ and $(S_2, T_2)$ have their literals on disjoint
+sets $A_1$ and $A_2$, then by Corollary~\ref{cor:independent}
+\[
+  \Meas_{A_1 \cup A_2}(S_1 + S_2, T_1 + T_2)
+  = \Meas_{A_1}(S_1, T_1) + \Meas_{A_2}(S_2, T_2).
+\]
+Finiteness survives placing two independent tests side by side, and
+uniqueness does not: $1 + 1 = 2$. In linear logic, placing two proofs side
+by side is the mix rule; the measurement suggests why $\perp^{\mathrm{fin}}$
+is compatible with it and $\perp^1$ is not. This is a reading, which we do
+not develop.
+\end{remark}

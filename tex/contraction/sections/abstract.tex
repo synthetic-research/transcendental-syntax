@@ -1,0 +1,32 @@
+\begin{abstract}
+\noindent
+Transcendental syntax executes a programme by joining literals of opposite
+signs and solving the equations between their arguments by unification. A
+previous paper showed that executing in two stages loses information when
+the results are counted: an interaction with symmetries counts once,
+whatever its symmetries. We show that weighting each interaction by the
+inverse of the order of its automorphism group removes this loss, and makes
+execution algebraic. In the commutative algebra spanned by lists of terms
+and literals up to renaming and permutation, the weighted execution of a
+programme $S$ on a set of symbols $A$ is
+\[
+  \Hid_A(S) = \log \cp_A \, e^{\D_A} e^S ,
+\]
+where the contraction operator $\D_A$ removes one pair of literals and
+applies their principal unifier, in every possible way, and $\cp_A$ keeps
+the lists with no literal on $A$. The contraction operator has order two;
+its bracket is binary resolution, which we call fusion; and execution solves
+a flow equation whose two terms are contraction and fusion. The map
+$\cp_A e^{\D_A}$ is a conditional expectation, and its tower property is
+staging: executing $A$ and then $B$ is executing $A \cup B$, with no
+hypothesis on symmetries. The weights are forced: among weights that depend
+only on the shape of an interaction and are $1$ on interactions without
+symmetries, they are the only ones for which a clause listed twice, with
+weights $a$ and $b$, counts as that clause listed once with weight $a + b$.
+Without variables, the
+formula is Wick's theorem. For lists of two literals, the coefficient of the
+empty list is $-\log\det(1 - M)$, the measurement of Girard's geometry of
+interaction, and the execution, associativity and trefoil property of
+Seiller's interaction graphs follow from staging. The orthogonality tests of
+transcendental syntax become conditions on a single number.
+\end{abstract}

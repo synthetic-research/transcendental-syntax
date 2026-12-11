@@ -1,0 +1,116 @@
+% ===========================================================================
+\section{The configuration algebra}\label{sec:algebra}
+% ===========================================================================
+
+Configurations multiply. Taking their linear combinations gives an algebra
+in which a programme is a single element, and in which every later operation
+of the paper is defined. Fix a field $\field$ of characteristic $0$, for the
+weights; to evaluate, take $\field = \mathbb{R}$.
+
+\begin{definition}[Configuration algebra]\label{def:algebra}
+The \emph{configuration algebra} $\Alg$ is the vector space over $\field$
+with basis the configurations, with the product of configurations extended
+bilinearly and the unit $[\,]$.
+\end{definition}
+
+\begin{proposition}[A polynomial algebra]\label{prop:polynomial}
+$\Alg$ is a commutative $\field$-algebra, and it is the polynomial algebra on
+the connected configurations: the monomials
+$C_1^{k_1} \cdots C_m^{k_m}$ in distinct connected configurations $C_j$ are
+exactly the configurations, each once.
+\end{proposition}
+% status: by hand, proof in the paper
+
+\begin{proof}
+The product of configurations is associative and commutative with unit
+$[\,]$ (Definition~\ref{def:configuration}). By
+Lemma~\ref{lem:factorisation}, every configuration is a monomial in
+connected configurations, and in only one way.
+\end{proof}
+
+The algebra forgets which literals were written in one list when they share
+no variable: $[\sy a^+, \sy b^+] = [\sy a^+] \, [\sy b^+]$. It does not
+forget how a programme groups them, because a programme records its clauses
+separately, with a grading that counts their uses.
+
+\begin{definition}[Series and programmes]\label{def:series}
+$\series{\Alg}$ is the algebra of formal series $F = \sum_{n \ge 0} F_n z^n$
+with $F_n \in \Alg$, and $z\series{\Alg}$ those with $F_0 = 0$. For
+$F, G \in z\series{\Alg}$,
+\[
+  e^F := \sum_{k \ge 0} \frac{F^k}{k!}, \qquad
+  \log(1 + G) := \sum_{k \ge 1} \frac{(-1)^{k+1}}{k} G^k,
+\]
+where in degree $n$ only $k \le n$ contribute. A \emph{programme} is an
+element $S \in z\series{\Alg}$. Writing
+\[
+  S = \sum_{n \ge 1} \sum_{C} s_{n, C} \, z^n C,
+\]
+its \emph{clauses} are the pairs $(n, C)$ with $s_{n, C} \ne 0$: the
+configuration $C$ with \emph{degree} $n$ and \emph{weight} $s_{n, C}$. A
+\emph{finite programme} is $S = \sum_{i \in I} w_i \, z \, C_i$ for a finite
+family of configurations $C_i$ and weights $w_i$; it has \emph{unit weights}
+when every $w_i$ is $1$.
+\end{definition}
+
+The variable $z$ counts uses of clauses: a term of degree $n$ of a series
+built from $S$ uses $n$ clauses of degree one. A finite programme lists its
+clauses with their weights, and listing a configuration twice adds its
+weights: $z C + z C = 2 z C$. The first paper's programmes are families
+indexed by any set \cite[Def.~2.5]{CIL}; Corollary~\ref{cor:linearity}
+shows that, with the weights of this paper, an execution depends only on the
+element of $z\series{\Alg}$ that a family defines. Clauses of higher degree
+arise when the output of one execution is fed to another.
+
+The exponential and the logarithm are inverse bijections between
+$z\series{\Alg}$ and $1 + z\series{\Alg}$, with $e^{F + G} = e^F e^G$, and
+they commute with every algebra homomorphism applied coefficientwise: in
+each degree these are identities between polynomials.
+
+\begin{definition}[Closure projection]\label{def:closure}
+A configuration is \emph{$A$-free} when none of its literals has its symbol
+in $A$. The \emph{$A$-free subalgebra} $\Free{A}$ is spanned by the $A$-free
+configurations, and $\Ideal{A}$ by the others, so that
+$\Alg = \Free{A} \oplus \Ideal{A}$. The \emph{closure projection} $\cp_A$ is
+the projection onto $\Free{A}$ along $\Ideal{A}$:
+\[
+  \cp_A C := \begin{cases} C & C \text{ is } A\text{-free},\\
+  0 & \text{otherwise}. \end{cases}
+\]
+\end{definition}
+
+\begin{proposition}[Closure is a homomorphism]\label{prop:closure}
+$\Free{A}$ is a subalgebra and $\Ideal{A}$ an ideal of $\Alg$; the closure
+projection is an idempotent algebra homomorphism onto $\Free{A}$, and
+\[
+  \cp_A \cp_B = \cp_{A \cup B}.
+\]
+\end{proposition}
+% status: by hand, proof in the paper
+
+\begin{proof}
+A product $C D$ is $A$-free exactly when both $C$ and $D$ are.
+\end{proof}
+
+The closure projection sets the literals on $A$ to zero: in the ground case
+it evaluates the corresponding indeterminates at $0$
+(Section~\ref{sec:goi}). It is the first paper's closure
+\cite[Def.~2.8]{CIL}, which accepts an interaction when it links every
+literal with symbol in $A$: since a substitution keeps the symbols of
+literals, a residual is $A$-free exactly when every literal on $A$ was in a
+pair. The other completion of the first paper, structural maximality, which
+is the saturation of Eng and Seiller \cite[Fact~2.9]{CIL}, requires a
+literal to be linked when it has a partner \emph{in the programme}. That
+requirement is not a property of a configuration, so it defines no operator
+on $\Alg$; Section~\ref{sec:comparison} returns to this.
+
+\begin{definition}[Augmentation]\label{def:augmentation}
+The \emph{augmentation} $\aug \colon \Alg \to \field$ is the linear map with
+$\aug(C) := 1$ for every configuration $C$, applied coefficientwise on
+$\series{\Alg}$. For $F \in \series{\Alg}$ with nonnegative real
+coefficients, $\aug(F)(1) := \sum_n \aug(F_n) \in [0, \infty]$.
+\end{definition}
+
+The augmentation is an algebra homomorphism, since $\aug(C D) = 1 =
+\aug(C)\aug(D)$. It counts: applied to an execution it gives the total
+weight of the interactions, whatever their residuals.

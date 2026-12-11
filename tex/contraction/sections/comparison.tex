@@ -1,0 +1,70 @@
+% ===========================================================================
+\section{What the weights change}\label{sec:comparison}
+% ===========================================================================
+
+The first paper names four mechanisms by which staging discards information,
+and gives a smallest witness of each \cite[Table~1]{CIL}. The weights of this
+paper remove one of them, and the algebra explains why they cannot remove
+the others.
+
+\paragraph{Witness symmetry is removed.}
+Hiding in stages loses the automorphisms of the hidden classes: a staged
+programme records the residual of a class, not how the class could be turned
+round. The first paper excludes this by a rigidity condition, and leaves open
+what data about symmetries would repair the counts
+\cite[\S8.6]{CIL}. For the weighted counts, the answer is a single number per
+class: its symmetry weight, carried as the coefficient of its residual
+(Theorem~\ref{thm:weighted-staging}, Example~\ref{ex:witness}). The counts
+themselves, which give every class the weight $1$, cannot be repaired by
+weights at all (Proposition~\ref{prop:forced}); repairing them needs more
+than a number per class, such as the action of each automorphism group on
+the unlinked occurrences, which the first paper suggests.
+
+\paragraph{Competition and stranding remain.}
+Executing a part of a programme first can lose the partners that a literal
+would have had in the rest. With weights:
+\begin{leftdisplay}
+&\text{competition:} && S = w_1 z [\sy c^+] + w_2 z [\sy c^-], \quad
+  T = w_3 z [\sy c^-] + w_4 z [\sy c^+],\\
+& && \Hid_{\sy c}(\Hid_{\sy c}(S) + T) = (w_1 w_2 + w_3 w_4) z^2,\\
+& && \Hid_{\sy c}(S + T) = (w_1 + w_4)(w_2 + w_3) z^2;\\
+&\text{stranding:} && S = w_1 z [\sy c^+], \quad T = w_2 z [\sy c^-],\\
+& && \Hid_{\sy c}(\Hid_{\sy c}(S) + T) = 0, \quad
+  \Hid_{\sy c}(S + T) = w_1 w_2 z^2.
+\end{leftdisplay}
+The algebra locates the failure: Theorem~\ref{thm:tower}(2) moves only an
+$A$-free factor out of the expectation, and $\E_A[F G]$ differs from
+$\E_A[F] \, G$ as soon as $G$ has literals on $A$, through the pairs between
+$F$ and $G$. This is the first paper's condition \cond{private}, and the
+weights do not weaken it.
+
+\paragraph{Lost eligibility is outside the algebra.}
+The first paper's other completion, structural maximality, which is the
+saturation of Eng and Seiller, requires a literal to be linked when it has a
+partner in the programme. Whether a literal must be linked then depends on
+the rest of the programme, not on the configuration it sits in, so no
+projection of $\Alg$ expresses it (Section~\ref{sec:algebra}), and nothing
+in this paper applies to it. The mechanism that the first paper finds only
+under structural maximality, lost eligibility, is therefore out of reach
+here, as are its Sections~5 to~7: composition under structural maximality,
+its hiding with labels and support, and the limits of reconstruction, which
+are proved under structural maximality.
+
+\paragraph{What is proved where.}
+The first paper's results under closure are proved in Lean
+\cite{TSRepo}; this paper's are proved by hand, except staged unification,
+which is the first paper's Lean result
+(Fact~\ref{fact:staged}). Appendix~\ref{app:checks} computes both sides of
+the main identities on examples. The two papers meet at the results on
+sets and on rigid classes (Corollaries~\ref{cor:staging-sets}
+and~\ref{cor:staging-counts}).
+
+\paragraph{One table.}
+Read against the first paper's Table~1, the weights merge two of its
+columns. There, staging on sets and staging on counts have different
+hypotheses: \cond{private} for sets, and \cond{private} with \cond{rigid}
+for counts. Here, weighted staging has the hypotheses of staging on sets,
+because the weights make counting an algebra homomorphism: the augmentation
+of hiding is the logarithm of the augmentation of an expectation, and
+expectations stage. This is a reading of
+Theorem~\ref{thm:weighted-staging}, not a further result.

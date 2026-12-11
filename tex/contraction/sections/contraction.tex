@@ -1,0 +1,181 @@
+% ===========================================================================
+\section{Contraction and fusion}\label{sec:contraction}
+% ===========================================================================
+
+One operator does all the work of execution: it removes one pair of literals
+with opposite signs and applies their principal unifier, in every possible
+way. We call it contraction, as in tensor calculus and in Wick's theorem,
+where two indices or two fields are paired and removed. It is not the
+structural rule of linear logic that bears the same name.
+
+\begin{definition}[Contraction operator]\label{def:contraction}
+For a set of symbols $A$ and a configuration $C$, the \emph{contraction
+operator} sums the contractions of $C$ along its solvable pairs on $A$, in a
+representative:
+\[
+  \D_A C := \sum_{P \text{ solvable pair on } A} \ctr{C}{P}.
+\]
+It extends linearly to $\Alg$ and coefficientwise to $\series{\Alg}$.
+\end{definition}
+
+The sum does not depend on the representative
+(Definition~\ref{def:matching}), so $\D_A$ is well defined, and
+\begin{leftdisplay}
+&\D_A 1 = 0, \quad \D_A C = 0 \text{ for } A\text{-free } C,
+  \qquad \D_\emptyset = 0,\\
+&\D_{A \cup B} = \D_A + \D_B \qquad (A \cap B = \emptyset).
+\end{leftdisplay}
+Each contraction removes two literals on $A$, so $\D_A^k C = 0$ once $2k$
+exceeds the number of literals on $A$ in $C$: the operator is locally
+nilpotent.
+
+\begin{example}[Contractions]\label{ex:contractions}
+With constants $\sy a$ and $\sy c$:
+\begin{leftdisplay}
+\D_{\sy b} [\sy b^+, \sy b^-, \sy e^+] &= [\sy e^+],\\
+\D_{\sy b} [\sy b^+(x), \sy b^-(y), \sy d(x, y)] &= [\sy d(x, x)]
+  \qquad \text{by } y \mapsto x,\\
+\D_{\sy c} [\sy c^+(x), \sy c^-(\sy f(x))] &= 0
+  \qquad \text{since } x \eqd \sy f(x) \text{ has no unifier},\\
+\D_{\sy c} \bigl([\sy c^+(x)] \, [\sy c^-(\sy f(x))]\bigr) &= [\,]
+  \qquad \text{by } x \mapsto \sy f(y),\\
+\D_{\sy b} \bigl([\sy b^+, \sy b^-, \sy e^+]^2\bigr) &=
+  4 \, [\sy b^+, \sy b^-, \sy e^+, \sy e^+].
+\end{leftdisplay}
+In the last line the four pairs are the two inside the factors and the two
+that join them.
+\end{example}
+
+A pair inside a connected configuration contracts it; a pair whose ends lie
+in two factors of a product joins them. The second kind deserves its own
+name.
+
+\begin{definition}[Fusion bracket]\label{def:fusion}
+The \emph{fusion bracket} of $F, G \in \series{\Alg}$ is
+\[
+  \fus{F}{G}_A := \D_A(F G) - \D_A(F) \, G - F \, \D_A(G).
+\]
+\end{definition}
+
+\begin{proposition}[Fusion is binary resolution]\label{prop:fusion}
+For configurations $C$ and $D$, $\fus{C}{D}_A$ is the sum of
+$\ctr{(C D)}{P}$ over the solvable pairs $P$ on $A$ of $C D$ with one end in
+$C$ and the other in $D$. Each term is a binary resolvent of $C$ and $D$ in
+the sense of Robinson \cite{Robinson1965}, without factoring.
+\end{proposition}
+% status: by hand, proof in the paper
+
+\begin{proof}
+The solvable pairs of $C D$ lie in $C$, in $D$, or across. A pair in $C$
+is solvable in $C D$ exactly when it is in $C$, and its contraction is
+$(\ctr{C}{P}) D$, by Lemma~\ref{lem:separate}; these terms make
+$\D_A(C) D$, and those in $D$ make $C \D_A(D)$. Resolution on the literals
+$f^+(t)$ of $C$ and $f^-(u)$ of $D$, renamed apart, removes them and applies
+a principal unifier of $t \eqd u$ to the rest \cite{Robinson1965}.
+\end{proof}
+
+\begin{proposition}[Contraction is of order two]\label{prop:order-two}
+\leavevmode
+\begin{enumerate}
+\item For configurations $C$, $D$ and $K$, the pairs of $C D K$ lie inside
+  one factor or join two, and
+  \begin{align*}
+    \D_A(C D K) &= \D_A(C) D K + C \D_A(D) K + C D \D_A(K)\\
+    &\quad + \fus{C}{D}_A K + \fus{C}{K}_A D + \fus{D}{K}_A C.
+  \end{align*}
+\item The fusion bracket is symmetric and a derivation in each argument:
+  for $F, G, K \in \series{\Alg}$,
+  \[
+    \fus{F}{G}_A = \fus{G}{F}_A, \qquad
+    \fus{F}{G K}_A = \fus{F}{G}_A K + G \fus{F}{K}_A.
+  \]
+\end{enumerate}
+So $\D_A$ is a differential operator of order at most two in
+Grothendieck's sense \cite[\S16.8]{EGAIV4}, with $\D_A(1) = 0$.
+\end{proposition}
+% status: by hand, proof in the paper
+
+\begin{proof}
+(1) The variables of $C$, $D$ and $K$ are apart. By
+Lemma~\ref{lem:separate}, a pair inside $C$ contracts $C D K$ to
+$(\ctr{C}{P}) D K$, and a pair with one end in $C$ and the other in $D$
+contracts it to $(\ctr{(C D)}{P}) K$; by Proposition~\ref{prop:fusion} the
+latter terms sum to $\fus{C}{D}_A K$. The other cases are the same.
+(2) Symmetry is clear. By~(1), and by Proposition~\ref{prop:fusion} for
+the two factors $D$ and $K$,
+\begin{align*}
+  \fus{C}{D K}_A &= \D_A(C D K) - \D_A(C) D K - C \D_A(D K)\\
+  &= \D_A(C) D K + C \D_A(D) K + C D \D_A(K)\\
+  &\quad + \fus{C}{D}_A K + \fus{C}{K}_A D + \fus{D}{K}_A C\\
+  &\quad - \D_A(C) D K
+    - C \bigl(\D_A(D) K + D \D_A(K) + \fus{D}{K}_A\bigr)\\
+  &= \fus{C}{D}_A K + D \fus{C}{K}_A.
+\end{align*}
+Both sides are bilinear and continuous, which gives~(2). A linear operator
+$\D$ with $\D(1) = 0$ is of order at most two exactly when its bracket is a
+derivation in each argument, which is~(2).
+\end{proof}
+
+\begin{proposition}[Laws of contraction]\label{prop:laws}
+For sets of symbols $A$ and $B$, and $F, G \in \series{\Alg}$:
+\begin{leftdisplay}
+&\textup{(1)} && \D_A \D_B = \D_B \D_A,\\
+&\textup{(2)} && \cp_A \D_B = \D_B \cp_A && \text{if } A \cap B =
+  \emptyset,\\
+&\textup{(3)} && \D_A(F G) = \D_A(F) \, G, \quad \fus{F}{G}_A = 0
+  && \text{if } G \in \series{\Free{A}}.
+\end{leftdisplay}
+\end{proposition}
+% status: by hand, proof in the paper
+
+\begin{proof}
+(1) Let $C$ be a configuration. By Lemma~\ref{lem:stages}, a pair $Q$ of
+$\ctr{C}{P}$ is a pair of $C$ disjoint from $P$, solvable in $\ctr{C}{P}$
+exactly when $\{P, Q\}$ is solvable in $C$, and then
+$\ctr{(\ctr{C}{P})}{Q} = \ctr{C}{\{P, Q\}}$. So
+\[
+  \D_B \D_A C = \sum_{(P, Q)} \ctr{C}{\{P, Q\}},
+\]
+over the ordered pairs with $P$ a pair on $A$, $Q$ a pair on $B$, $P \cap Q
+= \emptyset$ and $\{P, Q\}$ solvable. The same set of terms gives
+$\D_A \D_B C$. (2) A contraction on $B$ removes two literals with symbol in
+$B$ and substitutes into arguments; it keeps every literal with symbol in
+$A$, and creates none. So $\D_B$ maps $A$-free configurations to
+combinations of $A$-free ones, and the others to combinations of others.
+(3) For configurations $C$ and $A$-free $G$, every pair on $A$ of $C G$
+lies in $C$, and contracts $C G$ to $(\ctr{C}{P}) G$, by
+Lemma~\ref{lem:separate}.
+\end{proof}
+
+The factorials of the exponential count orders of contraction, and nothing
+else.
+
+\begin{proposition}[Matching identity]\label{prop:matching}
+For a configuration $C$ and $k \ge 0$, and hence in total,
+\begin{leftdisplay}
+\frac{\D_A^k}{k!} C &= \sum_{\substack{M \text{ solvable matching on } A\\
+  |M| = k}} \ctr{C}{M},\\
+e^{\D_A} C &= \sum_{M \text{ solvable matching on } A} \ctr{C}{M}.
+\end{leftdisplay}
+\end{proposition}
+% status: by hand, proof in the paper; computed, check C3 of Appendix A
+
+\begin{proof}
+By induction on $k$, with Lemma~\ref{lem:stages} at each step, $\D_A^k C$ is
+the sum of $\ctr{C}{\{P_1, \dots, P_k\}}$ over the sequences of pairwise
+disjoint pairs on $A$ of $C$ whose set is solvable: $P_j$ is a solvable pair
+of the configuration reached after $P_1, \dots, P_{j-1}$ exactly when it is a
+pair of $C$ disjoint from them and $\{P_1, \dots, P_j\}$ is solvable. A
+solvable matching with $k$ pairs arises from each of its $k!$ orderings,
+since every subset of a solvable matching is solvable.
+\end{proof}
+
+\begin{example}[Two copies]\label{ex:two-copies}
+For $C = [\sy b^+, \sy b^-]^2$ the solvable matchings on $\sy b$ are the
+empty one, four single pairs, and two perfect matchings, so
+\[
+  e^{\D_{\sy b}} C = C + 4 \, [\sy b^+, \sy b^-] + 2 \, [\,],
+\]
+in agreement with $\D_{\sy b} C = 4 \, [\sy b^+, \sy b^-]$ and
+$\D_{\sy b}^2 C / 2! = 4 \, [\,] / 2$.
+\end{example}

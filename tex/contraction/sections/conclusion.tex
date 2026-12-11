@@ -1,0 +1,48 @@
+% ===========================================================================
+\section{Conclusion}\label{sec:conclusion}
+% ===========================================================================
+
+Execution in transcendental syntax under closure is an algebra of
+contraction. One operator removes a pair of literals and applies their
+principal unifier. Its exponential, followed by the closure projection, is a
+conditional expectation, and execution is the logarithm of the expectation of
+the exponential of the programme. Each notion of the calculus is then an
+operation of the algebra:
+\begin{itemize}
+\item a clause is a basis element and a programme a sum;
+\item copies are powers, and the factorials of the exponential count them;
+\item an interaction is a term of $e^{\D_A}$ applied to copies, and an
+  unsolvable one gives no term;
+\item closure is a projection, and keeping the connected interactions is
+  the logarithm;
+\item fusion is the bracket of the contraction operator;
+\item staging is the tower property of conditional expectations;
+\item a test is a condition on the augmentation of hiding.
+\end{itemize}
+The price is that interactions count with their symmetry weights. These
+weights are not a convention: they are what counting up to isomorphism
+means, they are forced by linearity, and with them staging needs no
+hypothesis on symmetries.
+
+Several questions remain open.
+\begin{itemize}
+\item \emph{Counts.} The weights repair weighted counts, not counts. Whether
+  counts of classes can be staged with more data than one number per class,
+  such as the action of each automorphism group on the unlinked occurrences,
+  is the first paper's open problem, unchanged.
+\item \emph{Structural maximality.} Its requirement depends on the
+  programme, so it defines no projection of $\Alg$. An algebraic account of
+  it would need an operator that sees the programme, and we do not know one.
+\item \emph{Lean.} The algebra, contraction, tidy unifiers and the two
+  counting lemmas of Section~\ref{sec:correspondence} are not yet formalised;
+  the first paper's library proves staged unification, on which they rest.
+\item \emph{Numbers.} All identities are between formal series. With real
+  weights and $z = 1$ they hold coefficientwise in $[0, \infty]$, but
+  identities that apply the exponential or the logarithm to numbers need
+  convergence, which we have not studied.
+\item \emph{Logic.} Types in transcendental syntax are sets of programmes
+  closed under passing the same tests. Section~\ref{sec:tests} reduces the
+  tests to conditions on the interaction measurement; building the types of
+  linear logic from this measurement, as the geometry of interaction builds
+  them from its own, is the next step.
+\end{itemize}

@@ -1,0 +1,47 @@
+% Execution in Transcendental Syntax as an Algebra of Contraction. Draft,
+% started on 11 December 2026 on branch paper/contraction (issue #658 of the
+% repository). Working title.
+%
+% Conventions of this draft.
+% - It compiles with LuaLaTeX and BibTeX (fontspec, unicode-math, TeX Gyre
+%   Pagella and Pagella Math), as the first paper does. The files are plain
+%   ASCII.
+% - Names follow the categorical reframe of issue #658: where they collide
+%   with the names of Eng's thesis, of the repository or of the first paper,
+%   the new names win. The older names appear only in Table 1 and in
+%   quotations.
+% - After each theorem, proposition, lemma and corollary, a comment gives its
+%   status:
+%     % status: Lean <declarations at main ed7bbe78>
+%     % status: by hand, proof in the paper
+%     % status: computed, <check in Appendix A>
+%     % status: reading (an interpretation, not a theorem)
+% - The first paper is cited as \cite{CIL}, with its numbering at commit
+%   ff2495e9 of branch paper/compositionality.
+
+\input{preamble}
+
+\begin{document}
+\maketitle
+
+\input{sections/abstract}
+\input{sections/introduction}
+\input{sections/configurations}
+\input{sections/algebra}
+\input{sections/contraction}
+\input{sections/execution}
+\input{sections/correspondence}
+\input{sections/staging}
+\input{sections/goi}
+\input{sections/tests}
+\input{sections/comparison}
+\input{sections/related}
+\input{sections/conclusion}
+
+\bibliographystyle{plain}
+\bibliography{references}
+
+\appendix
+\input{sections/checks}
+
+\end{document}

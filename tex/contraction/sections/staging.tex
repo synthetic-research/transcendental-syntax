@@ -1,0 +1,304 @@
+% ===========================================================================
+\section{Staging in stellar resolution}\label{sec:staging}
+% ===========================================================================
+
+Corollary~\ref{cor:staging} says that hiding in two stages is hiding at once.
+Through the correspondence it becomes a statement about interactions, which
+we compare with the first paper's staging theorems. The comparison explains
+what the weights repair, and shows that no other weights would.
+
+\subsection{Weighted staging}
+
+Executing a family gives a family: one clause for each class of connected,
+solvable, closed interactions, with its residual as configuration.
+
+\begin{definition}[Staged family]\label{def:staged-family}
+The \emph{staged family} $\langle P \rangle_A$ of a family $P$ on $A$ has one
+index for each class $\kappa$ of connected, solvable, closed interactions of
+$P$ on $A$, with configuration $\res(\kappa)$, degree $\deg\kappa$ and
+weight $w(\kappa) / |\Aut\kappa|$. For two families, $P + Q$ is indexed by
+the disjoint union of their index sets.
+\end{definition}
+
+The staged family has finitely many indices of each degree, and it presents
+$\Ex_A(P) = \Hid_A(S_P)$, by Theorem~\ref{thm:correspondence}.
+
+\begin{theorem}[Weighted staging]\label{thm:weighted-staging}
+Let $P$ and $Q$ be families and $A$ and $B$ sets of symbols, and let no
+literal of $Q$ have its symbol in $A$. Then
+\[
+  \Ex_B\bigl(\langle P \rangle_A + Q\bigr) = \Ex_{A \cup B}(P + Q).
+\]
+In particular $\Ex_B(\langle P \rangle_A) = \Ex_{A \cup B}(P)$.
+\end{theorem}
+% status: by hand, from Theorem thm:correspondence and
+% Corollary cor:staging; computed, check C4 of Appendix A
+
+\begin{proof}
+By Theorem~\ref{thm:correspondence} three times and
+Corollary~\ref{cor:staging},
+\[
+  \Ex_B\bigl(\langle P \rangle_A + Q\bigr)
+  = \Hid_B\bigl(\Hid_A(S_P) + S_Q\bigr)
+  = \Hid_{A \cup B}(S_P + S_Q)
+  = \Ex_{A \cup B}(P + Q). \qedhere
+\]
+\end{proof}
+
+Read on interactions, the left side sums over the classes $\gamma$ of
+connected, solvable, closed interactions of the staged family with $Q$, and
+gives $\gamma$ the weight
+\[
+  \frac{1}{|\Aut\gamma|} \prod_{\text{instances of } \res(\kappa)}
+  \frac{w(\kappa)}{|\Aut\kappa|} \prod_{\text{instances of } Q_j} w_j,
+\]
+while the right side gives each class $\delta$ of $P + Q$ the weight
+$w(\delta) / |\Aut\delta|$. The theorem says that these weights have the same
+sum over the classes with a given degree and residual. The only hypothesis
+is that $Q$ has no literal on $A$, which is the first paper's condition
+\cond{private} \cite[Thm~4.1]{CIL}; Section~\ref{sec:comparison} explains
+why it cannot be dropped. Nothing is assumed about symmetries.
+
+\subsection{Sets and counts}
+
+The first paper proves staging under closure on sets, and on counts under a
+rigidity condition \cite[Thms~4.1 and~4.2]{CIL}.
+Theorem~\ref{thm:weighted-staging} gives back the results on sets, and the
+results on counts where the classes have no symmetries.
+
+\begin{corollary}[Staging on sets]\label{cor:staging-sets}
+Take $\field = \mathbb{R}$ and positive weights. The configurations with a
+nonzero coefficient in $\Ex_A(P)$ are the residuals of the connected,
+solvable, closed interactions of $P$ on $A$. Hence, on sets of residuals up
+to variants,
+\begin{leftdisplay}
+&\textup{(1)} && \text{executing } \langle P \rangle_A \text{ on } B
+  \text{ gives the residuals of } P \text{ on } A \cup B;\\
+&\textup{(2)} && \text{executing } \langle P \rangle_A + Q \text{ on } B
+  \text{ gives the residuals of } P + Q \text{ on } A \cup B,\\
+& && \text{when no literal of } Q \text{ has its symbol in } A.
+\end{leftdisplay}
+\end{corollary}
+% status: by hand, from Theorem thm:weighted-staging; the first paper's
+% Theorem 4.1(1),(2) is proved in Lean (Staging.sameResolvents_twoStages_closed,
+% Staging.sameResolvents_closed)
+
+\begin{proof}
+With positive weights, every coefficient of $\Ex_A(P)$ is a sum of positive
+terms, one for each class with that degree and residual. The set of residuals
+of a family does not depend on its weights, as long as they are positive, so
+the first paper's staged programme, with weight $1$ on each class, has the
+same residuals as $\langle P \rangle_A$. Apply
+Theorem~\ref{thm:weighted-staging}.
+\end{proof}
+
+For $A \subseteq B$ these are the first paper's Theorem~4.1(1) and~(2), which
+are proved in Lean \cite{TSRepo}; staging by parts here allows any $A$ and
+$B$. On counts, a class counts $1$ in the first paper and $1/|\Aut\kappa|$
+here, so the two agree when every class involved is \emph{rigid}: when its
+only automorphism is the identity.
+
+\begin{corollary}[Staging on counts]\label{cor:staging-counts}
+Take finite families with degrees and weights $1$, let no literal of $Q$
+have its symbol in $A$, and suppose that the staged execution of
+$\langle P \rangle_A + Q$ on $B$, or the direct execution of $P + Q$ on
+$A \cup B$, has finitely many classes. Then the two have the same number of
+classes with each residual, up to variants.
+\end{corollary}
+% status: by hand, from Theorem thm:weighted-staging and the first paper's
+% Fact 2.16 (Lean, F34); the first paper's Theorem 4.2(3) is proved in Lean
+
+\begin{proof}
+If the staged execution has finitely many classes, its terms occupy finitely
+many degrees, and so do those of the direct execution, by
+Theorem~\ref{thm:weighted-staging} and positivity; each degree holds
+finitely many classes. So the direct execution has finitely many classes.
+Then every direct class is a tree, with no cycle, loop or parallel links
+\cite[Fact~2.16]{CIL}. A staged class expands to a direct class by
+replacing each instance of $\res(\kappa)$ with a copy of $\kappa$
+\cite[Prop.~3.8]{CIL}, so each $\kappa$ that occurs is a connected part of a
+tree, hence a tree, and the staged class is the tree obtained by collapsing
+these parts, hence a tree. A tree is rigid: an automorphism fixes an instance
+or exchanges the two ends of a link, the second is impossible because the
+two ends would hold the same literal of the same clause, and the first fixes
+every instance, since positions are kept and the tree is connected
+\cite[proof of Thm~4.2]{CIL}. So every weight in
+Theorem~\ref{thm:weighted-staging} is $1$, and the identity counts classes.
+\end{proof}
+
+This is the first sentence of the first paper's Theorem~4.2(3). Its last
+sentence, that the counts also agree when $\langle P \rangle_A$ has finitely
+many classes, does not follow from the weighted identity alone, and we do not
+derive it here.
+
+\subsection{The witness, revisited}
+
+The first paper's smallest witness of lost counts \cite[Exs~3.7
+and~6.23]{CIL} is the programme
+\[
+  S := w z \, [\sy b^+, \sy b^-, \sy e^+] + w_{\sy a} z \, [\sy e^-, \sy a]
+    + w_{\sy d} z \, [\sy e^-, \sy d],
+\]
+hidden on $\{\sy b, \sy e\}$, first on $\sy b$ and then on $\sy e$.
+
+\begin{example}[Hiding twice]\label{ex:witness}
+By Example~\ref{ex:cycle} and Corollary~\ref{cor:independent},
+\[
+  \Hid_{\sy b}(S) = -\log\bigl(1 - w z \, [\sy e^+]\bigr)
+    + w_{\sy a} z \, [\sy e^-, \sy a] + w_{\sy d} z \, [\sy e^-, \sy d].
+\]
+In $e^{\Hid_{\sy b}(S)}$, the factor $(1 - w z [\sy e^+])^{-1}$ is
+$\sum_n (w z)^n [\sy e^+]^n$, and the $n$ literals $\sy e^+$ meet $p$ caps
+$[\sy e^-, \sy a]$ and $q$ caps $[\sy e^-, \sy d]$, with $p + q = n$, in
+$n!$ closed matchings. So
+\begin{align*}
+  \E_{\sy e}\bigl[e^{\Hid_{\sy b}(S)}\bigr]
+  &= \sum_n (w z)^n \bigl(w_{\sy a} z \, [\sy a]
+    + w_{\sy d} z \, [\sy d]\bigr)^n,\\
+  \Hid_{\{\sy b, \sy e\}}(S)
+  &= -\log\bigl(1 - w z^2 (w_{\sy a} [\sy a] + w_{\sy d} [\sy d])\bigr),
+\end{align*}
+by Corollary~\ref{cor:staging}. Take the residual
+$[\sy a, \sy d] = [\sy a] \, [\sy d]$, whose coefficient is
+$w^2 w_{\sy a} w_{\sy d} z^4$.
+\begin{leftdisplay}
+&\text{directly:} && \text{one class, a cycle of two copies capped}\\
+& && \text{by } \sy a \text{ and } \sy d, \text{ with weight } 1;\\
+&\text{in stages:} && \text{the } 2\text{-cycle on } \sy b, \text{ with
+  weight } \tfrac12 \text{ and residual } [\sy e^+, \sy e^+],\\
+& && \text{capped in two ways: two classes of weight } \tfrac12.
+\end{leftdisplay}
+The first paper counts one class against two. For $[\sy a, \sy a, \sy d]$,
+it counts one against three: the $3$-cycle has weight $\frac13$, and the
+place of the cap $\sy d$ on its residual $[\sy e^+, \sy e^+, \sy e^+]$ gives
+three classes, each of weight $\frac13$.
+\end{example}
+
+The first paper also adds the clause $[\sy b^+, \sy b^-]$, which makes
+every count infinite \cite[Ex.~6.23]{CIL}. The grading keeps the counts
+finite: add $w' z \, [\sy b^+, \sy b^-]$ and follow $[\sy a, \sy d]$ with
+$k$ copies of the new clause. Counting classes gives
+$2(\lfloor k/2 \rfloor + 1)$ in stages against $k + 1$ directly. With
+weights, the cycles through the two capped copies are determined by the
+numbers $g$ and $k - g$ of new copies on their two arcs. In stages, the $\lfloor k/2 \rfloor + 1$ cycles on $\sy b$ have weight
+$1$, except the one with $g = k/2$, whose rotation gives weight $\frac12$;
+their weights add up to $(k + 1)/2$, and each residual
+$[\sy e^+, \sy e^+]$ is capped in two ways, which gives $k + 1$. Directly,
+the $k + 1$ values of $g$ give $k + 1$ rigid classes. Both are coefficients
+of
+\[
+  \Hid_{\{\sy b, \sy e\}}(S + w' z \, [\sy b^+, \sy b^-])
+  = -\log\bigl(1 - w' z - w z^2 (w_{\sy a} [\sy a] + w_{\sy d} [\sy d])\bigr).
+\]
+
+\subsection{The weights are forced}
+
+Could other weights do the same? Weights that count every class once are
+not linear, as the smallest case shows. Hide the clause $w z [\sy b^+,
+\sy b^-]$ on $\sy b$, and give each class $\Gamma$ the weight
+$\varphi(\Gamma)$ in place of $1/|\Aut\Gamma|$. The $2$-cycle, of two copies
+joined in a ring, contributes $\varphi \, w^2 z^2$. Split the clause into two
+copies with weights $a$ and $b$, where $a + b = w$: the $2$-cycles are now
+two cycles on one copy, which contribute $\varphi \, (a^2 + b^2) z^2$, and a
+cycle through both copies, which is rigid and contributes $a b z^2$.
+Linearity asks for
+\[
+  \varphi \, (a + b)^2 = \varphi \, (a^2 + b^2) + a b,
+\]
+that is, $\varphi = \frac12$. In general, the weight of a class is forced by
+the same comparison, once the residuals are made to tell the classes apart.
+
+We say that two interactions $\Gamma$ of $P$ and $\Gamma'$ of $P'$ have the
+same \emph{shape} when a bijection $\beta$ between the indices they use and
+a bijection $\alpha \colon V_\Gamma \to V_{\Gamma'}$ with
+$\alpha(i, j) = (\beta(i), j')$ carry the links of $\Gamma$ onto those of
+$\Gamma'$, positions included. The shape forgets the terms of the clauses,
+and keeps which instances are copies of one clause and which positions are
+linked. The automorphisms of $\Gamma$ depend only on its shape, and so does
+the symmetry weight.
+
+\begin{proposition}[The weights are forced]\label{prop:forced}
+Let $\varphi$ be a function on interactions, with $\varphi(\Gamma) = 1$ when
+$\Aut\Gamma$ is trivial, and write $\Ex^\varphi_A$ for the weighted execution
+with $\varphi(\Gamma)$ in place of $1/|\Aut\Gamma|$.
+\begin{enumerate}
+\item Suppose that $\varphi$ depends only on the shape, and that for every
+  family, splitting an index into two, with the same configuration and degree
+  and weights $a$ and $b$, leaves $\Ex^\varphi_A$ unchanged when the original
+  weight is $a + b$. Then $\varphi(\Gamma) = 1/|\Aut\Gamma|$ for every
+  connected, solvable, closed interaction $\Gamma$.
+\item Suppose that staging holds with $\varphi$ for the witness with $m$
+  distinct caps:
+  \[
+    \Ex^\varphi_{\sy e}\bigl(\langle P \rangle^\varphi_{\sy b} + Q\bigr)
+    = \Ex^\varphi_{\{\sy b, \sy e\}}(P + Q),
+  \]
+  for $P = w z \, [\sy b^+, \sy b^-, \sy e^+]$ and
+  $Q = \sum_{i = 1}^m w_i z \, [\sy e^-, \sy a_i]$ with distinct constants
+  $\sy a_i$, where $\langle P \rangle^\varphi_{\sy b}$ is the staged family
+  with $\varphi(\kappa)$ in place of $1/|\Aut\kappa|$. Then $\varphi = 1/m$
+  on the $m$-cycle on $\sy b$, whose automorphism group is its rotation
+  group, of order $m$.
+\end{enumerate}
+\end{proposition}
+% status: by hand, proof in the paper; computed for small cases, check C7
+% of Appendix A
+
+\begin{proof}
+(1) Let $\Gamma$ be a connected, solvable, closed interaction of $P$ on $A$,
+using the indices $i \in J$, with $k_i$ instances of index $i$. We first
+build a family in which an interaction of the same shape is the only class
+with its residual. For each $i \in J$, with $L_i = [e_1, \dots, e_l]$, let
+$L^\sharp_i$ replace the argument of each literal $e_p = f^s(t)$, and each
+term $e_p$, by a variable $y_p$, and append the term
+$(\sy h_i, (y_1, (y_2, \dots (y_l, \nil))))$, where the $y_p$ are distinct
+variables and the $\sy h_i$ distinct new constants. Let $P^\sharp$ be the
+family of the $L^\sharp_i$, $i \in J$, with degrees $1$ and weights $w_i$.
+In an interaction of $P^\sharp$, the equations
+identify the variables $y_p$ of the two ends of each link and nothing else,
+so every interaction is solvable; and its residual determines its class,
+since the appended terms name the index of each instance and share a
+variable exactly at the two ends of each link. Taking the links of $\Gamma$
+gives an interaction $\Gamma^\sharp$ of $P^\sharp$ with the shape of
+$\Gamma$, connected and closed, and the only class with its residual $R$.
+
+Now split each index $i \in J$ into $k_i$ indices $(i, 1), \dots,
+(i, k_i)$ with weights $w_{i, 1}, \dots, w_{i, k_i}$, by repeated
+splitting. In each degree, both sides of the hypothesis are polynomials in
+the weights, equal for all values, hence equal as polynomials, since
+$\field$ is infinite. Compare the coefficients of $R$ and of the monomial
+$\prod_{i, j} w_{i, j}$. Before splitting, only the class of $\Gamma^\sharp$
+has the residual $R$, with the term
+$\varphi(\Gamma^\sharp) \prod_i w_i^{k_i}$, and the monomial has the
+coefficient $\prod_i k_i!$ in $\prod_i (w_{i, 1} + \dots + w_{i, k_i})^{k_i}$.
+After splitting, the classes with residual $R$ that use each new index once
+are the copies of $\Gamma^\sharp$ with their instances of index $i$ labelled
+bijectively by $(i, 1), \dots, (i, k_i)$, up to the action of
+$\Aut\Gamma^\sharp$ on labellings. This action is free, since an automorphism
+that fixes a labelling fixes every instance, so there are
+$\prod_i k_i! / |\Aut\Gamma^\sharp|$ such classes; each is rigid, since every
+new index has one instance, and has the weight $1$. Hence
+\[
+  \varphi(\Gamma^\sharp) \prod_i k_i! = \frac{\prod_i k_i!}{|\Aut\Gamma^\sharp|},
+\]
+and $\varphi(\Gamma) = \varphi(\Gamma^\sharp) = 1/|\Aut\Gamma^\sharp| =
+1/|\Aut\Gamma|$, since $\Gamma$ and $\Gamma^\sharp$ have the same shape.
+
+(2) Compare the coefficients of $w^m w_1 \cdots w_m z^{2m}$ and of the
+residual $[\sy a_1, \dots, \sy a_m]$. On $\{\sy b\}$, the classes of $P$
+are the $k$-cycles, one for each $k \ge 1$, with residual
+$[\sy e^+, \dots, \sy e^+]$ of length $k$, and the staged family gives the
+$k$-cycle the weight $\varphi(\kappa_k) w^k$. A connected interaction of the
+staged family with $Q$ that uses each cap once has one instance of the
+residual of $\kappa_m$, capped in one of $m!$ ways; these classes are rigid,
+and contribute $m! \, \varphi(\kappa_m)$. A connected interaction of $P + Q$
+with this residual is a cycle of $m$ copies on $\sy b$, capped by the
+$\sy a_i$ in a cyclic order: $(m - 1)!$ classes, rigid since the caps are
+distinct, which contribute $(m - 1)!$. So
+$\varphi(\kappa_m) = (m - 1)!/m! = 1/m$.
+\end{proof}
+
+Item~(2) is the witness read backwards: the first paper's counts fail
+staging exactly because they give the cycles the weight $1$. Item~(1) needs
+no staging at all. Linearity alone forces the symmetry weights, and
+Theorem~\ref{thm:weighted-staging} then shows that the forced weights stage.

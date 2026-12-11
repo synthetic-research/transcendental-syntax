@@ -1,0 +1,241 @@
+% ===========================================================================
+\section{Expectation, hiding and the contraction flow}\label{sec:execution}
+% ===========================================================================
+
+Executing a programme on a set of symbols $A$ means: take any number of
+copies of its clauses, contract pairs on $A$ in every possible way, keep the
+outcomes in which no literal on $A$ is left, and keep only connected ones.
+Each step is one operation of the algebra.
+
+\begin{definition}[Expectation and hiding]\label{def:hiding}
+The \emph{expectation over} $A$ and the \emph{hiding} of $A$ in a programme
+$S \in z\series{\Alg}$ are
+\[
+  \E_A[F] := \cp_A \, e^{\D_A} F \quad (F \in \series{\Alg}), \qquad
+  \Hid_A(S) := \log \E_A\bigl[e^S\bigr].
+\]
+\end{definition}
+
+Read from the inside: $e^S$ takes any number of copies of each clause, $k$
+copies of a clause of weight $w$ with the factor $w^k / k!$; $e^{\D_A}$
+contracts every solvable matching on $A$ once
+(Proposition~\ref{prop:matching}); $\cp_A$ keeps the closed ones; and the
+logarithm keeps the connected ones (Theorem~\ref{thm:correspondence}). The
+last step is about the interactions behind the configurations: on
+configurations themselves, the logarithm does not select connected ones
+(Remark~\ref{rem:flattening}).
+
+\begin{proposition}[Expectation of a configuration]\label{prop:expectation}
+The expectation $\E_A$ is linear over $\field[\![z]\!]$, keeps the degree in
+$z$, satisfies $\E_A[1] = 1$, and for a configuration $C$
+\[
+  \E_A[C] = \sum_{M \text{ closed solvable matching on } A} \ctr{C}{M}.
+\]
+So $\E_A[e^S] \in 1 + z\series{\Alg}$, and $\Hid_A(S)$ is a well-defined
+element of $z\series{\Free{A}}$.
+\end{proposition}
+% status: by hand, proof in the paper
+
+\begin{proof}
+By Proposition~\ref{prop:matching}, $e^{\D_A} C$ is the sum of
+$\ctr{C}{M}$ over the solvable matchings on $A$; a residual keeps the
+literals outside $M$ with their symbols, so it is $A$-free exactly when $M$
+is closed.
+\end{proof}
+
+\begin{theorem}[A conditional expectation]\label{thm:tower}
+For sets of symbols $A$ and $B$ and $F \in \series{\Alg}$:
+\begin{leftdisplay}
+&\textup{(1)} && \E_A[G] = G && (G \in \series{\Free{A}}),
+  \qquad \E_A[F] \in \series{\Free{A}},\\
+&\textup{(2)} && \E_A[F G] = \E_A[F] \, G && (G \in \series{\Free{A}}),\\
+&\textup{(3)} && \E_B\bigl[\E_A[F]\bigr] = \E_{A \cup B}[F].
+\end{leftdisplay}
+\end{theorem}
+% status: by hand, proof in the paper; computed, checks C4 and C5 of
+% Appendix A
+
+\begin{proof}
+(1) $\D_A G = 0$ and $\cp_A G = G$ for $A$-free $G$.
+(2) By Proposition~\ref{prop:laws}(3), $\D_A^k(F G) = \D_A^k(F) \, G$ for
+every $k$, so $e^{\D_A}(F G) = e^{\D_A}(F) \, G$; and $\cp_A$ is a
+homomorphism that fixes $G$ (Proposition~\ref{prop:closure}).
+(3) Suppose first that $A \cap B = \emptyset$. By
+Proposition~\ref{prop:laws}(2) the projection $\cp_A$ commutes with $\D_B$,
+hence with $e^{\D_B}$; by Proposition~\ref{prop:laws}(1) the two contraction
+operators commute, so $e^{\D_B} e^{\D_A} = e^{\D_A + \D_B}$; and
+$\D_A + \D_B = \D_{A \cup B}$. With Proposition~\ref{prop:closure},
+\[
+  \cp_B e^{\D_B} \cp_A e^{\D_A}
+  = \cp_B \cp_A e^{\D_B} e^{\D_A}
+  = \cp_{A \cup B} \, e^{\D_{A \cup B}}.
+\]
+In general, $\E_A[F]$ is $A$-free, and on $A$-free elements $\D_B$ acts as
+$\D_{B \setminus A}$ and $\cp_B$ as $\cp_{B \setminus A}$. So
+$\E_B[\E_A[F]] = \E_{B \setminus A}[\E_A[F]] = \E_{A \cup B}[F]$, by the
+disjoint case.
+\end{proof}
+
+Items (1) and (2) say that $\E_A$ is a \emph{conditional expectation} of
+$\series{\Alg}$ onto its subalgebra $\series{\Free{A}}$: a projection onto
+the subalgebra that is linear over it. Item (3) is the \emph{tower property}
+of iterated conditional expectations. The name is earned twice over: in the
+ground case $\E_A$ is a formal Gaussian expectation (Section~\ref{sec:goi}),
+and in general it has the algebraic properties that define conditional
+expectations onto subalgebras.
+
+\begin{corollary}[Staging]\label{cor:staging}
+For a programme $S$, sets of symbols $A$ and $B$, and a programme $T$ with no
+literal on $A$,
+\[
+  \Hid_B\bigl(\Hid_A(S) + T\bigr) = \Hid_{A \cup B}(S + T),
+  \qquad\text{in particular}\qquad
+  \Hid_B \circ \Hid_A = \Hid_{A \cup B}.
+\]
+\end{corollary}
+% status: by hand, proof in the paper; computed, check C4 of Appendix A
+
+\begin{proof}
+By definition $e^{\Hid_A(S)} = \E_A[e^S]$, and $e^T$ is $A$-free. By
+Theorem~\ref{thm:tower}(2) and~(3),
+\[
+  \E_B\bigl[e^{\Hid_A(S) + T}\bigr]
+  = \E_B\bigl[\E_A[e^S] \, e^T\bigr]
+  = \E_B\bigl[\E_A[e^S e^T]\bigr]
+  = \E_{A \cup B}\bigl[e^{S + T}\bigr].
+\]
+Take logarithms. The case $T = 0$ is the second statement.
+\end{proof}
+
+The hiding operators thus form an action of the monoid of sets of symbols
+under union: $\Hid_\emptyset$ is the identity, since $\E_\emptyset$ is, and
+hiding in two stages is hiding at once, with no hypothesis on symmetries.
+Section~\ref{sec:staging} reads this in stellar resolution.
+
+\begin{corollary}[Independent parts]\label{cor:independent}
+\leavevmode
+\begin{enumerate}
+\item $\Hid_A(S + T) = \Hid_A(S) + T$ when $T$ has no literal on $A$.
+\item If $A = A_1 \sqcup A_2$, $S_1$ has no literal on $A_2$ and $S_2$ none
+  on $A_1$, then
+  \[
+    \Hid_A(S_1 + S_2) = \Hid_{A_1}(S_1) + \Hid_{A_2}(S_2).
+  \]
+\end{enumerate}
+\end{corollary}
+% status: by hand, proof in the paper
+
+\begin{proof}
+(1) Corollary~\ref{cor:staging} with $B = \emptyset$, since $\Hid_\emptyset$
+is the identity. (2) By Corollary~\ref{cor:staging} and~(1),
+$\Hid_A(S_1 + S_2) = \Hid_{A_2}(\Hid_{A_1}(S_1) + S_2)$, and
+$\Hid_{A_1}(S_1)$ has no literal on $A_2$, since hiding creates no literal;
+apply~(1) again, with $\Hid_{A_2}(S_2 + T) = \Hid_{A_2}(S_2) + T$ for
+$T = \Hid_{A_1}(S_1)$.
+\end{proof}
+
+Hiding can also be run one pair at a time. Since $\D_A$ is of order two, the
+logarithm of the heat flow $e^{\tau \D_A}$ obeys a closed equation whose two
+terms are the two kinds of pair.
+
+\begin{lemma}[Exponentials]\label{lem:exp-derivative}
+For $F \in z\series{\Alg}$,
+\[
+  \D_A\bigl(e^F\bigr) = e^F \bigl(\D_A F + \tfrac12 \fus{F}{F}_A\bigr).
+\]
+\end{lemma}
+% status: by hand, proof in the paper
+
+\begin{proof}
+By Proposition~\ref{prop:order-two}(2), $\fus{F}{F^{n-1}}_A = (n - 1)
+F^{n-2} \fus{F}{F}_A$, so, by induction on $n$,
+\begin{align*}
+  \D_A(F^n) &= \D_A(F) F^{n-1} + F \D_A(F^{n-1}) + \fus{F}{F^{n-1}}_A\\
+  &= n F^{n-1} \D_A F + \tbinom{n}{2} F^{n-2} \fus{F}{F}_A.
+\end{align*}
+Divide by $n!$ and sum over $n$.
+\end{proof}
+
+\begin{theorem}[Contraction flow]\label{thm:flow}
+For a programme $S$, the series
+\[
+  W(\tau) := \log\bigl(e^{\tau \D_A} e^S\bigr) \in z\series{\Alg[\tau]}
+\]
+satisfies
+\[
+  W(0) = S, \qquad
+  \frac{\partial W}{\partial \tau} = \underbrace{\D_A W}_{\text{contraction}}
+  + \underbrace{\tfrac12 \fus{W}{W}_A}_{\text{fusion}}, \qquad
+  \Hid_A(S) = \cp_A W(1).
+\]
+\end{theorem}
+% status: by hand, proof in the paper; computed, check C6 of Appendix A
+
+\begin{proof}
+$\D_A$ is locally nilpotent, so $e^{\tau \D_A}$ maps each coefficient to a
+polynomial in $\tau$, and $e^{\tau\D_A} e^S \in 1 + z\series{\Alg[\tau]}$.
+Then $\partial_\tau e^W = \D_A e^{\tau \D_A} e^S = \D_A e^W$, while
+$\partial_\tau e^W = e^W \partial_\tau W$ since the algebra is commutative;
+Lemma~\ref{lem:exp-derivative} gives the equation. Finally $\cp_A$ is a
+homomorphism, so it commutes with the logarithm, and
+$\cp_A W(1) = \log \cp_A e^{\D_A} e^S = \Hid_A(S)$.
+\end{proof}
+
+\begin{corollary}[One pair at a time]\label{cor:recursion}
+Write $W(\tau) = \sum_{k \ge 0} \tau^k W_k$. Then $W_0 = S$,
+\[
+  (k + 1) \, W_{k + 1} = \D_A W_k
+  + \tfrac12 \sum_{i + j = k} \fus{W_i}{W_j}_A,
+  \qquad
+  \Hid_A(S) = \cp_A \sum_{k \ge 0} W_k,
+\]
+where in each degree in $z$ only finitely many $W_k$ are nonzero.
+\end{corollary}
+% status: by hand, proof in the paper; computed, check C6 of Appendix A
+
+\begin{proof}
+Compare the coefficients of $\tau^k$ in Theorem~\ref{thm:flow}. In degree
+$n$, the coefficient of $e^{\tau \D_A} e^S$ is a combination of finitely
+many configurations, on which $\D_A$ is nilpotent.
+\end{proof}
+
+Each step adds one pair, which either lies inside one connected piece built
+so far, a contraction, or joins two pieces, a fusion; the equation fixes the
+weights. Proposition~\ref{prop:flow-interactions} identifies $W_k$ as the
+weighted sum of the connected interactions with $k$ pairs, and
+Remark~\ref{rem:flow-reading} reads the recursion on them. The equation is the Hopf--Cole
+transform \cite{Hopf1950,Cole1951} of the heat equation
+$\partial_\tau U = \D_A U$, with $U = e^W$; written with the \emph{carré du
+champ} $\Gamma(F, G) := \frac12 \fus{F}{G}_A$ of $\D_A$
+\cite{BakryGentilLedoux2014}, it reads $\partial_\tau W = \D_A W +
+\Gamma(W, W)$. With a Gaussian Laplacian in place of $\D_A$, it is the form
+of Polchinski's equation for an effective interaction \cite{Polchinski1984},
+whose expansion in connected graphs Brydges and Kennedy studied
+\cite{BrydgesKennedy1987}. We use only the algebraic identity.
+
+\begin{example}[A cycle]\label{ex:cycle}
+Let $C := [\sy b^+, \sy b^-, \sy e^+]$ and $S := w z C$. The flow on
+$\{\sy b\}$ starts with
+\begin{leftdisplay}
+W_0 &= w z \, C,\\
+W_1 &= w z \, [\sy e^+] + w^2 z^2 \, [\sy b^+, \sy b^-, \sy e^+, \sy e^+],\\
+W_2 &= \tfrac12 w^2 z^2 \, [\sy e^+, \sy e^+]
+  + w^3 z^3 \, [\sy b^+, \sy b^-, \sy e^+, \sy e^+, \sy e^+].
+\end{leftdisplay}
+In $W_1$, the first term contracts $C$ and the second fuses two copies; in
+$W_2$, the first term contracts the pair that the fusion left. The closed
+terms are cycles, and the whole series is
+\[
+  \Hid_{\sy b}(S) = \sum_{m \ge 1} \frac{(w z)^m}{m} \,
+  [\sy e^+]^m = -\log\bigl(1 - w z \, [\sy e^+]\bigr).
+\]
+Directly: the $\sy b$-literals of $C^n$ have $n!$ closed matchings, one for
+each permutation $\beta$ of $\{1, \dots, n\}$ joining $\sy b^+$ in copy $i$
+to $\sy b^-$ in copy $\beta(i)$, each with residual $[\sy e^+]^n$. So
+$\E_{\sy b}[e^S] = \sum_n (w z)^n [\sy e^+]^n = (1 - w z [\sy e^+])^{-1}$,
+and the logarithm keeps the cyclic permutations: $(m - 1)!$ of the $m!$
+permutations of $m$ copies, which gives $1/m$.
+\end{example}
+
+The weight $1/m$ of the $m$-cycle is the inverse of the order of its
+rotation group. The next section shows that this is the general rule.
