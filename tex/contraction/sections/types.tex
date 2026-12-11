@@ -3,7 +3,9 @@
 % ===========================================================================
 % Written on 11 December 2026 from the note on issue #658 (comment
 % 7617236180 and its addendum 7617568064). Hyland and Schalk are cited with
-% the numbering of their preprint of 8 February 2001.
+% the numbering of their preprint of 8 February 2001. The subsection "Types
+% and proofs" follows notes XXVII, XXVIII and XXXIII to XXXV on #658, as
+% checked in comments 7630377373 and 7630999784.
 
 Transcendental syntax builds its types from tests
 (Section~\ref{sec:tests}). This section puts them in a standard categorical
@@ -13,7 +15,9 @@ programme is taking a trace; and the tests are orthogonalities in the sense
 of Hyland and Schalk, whose tight orthogonality construction gives
 $*$-autonomous categories of types \cite{HylandSchalk2003}. We cite their
 results with the numbering of their preprint of 8 February 2001, which
-differs from that of the published version.
+differs from that of the published version. For the foci we study, these
+types do not characterise the proofs of multiplicative linear logic, but
+Hyland and Schalk's slack types do.
 
 \subsection{Programmes at one}
 
@@ -567,6 +571,334 @@ of a formula at the addresses $\sy l \cdot t$ and $\sy r \cdot t$ of one
 symbol \cite[Def.~6.2]{EngSeiller2022}; the lemma relates such addresses to
 interfaces of several symbols.
 
+\subsection{Types and proofs}
+
+Do types characterise the proofs of multiplicative linear logic? For the
+three foci of Definition~\ref{def:focus}, the types of
+Theorem~\ref{thm:types} do not (Proposition~\ref{prop:tight-proofs}), but
+the types of another construction of Hyland and Schalk, \emph{slack}
+orthogonality, do (Theorem~\ref{thm:slack-proofs}). Both results were found
+in the notes on issue~658 of the repository \cite[notes~XXVII, XXVIII and
+XXXIII to XXXV]{Notes658}. We prove them here, the second with fewer
+assumptions.
+
+In this subsection a \emph{formula} is built from atoms $X, Y, \dots$ and
+their duals $X^\perp, Y^\perp, \dots$ with $\otimes$ and $\parr$, without
+units. Duals of formulas are given by the De Morgan laws, and a sequent is
+the $\parr$ of its formulas. The \emph{leaves} of a formula $F$ are the
+occurrences of atoms and duals in it, and its interface has a symbol $\sy
+a_i$ for each leaf $i$, with the sign $+$ if the leaf is an atom and $-$ if
+it is a dual.
+
+\begin{definition}[Uniform points]\label{def:uniform}
+An \emph{interpretation} assigns to each atom $X$ a type on the interface
+$\{\sy a\}$ with the sign $+$. A leaf $X$ then stands for this type and a
+leaf $X^\perp$ for its dual, with $\sy a$ relabelled to the symbol of the
+leaf, and $F$ stands for the type that the connectives build from its
+leaves. A \emph{uniform point} of $F$ is a programme that is a point of $F$
+in every interpretation.
+\end{definition}
+
+\begin{definition}[Proof nets]\label{def:nets}
+A \emph{linking} of $F$ is a partition of its leaves into pairs, each of a
+leaf $X$ and a leaf $X^\perp$ for some atom $X$. Its programme is the sum of
+the wires $[\sy a_i^+(y), \sy a_j^-(y)]$ of its pairs. A \emph{switching} of
+$F$ chooses a side of each $\parr$, and divides the leaves into
+\emph{blocks}, one of which is the \emph{root block}:
+\begin{itemize}
+\item a leaf is a block, its root block;
+\item the blocks of $G \parr H$ are those of $G$ and those of $H$, and its
+  root block is the root block of the chosen side;
+\item the blocks of $G \otimes H$ are those of $G$ and those of $H$, except
+  that the two root blocks are merged into one, its root block.
+\end{itemize}
+A linking is a \emph{proof net} when, for every switching, its pairs, as
+edges between blocks, form a tree.
+\end{definition}
+
+By Danos and Regnier's theorem \cite{DanosRegnier1989}, the proof nets of
+$F$ are the linkings given by the axioms of its proofs.
+
+\begin{proposition}[Types do not characterise the
+proofs]\label{prop:tight-proofs}
+With the types of Theorem~\ref{thm:types}, a uniform point need not be the
+programme of a proof net.
+\begin{enumerate}
+\item For $\mathcal{F}_{\mathrm{fin}}$ and $\mathcal{F}_{\mathrm{GoI}}$, the
+  wire of $X^\perp \parr X$ plus the clause $[\,]$ is a uniform point.
+\item For $\mathcal{F}_1$, every programme on the interface of $D^\perp
+  \parr D$ is a uniform point, where $D := (X \otimes X^\perp) \otimes (Y
+  \otimes Y^\perp)$.
+\end{enumerate}
+\end{proposition}
+% status: by hand, proof in the paper
+
+\begin{proof}
+The points of $A^\perp \parr A$ are the maps $A \to A$. (1) Let $A$ be a
+type on $R$. For a point $u$ and a test $x$ of $A$, the clause $[\,]$ has
+nothing to link, so $x \circ (\mathrm{id}_R + [\,]) \circ u = x \circ u +
+[\,]$, which lies in the focus because $x \circ u$ does. So $\mathrm{id}_R +
+[\,]$ is a map $A \to A$.
+
+(2) Let $s(P)$ be the total weight of the clauses without literals of a
+programme $P$. Hiding keeps these clauses, so $s(g \circ f) \ge s(f) +
+s(g)$. Let $A$ be a type with a point $u$ and a test $x$, and $f$ a map $A
+\to A$. Then $1 = \aug(x \circ f^n \circ u) \ge n \, s(f)$ for every $n$, so
+$s(f) = 0$. Now the tests of $A \otimes A^\perp$ are the maps $A \to A$, up
+to relabelling. Such a test $f$ meets the programme $[\,]$ in $[\,]$ and in
+its own clauses without literals, since no two of its clauses can be linked;
+the augmentation is $1 + s(f) = 1$. So $[\,]$ is a point of $A \otimes
+A^\perp$.
+
+Let $A$ and $B$ interpret $X$ and $Y$. If both have a point and a test, then
+$[\,] + [\,]$ is a point of $D$, which no test can meet in a scalar of
+augmentation $1$; so $D$ has no test. Otherwise $A \otimes A^\perp$, say,
+has a factor without points. So every programme on its dual interface is a
+test, and no programme meets both the tests $0$ and $[\,]$ in scalars of
+augmentation $1$; so $A \otimes A^\perp$ has no point, and neither has $D$,
+for the same reason. In both cases every programme on the interface is a map
+$D \to D$.
+\end{proof}
+
+In~(2) the closure of the points of a tensor product under biorthogonality
+adds so many points that no test is left. Slack types are not closed.
+
+\begin{definition}[Slack types]\label{def:slack}
+Let $\mathcal{F}$ be a focus. A \emph{slack type} $A = (R, U, T)$ consists
+of an interface $R$, a set $U$ of points and a set $T$ of tests of $R$, with
+$x \circ u \in \mathcal{F}$ for all $u \in U$ and $x \in T$. A \emph{map} $A
+\to B = (S, V, W)$ is a morphism $f \colon R \to S$ with $f \circ U
+\subseteq V$ and $W \circ f \subseteq T$. The connectives are
+\begin{leftdisplay}
+&A^\perp := (R^*, T, U), \qquad A \parr B := (A^\perp \otimes
+  B^\perp)^\perp,\\
+&A \otimes B := (R \otimes S,\ U + V,\ Z),
+\end{leftdisplay}
+where $Z$ is the set of the tests $z$ of $R \otimes S$ with $\Hid_R(u + z)
+\in W$ for all $u \in U$ and $\Hid_S(v + z) \in T$ for all $v \in V$.
+\end{definition}
+
+So the points of $A \otimes B$ are only the sums $u + v$. Dually, the tests
+of $A \parr B$ are the sums $x + y$ with $x \in T$ and $y \in W$, and its
+points are the programmes $p$ with $\Hid_R(x + p) \in V$ for all $x \in T$
+and $\Hid_S(y + p) \in U$ for all $y \in W$. Slack types and their maps form
+Hyland and Schalk's slack orthogonality category
+\cite[Def.~8]{HylandSchalk2003}. It is $*$-autonomous, with the unit $(I,
+\{0\}, \mathcal{F})$, and its forgetful functor to $\Prog$ preserves the
+structure \cite[Props~4.17 and~5.3]{HylandSchalk2003}. Types are slack types, with
+the same maps between them, but another tensor product. Uniform points are
+defined as before, with slack types in place of types.
+
+\begin{theorem}[Slack types characterise the
+proofs]\label{thm:slack-proofs}
+Let $\mathcal{F}$ be a focus with $[\,] \in \mathcal{F}$. With slack types,
+the uniform points of a formula are exactly the programmes of its proof
+nets.
+\end{theorem}
+% status: by hand, proof in the paper; examples computed, comment 7630999784
+% on issue #658
+
+The proof interprets atoms by single literals. A \emph{unary} interpretation
+assigns to each atom $X$ a slack type $(\{\sy a\}, U_X, T_X)$, where $U_X$
+is a nonempty set of points $[\sy a^+(s)]$ and $T_X$ a nonempty set of tests
+$[\sy a^-(t)]$, and every $s$ unifies with every $t$, renamed apart. Then
+every test meets every point in $[\,]$, so that this is a slack type. Given a switching of $F$ and a test
+$\tau_i$ of each leaf $i$, the \emph{block test} of a block $K$ is the
+product $\tau_K := \prod_{i \in K} \tau_i$: one clause, with a literal at
+each leaf of $K$, and no variable in two literals. To hide a leaf is to hide
+its symbol.
+
+\begin{lemma}[Block tests]\label{lem:block-tests}
+Let $P$ be a point of $F$ in a unary interpretation, and $\tau_K$ the block
+tests of a switching of $F$.
+\begin{enumerate}
+\item $\sum_K \tau_K$ is a test of $F$.
+\item For each block $K$, hiding the leaves outside $K$ in $P + \sum_{K'
+  \ne K} \tau_{K'}$ gives $\sum_{i \in K} \pi_i$, where $\pi_i$ is a point
+  of the leaf $i$.
+\item Hiding all leaves in $P + \sum_K \tau_K$ gives $[\,]$.
+\end{enumerate}
+\end{lemma}
+% status: by hand, proof in the paper
+
+\begin{proof}
+Let $\pi_i$ be a point of each leaf $i$ of a set $K$, and $C$ a
+configuration without literals at these leaves. Hiding them in $\sum_{i \in
+K} \pi_i + \tau_K \, C$ gives $C$: since each $\pi_i$ has one literal, the
+only connected closed interaction joins one instance of every $\pi_i$ to one
+of $\tau_K \, C$, and its equations are solvable, separately for each $i$,
+without variables of $C$. We call this~$(*)$. With $C = [\,]$, it gives~(3)
+from~(2), by hiding the leaves of $K$ last (Lemma~\ref{lem:at-one}(2)).
+
+We prove (1) and~(2) by induction on $F$. For a leaf they are clear.
+
+Let $F = G \parr H$. Its block tests are those of $G$ and those of $H$, so
+(1) holds for $F$ when it does for $G$ and $H$. For~(2), let $K$ be a block
+of $G$, say. Hiding the leaves of $H$ first, in $P$ and the block tests of
+$H$, gives a point of $G$, by~(1) for $H$; then (2) for $G$ applies.
+
+Let $F = G \otimes H$, with the root blocks $K_G$ of $G$ and $K_H$ of $H$;
+the root block of $F$ has the test $\tau_{K_G} \tau_{K_H}$. Let $u$ be a
+point of $G$, and hide the leaves of $G$ in the sum of $u$, of the block
+tests of $G$ other than $\tau_{K_G}$, and of $\tau_{K_G} \tau_{K_H}$. By~(2)
+for $G$, hiding the leaves outside $K_G$ first leaves $\sum_{i \in K_G}
+\pi_i + \tau_{K_G} \tau_{K_H}$, and by~$(*)$ hiding those of $K_G$ then
+leaves $\tau_{K_H}$. So hiding the leaves of $G$ in $u + \sum_K \tau_K$
+leaves the sum of the block tests of $H$, a test of $H$ by~(1). The same
+holds with $G$ and $H$ exchanged, so (1) holds for $F$. For~(2), $P = u + v$
+with a point $u$ of $G$ and a point $v$ of $H$. If $K$ is the root block of
+$F$, (2) for $G$ and for $H$ give the two parts of the sum
+(Lemma~\ref{lem:at-one}(3)). Otherwise $K$ is a block of $G$, say. Hiding
+the leaves of $H$ first turns $v$, the block tests of $H$ other than
+$\tau_{K_H}$, and $\tau_{K_G} \tau_{K_H}$ into $\tau_{K_G}$, as above; then
+(2) for $G$ applies.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:slack-proofs}]
+By Danos and Regnier's theorem, a proof net comes from a proof of $F$, which a $*$-autonomous category
+interprets by a point of $F$ in every interpretation of the atoms. The
+forgetful functor preserves the structure, so this point is the programme of
+the net: the wires of the axioms.
+
+Conversely, let $P$ be a uniform point of $F$. Given a unary interpretation,
+a switching and tests $\tau_i$, call an interaction of $P + \sum_K \tau_K$
+\emph{accepted} when it is connected, solvable and closed on all leaves. Its
+links join instances of clauses of $P$ to instances of block tests, since
+the signs of the two at a leaf are opposite. By
+Lemma~\ref{lem:block-tests}(3) there is an accepted interaction, and every
+accepted interaction has the residual $[\,]$.
+
+(a) \emph{An accepted interaction $\Gamma$ is a tree, with one instance of
+each block test.} Remove the instances of $\tau_K$, for a block $K$. Each
+connected piece that remains is solvable and closed on the leaves outside
+$K$. So by Lemma~\ref{lem:block-tests}(2) its residual is one literal, at a
+leaf of $K$; that is, it had one link to the instances of $\tau_K$. With
+no such instance, $\Gamma$ itself would remain, without literals; as
+$\Gamma$ is connected, there was exactly one, and it lies on no cycle. Every cycle would pass through an instance of some block test, so
+$\Gamma$ is a tree. It has one link at each leaf.
+
+(b) \emph{The sets of leaves of the clauses of $P$ form a partition of the
+leaves of $F$, and a clause has one literal at each of its leaves and no
+plain term.} Take the interpretation with $U_X = \{[\sy a^+(y)]\}$ and $T_X
+= \{[\sy a^-(y)]\}$ for every atom, which we call \emph{free}, and an
+accepted $\Gamma$. For a leaf $i$, cut the link of $\Gamma$ at $i$, and let
+$\Gamma_i$ be the part with the block test. Let $C$ be a clause of $P$. It
+has a literal, by Lemma~\ref{lem:block-tests}(2), because a clause without
+literals is an interaction on its own. Link a copy of $\Gamma_i$ to each
+literal of $C$, where $i$ is its leaf. The result is accepted, since each
+new equation binds a variable that occurs nowhere else. So $C$ has no plain
+term, and by~(a) the parts $\Gamma_i$, for the literals of $C$, contain each
+block test once in all; hence these literals are at different leaves. Let
+$v$ be the instance at the other end of the link at one of these leaves,
+$i$. It lies in none of the parts: a part $\Gamma_j$ with $j \ne i$ that
+contained $v$ would contain the block test linked to $v$ at $i$, which is in
+$\Gamma_i$. So the links at $v$, which lead to block tests in these parts,
+are links at leaves of $C$. And the link at each leaf $j$ of $C$ ends at
+$v$: otherwise the path from $v$ to its end outside $\Gamma_j$, which is in
+none of the parts either, would start by entering some part by its only
+link, and could not leave it. So $C$ has the same leaves as $v$, and the
+leaves of the instances of clauses of $P$ in $\Gamma$ form a partition,
+by~(a).
+
+(c) \emph{Let $W_J$ be the total weight of the clauses of $P$ whose set of
+leaves is $J$, for each $J$ in the partition. Then $W_J = 1$, and in every
+unary interpretation, any choice of one clause for each $J$, with the block
+tests, is an accepted interaction.} By (a) and~(b) an accepted interaction
+is such a choice, with its links determined, and it has no automorphism but
+the identity. In the free interpretation all choices are accepted. Consider
+the side of $P$ of the link at a leaf $i$. By
+Lemma~\ref{lem:block-tests}(2), the product of the $W_J$ on this side is
+$1$. The side consists of the $J$ that contains $i$, of block tests, and of
+the sides of other links, for which the product is $1$ too; so $W_J = 1$. In
+any unary interpretation, the accepted choices then have the total weight
+$1$, by Lemma~\ref{lem:block-tests}(3), and all choices have the total
+weight $\prod_J W_J = 1$; so all choices are accepted.
+
+(d) \emph{Every clause of $P$ is a product of wires, each between a leaf $X$
+and a leaf $X^\perp$ for some atom $X$.} Let $c_0 := \nil$ and $c_1 :=
+(\nil, \nil)$; only variables unify with both. We apply~(c) to unary
+interpretations.
+\begin{itemize}
+\item Let the point be $[\sy a^+(c_0)]$ and the test $[\sy a^-(c_0)]$, for
+  every atom, and then $[\sy a^+(c_1)]$ and $[\sy a^-(c_1)]$: all arguments
+  of $P$ are variables.
+\item With $c_0$ for one atom and $c_1$ for the others: in a clause, a
+  variable occurs only at leaves of the same atom.
+\item Let the point be $[\sy a^+(y)]$ and the tests $[\sy a^-(c_0)]$ and
+  $[\sy a^-(c_1)]$, for every atom. Since two leaves $X$ may get different
+  tests, a variable occurs at most at one leaf $X$ of a clause. Exchanging
+  the two signs, it occurs at most at one leaf $X^\perp$.
+\item Let the point be $[\sy a^+(c_0)]$ and the test $[\sy a^-(y)]$, for
+  every atom. By Lemma~\ref{lem:block-tests}(2), the literal left at a leaf
+  $X$ has the argument $c_0$, whichever clauses are chosen; so the variable
+  at this leaf occurs at another leaf of its clause. Exchanging the two
+  signs, the same holds for a leaf $X^\perp$.
+\end{itemize}
+
+(e) \emph{Every clause of $P$ is one wire.} Let $F'$ be $F$ with each atom
+$X$ replaced by $X_0 \otimes X_1$, and so $X^\perp$ by $X_0^\perp \parr
+X_1^\perp$; let $B$ interpret $X_0 \otimes X_1$ in the free
+interpretation, on the symbols $\sy b_0$ and $\sy b_1$. Its only
+point is $[\sy b_0^+(y)] + [\sy b_1^+(y)]$. Its tests are the programmes of
+total weight $1$ with clauses $[\sy b_0^-(y), \sy b_1^-(y)]$ and $[\sy
+b_0^-(y), \sy b_1^-(y')]$, since hiding $\sy b_0$ against $[\sy b_0^+(y)]$
+must leave $[\sy b_1^-(y)]$, and conversely. Let
+\begin{leftdisplay}
+&A := \bigl(\{\sy a\},\ \{[\sy a^+(c_0)] + [\sy a^+(c_1)]\},\ \{[\sy
+  a^-(c_0), \sy a^-(c_1)]\}\bigr),\\
+&M := [\sy a^-(c_0), \sy b_0^+(y)] + [\sy a^-(c_1), \sy b_1^+(y)],\\
+&N := [\sy b_0^-(y), \sy a^+(c_0)] + [\sy b_1^-(y), \sy a^+(c_1)].
+\end{leftdisplay}
+Then $A$ is a slack type, and $M \colon A \to B$ and $N \colon B \to A$ are
+maps. Interpret every atom of $F$ by $A$. Composing the point $P$ with a
+copy of $M$ at each leaf $X$ and a copy of $N$ at each leaf $X^\perp$ gives
+a point $P'$ of $F'$ in the free interpretation, because $\otimes$ and
+$\parr$ are functors. Each wire of a clause of $P$ can be linked to the
+clauses with $c_0$ at both of its ends, or to those with $c_1$, so that
+it joins a leaf $X_0$ to a leaf $X_0^\perp$, or a leaf $X_1$ to a leaf
+$X_1^\perp$. If a clause of $P$ had two wires, two choices that differ for
+one of them only would give two clauses of $P'$ whose sets of leaves meet
+without being equal, against~(b) for $P'$ and $F'$, which uses only the free
+interpretation.
+
+By (b), (c) and~(e), $P$ is the programme of a linking of $F$. By~(a), its
+wires and the block tests of any switching form a tree, so the linking is a
+proof net.
+\end{proof}
+
+\begin{remark}[What the theorem says]\label{rem:slack}
+Slack types are chosen: a point of an atom is whatever the interpretation
+says it is, and nothing is generated by tests. So they are not the
+behaviours of Girard and of Eng and Seiller, which are closed under
+biorthogonality. The focus hardly matters: it may contain every scalar,
+which gives the double glueing of Hyland and Tan \cite{Tan1997}. For types,
+whether some other focus characterises the proofs is open; notes~XXVIII
+to~XXXII rule out many \cite{Notes658}. For $\mathcal{F}_1$, types
+characterise them for one family of sequents: under the assumptions of Remark~\ref{rem:types-scope},
+the uniform points of $X_1^\perp, \dots, X_n^\perp, Y_1 \otimes \dots
+\otimes Y_m$ without plain terms are the programmes of its proof nets
+\cite[note~XXIV]{Notes658}.
+
+Full completeness by double glueing is known for other categories: Tan
+proves it over relations \cite[Thm.~2.2.14]{Tan1997}, Schalk and Steele over
+compact closed categories with finite biproducts, under a weak completeness
+hypothesis \cite[Thm.~4.24]{SchalkSteele2015}, and Haghverdi, for
+multiplicative linear logic with the mix rule, over categories obtained by
+$\mathrm{Int}$ from partially additive ones \cite{Haghverdi2000}. Schalk and
+Steele's theorem does not cover $\Prog$, which has no finite products
+(Remark~\ref{rem:types-scope}); and here the mix rule fails because scalars
+add: a linking with two components meets the block tests in $2 \cdot [\,]$.
+Other models that characterise the proofs by uniformity are Loader's
+totality spaces \cite{Loader1994} and Chu spaces
+\cite{DevarajanHughesPrattPlotkin1999}; Girard claims the case of the
+identity \cite[annex~A.1]{Girard2022TS4}. For realisability over nets,
+Ragot, Seiller and Tortora de Falco state it for every sequent and nets with
+binary links \cite[Thm.~88]{RagotSeillerTortoraDeFalco2025}. In the case
+of a tensor, their proof assumes that the two subproofs have no
+propositional variable in common, without giving a reason
+\cite[App.~G.6]{RagotSeillerTortoraDeFalco2025}.
+\end{remark}
+
 \subsection{Scope}
 
 \begin{remark}[What this section does not do]\label{rem:types-scope}
@@ -616,9 +948,10 @@ statements below are theirs, each in the scope of its note.
   no unweighted counterpart. These tests single out the proofs, not the
   type: for a given interpretation of the atoms, the type has other points.
 \item \emph{Adequacy}: whether the types of formulas of multiplicative
-  linear logic in $\Tight_{\mathcal{F}}(\Prog)$ contain exactly the
-  programmes of their proofs. Eng and Seiller's theorems do not settle this
-  here. Their Theorem~6.14 concerns their strict interpretation, whose tests
+  linear logic contain exactly the programmes of their proofs.
+  Proposition~\ref{prop:tight-proofs} and Theorem~\ref{thm:slack-proofs}
+  answer this for our types and for slack types; Eng and Seiller's
+  theorems concern their own. Their Theorem~6.14 concerns their strict interpretation, whose tests
   do not see the names of atoms: their proof-like constellations link atoms
   of any names (their Def.~6.9 and Example~6.10), and the linking of
   $X^\perp$ with $Y$ and of $Y^\perp$ with $X$ passes their tests for
@@ -636,18 +969,7 @@ statements below are theirs, each in the scope of its note.
   refute the theorem too, at $X \otimes X^\perp$, in the readings of
   disjointness and execution set out in that note: under the inclusion, the
   basis generated by the stars of axiom links, and under renaming, one
-  generated at each atom's own address by a star with two rays. For
-  the sequents $X_1^\perp, \dots, X_n^\perp, Y_1 \otimes \dots \otimes Y_m$
-  and $\mathcal{F}_1$, under the assumptions above, the programmes without
-  plain terms that lie in the type of the sequent for every interpretation
-  of the atoms are exactly its proof nets: the wirings that join each
-  $X_i^\perp$ to one $Y_j$ with $Y_j = X_i$, bijectively (note~XXIV). Such
-  completeness from uniformity is classical in other models: Loader's
-  totality spaces \cite{Loader1994}, Chu spaces
-  \cite{DevarajanHughesPrattPlotkin1999}, and, for every sequent and nets
-  with binary links, realisability over nets
-  \cite[Thm.~88]{RagotSeillerTortoraDeFalco2025}; Girard claims the case of
-  the identity \cite[annex~A.1]{Girard2022TS4}.
+  generated at each atom's own address by a star with two rays.
 \item \emph{The test $\perp^R$}, which is not focussed (after
   Definition~\ref{def:focus}).
 \end{itemize}
