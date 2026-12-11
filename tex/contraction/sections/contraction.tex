@@ -30,7 +30,7 @@ exceeds the number of literals on $A$ in $C$: the operator is locally
 nilpotent.
 
 \begin{example}[Contractions]\label{ex:contractions}
-With constants $\sy a$ and $\sy c$:
+Below, $\sy d(x, y)$ and $\sy f(x)$ are terms.
 \begin{leftdisplay}
 \D_{\sy b} [\sy b^+, \sy b^-, \sy e^+] &= [\sy e^+],\\
 \D_{\sy b} [\sy b^+(x), \sy b^-(y), \sy d(x, y)] &= [\sy d(x, x)]
@@ -93,7 +93,7 @@ a principal unifier of $t \eqd u$ to the rest \cite{Robinson1965}.
 So $\D_A$ is a differential operator of order at most two in
 Grothendieck's sense \cite[\S16.8]{EGAIV4}, with $\D_A(1) = 0$.
 \end{proposition}
-% status: by hand, proof in the paper
+% status: by hand, proof in the paper; computed, check C5 of Appendix A
 
 \begin{proof}
 (1) The variables of $C$, $D$ and $K$ are apart. By
@@ -126,7 +126,7 @@ For sets of symbols $A$ and $B$, and $F, G \in \series{\Alg}$:
   && \text{if } G \in \series{\Free{A}}.
 \end{leftdisplay}
 \end{proposition}
-% status: by hand, proof in the paper
+% status: by hand, proof in the paper; computed, check C5 of Appendix A
 
 \begin{proof}
 (1) Let $C$ be a configuration. By Lemma~\ref{lem:stages}, a pair $Q$ of
@@ -158,7 +158,8 @@ For a configuration $C$ and $k \ge 0$, and hence in total,
 e^{\D_A} C &= \sum_{M \text{ solvable matching on } A} \ctr{C}{M}.
 \end{leftdisplay}
 \end{proposition}
-% status: by hand, proof in the paper; computed, check C3 of Appendix A
+% status: by hand, proof in the paper; computed indirectly, through checks
+% C1 to C3 of Appendix A
 
 \begin{proof}
 By induction on $k$, with Lemma~\ref{lem:stages} at each step, $\D_A^k C$ is

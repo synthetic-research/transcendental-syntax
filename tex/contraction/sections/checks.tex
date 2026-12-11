@@ -1,1 +1,120 @@
-% Placeholder: section checks is being written.
+% ===========================================================================
+\section{Computed checks}\label{app:checks}
+% ===========================================================================
+% The scripts are in tex/contraction/checks; the numbers below are those of
+% the run recorded in checks/README.md.
+
+The identities of this paper are proved by hand. As a check on the proofs,
+and on our reading of the definitions, we computed both sides of the main
+identities on examples and on random programmes, exactly, with rational
+coefficients, up to a fixed degree in $z$. The scripts use Python~3 and its
+standard library only. They are in the folder \texttt{tex/contraction/checks}
+of the repository \cite{TSRepo}, on the branch of this paper, and
+\texttt{python3 -I checks.py} runs all of them.
+
+\paragraph{Two sides.}
+The \emph{algebra side} computes with the operators of
+Sections~\ref{sec:algebra}--\ref{sec:execution}: the product, with renaming
+apart; the contraction operator $\D_A$, which applies the principal unifier
+of each pair to the whole configuration; the closure projection $\cp_A$;
+exponentials and logarithms of series, truncated at a degree $N$; the
+expectation $\E_A$, hiding $\Hid_A$, the fusion bracket and the recursion of
+Corollary~\ref{cor:recursion}. The \emph{enumeration side} computes
+$\Ex_A(P)$ from Definition~\ref{def:weighted-execution}. For every multiset
+of clauses of total degree at most $N$, it lists the instances, renamed
+apart, and the matchings on $A$ that are closed, and keeps the connected
+ones. It sorts them into isomorphism classes, as orbits of the bijections
+between instances of the same clause, counts $\lvert\Aut\Gamma\rvert$ as the
+stabiliser, and computes the residual with the principal unifier of all the
+pairs at once. It never multiplies configurations, applies $\D_A$, or takes
+an exponential or a logarithm.
+
+The two sides share only the code for terms: Robinson's unification
+algorithm with the occurs check, whose unifiers bind only variables of the
+equations, to terms in those variables, and so are tidy
+(Section~\ref{sec:configurations}); and a canonical form of configurations.
+The canonical form puts each connected factor in the least of its
+serialisations over all orders of its items, with the variables numbered in
+order of first appearance, and sorts the factors; two lists represent the
+same configuration exactly when their canonical forms are equal.
+
+\paragraph{The checks.}
+Table~\ref{tab:checks} lists them; all pass. The random programmes have two
+or three clauses of one to three items, over two or three symbols, with
+terms built from two variables, two constants and a unary symbol, and
+weights among $1$, $\frac12$, $\frac23$, $3$ and $\frac15$; one clause in
+seven has degree two.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabularx}{\textwidth}{@{}l X r@{}}
+\toprule
+Check & Claim and cases & Degree\\
+\midrule
+C0 & The shared code. The canonical form against the brute-force definition
+  (400 random lists of up to $6$ items, all $13\,418$ pairs of them of equal
+  length), and for invariance and separation (300 lists of $7$ to $15$
+  items); the unifier against a second algorithm, by elimination, up to
+  renaming (3000 random lists of equations, 545 solvable). & ---\\
+C1 & $\Hid_A(S) = \Ex_A(S)$ and a value computed by hand, on 7 small
+  programmes, among them the loop $[\sy b^+(x), \sy b^-(x)]$, whose
+  augmentation is $-\log(1 - z)$. & 6\\
+C2 & Staging on the witness of Proposition~\ref{prop:forced} with $m = 2$,
+  with and without a loop clause of weight $\frac13$:
+  $\Hid_{\{\sy b, \sy e\}} = \Hid_{\sy e} \circ \Hid_{\sy b} =
+  \Hid_{\sy b} \circ \Hid_{\sy e}$, all equal to a closed form derived by
+  hand, and $\Ex = \Hid$ on the staged programmes. & 10 (8)\\
+C3 & $\Hid_A(S) = \Ex_A(S)$ (Theorem~\ref{thm:correspondence}): 12
+  programmes chosen by hand, 9 of them also against values computed by hand,
+  and 750 random programmes, of which 338 contract a pair and 183 have a
+  solvable class with a nontrivial automorphism. & 6\\
+C4 & Staging (Corollary~\ref{cor:staging}): $\Hid_B \circ \Hid_A =
+  \Hid_{A \cup B}$, and $\Hid_B(\Hid_A(S) + T) = \Hid_{A \cup B}(S + T)$ for
+  $T$ without literals on $A$, each on 294 random programmes over all pairs
+  of nonempty subsets of three symbols, disjoint, nested, overlapping or
+  equal; the second identity fails for some $T$ with a literal on $A$ (15 of
+  37 random cases). & 5\\
+C5 & Propositions~\ref{prop:order-two} and~\ref{prop:laws}: $\D_A \D_B =
+  \D_B \D_A$, $\cp_A \D_B = \D_B \cp_A$ for disjoint $A$ and $B$, $\D_A(F G)
+  = \D_A(F) \, G$ for $A$-free $G$, the identity of order two, the
+  derivation rule of the fusion bracket and $\D_A(1) = 0$, each on 150
+  random elements. & 3\\
+C6 & Theorem~\ref{thm:flow} and Corollary~\ref{cor:recursion}:
+  $\cp_A \sum_k W_k = \Hid_A(S)$, with $W_k = 0$ beyond the bound on $k$, on
+  162 programmes. & 5\\
+C7 & Section~\ref{sec:goi}. Two graphs: the coefficient of $[\,]$ is
+  $-\log\det(1 - z^2 \omega_F \omega_G)$, and the rest is the sum of the
+  alternating paths, both computed without configurations; and $\Ex = \Hid$.
+  Three graphs, with loops at a shared vertex: the trefoil identity in both
+  orders, the same remaining graph, and agreement with hiding all the cuts at
+  once. & 6\\
+C8 & Linearity (Corollary~\ref{cor:linearity}): a clause listed under two
+  labels gives the same $\Ex$ as the clause listed once with the sum of the
+  weights (62 cases); with plain counts of classes in place of the symmetry
+  weights, it fails in 11 of 60 random cases. & 5\\
+\bottomrule
+\end{tabularx}
+\caption{The computed checks. The degree is the largest power of $z$
+compared; in C2 the enumeration stops at $z^8$.}
+\label{tab:checks}
+\end{table}
+
+\paragraph{What the checks can and cannot see.}
+An error on one side would have to be matched by an equal error on the
+other, in about a thousand comparisons. To see whether the checks notice
+errors, we broke the code one function at a time, twelve times, and reran
+shortened versions of all the checks. Every change was noticed, among them
+renaming the two ends of a pair apart, counting each pair twice, dropping
+the symmetry weights, keeping disconnected interactions and forbidding
+pairs inside one instance. An error in the shared code can make both sides
+agree on a wrong answer: a unifier that is not most general passed the
+random comparisons of C3. Such errors are caught by C0, by the values
+computed by hand, and by the identities of C4 and C5, which involve one side
+only; each of the three errors of this kind that we tried was caught by at
+least two of them.
+
+The checks cannot rule out a misreading of a definition that both sides
+share. The programmes are small, the degrees are at most $6$, except in C2,
+and the canonical form is compared with the brute-force definition only on
+lists of up to six items. The checks are evidence on examples, not proofs.
