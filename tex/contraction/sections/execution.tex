@@ -23,7 +23,10 @@ contracts every solvable matching on $A$ once
 logarithm keeps the connected ones (Theorem~\ref{thm:correspondence}). The
 last step is about the interactions behind the configurations: on
 configurations themselves, the logarithm does not select connected ones
-(Remark~\ref{rem:flattening}).
+(Remark~\ref{rem:flattening}). Without variables, the formula is the
+effective interaction of perturbative quantum field theory with $\hbar = 1$,
+followed by evaluation at zero \cite[Def.~6.6.1]{Costello2007}
+(Section~\ref{sec:related}).
 
 \begin{proposition}[Expectation of a configuration]\label{prop:expectation}
 The expectation $\E_A$ is linear over $\field[\![z]\!]$, keeps the degree in
@@ -203,15 +206,16 @@ Each step adds one pair, which either lies inside one connected piece built
 so far, a contraction, or joins two pieces, a fusion; the equation fixes the
 weights. Proposition~\ref{prop:flow-interactions} identifies $W_k$ as the
 weighted sum of the connected interactions with $k$ pairs, and
-Remark~\ref{rem:flow-reading} reads the recursion on them. The equation is the Hopf--Cole
-transform \cite{Hopf1950,Cole1951} of the heat equation
-$\partial_\tau U = \D_A U$, with $U = e^W$; written with the \emph{carré du
-champ} $\Gamma(F, G) := \frac12 \fus{F}{G}_A$ of $\D_A$
-\cite{BakryGentilLedoux2014}, it reads $\partial_\tau W = \D_A W +
-\Gamma(W, W)$. With a Gaussian Laplacian in place of $\D_A$, it is the form
-of Polchinski's equation for an effective interaction \cite{Polchinski1984},
-whose expansion in connected graphs Brydges and Kennedy studied
-\cite{BrydgesKennedy1987}. We use only the algebraic identity.
+Remark~\ref{rem:flow-reading} reads the recursion on them. The equation is
+the Hopf--Cole transform \cite{Hopf1950,Cole1951} of the heat equation
+$\partial_\tau U = \D_A U$, with $U = e^W$, and half the fusion bracket,
+$\frac12 \fus{F}{G}_A$, is the \emph{carré du champ} of $\D_A$
+\cite{BakryGentilLedoux2014}. With a Gaussian Laplacian in place of $\D_A$,
+it is
+Polchinski's equation for an effective interaction \cite{Polchinski1984},
+\cite[Prop.~3.4]{BauerschmidtBodineauDagallier2024}, whose expansion in
+connected graphs Brydges and Kennedy studied \cite{BrydgesKennedy1987}. We
+use only the algebraic identity.
 
 \begin{example}[A cycle]\label{ex:cycle}
 Let $C := [\sy b^+, \sy b^-, \sy e^+]$ and $S := w z C$. The flow on

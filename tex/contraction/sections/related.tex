@@ -1,1 +1,142 @@
-% Placeholder: section related is being written.
+% ===========================================================================
+\section{Related work}\label{sec:related}
+% ===========================================================================
+% Written from the literature check of 2026-12-11; every quotation and
+% numbered citation below was checked in the full text, except where the
+% bibliography entry says otherwise.
+
+\paragraph{Transcendental syntax and stellar resolution.}
+Girard proposes to rebuild logic from the interaction of first-order clauses
+\cite{Girard2017TS1,Girard2016TS2}. Eng and Seiller make the calculus precise
+as stellar resolution and interpret multiplicative linear logic in it
+\cite{EngSeiller2020,EngSeiller2022}, and Eng's thesis is its exegesis
+\cite{Eng2023}. Eng and Seiller take programmes as indexed families
+precisely ``to allow a quantitative analysis in the normal form''
+\cite[p.~17]{EngSeiller2022}. Their concealing, which removes the clauses
+that keep a coloured literal \cite[Def.~2.28]{EngSeiller2022}, is the
+closure projection on all symbols. They state a confluence theorem, which is
+staging by symbols for disjoint sets \cite[Thm~3.18]{EngSeiller2022}. Under
+their completion it fails as printed, on sets by instantiation and on counts
+by witness symmetry \cite[App.~A]{CIL}; under closure it holds on sets
+\cite[Thm~4.1]{CIL}. Maestracci's thesis, whose saturation is closure,
+states staging by symbols and by parts
+\cite[Def.~469, p.~141, and pp.~142--143]{Maestracci2025}; its proofs
+establish them on sets, and counting classes they fail by witness symmetry
+\cite[\S8.1]{CIL}. We know of no weights,
+exponentials or logarithms in this literature: the first paper counts
+classes, and this paper weights them.
+
+\paragraph{Resolution and unification.}
+Fusion is Robinson's binary resolution \cite{Robinson1965}. The sets of
+pairs that the exponential of the contraction operator sums over are close
+to the matings of Andrews \cite{Andrews1981} and the connections of Bibel
+\cite{Bibel1981}: sets of pairs of complementary literals, in copies of
+clauses, that unify together. There a literal may lie in several pairs, and
+the sets serve to search for refutations, without weights. Girard's
+geometry of interaction for the additives composes its operators by
+unification \cite{Girard1995GoI3}, and Bagnol studies the resulting algebra
+as the resolution semiring \cite{Bagnol2014}; its product joins two clauses
+by unification, as fusion does, but symmetry weights do not appear there.
+Stochastic logic programs put probabilities on refutations
+\cite{Cussens2001}, and Mjolsness gives rule-based systems an operator
+semantics with Feynman-diagram expansions \cite{Mjolsness2005}, but his
+encoding of logic programs is propositional. Compositional semantics of
+logic programs, which compose the meanings of the parts of a programme
+\cite{BossiGabbrielliLeviMeo1994}, address a question related to staging.
+
+\paragraph{Rewriting and rule algebras.}
+Behr, Danos and Garnier represent graph rewriting rules as operators on the
+vector space spanned by isomorphism classes of graphs, with commutation
+relations that generalise those of the Heisenberg--Weyl algebra, normal
+ordering and exponential generating functions
+\cite{BehrDanosGarnier2016,BehrDanosGarnierHeindel2016,BehrDanosGarnier2020,BehrSobocinski2020}.
+The contraction operator is of this kind: it acts on the span of
+configurations, which are isomorphism classes of lists, and it counts
+matches. It differs in two ways. It is not a fixed rule, since it fires on
+any pair of complementary literals and applies their unifier to the whole
+configuration; and its exponential is followed by a logarithm, which
+produces the symmetry weights. Symmetries also correct the rates of rules in
+the Kappa language \cite{DanosFeretFontanaHarmerKrivine2008}, for matchings
+of site graphs rather than unification.
+
+\paragraph{Gaussian integrals and renormalisation.}
+Without variables, the formula of this paper is classical. A Gaussian
+expectation is the exponential of a Laplacian, applied and evaluated at
+zero, which is Wick's theorem \cite{Wick1950}, in the form given by
+Bauerschmidt, Brydges and Slade \cite[Prop.~2.1.6]{BauerschmidtBrydgesSlade2019};
+its logarithm keeps the
+connected graphs, with the weights $1/|\Aut\Gamma|$
+\cite[Prop.~2.20]{Polyak2005}. Costello defines the effective interaction
+\[
+  \hbar \log\bigl(\exp(\hbar\partial_\Phi) \exp(S/\hbar)\bigr)
+\]
+for an order two operator $\partial_\Phi$ \cite[Def.~6.6.1]{Costello2007},
+expands it over connected graphs with these weights
+\cite[\S15.4]{Costello2007}, and states its semigroup law, a form of the
+exact renormalisation group equation \cite[\S1.3]{Costello2007}.
+Bauerschmidt, Brydges and Slade prove the same law for Gaussian
+convolutions \cite[Cor.~2.1.11]{BauerschmidtBrydgesSlade2019}. Hiding is this
+interaction with $\hbar = 1$ and the contraction operator of unification in
+place of $\partial_\Phi$, followed by the closure projection, which in the ground case
+evaluates the literals on $A$ at zero; and the tower property is the
+semigroup law, with sets of symbols in place of scales. The contraction flow
+is Polchinski's equation \cite{Polchinski1984}, in the form
+$\partial_t V = \frac12 \Delta V - \frac12 (\nabla V)^2$ for $V = -W$
+\cite[Prop.~3.4]{BauerschmidtBodineauDagallier2024}, which Brydges and
+Kennedy relate to the Mayer expansions of statistical mechanics
+\cite{BrydgesKennedy1987}. Expanded over connected graphs, its linear term
+adds an edge inside one graph and its quadratic term joins two graphs by an
+edge, as in Corollary~\ref{cor:recursion}. That the flow comes from the heat equation is the Hopf--Cole
+transform \cite{Hopf1950,Cole1951}, and its quadratic term is the carré du
+champ of Bakry and Émery \cite{BakryEmery1985,BakryGentilLedoux2014}, which
+``measures how far $L$ is from a derivation'' \cite{Ledoux2000}. What is new
+here is the operator, not the equations: all of them follow from the order
+two of the contraction operator, which holds for unification because of
+staged unification.
+
+\paragraph{Groupoids, species and symmetry factors.}
+Groupoid cardinality explains the weights $1/|\Aut\Gamma|$
+\cite{BaezDolan2001}, and Baez, Hoffnung and Walker obtain the symmetry
+factors of Feynman diagrams as ``a natural consequence of groupoid
+cardinality'' \cite[\S4.1]{BaezHoffnungWalker2010}. The exponential formula
+is that of combinatorial species
+\cite{Joyal1981,BergeronLabelleLeroux1998}, \cite[\S5.1]{StanleyEC2}, and
+Menni studies its form for symmetric monoidal completions \cite{Menni2003}.
+The same weights occur in the Taylor expansion of $\lambda$-terms. Ehrhard
+and Regnier showed that the coefficient of a resource term is $1/m(t)$,
+where $m(t)$ is the order of its isotropy group \cite{EhrhardRegnier2008},
+as Tsukada, Asada and Ong recall; they and Olimpieri and Vaux Auclair
+explain it by groupoids of rigid terms
+\cite{TsukadaAsadaOng2017,TsukadaAsadaOng2018,OlimpieriVauxAuclair2022}.
+The symmetry weights of this paper are of the same nature, for resolution.
+
+\paragraph{Geometry of interaction.}
+Girard's geometry of interaction measures the interaction of two operators
+by a determinant \cite{Girard2011GoI5}. Seiller's interaction graphs measure
+it by the sum of $-\log(1 - \omega(\pi))$ over the primitive alternating
+cycles $\pi$ of two graphs $F$ and $G$ \cite[Def.~14]{Seiller2012IGM},
+which is $-\log\det(1 - M_F M_G)$ for their matrices of weights $M_F$ and
+$M_G$ \cite[Cor.~61.1]{Seiller2012IGM}, and Seiller relates it
+to the zeta function of a graph \cite{Seiller2024Zeta}. He shows that the
+measurement is unchanged when parallel edges are merged, and remarks that
+the choice of $-\log(1 - x)$ is essential to this
+\cite[Prop.~16 and the remark after Def.~14]{Seiller2012IGM}; the constant
+measurement $\infty$ is unchanged too \cite[Lemma~115]{Seiller2016IGA}. For a
+single vertex, the property is the cyclotomic identity of Metropolis and Rota
+\cite{MetropolisRota1983}. On graphs, the adjunction and the trefoil
+property hold for every measurement \cite[Thm~15 and the remark after
+Def.~14]{Seiller2012IGM}, \cite[Prop.~12 and Cor.~13]{Seiller2016IGA}; on
+graphings, the trefoil property holds for measurements that satisfy
+conditions, which whole families of measurements do
+\cite[Thms~40 and~58]{Seiller2017IGG}. Section~\ref{sec:goi} derives the
+adjunction and the trefoil property, for $-\log(1 - x)$, from staging. The
+same logarithm of a determinant, with the weight $1/k$ for each oriented loop
+of $k$ vertices, appears in Abdesselam's perturbative approach to the
+Jacobian conjecture \cite{Abdesselam2003}.
+
+\paragraph{Conditional expectations.}
+A linear map onto a subalgebra that fixes the subalgebra and is linear over
+it is a conditional expectation in the algebraic sense of operator-valued
+probability \cite[Def.~3.1.1]{Speicher1998}. The tower property of iterated
+conditional expectations is the basic rule of conditioning in probability;
+here it is staging.
