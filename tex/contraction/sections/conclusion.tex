@@ -36,6 +36,16 @@ Several questions remain open.
 \item \emph{Structural maximality.} Its requirement depends on the
   programme, so it defines no projection of $\Alg$. An algebraic account of
   it would need an operator that sees the programme, and we do not know one.
+  Nor can such an operator make wires identities
+  \cite[note~XIII]{Notes658}. For different closed terms $s$ and $t$, the
+  programme $[\sy a^+(s)] + [\sy a^-(t)]$ has two classes under structural
+  maximality, one for each clause, since neither literal has a partner.
+  Insert the wire $[\sy a^-(y), \sy b^+(y)]$, and relabel the second clause
+  to $[\sy b^-(t)]$: every literal now has a partner, and the only
+  interaction that links them all, the path through the wire, asks for $s =
+  y = t$, so there is no class. If wires are identities, the two networks
+  have the same composite, so no function of composites gives the number of
+  classes under structural maximality.
 \item \emph{Lean.} The algebra, contraction, tidy unifiers and the two
   counting lemmas of Section~\ref{sec:correspondence} are not yet formalised;
   the first paper's library proves staged unification, on which they rest.
@@ -50,7 +60,11 @@ Several questions remain open.
   exponential or the logarithm to numbers need convergence, which we have
   not studied.
 \item \emph{Logic.} Section~\ref{sec:types} builds the multiplicative
-  types from the tests. Adequacy for the proofs of multiplicative linear
-  logic, finite sets of tests, the test $\perp^R$, and the additives and
-  exponentials remain open (Remark~\ref{rem:types-scope}).
+  types from the tests. Notes on issue~658 of the repository go further:
+  there are no finite products, there is an exponential once idempotents
+  are split, finite sets of tests single out the proofs, and adequacy holds
+  uniformly for one family of sequents (Remark~\ref{rem:types-scope}).
+  Adequacy in general, types cut out by finitely many tests, the test
+  $\perp^R$, the additives and Girard's exponential by addresses remain
+  open.
 \end{itemize}

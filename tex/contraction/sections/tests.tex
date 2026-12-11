@@ -93,6 +93,41 @@ condition on the measurement, that it be neither $0$ nor $\infty$
 \cite{Girard2011GoI5,Seiller2012IGM}; Section~\ref{sec:goi} identifies
 their measurement with the coefficient of the empty configuration.
 
+\begin{remark}[Values of the measurement]\label{rem:values}
+With weights $1$, an interaction with a cycle makes $\Meas$ infinite, as in
+the proof above; with smaller weights its covers can have a finite total.
+For ground families the value is known exactly, by notes~VIII and~IX on
+issue~658 of the repository \cite{Notes658}; we have checked their arguments by
+hand and computed their formula on random families, but we do not reproduce
+them. Let $P$ and $T$ be finite families of configurations without
+variables, with degrees $1$ and positive rational weights, and let $\Meas :=
+\Meas_A(S_P, S_T)(1)$.
+\begin{itemize}
+\item If no connected, solvable, closed interaction has a cycle, there are
+  finitely many of them, and $\Meas$ is rational.
+\item If one has two independent cycles, $\Meas = \infty$, by the factorial
+  growth of the number of its covers.
+\item Otherwise $\Meas = U + C$. The trees give $U$, computed from the least
+  solution of polynomial equations for trees with a root, and the
+  interactions with one cycle give $C = \frac12 \sum_{k \ge 1}
+  \operatorname{tr}(B^k)/k$, for a matrix $B$ of such trees attached along
+  a cycle. Either $\Meas = \infty$, or $\Meas = a - \frac12 \log d$ with
+  real algebraic numbers $a$ and $d$ and $0 < d < 1$; in the second case
+  $\Meas$ is transcendental, by the Hermite--Lindemann theorem.
+\end{itemize}
+So whether $\Meas = 1$ is decidable, and it fails as soon as an interaction
+has a cycle; whether $\Meas < \infty$ is decidable too, through Tarski's
+decision procedure for real closed fields. The same holds with variables
+when every set of links between unifiable literals is solvable. These are
+the multitype form of the formulas of Janson, Knuth, {\L}uczak and Pittel
+for trees and for graphs with one cycle
+\cite[\S3]{JansonKnuthLuczakPittel1993}, with the matrix $B$ in place of
+their tree function.
+\end{remark}
+% status: by hand in notes VIII and IX of issue 658 (comments 7619594145
+% and 7620102003), checked in comment 7621655377, where U + C agreed with
+% the checker on 617 random ground families up to degree 8
+
 Staging gives the tests against a staged programme without any condition on
 symmetries.
 

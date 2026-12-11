@@ -59,6 +59,35 @@ is that $Q$ has no literal on $A$, which is the first paper's condition
 \cond{private} \cite[Thm~4.1]{CIL}; Section~\ref{sec:comparison} explains
 why it cannot be dropped. Nothing is assumed about symmetries.
 
+\begin{remark}[Strong normalisation]\label{rem:strong-normalisation}
+Girard executes a constellation when it strongly normalises: when it has
+finitely many correct dendrites, which are trees of links, and no closed
+one \cite[\S2.3]{Girard2016TS2}. This condition does not stage, as Girard
+observes \cite[\S2.4]{Girard2016TS2}. In our notation his example is the
+clause $P = z \, [\sy a^+(y), \sy a^-(y), \sy b^+(y)]$, with his green and
+magenta as $\sy a^+$ and $\sy a^-$ and his blue as $\sy b^+$, which has no
+partner. Eliminating $\sy a$ and $\sy b$ at once, $P$ does not strongly
+normalise, since its copies form chains of every length along $\sy a$.
+Eliminating $\sy b$ first leaves nothing, since $\sy b^+(y)$ can never be
+linked, and eliminating $\sy a$ from nothing leaves nothing. Closure has no
+such discrepancy, as Corollary~\ref{cor:staging} requires:
+\[
+  \Hid_{\{\sy a, \sy b\}}(P) = \Hid_{\sy a}\bigl(\Hid_{\sy b}(P)\bigr)
+  = \Hid_{\sy b}\bigl(\Hid_{\sy a}(P)\bigr) = 0,
+  \qquad
+  \Hid_{\sy a}(P) = \sum_{m \ge 1} \frac{z^m}{m} \, C_m,
+\]
+where $C_m = [\sy b^+(y), \dots, \sy b^+(y)]$ has $m$ items and one
+variable: $\Hid_{\sy a}(P)$ collects the cycles of $m$ copies, which are not
+dendrites. Nor does a finite measurement give strong normalisation
+\cite[note~XIX]{Notes658}: the copies of $Q = z \, [\sy a^-(y), \sy
+a^+(\sy f(y))]$ form solvable chains of every length, so $Q$ does not
+strongly normalise, while $\Hid_{\sy a}(Q) = 0$, since a cycle of $m$
+copies asks for $y = \sy f^m(y)$.
+\end{remark}
+% status: by hand; the identities for P were computed in the check of
+% note XIX (comment 7623595804)
+
 \subsection{Sets and counts}
 
 The first paper proves staging under closure on sets, and on counts under a

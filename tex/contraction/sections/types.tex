@@ -306,7 +306,15 @@ vertices, encoded as in Corollary~\ref{cor:goi-projects}, the two encodings
 are a point and a test of the interface of the cut, and their orthogonality
 is $\perp_{\mathcal{F}_{\mathrm{GoI}}}$. The test $\perp^{R}$ is not of
 this form: it compares $x \circ u$ with the roots of $u + x$, which depend
-on $u$ and $x$ and not only on $x \circ u$.
+on $u$ and $x$ and not only on $x \circ u$. For instance
+\cite[note~XII]{Notes658}, let $s$ be a closed term and $x := [\sy a^-(s)]$,
+a test of the interface $\{\sy a\}$ with the sign $+$. The points $u :=
+[\sy a^+(y), \sy r(y)]$ and $u' := [\sy a^+(s), \sy r(s)]$, whose second
+items are plain terms, give the same scalar, $x \circ u = x \circ u' =
+[\sy r(s)]$, from one link. The roots of $u' + x$ are $[\sy r(s)]$, but
+those of $u + x$ are $[\sy r(y)]$, of which $[\sy r(s)]$ is not a variant.
+So $x \perp^R u'$ holds and $x \perp^R u$ fails, while no focus tells $u$
+from $u'$ against $x$.
 
 An orthogonality defined by a focus is \emph{focussed}
 \cite[Ex.~5.1(2)]{HylandSchalk2003}. For sets $U$ and $V$ of points of $R$
@@ -568,19 +576,67 @@ interactions with their symmetry weights, at $z = 1$; and the symbols of an
 interface carry one sign each, while programmes are unrestricted
 (Proposition~\ref{prop:trace}). The points of a type lie on its interface,
 so a programme with other literals must first be executed on them. Within
-this setting, the section gives the multiplicatives and leaves open:
+this setting, the section gives the multiplicatives. Notes on issue~658
+of the repository \cite{Notes658} go further, by hand. We have checked
+them and computed their examples, but we do not reproduce their proofs; the
+statements below are theirs, each in the scope of its note.
 \begin{itemize}
-\item \emph{Adequacy}: whether the types of formulas of multiplicative
-  linear logic in $\Tight_{\mathcal{F}}(\Prog)$ contain exactly the
-  programmes of their proofs, as Eng and Seiller prove for their
-  orthogonalities \cite[\S6]{EngSeiller2022}.
+\item \emph{Products and exponentials.} $\Prog$ has no terminal object and
+  no product $I \times I$, hence no finite products, and neither has
+  $\Tight_{\mathcal{F}}(\Prog)$ for the three foci of
+  Definition~\ref{def:focus} (note~XIV). The programmes with exactly one
+  literal on the output interface in each clause form a cartesian category
+  $K$; its inclusion in $\Prog$ has no right adjoint, and $\Prog$ has no
+  exponential $!$ with $!I \cong I$ (note~XV). Once idempotents are split,
+  the inclusion of $\mathrm{Kar}(K)$ in $\mathrm{Kar}(\Prog)$ has a right
+  adjoint, and the resulting linear exponential comonad on
+  $\mathrm{Kar}(\Prog)$ is built by symmetrisation, as a bosonic Fock space
+  is. For every focus, the tight types over $\mathrm{Kar}(\Prog)$ then
+  model multiplicative exponential linear logic
+  \cite[Prop.~5.13]{HylandSchalk2003} (note~XVI). Additives, and Girard's
+  exponential by addresses, are open.
 \item \emph{Finite tests}: whether such a type is $T^\circ$ for a finite set
   $T$ of tests. This is the conjunction of $T^\circ \subseteq B$, passing
   the tests suffices, and $T \subseteq B^\circ$, which says $B \subseteq
   T^\circ$ since $B = B^{\circ\circ}$. Proposition~\ref{prop:partitions} is
-  the case of partitions.
-\item \emph{The test $\perp^R$}, which is not focussed.
-\item \emph{Additives and exponentials}, which need structure on $\Prog$
-  that we have not studied.
+  the case of partitions. For proofs rather than types there is a finite
+  answer (note~XXIII). Interpret a sequent $\Gamma$ of multiplicative linear
+  logic with $2n$ occurrences of atoms on an interface with one symbol for
+  each occurrence, and assume that the signature has two closed terms with
+  different outermost symbols, and a closed term for each name of an atom.
+  For $\mathcal{F}_1$, there are $3n + 9$ tests with rational weights which,
+  together with the tests of the switchings of $\Gamma$
+  \cite[Def.~4.27]{EngSeiller2022}, are passed by exactly the programmes of
+  the labelled proof nets of $\Gamma$, among the programmes without plain
+  terms. A formula as a finite set of tests is Girard's idea
+  \cite[\S1.6]{Girard2017TS1}, \cite[annex~A]{Girard2022TS4}, and so are
+  tests that force links between dual atoms \cite[\S4.1]{Girard2017TS1},
+  \cite[\S3.5]{Girard2022TS4}. The weights make the selection exact among
+  all weighted programmes, through tests on moments and marginals that have
+  no unweighted counterpart. These tests single out the proofs, not the
+  type: for a given interpretation of the atoms, the type has other points.
+\item \emph{Adequacy}: whether the types of formulas of multiplicative
+  linear logic in $\Tight_{\mathcal{F}}(\Prog)$ contain exactly the
+  programmes of their proofs. Eng and Seiller's theorems do not settle this
+  here. Their Theorem~6.14 concerns their strict interpretation, whose tests
+  do not see the names of atoms: their proof-like constellations link atoms
+  of any names (their Def.~6.9 and Example~6.10), and the linking of
+  $X^\perp$ with $Y$ and of $Y^\perp$ with $X$ passes their tests for
+  $X^\perp, Y^\perp, X \otimes Y$; so its conclusion holds up to the names
+  of atoms. The proof of their Theorem~6.11 rests on their Lemma~6.8, which
+  we have not been able to verify for every basis of interpretation. For
+  the sequents $X_1^\perp, \dots, X_n^\perp, Y_1 \otimes \dots \otimes Y_m$
+  and $\mathcal{F}_1$, under the assumptions above, the programmes without
+  plain terms that lie in the type of the sequent for every interpretation
+  of the atoms are exactly its proof nets: the wirings that join each
+  $X_i^\perp$ to one $Y_j$ with $Y_j = X_i$, bijectively (note~XXIV). Such
+  completeness from uniformity is classical in other models: Loader's
+  totality spaces \cite{Loader1994}, Chu spaces
+  \cite{DevarajanHughesPrattPlotkin1999}, and, for every sequent and nets
+  with binary links, realisability over nets
+  \cite[Thm.~88]{RagotSeillerTortoraDeFalco2025}; Girard claims the case of
+  the identity \cite[annex~A.1]{Girard2022TS4}.
+\item \emph{The test $\perp^R$}, which is not focussed (after
+  Definition~\ref{def:focus}).
 \end{itemize}
 \end{remark}
