@@ -128,6 +128,16 @@ the two exponentials (Theorem~\ref{thm:correspondence}).
   stellar resolution, finiteness and uniqueness, are conditions on one
   number, the interaction measurement $\aug(\Hid_A(S + T))$ at $z = 1$; so is
   the orthogonality of interaction graphs.
+\item \emph{Types} (Section~\ref{sec:types}). At $z = 1$, with weights in
+  $[0, \infty]$, interfaces of signed symbols and the programmes between
+  them form a compact closed category, composed by hiding
+  (Theorem~\ref{thm:prog}). Its part with positive interfaces is traced,
+  executing a programme is its trace, and the whole category is
+  $\mathrm{Int}$ of that part (Proposition~\ref{prop:trace}). The tests
+  are focussed orthogonalities, and Hyland and Schalk's tight construction
+  gives $*$-autonomous categories of types (Theorem~\ref{thm:types}):
+  finiteness satisfies the mix rule and uniqueness does not, and neither is
+  compact closed (Proposition~\ref{prop:units}).
 \end{enumerate}
 
 \subsection{Names}
@@ -165,6 +175,8 @@ contraction $\D_A$ & --- & fusion is ``an edge contraction''
 fusion $\fus{F}{G}_A$ & --- & fusion \cite[Def.~2.22]{EngSeiller2022} \\
 hiding $\Hid_A$; weighted execution $\Ex_A$ & execution
   $\langle P \rangle^{\mathrm{cl}}_A$; hiding & execution \\
+type $(R, U, X)$ (Section~\ref{sec:types}) & --- & behaviour
+  \cite[Def.~5.11]{EngSeiller2022} \\
 \bottomrule
 \end{tabular}
 \caption{Names in this paper, in the first paper, and in Eng and Seiller's
@@ -176,7 +188,8 @@ structural maximality \cite[Fact~2.9]{CIL}.}
 
 \subsection{Status and plan}
 
-Every result is proved in the paper. Only the staged unification fact
+Every result is proved in the paper; Theorem~\ref{thm:types} also rests on
+Hyland and Schalk's construction \cite{HylandSchalk2003}. Only the staged unification fact
 (Fact~\ref{fact:staged}) is proved in Lean, in the library that accompanies
 the first paper \cite{TSRepo}; the other proofs are by hand. A reference
 implementation in Python computes both sides of the main identities on
@@ -190,7 +203,8 @@ flow, and proves staging. Section~\ref{sec:correspondence} proves the
 correspondence with stellar resolution and reads it in terms of groupoids,
 and Section~\ref{sec:staging} reads staging there and shows that the weights
 are forced. Section~\ref{sec:goi} treats the ground case and the geometry of
-interaction, Section~\ref{sec:tests} the tests, and
+interaction, Section~\ref{sec:tests} the tests,
+Section~\ref{sec:types} the category of programmes and its types, and
 Section~\ref{sec:comparison} compares with the first paper.
 Section~\ref{sec:related} discusses related work, and
 Section~\ref{sec:conclusion} concludes.

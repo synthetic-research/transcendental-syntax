@@ -1,0 +1,586 @@
+% ===========================================================================
+\section{A category of programmes and its types}\label{sec:types}
+% ===========================================================================
+% Written on 11 December 2026 from the note on issue #658 (comment
+% 7617236180 and its addendum 7617568064). Hyland and Schalk are cited with
+% the numbering of their preprint of 8 February 2001.
+
+Transcendental syntax builds its types from tests
+(Section~\ref{sec:tests}). This section puts them in a standard categorical
+setting. At $z = 1$, programmes are the morphisms of a compact closed
+category, composed by hiding the interface they share; executing a
+programme is taking a trace; and the tests are orthogonalities in the sense
+of Hyland and Schalk, whose tight orthogonality construction gives
+$*$-autonomous categories of types \cite{HylandSchalk2003}. We cite their
+results with the numbering of their preprint of 8 February 2001, which
+differs from that of the published version.
+
+\subsection{Programmes at one}
+
+The identity of an interface will be made of wires, and with the grading
+each wire used adds one to the degree (Remark~\ref{rem:why-one}). So this
+section works at $z = 1$, with weights in $[0, \infty]$, where hiding is
+given by the weighted execution of Section~\ref{sec:correspondence}.
+
+\begin{definition}[Programmes at $1$]\label{def:at-one}
+A \emph{programme at $1$} is a function $S$ from configurations to
+$[0, \infty]$, written $S = \sum_C S(C) \, C$. Its \emph{clauses} are the
+configurations $C$ with $S(C) \ne 0$; sums are pointwise, and $\aug(S) :=
+\sum_C S(C)$. A \emph{scalar} is a programme at $1$ without literals. A
+programme $S \in z\series{\Alg}$ with nonnegative real coefficients has the
+\emph{value} $S(1) := \sum_n S_n$, coefficientwise. The \emph{hiding} of $A$
+in a programme $S$ at $1$ is
+\[
+  \Hid_A(S) := \sum_{[\Gamma]} \frac{w(\Gamma)}{|\Aut\Gamma|} \,
+    \res(\Gamma),
+\]
+over the classes of connected, solvable, closed interactions on $A$ of the
+family of the clauses $C$ of $S$, with the weights $S(C)$ and the degree $1$
+(Definition~\ref{def:interaction}, which does not need finitely many indices
+of each degree), and with $0 \cdot \infty = 0$. A sum of terms in
+$[0, \infty]$ always has a value.
+\end{definition}
+
+\begin{lemma}[Hiding at $1$]\label{lem:at-one}
+Let $S$ and $T$ be programmes at $1$, and $A$ and $B$ sets of symbols.
+\begin{enumerate}
+\item If a family $(C_i, n_i, w_i)_{i \in I}$, with weights in
+  $[0, \infty]$ and any set of indices, has $\sum_{i : C_i = C} w_i = S(C)$
+  for every configuration $C$, then the sum of $w(\Gamma) \, \res(\Gamma) /
+  |\Aut\Gamma|$ over the classes of its connected, solvable, closed
+  interactions on $A$ is $\Hid_A(S)$. In particular, $\Hid_A(S)(1) =
+  \Hid_A(S(1))$ for $S \in z\series{\Alg}$ with nonnegative real
+  coefficients.
+\item $\Hid_\emptyset(S) = S$, and $\Hid_B(\Hid_A(S) + T) = \Hid_{A \cup
+  B}(S + T)$ when $T$ has no literal on $A$.
+\item If $A = A_1 \sqcup A_2$, $S$ has no literal on $A_2$ and $T$ none on
+  $A_1$, then $\Hid_A(S + T) = \Hid_{A_1}(S) + \Hid_{A_2}(T)$.
+\end{enumerate}
+\end{lemma}
+% status: by hand, proof in the paper
+
+\begin{proof}
+Fix $A$ and a configuration $D$, and take the family with one index for
+each configuration $C$, of weight $S(C)$: its classes that use a
+configuration outside the clauses of $S$ have the weight $0$. So the
+coefficient of $D$ in $\Hid_A(S)$ is a sum of the monomials $\prod_{v \in
+V_\Gamma} S(C_v) / |\Aut\Gamma|$, where $C_v$ is the configuration of the
+instance $v$, over a set of classes that does not depend on $S$; the same
+holds for the sum in~(1), with the weights $w_i$ in place of the values
+$S(C)$. Such sums are monotone and commute with suprema of directed
+families: sums of nonnegative terms do, by monotone convergence, and finite
+products of nondecreasing families in $[0, \infty]$ converge to the product
+of the limits, with $0 \cdot \infty = 0$. Every programme at $1$ is the
+supremum of the directed family of its \emph{truncations} $S_{J, N}$, for
+finite sets $J$ of clauses and $N \in \mathbb{N}$, where $S_{J, N}(C) :=
+\min(S(C), N)$ for $C \in J$ and $0$ otherwise; and the same holds for
+families.
+
+(1) For a finite family with finite weights, give every index the degree
+$1$, which changes no class, weight or residual. The family and the family
+of the clauses of $S$ then present the same programme over $\field =
+\mathbb{R}$, and Corollary~\ref{cor:linearity} gives them the same weighted
+execution, whose value at $1$ is the sum in question. In general both sides
+are suprema over truncations, on which they agree. For $S \in
+z\series{\Alg}$, Theorem~\ref{thm:correspondence} computes $\Hid_A(S)$ with
+the family of the clauses $(n, C)$ of $S$, whose weights add up to the
+values of $S(1)$.
+
+(2) and (3). A connected interaction on $\emptyset$ has one instance, so
+$\Hid_\emptyset(S) = S$. For finite $S$ and $T$ with finite weights, apply
+Corollaries~\ref{cor:staging} and~\ref{cor:independent} to $\sum_C S(C) \,
+z C$ and $\sum_C T(C) \, z C$, and take values at $1$ with~(1), twice on the
+left of~(2). Both sides of each identity commute with suprema of directed
+families in $(S, T)$, and truncation keeps the conditions on literals, so
+the identities hold for all $S$ and $T$.
+\end{proof}
+
+By~(1), the interaction measurement of Section~\ref{sec:tests} has the value
+$\Meas_A(S, T)(1) = \aug(\Hid_A(S(1) + T(1)))$, and the tests of
+Proposition~\ref{prop:tests} are conditions on hiding at $1$.
+
+\subsection{The category of programmes}
+
+A bijection $\rho$ of the set of symbols \emph{relabels} a configuration by
+replacing the symbol $f$ of each literal $f^s(t)$ with $\rho(f)$; terms, and
+the symbols inside them, are left alone. Relabelling keeps pairs, equations,
+unifiers and isomorphisms of interactions, so $\Hid_{\rho(A)}(\rho S) =
+\rho \, \Hid_A(S)$.
+
+\begin{definition}[Interfaces and the category of programmes]\label{def:prog}
+An \emph{interface} $X$ is a finite set of symbols with a sign $\sigma_X(x)
+\in \{+, -\}$ for each $x \in X$. Its \emph{dual} $X^*$ has the opposite
+signs, and $X \otimes Y$ is the union of interfaces $X$ and $Y$ without
+common symbols. A programme at $1$ \emph{lies on} $X$ when each of its
+literals has a symbol $x \in X$ and the sign $\sigma_X(x)$. The category
+$\Prog$ has the interfaces as objects, and
+\begin{leftdisplay}
+&\Prog(X, Y) &&\text{the programmes at } 1 \text{ that lie on }
+  X^* \otimes Y,\\
+&G \circ F &&:= \Hid_Y(F + G) \qquad (F \colon X \to Y,\ G \colon Y \to
+  Z),\\
+&\mathrm{id}_X &&:= \textstyle\sum_{x \in X} \, [\, x^{-\sigma_X(x)}(y),\
+  x'^{\,\sigma_X(x)}(y) \,],
+\end{leftdisplay}
+where $x'$ is the symbol of $x$ in a relabelled copy $X'$ of $X$. When
+interfaces in a statement share symbols, all but one of them are replaced by
+relabelled copies, as $X'$ in $\mathrm{id}_X$, and a programme is identified
+with its relabellings along these copies.
+\end{definition}
+
+The clauses $[x^{-\sigma_X(x)}(y), x'^{\,\sigma_X(x)}(y)]$ of
+$\mathrm{id}_X$ are \emph{wires}, of weight $1$. A morphism $F \colon X \to
+Y$ may contain plain terms; its literals on $X$ have the signs opposite to
+those of $X$, and its literals on $Y$ the signs of $Y$. So in $F + G$ the
+literals of $F$ on $Y$ have the signs $\sigma_Y$ and those of $G$ the
+opposite signs, and every pair on $Y$ joins a literal of $F$ to a literal of
+$G$.
+
+\begin{theorem}[A compact closed category]\label{thm:prog}
+$\Prog$ is a compact closed category, with the tensor product $X \otimes Y$
+on objects and $F \otimes G := F + G$ on morphisms, the unit $I :=
+\emptyset$ and the dual $X^*$. The unit $\mathrm{cup}_X \colon I \to X^*
+\otimes X$ and the counit $\mathrm{cap}_X \colon X \otimes X^* \to I$ of the
+duality are the wires of $\mathrm{id}_X$, which lie on $X^* \otimes X$, the
+interface of both. The scalars $\Prog(I, I)$ are the scalars of
+Definition~\ref{def:at-one}; they compose by addition, and $\mathrm{id}_I =
+0$.
+\end{theorem}
+% status: by hand, proof in the paper; computed, check C9 of Appendix A
+
+\begin{proof}
+\emph{Composition.} $\Hid_Y(F + G)$ has no literal on $Y$, and its other
+literals are literals of $F$ or of $G$, with their symbols and signs; so it
+lies on $X^* \otimes Z$.
+
+\emph{Associativity.} For $F \colon X \to Y$, $G \colon Y \to Z$ and
+$K \colon Z \to W$, the programme $F$ has no literal on $Z$, and $K$ none on
+$Y$. By Lemma~\ref{lem:at-one}(2), both $(K \circ G) \circ F = \Hid_Y(F +
+\Hid_Z(G + K))$ and $K \circ (G \circ F) = \Hid_Z(\Hid_Y(F + G) + K)$ are
+$\Hid_{Y \cup Z}(F + G + K)$.
+
+\emph{Identities.} Let $F \colon X \to Y$ and $\mathrm{id}_Y \colon Y \to
+Y'$. The literals of $F$ on $Y$ have the signs $\sigma_Y$, those of the
+wires the opposite signs, and each wire has one literal on $Y$. So in a
+closed interaction of $F + \mathrm{id}_Y$ on $Y$ every wire is linked once,
+to an instance of a clause of $F$, and a connected one consists of one
+instance of a clause $C$ of $F$ and one wire linked to each literal of $C$
+on $Y$. Its equations bind the variables of the wires, so it is solvable,
+and its residual is $C$ with its literals on $Y$ relabelled to $Y'$. It is
+the only class with this residual, and its only automorphism is the
+identity, by Lemma~\ref{lem:free-action}, since it has one instance of the
+index of $C$. So $\mathrm{id}_Y \circ F$ is $F$ relabelled, with the same
+weights, infinite ones included; likewise $F \circ \mathrm{id}_X = F$.
+
+\emph{Tensor.} By Lemma~\ref{lem:at-one}(3), $(G \otimes G') \circ (F
+\otimes F') = \Hid_{Y \otimes Y'}(F + F' + G + G') = (G \circ F) \otimes (G'
+\circ F')$, and $\mathrm{id}_X \otimes \mathrm{id}_Y = \mathrm{id}_{X
+\otimes Y}$. The associativity, unit and symmetry isomorphisms are wires
+between relabelled copies. By the identity law, composing with wires
+relabels, so these isomorphisms are natural and satisfy the coherence
+conditions, which hold for relabellings.
+
+\emph{Duality.} The two composites of the zigzag identities hide sums of
+wires in which the relabelled copies form paths. By
+Lemma~\ref{lem:at-one}(2) and~(3), the copies can be hidden one at a time,
+and each stage composes a wire with a wire, which by the identity law is a
+wire: the composites are identities.
+
+\emph{Scalars.} A programme that lies on $I = \emptyset$ has no literal; $t
+\circ s = \Hid_\emptyset(s + t) = s + t$, and $\mathrm{id}_I$ is the empty
+sum.
+\end{proof}
+
+\begin{remark}[Why at one, and why signs]\label{rem:why-one}
+With the grading, each wire used adds $1$ to the degree: in
+$z\series{\Alg}$, $\Hid_Y(F + \mathrm{id}_Y)$ is $F$ relabelled, with the
+degree of each clause raised by its number of literals on $Y$. So the
+identity law holds only at $z = 1$. The signs of interfaces are needed too.
+If a programme had literals of both signs on a symbol of $Y$, its clauses
+could be joined on it, and composing with $\mathrm{id}_Y$ would keep these
+interactions: for $F = [\sy y^+(\sy a)] + [\sy y^-(\sy a)]$ and
+$\sigma(\sy y) = +$, $\Hid_{\sy y}(F + \mathrm{id}_{\{\sy y\}}) =
+[\sy y'^+(\sy a)] + [\,]$.
+\end{remark}
+
+\begin{remark}[Dimension]\label{rem:dimension}
+The dimension of an interface $X$ is the scalar $\dim X := \mathrm{cap}_X
+\circ \swap \circ \mathrm{cup}_X$, where $\swap \colon X^* \otimes X \to X
+\otimes X^*$ is the symmetry. For each symbol of $X$, it hides two wires
+joined at both ends. The connected closed interactions are the $m$-fold
+covers of this cycle, one class for each $m \ge 1$, whose automorphisms are
+its $m$ rotations, as in Example~\ref{ex:cycle}. So $\dim X = \infty \cdot
+[\,]$ when $X \ne \emptyset$. With the grading it is $-|X| \log(1 - z^2) \,
+[\,]$, the measurement of a cycle of weight $1$ in the sense of
+Section~\ref{sec:goi}.
+\end{remark}
+
+\subsection{Execution is a trace}
+
+A programme of transcendental syntax may use a symbol with both signs, and
+the morphisms of $\Prog$ may not, on their interfaces. The two are related
+by reading signs as directions: a negative literal receives and a positive
+literal emits.
+
+\begin{proposition}[Execution is a trace]\label{prop:trace}
+Let $\Progp$ be the full subcategory of $\Prog$ on the interfaces whose
+signs are all $+$. In a morphism $X \to Y$ of $\Progp$, the literals on $X$
+are negative and those on $Y$ positive.
+\begin{enumerate}
+\item $\Progp$ is a traced symmetric monoidal category. The trace of $F
+  \colon X \otimes Z \to Y \otimes Z'$, where $Z'$ is a relabelled copy of
+  $Z$, is $\mathrm{Tr}^Z(F) := \Hid_Z(\rho F)$, where $\rho$ relabels $Z'$
+  to $Z$.
+\item Let $S$ be a programme at $1$ whose literals have their symbols in a
+  finite set $B$, and $\tilde S$ the programme $S$ with its positive
+  literals relabelled to a copy $B'$ of $B$: a morphism $\tilde S \colon B
+  \to B'$ of $\Progp$. For $A \subseteq B$, $\Hid_A(S)$ is
+  $\mathrm{Tr}^A(\tilde S)$, with its positive literals relabelled back.
+\item $\Prog$ is isomorphic to $\mathrm{Int}(\Progp)$, the compact closed
+  category of Joyal, Street and Verity \cite{JoyalStreetVerity1996}: an
+  interface $X$ corresponds to the pair $(X^+, X^-)$ of its sets of
+  positive and of negative symbols, all made positive, and a morphism to
+  itself.
+\end{enumerate}
+\end{proposition}
+% status: by hand, proof in the paper; computed, check C9 of Appendix A
+
+\begin{proof}
+(1) In a compact closed category, $(\mathrm{id}_Y \otimes \mathrm{cap}_Z)
+\circ (F \otimes \mathrm{id}_{Z^*}) \circ (\mathrm{id}_X \otimes \swap
+\circ \mathrm{cup}_Z)$ is a trace of $F$, the canonical one
+\cite{JoyalStreetVerity1996}. In $\Prog$ its wires join the outputs of $F$
+on $Z'$ to its inputs on $Z$, through a path of three wires. By
+Lemma~\ref{lem:at-one}(2) and the identity law, which make composing with
+wires relabel, it is $\Hid_Z(\rho F)$. This is a morphism of $\Progp$ when
+$F$ is one, so the trace restricts to $\Progp$.
+(2) is~(1) with $X = B \setminus A$, $Y = (B \setminus A)'$ and $Z = A$.
+(3) A morphism $F \colon X \to Y$ of $\Prog$ lies on $X^* \otimes Y$: its
+negative literals are on $X^+$ and $Y^-$, and its positive ones on $X^-$
+and $Y^+$. So it is a morphism $X^+ \otimes Y^- \to Y^+ \otimes X^-$ of
+$\Progp$, that is, a morphism $(X^+, X^-) \to (Y^+, Y^-)$ of
+$\mathrm{Int}(\Progp)$. Composition in $\mathrm{Int}(\Progp)$ composes
+along $Y^+$ and takes the trace over $Y^-$; by~(1) and
+Lemma~\ref{lem:at-one}(2), with its symmetries relabelling, it hides $Y^+$
+and $Y^-$ in $F + G$, as composition in $\Prog$ does. Identities, tensor
+products and duals agree in the same way.
+\end{proof}
+
+So executing a programme plugs outputs into inputs of the same symbol in
+every way and keeps the connected closed results, with their symmetry
+weights: it is the trace of the programme. The sign condition of
+Definition~\ref{def:prog} restricts only the symbols of an interface, and
+in $\mathrm{Int}(\Progp)$ it says that a symbol is used as an input or as an
+output. Girard reads the clauses of the geometry of interaction in the same
+way: ``we systematically duplicate all predicate symbols $p, q, r, \dots$
+into pairs $(p^-, p^+)$ ($p^-$ for inputs, $p^+$ for outputs)''
+\cite[Rem.~6]{Girard1995GoI3}. The trace of $\Progp$ is total, because
+weights lie in $[0, \infty]$ and infinite ones are allowed.
+
+\subsection{Tests and types}
+
+\begin{definition}[Foci]\label{def:focus}
+A \emph{point} of an interface $R$ is a morphism $u \colon I \to R$, that
+is, a programme at $1$ that lies on $R$; a \emph{test} of $R$ is a morphism
+$x \colon R \to I$. Then $x \circ u = \Hid_R(u + x)$ is a scalar. A
+\emph{focus} is a set $\mathcal{F}$ of scalars, and $u$ and $x$ are
+\emph{orthogonal}, $u \perp_{\mathcal{F}} x$, when $x \circ u \in
+\mathcal{F}$. For a set $U$ of points, $U^\circ$ is the set of the tests
+orthogonal to all of them, and dually for a set of tests. Three foci:
+\begin{leftdisplay}
+&\mathcal{F}_{\mathrm{fin}} := \{s : \aug(s) < \infty\}, \qquad
+  \mathcal{F}_1 := \{s : \aug(s) = 1\},\\
+&\mathcal{F}_{\mathrm{GoI}} := \{s : \text{the coefficient } s([\,])
+  \text{ of } [\,] \text{ is neither } 0 \text{ nor } \infty\}.
+\end{leftdisplay}
+\end{definition}
+
+Here $u$ and $x$ are programmes, not terms. By Lemma~\ref{lem:at-one}(1),
+$\aug(x \circ u)$ is the value at $1$ of the interaction measurement
+$\Meas_R(u, x)$. So, for finite families $P$ and $T$ with degrees and
+weights $1$ that lie on $R$ and on $R^*$, Proposition~\ref{prop:tests}
+says that $T \perp^{\mathrm{fin}} P$ exactly when $S_P(1)
+\perp_{\mathcal{F}_{\mathrm{fin}}} S_T(1)$, and $T \perp^1 P$ exactly when
+$S_P(1) \perp_{\mathcal{F}_1} S_T(1)$. For projects of graphs on the same
+vertices, encoded as in Corollary~\ref{cor:goi-projects}, the two encodings
+are a point and a test of the interface of the cut, and their orthogonality
+is $\perp_{\mathcal{F}_{\mathrm{GoI}}}$. The test $\perp^{R}$ is not of
+this form: it compares $x \circ u$ with the roots of $u + x$, which depend
+on $u$ and $x$ and not only on $x \circ u$.
+
+An orthogonality defined by a focus is \emph{focussed}
+\cite[Ex.~5.1(2)]{HylandSchalk2003}. For sets $U$ and $V$ of points of $R$
+and $S$, write $U + V := \{u + v : u \in U, v \in V\}$, a set of points of
+$R \otimes S$; and for a set $Y$ of tests of $S$, write $(U \multimap
+Y)^\circ$ for the set of the morphisms $f \colon R \to S$ with $y \circ f
+\circ u \in \mathcal{F}$ for all $u \in U$ and $y \in Y$.
+
+\begin{lemma}[Focussed orthogonalities are stable]\label{lem:stable}
+For every focus,
+\begin{gather*}
+  (U + V)^\circ = (U^{\circ\circ} + V)^\circ = (U + V^{\circ\circ})^\circ,
+  \\
+  (U \multimap Y)^\circ = (U^{\circ\circ} \multimap Y)^\circ
+  = (U \multimap Y^{\circ\circ})^\circ.
+\end{gather*}
+\end{lemma}
+% status: by hand, proof in the paper
+
+\begin{proof}
+For a test $h$ of $R \otimes S$ and points $u$ and $v$,
+Lemma~\ref{lem:at-one}(2) gives $h \circ (u + v) = \Hid_{R \cup S}(u + v +
+h) = \Hid_S(\Hid_R(u + h) + v) = h_u \circ v$, where $h_u := \Hid_R(u + h)$
+is a test of $S$. So $h \in (U + V)^\circ$ exactly when $h_u \in V^\circ$
+for every $u \in U$; since $V^\circ = (V^{\circ\circ})^\circ$, this says
+$h \in (U + V^{\circ\circ})^\circ$, and symmetrically in $U$. Likewise, by
+associativity, $y \circ f \circ u \in \mathcal{F}$ for all $u \in U$ and $y
+\in Y$ exactly when $y \circ f \in U^\circ = (U^{\circ\circ})^\circ$ for
+every $y$, and exactly when $f \circ u \in Y^\circ = (Y^{\circ\circ})^\circ$
+for every $u$.
+\end{proof}
+
+Hyland and Schalk call these equalities stability \cite[Def.~11]{HylandSchalk2003}.
+They hold for focussed orthogonalities in general, as Tsukada and Asada
+remark for weighted relations: a focussed orthogonality ``automatically
+satisfies'' the conditions of the theorem below \cite{TsukadaAsada2022}.
+
+\begin{theorem}[Types]\label{thm:types}
+For every focus $\mathcal{F}$, Hyland and Schalk's tight orthogonality
+category $\Tight_{\mathcal{F}}(\Prog)$ is $*$-autonomous, and its forgetful
+functor to $\Prog$ preserves the structure. Its objects, the \emph{types},
+are the triples $A = (R, U, X)$ of an interface $R$, a set $U$ of points
+and a set $X$ of tests of $R$, with $U = X^\circ$ and $X = U^\circ$. A map
+$A \to B = (S, V, Y)$ is a morphism $f \colon R \to S$ with $f \circ U
+\subseteq V$, or equivalently $Y \circ f \subseteq X$. The structure is
+\begin{leftdisplay}
+&A \otimes B = \bigl(R \otimes S,\ (U + V)^{\circ\circ},\ (U +
+  V)^\circ\bigr), &&A^\perp = (R^*, X, U),\\
+&A \parr B = (A^\perp \otimes B^\perp)^\perp, &&A \multimap B = A^\perp
+  \parr B,\\
+&1 = (I, \mathcal{F}^\circ, \mathcal{F}), &&\bot = (I, \mathcal{F},
+  \mathcal{F}^\circ),
+\end{leftdisplay}
+and the points of $A \multimap B$ are the maps $A \to B$.
+\end{theorem}
+% status: reading of Hyland and Schalk (Ex. 5.1(2), Defs 10 to 12,
+% Lemma 5.9 and Prop. 5.11 of the preprint), with Theorem thm:prog and
+% Lemma lem:stable by hand
+
+\begin{proof}
+By Theorem~\ref{thm:prog}, $\Prog$ is compact closed, hence $*$-autonomous
+with the dualising object $I$. A focussed orthogonality is an orthogonality,
+and it is symmetric because its focus is a set of morphisms $I \to I$, with
+$I$ dualising \cite[Ex.~5.1(2)]{HylandSchalk2003}; it is precise
+\cite[after Def.~10]{HylandSchalk2003}, and by Lemma~\ref{lem:stable} it is
+stable, hence self-stable \cite[Lemma~5.9 and
+Def.~12]{HylandSchalk2003}. So Hyland and Schalk's Proposition~5.11 applies
+\cite{HylandSchalk2003}. The description of maps follows their
+Definition~10, and their unit is $(I, \{\mathrm{id}_I\}^{\circ\circ},
+\{\mathrm{id}_I\}^\circ)$, where $\{\mathrm{id}_I\}^\circ = \{0\}^\circ =
+\mathcal{F}$, since $x \circ 0 = x$. Their set of the $u \otimes v$ is
+$U + V$, since $u \otimes v = u + v$, and a point of $R^*$ is a test of
+$R$.
+\end{proof}
+
+In the words of Eng and Seiller \cite{EngSeiller2022}, a type is a
+behaviour, a set of programmes equal to its biorthogonal (their Def.~5.11
+and Prop.~5.13). Its interface does the work of their disjointness of
+behaviours (Def.~5.14); the tensor product places points side by side and
+closes under biorthogonality, as theirs does (Def.~5.16); and the points of
+$A \multimap B$ correspond to their description of linear implication
+(Prop.~5.23), whose proof rests on their adjunction (Cor.~5.22). Here the
+adjunction is associativity: $x \circ (f \circ u) = (x \circ f) \circ u$.
+
+\begin{proposition}[Units and degeneracy]\label{prop:units}
+\leavevmode
+\begin{enumerate}
+\item For $\mathcal{F}_{\mathrm{fin}}$, $1 = \bot = (I,
+  \mathcal{F}_{\mathrm{fin}}, \mathcal{F}_{\mathrm{fin}})$, and the mix rule
+  holds.
+\item For $\mathcal{F}_1$, $1 = (I, \{0\}, \mathcal{F}_1)$ and $\bot = (I,
+  \mathcal{F}_1, \{0\})$, and there is no map $\bot \to 1$.
+\item For $\mathcal{F}_{\mathrm{GoI}}$, $1 = (I, \mathcal{G},
+  \mathcal{F}_{\mathrm{GoI}})$ and $\bot = (I, \mathcal{F}_{\mathrm{GoI}},
+  \mathcal{G})$, where $\mathcal{G}$ is the set of the scalars whose
+  coefficient of $[\,]$ is finite. So $1 \ne \bot$, and $\mathrm{id}_I$ is
+  a map $\bot \to 1$.
+\item Suppose that $\mathcal{F}$ is not empty and that every scalar in
+  $\mathcal{F}$ has a finite coefficient of $[\,]$, as for the three foci
+  above. For every type $A$ on a nonempty interface $R$, the wires
+  $\mathrm{cup}_R$ are a point of $A \multimap A = A^\perp \parr A$ but not
+  of $A^\perp \otimes A$; and $\Tight_{\mathcal{F}}(\Prog)$ is not compact
+  closed.
+\end{enumerate}
+\end{proposition}
+% status: by hand, proof in the paper
+
+\begin{proof}
+Weights are nonnegative, so $\aug(s + t) = \aug(s) + \aug(t)$, and
+$\aug(s) = 0$ only for $s = 0$.
+(1) Since $0 \in \mathcal{F}_{\mathrm{fin}}$,
+$\mathcal{F}_{\mathrm{fin}}^\circ = \{u : \aug(u) < \infty\}$.
+(2) $\mathcal{F}_1^\circ = \{u : \aug(u) = 0\} = \{0\}$. A map $\bot \to 1$
+would be a scalar $f$ with $f + s = 0$ for every $s \in \mathcal{F}_1$,
+but $\aug(f + s) \ge 1$.
+(3) $\mathcal{F}_{\mathrm{GoI}}^\circ = \mathcal{G}$, since adding a scalar
+of $\mathcal{G}$ to one of $\mathcal{F}_{\mathrm{GoI}}$ keeps the
+coefficient of $[\,]$ in $]0, \infty[$, and adding one outside
+$\mathcal{G}$ makes it $\infty$; and $\mathcal{G}^\circ =
+\mathcal{F}_{\mathrm{GoI}}$, since $0 \in \mathcal{G}$. The scalar
+$\mathrm{id}_I = 0$ maps the points $\mathcal{F}_{\mathrm{GoI}}$ of $\bot$
+into $\mathcal{G}$.
+(4) Let $A = (R, U, X)$. The wires $\mathrm{cup}_R$ are $\mathrm{id}_R$
+read as a point of $R^* \otimes R$, and $\mathrm{id}_R$ is a map $A \to A$,
+so they are a point of $A \multimap A$. The tests of $A^\perp \otimes A$
+are $(X + U)^\circ$, and $\mathrm{id}_R$, read as a test of $R^* \otimes
+R$, is one of them: against $x + u$ it relabels, and gives $x \circ u \in
+\mathcal{F}$. Against $\mathrm{cup}_R$ it gives $\dim R = \infty \cdot
+[\,]$ (Remark~\ref{rem:dimension}), which is not in $\mathcal{F}$; so
+$\mathrm{cup}_R$ is not in $(X + U)^{\circ\circ}$. Suppose that
+$\Tight_{\mathcal{F}}(\Prog)$ were compact closed. Then $A$ would have a
+dual, whose unit and counit the forgetful functor, which preserves the
+structure, would send to a duality between $R$ and an interface in
+$\Prog$; and the dimension of $A$, a map $1 \to 1$, would be sent to $\dim R
+= \infty \cdot [\,]$, since dimensions do not depend on the choice of a
+dual. But a map $1 \to 1$ is a scalar $f$ with $\mathcal{F} + f \subseteq
+\mathcal{F}$, and $\mathcal{F} + \infty \cdot [\,]$ is disjoint from
+$\mathcal{F}$.
+\end{proof}
+
+Finiteness and uniqueness thus differ as Remark~\ref{rem:side-by-side}
+suggested: with $\mathcal{F}_{\mathrm{fin}}$ the units coincide and the mix
+rule holds, and with $\mathcal{F}_1$ there is no map $\bot \to 1$. In
+neither case do the types collapse into a compact closed category: the
+trace is total, but the focus records whether it is finite, and the
+dimension of every nonempty interface is infinite.
+
+\subsection{Examples}
+
+On programmes without variables the measurement recovers a classical
+correctness condition.
+
+\begin{proposition}[Partitions]\label{prop:partitions}
+Let $R = \{\sy a_1, \dots, \sy a_n\}$, with all signs $+$. For a partition
+$p$ of $\{1, \dots, n\}$, let $u_p := \sum_{b \in p} [\, \sy a_i^+ : i \in b
+\,]$, a point of $R$, and $x_p := \sum_{b \in p} [\, \sy a_i^- : i \in b
+\,]$, a test of $R$. Let $G(p, q)$ be the multigraph whose vertices are the
+blocks of $p$ and of $q$, with an edge, for each $i$, between the two
+blocks that contain $i$. Then $x_q \circ u_p = c \, [\,]$, where $c$ is the
+number of components of $G(p, q)$ if $G(p, q)$ is a forest, and $c =
+\infty$ otherwise. So $u_p \perp_{\mathcal{F}_1} x_q$ exactly when $G(p,
+q)$ is a tree, and $u_p \perp_{\mathcal{F}_{\mathrm{fin}}} x_q$ exactly
+when it is a forest.
+\end{proposition}
+% status: by hand, proof in the paper; computed, check C10 of Appendix A
+% (all pairs of partitions of up to three elements)
+
+\begin{proof}
+The literal $\sy a_i^+$ occurs in one clause of $u_p$, and $\sy a_i^-$ in
+one clause of $x_q$. So in a closed interaction each instance of a block is
+linked once along each of its elements, to an instance of the other block
+that contains it: with instances as vertices and links as edges, the
+interaction is a covering of a union of components of $G(p, q)$, and its
+automorphisms are those of the covering. The configurations are ground, so
+every interaction is solvable, with residual $[\,]$. A tree has one
+connected covering, itself, with no automorphism other than the identity,
+so each tree component contributes $1$. A component with a cycle has
+connected coverings of every degree $d$, with at most $d$ automorphisms by
+Lemma~\ref{lem:free-action}, so it contributes $\sum_d 1/d = \infty$, as in
+the proof of Proposition~\ref{prop:tests}.
+\end{proof}
+
+The tree condition is Danos and Regnier's orthogonality of partitions
+\cite{DanosRegnier1989}, \cite[Def.~2]{AcclavioMaieli2020}, from which the
+correctness criterion of multiplicative proof nets is built; the forest
+condition is acyclicity, as in the criterion for multiplicative linear logic
+with the mix rule \cite{FleuryRetore1994}. Here both are conditions on one
+scalar, as the tests $\perp^1$ and $\perp^{\mathrm{fin}}$ of
+Section~\ref{sec:tests} are.
+
+With variables, unification computes maps between types.
+
+\begin{example}[Constructors and addresses]\label{ex:constructors}
+Take interfaces $\{\sy a\}$, $\{\sy b\}$ and $\{\sy c\}$ with the sign $+$,
+and recall that $\sy f(t) := (\sy f, t)$. Let
+\begin{leftdisplay}
+&M := [\, \sy a^-(y),\ \sy b^+(\sy f(y)) \,] \colon \{\sy a\} \to
+  \{\sy b\},\\
+&N := [\, \sy b^-(\sy f(y)),\ \sy c^+(y) \,] \colon \{\sy b\} \to
+  \{\sy c\}.
+\end{leftdisplay}
+For a closed term $t$, $M \circ [\sy a^+(t)] = [\sy b^+(\sy f(t))]$ and
+$[\sy b^-(\sy f(t))] \circ M = [\sy a^-(t)]$. For the focus $\mathcal{F}_1$, let $B_t$ be the type
+whose points are those that meet the test $[\sy a^-(t)]$ once, $\{[\sy
+a^-(t)]\}^\circ$. By associativity, $M$ is a map from $B_t$ to the type
+$B_{\sy f(t)}$ on $\{\sy b\}$, and $N$ is a map from $B_{\sy f(t)}$ to
+$B_t$, on $\{\sy c\}$. Moreover $N \circ M$ is the wire from
+$\sy a$ to $\sy c$, an identity, while $M \circ N = [\sy b^-(\sy f(y)), \sy
+b'^+(\sy f(y))]$ is not: $B_t$ is a retract of $B_{\sy f(t)}$.
+
+In the same way, let
+\begin{leftdisplay}
+&P := [\, \sy a^-(y),\ \sy c^+(\sy l(y)) \,] + [\, \sy b^-(y),\ \sy c^+(\sy
+  r(y)) \,] \colon \{\sy a, \sy b\} \to \{\sy c\},\\
+&Q := [\, \sy c^-(\sy l(y)),\ \sy a'^+(y) \,] + [\, \sy c^-(\sy r(y)),\
+  \sy b'^+(y) \,] \colon \{\sy c\} \to \{\sy a', \sy b'\}.
+\end{leftdisplay}
+Then $Q \circ P = \mathrm{id}_{\{\sy a, \sy b\}}$, while $P \circ Q = [\sy
+c^-(\sy l(y)), \sy c'^+(\sy l(y))] + [\sy c^-(\sy r(y)), \sy c'^+(\sy
+r(y))]$ is not the identity: the interface $\{\sy a, \sy b\}$ is a retract
+of $\{\sy c\}$. These are Girard's partial isometries $p(x) \mapsto p(xg)$
+and $p(x) \mapsto p(xd)$ \cite[\S5.9]{Girard1995GoI3}, and $P \circ Q$ is
+the projection that, for their binary forms, Girard observes is not $1$,
+``because there are terms that unify neither with $xg$ nor with $xd$''
+\cite[\S5.8]{Girard1995GoI3}.
+\end{example}
+% status: computed, check C10 of Appendix A
+
+\begin{lemma}[Inverse images]\label{lem:inverse-image}
+Let $r \colon S \to R$ be a morphism and $A = (R, U, X)$ a type, and let $V
+:= \{v : r \circ v \in U\}$. Then $V = (X \circ r)^\circ$, so $r^* A := (S,
+V, V^\circ)$ is a type and $r$ is a map $r^* A \to A$; and if $U =
+T^\circ$ for a set $T$ of tests, then $V = (T \circ r)^\circ$. If $r \circ
+i = \mathrm{id}_R$ for a morphism $i \colon R \to S$, then $i$ is a map $A
+\to r^* A$, and $A$ is a retract of $r^* A$.
+\end{lemma}
+% status: by hand, proof in the paper
+
+\begin{proof}
+By associativity, $(x \circ r) \circ v = x \circ (r \circ v)$, so $v \in (X
+\circ r)^\circ$ exactly when $r \circ v \in X^\circ = U$; the same holds
+with $T$ in place of $X$. If $r \circ i = \mathrm{id}_R$, then $r \circ (i
+\circ u) = u \in U$ for $u \in U$, so $i \circ U \subseteq V$.
+\end{proof}
+
+With $r = Q$ and $i = P$, every type on $\{\sy a, \sy b\}$ is a retract of
+a type on the single symbol $\sy c$, and if it is cut out by finitely many
+tests, so is its inverse image. Eng and Seiller interpret the subformulas
+of a formula at the addresses $\sy l \cdot t$ and $\sy r \cdot t$ of one
+symbol \cite[Def.~6.2]{EngSeiller2022}; the lemma relates such addresses to
+interfaces of several symbols.
+
+\subsection{Scope}
+
+\begin{remark}[What this section does not do]\label{rem:types-scope}
+The construction refines stellar execution in three ways: it uses closure,
+not Eng and Seiller's saturation (Section~\ref{sec:algebra}); it weights
+interactions with their symmetry weights, at $z = 1$; and the symbols of an
+interface carry one sign each, while programmes are unrestricted
+(Proposition~\ref{prop:trace}). The points of a type lie on its interface,
+so a programme with other literals must first be executed on them. Within
+this setting, the section gives the multiplicatives and leaves open:
+\begin{itemize}
+\item \emph{Adequacy}: whether the types of formulas of multiplicative
+  linear logic in $\Tight_{\mathcal{F}}(\Prog)$ contain exactly the
+  programmes of their proofs, as Eng and Seiller prove for their
+  orthogonalities \cite[\S6]{EngSeiller2022}.
+\item \emph{Finite tests}: whether such a type is $T^\circ$ for a finite set
+  $T$ of tests. This is the conjunction of $T^\circ \subseteq B$, passing
+  the tests suffices, and $T \subseteq B^\circ$, which says $B \subseteq
+  T^\circ$ since $B = B^{\circ\circ}$. Proposition~\ref{prop:partitions} is
+  the case of partitions.
+\item \emph{The test $\perp^R$}, which is not focussed.
+\item \emph{Additives and exponentials}, which need structure on $\Prog$
+  that we have not studied.
+\end{itemize}
+\end{remark}

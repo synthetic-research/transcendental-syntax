@@ -981,6 +981,306 @@ def check_C8(rng, random_cases=60, N=5):
         '2 shown; random: %d/%d differ' % (broken, done), 0.0, 'breaks, as it should')
 
 
+# ========================================== C9: the category of programmes
+# Section 10.  A morphism X -> Y has its literals on X with the opposite
+# signs and on Y with their signs; composition hides Y; identities are wires
+# [x^-s(V), x'^s(V)].  With the grading each wire used adds one to the
+# degree, so the formal identities hold after raising the degree of each
+# clause by its number of literals that meet a wire (Remark rem:why-one).
+
+def flip(s):
+    return '-' if s == '+' else '+'
+
+
+def relabel(S, mapping):
+    """Relabel the symbols of literals by `mapping`; terms are unchanged."""
+    out = {}
+    for (n, C), c in S.items():
+        items = [('lit', mapping.get(e[1], e[1]), e[2], e[3]) if e[0] == 'lit' else e
+                 for e in C]
+        key = (n, canonical(items))
+        out[key] = out.get(key, 0) + c
+    return alg.clean(out)
+
+
+def raise_degree(S, counted):
+    """Raise the degree of each clause by its number of literals that satisfy `counted`."""
+    out = {}
+    for (n, C), c in S.items():
+        k = sum(1 for e in C if e[0] == 'lit' and counted(e))
+        out[(n + k, C)] = out.get((n + k, C), 0) + c
+    return alg.clean(out)
+
+
+def wires(ends):
+    """The sum of the wires [a^s(V), b^t(V)] over (a, s, b, t), weight 1, degree 1."""
+    return alg.element(*[(1, 1, [lit(a, s, var('V')), lit(b, t, var('V'))])
+                         for a, s, b, t in ends])
+
+
+def identity_wires(X, copy_in, copy_out):
+    """id_X from the copy copy_in(X) to the copy copy_out(X)."""
+    return wires([(copy_in[x], flip(s), copy_out[x], s) for x, s in X.items()])
+
+
+def morphism_term(rng, depth=2):
+    if depth == 0 or rng.random() < 0.55:
+        return rng.choice([var('x'), var('y'), sym('p'), sym('q')])
+    return app('f', morphism_term(rng, depth - 1))
+
+
+def random_morphism(rng, dom, cod, clauses=(1, 3), items=(1, 3), plain=0.15):
+    """A random morphism dom -> cod, with plain terms now and then."""
+    ports = [(x, flip(s)) for x, s in dom.items()] + [(y, s) for y, s in cod.items()]
+    terms = []
+    for _ in range(rng.randint(*clauses)):
+        listing = []
+        for _ in range(rng.randint(*items)):
+            if rng.random() < plain or not ports:
+                listing.append(morphism_term(rng))
+            else:
+                f, s = rng.choice(ports)
+                listing.append(lit(f, s, NIL if rng.random() < 0.2 else morphism_term(rng)))
+        terms.append((rng.choice([Q(1), Q(1, 2), Q(2), Q(1, 3)]), 1, listing))
+    return alg.element(*terms)
+
+
+def soft_morphism(rng, dom, cod, clauses=(1, 2), items=(1, 3)):
+    """A random morphism whose arguments mostly unify."""
+    ports = [(x, flip(s)) for x, s in dom.items()] + [(y, s) for y, s in cod.items()]
+    terms = []
+    for _ in range(rng.randint(*clauses)):
+        listing = [lit(*rng.choice(ports),
+                       rng.choice([var('x'), var('y'), var('x'), app('f', var('x')), sym('p')]))
+                   for _ in range(rng.randint(*items))]
+        terms.append((rng.choice([Q(1), Q(1, 2), Q(2)]), 1, listing))
+    return alg.element(*terms)
+
+
+def check_C9(rng):
+    print('C9. The category of programmes (Section 10)')
+    on = lambda names: (lambda e: e[1] in names)                   # noqa: E731
+
+    # identity laws, on both sides
+    start, ok, cases, on_X, on_Y = time.perf_counter(), True, 0, 0, 0
+    for _ in range(60):
+        X = {'x1': rng.choice('+-'), 'x2': rng.choice('+-')}
+        Y = {'y1': rng.choice('+-'), 'y2': rng.choice('+-')}
+        F = random_morphism(rng, X, Y)
+        N = max(n for n, _ in F) + max(len(C) for _, C in F)
+        Xp = {x: x + "'" for x in X}
+        S1 = alg.add(identity_wires(X, Xp, {x: x for x in X}), F)
+        want1 = truncate(raise_degree(relabel(F, Xp), on(set(Xp.values()))), N)
+        Ypp = {y: y + "''" for y in Y}
+        S2 = alg.add(F, identity_wires(Y, {y: y for y in Y}, Ypp))
+        want2 = truncate(raise_degree(relabel(F, Ypp), on(set(Ypp.values()))), N)
+        good = (alg.hide(set(X), S1, N) == want1 == Ex(set(X), S1, N)
+                and alg.hide(set(Y), S2, N) == want2 == Ex(set(Y), S2, N))
+        ok = ok and good
+        cases += 1
+        on_X += any(e[0] == 'lit' and e[1] in X for _, C in F for e in C)
+        on_Y += any(e[0] == 'lit' and e[1] in Y for _, C in F for e in C)
+    row('C9', 'identity laws: H = Ex = F relabelled', ok, 'z^1..z^4',
+        '%d (%d with literals on X, %d on Y)' % (cases, on_X, on_Y),
+        time.perf_counter() - start, 'degree raised by the wires used')
+
+    # hiding is the trace: H_b(S) = cap o split(S)
+    start, ok, cases = time.perf_counter(), True, 0
+    for _ in range(40):
+        terms = []
+        for _ in range(rng.randint(1, 3)):
+            listing = []
+            for _ in range(rng.randint(1, 3)):
+                r = rng.random()
+                if r < 0.6:
+                    listing.append(lit('b', rng.choice('+-'),
+                                       NIL if rng.random() < 0.3 else morphism_term(rng)))
+                elif r < 0.85:
+                    listing.append(lit('e', '+', morphism_term(rng)))
+                else:
+                    listing.append(morphism_term(rng))
+            terms.append((rng.choice([Q(1), Q(1, 2), Q(2)]), 1, listing))
+        S = alg.element(*terms)
+        split = {}
+        for (n, C), c in S.items():
+            items = [('lit', 'b1' if e[2] == '+' else 'b2', e[2], e[3])
+                     if e[0] == 'lit' and e[1] == 'b' else e for e in C]
+            key = (n, canonical(items))
+            split[key] = split.get(key, 0) + c
+        left = alg.hide({'b1', 'b2'}, alg.add(alg.clean(split), wires([('b1', '-', 'b2', '+')])), 6)
+        right = alg.hide({'b'}, raise_degree(S, lambda e: e[1] == 'b' and e[2] == '+'), 6)
+        ok = ok and left == right
+        cases += 1
+    row('C9', 'H_b(S) = (cap on b1, b2) o split(S)', ok, 'z^1..z^6', cases,
+        time.perf_counter() - start, 'degree raised by the b+ literals')
+
+    # zigzag identities
+    start, ok = time.perf_counter(), True
+    for s in '+-':
+        got = alg.hide({'x1', 'x2', 'x3'},
+                       alg.add(alg.add(wires([('x0', flip(s), 'x1', s)]), wires([('x2', flip(s), 'x3', s)])),
+                               alg.add(wires([('x1', flip(s), 'x2', s)]), wires([('x3', flip(s), 'x4', s)]))), 8)
+        ok = ok and got == alg.element((1, 4, [lit('x0', flip(s), var('V')), lit('x4', s, var('V'))]))
+    row('C9', 'zigzag: a path of four wires hides to one wire', ok, 'z^1..z^8', 2,
+        time.perf_counter() - start)
+
+    # dimension
+    start = time.perf_counter()
+    got = alg.augmentation(alg.hide({'a', 'b'}, wires([('a', '-', 'b', '+'), ('b', '-', 'a', '+')]), 10))
+    row('C9', 'dimension: two wires joined at both ends', got == {2 * m: Q(1, m) for m in range(1, 6)},
+        'z^1..z^10', 1, time.perf_counter() - start, 'sum of z^2m / m')
+
+    # associativity
+    for label, make, cases_wanted, deep in (
+            ('random arguments', lambda X, Y, items: random_morphism(rng, X, Y, clauses=(1, 2), items=items, plain=0.05), 150, 2),
+            ('mostly unifiable arguments', lambda X, Y, items: soft_morphism(rng, X, Y, items=items), 60, 3)):
+        start, ok, cases, linked = time.perf_counter(), True, 0, 0
+        for _ in range(cases_wanted):
+            if deep == 2:
+                X, Y = {'x1': rng.choice('+-')}, {'y1': rng.choice('+-'), 'y2': rng.choice('+-')}
+                Z, W = {'z1': rng.choice('+-'), 'z2': rng.choice('+-')}, {'w1': rng.choice('+-')}
+                F, G, K = make(X, Y, (1, 3)), make(Y, Z, (2, 3)), make(Z, W, (1, 3))
+            else:
+                X, Y = {'x1': rng.choice('+-')}, {'y1': rng.choice('+-')}
+                Z, W = {'z1': rng.choice('+-')}, {'w1': rng.choice('+-')}
+                F, G, K = make(X, Y, (1, 3)), make(Y, Z, (2, 2)), make(Z, W, (1, 3))
+            a = alg.hide(set(Y), alg.add(F, alg.hide(set(Z), alg.add(G, K), 5)), 5)
+            b = alg.hide(set(Z), alg.add(alg.hide(set(Y), alg.add(F, G), 5), K), 5)
+            c = alg.hide(set(Y) | set(Z), alg.add(alg.add(F, G), K), 5)
+            ok = ok and a == b == c
+            cases += 1
+            linked += any(n >= deep for n, _ in c)
+        row('C9', 'associativity, %s' % label, ok, 'z^1..z^5',
+            '%d (%d with a composite of %d or more clauses)' % (cases, linked, deep),
+            time.perf_counter() - start)
+
+    # tensor
+    start, ok, cases, linked = time.perf_counter(), True, 0, 0
+    for _ in range(25):
+        X, Y, Z = {'x1': '+'}, {'y1': rng.choice('+-')}, {'z1': '-'}
+        Xp, Yp, Zp = {'u1': '-'}, {'v1': rng.choice('+-')}, {'t1': '+'}
+        F, Fp = random_morphism(rng, X, Y, clauses=(1, 2)), random_morphism(rng, Y, Z, clauses=(1, 2))
+        G, Gp = random_morphism(rng, Xp, Yp, clauses=(1, 2)), random_morphism(rng, Yp, Zp, clauses=(1, 2))
+        a = alg.hide(set(Y) | set(Yp), alg.add(alg.add(F, G), alg.add(Fp, Gp)), 5)
+        b = alg.add(alg.hide(set(Y), alg.add(F, Fp), 5), alg.hide(set(Yp), alg.add(G, Gp), 5))
+        ok = ok and a == b
+        cases += 1
+        linked += any(n >= 2 for n, _ in a)
+    row('C9', "(F' + G') o (F + G) = (F' o F) + (G' o G)", ok, 'z^1..z^5',
+        '%d (%d with a composite of 2 or more clauses)' % (cases, linked), time.perf_counter() - start)
+
+
+# =================================================== C10: examples of types
+
+def set_partitions(elements):
+    if not elements:
+        yield []
+        return
+    first, rest = elements[0], elements[1:]
+    for p in set_partitions(rest):
+        for i in range(len(p)):
+            yield p[:i] + [[first] + p[i]] + p[i + 1:]
+        yield [[first]] + p
+
+
+def incidence_components(p, q, n):
+    """Components of the multigraph with the blocks as vertices and one edge per element."""
+    parent = {}
+
+    def find(v):
+        while parent.setdefault(v, v) != v:
+            v = parent[v]
+        return v
+    where_p = {i: ('p', k) for k, b in enumerate(p) for i in b}
+    where_q = {i: ('q', k) for k, b in enumerate(q) for i in b}
+    for v in list(where_p.values()) + list(where_q.values()):
+        find(v)
+    for i in range(1, n + 1):
+        parent[find(where_p[i])] = find(where_q[i])
+    comps = {}
+    for v in set(where_p.values()) | set(where_q.values()):
+        comps.setdefault(find(v), {'vertices': 0, 'edges': 0})['vertices'] += 1
+    for i in range(1, n + 1):
+        comps[find(where_p[i])]['edges'] += 1
+    return list(comps.values())
+
+
+def at_one(S):
+    """A programme without loops at z = 1: the coefficients summed over degrees."""
+    out = {}
+    for (n, C), c in S.items():
+        out[C] = out.get(C, 0) + c
+    return {C: c for C, c in out.items() if c != 0}
+
+
+def check_C10():
+    print('C10. Partitions, constructors and addresses (Section 10)')
+    N = 6
+    start, bad, cases, cyclic = time.perf_counter(), [], 0, 0
+    for n in (1, 2, 3):
+        for p in set_partitions(list(range(1, n + 1))):
+            for q in set_partitions(list(range(1, n + 1))):
+                u = alg.element(*[(1, 1, [lit('a%d' % i, '+') for i in b]) for b in p])
+                x = alg.element(*[(1, 1, [lit('a%d' % i, '-') for i in b]) for b in q])
+                series = alg.augmentation(alg.hide({'a%d' % i for i in range(1, n + 1)}, alg.add(u, x), N))
+                comps = incidence_components(p, q, n)
+                if all(c['edges'] == c['vertices'] - 1 for c in comps):
+                    trees = {}
+                    for c in comps:
+                        trees[c['vertices']] = trees.get(c['vertices'], 0) + 1
+                    good = series == trees and sum(series.values()) == len(comps)
+                else:
+                    cyclic += 1
+                    good = all(series.get(2 * c['vertices'], 0) > 0 for c in comps
+                               if c['edges'] != c['vertices'] - 1 and 2 * c['vertices'] <= N)
+                cases += 1
+                if not good:
+                    bad.append((p, q, series))
+    row('C10', 'partitions: x_q o u_p = components of a forest, else a double cover', not bad,
+        'z^1..z^%d' % N, '%d pairs on up to 3 elements (%d with a cycle)' % (cases, cyclic),
+        time.perf_counter() - start)
+
+    start = time.perf_counter()
+    X, Y, V = var('x'), var('y'), var('V')
+    prog = lambda *clauses: alg.element(*[(1, 1, list(c)) for c in clauses])   # noqa: E731
+    f, l, r = (lambda t: app('f', t)), (lambda t: app('l', t)), (lambda t: app('r', t))
+    s, s2 = app('g', sym('p')), sym('q')
+    M = prog([lit('a', '-', X), lit('b', '+', f(X))])
+    Nd = prog([lit('b', '-', f(Y)), lit('c', '+', Y)])
+    eps1 = lambda S: sum(alg.augmentation(S).values(), Q(0))                    # noqa: E731
+    results = [
+        at_one(alg.hide({'a'}, alg.add(prog([lit('a', '+', s)]), M), N))
+        == at_one(prog([lit('b', '+', f(s))])),
+        at_one(alg.hide({'b'}, alg.add(M, prog([lit('b', '-', f(s))])), N))
+        == at_one(prog([lit('a', '-', s)])),
+        at_one(alg.hide({'b'}, alg.add(M, Nd), N)) == at_one(prog([lit('a', '-', V), lit('c', '+', V)])),
+        at_one(alg.hide({'c'}, alg.add(Nd, prog([lit('c', '-', X), lit("b'", '+', f(X))])), N))
+        == at_one(prog([lit('b', '-', f(Y)), lit("b'", '+', f(Y))])),
+    ]
+    points = [prog([lit('a', '+', s)]), prog([lit('a', '+', X)]), prog([lit('a', '+', s2)], [sym('d')])]
+    for pt in points:
+        before = eps1(alg.hide({'a'}, alg.add(pt, prog([lit('a', '-', s)])), N))
+        image = alg.hide({'a'}, alg.add(pt, M), N)
+        after = eps1(alg.hide({'b'}, alg.add(image, prog([lit('b', '-', f(s))])), N))
+        results.append(before == 1 and after == 1)
+    results.append(eps1(alg.hide({'a'}, alg.add(prog([lit('a', '+', s2)]), prog([lit('a', '-', s)])), N)) == 0)
+    row('C10', 'constructor M and destructor N: N o M = id, M o N is not', all(results), 'at 1',
+        '%d identities' % len(results), time.perf_counter() - start)
+
+    start = time.perf_counter()
+    P = prog([lit('a', '-', X), lit('c', '+', l(X))], [lit('b', '-', Y), lit('c', '+', r(Y))])
+    Qm = prog([lit('c', '-', l(X)), lit("a'", '+', X)], [lit('c', '-', r(Y)), lit("b'", '+', Y)])
+    QP = at_one(alg.hide({'c'}, alg.add(P, Qm), N))
+    Pp = prog([lit("a'", '-', X), lit("c'", '+', l(X))], [lit("b'", '-', Y), lit("c'", '+', r(Y))])
+    PQ = at_one(alg.hide({"a'", "b'"}, alg.add(Qm, Pp), N))
+    good = (QP == at_one(prog([lit('a', '-', V), lit("a'", '+', V)], [lit('b', '-', V), lit("b'", '+', V)]))
+            and PQ == at_one(prog([lit('c', '-', l(X)), lit("c'", '+', l(X))],
+                                  [lit('c', '-', r(Y)), lit("c'", '+', r(Y))]))
+            and PQ != at_one(prog([lit('c', '-', V), lit("c'", '+', V)])))
+    row('C10', 'addresses: Q o P = id, P o Q is a projection', good, 'at 1', 2,
+        time.perf_counter() - start)
+
+
 # ============================================================ main
 
 def main():
@@ -988,7 +1288,8 @@ def main():
     checks = [('C0', lambda: check_C0(random.Random(0))), ('C1', check_C1), ('C2', check_C2),
               ('C3', lambda: check_C3(random.Random(3))), ('C4', lambda: check_C4(random.Random(4))),
               ('C5', lambda: check_C5(random.Random(5))), ('C6', lambda: check_C6(random.Random(6))),
-              ('C7', check_C7), ('C8', lambda: check_C8(random.Random(8)))]
+              ('C7', check_C7), ('C8', lambda: check_C8(random.Random(8))),
+              ('C9', lambda: check_C9(random.Random(9))), ('C10', check_C10)]
     begin = time.perf_counter()
     for name, check in checks:
         if not wanted or name in wanted:

@@ -86,7 +86,11 @@ $\partial_t V = \frac12 \Delta V - \frac12 (\nabla V)^2$ for $V = -W$
 Kennedy relate to the Mayer expansions of statistical mechanics
 \cite{BrydgesKennedy1987}. Expanded over connected graphs, its linear term
 adds an edge inside one graph and its quadratic term joins two graphs by an
-edge, as in Corollary~\ref{cor:recursion}. That the flow comes from the heat equation is the Hopf--Cole
+edge, as in Corollary~\ref{cor:recursion}. Blute and Panangaden interpret
+proof nets as operators in a calculus inspired by Feynman diagrams, whose
+only binder is a formal integral, and show that the equations of the
+multiplicative-exponential fragment of linear logic hold there
+\cite{BlutePanangaden2010}. That the flow comes from the heat equation is the Hopf--Cole
 transform \cite{Hopf1950,Cole1951}, and its quadratic term is the carré du
 champ of Bakry and Émery \cite{BakryEmery1985,BakryGentilLedoux2014}, which
 ``measures how far $L$ is from a derivation'' \cite{Ledoux2000}. What is new
@@ -133,6 +137,48 @@ adjunction and the trefoil property, for $-\log(1 - x)$, from staging. The
 same logarithm of a determinant, with the weight $1/k$ for each oriented loop
 of $k$ vertices, appears in Abdesselam's perturbative approach to the
 Jacobian conjecture \cite{Abdesselam2003}.
+
+\paragraph{Categories and orthogonality.}
+Joyal, Street and Verity's construction $\mathrm{Int}$ turns a traced
+monoidal category into a compact closed one \cite{JoyalStreetVerity1996},
+and Abramsky, Haghverdi and Scott build the geometry of interaction on it
+\cite{AbramskyHaghverdiScott2002}. Bagnol's resolution category, whose
+morphisms are wirings of binary clauses composed by unification, is traced
+by the execution formula \cite[Def.~III.2 and Cor.~III.9]{Bagnol2014}. With
+partial traces, Haghverdi and Scott obtain types as a Kleene precategory and
+conjecture that it carries a $*$-autonomous structure \cite[Prop.~6.5 and
+Conj.~6.7]{HaghverdiScott2010}, and Malherbe, Scott and Selinger observe
+that ``if one assumes a total trace in this setting, the type structure
+collapses'' \cite{MalherbeScottSelinger2012}. In
+Section~\ref{sec:types} the trace is total, and the types do not collapse,
+because the focus records whether a trace is finite. The types are Hyland
+and Schalk's tight orthogonality construction \cite{HylandSchalk2003}.
+Weighted relations over a continuous semiring form a $*$-autonomous
+category, ``actually, compact closed''
+\cite[\S III.A]{LairdManzonettoMcCuskerPagani2013}, and Tsukada and Asada
+obtain coherence spaces from them with a focussed orthogonality
+\cite{TsukadaAsada2022}. For interaction graphs, Maestracci and Seiller show
+that on graphs that come from cobordisms the biorthogonality is Hyland and
+Schalk's tight double glueing with a focussed orthogonality
+\cite[after Thm~10]{MaestracciSeiller2023}. They observe that the trace of
+graphs with inputs and outputs forgets closed paths, so that the compact
+closed category $\mathrm{iG} = \mathrm{Int}(\mathrm{IOGrph})$ has only
+trivial scalars, while ``scalars are necessary to create a focus''
+\cite[\S3 and Def.~3.15]{MaestracciSeiller2026}. They keep the closed paths
+by composing graphs by glueing and realising them as spaces, for unweighted
+graphs, and leave the weighted case open \cite[\S\S4--5, Def.~5.13 and
+Rem.~5.14]{MaestracciSeiller2026}.
+In $\Prog$ the logarithm keeps the closed components, with their weights, as
+the coefficient of $[\,]$, and on the encodings of Section~\ref{sec:goi}
+composition is the cut of projects with its wager
+(Corollary~\ref{cor:goi-projects}). Eng and Seiller state that the trefoil
+property and associativity ``ensure that one can define a $*$-autonomous
+category with conducts as objects and vehicles as morphisms'', and omit it
+for lack of space \cite[\S4.3]{EngSeiller2020}; they also expect that ``the
+execution of constellation should define a trace''
+\cite[\S7]{EngSeiller2022}. Proposition~\ref{prop:trace} and
+Theorem~\ref{thm:types} give both, under closure and with the symmetry
+weights.
 
 \paragraph{Conditional expectations.}
 A linear map onto a subalgebra that fixes the subalgebra and is linear over
