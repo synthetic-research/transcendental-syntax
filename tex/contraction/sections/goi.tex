@@ -2,18 +2,6 @@
 \section{Gaussian integration and the geometry of interaction}\label{sec:goi}
 % ===========================================================================
 
-Without variables the algebra is classical: configurations are monomials,
-the contraction operator is a Laplacian, the expectation is a Gaussian
-integral and hiding is its logarithm (Section~\ref{sec:goi-wick}). When every
-clause is an edge, a ground configuration with one negative and one positive
-literal, a programme is a weighted directed graph, and hiding computes a
-determinant and an execution formula (Section~\ref{sec:goi-det}). Seiller's
-interaction graphs \cite{Seiller2012IGM} are such programmes: his execution
-and his measurement are the two parts of one hiding, his trefoil property
-\cite{Seiller2016IGA} is an instance of staging, and his measuring function
-$-\log(1 - x)$ is the only power series compatible with merging parallel
-edges, which the algebra does by itself (Section~\ref{sec:goi-ig}).
-
 % ---------------------------------------------------------------------------
 \subsection{Ground configurations: Wick's theorem}\label{sec:goi-wick}
 % ---------------------------------------------------------------------------
@@ -96,9 +84,6 @@ d\mathcal{N}_U = 0$.
 \end{theorem}
 % status: by hand, proof in the paper
 
-In one variable: $e^{\partial_\phi \partial_{\bar\phi}} \, \phi^a
-\bar\phi^b$ at $\phi = \bar\phi = 0$ is $\delta_{ab} \, a!$.
-
 \begin{proof}
 The first formula is Definition~\ref{def:hiding} with
 Proposition~\ref{prop:goi-ground}(2). By Proposition~\ref{prop:expectation},
@@ -115,46 +100,21 @@ unit circle and independent of $\lvert\phi\rvert$; so the integral vanishes
 unless $a = b$, and then it is $\int_0^\infty r^a e^{-r} \, dr = a!$.
 \end{proof}
 
-\begin{remark}[Feynman graphs and Fubini's theorem]\label{rem:goi-feynman}
 Theorem~\ref{thm:goi-wick} is Wick's theorem \cite{Wick1950} for complex
-pairs with the two-point functions $\langle \phi_\lambda \bar\phi_\mu
-\rangle = \delta_{\lambda\mu}$ and $\langle \phi_\lambda \phi_\mu \rangle =
-\langle \bar\phi_\lambda \bar\phi_\mu \rangle = 0$; Polyak states it for real
-Gaussian integrals \cite[Sec.~2.3, Thms~2.7 and~2.8]{Polyak2005}. The
-closure projection is the evaluation at zero, and $\partial /
-\partial\phi_\lambda$ is an annihilation operator in the sense of Baez and
-Dolan \cite{BaezDolan2001}. So hiding is the logarithm of a Gaussian
-integral: the cumulant generating function of $S$, which physicists call
-the free energy. Its expansion over the connected Feynman graphs, each
-weighted by the inverse order of its group of automorphisms
-\cite[Sec.~2.10, Prop.~2.20]{Polyak2005}, is
-Theorem~\ref{thm:correspondence}: instances are the vertices, pairs the
-propagators, the items of the residual the external legs, and $1 /
+pairs; Polyak states it for real Gaussian integrals \cite[Sec.~2.3,
+Thms~2.7 and~2.8]{Polyak2005}. So hiding is the logarithm of a Gaussian
+integral, which physicists call the free energy, and
+Theorem~\ref{thm:correspondence} is its expansion over the connected Feynman
+graphs, each weighted by the inverse order of its group of automorphisms
+\cite[Sec.~2.10, Prop.~2.20]{Polyak2005}: instances are the vertices, pairs
+the propagators and the items of the residual the external legs, and $1 /
 \lvert\Aut\Gamma\rvert$ is the contribution of $\Gamma$ to the cardinality
 of a groupoid \cite{BaezDolan2001}. Staging is Fubini's theorem: for
 disjoint $A$ and $B$, Theorem~\ref{thm:tower}(3) integrates over the
-locations on $A$ and then over those on $B$; Theorem~\ref{thm:tower}(2) says
-that the other indeterminates are constants for the integral; and
-Corollary~\ref{cor:staging} integrates out the locations on $A$ and keeps
-the logarithm, an effective interaction in the sense recalled after
-Theorem~\ref{thm:flow}.
-\end{remark}
-% status: reading
-
-\begin{remark}[Only without variables]\label{rem:goi-ground-only}
-With variables, Proposition~\ref{prop:expectation} still writes $\E_A[C]$
-as a sum over the closed matchings, and Theorem~\ref{thm:tower} still makes
-$\E_A$ a conditional expectation with the tower property. But a matching no
-longer contributes a product over its pairs: whether it is solvable, and its
-residual, depend on the whole matching, and two solvable pairs can form an
-unsolvable matching (Example~\ref{ex:each-not-both}). Nor is $\D_A$ a
-Laplacian with constant coefficients in the generators of
-Proposition~\ref{prop:polynomial}: such an operator vanishes on every
-generator, while $\D_{\sy b}$ maps the connected configuration $[\sy
-b^+(x), \sy b^-(y), \sy d(x, y)]$ to $[\sy d(x, x)]$
-(Example~\ref{ex:contractions}). So the expectation is a Gaussian integral
-only in the ground case.
-\end{remark}
+locations on $A$ and then over those on $B$. With variables a matching no
+longer contributes a product over its pairs, since two solvable pairs can
+form an unsolvable matching (Example~\ref{ex:each-not-both}), and the
+expectation is a Gaussian integral only in the ground case.
 % status: reading
 
 % ---------------------------------------------------------------------------
@@ -201,9 +161,13 @@ z\omega_{AA})$ and $\Omega^\partial = z\omega_{\partial\partial} + z^2
 \end{theorem}
 % status: by hand, proof in the paper; computed, check C7 of Appendix A
 
-The proof reads the formula off Theorem~\ref{thm:correspondence}. A finite
-sequence is \emph{primitive} when it is not $\nu^d$, the concatenation of
-$d \ge 2$ copies of a sequence $\nu$.
+The matrix $\Omega^\partial$ is the execution formula of the geometry of
+interaction, the solution of the feedback equation that Seiller computes for
+operator graphs \cite[Prop.~63]{Seiller2012IGM}.
+% status: reading
+
+A finite sequence is \emph{primitive} when it is not $\nu^d$, the
+concatenation of $d \ge 2$ copies of a sequence $\nu$.
 
 \begin{lemma}[Cycles and paths]\label{lem:goi-cycles-paths}
 A connected, solvable interaction $\Gamma$ of a programme of edges, closed on
@@ -303,39 +267,15 @@ before it leaves, with the weight $z^{3 + 2n} w_3 w_1 (w_2 w_1)^n w_4$.
 \end{example}
 % status: by hand, proof in the paper
 
-\begin{remark}[A Gaussian integral with sources]\label{rem:goi-sources}
-A programme of edges is a quadratic form $\sum_{\lambda, \mu}
-\Omega_{\lambda\mu} \bar\phi_\lambda \phi_\mu$. With the sources $\eta :=
-\Omega_{A\partial} \phi_\partial$ and $\bar\eta := \bar\phi_\partial
-\Omega_{\partial A}$, Theorem~\ref{thm:goi-det} is the classical evaluation
-\[
-  \E_A\bigl[e^{\bar\phi_A \Omega_{AA} \phi_A + \bar\phi_A \eta
-    + \bar\eta \phi_A}\bigr]
-  = \det(1 - \Omega_{AA})^{-1} \,
-    e^{\bar\eta (1 - \Omega_{AA})^{-1} \eta}
-\]
-of a Gaussian integral (Theorem~\ref{thm:goi-wick}), times the factor
-$e^{\bar\phi_\partial \Omega_{\partial\partial} \phi_\partial}$, which
-$\E_A$ leaves alone. The determinant collects the closed cycles and the
-propagator $(1 - \Omega_{AA})^{-1}$ the paths; $\Omega^\partial$ is the
-execution formula of the geometry of interaction, the solution of the
-feedback equation that Seiller computes for operator graphs
-\cite[Prop.~63]{Seiller2012IGM}.
-\end{remark}
-% status: reading
-
 % ---------------------------------------------------------------------------
 \subsection{Interaction graphs}\label{sec:goi-ig}
 % ---------------------------------------------------------------------------
 
-Seiller's interaction graphs \cite{Seiller2012IGM} interpret proofs as
-weighted directed graphs, cut elimination as a graph of alternating paths,
-and orthogonality through alternating circuits. In this subsection a number
-such as (Def.~14) refers to \cite{Seiller2012IGM}, numbered as in its only
-arXiv version, 1205.6558v1; \cite{Seiller2016IGA} is cited with the
-numbering of arXiv:1205.6557v5. As in Seiller's papers, the letters $F$, $G$
-and $K$ denote graphs and $e$ their edges; $v$ and $v'$ denote vertices,
-$\xi$ a path, and weights are real.
+In this subsection a number such as (Def.~14) refers to
+\cite{Seiller2012IGM}, numbered as in its only arXiv version, 1205.6558v1;
+\cite{Seiller2016IGA} is cited with the numbering of arXiv:1205.6557v5. As
+in Seiller's papers, $F$, $G$ and $K$ denote graphs, $e$ edges, $v$ and $v'$
+vertices and $\xi$ paths, and weights are real.
 
 \begin{definition}[Interaction graphs]\label{def:goi-seiller}
 Following Seiller:
@@ -380,19 +320,6 @@ Following Seiller:
 \end{enumerate}
 \end{definition}
 
-\begin{remark}[Primitive circuits and weights]\label{rem:goi-primitive}
-A 1-cycle is not a power of a shorter cycle, so $\Circ(F, G)$ consists of
-primitive circuits: the cycle that goes $d$ times around a 1-cycle is not
-counted, and $-\log(1 - x) = \sum_{d} x^d / d$ puts it back with the weight
-$1/d$. In an example of the additive paper with alternating cycles of every
-even length, ``there is only one 1-circuit alternating between $F$ and
-$H$'' \cite[Example~8]{Seiller2016IGA}. Weights lie in $]0, 1]$, but
-merging adds them, and the measurement of merged graphs uses the series
-$\sum_k x^k/k$ itself, infinite from $x = 1$ on.
-\end{remark}
-% status: reading
-
-In the algebra weights become series in $z$, so that every sum is formal.
 The \emph{order} of a nonzero series is its least degree with a nonzero
 coefficient; the order of $0$ is $\infty$.
 
@@ -404,11 +331,8 @@ in $\field$ is read with the weights $\omega_G(e) \, z$: then $z$ counts
 edges. Paths, circuits, $F \exe G$ and $\widehat G$ are defined by Seiller's
 words, with weights in $\field[\![z]\!]$; the \emph{total weight} from $v$
 to $v'$ is the sum of the weights of the edges from $v$ to $v'$. The
-\emph{graded measurement} is
-\[
-  \sm FG_z := \sum_{\xi \in \Circ(F, G)}
-    -\log\bigl(1 - \omega(\xi)\bigr) \in z\field[\![z]\!].
-\]
+\emph{graded measurement} is $\sm FG_z := \sum_{\xi \in \Circ(F, G)}
+-\log(1 - \omega(\xi)) \in z\field[\![z]\!]$.
 \end{definition}
 
 A series with nonnegative real coefficients has a \emph{value at $1$}, the
@@ -420,14 +344,10 @@ For graded graphs $F$ and $G$, only finitely many alternating paths and
 and $\widehat G$ are graded graphs, and $\sm FG_z$ converges. If the weights
 of $F$ and $G$ are nonzero series with nonnegative coefficients, so are
 those of $F \exe G$ and $\widehat G$, and taking values at $1$ commutes with
-execution and merging. Then
-\[
-  \sm FG_z(1) = \sum_{\xi \in \Circ(F, G)} \sum_{d \ge 1}
-    \frac{\omega(\xi)(1)^d}{d} \in [0, \infty]
-\]
-is Seiller's measurement of the graphs with the weights at $1$: by Def.~14
-when these lie in $]0, 1]$, and by its extension before Prop.~16 when some
-exceed $1$.
+execution and merging. Then $\sm FG_z(1) = \sum_{\xi \in \Circ(F, G)}
+\sum_{d \ge 1} \omega(\xi)(1)^d / d \in [0, \infty]$ is Seiller's
+measurement of the graphs with the weights at $1$: by Def.~14 when these lie
+in $]0, 1]$, and by its extension before Prop.~16 when some exceed $1$.
 \end{lemma}
 % status: by hand, proof in the paper
 
@@ -440,14 +360,10 @@ sum, or the product, of their values; and $\sum_d x^d/d$ is $-\log(1 - x)$
 for $0 < x < 1$ and $\infty$ for $x \ge 1$.
 \end{proof}
 
-Every graph in Seiller's sense is the value at $1$ of such a graded graph:
-number its edges $e_1, e_2, \dots$ and give $e_i$ the weight $\omega(e_i)
-z^i$. So the statements at $z = 1$ below hold for all of Seiller's graphs,
-with countably many edges; for a finite graph the weights $\omega(e) z$
-serve as well.
-
-The encoding gives each vertex two symbols, one for each direction in which
-a path crosses it.
+Every graph in Seiller's sense is the value at $1$ of a graded graph, with
+the weights $\omega(e_i) z^i$ for a numbering $e_1, e_2, \dots$ of its edges,
+or $\omega(e) z$ if it is finite; so the statements at $z = 1$ below hold
+for all of Seiller's graphs.
 
 \begin{definition}[Encoding]\label{def:goi-encoding}
 A finite family $\mathfrak{F}$ of graded graphs with disjoint sets of edges
@@ -471,20 +387,16 @@ For $X \ne Y$ in $\mathfrak{F}$, the family $\mathfrak{F}_{XY} :=
 (\mathfrak{F} \setminus \{X, Y\}) \cup \{X \exe Y\}$ is again without triple
 vertices, and it \emph{inherits} the encoding: a vertex $v$ of $X \exe Y$
 lies in exactly one $X_v \in \{X, Y\}$, its sides are $X \exe Y$ and the
-side $Z$ of $v$ other than $X_v$, and
-\[
-  v_{(X \exe Y) Z} := v_{X_v Z}, \qquad v_{Z (X \exe Y)} := v_{Z X_v},
-\]
-with the symbols of $\mathfrak{F}$ at the other vertices.
+side $Z$ of $v$ other than $X_v$, and $v_{(X \exe Y) Z} := v_{X_v Z}$ and
+$v_{Z (X \exe Y)} := v_{Z X_v}$, with the symbols of $\mathfrak{F}$ at the
+other vertices.
 \end{definition}
 
-The tail of an edge of $X$ carries the symbol by which a path enters $X$,
-and its head the symbol by which it leaves $X$. A vertex $v$ of $X \exe Y$
-lies in $X_v$ and in at most one other graph $Z$ of $\mathfrak{F}$, or else
-$Z$ is the outside; its inherited symbols are old symbols at $v$, and
-distinct triples still receive distinct symbols, so the inherited symbols
-form an encoding of $\mathfrak{F}_{XY}$. By Definition~\ref{def:series},
-$\enc X$ adds the weights of parallel edges: $\enc X = \enc \widehat X$.
+A vertex $v$ of $X \exe Y$ lies in $X_v$ and in at most one other graph of
+$\mathfrak{F}$; its inherited symbols are old symbols at $v$, and distinct
+triples still receive distinct symbols, so they form an encoding of
+$\mathfrak{F}_{XY}$. By Definition~\ref{def:series}, $\enc X$ adds the
+weights of parallel edges: $\enc X = \enc \widehat X$.
 
 \begin{lemma}[Junctions]\label{lem:goi-junctions}
 For an encoding of a family $\mathfrak{F}$ without triple vertices, edges
@@ -613,8 +525,6 @@ coefficients, and apply Lemma~\ref{lem:goi-graded} at $1$, where the merged
 weights may exceed $1$.
 \end{proof}
 
-Three graphs need the inherited symbols.
-
 \begin{lemma}[Cuts after an execution]\label{lem:goi-inherited}
 For an encoding of a family $\mathfrak{F}$ without triple vertices, distinct
 $X, Y, Z \in \mathfrak{F}$, and the inherited encoding of
@@ -656,7 +566,8 @@ Seiller's sense the identity holds at $z = 1$, in $[0, \infty]$.
 Only the sums agree: if $G$ has a loop at a vertex it shares with $K$, the
 loop is also an edge of $F \exe G$, and the alternating circuits through it
 and $K$ count in $\sm{F \exe G}{K}_z$ on the left and in $\sm GK_z$ on the
-right.
+right. Seiller's associativity is an equality of graphs (Proposition~12).
+% status: reading
 
 \begin{proof}
 No vertex of $K$ is in $V_F \cap V_G$, so $\enc K$ has no literal on
@@ -679,8 +590,7 @@ coefficients are nonnegative, and Lemma~\ref{lem:goi-graded} applies.
 \end{proof}
 
 When $V_G \cap V_K = \emptyset$, the set $\Circ(G, K)$ is empty and $G \exe
-K$ is the union $G \cup K$ (remark after Def.~11). So the trefoil identity
-contains Seiller's adjunction.
+K$ is the union $G \cup K$ (remark after Def.~11).
 
 \begin{corollary}[Adjunction]\label{cor:goi-adjunction}
 For graded graphs $F$, $G$ and $K$ with $V_G \cap V_K = \emptyset$,
@@ -698,39 +608,13 @@ The first two lines of Theorem~\ref{thm:goi-trefoil}, with $\sm GK_z = 0$,
 $G \exe K = G \cup K$, and the symmetry of the measurement.
 \end{proof}
 
-\begin{remark}[Seiller's proofs and this one]\label{rem:goi-seiller-proofs}
-Seiller proves these identities for every measuring function $m$, by
-weight-preserving bijections of circuits. The trefoil property is
-\cite[Prop.~12 and Cor.~13]{Seiller2016IGA}. Theorem~15 is proved from
-Proposition~13, which matches each alternating 1-circuit between $F$ and $G
-\cup H$ with one between $F$ and $G$ or between $F \exe G$ and $H$, of the
-same weight; the remark after Def.~14 extends the results of Sections~2
-and~3 to every $m$, and \cite[Cor.~15]{Seiller2016IGA} states the
-adjunction for every $m$. Associativity is Proposition~12, as an equality
-of graphs. The mix rule rests on $\sm{\proj a \otimes \proj c}{\proj b
-\otimes \proj d} = \sm{\proj a}{\proj b} + \sm{\proj c}{\proj d}$ for
-disjoint carriers (proof of Prop.~28), which in the encoding is
-Corollary~\ref{cor:independent}(2).
-What is new is the route: all the identities come from one law,
-Corollary~\ref{cor:staging}, applied to one element, $\Hid_A(S)$, and the
-combinatorics of circuits enters once, for two graphs, in
-Theorem~\ref{thm:goi-execution}. The algebra merges parallel edges by
-itself, so the identities hold for merged graphs at no cost, where Seiller
-needs Proposition~16 and Lemma~17. The price is the measuring function: this
-route gives $-\log(1 - x)$ only, and no other power series is compatible
-with merging.
-\end{remark}
-% status: reading
-
 \begin{proposition}[The determinant is forced]\label{prop:goi-forced}
 For a real power series $m(x) = \sum_{k \ge 1} c_k x^k$ and $\delta$ with
 $0 < \delta < 1$ below its radius of convergence, suppose that $\sm FG_m =
 \sm F{\widehat G}_m$ for all finite graphs $F$ and $G$ whose alternating
 1-circuits, before and after merging, have weights less than $\delta$, and
-whose two sums converge absolutely. Then $c_k = c_1 / k$ for all $k$:
-\[
-  m(x) = -c_1 \log(1 - x).
-\]
+whose two sums converge absolutely. Then $c_k = c_1 / k$ for all $k$, that
+is, $m(x) = -c_1 \log(1 - x)$.
 \end{proposition}
 % status: by hand, proof in the paper
 
@@ -756,24 +640,11 @@ and the words that use each letter once: up to rotation there are $(k -
 + w_k)$ it is $k! \, c_k$.
 \end{proof}
 
-\begin{remark}[Comparison with Seiller]\label{rem:goi-forced}
-Proposition~16 is the other direction. Seiller notes that ``the choice of
-the function $-\log(1 - x)$ is essential in order to get Proposition 16''
-(remark after Def.~14), and in Section~8 that it ``is needed for the sole
-purpose of the embedding into Girard's setting'', where only merged graphs,
-matrices, exist. Proposition~\ref{prop:goi-forced} makes ``essential''
-precise among power series. The additive paper states the invariance under
-merging for $-\log(1 - x)$, referring to the multiplicative paper for the
-proof, and proves it for the constant function $\infty$
-\cite[Lemmas~114 and~115]{Seiller2016IGA}, which is not a power series. In
-the algebra the invariance is automatic, since $\enc G = \enc \widehat G$,
-and the coefficients $1/d$ of $-\log\det$ come from the $d$ automorphisms of
-a cycle that goes $d$ times around (Lemma~\ref{lem:goi-cycles-paths}).
-\end{remark}
-% status: reading
-
-The determinant is Seiller's Corollary~61.1, now for all finite graphs. For
-finite graphs $F$ and $G$, write $\omega_{\widehat F}$ for the weights of
+The determinant is Seiller's Corollary~61.1, which he proves for operator
+graphs, ``simple symmetric weighted'' graphs whose matrix has norm at most
+$1$ (Def.~59, Prop.~60); through his Theorem~73 it is Girard's measurement
+\cite{Girard2011GoI5}, a Fuglede--Kadison determinant. For finite graphs $F$
+and $G$, write $\omega_{\widehat F}$ for the weights of
 $\widehat F$ as a matrix on $V_F \cup V_G$, with $0$ where there is no edge
 and sources in the rows; likewise $\omega_{\widehat G}$.
 
@@ -817,34 +688,3 @@ the series converges at $z = 1$ to the real number $\sum_\kappa -\log(1 -
 \kappa) = -\log\det(1 - \omega_{\widehat F}\omega_{\widehat G})$, which is
 $\sm FG$ by Lemma~\ref{lem:goi-graded}.
 \end{proof}
-
-Seiller proves this for operator graphs, ``simple symmetric weighted''
-graphs whose matrix has norm at most $1$ (Def.~59, Prop.~60, Cor.~61.1);
-for them the convention for rows does not matter, and $\det(1 -
-\omega_{\widehat F} \omega_{\widehat G})$ does not change when both matrices
-are transposed. Through his Theorem~73 the same number is Girard's
-measurement \cite{Girard2011GoI5}, a Fuglede--Kadison determinant. Its
-exponential $e^{\sm FG_z} = \prod_{\xi \in \Circ(F, G)} (1 -
-\omega(\xi))^{-1}$ is an Euler product over primitive circuits, a zeta
-function; Seiller has since developed the link between zeta functions and
-execution \cite{Seiller2024Zeta}.
-
-\begin{remark}[Reading]\label{rem:goi-reading}
-Hiding a programme of edges returns two things at once, the coefficient of
-the empty configuration and the rest. For interaction graphs the first is
-Seiller's measurement, and through his Theorem~73 Girard's; the second is
-Seiller's execution with parallel edges merged, given by the execution
-formula (Remark~\ref{rem:goi-sources}). They are the two parts of one
-cumulant generating function: the closed cycles, whose residual is the
-empty configuration, and the paths, whose residual is an edge. Seiller adds
-the wager ``to compensate for the additional term $\sm FG$ of the
-adjunction'' (before Def.~18), and reads it as ``a residue of the internal
-cycles'' (remark after Theorem~27). In the algebra the internal cycles are
-the closed interactions, whose residual is $[\,]$: the wager is the
-coefficient of the empty configuration, where hiding puts the measurement
-of a cut (Corollary~\ref{cor:goi-projects}). The geometry of interaction
-evaluates at $z = 1$; the algebra keeps $z$, which counts the edges used,
-and every identity of this section holds between formal series, before any
-question of convergence.
-\end{remark}
-% status: reading
