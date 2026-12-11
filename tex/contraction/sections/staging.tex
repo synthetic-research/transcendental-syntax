@@ -92,9 +92,9 @@ same residuals as $\langle P \rangle_A$. Apply
 Theorem~\ref{thm:weighted-staging}.
 \end{proof}
 
-For $A \subseteq B$ these are the first paper's Theorem~4.1(1) and~(2), which
-are proved in Lean \cite{TSRepo}; staging by parts here allows any $A$ and
-$B$. On counts, a class counts $1$ in the first paper and $1/|\Aut\kappa|$
+These are the first paper's Theorem~4.1(1) and, for $A \subseteq B$,
+Theorem~4.1(2), which are proved in Lean \cite{TSRepo}; staging by parts
+here allows any $A$ and $B$. On counts, a class counts $1$ in the first paper and $1/|\Aut\kappa|$
 here, so the two agree when every class involved is \emph{rigid}: when its
 only automorphism is the identity.
 
@@ -196,11 +196,12 @@ of
 Could other weights do the same? Weights that count every class once are
 not linear, as the smallest case shows. Hide the clause $w z [\sy b^+,
 \sy b^-]$ on $\sy b$, and give each class $\Gamma$ the weight
-$\varphi(\Gamma)$ in place of $1/|\Aut\Gamma|$. The $2$-cycle, of two copies
-joined in a ring, contributes $\varphi \, w^2 z^2$. Split the clause into two
-copies with weights $a$ and $b$, where $a + b = w$: the $2$-cycles are now
-two cycles on one copy, which contribute $\varphi \, (a^2 + b^2) z^2$, and a
-cycle through both copies, which is rigid and contributes $a b z^2$.
+$\varphi(\Gamma)$ in place of $1/|\Aut\Gamma|$. The $2$-cycle, of two
+instances joined in a ring, contributes $\varphi \, w^2 z^2$. Split the clause
+into two indices with weights $a$ and $b$, where $a + b = w$. The $2$-cycles
+on two instances of one index contribute $\varphi \, (a^2 + b^2) z^2$, and
+the $2$-cycle through one instance of each index, which is rigid,
+contributes $a b z^2$.
 Linearity asks for
 \[
   \varphi \, (a + b)^2 = \varphi \, (a^2 + b^2) + a b,
