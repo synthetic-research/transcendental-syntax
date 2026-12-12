@@ -51,6 +51,9 @@ branch `paper/contraction`, by statement number.
 | `Contraction/Translation/Occurrences.lean` | The paragraph after Definition 6.2, for one interaction of the first paper (its Definitions 2.6–2.8): links that match literals (`LinksMatch`), and a link of a solvable interaction joins complementary literals (`complementary_of_solvable`); on the family of the occurrences, the links with their positive ends first are a matching on `A` (this paper's Definition 2.6), solvable when the interaction is, closed when it is complete for closure, and contracting to the resolvent (`LinksMatch.residualOn_eq`) |
 | `Contraction/Translation/Interactions.lean` | The paragraph after Definition 6.2: the translations between the first paper's interactions (the core's, with a sequence of instances) and those of Definition 6.2 (`Interaction.ofSequence`, `Interaction.toSequence`); they keep connectedness, solvability, closedness (complete for closure), the residual (the resolvent), the indices, degree, weight, isomorphisms and the number of automorphisms; the connected, solvable interactions are those admissible on `A` and solvable; both round trips give isomorphic interactions |
 | `Contraction/Translation/Execution.lean` | Definition 6.3 over the first paper's classes: the classes of its execution under closure (its Definition 2.9, the core's `Execution`) are the classes of connected, solvable, closed interactions (`executionEquiv`), with the resolvent as residual and the same degree, weight and number of automorphisms; so, in each degree, `Ex_A(P)` and, by Theorem 6.4, `H_A(S_P)` are finite sums over these classes of `w(κ)/\|Aut κ\|` times the resolvent (`Family.coeff_weightedExecution_eq_sum`, `Family.coeff_hide_programme_eq_finsum`) |
+| `Contraction/WeightedHiding/Weights.lean` | The first paper's Definition 6.26, items 1 and 2, on the core's enriched objects: weights beside an enriched object, side by side for a combination; the weight `w(δ)` and the groupoid weight `μ(δ) = w(δ)/\|Aut δ\|` of an interaction, kept by isomorphisms; the weighted execution (`weightedExecution`), which depends on the labelled clause only up to variants; the weights `μ(δ_κ)` of the weighted hiding (`hiddenWeight`) |
+| `Contraction/WeightedHiding/Frames.lean` | The frames, orbits, stabilisers and count of the proof of the first paper's Theorem 6.27, for any exposed, solvable, pairwise non-isomorphic pieces of a staged interaction: frames (an automorphism of the piece at each instance), as many as the product of the numbers of automorphisms of the pieces (`card_frame`); every reattachment is one along a frame; the pairs of a frame and an isomorphism of reattachments are the isomorphisms of expansions; so the frames with an isomorphic reattachment, times its number of automorphisms, are as many as the automorphisms of the expansion (`card_isomorphic_mul_autCard`) |
+| `Contraction/WeightedHiding/Adequacy.lean` | The first paper's Theorem 6.27 (weighted hiding adequacy), with no rigidity. Item 1, fibres: the fibre of `q` over a class consists of the contractions along frames and is finite; over it, `∑ 1/\|Aut Δ\| = ∏_j \|Aut δ_{κ_j}\| / \|Aut Γ\|`, in `ℚ≥0` and in `[0, ∞]` (`finsum_inv_autCard_fibre`, `tsum_inv_autCard_fibre`), and `∑ μ(Δ) = μ(Γ)` (`tsum_groupoidWeight_fibre`). Item 2, executions: when `W` is free of `A`, `⟨X ∖ A + W⟩^μ_B = ⟨X + W⟩^μ_B` (`weightedExecution_union_hide`) |
 
 Definition 2.3, Lemma 2.4 and Proposition 3.2 (components, factorisation and the polynomial
 algebra), Definition 4.3 (the fusion bracket) and Propositions 4.4 and 4.5 are not formalised:
@@ -66,6 +69,11 @@ equation `z F' = z G' F`), so Lemma 6.8(2) and (3) are not formalised.
 In Sections 5 and 7, Lemma 5.6 and the rest of Section 5 after Corollary 5.5, Remark 7.3,
 Corollary 7.5 (staging on counts, which needs the rigidity of trees), Example 7.6 and
 Proposition 7.7 are not formalised.
+
+The modules in `Contraction/WeightedHiding/` formalise weighted hiding, Section 6.7 of the first
+paper at f4bcd4dd, on the core's enriched objects; their comments cite that paper. Item 3 of
+Definition 6.26 (equality in weight), Corollary 6.28, Example 6.29, Proposition 6.30 and
+Remark 6.31 are not formalised.
 
 ## Build and check
 
