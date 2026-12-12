@@ -20,6 +20,12 @@ The \emph{roots} of a family are the configuration of all the terms of its
 clauses, with different clauses renamed apart: the product of the
 configurations of terms of its clauses. This section shows that the three
 tests are conditions on hiding, the first two on a single number.
+Subsection~\ref{sec:values} computes that number for rational weights,
+under a condition on unification that families without variables meet:
+it is rational, infinite or transcendental, and the first two tests are
+decidable.
+
+\subsection{The tests and the measurement}\label{sec:measurement}
 
 \begin{definition}[Interaction measurement]\label{def:measurement}
 The \emph{interaction measurement} of programmes $S$ and $T$ on $A$ is
@@ -93,40 +99,13 @@ condition on the measurement, that it be neither $0$ nor $\infty$
 \cite{Girard2011GoI5,Seiller2012IGM}; Section~\ref{sec:goi} identifies
 their measurement with the coefficient of the empty configuration.
 
-\begin{remark}[Values of the measurement]\label{rem:values}
 With weights $1$, an interaction with a cycle makes $\Meas$ infinite, as in
-the proof above; with smaller weights its covers can have a finite total.
-For ground families the value is known exactly, by notes~VIII and~IX on
-issue~658 of the repository \cite{Notes658}; we have checked their arguments by
-hand and computed their formula on random families, but we do not reproduce
-them. Let $P$ and $T$ be finite families of configurations without
-variables, with degrees $1$ and positive rational weights, and let $\Meas :=
-\Meas_A(S_P, S_T)(1)$.
-\begin{itemize}
-\item If no connected, solvable, closed interaction has a cycle, there are
-  finitely many of them, and $\Meas$ is rational.
-\item If one has two independent cycles, $\Meas = \infty$, by the factorial
-  growth of the number of its covers.
-\item Otherwise $\Meas = U + C$. The trees give $U$, computed from the least
-  solution of polynomial equations for trees with a root, and the
-  interactions with one cycle give $C = \frac12 \sum_{k \ge 1}
-  \operatorname{tr}(B^k)/k$, for a matrix $B$ of such trees attached along
-  a cycle. Either $\Meas = \infty$, or $\Meas = a - \frac12 \log d$ with
-  real algebraic numbers $a$ and $d$ and $0 < d < 1$; in the second case
-  $\Meas$ is transcendental, by the Hermite--Lindemann theorem.
-\end{itemize}
-So whether $\Meas = 1$ is decidable, and it fails as soon as an interaction
-has a cycle; whether $\Meas < \infty$ is decidable too, through Tarski's
-decision procedure for real closed fields. The same holds with variables
-when every set of links between unifiable literals is solvable. These are
-the multitype form of the formulas of Janson, Knuth, {\L}uczak and Pittel
-for trees and for graphs with one cycle
-\cite[\S3]{JansonKnuthLuczakPittel1993}, with the matrix $B$ in place of
-their tree function.
-\end{remark}
-% status: by hand in notes VIII and IX of issue 658 (comments 7619594145
-% and 7620102003), checked in comment 7621655377, where U + C agreed with
-% the checker on 617 random ground families up to degree 8
+the proof above. With smaller weights, the covers of an interaction with one
+cycle can have a finite total. For rational weights,
+Section~\ref{sec:values} shows that $\Meas$ is rational, infinite or
+transcendental, and that whether $\Meas = 1$ and whether $\Meas < \infty$
+are decidable, for ground families and more generally under a condition on
+unification (Proposition~\ref{prop:values} and Corollary~\ref{cor:decide}).
 
 Staging gives the tests against a staged programme without any condition on
 symmetries.
@@ -165,4 +144,491 @@ uniqueness does not: $1 + 1 = 2$. In linear logic, placing two proofs side
 by side is the mix rule; the measurement suggests why $\perp^{\mathrm{fin}}$
 is compatible with it and $\perp^1$ is not; Proposition~\ref{prop:units}
 makes this precise.
+\end{remark}
+
+\subsection{Values of the measurement}\label{sec:values}
+
+In this subsection $P$ and $T$ are finite families with degrees $1$ and
+positive real weights, executed together on $A$. Interactions are those of
+$P + T$ on $A$, and $I$ is its set of indices. A \emph{class} is an
+isomorphism class of connected, solvable, closed interactions. As in
+Proposition~\ref{prop:tests}, $\Meas := \Meas_A(S_P, S_T)(1)$; and $\Meas(x)$
+is the value at $x$ of the series
+\[
+  \Meas_A(S_P, S_T) = \sum_{[\Gamma]}
+    \frac{w(\Gamma) \, z^{|V_\Gamma|}}{|\Aut\Gamma|},
+\]
+summed over the classes, since $\deg\Gamma = |V_\Gamma|$ with degrees $1$.
+In general, a series $F$ with nonnegative real coefficients has the value
+$F(x) := \sum_n F_n x^n \in [0, \infty]$ at each $0 \le x \le 1$. By
+Tonelli's theorem, the values of sums and products are the sums and products
+of the values, with $0 \cdot \infty = 0$; and $F(x)$ increases to $F(1)$ as
+$x$ increases to $1$.
+
+A \emph{position on $A$} is an index $i$ together with a position of $L_i$
+whose item is a literal on $A$. We write $p$ for it, $i(p)$ for its index,
+$\pos(i)$ for the positions on $A$ of index $i$, and $\pos$ for all of them.
+The position $p$ is positive or negative with its literal, and an instance
+$v$ of index $i(p)$ has the occurrence $(v, p)$. Two positions $p$ and $q$
+are \emph{partners}, $p \smile q$, when their literals have one symbol and
+opposite signs, and the equation between their arguments, with the
+variables of one renamed apart from those of the other, is solvable. A link
+of a solvable interaction joins occurrences of partners, since a unifier of
+its equation yields one of the equation renamed apart. We assume the
+converse:
+\begin{leftdisplay}
+&\textup{(H)} && \text{every matching on } A \text{ of the list of a finite
+  set of instances, whose}\\
+& && \text{pairs join occurrences of partners, is solvable.}
+\end{leftdisplay}
+It holds when no two literals on $A$ of one list $L_i$ have a variable in
+common, in particular for ground families. Indeed, the equations of the
+pairs of a matching then have pairwise disjoint sets of variables, since
+instances share no variable; each of them, even for a pair inside one
+instance, is a renaming of the equation of its two positions renamed apart,
+hence solvable; and tidy principal unifiers of the single equations
+(Fact~\ref{fact:tidy}) compose to a unifier of all of them. It also holds
+when every literal on $A$ has a variable as its argument, since equations
+between variables are always solvable. It fails for $[\sy a^+(x), \sy
+b^+(x)]$ and $[\sy a^-(\sy c), \sy b^-(\sy d)]$ on $\{\sy a, \sy b\}$: each
+pair is solvable, but together they ask for $x \eqd \sy c$ and $x \eqd \sy
+d$. Under (H), the classes are those of the connected interactions that link
+every occurrence on $A$ to an occurrence of a partner.
+
+The \emph{graph} of an interaction $\Gamma$ has the instances as vertices and
+the links as edges; a link between two occurrences of one instance is a
+loop. For connected $\Gamma$, the \emph{cycle rank} $b_\Gamma := |M_\Gamma| -
+|V_\Gamma| + 1$ is at least $0$. We use two classical facts about finite
+connected graphs with loops and parallel edges. The cycle rank is $0$
+exactly when the graph is a tree: no cycle, loop or parallel links. If it is
+$1$, the graph has exactly one cycle, possibly a loop or two parallel links,
+and every other link is a \emph{bridge}: removing it disconnects the graph.
+
+\begin{proposition}[Values of the measurement]\label{prop:values}
+Let $P + T$ satisfy \textup{(H)} on $A$.
+\begin{enumerate}
+\item If every class is a tree, the classes are finitely many; so $\Meas$ is
+  finite, and rational when the weights are.
+\item If a class has cycle rank at least $2$, that is, two independent
+  cycles, then $\Meas = \infty$.
+\item If every class has cycle rank at most $1$, then $\Meas(x) = U(x) +
+  C(x)$, where $U$ and $C$ are the sums of $w(\Gamma) z^{|V_\Gamma|} /
+  |\Aut\Gamma|$ over the classes of cycle rank $0$ and $1$, computed in
+  Lemma~\ref{lem:trees-cycles}. If moreover the weights are rational, a class
+  has
+  cycle rank $1$, and $\Meas < \infty$, then
+  \[
+    \Meas = a - \tfrac12 \log d
+  \]
+  with real algebraic numbers $a \ge 0$ and $0 < d < 1$, and $\Meas$ is
+  transcendental.
+\end{enumerate}
+\end{proposition}
+% status: by hand, proof in the paper
+
+For instance, for the clause $[\sy a^-, \sy a^+]$ with weight $w$, on $A =
+\{\sy a\}$ and with $T$ empty, the classes are the cycles of $k$ instances.
+So $\Meas = -\log(1 - w)$ if $w < 1$ (Example~\ref{ex:goi-loop}), with $a =
+0$ and $d = (1 - w)^2$, and $\Meas = \infty$ if $w \ge 1$. The proof uses two
+classical theorems from outside combinatorics. By Tarski's decision method
+\cite{Tarski1951}, every first-order formula about the ordered field of real
+numbers, with rational constants, is equivalent to one without quantifiers;
+in particular, the truth of such sentences can be decided. By the
+Hermite--Lindemann theorem \cite{Lindemann1882}, $e^\alpha$ is transcendental
+for every nonzero algebraic number $\alpha$.
+
+\begin{lemma}[Balance]\label{lem:balance}
+Assume \textup{(H)}. For real families $m = (m_i)_{i \in I}$ and $k =
+(k_{pq})$, indexed by the partners $p \smile q$ with $p$ positive, let
+$\chi(m, k) := \sum_i m_i - \sum_{p, q} k_{pq}$, and let $\mathcal{N}$ be
+the set of $(m, k) \ge 0$ with $\sum_i m_i = 1$ and
+\[
+  \sum_{q \smile p} k_{pq} = m_{i(p)} \quad (p \text{ positive}),
+  \qquad
+  \sum_{q \smile p} k_{qp} = m_{i(p)} \quad (p \text{ negative}).
+\]
+\begin{enumerate}
+\item There are no classes exactly when $\mathcal{N}$ is empty. Otherwise
+  $\chi$ has a minimum $\chi_*$ on $\mathcal{N}$, which is rational and
+  computed from the partner relation.
+\item A class has a cycle exactly when $\chi_* \le 0$, and a class has cycle
+  rank at least $2$ exactly when $\chi_* < 0$.
+\item If $\chi_* > 0$, every class is a tree with at most $1/\chi_*$
+  instances.
+\end{enumerate}
+\end{lemma}
+% status: by hand, proof in the paper
+
+\begin{proof}
+Let $\Gamma$ be a closed, solvable interaction with $m_i$ instances of each
+index $i$ and $k_{pq}$ links between occurrences of $p$ and of $q$. Each
+occurrence of a position on $A$ lies in one link, which joins it to an
+occurrence of a partner. So $(m, k)$ satisfies the equations of
+$\mathcal{N}$ other than $\sum_i m_i = 1$, and $\chi(m, k) = |V_\Gamma| -
+|M_\Gamma|$. If $\Gamma$ is connected, $(m, k)/|V_\Gamma|$ lies in
+$\mathcal{N}$, where $\chi$ takes the value $(1 - b_\Gamma)/|V_\Gamma|$.
+Conversely, let $(m, k) \ne 0$ satisfy these equations with integer values.
+For each position $p$ on $A$, split the occurrences of $p$ in $V_m$ into
+groups, one for each partner $q$ of $p$, of size $k_{pq}$ or $k_{qp}$; then
+join the group of $p$ for $q$ to the group of $q$ for $p$ by a bijection. By
+(H) this is a closed, solvable interaction with these counts. So $\chi(m,
+k)$ is the sum of the numbers $1 - b$ of its components, which are classes
+(Lemma~\ref{lem:components}).
+
+$\mathcal{N}$ is a polyhedron, defined by linear equations and inequalities
+with integer coefficients, and bounded, since its coordinates are at most
+$1$. Each of its vertices is the only solution of a system formed by some of
+these equations and some equations $m_i = 0$ or $k_{pq} = 0$; so the
+vertices are finitely many, rational and computable. If $\mathcal{N}$ is not
+empty, $\chi$ attains its minimum at one of them. (1) A rational point of
+$\mathcal{N}$, times a common denominator, gives a nonempty closed, solvable
+interaction, whose components are classes. (2) A class with $b_\Gamma \ge
+1$, or $\ge 2$, gives a point with $\chi \le 0$, or $< 0$. Conversely, a
+rational point where $\chi \le 0$, or $< 0$, times a common denominator,
+gives an interaction whose components have numbers $1 - b$ of sum $\le 0$,
+or $< 0$; so one of them has $b \ge 1$, or $b \ge 2$. (3) If $\chi_* > 0$,
+then $(1 - b_\Gamma)/|V_\Gamma| \ge \chi_*$ for every class, so $b_\Gamma =
+0$ and $|V_\Gamma| \le 1/\chi_*$.
+\end{proof}
+
+A \emph{planted tree} at a position $p$ on $A$ is a connected interaction
+whose graph is a tree, whose links join occurrences of partners, and in
+which exactly one occurrence on $A$ lies in no link: the occurrence $(v, p)$
+of its \emph{root} $v$. It is solvable by (H). An automorphism fixes the
+root, the only instance with an occurrence on $A$ in no link, so it is the
+identity (Lemma~\ref{lem:free-action}). Let
+\[
+  Y_p := \sum_{[\tau]} w(\tau) \, z^{|V_\tau|}, \qquad
+  \bar Y_r := \sum_{q \smile r} Y_q,
+\]
+the first sum over the isomorphism classes of planted trees $\tau$ at $p$.
+The position $p$ is \emph{productive} when $Y_p \ne 0$. Let
+\begin{leftdisplay}
+U_1 &:= \sum_{i \in I} w_i \, z \prod_{p \in \pos(i)} \bar Y_p, \qquad
+  U_2 := \sum_{p \text{ positive}} \; \sum_{q \smile p} Y_p \, Y_q,\\
+B_{pr} &:= w_{i(p)} \, z
+  \sum_{\substack{q \in \pos(i(p)) \setminus \{p\}\\ q \smile r}}
+  \; \prod_{r' \in \pos(i(p)) \setminus \{p, q\}} \bar Y_{r'}
+  \qquad (p, r \in \pos).
+\end{leftdisplay}
+
+\begin{lemma}[Trees and cycles]\label{lem:trees-cycles}
+Assume \textup{(H)}.
+\begin{enumerate}
+\item The family $(Y_p)_{p \in \pos}$ is the only family of series in
+  $z\series{\mathbb{R}}$ with
+  \[
+    Y_p = w_{i(p)} \, z \prod_{r \in \pos(i(p)) \setminus \{p\}} \bar Y_r
+    \qquad (p \in \pos).
+  \]
+\item The sum $U$ of $w(\Gamma) z^{|V_\Gamma|} / |\Aut\Gamma|$ over the
+  classes of cycle rank $0$ is $U_1 - U_2$.
+\item The sum $C$ of $w(\Gamma) z^{|V_\Gamma|} / |\Aut\Gamma|$ over the
+  classes of cycle rank $1$ is $\frac12 \sum_{k \ge 1} \trace(B^k)/k$; those
+  whose cycle has $k$ instances give $\trace(B^k)/2k$.
+\end{enumerate}
+\end{lemma}
+% status: by hand, proof in the paper
+
+\begin{proof}
+(1) Let $\tau$ be a planted tree at $p$ with root $v$. Since its graph is a
+tree, removing $v$ leaves one component for each $r \in \pos(i(p)) \setminus
+\{p\}$: the one that contains the instance $v_r$ linked to $(v, r)$, at a
+partner $q_r$ of $r$. It is a planted tree at $q_r$ with root $v_r$.
+Conversely, a new instance of index $i(p)$, with each position $r \ne p$
+linked to the root of a planted tree at a partner $q_r$ of $r$, is a planted
+tree at $p$. Isomorphisms map roots to roots and keep positions. So the
+classes of planted trees at $p$ correspond to the families of a partner
+$q_r$ of each $r \in \pos(i(p)) \setminus \{p\}$ and a class of planted
+trees at $q_r$; weights multiply and numbers of instances add, which gives
+the equations. They determine the coefficient of $z^n$ in each $Y_p$ from
+the coefficients of lower degree.
+
+(2) Let $\Gamma$ be a tree in a class, with an instance $v$ of index $i$
+marked. As in (1), removing $v$ leaves, for each $p \in \pos(i)$, a planted
+tree at the partner whose occurrence is linked to $(v, p)$. So $U_1$ sums
+$w(\Gamma) z^{|V_\Gamma|}$ over the classes of trees with a marked instance.
+The group $\Aut\Gamma$ acts freely on $V_\Gamma$
+(Lemma~\ref{lem:free-action}), so the class of $\Gamma$ carries $|V_\Gamma| /
+|\Aut\Gamma|$ classes with a marked instance. Likewise, removing a marked
+link leaves two planted trees, at its positive and at its negative end, so
+$U_2$ sums over the classes of trees with a marked link; and $\Aut\Gamma$
+acts freely on the links, since an automorphism that fixes a link fixes its
+positive end. As $|V_\Gamma| - |M_\Gamma| = 1$, $U_1 - U_2 = U$.
+
+(3) Let $\Gamma$ have cycle rank $1$, and $k$ instances on its cycle. Mark
+an instance $v_1$ of the cycle and one of its two occurrences $(v_1, p_1)$
+on links of the cycle; for a loop, these are its two ends. Automorphisms map
+the cycle onto itself, and $\Aut\Gamma$ acts freely on these $2k$ markings,
+so the class of $\Gamma$ carries $2k/|\Aut\Gamma|$ classes of marked
+interactions. Read the cycle from the marking: $(v_1, q_1)$ is the other
+occurrence of $v_1$ on the cycle, $(v_2, p_2)$ the one linked to it, and so
+on, until $(v_k, q_k)$ is linked to $(v_1, p_1)$. Every other occurrence
+$(v_j, r)$ on $A$ lies on a bridge, beyond which lies a planted tree at a
+partner of $r$. So the classes of marked interactions correspond to the data
+of the pairs $(p_j, q_j)$ of distinct positions of one index with $q_j
+\smile p_{j + 1}$, indices modulo $k$, and of the partners and classes of
+these planted trees: an isomorphism of marked interactions keeps the data,
+and every datum arises, from $k$ new instances joined in a ring. Summing
+$w(\Gamma) z^{|V_\Gamma|}$ over the data gives $\sum_{p_1, \dots, p_k}
+B_{p_1 p_2} \cdots B_{p_k p_1} = \trace(B^k)$.
+\end{proof}
+
+\begin{lemma}[Nonnegative matrices]\label{lem:nonnegative-matrices}
+Let $B$ be a real square matrix with nonnegative entries, and $c(B) :=
+\sum_{k \ge 1} \trace(B^k)/k \in [0, \infty]$. The following are
+equivalent: $c(B) < \infty$; every eigenvalue of $B$ has modulus less than
+$1$; $B \psi < \psi$, entry by entry, for some vector $\psi$ with positive
+entries. Then $\det(1 - B) = e^{-c(B)}$.
+\end{lemma}
+% status: by hand, proof in the paper
+
+\begin{proof}
+Let $\zeta_1, \dots, \zeta_n$ be the eigenvalues, with multiplicities, so
+that $\trace(B^k) = \sum_j \zeta_j^k \ge 0$. If every $|\zeta_j| < 1$, then
+$c(B) = -\sum_j \operatorname{Log}(1 - \zeta_j)$, with the principal
+logarithm; so $c(B) < \infty$ and $e^{-c(B)} = \prod_j (1 - \zeta_j) =
+\det(1 - B)$. If $c(B) < \infty$, the series $f(s) := \sum_k \trace(B^k)
+s^k/k$ converges uniformly on the closed unit disc, so it is continuous
+there and holomorphic inside. For small $|s|$ the same computation gives
+$e^{-f(s)} = \det(1 - sB)$; both sides are holomorphic on the open disc, so
+they agree there, and by continuity on the closed disc. So $\det(1 - sB) \ne
+0$ for $|s| \le 1$, and every $|\zeta_j| < 1$. Then $\sum_{k \ge 0} B^k$
+converges, and $\psi := \sum_{k \ge 0} B^k \mathbf{1}$, with $\mathbf{1}$
+the vector of ones, has $\psi \ge \mathbf{1}$ and $B\psi = \psi -
+\mathbf{1}$. Conversely, let $B \psi < \psi$ with $\psi > 0$, and $B \xi =
+\zeta \xi$ with $\xi \ne 0$. For $j$ with $|\xi_j|/\psi_j$ largest,
+$|\zeta| \, |\xi_j| \le \sum_l B_{jl} |\xi_l| \le (|\xi_j|/\psi_j) (B
+\psi)_j < |\xi_j|$, so $|\zeta| < 1$.
+\end{proof}
+
+At a real point, the equations of Lemma~\ref{lem:trees-cycles}(1) can have
+infinite solutions, so we keep only the positions that matter. By
+Lemma~\ref{lem:trees-cycles}(1), a position is productive exactly when every
+other
+position of its index has a productive partner; by induction on the number
+of instances of a planted tree, the productive positions are reached by
+iterating this rule from the empty set. A \emph{step} is a triple $(p, q,
+r)$ of positions on $A$ with $q \ne p$ of the index of $p$, $q \smile r$,
+and every other position of that index a partner of a productive position.
+So $B_{pr}$ is the sum, over the steps $(p, q, r)$, of nonzero series. A
+step is \emph{cyclic} when it lies in a sequence of steps $(p_1, q_1, p_2),
+(p_2, q_2, p_3), \dots, (p_k, q_k, p_1)$. Let $B^\circ$ keep only the terms
+of $B$ from cyclic steps. Each term of $\trace(B^k)$ comes from such a
+sequence, so $\trace((B^\circ)^k) = \trace(B^k)$. Let $\mathcal{Q}$ be the
+least set of productive positions $q$ with
+\begin{leftdisplay}
+&\textup{(a)} && q \in \mathcal{Q} \text{ if } q \text{ has a productive
+  partner};\\
+&\textup{(b)} && q \in \mathcal{Q} \text{ if } q \smile r' \text{ for a
+  cyclic step } (p, p', r)\\
+& && \quad \text{and an } r' \in \pos(i(p)) \setminus \{p, p'\};\\
+&\textup{(c)} && q \in \mathcal{Q} \text{ if } q \smile r' \text{ for a }
+  p \in \mathcal{Q} \text{ and an } r' \in \pos(i(p)) \setminus \{p\}.
+\end{leftdisplay}
+The productive positions, the steps and $\mathcal{Q}$ are computed from the
+partner relation by finite iterations. The series $U_1$, $U_2$ and
+$B^\circ$, and the right sides of the equations of
+Lemma~\ref{lem:trees-cycles}(1)
+for $p \in \mathcal{Q}$, do not change when $Y_q$ is replaced by $0$ for
+every $q \notin \mathcal{Q}$. Indeed, an unproductive $Y_q$ is $0$. A
+nonzero term of $U_1$ picks a productive partner of every position of an
+index, so these positions are productive too, and (a) puts the partners in
+$\mathcal{Q}$; similarly for $U_2$. And (b) and (c) cover $B^\circ$ and the
+equations.
+
+For $0 < x < 1$ and $\eta \in [0, \infty[^{\mathcal{Q}}$, let $F_p(x,
+\eta)$, $U_1(x, \eta)$, $U_2(x, \eta)$ and $B^\circ(x, \eta)$ be the
+polynomials $w_{i(p)} z \prod_{r \ne p} \bar Y_r$ for $p \in \mathcal{Q}$,
+$U_1$, $U_2$ and $B^\circ$, evaluated at $z = x$, $Y_q = \eta_q$ for $q \in
+\mathcal{Q}$, and $Y_q = 0$ otherwise. Write $\mathrm{LS}(x, \eta)$, for
+``least solution'', when $\eta = F(x, \eta)$, and $\eta \le \eta'$ for
+every $\eta' \in [0, \infty[^{\mathcal{Q}}$ with $\eta' = F(x, \eta')$.
+
+\begin{lemma}[Below $1$]\label{lem:below-one}
+Assume \textup{(H)}, and let $0 < x < 1$.
+\begin{enumerate}
+\item If $\mathrm{LS}(x, \eta)$, then $\eta = (Y_q(x))_{q \in \mathcal{Q}}$
+  and $U(x) = U_1(x, \eta) - U_2(x, \eta)$. If moreover $B^\circ(x, \eta)
+  \psi < \psi$ for some $\psi > 0$, then $C(x) = -\frac12 \log\det(1 -
+  B^\circ(x, \eta))$; otherwise $C(x) = \infty$.
+\item If $\Meas < \infty$, then $Y_q(x) < \infty$ for every $q \in
+  \mathcal{Q}$, and $\mathrm{LS}(x, (Y_q(x))_{q \in \mathcal{Q}})$.
+\end{enumerate}
+\end{lemma}
+% status: by hand, proof in the paper
+
+\begin{proof}
+(1) By Lemma~\ref{lem:trees-cycles}(1) and the choice of $\mathcal{Q}$, the
+values
+$Y(x) := (Y_q(x))_{q \in \mathcal{Q}}$ satisfy $Y(x) = F(x, Y(x))$ in $[0,
+\infty]^{\mathcal{Q}}$. Let $Y^{(0)} := 0$ and $Y^{(j + 1)} := F(z,
+Y^{(j)})$, polynomials in $z$. By induction they increase coefficientwise
+and agree with $(Y_q)_{q \in \mathcal{Q}}$ up to degree $j$, so $Y^{(j)}(x)$
+increases to $Y(x)$; and $Y^{(j)}(x) \le \eta'$ for every solution $\eta'
+\in [0, \infty]^{\mathcal{Q}}$ of $\eta' = F(x, \eta')$, since $F(x, \cdot)$
+is monotone. So $Y(x)$ is the least solution. If $\mathrm{LS}(x, \eta)$,
+then $Y(x) \le \eta$ is finite, hence a solution in $[0,
+\infty[^{\mathcal{Q}}$, and $\eta \le Y(x)$; so $\eta = Y(x)$. Then $U_1(x,
+\eta)$ and $U_2(x, \eta)$ are the finite values $U_1(x)$ and $U_2(x)$, and
+$U_1 = U + U_2$ by Lemma~\ref{lem:trees-cycles}(2), so $U(x) = U_1(x, \eta) -
+U_2(x, \eta)$. The entries of $B^\circ(x, \eta)$ are the values of those of
+$B^\circ$, so $2 C(x) = c(B^\circ(x, \eta))$ by Lemma~\ref{lem:trees-cycles}(3),
+and Lemma~\ref{lem:nonnegative-matrices} gives the rest.
+
+(2) First, every $q \in \mathcal{Q}$ is \emph{live}: some class has a link
+at an occurrence $(v, q)$ whose removal leaves $v$ in a planted tree at $q$.
+We show this along the rules, using planted trees at productive positions.
+(a) Link the roots of planted trees at $q$ and at a productive partner of
+$q$. (b) Take a sequence of steps $(p_j, q_j, p_{j + 1})$, $j \in
+\mathbb{Z}/k$, through the cyclic step, and new instances $v_j$ of index
+$i(p_j)$, with $(v_j, q_j)$ linked to $(v_{j + 1}, p_{j + 1})$. Link every
+other position of every $v_j$ to the root of a planted tree at a productive
+partner, at $q$ for the position $r'$ of the cyclic step. (c) In a class for
+$p$, replace the planted tree at $p$ by one whose root has its position $r'$
+linked to the root of a planted tree at $q$, and its other positions to
+roots of planted trees at productive partners, which exist since $p$ is
+productive.
+
+Now let $q$ be live, with the class $\Gamma$, the planted tree $\tau_0$ at
+$q$, and $\Gamma_0$ the rest of $\Gamma$: its other instances, with their
+links except the one at the root of $\tau_0$. Replacing $\tau_0$ by a
+planted tree $\tau$ at $q$ gives a class $\Gamma_\tau$, with the weight
+$w(\tau) \, w(\Gamma_0)$ and $|V_\tau| + |V_{\Gamma_0}|$ instances. With the
+link at the root of $\tau$ marked, it determines the class of $\tau$: cut
+that link, and keep the side of its end at $q$. A class $\Gamma'$ with $n$
+instances carries $|M_{\Gamma'}| / |\Aut\Gamma'| \le |\pos| \, n /
+|\Aut\Gamma'|$ classes with a marked link, since $\Aut\Gamma'$ acts freely
+on the links (proof of Lemma~\ref{lem:trees-cycles}(2)). Hence
+\[
+  w(\Gamma_0) \, x^{|V_{\Gamma_0}|} \, Y_q(x)
+  \le |\pos| \sum_{[\Gamma']} |V_{\Gamma'}| \, x^{|V_{\Gamma'}|}
+    \frac{w(\Gamma')}{|\Aut\Gamma'|}
+  \le |\pos| \max_{n \ge 1} (n x^n) \, \Meas < \infty.
+\]
+So $Y(x)$ is finite, and $\mathrm{LS}(x, Y(x))$ by the proof of (1).
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:values}]
+(1) By Lemma~\ref{lem:balance}, either there are no classes, or $\chi_* >
+0$ and every class has at most $1/\chi_*$ instances; finitely many classes
+do. So $\Meas$ is a finite sum of numbers $w(\Gamma)/|\Aut\Gamma|$.
+
+(2) Let $\Gamma$ be a class with cycle rank $b \ge 2$ and $m_i$ instances of
+each index $i$; by Lemma~\ref{lem:orbits}(2) we may take $V_\Gamma = V_m$.
+Let $h \ge 1$, $hm := (h m_i)_i$, and $\beta$ a bijection from $V_m \times
+\{1, \dots, h\}$ onto $V_{hm}$ that keeps indices. Each link of $\Gamma$
+has one positive end $(v, p)$. A family $\sigma$ of permutations
+$\sigma_{v, p}$ of $\{1, \dots, h\}$, one for each link, defines an
+interaction $\Gamma_\sigma$ with set of instances $V_{hm}$: for each link
+$\{(v, p), (v', p')\}$ of $\Gamma$ with $p$ positive, and each $j$, it links
+$(\beta(v, j), p)$ to $(\beta(v', \sigma_{v, p}(j)), p')$. It is closed;
+it is solvable by (H), since its links join the same positions as those of
+$\Gamma$; and it determines $\sigma$. For permutations $g_v$ of $\{1, \dots,
+h\}$, $v \in V_m$, the bijection $\beta(v, j) \mapsto \beta(v, g_v(j))$ keeps
+indices and maps $\Gamma_\sigma$ onto $\Gamma_{\sigma'}$, where
+$\sigma'_{v, p} = g_{v'} \sigma_{v, p} g_v^{-1}$ for the link $\{(v, p),
+(v', p')\}$. Fix a spanning tree of the graph of $\Gamma$, that is,
+$|V_\Gamma| - 1$ links that join all its instances, and a link outside it,
+with positive end $(v_1, p_1)$. Given $\sigma$ on the tree, choosing the
+$g_v$ along the tree from one instance makes $\sigma'$ the identity on its
+links. Then these links join the $\beta(v, j)$ with one $j$, and
+$\Gamma_{\sigma'}$ is connected when $\sigma'_{v_1, p_1}$ is a cycle of
+length $h$. For fixed $g$, $\sigma_{v, p} \mapsto \sigma'_{v, p}$ is a
+bijection on each of the $b$ links outside the tree. So at least
+$(h!)^{|V_\Gamma| - 1} (h - 1)! \, (h!)^{b - 1}$ families $\sigma$ give a
+connected $\Gamma_\sigma$. By Lemma~\ref{lem:orbits}(3), with $\varphi$ the
+indicator of the connected, solvable, closed interactions, the classes with
+$h m_i$ instances of each index $i$ have a total symmetry weight of at least
+\[
+  \frac{(h!)^{|V_\Gamma| + b - 2} \, (h - 1)!}{(hm)!}
+  \ge \frac{(h!)^{b - 2} \, (h - 1)!}{c^h}, \qquad
+  c := \prod_i m_i^{m_i},
+\]
+since $(h m_i)!/(h!)^{m_i}$ is a multinomial coefficient, at most $m_i^{h
+m_i}$. Each of them has the weight $w(\Gamma)^h$. As $b \ge 2$, $\Meas \ge
+\sum_{h \ge 1} (h - 1)! \, (w(\Gamma)/c)^h = \infty$.
+
+(3) Every class has cycle rank $0$ or $1$, so $\Meas(x) = U(x) + C(x)$. Now
+let the weights be rational, a class have cycle rank $1$, and $\Meas <
+\infty$. By Lemma~\ref{lem:below-one}, for $0 < x < 1$ exactly one $\eta$
+satisfies $\mathrm{LS}(x, \eta)$, and since $C(x) \le \Meas < \infty$,
+\[
+  U(x) = U_1(x, \eta) - U_2(x, \eta), \qquad
+  C(x) = -\tfrac12 \log \det(1 - B^\circ(x, \eta)).
+\]
+As $x$ increases to $1$, $U(x)$ increases to $U(1)$ and $C(x)$ to $C(1)$. So
+$a := U(1)$ is the least upper bound of the numbers $U_1(x, \eta) - U_2(x,
+\eta)$ with $0 < x < 1$ and $\mathrm{LS}(x, \eta)$, and $d := e^{-2 C(1)}$ is
+the greatest lower bound of the numbers $\det(1 - B^\circ(x, \eta))$. Since
+$\mathrm{LS}$ is defined by a first-order formula with rational constants,
+$a$ and $d$ are the only solutions of first-order formulas in one variable
+$t$ with rational constants. By Tarski's theorem, such a formula is
+equivalent to a Boolean combination of conditions $f(t) > 0$ and $f(t) = 0$
+with $f \in \mathbb{Q}[t]$. At a point that is a root of none of the nonzero
+$f$, each condition keeps its truth value nearby; so an isolated solution is
+such a root, and $a$ and $d$ are algebraic. A class of cycle rank $1$ has
+positive weight, so $0 < C(1) \le \Meas$, $0 < d < 1$, and $\Meas = U(1) +
+C(1) = a - \frac12 \log d$. If $\Meas$ were algebraic, so would be $\log d =
+2(a - \Meas)$, which is not $0$; by the Hermite--Lindemann theorem, $d =
+e^{\log d}$ would be transcendental.
+\end{proof}
+
+\begin{corollary}[Deciding the tests]\label{cor:decide}
+Let $P + T$ satisfy \textup{(H)} on $A$, and let the weights be rational.
+Then whether $\Meas < \infty$ and whether $\Meas = 1$ are decidable, and
+$\Meas \ne 1$ as soon as a class has a cycle. With weights $1$, $\Meas <
+\infty$ exactly when $\mathcal{N}$ is empty or $\chi_* > 0$; so the tests
+$\perp^{\mathrm{fin}}$ and $\perp^1$ of Proposition~\ref{prop:tests} are
+decided by computing $\chi_*$ and listing the classes.
+\end{corollary}
+% status: by hand, proof in the paper
+
+\begin{proof}
+The partners are decided by the unification algorithm \cite{Robinson1965}.
+Compute $\mathcal{N}$ and $\chi_*$ (Lemma~\ref{lem:balance}). If
+$\mathcal{N}$ is empty, $\Meas = 0$. If $\chi_* > 0$, the classes are trees
+with at most $1/\chi_*$ instances, and listing them computes the rational
+number $\Meas$. If $\chi_* < 0$, then $\Meas = \infty$ by
+Proposition~\ref{prop:values}(2). If $\chi_* = 0$, every class has cycle rank
+at most $1$ and one has cycle rank $1$. So $\Meas \ne 1$ by
+Proposition~\ref{prop:values}(3), and $\Meas < \infty$ exactly when the
+sentence
+\begin{leftdisplay}
+&\exists c \ \exists \delta > 0 \ \forall x \in {]0, 1[} \ \exists \eta \
+  \exists \psi > 0:\\
+&\quad \mathrm{LS}(x, \eta) \wedge B^\circ(x, \eta) \psi < \psi\\
+&\quad {} \wedge U_1(x, \eta) - U_2(x, \eta) \le c \wedge \det(1 -
+  B^\circ(x, \eta)) \ge \delta
+\end{leftdisplay}
+holds in the real numbers, which Tarski's method decides. Indeed, if $\Meas
+< \infty$, Lemmas~\ref{lem:below-one} and~\ref{lem:nonnegative-matrices} give
+$\eta$ and
+$\psi$ for every $x$, with $c := \Meas$ and $\delta := e^{-2\Meas}$, since
+$U(x) \le \Meas$ and $C(x) \le \Meas$. Conversely, if the sentence holds,
+Lemma~\ref{lem:below-one}(1) gives $\Meas(x) = U(x) + C(x) \le c - \frac12
+\log \delta$ for $0 < x < 1$, hence $\Meas \le c - \frac12 \log \delta$.
+Deciding whether $\Meas = 1$ needs no quantifier elimination. With weights
+$1$, a class with a cycle makes $\Meas$ infinite (proof of
+Proposition~\ref{prop:tests}), and Lemma~\ref{lem:balance} gives the rest.
+\end{proof}
+
+\begin{remark}[Random graphs]\label{rem:random-graphs}
+Lemma~\ref{lem:trees-cycles} is a multitype form of formulas (3.3) and (3.4) of
+Janson, Knuth, {\L}uczak and Pittel \cite[\S3]{JansonKnuthLuczakPittel1993}.
+For labelled multigraphs, with the tree function $\mathcal{T} = z
+e^{\mathcal{T}}$ of rooted trees, they give $\mathcal{T} - \frac12
+\mathcal{T}^2$ for trees and $\frac12 \log (1 - \mathcal{T})^{-1}$ for the
+components with one cycle, a cycle of length $k$ having the weight
+$\mathcal{T}^k/2k$. For $k \ge 3$ the component is a sequence of $k$ rooted
+trees, ``divided by $2k$ to account for cyclic order and change of
+orientation''; for loops and double edges the factor comes from the
+compensation factor $\frac12$ of multigraphs. Here $U_1$ and $U_2$ take the
+places of $\mathcal{T}$ and $\frac12 \mathcal{T}^2$. Positions tell apart
+the two ends of a loop and the two links of a double link, so the $2k$
+markings treat every $k$ alike. And $B$ takes the place of $\mathcal{T}$: it
+is the Jacobian matrix of the equations of Lemma~\ref{lem:trees-cycles}(1),
+$B_{pr} = \partial F_p / \partial Y_r$ for $F_p := w_{i(p)} z \prod_{r' \ne
+p} \bar Y_{r'}$, just as $\mathcal{T}$ is the derivative of $z
+e^{\mathcal{T}}$ in $\mathcal{T}$.
 \end{remark}

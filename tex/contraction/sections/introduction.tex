@@ -147,6 +147,10 @@ the two exponentials (Theorem~\ref{thm:correspondence}).
   finiteness, for the geometry of interaction and for a focus that sees only
   sets of clauses single out the nets with the mix rule; for uniqueness
   they do not (Theorem~\ref{thm:linkings}).
+  There are no finite products; once idempotents are split, packing the
+  outputs of each clause into one literal gives a linear exponential
+  comonad, which lifts to the types for every focus
+  (Theorems~\ref{thm:exponential} and~\ref{thm:exponential-types}).
 \end{enumerate}
 
 \subsection{Names}
@@ -202,7 +206,12 @@ Theorem~\ref{thm:types} also rests on Hyland and Schalk's tight
 construction \cite{HylandSchalk2003}, and Theorem~\ref{thm:slack-proofs}
 on their slack construction \cite[Props~4.17 and~5.3]{HylandSchalk2003}
 and on Danos and Regnier's theorem that proof nets come from proofs
-\cite{DanosRegnier1989}. Only the staged unification fact
+\cite{DanosRegnier1989}; Theorem~\ref{thm:linkings} rests on Fleury and
+Retor\'e's theorem for the mix rule \cite{FleuryRetore1994},
+Theorem~\ref{thm:exponential} on Kelly's doctrinal adjunction
+\cite{Kelly1974}, and Proposition~\ref{prop:values} on Tarski's decision
+method \cite{Tarski1951} and the Hermite--Lindemann theorem
+\cite{Lindemann1882}. Only the staged unification fact
 (Fact~\ref{fact:staged}) is proved in Lean, in the library that accompanies
 the first paper \cite{TSRepo}; the other proofs are by hand. A reference
 implementation in Python computes both sides of the main identities on

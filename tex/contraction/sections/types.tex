@@ -129,6 +129,8 @@ where $x'$ is the symbol of $x$ in a relabelled copy $X'$ of $X$. When
 interfaces in a statement share symbols, all but one of them are replaced by
 relabelled copies, as $X'$ in $\mathrm{id}_X$, and a programme is identified
 with its relabellings along these copies.
+We assume that $\Sym$ is infinite, so that every interface has relabelled
+copies, and symbols outside it.
 \end{definition}
 
 The clauses $[x^{-\sigma_X(x)}(y), x'^{\,\sigma_X(x)}(y)]$ of
@@ -1313,7 +1315,7 @@ hypothesis \cite[Thm.~4.24]{SchalkSteele2015}, and Haghverdi, for
 multiplicative linear logic with the mix rule, over categories obtained by
 $\mathrm{Int}$ from partially additive ones \cite{Haghverdi2000}. Schalk and
 Steele's theorem does not cover $\Prog$, which has no finite products
-(Remark~\ref{rem:types-scope}); and here the mix rule fails. A linking
+(Proposition~\ref{prop:no-products}); and here the mix rule fails. A linking
 with two components in a switching meets its block tests in
 $2 \cdot [\,]$, whereas Lemma~\ref{lem:block-tests}(3) forces $[\,]$ for
 a selected point. This is a consequence of the chosen points and tests
@@ -2169,6 +2171,594 @@ Proposition~\ref{prop:tensors-of-atoms} it is also a uniform point, since $h \ci
 (f \circ u) = \Hid_{R \cup R'}(u + f + h)$ by Lemma~\ref{lem:at-one}(2).
 \end{remark}
 
+\subsection{Products and exponentials}\label{sec:exponentials}
+
+The types of Theorem~\ref{thm:types} model the multiplicatives of linear
+logic. This subsection shows that $\Prog$ has no finite products, nor have
+its types for the foci $\mathcal{F}_{\mathrm{fin}}$, $\mathcal{F}_1$ and
+$\mathcal{F}_{\mathrm{GoI}}$, even after the idempotents of $\Prog$ are
+split; then it builds an exponential. The programmes with one output
+literal in each clause form a cartesian category, whose inclusion in
+$\Prog$ has no right adjoint. Once idempotents are split, the inclusion has
+one: a programme packs the output literals of each clause into one literal,
+and an idempotent symmetrises them. The resulting linear exponential comonad
+lifts to the types, for every focus.
+
+\begin{definition}[Split idempotents]\label{def:karoubi}
+The \emph{Karoubi envelope} $\mathrm{Kar}(\mathbf{C})$ of a category
+$\mathbf{C}$ has as objects the pairs $(R, e)$ of an object $R$ and a
+morphism $e \colon R \to R$ with $e \circ e = e$. Its morphisms $f \colon
+(R, e) \to (S, e')$ are the morphisms $f \colon R \to S$ of $\mathbf{C}$
+with $e' \circ f = f = f \circ e$, composed as in $\mathbf{C}$; the identity
+of $(R, e)$ is $e$. We identify $R$ with $(R, \mathrm{id}_R)$, so that
+$\mathbf{C}$ is a full subcategory. In $\mathrm{Kar}(\Prog)$, a
+\emph{point} of $(R, e)$ is a morphism $(I, 0) \to (R, e)$, that is a point
+$u$ of $R$ with $e \circ u = u$, and a \emph{test} is a morphism $(R, e)
+\to (I, 0)$, that is a test $x$ of $R$ with $x \circ e = x$.
+\end{definition}
+
+\begin{lemma}[Splitting keeps the structure]\label{lem:karoubi}
+\leavevmode
+\begin{enumerate}
+\item $\mathrm{Kar}(\Prog)$ is compact closed, with $(R, e) \otimes (S, e')
+  := (R \otimes S, e + e')$, the unit $(I, 0)$ and the dual $(R, e)^* :=
+  (R^*, e)$, where $e$ is read as a morphism $R'^* \to R^*$. Its scalars are
+  those of $\Prog$, and $\Prog$ is a full subcategory closed under this
+  structure.
+\item For every focus $\mathcal{F}$, Lemma~\ref{lem:stable} and
+  Theorem~\ref{thm:types} hold with $\mathrm{Kar}(\Prog)$ in place of
+  $\Prog$, and with the points and tests above. The types on interfaces form
+  a full subcategory of $\Tight_{\mathcal{F}}(\mathrm{Kar}(\Prog))$, closed
+  under its $*$-autonomous structure, which is
+  $\Tight_{\mathcal{F}}(\Prog)$.
+\end{enumerate}
+\end{lemma}
+% status: by hand, proof in the paper
+
+\begin{proof}
+(1) Let $\mathbf{C}$ be a compact closed category. The tensor product of
+two morphisms of $\mathrm{Kar}(\mathbf{C})$ is one, since $(e_2 \otimes
+e'_2) \circ (f \otimes f') \circ (e_1 \otimes e'_1) = (e_2 \circ f \circ
+e_1) \otimes (e'_2 \circ f' \circ e'_1)$. The structure isomorphisms of
+$\mathbf{C}$, composed with tensor products of idempotents, are natural
+isomorphisms of $\mathrm{Kar}(\mathbf{C})$ and satisfy the coherence
+conditions, because those of $\mathbf{C}$ are natural and do. The transpose
+$e^*$ of $e$ is idempotent and slides along the unit of the duality,
+$(e^* \otimes \mathrm{id}_R) \circ \mathrm{cup}_R = (\mathrm{id}_{R^*}
+\otimes e) \circ \mathrm{cup}_R$. So $(e^* \otimes e) \circ
+\mathrm{cup}_R$ and $\mathrm{cap}_R \circ (e \otimes e^*)$ are a unit and a
+counit for $(R^*, e^*)$: each composite of a zigzag identity is the zigzag
+composite of $\mathbf{C}$ with copies of $e$ along its path, hence a power
+of $e$, which is $e$, the identity of $(R, e)$. In $\Prog$, composing with
+wires relabels, so the transpose of $f \colon R \to S$ is $f$ itself, read
+as a morphism $S^* \to R^*$; both lie on $R^* \otimes S$. Since
+$\mathrm{id}_I = 0$, every scalar is a morphism $(I, 0) \to (I, 0)$.
+
+(2) The proof of Theorem~\ref{thm:types} uses that the category is compact
+closed, which holds by~(1), and Lemma~\ref{lem:stable}. The proof of the
+lemma holds for a test $h$ of $(R, e) \otimes (S, e')$ and a point $u$ of
+$(R, e)$, because $h_u = h \circ (u \otimes \mathrm{id}_S)$ is a test of
+$(S, e')$: since $h = h \circ (e \otimes e')$ and $e \circ u = u$, $h_u = h
+\circ (u \otimes e') = h_u \circ e'$. An interface $R$ has the same points,
+tests and morphisms in both categories, and the tensor product, the dual
+and the unit of interfaces are interfaces.
+\end{proof}
+
+\begin{proposition}[No finite products]\label{prop:no-products}
+Let $\mathbf{C}$ be $\Prog$ or $\mathrm{Kar}(\Prog)$, and call its unit, $I$
+or $(I, 0)$, the unit.
+\begin{enumerate}
+\item $\mathbf{C}$ has no terminal object, and the unit has no product with
+  itself.
+\item Let $\mathcal{F}$ be a focus whose scalars all have a finite
+  coefficient of $[\,]$, as those of the three foci of
+  Definition~\ref{def:focus} do. Then $\Tight_{\mathcal{F}}(\mathbf{C})$ has
+  no terminal object, and no two types on the unit have a product.
+\end{enumerate}
+Dually, these categories have no initial object, and no coproduct of the
+unit with itself, or of two types on the unit.
+\end{proposition}
+% status: by hand, proof in the paper
+
+\begin{proof}
+Composition is monotone in each argument, since hiding is (proof of
+Lemma~\ref{lem:at-one}). If $s$ has no literal on the interface that a
+composition hides, Lemma~\ref{lem:at-one}(3), with $A_2 = \emptyset$,
+and~(2) give $g \circ (f + s) = (g + s) \circ f = g \circ f + s$; this
+holds for every scalar $s$. Let $P = (R, e)$ be an
+object of $\mathbf{C}$, with $e = \mathrm{id}_R$ if $\mathbf{C} = \Prog$.
+
+(1) Let $\sy a \notin R$ be a symbol with the sign $+$. Then $e \circ 0$
+and $e \circ 0 + [\sy a^-(y)]$ are morphisms $\{\sy a\} \to P$, by the
+identity above, and they differ, since $e \circ 0$ has no literal on $\sy
+a$. So $P$ is not terminal.
+
+Suppose that $P$, with tests $f$ and $g$, is a product of the unit with
+itself. Then $u \mapsto (f \circ u, g \circ u)$ is a bijection from the
+points of $P$ onto the pairs of scalars. Let $s_\infty$ be the scalar whose
+coefficient is $\infty$ at each configuration without literals, so that $s
++ s_\infty = s_\infty$ for every scalar $s$. For each point $u$, $u +
+s_\infty$ is a point, sent to $(f \circ u + s_\infty, g \circ u + s_\infty)
+= (s_\infty, s_\infty)$. By injectivity, all points agree at the
+configurations with literals. The point $r := e \circ 0$ satisfies $r \le e
+\circ u = u$ for every point $u$; so $u = r + s$, where the scalar $s$ has
+$s(C) := u(C) - r(C)$ if $r(C) < \infty$ and $s(C) := 0$ otherwise, at each
+configuration $C$ without literals. Conversely, each $r + s$ is a point.
+Surjectivity gives a scalar $s$ with $f \circ r + s = g \circ r + s = 0$;
+weights are nonnegative, so $f \circ r = g \circ r = 0$, and every point $r
++ s$ is sent to $(s, s)$. So $(0, [\,])$ is not reached, a contradiction.
+
+(2) The scalar $\infty \cdot [\,]$ is a test of $R$, so $x := (\infty \cdot
+[\,]) \circ e$ is a test of $P$. For every point $u$ of $P$, $x \circ u =
+(\infty \cdot [\,]) \circ u$ is $\infty \cdot [\,]$ plus the clauses of $u$
+without literals, whose coefficient of $[\,]$ is $\infty$; so $x \circ u
+\notin \mathcal{F}$. Hence $A_P := (P, \emptyset, \emptyset^\circ)$, whose
+tests are all the tests of $P$, is a type, and every morphism $P \to S$ of
+$\mathbf{C}$ is a map from $A_P$ to every type on $S$. If a type on $S$
+were terminal, there would therefore be exactly one morphism $P \to S$ for
+every $P$, and $S$ would be terminal in $\mathbf{C}$. If types $A$ and $A'$
+on the unit had a product on $S$, with projections $\pi$ and $\pi'$, then
+for every $P$ and all morphisms $f, f'$ from $P$ to the unit, which are
+maps from $A_P$ to $A$ and to $A'$, exactly one morphism $h \colon P \to S$
+would have $\pi
+\circ h = f$ and $\pi' \circ h = f'$; so $S$ would be a product of the unit
+with itself in $\mathbf{C}$. Both contradict~(1).
+
+Finally, $R \mapsto R^*$ and $A \mapsto A^\perp$ are isomorphisms from
+these categories to their opposites, which map the unit and the set of
+types on the unit to themselves; so initial objects and coproducts would
+give terminal objects and products.
+\end{proof}
+
+\begin{definition}[One output]\label{def:one-output}
+A morphism $F \colon X \to Y$ of $\Prog$ has \emph{one output} when each of
+its clauses has exactly one literal on $Y$. The morphisms with one output
+form the category $\mathbf{K}$, whose objects are the interfaces.
+\end{definition}
+
+\begin{lemma}[A cartesian category]\label{lem:cartesian}
+\leavevmode
+\begin{enumerate}
+\item $\mathbf{K}$ is a subcategory of $\Prog$, closed under $\otimes$, that
+  contains the wires. It is cartesian: $I$ is terminal, and $X \otimes Y$ is
+  a product of $X$ and $Y$, with the wires of $X$ and of $Y$ as projections
+  and $F + G$ as the pairing of $F \colon Z \to X$ and $G \colon Z \to Y$.
+  Its cartesian structure is the symmetric monoidal structure of $\Prog$,
+  restricted to $\mathbf{K}$.
+\item $\mathrm{Kar}(\mathbf{K})$ is cartesian, with the terminal object $(I,
+  0)$ and the products $(X \otimes Y, e + e')$ of $(X, e)$ and $(Y, e')$,
+  and its cartesian structure is the symmetric monoidal structure of
+  $\mathrm{Kar}(\Prog)$, restricted. So the inclusion $J \colon
+  \mathrm{Kar}(\mathbf{K}) \to \mathrm{Kar}(\Prog)$ is strict symmetric
+  monoidal.
+\end{enumerate}
+\end{lemma}
+% status: by hand, proof in the paper
+
+\begin{proof}
+(1) Wires have one output, and $F + F'$ has one output when $F$ and $F'$
+have. Let $F \colon X \to Y$ and $G \colon Y \to Z$ have one output. A link
+on $Y$ joins an instance of $F$ to one of $G$, and each instance of $F$ has
+one literal on $Y$. So a connected closed interaction of $F + G$ on $Y$ is
+one instance of a clause of $G$, with an instance of $F$ linked to each of
+its literals on $Y$, and its residual has the one literal on $Z$ of that
+clause: $G \circ F$ has one output. A clause of a morphism $X \to I$ with
+one output would have a literal on $\emptyset$, so $0$ is the only such
+morphism, and $I$ is terminal. Let $H \colon Z \to X \otimes Y$ have one
+output. In the composite of $H$ with the wires of $X$, the clauses of $H$
+with their output on $Y$ cannot be closed, and those with their output on
+$X$ are relabelled, as in the proof of the identity law. So the projections
+send $F + G$ to $F$ and to $G$, and $H$ is the pairing of its two
+projections. The canonical isomorphisms of products are built from
+projections and pairings, so they are the sums of wires of $\Prog$; and the
+product $F + F'$ of two morphisms is their tensor product.
+
+(2) As for any cartesian category, the projections of $(X \otimes Y, e +
+e')$ are those of $\mathbf{K}$ followed by $e$ and $e'$, the pairing is that
+of $\mathbf{K}$, and $(I, 0)$ is terminal. The structure maps are those of
+$\mathbf{K}$ composed with idempotents, as in $\mathrm{Kar}(\Prog)$.
+\end{proof}
+
+We use Benton's definition of a linear exponential comonad on a symmetric
+monoidal category \cite[Def.~10]{Benton1994}. It consists of a symmetric
+monoidal comonad $(!, \mathrm{der}, \mathrm{dig}, m)$, that is a counit
+$\mathrm{der}_A \colon !A \to A$, a comultiplication $\mathrm{dig}_A \colon
+!A \to {!!A}$ and a monoidal structure $m_I \colon I \to !I$, $m_{A,A'}
+\colon !A \otimes !A' \to !(A \otimes A')$, and of monoidal natural
+transformations $\mathrm{weak}_A \colon !A \to I$ and $\mathrm{dup}_A
+\colon !A \to !A \otimes !A$. Each $(!A, \mathrm{weak}_A, \mathrm{dup}_A)$
+must be a commutative comonoid, $\mathrm{weak}_A$ and $\mathrm{dup}_A$
+morphisms of coalgebras, and every morphism of coalgebras between free
+coalgebras a morphism of comonoids. We call $\mathrm{dup}$
+\emph{duplication}, since contraction here means contraction along a
+matching. As $\mathrm{der}$ and $\mathrm{weak}$ are monoidal,
+$\mathrm{der}_I \circ m_I = \mathrm{id}_I$ and $\mathrm{weak}_I \circ m_I =
+\mathrm{id}_I$.
+
+\begin{lemma}[Bijective matrices]\label{lem:bijective-matrices}
+Let $M \colon \mathcal{C} \times \mathcal{Z} \to [0, \infty]$, for sets
+$\mathcal{C}$ and $\mathcal{Z}$, and let $\Theta(g)(Z) := \sum_{C \in
+\mathcal{C}} g(C) \, M(C, Z)$ for $g \colon \mathcal{C} \to [0, \infty]$,
+with $0 \cdot \infty = 0$. If $\Theta$ is a bijection onto the functions
+$\mathcal{Z} \to [0, \infty]$, then for each $Z \in \mathcal{Z}$ exactly one
+$C \in \mathcal{C}$ has $M(C, Z) \ne 0$.
+\end{lemma}
+% status: by hand, proof in the paper
+
+\begin{proof}
+Write $1_Z$ for the function with the value $1$ at $Z$ and $0$ elsewhere,
+and choose $g$ with $\Theta(g) = 1_Z$. Some $C$ has $g(C) \, M(C, Z) > 0$;
+since $g(C) > 0$, $g(C) \, M(C, Z') \le \Theta(g)(Z')$ gives $M(C, Z') = 0$
+for $Z' \ne Z$ and $M(C, Z) < \infty$. Call it $c(Z)$; distinct $Z$ give
+distinct $c(Z)$. Now let $C \in \mathcal{C}$, and let $v(c(Z)) := M(C,
+Z) / M(c(Z), Z)$ for each $Z$, and $v := 0$ elsewhere. Then $\Theta(v)$ and
+$\Theta(1_C)$ both take the value $M(C, Z)$ at each $Z$, so $v = 1_C$. Hence
+$C = c(Z_0)$ for some $Z_0$, and $M(C, Z) = v(c(Z)) \, M(c(Z), Z) = 0$ for
+$Z \ne Z_0$. So $M(C, Z) \ne 0$ exactly when $C = c(Z)$.
+\end{proof}
+
+\begin{theorem}[No exponential without splitting]\label{thm:no-adjoint}
+\leavevmode
+\begin{enumerate}
+\item The inclusion of $\mathbf{K}$ in $\Prog$ has no right adjoint.
+\item Neither $\Prog$ nor $\mathrm{Kar}(\Prog)$ has a linear exponential
+  comonad $!$ with $!I \iso I$.
+\end{enumerate}
+\end{theorem}
+% status: by hand, proof in the paper
+
+\begin{proof}
+(1) Suppose that it has one. Its counit at $I$ is a test $d$ of an interface
+$D$, with signs $\sigma$, such that for every interface $X$ the map
+$\Theta_X(h) := d \circ h$ is a bijection from $\mathbf{K}(X, D)$ onto
+$\Prog(X, I)$. For a morphism $G$, $G \circ 0$ is the sum of the clauses of
+$G$ without literals on its source, since these literals have one sign on
+each symbol and cannot be linked.
+
+(a) By the identity at the start of the proof of
+Proposition~\ref{prop:no-products}, the clauses of $d$ without literals pass
+unchanged into every $d \circ h$; as $0$ is in the image of $\Theta_X$, $d$
+has none, and $\Theta_I(0) = 0$. And $D \ne \emptyset$, since
+$\mathbf{K}(I, \emptyset) = \{0\}$ while there are other scalars.
+
+(b) Let $h_\infty \in \mathbf{K}(I, D)$ have the coefficient $\infty$ at
+each configuration that consists of one literal $a^{\sigma(a)}(t)$, with $a
+\in D$, and of plain terms, and let $s_\infty$ be as in the proof of
+Proposition~\ref{prop:no-products}. Every $h \in \mathbf{K}(I, D)$ has $h
+\le h_\infty$, so $d \circ h \le d \circ h_\infty \le s_\infty$, and some
+$h$ has $d \circ h = s_\infty$. So $h_\infty$ is the one $h$ with
+$\Theta_I(h) = s_\infty$.
+
+(c) Let $\sy c \notin D$ be a symbol with the sign $+$, and $f \colon \{\sy
+c\} \to I$ the programme with the coefficient $\infty$ at each configuration
+$[\sy c^-(y)] \, C$, $C$ without literals. Let $h := \Theta_{\{\sy
+c\}}^{-1}(f)$. Then $\Theta_I(h \circ 0) = f \circ 0 = 0$, so $h \circ 0 =
+0$ by~(a) and injectivity: every clause of $h$ has a literal on $\sy c$.
+For the point $u := [\sy c^+(y)]$, a connected closed interaction of $u +
+f$ on $\{\sy c\}$ links one instance of $u$ to one of $f$, with residual
+$C$; so $f \circ u = s_\infty$, and $h \circ u = h_\infty$ by~(b). A
+connected closed interaction of $u + h$ is one instance of a clause $E$ of
+$h$, with an instance of $u$ linked to each of its literals on $\sy c$. It
+is solvable, since the instances of $u$ have distinct variables; its only
+automorphism is the identity, since it has one instance of the index of $E$
+(Lemma~\ref{lem:free-action}); and its residual is $E$ without its literals
+on $\sy c$. As $h_\infty$ has the coefficient $\infty$ at
+$[a^{\sigma(a)}(y)]$, $h$ has, for each $a \in D$, a clause $E_a = [\sy
+c^-(t_1), \dots, \sy c^-(t_k), a^{\sigma(a)}(y)]$ with $k \ge 1$ and $y$ a
+variable.
+
+(d) Suppose that a clause $G$ of $d$ has $m \ge 2$ literals,
+$a_j^{-\sigma(a_j)}(s_j)$ for $j \le m$.
+Link each of them to the literal on $D$ of an instance of $E_{a_j}$, with
+the variable $y_j$. The equations $s_j \eqd y_j$ have distinct variables on
+the right, which do not occur on the left, so they are solvable. The
+interaction is connected and closed, its weight is positive, and its
+residual has at least $m \ge 2$ literals on $\sy c$. So $d \circ h = f$
+would have a clause with two literals on $\sy c$, which it has not. Every
+clause of $d$ thus has exactly one literal.
+
+(e) For $g \in \mathbf{K}(I, D)$, a connected closed interaction of $g + d$
+on $D$ then links one instance of a clause $C$ of $g$ to one instance of a
+clause $E$ of $d$, and has no automorphism but the identity. So
+$\Theta_I(g)(Z) = \sum_C g(C) \, M(C, Z)$, where $M(C, Z)$ is the sum of
+the $d(E)$ over the clauses $E$ of $d$ with which $C$ has a solvable link
+with residual $Z$. Here $C$ ranges over the configurations made of one
+literal $a^{\sigma(a)}(t)$, $a \in D$, and plain terms, $Z$ over those
+without literals, and $\Theta_I$ is a bijection between the functions on
+them. Since $\Theta_I$ reaches $[\,]$, some clause $E$ of $d$ has no plain
+term: $E = [a^{-\sigma(a)}(s)]$. Then $C_1 := [a^{\sigma(a)}(y)]$, with $y$
+a variable, and $C_2 := [a^{\sigma(a)}(s_0)]$, where $s_0$ is $s$ with
+$\nil$ in place of each variable, are different, and both have with $E$ a
+solvable link with residual $[\,]$. So $M(C_1, [\,]) \ne 0 \ne M(C_2,
+[\,])$, against Lemma~\ref{lem:bijective-matrices}.
+
+(2) Let $!$ be one, on $\Prog$ or on $\mathrm{Kar}(\Prog)$, and $\varphi
+\colon !I \to I$ an isomorphism. Scalars compose by addition, with
+$\mathrm{id}_I = 0$ (Theorem~\ref{thm:prog} and Lemma~\ref{lem:karoubi}). The
+scalars $\mathrm{der}_I \circ \varphi^{-1}$ and $\varphi \circ m_I$ add up
+to $\mathrm{der}_I \circ m_I = 0$; weights are nonnegative, so both are
+$0$, and $\mathrm{der}_I = \varphi$. In the same way $\mathrm{weak}_I =
+\varphi$. For a scalar $s$, naturality of $\mathrm{weak}$ and of
+$\mathrm{der}$ gives $\varphi \circ {!s} = \varphi$ and $\varphi \circ {!s}
+= s \circ \varphi$. So $s = 0$ for every scalar $s$, which fails for $s =
+[\,]$.
+\end{proof}
+
+The proof of~(1) uses infinite weights and infinitely many clauses, through
+$h_\infty$ and $f$, and one closed term. Splitting idempotents changes the
+picture. In what follows, $Y = \{y_1, \dots, y_k\}$ is an interface, with
+its symbols in a fixed order and the signs $\sigma_i := \sigma_Y(y_i)$, and
+$B := \{\sy b\}$ is an interface with the sign $+$.
+
+\begin{definition}[Bundles]\label{def:bundles}
+A \emph{shape} is a tuple $n = (n_1, \dots, n_k)$ of natural numbers, and
+$G_n$ is the group of the tuples $\beta = (\beta_1, \dots, \beta_k)$ of
+permutations $\beta_i$ of $\{1, \dots, n_i\}$, of order $|G_n| = n_1!
+\cdots n_k!$. Lists of terms are terms, with $\operatorname{list}() :=
+\nil$ and $\operatorname{list}(t_1, \dots, t_m) := (t_1,
+\operatorname{list}(t_2, \dots, t_m))$. For terms $t = (t_{ij})$, $1 \le i
+\le k$, $1 \le j \le n_i$, the \emph{code} of shape $n$ is
+\[
+  c_n(t) := \operatorname{list}\bigl(\operatorname{list}(t_{11}, \dots,
+    t_{1 n_1}), \dots, \operatorname{list}(t_{k1}, \dots, t_{k n_k})\bigr),
+\]
+and $t\beta := (t_{i \beta_i(j)})$. With distinct variables $x = (x_{ij})$,
+the \emph{decoder} and the \emph{symmetriser} of $Y$ are
+\begin{leftdisplay}
+&d_Y := \textstyle\sum_n \bigl[\sy b^-(c_n(x)),\ y_i^{\sigma_i}(x_{ij})
+  : i \le k,\ j \le n_i\bigr] \colon B \to Y,\\
+&p_Y := \textstyle\sum_n \frac{1}{|G_n|} \sum_{\beta \in G_n}
+  \bigl[\sy b^-(c_n(x)),\ \sy b'^{\,+}(c_n(x\beta))\bigr] \colon B \to B,
+\end{leftdisplay}
+summed over all shapes. A clause $C$ of a morphism into $Y$ has the shape
+$n$ when it has $n_i$ literals on $y_i$ for each $i$. Write it $[L,
+y_i^{\sigma_i}(t_{ij}) : i \le k, j \le n_i]$, with $L$ the list of its other
+items. Its \emph{packing}, and that of $f \in \Prog(X, Y)$, are
+\begin{leftdisplay}
+&\mathrm{pk}_Y(C) := \textstyle\frac{1}{|G_n|} \sum_{\beta \in G_n}
+  \bigl[L,\ \sy b^+(c_n(t\beta))\bigr],\\
+&\mathrm{pk}_Y(f) := \textstyle\sum_C f(C) \, \mathrm{pk}_Y(C) \in
+  \mathbf{K}(X, B).
+\end{leftdisplay}
+\end{definition}
+
+Another order of the literals on each $y_i$ only permutes $G_n$, and a
+renaming gives variants, so $\mathrm{pk}_Y(C)$ is well defined; and $p_Y =
+\mathrm{pk}_Y(d_Y)$. A substitution maps a pair to a pair and $\nil$ to
+$\nil$. So codes $c_n(s)$ and $c_{n'}(t)$ have a unifier only if $n = n'$,
+and then their unifiers are those of the equations $s_{ij} \eqd t_{ij}$.
+
+\begin{lemma}[Packing]\label{lem:packing}
+Let $f \in \Prog(X, Y)$, $h \in \mathbf{K}(X, B)$ and $g \in \mathbf{K}(W,
+X)$.
+\begin{enumerate}
+\item $d_Y \circ \mathrm{pk}_Y(f) = f$.
+\item $\mathrm{pk}_Y(d_Y \circ h) = p_Y \circ h$.
+\item $p_Y \circ p_Y = p_Y$, $d_Y \circ p_Y = d_Y$, and $h \mapsto d_Y \circ
+  h$ is a bijection from the $h \in \mathbf{K}(X, B)$ with $p_Y \circ h =
+  h$ onto $\Prog(X, Y)$, with the inverse $\mathrm{pk}_Y$.
+\item $\mathrm{pk}_Y(f \circ g) = \mathrm{pk}_Y(f) \circ g$.
+\end{enumerate}
+\end{lemma}
+% status: by hand, proof in the paper
+
+\begin{proof}
+(1) By Lemma~\ref{lem:at-one}(1), $d_Y \circ \mathrm{pk}_Y(f) =
+\Hid_B(\mathrm{pk}_Y(f) + d_Y)$ may be computed with the clauses of $d_Y$
+and, for $\mathrm{pk}_Y(f)$, the family with an index $(C, \beta)$ of
+configuration $[L, \sy b^+(c_n(t\beta))]$ and weight $f(C) / |G_n|$ for
+each clause $C$ of $f$, of shape $n$, and each $\beta \in G_n$. Each instance
+of it, and each instance
+of a clause of $d_Y$, has one literal on $B$, so a connected closed
+interaction on $B$ links one instance $(C, \beta)$ to one instance of the
+clause of $d_Y$ of some shape $n'$. It is solvable exactly when $n' = n$,
+by the unifier $x_{ij} \mapsto t_{i \beta_i(j)}$, and then its residual is
+$[L, y_i^{\sigma_i}(t_{i \beta_i(j)})] = C$, its weight $f(C) / |G_n|$,
+and its only automorphism the identity (Lemma~\ref{lem:free-action}).
+Summing over $\beta$ and $C$ gives $f$.
+
+(2) Each clause $E$ of $h$ is $[L_E, \sy b^+(s_E)]$, with no literal on
+$B$ in $L_E$. As in~(1), a connected closed interaction of $h + d_Y$ links
+one instance of $E$ to the clause of $d_Y$ of a shape $n$, and of $h + p_Y$
+to a clause $(n, \beta)$ of $p_Y$, presented with the weight $1 / |G_n|$.
+Both are solvable exactly when $s_E \eqd c_n(x)$ is, with the same tidy
+principal unifier $\theta$, and have no automorphism but the identity. The
+first has the weight $h(E)$ and the residual $[\theta(L_E),
+y_i^{\sigma_i}(\theta(x_{ij}))]$, of shape $n$, whose packing is
+$\frac{1}{|G_n|} \sum_\beta [\theta(L_E), \sy
+b'^{\,+}(\theta(c_n(x\beta)))]$. The second has the weight $h(E) / |G_n|$
+and the residual $[\theta(L_E), \sy b'^{\,+}(\theta(c_n(x\beta)))]$. Since
+packing is additive, summing over $E$, $n$ and $\beta$ gives the same
+programme on both sides.
+
+(3) By~(2) and~(1), $p_Y \circ p_Y = \mathrm{pk}_Y(d_Y \circ
+\mathrm{pk}_Y(d_Y)) = \mathrm{pk}_Y(d_Y) = p_Y$, and $d_Y \circ p_Y = d_Y
+\circ \mathrm{pk}_Y(d_Y) = d_Y$. For $f \in \Prog(X, Y)$, $p_Y \circ
+\mathrm{pk}_Y(f) = \mathrm{pk}_Y(d_Y \circ \mathrm{pk}_Y(f)) =
+\mathrm{pk}_Y(f)$ and $d_Y \circ \mathrm{pk}_Y(f) = f$; and if $p_Y \circ h
+= h$, then $\mathrm{pk}_Y(d_Y \circ h) = p_Y \circ h = h$.
+
+(4) $\mathrm{pk}_Y(f) \circ g$ is in $\mathbf{K}(W, B)$, fixed by $p_Y$, and
+decoded by $d_Y$ to $f \circ g$, by~(3) and~(1). By~(3), it is
+$\mathrm{pk}_Y(f \circ g)$.
+\end{proof}
+
+\begin{theorem}[An exponential after splitting]\label{thm:exponential}
+\leavevmode
+\begin{enumerate}
+\item The inclusion $J \colon \mathrm{Kar}(\mathbf{K}) \to
+  \mathrm{Kar}(\Prog)$ has a right adjoint $N$, with a counit
+  $\mathrm{der}$ and a unit $\eta$ given by
+  \begin{leftdisplay}
+  &N(Y, e) = (B, r_e), \quad r_e := \mathrm{pk}_Y(e \circ d_Y), \qquad
+    \mathrm{der}_{(Y, e)} := e \circ d_Y,\\
+  &N(g) = \mathrm{pk}_{Y'}(g \circ d_Y), \qquad
+    \eta_{(X, q)} := \mathrm{pk}_X(q),
+  \end{leftdisplay}
+  for $g \colon (Y, e) \to (Y', e')$. The adjunction sends $f \colon J(X,
+  q) \to (Y, e)$ to $\mathrm{pk}_Y(f)$.
+\item $! := JN$ is a linear exponential comonad on $\mathrm{Kar}(\Prog)$,
+  with the counit $\mathrm{der}$ and
+  \begin{leftdisplay}
+  &\mathrm{dig}_{(Y, e)} = \mathrm{pk}_B(r_e), \qquad \mathrm{weak}_{(Y, e)}
+    = 0, \qquad \mathrm{dup}_{(Y, e)} = r_e + r'_e,\\
+  &m_I = 0, \qquad m_{(Y, e), (Y', e')} = \mathrm{pk}_{Y \otimes Y'}(e
+    \circ d_Y + e' \circ d_{Y'}),
+  \end{leftdisplay}
+  where $r'_e$ is $r_e$ with its output relabelled to a second copy of $B$.
+  For a point $u$ of $(Y, e)$, ${!u} \circ m_I = \mathrm{pk}_Y(u)$.
+\end{enumerate}
+\end{theorem}
+% status: by hand, proof in the paper; (2) with Kelly's doctrinal adjunction
+% and Benton's Cor. 8, whose proof uses only finite products
+
+\begin{proof}
+(1) Let $(Y, e)$ be an object of $\mathrm{Kar}(\Prog)$. By
+Lemma~\ref{lem:packing}(4) and~(1), $r_e \circ r_e = \mathrm{pk}_Y(e \circ
+d_Y \circ \mathrm{pk}_Y(e \circ d_Y)) = \mathrm{pk}_Y(e \circ e \circ d_Y)
+= r_e$, so $(B, r_e)$ is an object of $\mathrm{Kar}(\mathbf{K})$, and
+likewise $\mathrm{der}_{(Y, e)} \circ r_e = \mathrm{der}_{(Y, e)}$. Let
+$(X, q)$ be an object of $\mathrm{Kar}(\mathbf{K})$ and $f \colon J(X, q)
+\to (Y, e)$ a morphism, so $e \circ f = f = f \circ q$. Then $h :=
+\mathrm{pk}_Y(f)$ is a morphism $(X, q) \to (B, r_e)$ with
+$\mathrm{der}_{(Y, e)} \circ h = f$: by Lemma~\ref{lem:packing}(4)
+and~(1), $r_e \circ h = \mathrm{pk}_Y(e \circ f) = h$ and $h \circ q =
+\mathrm{pk}_Y(f \circ q) = h$, and $e \circ d_Y \circ h = e \circ f = f$.
+It is the only one: if $e \circ d_Y \circ h' = f$ for a morphism $h'
+\colon (X, q) \to (B, r_e)$, then $h' = r_e \circ h' = \mathrm{pk}_Y(e
+\circ d_Y \circ h') = \mathrm{pk}_Y(f)$. So $\mathrm{der}$ is the counit of
+an adjunction $J \dashv N$, which sends $f$ to $\mathrm{pk}_Y(f)$. Then
+$N(g)$ and $\eta_{(X, q)}$ are the images under it of $g \circ
+\mathrm{der}_{(Y, e)} = g \circ d_Y$ and of $\mathrm{id}_{J(X, q)} = q$.
+
+(2) Since $J$ is strict symmetric monoidal (Lemma~\ref{lem:cartesian}),
+Kelly's doctrinal adjunction makes $J \dashv N$ a symmetric monoidal
+adjunction, with the only monoidal structure on $N$ for which the unit and
+the counit are monoidal \cite{Kelly1974}, \cite[\S2.1]{Benton1994}. Its
+structure maps $\nu_0 \colon (I, 0) \to N(I, 0)$ and $\nu_{A, A'} \colon N
+A \times N A' \to N(A \otimes A')$ are the images under the adjunction of
+$\mathrm{id}_{(I, 0)} = 0$ and of $\mathrm{der}_A \otimes
+\mathrm{der}_{A'}$, so $\nu_0 = \mathrm{pk}_\emptyset(0) = 0$ and $\nu_{A,
+A'} = \mathrm{pk}_{Y \otimes Y'}(e \circ d_Y + e' \circ d_{Y'})$ for $A =
+(Y, e)$ and $A' = (Y', e')$; and $m$ is their image under $J$. So $(JN,
+\mathrm{der}, J \eta N, m)$ is a symmetric monoidal comonad
+\cite[Lemma~2]{Benton1994}, and $\mathrm{dig}_{(Y, e)} = \eta_{(B, r_e)} =
+\mathrm{pk}_B(r_e)$. Let $\mathrm{weak}_A$ and $\mathrm{dup}_A$ be the
+images under $J$ of the morphism from $NA$ to the terminal object and of the
+diagonal of $NA$ in $\mathrm{Kar}(\mathbf{K})$, that is $0$ and $r_e +
+r'_e$. Benton proves that these data form a linear exponential comonad when
+the cartesian category is cartesian closed \cite[\S2.2.1 and
+Cor.~8]{Benton1994}; his proof uses only finite products. In brief: $J$
+carries the commutative comonoids $(NA, 0, r_e + r'_e)$ of the cartesian
+category $\mathrm{Kar}(\mathbf{K})$ to commutative comonoids, and its
+morphisms, which all preserve these comonoids, to morphisms of comonoids.
+$\mathrm{weak}$ and $\mathrm{dup}$ are natural and monoidal, since
+morphisms to the terminal object are unique and diagonals are natural. They
+are morphisms of coalgebras because $\eta$ is natural, $\nu_0 = \eta_{(I,
+0)}$ and $\nu_{JX, JX'} \circ (\eta_X \times \eta_{X'}) = \eta_{X \times
+X'}$, which hold since both sides correspond under the adjunction to an
+identity. And a morphism $h$ of coalgebras between free coalgebras is
+$JN(\mathrm{der} \circ h) \circ \mathrm{dig} = J(N(\mathrm{der} \circ h)
+\circ \eta)$, the image of a morphism of $\mathrm{Kar}(\mathbf{K})$, hence a
+morphism of comonoids.
+
+Finally, for a point $u$ of $(Y, e)$, ${!u} = \mathrm{pk}_Y(u \circ
+d_\emptyset) = \mathrm{pk}_Y(d_\emptyset) + \mathrm{pk}_Y(u)$, where
+$d_\emptyset = [\sy b^-(\nil)]$ and $u \circ d_\emptyset = d_\emptyset + u$
+hides nothing. Composing with $m_I = 0$ keeps the clauses without literals
+on the source, which are those of $\mathrm{pk}_Y(u)$.
+\end{proof}
+
+By Theorem~\ref{thm:no-adjoint}(2), $!(I, 0) = (B, p_\emptyset)$, with
+$p_\emptyset = [\sy b^-(\nil), \sy b'^{\,+}(\nil)]$, is not isomorphic to
+$(I, 0)$. The exponential lifts to types; the points of $!A$ are generated
+by the packings of the points of $A$.
+
+\begin{theorem}[Exponential types]\label{thm:exponential-types}
+Let $\mathcal{F}$ be a focus. For a type $A = (P, U, X)$ of
+$\Tight_{\mathcal{F}}(\mathrm{Kar}(\Prog))$ on $P = (R, e)$, let
+\[
+  !A := \bigl(!P,\ \mathrm{pk}_R[U]^{\circ\circ},\
+    \mathrm{pk}_R[U]^\circ\bigr), \qquad
+  \mathrm{pk}_R[U] := \{\mathrm{pk}_R(u) : u \in U\}.
+\]
+With the structure maps of Theorem~\ref{thm:exponential}, $!$ is a linear
+exponential comonad on $\Tight_{\mathcal{F}}(\mathrm{Kar}(\Prog))$, and the
+forgetful functor to $\mathrm{Kar}(\Prog)$ preserves it. So
+$\Tight_{\mathcal{F}}(\mathrm{Kar}(\Prog))$ is a $*$-autonomous category
+with a linear exponential comonad.
+\end{theorem}
+% status: by hand, proof in the paper; it is the case of Hyland and
+% Schalk's Prop. 5.13 for focussed orthogonalities
+
+\begin{proof}
+By Lemma~\ref{lem:packing}(4) and~(1), $r_e \circ \mathrm{pk}_R(u) =
+\mathrm{pk}_R(e \circ u) = \mathrm{pk}_R(u)$, so $\mathrm{pk}_R(u)$ is a
+point of $!P$, and $!A$ is a type. A morphism $f$ is a map from a type $(P',
+W^{\circ\circ}, W^\circ)$ to a type $(Q, V, T)$ as soon as $f \circ W
+\subseteq V$: then $(y \circ f) \circ w = y \circ (f \circ w) \in
+\mathcal{F}$ for $y \in T$ and $w \in W$, so $T \circ f \subseteq W^\circ$.
+Every type is $(P, U^{\circ\circ}, U^\circ)$; the points of $A \otimes A_2$,
+for a type $A_2$
+with points $V$, are $(U + V)^{\circ\circ}$; and by Lemma~\ref{lem:stable},
+those of $!A \otimes {!A_2}$ are $(\mathrm{pk}_R[U] +
+\mathrm{pk}_S[V])^{\circ\circ}$ when $A_2$ lies on $(S, e')$. So it
+suffices to apply the structure maps to these generators. For points $u$ of
+$A$ and $v$ of $A_2$, and a map $g \colon A \to A'$ to a type on $(R',
+e'')$, Lemmas~\ref{lem:packing} and~\ref{lem:cartesian} give
+\begin{leftdisplay}
+&\mathrm{der} \circ \mathrm{pk}_R(u) = u, &&\mathrm{weak} \circ
+  \mathrm{pk}_R(u) = 0,\\
+&\mathrm{dig} \circ \mathrm{pk}_R(u) = \mathrm{pk}_B(\mathrm{pk}_R(u)),
+  &&\mathrm{dup} \circ \mathrm{pk}_R(u) = \mathrm{pk}_R(u) +
+  \mathrm{pk}_R(u)',\\
+&{!g} \circ \mathrm{pk}_R(u) = \mathrm{pk}_{R'}(g \circ u), &&m \circ
+  (\mathrm{pk}_R(u) + \mathrm{pk}_S(v)) = \mathrm{pk}_{R \otimes S}(u + v),
+\end{leftdisplay}
+where $\mathrm{dig} \circ \mathrm{pk}_R(u) = \mathrm{pk}_B(r_e \circ
+\mathrm{pk}_R(u))$ by Lemma~\ref{lem:packing}(4), $\mathrm{pk}_R(u)'$ is
+relabelled to the second copy of $B$, and $m_I \circ 0 = 0 =
+\mathrm{pk}_\emptyset(0)$. The points $\mathcal{F}^\circ$ of $1$ are
+$\{0\}^{\circ\circ}$, since $\{0\}^\circ = \mathcal{F}$ (proof of
+Theorem~\ref{thm:types}), so they are generated by $0 = \mathrm{id}_I$.
+Each result above lies among the generators of the points of the target. So
+the structure maps are maps of types. The
+forgetful functor is faithful and preserves the $*$-autonomous structure
+(Lemma~\ref{lem:karoubi}), so the equations that define a linear exponential
+comonad hold for types because they hold in $\mathrm{Kar}(\Prog)$; and a
+morphism of coalgebras between free coalgebras of types is one in
+$\mathrm{Kar}(\Prog)$, hence a morphism of comonoids.
+\end{proof}
+
+The generators $\mathrm{pk}_R(u) = {!u} \circ m_I$ play the part of Hyland
+and Schalk's linear distribution $\kappa_R(u)$ \cite[\S4.2]{HylandSchalk2003},
+and Theorem~\ref{thm:exponential-types} is the case of their Proposition~5.13
+for
+focussed orthogonalities, under which every map is positive (their remark
+after Definition~9). We do not apply their proposition as it stands: their
+condition that $\kappa$ be monoidal is drawn as $\kappa_I(s) = m_I \circ s$
+for every scalar $s$, and with their condition $\mathrm{weak}_I \circ
+\kappa_I(s) = \mathrm{id}_I$ it would give $s = \mathrm{weak}_I \circ m_I
+\circ s = \mathrm{id}_I$ for every scalar $s$. The proof above uses only
+$\kappa_I(\mathrm{id}_I) = m_I$.
+
+\begin{remark}[Symmetrisers]\label{rem:symmetrisers}
+On the codes of shape $n$, $p_Y$ averages over the permutations of the
+slots of each block: it has the form of the symmetriser
+$\textstyle\frac{1}{|G_n|} \sum_{\beta \in G_n} \beta$, which projects
+tensor powers onto symmetric tensors in a bosonic Fock space, and $!Y = (B,
+p_Y)$ collects its images over all shapes. The weights $1 / |G_n|$ make
+$p_Y$ idempotent; with the weight $1$, $p_Y \circ p_Y$ would have the
+weight $|G_n|$ on each clause of shape $n$. Codes contain variables:
+nothing is grounded. When $Y \ne \emptyset$, $d_Y$ and $p_Y$ have
+infinitely many clauses, so the construction uses the infinite supports of
+Definition~\ref{def:at-one}. It is not Girard's exponential, which makes
+copies of a clause by addresses, replacing each literal $f^s(t)$ by $f^s(t
+\cdot y)$ for a fresh variable $y$ \cite[\S1.1]{Girard2016TS2}. How the two
+relate is open, and so are the additives: by
+Proposition~\ref{prop:no-products}, splitting idempotents gives no products.
+\end{remark}
+
 \subsection{Scope}
 
 \begin{remark}[What this section does not do]\label{rem:types-scope}
@@ -2178,26 +2768,22 @@ interactions with their symmetry weights, at $z = 1$; and the symbols of an
 interface carry one sign each, while programmes are unrestricted
 (Proposition~\ref{prop:trace}). The points of a type lie on its interface,
 so a programme with other literals must first be executed on them. Within
-this setting, the section gives the multiplicatives. The first item below,
-and the claims on Eng and Seiller's Section~6 in the third, report notes on
-issue~658 of the repository \cite{Notes658}, which go further by hand; we
-have checked them, but we do not reproduce their proofs. The other results
-that the items mention are proved in this section.
+this setting, the section gives the multiplicatives and an exponential
+(Subsection~\ref{sec:exponentials}). The claims on Eng and Seiller's
+Section~6 in the third item below report a note on issue~658 of the
+repository \cite{Note658ES61}, which goes further by hand; we have checked
+it, but we do not reproduce its proofs. The other results that the items
+mention are proved in this section.
 \begin{itemize}
-\item \emph{Products and exponentials.} $\Prog$ has no terminal object and
-  no product $I \times I$, hence no finite products, and neither has
-  $\Tight_{\mathcal{F}}(\Prog)$ for the three foci of
-  Definition~\ref{def:focus} (note~XIV). The programmes with exactly one
-  literal on the output interface in each clause form a cartesian category
-  $K$; its inclusion in $\Prog$ has no right adjoint, and $\Prog$ has no
-  exponential $!$ with $!I \cong I$ (note~XV). Once idempotents are split,
-  the inclusion of $\mathrm{Kar}(K)$ in $\mathrm{Kar}(\Prog)$ has a right
-  adjoint, and the resulting linear exponential comonad on
-  $\mathrm{Kar}(\Prog)$ is built by symmetrisation, as a bosonic Fock space
-  is. For every focus, the tight types over $\mathrm{Kar}(\Prog)$ then
-  model multiplicative exponential linear logic
-  \cite[Prop.~5.13]{HylandSchalk2003} (note~XVI). Additives, and Girard's
-  exponential by addresses, are open.
+\item \emph{Products and exponentials}
+  (Subsection~\ref{sec:exponentials}): $\Prog$ has no finite products, nor
+  have its types for $\mathcal{F}_{\mathrm{fin}}$, $\mathcal{F}_1$ and
+  $\mathcal{F}_{\mathrm{GoI}}$, even after idempotents are split
+  (Proposition~\ref{prop:no-products}); splitting them gives a linear
+  exponential comonad, which lifts to the types for every focus
+  (Theorems~\ref{thm:exponential} and~\ref{thm:exponential-types}). The
+  additives, and Girard's exponential by addresses
+  \cite[\S1.1]{Girard2016TS2}, are open.
 \item \emph{Finite tests}: whether such a type is $T^\circ$ for a finite set
   $T$ of tests. This is the conjunction of $T^\circ \subseteq B$, passing
   the tests suffices, and $T \subseteq B^\circ$, which says $B \subseteq
