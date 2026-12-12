@@ -16,16 +16,22 @@ programme over the representatives `δ_κ` of the classes of `X` on `A`
   place of the image of that occurrence: the paper's `g_v(p)`. It is the core's
   `Staging.movePosition`, read on the instances (`InstanceIso.movePosition_eq_toIso`). For pieces
   whose links join instances, moves compose (`InstanceIso.movePosition_trans`) and the inverse
-  undoes them (`InstanceIso.movePosition_symm`, `InstanceIso.movePosition_symm'`).
+  undoes them (`InstanceIso.movePosition_symm`, `InstanceIso.movePosition_symm'`), so an
+  automorphism moves positions bijectively (`InstanceIso.movePosition_bijective`).
 * **Symmetric isomorphisms** (`SymmetricIso`). A symmetric isomorphism `(π, g) : δ → δ'` is a
   bijection `π` of the instances that keeps indices (`toEquiv`, `index_eq`), with an automorphism
   `g_v` of the piece at each instance `v` (`frame`, a `Frame` of `δ`; at an instance of the rest
   the piece has no instance, so `g_v` is the identity and moves no position,
   `movePosition_pieceAt_inl`), such that `(v, p) — (w, q) ↦ (π v, g_v p) — (π w, g_w q)` carries
   the links of `δ` onto those of `δ'` (`linked_iff`). As the package's `InstanceIso` does for
-  isomorphisms, the condition is an equivalence for every pair of occurrences at instances; since
-  `π` is a bijection and each `g_v` moves positions bijectively, it says that the links at
-  instances go onto the links at instances.
+  isomorphisms, the condition is an equivalence for every pair of occurrences at instances. The
+  definition reads as the paper's when the links of the pieces join instances. That holds over
+  `X ∖ A + W` (`linksAtInstances_rep`), and every theorem of the symmetric hiding modules that
+  needs it assumes it (`hl`, or `hp` through `linksAtInstances_pieces`). There each `g_v` moves
+  positions bijectively (`InstanceIso.movePosition_bijective`), so, as `π` is a bijection,
+  `linked_iff` carries the links at instances onto the links at instances. For a piece with a
+  link to a missing instance, an `InstanceIso` is weaker than an automorphism; no theorem uses
+  that case.
 * **The groupoid** (`SymmetricIso.refl`, `SymmetricIso.trans`, `SymmetricIso.symm`). Symmetric
   isomorphisms compose, `(π', g') ∘ (π, g) = (π' π, (g'_{π v} g_v)_v)`, and have inverses, with
   the laws of a groupoid (`refl_trans`, `trans_refl`, `trans_assoc`, `trans_symm`,
@@ -151,6 +157,13 @@ theorem movePosition_symm' (hl : LinksAtInstances δ) (g : InstanceIso δ δ) (p
   rw [g.movePosition_eq_toIso hl, g.symm.movePosition_eq_toIso hl,
     movePosition_congr (e := g.symm.toIso hl hl) (e' := (g.toIso hl hl).symm) (fun _ _ => rfl)]
   exact Staging.movePosition_symm' _ p
+
+/-- On an interaction whose links join instances, an automorphism moves positions bijectively:
+the move by its inverse undoes the move on both sides. -/
+theorem movePosition_bijective (hl : LinksAtInstances δ) (g : InstanceIso δ δ) :
+    Function.Bijective (g.movePosition Ψ) :=
+  Function.bijective_iff_has_inverse.2
+    ⟨g.symm.movePosition Ψ, movePosition_symm hl g, movePosition_symm' hl g⟩
 
 end Positions
 
@@ -307,7 +320,14 @@ variable {ι : Type u} {ι' : Type u'} {K : Type w} {Symbol : Type v}
 between two interactions over a staged programme: a bijection `π` of their instances that keeps
 indices, with an automorphism `g_v` of the piece at each instance `v` (a frame of `δ`, the
 identity at an instance of the rest), such that `(v, p) — (w, q) ↦ (π v, g_v p) — (π w, g_w q)`
-carries the links of `δ` onto those of `δ'`. -/
+carries the links of `δ` onto those of `δ'`.
+
+It reads as the paper's definition when the links of the pieces join instances
+(`∀ k, LinksAtInstances (rep k)`), as over `X ∖ A + W` (`linksAtInstances_rep`) and in every
+theorem of the symmetric hiding modules that needs it (`hl`, or `hp`). There each `g_v` moves
+positions bijectively (`InstanceIso.movePosition_bijective`), so `linked_iff` carries the links
+at instances onto the links at instances. For a piece with a link to a missing instance, an
+`InstanceIso` is weaker than an automorphism; no theorem uses that case. -/
 structure SymmetricIso (Ψ : ι → Clause Symbol) (rep : K → TranscendentalSyntax.Interaction ι)
     (δ δ' : TranscendentalSyntax.Interaction (ι' ⊕ K)) where
   /-- The bijection `π` of the instances. -/
