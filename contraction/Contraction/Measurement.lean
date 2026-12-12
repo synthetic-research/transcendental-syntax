@@ -12,7 +12,9 @@ The contraction paper at a38b294d, Section 9.
   families `P` and `Q` is the augmentation of the weighted execution of the family `P + Q`
   (`Family.sum`, `Family.measurement_programme`); in degree `d` it sums `w(Γ)/|Aut Γ|` over the
   classes of connected, solvable, closed interactions of degree `d`, whatever their residuals
-  (`Family.coeff_measurement_programme`).
+  (`Family.coeff_measurement_programme`). With nonnegative real weights, its value at `z = 1`
+  is `∑ w(Γ)/|Aut Γ|` over all these classes, in `[0, ∞]` (`Family.valueAtOne_measurement`): the
+  number that Proposition 9.3 tests, which is not formalised here.
 * **Lemma 9.2 (free action).** An automorphism of a connected interaction that fixes one instance
   is the identity (`Interaction.Iso.eq_refl_of_apply_eq`), so the number of automorphisms is at
   most the number of instances of any index that occurs (`Interaction.autCard_le`).
@@ -202,5 +204,62 @@ theorem autCard_le [DecidableEq I] (hc : Γ.Connected) {v : I × ℕ} (hv : v �
   exact Iso.eq_of_apply_eq hc (Subtype.ext h')
 
 end Interaction
+
+/-! ## The value at `z = 1` -/
+
+namespace Family
+
+variable {Symbol : Type u} {I : Type v} {J : Type w} [DecidableEq I] [DecidableEq J]
+  {P : Family ℝ Symbol I} {Q : Family ℝ Symbol J}
+
+omit [DecidableEq I] [DecidableEq J] in
+theorem weight_nonneg (hP : ∀ i, 0 ≤ P.weight i) (hQ : ∀ j, 0 ≤ Q.weight j) {A : Set Symbol}
+    (Γ : Interaction (P.sum Q) A) : 0 ≤ Γ.weight :=
+  Finset.prod_nonneg fun v _ => by
+    rcases v with ⟨i | j, n⟩
+    exacts [hP i, hQ j]
+
+open Interaction Classical in
+/-- **The remark after Definition 9.1, at `z = 1`.** With nonnegative real weights, the
+coefficients of the measurement of two families are nonnegative, and its value at `z = 1` is
+`∑ w(Γ)/|Aut Γ|` over all the classes of connected, solvable, closed interactions of their sum,
+in `[0, ∞]`. -/
+theorem valueAtOne_measurement (hP : ∀ i, 0 ≤ P.weight i) (hQ : ∀ j, 0 ≤ Q.weight j)
+    (A : Set Symbol) :
+    valueAtOne (measurement ℝ A P.programme Q.programme) =
+      ∑' q : Quotient (isoSetoid (P.sum Q) A),
+        if q.out.Connected ∧ q.out.Solvable ∧ q.out.Closed then
+          ENNReal.ofReal (q.out.weight / q.out.autCard) else 0 := by
+  have hw : ∀ q : Quotient (isoSetoid (P.sum Q) A), 0 ≤ q.out.weight / (q.out.autCard : ℝ) :=
+    fun q => div_nonneg (weight_nonneg hP hQ _) (Nat.cast_nonneg _)
+  have hcoeff : ∀ d, ENNReal.ofReal (coeff d (measurement ℝ A P.programme Q.programme)) =
+      ∑' q : Quotient (isoSetoid (P.sum Q) A),
+        if q.out.Connected ∧ q.out.Solvable ∧ q.out.Closed ∧ q.out.degree = d then
+          ENNReal.ofReal (q.out.weight / q.out.autCard) else 0 := by
+    intro d
+    obtain ⟨s, hs⟩ := (Labelled.finite_classes (P := P.sum Q) (A := A) d).exists_finset
+    rw [coeff_measurement_programme, finsum_eq_sum_of_support_subset _ (s := s) ?_,
+      ENNReal.ofReal_sum_of_nonneg ?_, tsum_eq_sum (s := s) ?_]
+    · refine Finset.sum_congr rfl fun q _ => ?_
+      split_ifs <;> simp
+    · intro q hq
+      exact ite_eq_right fun h => absurd ((hs q).2 h) hq
+    · intro q _
+      split_ifs
+      exacts [hw q, le_rfl]
+    · intro q hq
+      by_contra h
+      exact hq (ite_eq_right fun h' => h ((hs q).2 h'))
+  rw [valueAtOne]
+  simp_rw [hcoeff]
+  rw [ENNReal.tsum_comm]
+  refine tsum_congr fun q => ?_
+  by_cases hC : q.out.Connected ∧ q.out.Solvable ∧ q.out.Closed
+  · rw [tsum_eq_single q.out.degree fun d hd => ite_eq_right fun h => hd h.2.2.2.symm,
+      ite_eq_left ⟨hC.1, hC.2.1, hC.2.2, rfl⟩, ite_eq_left hC]
+  · rw [ite_eq_right hC]
+    exact ENNReal.tsum_eq_zero.2 fun d => ite_eq_right fun h => hC ⟨h.1, h.2.1, h.2.2.1⟩
+
+end Family
 
 end Contraction
