@@ -76,6 +76,13 @@ sequence; the closed ones are those complete for closure
 solvable interaction joins complementary literals, since a unifier of its
 equation gives a common instance. Disconnected interactions, and the empty
 one, appear only in the proofs.
+% status: Lean Contraction.Interaction.ofSequence,
+% Contraction.Interaction.toSequence,
+% Contraction.Interaction.accepted_iff_ofSequence,
+% Contraction.Interaction.isomorphic_toSequence_ofSequence,
+% Contraction.executionEquiv, Contraction.residual_executionEquiv,
+% Contraction.Family.coeff_weightedExecution_eq_sum (package Contraction, main
+% ba70603e)
 
 \begin{definition}[Weighted execution]\label{def:weighted-execution}
 The \emph{weighted execution} of a family $P$ on $A$ is
@@ -99,7 +106,7 @@ For every family $P$ and every set of symbols $A$,
 \]
 \end{theorem}
 % status: Lean Contraction.Family.hide_programme (package Contraction, main
-% bf1bcf3b), by the labelled exponential formula in place of Lemma
+% ba70603e), by the labelled exponential formula in place of Lemma
 % lem:components(2) and (3); by hand, proof in the paper; computed, checks C1
 % to C3, C7 and C8 of Appendix A
 
@@ -114,7 +121,7 @@ is the same as listing it once with weight $a + b$; and a clause can be
 replaced by a variant.
 \end{corollary}
 % status: Lean Contraction.Family.weightedExecution_eq_of_programme_eq
-% (package Contraction, main bf1bcf3b); by hand, from Theorem
+% (package Contraction, main ba70603e); by hand, from Theorem
 % thm:correspondence
 
 \begin{proof}
@@ -145,7 +152,7 @@ $m = (m_i)_{i \in I}$ of natural numbers, let
 \]
 \end{lemma}
 % status: Lean Contraction.Family.coeff_seriesExp_programme, in a form indexed
-% by sequences of indices (package Contraction, main bf1bcf3b); by hand, proof
+% by sequences of indices (package Contraction, main ba70603e); by hand, proof
 % in the paper
 
 \begin{proof}
@@ -178,7 +185,7 @@ with set of instances $V_m$, by $g(i, j) := (i, g_i(j))$.
 % Contraction.Labelled.exists_labelled (2),
 % Contraction.Labelled.card_fibre_mul_autCard (3), for interactions indexed by
 % sequences, with the symmetric group on their positions (package Contraction,
-% main bf1bcf3b); by hand, proof in the paper
+% main ba70603e); by hand, proof in the paper
 
 \begin{proof}
 (1) A bijection of $V_m$ that keeps indices is an element of $G_m$.
@@ -207,7 +214,7 @@ with the links among its instances.
 \end{lemma}
 % status: (1) Lean Contraction.Family.closedSum_eq_sum_component,
 % Contraction.Family.degreeOf_smul_closedSum (package Contraction, main
-% bf1bcf3b); (2) and (3) by hand; proof in the paper
+% ba70603e); (2) and (3) by hand; proof in the paper
 
 \begin{proof}
 (1) Different components have no instance, hence no variable, in common;

@@ -33,8 +33,10 @@ literal of $Q$ have its symbol in $A$. Then
 \]
 In particular $\Ex_B(\langle P \rangle_A) = \Ex_{A \cup B}(P)$.
 \end{theorem}
-% status: by hand, from Theorem thm:correspondence and
-% Corollary cor:staging; computed, checks C2 and C4 of Appendix A
+% status: Lean Contraction.Family.weightedExecution_staged_sum,
+% Contraction.Family.weightedExecution_staged (package Contraction, main
+% ba70603e); by hand, from Theorem thm:correspondence and Corollary
+% cor:staging; computed, checks C2 and C4 of Appendix A
 
 \begin{proof}
 By Theorem~\ref{thm:correspondence} three times and
@@ -110,7 +112,10 @@ to variants,
 & && \text{when no literal of } Q \text{ has its symbol in } A.
 \end{leftdisplay}
 \end{corollary}
-% status: by hand, from Theorem thm:weighted-staging; the first paper's
+% status: Lean Contraction.Family.coeff_coeff_weightedExecution_ne_zero_iff
+% (first sentence), Contraction.Family.residuals_staged (1),
+% Contraction.Family.residuals_staged_sum (2) (package Contraction, main
+% ba70603e); by hand, from Theorem thm:weighted-staging; the first paper's
 % Theorem 4.1(1),(2) is proved in Lean (Staging.sameResolvents_twoStages_closed,
 % Staging.sameResolvents_closed)
 

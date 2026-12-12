@@ -40,7 +40,7 @@ element of $z\series{\Free{A}}$.
 % status: Lean Contraction.expectationMap_ofFamily,
 % Contraction.coeff_expectation, Contraction.expectation_map_mul,
 % Contraction.expectation_one, Contraction.isFreeSeries_hide and the lemmas
-% beside them (package Contraction, main bf1bcf3b); by hand, proof in the
+% beside them (package Contraction, main ba70603e); by hand, proof in the
 % paper
 
 \begin{proof}
@@ -63,7 +63,7 @@ For sets of symbols $A$ and $B$ and $F \in \series{\Alg}$:
 % Contraction.isFreeSeries_expectation (1),
 % Contraction.expectation_mul_of_isFreeSeries (2),
 % Contraction.expectation_expectation (3) (package Contraction, main
-% bf1bcf3b); by hand, proof in the paper; computed, checks C4 and C5 of
+% ba70603e); by hand, proof in the paper; computed, checks C4 and C5 of
 % Appendix A
 
 \begin{proof}
@@ -104,7 +104,9 @@ literal on $A$,
   \Hid_B \circ \Hid_A = \Hid_{A \cup B}.
 \]
 \end{corollary}
-% status: by hand, proof in the paper; computed, check C4 of Appendix A
+% status: Lean Contraction.hide_hide_add, Contraction.hide_hide (package
+% Contraction, main ba70603e); by hand, proof in the paper; computed, check C4
+% of Appendix A
 
 \begin{proof}
 By definition $e^{\Hid_A(S)} = \E_A[e^S]$, and $e^T$ is $A$-free. By
@@ -134,7 +136,9 @@ Section~\ref{sec:staging} reads this in stellar resolution.
   \]
 \end{enumerate}
 \end{corollary}
-% status: by hand, proof in the paper
+% status: Lean Contraction.hide_add_of_isFreeSeries (1),
+% Contraction.hide_union_add (2), with Contraction.hide_empty (package
+% Contraction, main ba70603e); by hand, proof in the paper
 
 \begin{proof}
 (1) Corollary~\ref{cor:staging} with $B = \emptyset$, since $\Hid_\emptyset$

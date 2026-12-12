@@ -217,17 +217,23 @@ Theorem~\ref{thm:exponential} on Kelly's doctrinal adjunction
 \cite{Kelly1974} and on lemmas of Benton \cite[Lemmas~2 to~7 and
 Cor.~8]{Benton1994}, and Proposition~\ref{prop:values} on Tarski's decision
 method \cite{Tarski1951} and the Hermite--Lindemann theorem
-\cite{Lindemann1882}. The algebra and the correspondence are proved in Lean,
-in a package of the library that accompanies the first paper
+\cite{Lindemann1882}. The algebra, the correspondence and staging are proved
+in Lean, in a package of the library that accompanies the first paper
 \cite{TSRepo}: Fact~\ref{fact:tidy}, Lemmas~\ref{lem:stages}
 and~\ref{lem:separate}, Propositions~\ref{prop:closure}, \ref{prop:laws}
 (apart from the fusion bracket in~(3)), \ref{prop:matching}
-and~\ref{prop:expectation}, Theorems~\ref{thm:tower}
-and~\ref{thm:correspondence}, Corollary~\ref{cor:presentation},
-Lemmas~\ref{lem:copies} and~\ref{lem:orbits} in a form indexed by sequences
-of indices, Lemma~\ref{lem:components}(1) and Lemma~\ref{lem:free-action},
-with the definitions they use. Staged unification (Fact~\ref{fact:staged})
-is a result of the library itself. The other proofs are by hand. A reference
+and~\ref{prop:expectation}, Theorems~\ref{thm:tower},
+\ref{thm:correspondence} and~\ref{thm:weighted-staging},
+Corollaries~\ref{cor:staging}, \ref{cor:independent},
+\ref{cor:presentation} and~\ref{cor:staging-sets}, Lemmas~\ref{lem:copies}
+and~\ref{lem:orbits} in a form indexed by sequences of indices,
+Lemma~\ref{lem:components}(1) and Lemma~\ref{lem:free-action}, with the
+definitions they use. The package also proves the paragraph after
+Definition~\ref{def:interaction}: its interactions are those of the first
+paper, and the weighted execution is a sum over the classes of the first
+paper's execution under closure. Staged unification
+(Fact~\ref{fact:staged}) is a result of the library itself. The other proofs
+are by hand. A reference
 implementation in Python computes both sides of the main identities on
 examples and on random programmes (Appendix~\ref{app:checks}).
 
