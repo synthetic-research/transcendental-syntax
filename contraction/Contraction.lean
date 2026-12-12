@@ -16,3 +16,6 @@ import Contraction.Orbits
 import Contraction.Correspondence
 import Contraction.Measurement
 import Contraction.Translation.Automorphisms
+import Contraction.Translation.Occurrences
+import Contraction.Translation.Interactions
+import Contraction.Translation.Execution
