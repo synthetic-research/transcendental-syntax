@@ -28,6 +28,11 @@ branch `paper/contraction`, by statement number.
 | Module | The paper's statements |
 | --- | --- |
 | `Contraction/Configuration.lean` | Definition 2.2: variants, configurations, their product and unit, the commutative monoid |
+| `Contraction/Algebra.lean` | Definition 3.1 (configuration algebra), Definition 3.4 (`A`-free configurations, closure projection), Proposition 3.5, Definition 3.6 (augmentation) |
+| `Contraction/Series.lean` | Definition 3.3 (series, programmes, clauses, finite programmes, exponential and logarithm), the augmentation of series and its value at `z = 1` (Definition 3.6) |
+
+Definition 2.3, Lemma 2.4 and Proposition 3.2 (components, factorisation and the polynomial
+algebra) are not formalised: the later statements do not use them.
 
 ## Build and check
 
