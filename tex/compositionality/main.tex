@@ -5484,7 +5484,10 @@ a symmetric boundary needs a private cycle.
 % ===========================================================================
 % Added on 2026-12-12 on the owner's go. Proved by hand; checked by
 % computation against bounded enumerations under both completions, with no
-% counterexample (record 7648688287 on issue 658). Not in Lean.
+% counterexample (record 7648688287 on issue 658). Definition def:weighted
+% (items 1 and 2) and Theorem thm:weighted-HA are in Lean since main
+% 5614c167 (PR 665), in the repository's contraction package; the rest of
+% this subsection is not in Lean.
 % Symmetric hiding (Definition def:symmetric-iso to Remark
 % rem:symmetric-one-step) added later on 2026-12-12, on the owner's go;
 % proved by hand (records 7649335258 and 7649435399). Not in Lean.
@@ -5571,10 +5574,20 @@ Neither rigidity nor finiteness is assumed.
 % fibre of q is Theorem thm:HA(2), Lean F46 (expansionClass_eq_iff,
 % exists_list_of_expansionClass_eq). Checked by computation, with no
 % counterexample, and every step of the proof checked at every class
-% (record 7648688287). The frame bijections and the count are not in Lean.
+% (record 7648688287). In Lean since main 5614c167 (PR 665), in the
+% contraction package, modules Contraction/WeightedHiding/Weights.lean,
+% Frames.lean and Adequacy.lean, following the proof below (frames, orbits
+% and stabilisers, the count), with no rigidity or finiteness assumed.
 \begin{leanline}
-Not in Lean. By hand, proof below; it reuses the contraction and the
-expansion of the proof of Theorem~\ref{thm:HA}.
+In the repository's contraction package, at main \texttt{5614c167}:
+Definition~\ref{def:weighted}, items~1 and~2, is
+\lean{Contraction.weightedExecution}, with
+\lean{Contraction.groupoidWeight} and \lean{Contraction.hiddenWeight};
+item~(1) is \lean{Contraction.tsum\_inv\_autCard\_fibre} and
+\lean{Contraction.tsum\_groupoidWeight\_fibre}, and item~(2) is
+\lean{Contraction.weightedExecution\_union\_hide}. The proof is the one
+below; it reuses the contraction and the expansion of the proof of
+Theorem~\ref{thm:HA}.
 \end{leanline}
 
 \begin{proof}
