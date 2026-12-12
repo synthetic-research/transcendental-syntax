@@ -302,11 +302,10 @@ symbols inside its argument belong to a term.
 \begin{definition}[Requirement]\label{def:requirement}
 For a set $O$ of items and a set $A$ of symbols, the \emph{required}
 literals are
-\[
-  \Req(O) := \{ \ell : \ell \dual o \text{ for some literal } o \in O \},
-  \qquad
-  \Req_A(O) := \{ \ell \in \Req(O) : \sym(\ell) \in A \}.
-\]
+\begin{leftdisplay}
+\Req(O) &:= \{ \ell : \ell \dual o \text{ for some literal } o \in O \},\\
+\Req_A(O) &:= \{ \ell \in \Req(O) : \sym(\ell) \in A \}.
+\end{leftdisplay}
 \end{definition}
 
 Three properties are used throughout. $\Req(O \cup O') = \Req(O) \cup
@@ -336,12 +335,12 @@ on $A$ relative to $O$ when $\ell_o \in \Req_A(O)$, and $\Gamma$ is
 &\cond{admissible} \text{ on } A
   && \ell_o \dual \ell_{o'},\ \sym(\ell_o) \in A
   \quad (o \,\text{---}\, o' \text{ a link}),\\
-&\cond{connected} && \text{every two instances are joined by a path of
-  links},\\
+&\cond{connected} && \text{every two instances are joined}\\
+  &&& \text{by a path of links},\\
 &\cond{solvable} && E(\Gamma) \text{ has a unifier},\\
 &\cond{complete} \text{ relative to } O
-  && \text{every occurrence required on } A \text{ relative to } O
-  \text{ is linked}.
+  && \text{every occurrence required on } A\\
+  &&& \text{relative to } O \text{ is linked}.
 \end{leftdisplay}
 $\Gamma$ is \emph{accepted} on $A$ relative to $O$ when it has all four
 properties. Loops, links between two positions of one instance, and parallel
@@ -364,12 +363,12 @@ $E(\Gamma)$. The \emph{residual} of $\Gamma$ is the labelled clause of its
 unlinked occurrences, each value under $\theta_\Gamma$ and each label
 unchanged, and its \emph{plain residual} $r(\Gamma)$ is the clause of these
 values, with the instances in a fixed order and each by position:
-\[
-  \res(\Gamma) := \bigl(\, (\theta_\Gamma(e_o) \mid \ell_o) \,\bigr)_{o \in
-  \occ(\Gamma) \setminus \linked(\Gamma)}, \qquad
-  r(\Gamma) := \bigl[\, \theta_\Gamma(e_o) \,\bigr]_{o \in \occ(\Gamma)
+\begin{leftdisplay}
+\res(\Gamma) &:= \bigl(\, (\theta_\Gamma(e_o) \mid \ell_o) \,\bigr)_{o \in
+  \occ(\Gamma) \setminus \linked(\Gamma)},\\
+r(\Gamma) &:= \bigl[\, \theta_\Gamma(e_o) \,\bigr]_{o \in \occ(\Gamma)
   \setminus \linked(\Gamma)}.
-\]
+\end{leftdisplay}
 \end{definition}
 
 The residual satisfies \textup{(W1)}: a value under a substitution is still
@@ -427,10 +426,10 @@ Every literal $f^s(t)$ has the partner $f^{\bar s}(x)$, so under closure
 every literal whose symbol lies in $A$ is required. For a plain programme
 $P$ under structural maximality, a literal on $A$ is required exactly when it
 has a partner in $P$:
-\[
-  \Req_A(\ob(P^{\cl})) = \{ \ell : \sym(\ell) \in A \}, \qquad
-  \Req_A(\ob(P)) = \{ \ell : \sym(\ell) \in A,\ \ell \dual P \}.
-\]
+\begin{leftdisplay}
+\Req_A(\ob(P^{\cl})) &= \{ \ell : \sym(\ell) \in A \},\\
+\Req_A(\ob(P)) &= \{ \ell : \sym(\ell) \in A,\ \ell \dual P \}.
+\end{leftdisplay}
 So every interaction accepted under closure is accepted under structural
 maximality (Remark~\ref{rem:mll}). Closure is the saturation of Maestracci's
 thesis \cite[p.~126 and Def.~431, p.~128]{Maestracci2025}. On all symbols it

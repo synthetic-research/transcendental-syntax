@@ -199,9 +199,12 @@ $\delta_v$ at $u$, and whose links are
 \begin{itemize}
 \item the \emph{inner} links: for each $v$, the links of $\delta_v$, each
   occurrence $(u, q)$ read as $((v, u), q)$;
-\item the \emph{outer} links: for each link $(v, r) \,\text{---}\, (v', r')$
-  of $\Gamma$, the link $((v, u), q) \,\text{---}\, ((v', u'), q')$, where
-  $(u, q) := s_v^{-1}(r)$ and $(u', q') := s_{v'}^{-1}(r')$.
+\item the \emph{outer} links: for each link
+  $(v, r) \,\text{---}\, (v', r')$ of $\Gamma$, the link
+  \[
+    ((v, u), q) \,\text{---}\, ((v', u'), q'),
+  \]
+  where $(u, q) := s_v^{-1}(r)$ and $(u', q') := s_{v'}^{-1}(r')$.
 \end{itemize}
 The positions of $\res(\delta_v)$ are the unlinked occurrences of
 $\delta_v$, so each outer link joins unlinked occurrences of the
@@ -773,11 +776,13 @@ of an interaction over $Y + W$ that carries an index of $Y$ is a
 Let $X$ and $W$ be programmes whose groups are trivial, $W$ free of $A$, $B$
 a set of symbols, and $Y$ a skeletal presentation of $X_A$.
 \begin{enumerate}
-\item Expansion induces a bijection
-  $\pz \Int_B(Y + W) \to \pz \Int_{A \cup B}(X + W)$ that keeps residuals up
-  to variants.
-\item For each $\Gamma \in \Int_B(Y + W)$, it maps $\Aut(\Gamma)$
-  isomorphically onto $\Aut(\Expand(\Gamma))$.
+\item Expansion induces a bijection of classes, which keeps residuals up to
+  variants:
+  \[
+    \pz \Int_B(Y + W) \to \pz \Int_{A \cup B}(X + W).
+  \]
+\item For each $\Gamma \in \Int_B(Y + W)$, expansion maps the automorphism
+  group $\Aut(\Gamma)$ isomorphically onto $\Aut(\Expand(\Gamma))$.
 \item The interactions over $Y^\flat + W$ are those over $Y + W$, accepted
   under the same conditions. Each class of $\Int_B(Y^\flat + W)$ lies in
   one class of $\Int_B(Y + W)$, and the classes of $\Int_B(Y^\flat + W)$
