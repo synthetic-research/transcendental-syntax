@@ -27,3 +27,4 @@ import Contraction.WeightedHiding.Frames
 import Contraction.WeightedHiding.Adequacy
 import Contraction.SymmetricHiding.Decomposition
 import Contraction.SymmetricHiding.Isomorphisms
+import Contraction.SymmetricHiding.Adequacy
