@@ -15,3 +15,4 @@ import Contraction.ExponentialFormula
 import Contraction.Orbits
 import Contraction.Correspondence
 import Contraction.Measurement
+import Contraction.Translation.Automorphisms
