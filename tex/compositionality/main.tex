@@ -288,6 +288,8 @@
 % so, in place of "the algebra of hiding apart from one item".
 % 2026-12-12, on the owner's go: the sentence on weighted counts (Section
 % sec:weighted-hiding), and "the weighted counts" in the last sentence.
+% Later on 2026-12-12, on the owner's go: the sentence on symmetric hiding
+% (Theorem thm:symmetric-HA), and "and symmetric" in the last sentence.
 Girard's transcendental syntax proposes that logic should emerge from the
 interaction of computational objects. Our source calculus is the stellar
 resolution of Eng and Seiller, which executes a programme, a family of
@@ -330,7 +332,11 @@ of symbols, hiding in stages changes counts only through witness symmetry
 and only at resolvents with finitely many classes. If each class counts
 the inverse of the number of its automorphisms, and each hidden clause
 carries the weight of its class, hiding keeps these weighted counts with no
-rigidity hypothesis, and the algebra of hiding holds for them. Finally, under
+rigidity hypothesis, and the algebra of hiding holds for them. If instead
+each hidden clause keeps the automorphisms of its class, acting on its
+positions, and interactions are compared up to the isomorphisms that these
+automorphisms allow, one hiding keeps the number of classes with no
+rigidity hypothesis. Finally, under
 % 2026-12-10: the clause on counts without rigidity rests on the by-hand
 % converse of Proposition prop:coherence, which concerns hiding in stages
 % and which change C1 keeps for disjoint sets; the clause now says both.
@@ -344,7 +350,7 @@ We prove in Lean the failures of the sources' statements, the results on
 staging under both completions, hiding adequacy on sets and, under
 rigidity, on counts, and the algebra of hiding apart from what it says of
 the support after hiding, except for parts that we mark as proved by hand;
-the weighted counts and the limits are proved by hand.
+the weighted and symmetric counts and the limits are proved by hand.
 \end{abstract}
 
 \tableofcontents
@@ -634,6 +640,16 @@ literals of the programme, and we do not claim it for other calculi.
   is the only one, does this (Proposition~\ref{prop:weights-forced}). The
   weighted counts forget the number of classes.
   % 2026-12-12: added with Section sec:weighted-hiding, on the owner's go.
+  Keeping instead the automorphisms of each hidden class, acting on the
+  positions of its clause, keeps the number of classes for one hiding:
+  against every context free of $A$, the classes of interactions over
+  $X \hide A$, counted up to the isomorphisms that may also move each
+  instance of a hidden clause by such an automorphism, are as many as those
+  over $X$, with the same resolvents, and with no rigidity hypothesis
+  (Theorem~\ref{thm:symmetric-HA}, by hand). Hiding again needs clauses
+  that carry these groups, which we do not treat.
+  % Later on 2026-12-12, on the owner's go: the two sentences on symmetric
+  % hiding (Theorem thm:symmetric-HA).
   Contextual adequacy for a module, $\ex{P \hide H + T} \eqs \ex{P + T}^{\sm}$
   for every context $T$, and recovery of plain execution are instances of
   hiding adequacy, with $X = P$ and $A = H$ (Corollaries~\ref{cor:T7}
@@ -771,9 +787,9 @@ on counts, its application to plain programmes, and the algebra of hiding
 apart from what it says of the support after hiding are proved in Lean. The
 instances for modules combine hiding adequacy in one line with a result
 proved in Lean, and keep the statuses of the parts of hiding adequacy that
-they use. The representations by plain programmes, weighted hiding
-(Section~\ref{sec:weighted-hiding}) and the remaining parts are proved by
-hand, with the longer proofs in
+they use. The representations by plain programmes, weighted and symmetric
+hiding (Section~\ref{sec:weighted-hiding}) and the remaining parts are
+proved by hand, with the longer proofs in
 Appendix~\ref{app:representations}. Section~\ref{sec:limits} is proved by
 hand, with the longer proofs in Appendix~\ref{app:limits}.
 Appendix~\ref{app:lean} lists the Lean declarations as items F1--F50 and
@@ -799,7 +815,8 @@ parts when the symbols executed first are private, and
 Section~\ref{sec:maximality} that it composes under structural maximality
 when the conditions hold.
 Section~\ref{sec:hiding-section} presents the enriched execution and
-proves hiding adequacy and the algebra of hiding, and their weighted forms.
+proves hiding adequacy and the algebra of hiding, their weighted forms,
+and a symmetric form of hiding adequacy for one hiding.
 Section~\ref{sec:limits}
 proves, by hand, the limits of executing public links in advance and of
 representing executions by plain programmes. Section~\ref{sec:related}
