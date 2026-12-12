@@ -139,7 +139,7 @@ def log_one_plus(X, N):
     return result
 
 
-# ------------------------------------------------ expectation and hiding
+# --------------------------------------------- expectation and execution
 
 def expectation(A, F):
     """E_A[F] = pi_A(sum of D_A^k F / k!).  The sum is finite on each
@@ -152,8 +152,8 @@ def expectation(A, F):
     return pi(A, total)
 
 
-def hide(A, S, N):
-    """Hiding: H_A(S) = log E_A[e^S], for S of positive degree, up to degree N."""
+def execute(A, S, N):
+    """Execution: S_A = log E_A[e^S], for S of positive degree, up to degree N."""
     E = expectation(A, exp(S, N))
     assert E.get((0, ONE)) == 1
     X = {key: c for key, c in E.items() if key != (0, ONE)}
@@ -169,23 +169,24 @@ def bracket(A, F, G, N):
 
 
 def flow(A, S, N):
-    """The coefficients W_0, W_1, ... of W(tau) = log(e^{tau D_A} e^S), from
+    """The coefficients Psi_0, Psi_1, ... of Psi_tau(S) = log(e^{tau D_A} e^S),
+    from
 
-        W_0 = S,    (k+1) W_{k+1} = D_A W_k + 1/2 sum_{i+j=k} {W_i, W_j}_A.
+        Psi_0 = S,    (k+1) Psi_{k+1} = D_A Psi_k + 1/2 sum_{i+j=k} {Psi_i, Psi_j}_A.
 
-    W_k has k pairs contracted.  If a clause of degree n has at most r n
-    literals with symbol in A, then W_k vanishes up to degree N once 2k > r N.
-    The list returned ends with the first such W_k, which should be 0."""
+    Psi_k has k pairs contracted.  If a clause of degree n has at most r n
+    literals with symbol in A, then Psi_k vanishes up to degree N once 2k > r N.
+    The list returned ends with the first such Psi_k, which should be 0."""
     r = max((Fraction(sum(1 for e in C if e[0] == 'lit' and e[1] in A), n)
              for n, C in S), default=0)
     last = int(r * N / 2) + 1
-    W = [S]
+    Psi = [S]
     for k in range(last):
-        step = D(A, W[k])
+        step = D(A, Psi[k])
         for i in range(k + 1):
-            step = add(step, scale(Fraction(1, 2), bracket(A, W[i], W[k - i], N)))
-        W.append(scale(Fraction(1, k + 1), step))
-    return W
+            step = add(step, scale(Fraction(1, 2), bracket(A, Psi[i], Psi[k - i], N)))
+        Psi.append(scale(Fraction(1, k + 1), step))
+    return Psi
 
 
 # ------------------------------------------------------------ augmentation

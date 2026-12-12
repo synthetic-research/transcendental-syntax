@@ -1,9 +1,10 @@
-"""Weighted execution Ex_A(S) by enumeration of interactions: the
+"""The series mu(P_A) of an execution, by enumeration of interactions: the
 combinatorial side of the checker.
 
-A programme S = sum of w_i z^(n_i) C_i is given as a list of clauses
-(w_i, n_i, items_i).  Each position in the list is a clause label, and
-items_i is the fixed representative list of its configuration.  Two labels
+A programme P, which presents the series mu(P) = sum of w_i z^(n_i) C_i,
+is given as a list of clauses (w_i, n_i, items_i).  Each position in the
+list is a clause label, and items_i is the fixed representative list of its
+configuration.  Two labels
 may carry the same configuration: they are still different clauses.
 
 This side shares only terms.py (unification and the canonical form) with
@@ -68,22 +69,22 @@ def is_connected(k, matching):
     return len(reached) == k
 
 
-def execution(A, clauses, N, symmetry_factor=True):
-    """Ex_A(S) up to degree N, as {(degree, residual): coefficient}, with counts.
+def execution(A, clauses, N, groupoid_weight=True):
+    """mu(P_A) up to degree N, as {(degree, residual): coefficient}, with counts.
 
     An interaction is a list of instances (clauses, renamed apart) with a
     matching: disjoint pairs of occurrences (instance, position) holding
     f^+(.) and f^-(.) with the same f in A.  For each multiset of clauses
-    the instances are listed clause by clause; the matchings closed on A are
+    the instances are listed clause by clause; the complete matchings on A are
     the choices, for each f in A, of a bijection from the f^+ occurrences to
     the f^- occurrences.  The connected ones are sorted into isomorphism
     classes by applying every bijection of same-clause instances, which also
     counts Aut.  Each solvable class adds w z^deg / |Aut| R, where R is the
     residual: the unmatched occurrences with the principal unifier applied.
-    With symmetry_factor=False a class adds w z^deg R instead (for C8)."""
+    With groupoid_weight=False a class adds w z^deg R instead (for C8)."""
     A = set(A)
     result = {}
-    counts = {'closed matchings': 0, 'classes': 0, 'solvable classes': 0,
+    counts = {'complete matchings': 0, 'classes': 0, 'solvable classes': 0,
               'solvable classes with |Aut| > 1': 0}
     for m in multiplicity_vectors([n for _, n, _ in clauses], N):
         labels = [i for i, mi in enumerate(m) for _ in range(mi)]
@@ -96,7 +97,7 @@ def execution(A, clauses, N, symmetry_factor=True):
                     side.setdefault(item[1], []).append((j, p))
         symbols = sorted(set(plus) | set(minus))
         if any(len(plus.get(f, [])) != len(minus.get(f, [])) for f in symbols):
-            continue            # no matching is closed on A
+            continue            # no matching on A is complete
         if len(labels) > 1 and any(not any(item[0] == 'lit' and item[1] in A for item in items)
                                    for items in instances):
             continue            # an instance with no literal on A is isolated
@@ -109,7 +110,7 @@ def execution(A, clauses, N, symmetry_factor=True):
         for images in product(*[permutations(minus[f]) for f in symbols]):
             matching = frozenset(pq for f, image in zip(symbols, images)
                                  for pq in zip(plus[f], image))
-            counts['closed matchings'] += 1
+            counts['complete matchings'] += 1
             if matching in seen or not is_connected(len(labels), matching):
                 continue
             orbit, automorphisms = set(), 0
@@ -132,7 +133,7 @@ def execution(A, clauses, N, symmetry_factor=True):
                                   for j, items in enumerate(instances)
                                   for p, item in enumerate(items)
                                   if (j, p) not in matched])
-            if symmetry_factor:
+            if groupoid_weight:
                 c = weight / automorphisms
             else:
                 c = weight

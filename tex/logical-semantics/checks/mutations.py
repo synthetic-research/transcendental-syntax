@@ -103,8 +103,8 @@ def contract_once_twice(A, C):
     return tuple((D, 2 * k) for D, k in ORIGINAL['contract_once'](A, C))
 
 
-def execution_plain(A, clauses, N, symmetry_factor=True):
-    return ORIGINAL['execution'](A, clauses, N, symmetry_factor=False)
+def execution_plain(A, clauses, N, groupoid_weight=True):
+    return ORIGINAL['execution'](A, clauses, N, groupoid_weight=False)
 
 
 def connected_without_loops(k, matching):
