@@ -1,27 +1,26 @@
-% Compositionality and Information Loss in Transcendental Syntax. Draft,
-% rewritten on branch paper/compositionality from the text at 347cc8c3 after
-% the reconstruction of the library (plan: issue #58, records 7580386456 and
-% 7582255737), and set in the notation of the 2026-12-10 prototype (angle
-% brackets for execution, Pagella, one symbol for equivalence, changes C1
-% and C2). Lean names are declarations of the library at main b95839e9,
-% which this branch contains, in the namespace TranscendentalSyntax;
-% Appendix D numbers them F1-F50 and C1-C6 as the repository's
-% docs/results-map.md does.
+% The compositional structure of execution in transcendental syntax.
 %
-% Conventions of this draft.
+% Conventions of this source.
 % - It compiles with LuaLaTeX and BibTeX (fontspec, unicode-math, TeX Gyre
-%   Pagella and Pagella Math). The file is plain ASCII.
-% - Each Lean name in the text links to its declaration at b95839e9 through
+%   Pagella and Pagella Math). The files are plain ASCII.
+% - Lean names are declarations of the library at main 5614c167, in the
+%   namespace TranscendentalSyntax (folder TranscendentalSyntax/) or in the
+%   namespace Contraction (folder contraction/Contraction/). Appendix D
+%   numbers them F1-F50 and C1-C6 as the repository's docs/results-map.md
+%   does. Each Lean name links to its declaration at 5614c167 through
 %   lean-links.tex, which mklinks.py generates from the library; from this
-%   folder, run: python3 -I mklinks.py ../.. lean-links.tex main.tex
+%   folder, run
+%     python3 -I mklinks.py ../.. lean-links.tex <every .tex citing Lean>
 %   Without that file the names print without links.
 % - After each theorem, proposition, lemma, corollary, fact, claim and
-%   conjecture, a comment gives its status:
-%     % status: Lean <declarations> (<item>)
-%     % status: by hand, <where the proof is>, <how it was checked>
+%   conjecture, a comment gives its status, in one of the forms
+%     % status: Lean <declarations>, at main 5614c167
+%     % status: by hand, proof in the paper
+%     % status: computed, <the check in the appendix>
 %     % status: partly Lean: <what>; by hand: <what>
-%     % status: conjecture | open
-%   Record numbers are comments on issue #58 of the repository.
+%     % status: conjecture
+%     % status: open
+% - The checks of Appendix C.6 are in the folder checks/, with a README.md.
 % - Quotations are exact, from text extractions of the PDFs. Those
 %   extractions drop subscripts and superscripts, print the symbol \uplus
 %   as "]" (the thesis) and put the "?" of an equation to be solved on a
@@ -120,7 +119,7 @@
 % library at the cited commit when the table lean-links.tex knows it. Lines
 % may break after a dot or an underscore, and between a lower-case letter or
 % digit and an upper-case letter; no hyphen is added.
-\newcommand{\leanurl}{https://github.com/synthetic-research/transcendental-syntax/blob/b95839e9/TranscendentalSyntax/}
+\newcommand{\leanurl}{https://github.com/synthetic-research/transcendental-syntax/blob/5614c167/}
 \newcommand{\leanbreak}{\penalty50\relax}
 \ExplSyntaxOn
 \tl_new:N \l__paper_lean_tl
@@ -152,7 +151,7 @@
    \textsc{lean}\enspace\ignorespaces}
   {\par\endgroup\smallskip}
 
-\newcommand{\papertitle}{Compositionality and Information Loss in Transcendental Syntax}
+\newcommand{\papertitle}{The Compositional Structure of Execution in Transcendental Syntax}
 
 % ---------------------------------------------------------------------------
 % Theorem-like environments
@@ -175,7 +174,7 @@
 \newtheorem{remark}[theorem]{Remark}
 
 % ---------------------------------------------------------------------------
-% Notation (NOTATION.md of the rewrite)
+% Notation
 % ---------------------------------------------------------------------------
 % Execution: <P>^gamma_A is the execution of P on A for the completion
 % gamma; \exb is the same with larger brackets, for an outer execution.
@@ -210,8 +209,18 @@
 \newcommand{\Clauses}{\mathrm{Clauses}}
 \newcommand{\cl}{\mathrm{cl}}
 \newcommand{\sm}{\mathrm{sm}}
-% The residual of an interaction or a class: its resolvent with labels.
-\newcommand{\res}{\hat r}
+% Residuals, the groupoid of labelled clauses, interaction groupoids and
+% their classes, and the observations of a programme.
+\newcommand{\res}{\operatorname{res}}
+\newcommand{\Rc}{\symcal{R}}
+\newcommand{\Int}{\symbfscr{I}}
+\newcommand{\pz}{\pi_0}
+\newcommand{\Res}{\operatorname{Res}}
+% Expansion and collapse; the staged and direct plain executions.
+\newcommand{\Expand}{\operatorname{Expand}}
+\newcommand{\Collapse}{\operatorname{Collapse}}
+\newcommand{\St}{\operatorname{St}}
+\newcommand{\Dir}{\operatorname{Dir}}
 % Readings of executions and programmes.
 \newcommand{\eqs}{\simeq_{\mathrm{set}}}
 \newcommand{\eqc}{\simeq_{\#}}
@@ -265,4 +274,4 @@
 
 \title{\papertitle}
 \author{Rin Arakaki}
-\date{Draft of 10 December 2026}
+\date{Draft of 12 December 2026}

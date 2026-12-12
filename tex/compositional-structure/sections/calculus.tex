@@ -1,22 +1,21 @@
 % ===========================================================================
-\section{The calculus}\label{sec:calculus}
+\section{The interaction calculus}\label{sec:calculus}
 % ===========================================================================
-% Notation rewrite of 2026-12-10 (NOTATION.md): definitions as grammars,
-% rules and displays; programmes P, Q, R; literals f^s(t); execution
-% <P>^gamma_A; readings \eqs and \eqc. Content as at 01271a38, with the
-% conventions of the notation stated here.
 
 We work with the calculus of the library \cite{TSRepo}, a reformulation of
 the stellar resolution of Eng and Seiller
 \cite{EngSeiller2020,EngSeiller2022,Eng2023}, which formalises the dynamics of
-Girard's transcendental syntax \cite{Girard2017TS1,Girard2016TS2}. Its objects
-are those of resolution: terms, literals, clauses and programmes. Its
-executions are those of stellar resolution, with one change: the completion,
-which decides which interactions an execution keeps, is a parameter, and we
-study two. Appendix~\ref{app:correspondence} relates each definition to
-ES2022's \cite{EngSeiller2022} and states the correspondence proved in Lean;
-the sources' own words (rays, stars, constellations, diagrams, saturation)
-appear there and in quotations, which keep the sources' notation.
+Girard's transcendental syntax \cite{Girard2017TS1,Girard2016TS2}. Its
+syntax is that of resolution: terms, literals and clauses. A programme is a
+collection of clauses in which each item carries a label, each clause a
+weight and a group of symmetries, and the whole a set of obligations. The
+obligations decide which interactions an execution keeps. The completion of
+stellar resolution, which makes that decision there, is one choice of
+obligations, and closure is another. Appendix~\ref{app:correspondence}
+relates each definition to ES2022's \cite{EngSeiller2022} and states the
+correspondence proved in Lean; the sources' own words (rays, stars,
+constellations, diagrams, saturation) appear there and in quotations, which
+keep the sources' notation.
 
 \subsection{Terms, literals and clauses}\label{sec:terms}
 
@@ -47,6 +46,8 @@ The opposite of a sign is $\bar s$, with $\bar{+} = -$ and $\bar{-} = +$. A
 \theta(f^s(t)) &:= f^s(\theta(t)), &
   \theta([e_1, \dots, e_n]) &:= [\theta(e_1), \dots, \theta(e_n)].
 \end{leftdisplay}
+A clause $[e_1, \dots, e_n]$ has the \emph{positions} $1, \dots, n$. Its
+variables are local to it: each use of the clause renames them apart.
 \end{definition}
 
 Concrete symbols are set upright, as in $\sy c^+(\sy a)$, $\sy d(x)$ and
@@ -57,14 +58,57 @@ sources' terms have function symbols with arities; they are encoded as terms,
 and the encoding preserves and reflects principal unifiers
 (Appendix~\ref{app:correspondence}).
 
-Some constructions below use \emph{fresh} symbols, which occur in none of the
+A \emph{renaming} of a set of variables $V$ is a substitution that maps $V$
+injectively to variables. Two families of items indexed by one set are
+\emph{variants} when one renaming of the variables of the first carries it
+onto the second. Two clauses are \emph{variants}, $C \var D$, when they are
+equal up to a renaming and a permutation of positions: for some bijection
+$s$ of positions, $(D_{s(r)})_r$ and $(C_r)_r$ are variants. Some
+constructions below use \emph{fresh} symbols, which occur in none of the
 programmes at hand. Each such use presupposes that enough of them exist: one
-for each use, and, for the gadget of Section~\ref{sec:representations}, one
+for each use, and, for the gadget of Appendix~\ref{app:representations}, one
 for each labelled clause. They exist when $\Sym$ is infinite and the
 programmes at hand use only finitely many symbols. In general they can be
 supplied by adding new symbols, which changes no execution of the programmes
 at hand: their interactions, the principal unifiers of their equations and
 the literals they require involve none of the new symbols.
+
+\begin{definition}[Unifiers]\label{def:unifiers}
+An \emph{equation} $t \eqd u$ is a pair of terms. A \emph{unifier} of a set
+$E$ of equations is a substitution $\theta$ with $\theta(t) = \theta(u)$ for
+every $t \eqd u$ in $E$, and $E$ is \emph{solvable} when it has one. A
+unifier $\theta$ of $E$ is \emph{principal} when every unifier $\tau$ of $E$
+factors as $\tau = \sigma \circ \theta$ for some substitution $\sigma$.
+\end{definition}
+
+Every solvable finite set of equations has a principal unifier, computed by
+Robinson's algorithm; the library uses a unifier proved total and principal
+in Lean \cite{TSRepo}. A principal unifier is unique up to a renaming of what
+it produces.
+
+\begin{lemma}[Principal unifiers]\label{lem:principal-unique}
+Let $\theta$ and $\theta'$ be principal unifiers of a set $E$ of equations.
+Then $\theta' = \sigma \circ \theta$ for a substitution $\sigma$ that is a
+renaming of the variables occurring in the terms $\theta(x)$, $x \in \Var$.
+In particular, for every family of items $(e_i)_i$, the family
+$(\theta'(e_i))_i$ is a variant of $(\theta(e_i))_i$, by one renaming for the
+whole family.
+\end{lemma}
+% status: by hand, proof in the paper
+
+\begin{proof}
+We prove this by hand. Since $\theta'$ is a unifier and $\theta$ is
+principal, $\theta' = \sigma \circ \theta$ for some $\sigma$; symmetrically,
+$\theta = \sigma' \circ \theta'$ for some $\sigma'$. Then
+$\sigma' \circ \sigma \circ \theta = \theta$, so $\sigma' \sigma$ fixes every
+term $\theta(x)$, hence every variable $y$ that occurs in one. For such a
+$y$, $\sigma(y)$ is a variable: a substitution sends a symbol to itself and a
+pair to a pair, so $\sigma'(\sigma(y)) = y$ forces $\sigma(y)$ to be a
+variable. And $\sigma(y_1) = \sigma(y_2)$ gives
+$y_1 = \sigma'\sigma(y_1) = \sigma'\sigma(y_2) = y_2$. So $\sigma$ is a
+renaming of these variables. Every variable of an item $\theta(e_i)$ is of
+this kind, and $\theta'(e_i) = \sigma(\theta(e_i))$.
+\end{proof}
 
 \begin{definition}[Complementary literals]\label{def:complementary}
 Two literals are \emph{complementary} when they have the same symbol,
@@ -78,24 +122,24 @@ A \emph{partner} of a literal is a literal complementary to it.
 \end{definition}
 
 Complementarity is symmetric, and no literal is complementary to itself,
-since $\bar s \ne s$ (\leanref{F4}). It is ES2022's duality
-\cite[Def.~2.11]{EngSeiller2022}; there, the set of symbols on which rays are
-linked is part of the relation, and here it is part of the interactions
-(Definition~\ref{def:interaction}).
+since $\bar s \ne s$ (\leanref{F4}). It is unchanged when either literal is
+renamed. It is ES2022's duality \cite[Def.~2.11]{EngSeiller2022}; there, the
+set of symbols on which rays are linked is part of the relation, and here it
+is part of the interactions (Definition~\ref{def:interaction}).
 
 \begin{fact}[Complementarity descends from instances]\label{fact:descent}
-For literals $\ell$, $m$ and substitutions $\mu$, $\nu$,
+For literals $\ell$, $m$ and substitutions $\theta$, $\theta'$,
 \[
-  \mu(\ell) \dual \nu(m) \implies \ell \dual m.
+  \theta(\ell) \dual \theta'(m) \implies \ell \dual m.
 \]
 \end{fact}
-% status: Lean Literal.Complementary.of_subst (F31)
+% status: Lean Literal.Complementary.of_subst, at main 5614c167
 \begin{leanline}
 \leanref{F31}: \lean{Literal.Complementary.of\_subst}
 \end{leanline}
 
-Indeed a common instance of the arguments of $\mu(\ell)$ and $\nu(m)$ is a
-common instance of those of $\ell$ and $m$.
+Indeed a common instance of the arguments of $\theta(\ell)$ and
+$\theta'(m)$ is a common instance of those of $\ell$ and $m$.
 
 \begin{example}[Complementary literals]\label{ex:complementary}
 Here $\sy c$ and $\sy e$ are symbols used in literals, $\sy f$ is a symbol
@@ -122,154 +166,321 @@ $\sy e^+(x)$ loses the partner $\sy e^-(\sy b)$. What this loses is the
 mechanism we call instantiation (Section~\ref{sec:mechanisms}).
 \end{example}
 
-\begin{definition}[Clauses and programmes]\label{def:clauses}
-A clause $[e_1, \dots, e_n]$ has the \emph{positions} $1, \dots, n$. Its
-variables are local to it: each use of the clause renames them apart. A
-\emph{programme} is a family of clauses $P = (P_i)_{i \in I}$, indexed by any
-set $I$; a clause may occur at several indices. Programmes combine on the
-disjoint union of their index sets:
+\subsection{Programmes and obligations}\label{sec:programmes}
+
+A programme keeps, beside the clauses it computes with, a label for each
+item, a weight and a group for each clause, and a set of obligations. The
+labels and obligations decide which literals must be linked; the values
+carry the equations. The groups record symmetries that a clause inherits
+from an execution.
+
+\begin{definition}[Labelled clauses]\label{def:labelled}
+Labelled items and labelled clauses are
 \begin{leftdisplay}
-(P + Q)_{(1, i)} &:= P_i, \qquad (P + Q)_{(2, j)} := Q_j,\\
-0 &:= \text{the programme indexed by } \emptyset.
+&\text{labelled items} && (e \mid e'), \quad e \text{ an instance of } e'
+  \quad \textup{(W1)}\\
+&\text{labelled clauses} && K = (K_r)_{r \in R}, \quad R \text{ a finite
+  set of positions}
 \end{leftdisplay}
-Up to reindexing, written $\cong$,
+A labelled item $(e \mid e')$ is a pair of items, its \emph{value} $e$ and
+its \emph{label} $e'$, such that the value is an instance of the label; we
+call this condition \textup{(W1)}. So both are terms, or both are literals
+with the same sign and symbol. A labelled clause is a family of labelled
+items indexed by a finite set, usually written as a list
+$[(e_1 \mid e'_1), \dots, (e_n \mid e'_n)]$. Its values share the variables
+of the clause; each label has variables of its own and is taken up to
+renaming on its own. We write $\labels(K)$ for the set of its labels. A
+clause $[e_1, \dots, e_n]$ is \emph{labelled by itself} as
+$[(e_1 \mid e_1), \dots, (e_n \mid e_n)]$.
+\end{definition}
+
+\begin{definition}[The groupoid $\Rc$]\label{def:R}
+The objects of $\Rc$ are the labelled clauses. A morphism $s \colon K \to K'$
+is a bijection from the positions of $K$ to those of $K'$ such that $K'$ read
+through $s$, the labelled clause $(K'_{s(r)})_r$, is a variant of $K$: one
+renaming of the variables carries the value of $K_r$ to the value of
+$K'_{s(r)}$ for every $r$, and the label of $K'_{s(r)}$ is a renaming of the
+label of $K_r$, for each $r$ separately. Morphisms compose as bijections.
+$K$ and $K'$ are \emph{variants}, $K \var K'$, when there is a morphism
+$K \to K'$.
+\end{definition}
+
+A morphism carries no renaming as data. Given $s$, the renaming of the
+values is forced on the variables that occur in them, by matching the value
+at $r$ with the value at $s(r)$; so being a morphism is a property of $s$.
+Inverses and composites of such bijections are again morphisms, with the
+inverse and composite renamings, so $\Rc$ is a groupoid. Its automorphism
+group $\Aut_{\Rc}(K)$ consists of the permutations of positions that carry
+$K$ onto a variant of itself.
+
+\begin{definition}[Programmes]\label{def:programme}
+A \emph{programme} $X$ consists of
+\begin{enumerate}
+\item a groupoid, also written $X$, whose hom-sets are finite;
+\item a functor $p \colon X \to \Rc$, which gives each object $x$ a labelled
+  clause $p(x)$ and each morphism $g \colon x \to x'$ a bijection
+  $p(g) \colon p(x) \to p(x')$ of positions;
+\item a \emph{weight} $w(x) \in [0, \infty]$ and a \emph{degree}
+  $n(x) \in \{1, 2, \dots\}$ for each object $x$, equal on isomorphic
+  objects;
+\item a set $\ob(X)$ of items, taken up to renaming, its \emph{obligations},
+  which contains every label of every $p(x)$.
+\end{enumerate}
+The last condition is the \emph{representation invariant}. The
+\emph{support} of $X$ is the set of its obligations that are not labels of
+any $p(x)$.
+\end{definition}
+
+The degrees serve only to grade the weighted image of
+Section~\ref{sec:observations}; the reader may take every degree to be $1$.
+The support presents the obligations: $\ob(X)$ is the union of the labels
+and the support. Obligations are part of the data, and are not computed from
+the clauses: after an execution, a programme keeps as obligations the items
+of clauses that took part in no class (Example~\ref{ex:enriched}).
+
+\begin{definition}[Presentations]\label{def:presentation}
+A \emph{skeletal presentation} $X = (L, O, w, G)$ consists of labelled
+clauses $L = (L_j)_{j \in J}$, indexed by any set $J$; a set $O$ of items
+containing $\labels(L_j)$ for every $j$; weights $w_j$ and degrees $n_j$; and
+finite groups $G_j$ with homomorphisms $p_j \colon G_j \to \Aut_{\Rc}(L_j)$.
+It is the programme whose objects are the indices $j$, with
+$\mathrm{Hom}(j, j) = G_j$ and no morphism between distinct indices, and with
+$p(j) = L_j$ and $p(g) = p_j(g)$. Every programme has one: choose an object
+$j$ in each isomorphism class, and take $L_j = p(j)$ and $G_j = \Aut(j)$.
+\end{definition}
+
+The homomorphisms $p_j$ need not be injective. An element of the kernel acts
+trivially on positions, yet it counts in every automorphism group below; the
+kernels are kept (Example~\ref{ex:abstract-group}).
+Section~\ref{sec:execution} shows that a programme and its skeletal
+presentations execute alike (Lemma~\ref{lem:A2}).
+
+\begin{definition}[Plain programmes, sums]\label{def:clauses}
+A \emph{plain programme} is a family of clauses $P = (P_i)_{i \in I}$,
+indexed by any set $I$; a clause may occur at several indices. It is read as
+the programme whose objects are the indices, with identity morphisms only,
+where $P_i$ is labelled by itself, every weight and degree is $1$, and the
+obligations are the items of $P$, up to renaming. The \emph{sum} $X + Y$ of
+two programmes is their disjoint union, with $p$, weights and degrees taken
+from each, and $\ob(X + Y) := \ob(X) \cup \ob(Y)$. The empty programme is
+$0$. For plain programmes,
+\begin{leftdisplay}
+(P + Q)_{(1, i)} &:= P_i, \qquad (P + Q)_{(2, j)} := Q_j,
+\end{leftdisplay}
+and up to reindexing, written $\cong$,
 \[
   P + 0 \cong P, \qquad P + Q \cong Q + P, \qquad
   (P + Q) + R \cong P + (Q + R).
 \]
-A clause $C$ also denotes the programme whose only clause is $C$, so
-$[\sy c^+] + [\sy c^-]$ is a programme with two clauses. We write $\lit(P)$
-for the literals of the clauses of $P$, $\lit_A(P)$ for those whose symbol
-lies in $A$, and $\ell \dual P$ when $\ell$ has a partner in $\lit(P)$.
+A clause $C$ also denotes the plain programme whose only clause is $C$, so
+$[\sy c^+] + [\sy c^-]$ is a plain programme with two clauses. We write
+$\lit(P)$ for the literals of the clauses of $P$, $\lit_A(P)$ for those whose
+symbol lies in $A$, and $\ell \dual P$ when $\ell$ has a partner in
+$\lit(P)$.
 \end{definition}
 
-The sources also write combination with $+$.
-ES2022 explains why its constellations, our programmes, are families rather
-than sets: ``The purpose of defining constellations as multiset (actually
-indexed families) is to allow a quantitative analysis in the normal form''
+The sources also write combination with $+$. ES2022 explains why its
+constellations, our plain programmes, are families rather than sets: ``The
+purpose of defining constellations as multiset (actually indexed families) is
+to allow a quantitative analysis in the normal form''
 \cite[p.~17]{EngSeiller2022}. ES2022's constellations are countable; ours may
-be indexed by any set, because an execution can have infinitely many results
+be indexed by any set, because an execution can have infinitely many classes
 and staging feeds them back as a programme. Every result below holds for any
 index set. A clause with no literal, such as $[\sy d]$ for a term $\sy d$ or
-the empty clause $[\,]$, takes part in no link.
+the empty clause $[\,]$, takes part in no link. We use the letters $P$, $Q$,
+$R$ for plain programmes and $X$, $Y$, $W$ for programmes.
+
+A programme $X$ is \emph{free of} a set of symbols $A$ when no obligation of
+$X$ is a literal with its symbol in $A$. By the representation invariant and
+\textup{(W1)}, no label and no value of $X$ is then a literal on $A$. Values,
+labels and obligations are terms or literals; signs occur only at the head
+of a literal, so the symbol of a literal is the one at its head, and the
+symbols inside its argument belong to a term.
 
 \subsection{Interactions}\label{sec:interactions}
 
+\begin{definition}[Requirement]\label{def:requirement}
+For a set $O$ of items and a set $A$ of symbols, the \emph{required}
+literals are
+\[
+  \Req(O) := \{ \ell : \ell \dual o \text{ for some literal } o \in O \},
+  \qquad
+  \Req_A(O) := \{ \ell \in \Req(O) : \sym(\ell) \in A \}.
+\]
+\end{definition}
+
+Three properties are used throughout. $\Req(O \cup O') = \Req(O) \cup
+\Req(O')$. A renaming of a required literal is required. And a literal of
+which an instance is required is required: if $\theta(\ell) \dual o$, then
+$\ell \dual o$ (Fact~\ref{fact:descent}).
+
 \begin{definition}[Interactions]\label{def:interaction}
-An \emph{interaction} over a programme $P$ is a pair of lists, its
-\emph{instances}, which are indices of $P$, and its \emph{links}:
-\[
-  \delta = (i_1, \dots, i_k \,;\, \lambda_1, \dots, \lambda_n).
-\]
-Instance $v$ is a copy of the clause $P_{i_v}$ whose variables are renamed
-apart, $x \mapsto x_v$. An \emph{occurrence} $o = (v, p)$ is position $p$ of
-instance $v$, and a link $\lambda = \{o, o'\}$ joins two occurrences, written
-$o \,\text{---}\, o'$. The occurrences, their items, and the occurrences on a
-link are
+An \emph{interaction} $\Gamma$ over a programme $X$ consists of a finite
+nonempty set $V$ of \emph{instances}, an object $x_v$ of $X$ at each instance
+$v$, and a set of \emph{links}. An \emph{occurrence} $o = (v, r)$ is a
+position $r$ of $p(x_v)$; its \emph{value} $e_o$ is the value of $p(x_v)$ at
+$r$ with the variables renamed apart, $y \mapsto y_v$, and its \emph{label}
+$\ell_o$ is the label of $p(x_v)$ at $r$. A link $\{o, o'\}$ is a set of two
+distinct occurrences, written $o \,\text{---}\, o'$, and distinct links are
+disjoint. The occurrences, and the linked ones, are
 \begin{leftdisplay}
-\occ(\delta) &:= \{ (v, p) : 1 \le v \le k,\ 1 \le p \le |P_{i_v}| \},\\
-e_{(v, p)} &:= \text{the item at position } p \text{ of } P_{i_v},
-  \text{ renamed by } x \mapsto x_v,\\
-\linked(\delta) &:= \lambda_1 \cup \dots \cup \lambda_n.
+\occ(\Gamma) &:= \{ (v, r) : v \in V,\ r \text{ a position of } p(x_v) \},\\
+\linked(\Gamma) &:= \text{the union of the links}.
 \end{leftdisplay}
-An occurrence not in $\linked(\delta)$ is \emph{unlinked}, and so is its
-item. For a set of symbols $A$, the interaction is \emph{admissible on $A$}
-when it satisfies
+An occurrence not in $\linked(\Gamma)$ is \emph{unlinked}. A link
+$o \,\text{---}\, o'$ between literals $f^s(t)$ and $f^{\bar s}(u)$ gives the
+equation $t \eqd u$, and $E(\Gamma)$ is the set of these equations. For a set
+of symbols $A$ and a set of items $O$, an occurrence $o$ is \emph{required}
+on $A$ relative to $O$ when $\ell_o \in \Req_A(O)$, and $\Gamma$ is
 \begin{leftdisplay}
-&\cond{nonempty} && k \ge 1, \quad \linked(\delta) \subseteq \occ(\delta),\\
-&\cond{complementary} && e_o \dual e_{o'}, \quad \sym(e_o) \in A
-  \qquad (o \,\text{---}\, o' \text{ a link}),\\
-&\cond{disjoint} && |\lambda_i| = 2 \text{ for every } i,\\
-& && \lambda_i \cap \lambda_j = \emptyset \text{ for } i \ne j,\\
-&\cond{connected} && \text{every instance is reached from instance } 1
-  \text{ by links}.
+&\cond{admissible} \text{ on } A
+  && \ell_o \dual \ell_{o'},\ \sym(\ell_o) \in A
+  \quad (o \,\text{---}\, o' \text{ a link}),\\
+&\cond{connected} && \text{every two instances are joined by a path of
+  links},\\
+&\cond{solvable} && E(\Gamma) \text{ has a unifier},\\
+&\cond{complete} \text{ relative to } O
+  && \text{every occurrence required on } A \text{ relative to } O
+  \text{ is linked}.
 \end{leftdisplay}
-Loops, links between two positions of one instance, and parallel links are
-allowed. Two interactions over $P$ are \emph{isomorphic}, $\delta \cong
-\delta'$, when a bijection $\pi$ of their instances keeps indices and carries
-the links of $\delta$ onto those of $\delta'$, positions included:
-\[
-  i'_{\pi(v)} = i_v, \qquad
-  (v, p) \,\text{---}\, (w, p') \;\longmapsto\;
-  (\pi(v), p) \,\text{---}\, (\pi(w), p').
-\]
-A \emph{class} is an isomorphism class $[\delta]$ of interactions.
+$\Gamma$ is \emph{accepted} on $A$ relative to $O$ when it has all four
+properties. Loops, links between two positions of one instance, and parallel
+links are allowed.
 \end{definition}
 
-An isomorphism may exchange two instances of one clause, but never two
-positions of a clause, and equal clauses at two indices of $P$ stay distinct.
-Execution counts classes in this sense; the results on witness symmetry
-depend on it (Section~\ref{sec:mechanisms}). Interactions are ES2022's
-diagrams with disjoint links; Appendix~\ref{app:correspondence} explains why
-the sources' diagrams must be read so. In running text, $C \lk{f} D$ is an
-interaction with one link, on the symbol $f$, between an instance of $C$ and
-one of $D$.
+By \textup{(W1)}, the value at an occurrence whose label is $f^s(t')$ is a
+literal $f^s(t)$, so each link of an admissible interaction gives an
+equation. Links and requirement read labels and obligations, and equations
+read values. Lean reads links on values; for solvable interactions the two
+readings agree, since complementary values have complementary labels
+(Fact~\ref{fact:descent}), and a link between complementary labels whose
+values are not complementary gives an equation with no solution
+(\lean{EnrichedLabels.accepted\_iff},
+\lean{EnrichedObject.admissible\_labels\_iff}).
 
-\begin{definition}[Solvability and resolvent]\label{def:solvable}
-A link between the literals $f^s(t)$ at $(v, p)$ and $f^{\bar s}(u)$ at
-$(w, p')$ gives the equation $t_v \eqd u_w$ between the arguments renamed
-apart; $E(\delta)$ is the set of these equations. The interaction is
-\emph{solvable} when $E(\delta)$ has a unifier. It then has a
-\emph{principal} (most general) unifier $\theta_\delta$, unique up to
-renaming. The \emph{value} of an unlinked occurrence $o$ is
-$\theta_\delta(e_o)$, and the \emph{resolvent} of $\delta$ is the clause of
-these values, by instance and then by position:
+\begin{definition}[Residuals]\label{def:solvable}
+Let $\Gamma$ be solvable, and fix a principal unifier $\theta_\Gamma$ of
+$E(\Gamma)$. The \emph{residual} of $\Gamma$ is the labelled clause of its
+unlinked occurrences, each value under $\theta_\Gamma$ and each label
+unchanged, and its \emph{plain residual} $r(\Gamma)$ is the clause of these
+values, with the instances in a fixed order and each by position:
 \[
-  r(\delta) := \bigl[\, \theta_\delta(e_o) \,\bigr]_{o \in \occ(\delta),\;
-  o \notin \linked(\delta)}.
+  \res(\Gamma) := \bigl(\, (\theta_\Gamma(e_o) \mid \ell_o) \,\bigr)_{o \in
+  \occ(\Gamma) \setminus \linked(\Gamma)}, \qquad
+  r(\Gamma) := \bigl[\, \theta_\Gamma(e_o) \,\bigr]_{o \in \occ(\Gamma)
+  \setminus \linked(\Gamma)}.
 \]
 \end{definition}
 
-The resolvent is defined up to renaming of its variables, and it depends on
-the order of the instances: isomorphic solvable interactions have resolvents
-that are \emph{variants} of each other, $C \var D$, equal up to a renaming
-and a permutation (\leanref{F7}). A solvable interaction with no unlinked
-occurrence has the resolvent $[\,]$. The library computes principal unifiers
-with a unifier proved total and principal in Lean \cite{TSRepo}.
+The residual satisfies \textup{(W1)}: a value under a substitution is still
+an instance of its label. Another choice of $\theta_\Gamma$ changes the
+residual into a variant (Lemma~\ref{lem:principal-unique}), and another
+order of the instances permutes the plain residual. A solvable interaction
+with no unlinked occurrence has the residual $[\,]$.
 
-\subsection{Completion and execution}\label{sec:completion}
-
-Resolution keeps every admissible solvable interaction. Stellar resolution
-keeps only those that are complete in a sense the sources call saturation.
-We treat the completion as a parameter: it says which literals an
-interaction must link.
-
-\begin{definition}[Completion]\label{def:completion}
-On a set of symbols $A$, \emph{closure} ($\cl$) and \emph{structural
-maximality} ($\sm$) \emph{require} the literals
+\begin{definition}[Isomorphisms]\label{def:iso}
+An \emph{isomorphism} $(\phi, g) \colon \Gamma \to \Gamma'$ of interactions
+over $X$ is a bijection $\phi$ from the instances of $\Gamma$ to those of
+$\Gamma'$ with a morphism $g_v \colon x_v \to x'_{\phi(v)}$ of $X$ at each
+instance $v$, such that the \emph{occurrence map}
 \[
-  \Req^{\cl}_A(P) := \{ \ell : \sym(\ell) \in A \}, \qquad
-  \Req^{\sm}_A(P) := \{ \ell : \sym(\ell) \in A,\ \ell \dual P \}.
+  (v, r) \longmapsto (\phi(v), p(g_v)(r))
 \]
-For a completion $\gamma \in \{\cl, \sm\}$, an interaction $\delta$ over $P$,
-admissible on $A$, is \emph{complete} when it links every occurrence of a
-required literal, and \emph{accepted} when it is also solvable:
-\begin{leftdisplay}
-\delta \text{ complete for } \gamma
-  &\iff \{ o \in \occ(\delta) : e_o \in \Req^\gamma_A(P) \} \subseteq
-  \linked(\delta),\\
-\delta \in \Acc^\gamma_A(P) &\iff \delta \text{ admissible on } A,
-  \text{ solvable and complete for } \gamma.
-\end{leftdisplay}
+carries the links of $\Gamma$ onto those of $\Gamma'$. Isomorphisms compose
+by $(\phi', g') \circ (\phi, g) := (\phi' \phi, (g'_{\phi(v)} g_v)_v)$. A
+\emph{class} is an isomorphism class of interactions.
 \end{definition}
 
-Closure is the saturation of Maestracci's thesis \cite[p.~126 and
-Def.~431, p.~128]{Maestracci2025}. On all symbols it keeps the interactions
-whose resolvents have no literal, as Girard's normal forms do
-(Section~\ref{sec:explicit-forms}). Structural maximality is ES2022's
-saturation, by the next fact. Closure's requirement depends only on symbols;
-that of structural maximality depends on the whole programme, through
-$\ell \dual P$. Section~\ref{sec:loss} shows what each dependence costs under
-staging. Since $\Req^{\sm}_A(P) \subseteq \Req^{\cl}_A(P)$, every interaction
-accepted under closure is accepted under structural maximality,
-$\Acc^{\cl}_A(P) \subseteq \Acc^{\sm}_A(P)$ (Remark~\ref{rem:mll}).
+The occurrence map of a composite is the composite of the occurrence maps,
+since $p$ is a functor. For a plain programme every $g_v$ is an identity, so
+an isomorphism keeps the index of each instance and the positions of its
+items:
+\[
+  x'_{\phi(v)} = x_v, \qquad
+  (v, r) \,\text{---}\, (w, r') \;\longmapsto\;
+  (\phi(v), r) \,\text{---}\, (\phi(w), r').
+\]
+It may exchange two instances of one clause, but never two positions of a
+clause, and equal clauses at two indices of $P$ stay distinct. The classes of
+plain programmes are counted in this sense; the results on witness symmetry
+depend on it (Section~\ref{sec:mechanisms}). With nontrivial groups, an
+isomorphism may also move positions, through the groups. Interactions over
+plain programmes are ES2022's diagrams with disjoint links;
+Appendix~\ref{app:correspondence} explains why the sources' diagrams must be
+read so. In running text, $C \lk{f} D$ is an interaction with one link, on
+the symbol $f$, between an instance of $C$ and one of $D$.
+
+\begin{definition}[Closure and structural maximality]\label{def:completion}
+Executing a programme $X$ on $A$ under \emph{structural maximality} ($\sm$)
+accepts interactions relative to $\ob(X)$. Under \emph{closure} ($\cl$) it
+accepts them relative to the obligations of
+\[
+  X^{\cl} := X \text{ with the obligations }
+  \ob(X) \cup \{ f^s(x) : f \in \Sym,\ s \in \{+, -\} \}.
+\]
+We call the two \emph{completions}, write $X^{\sm} := X$, and for a
+completion $\gamma$ we say that an interaction is accepted on $A$ for
+$\gamma$ when it is accepted on $A$ relative to $\ob(X^\gamma)$.
+\end{definition}
+
+Every literal $f^s(t)$ has the partner $f^{\bar s}(x)$, so under closure
+every literal whose symbol lies in $A$ is required. For a plain programme
+$P$ under structural maximality, a literal on $A$ is required exactly when it
+has a partner in $P$:
+\[
+  \Req_A(\ob(P^{\cl})) = \{ \ell : \sym(\ell) \in A \}, \qquad
+  \Req_A(\ob(P)) = \{ \ell : \sym(\ell) \in A,\ \ell \dual P \}.
+\]
+So every interaction accepted under closure is accepted under structural
+maximality (Remark~\ref{rem:mll}). Closure is the saturation of Maestracci's
+thesis \cite[p.~126 and Def.~431, p.~128]{Maestracci2025}. On all symbols it
+keeps the interactions whose residuals have no literal, as Girard's normal
+forms do (Section~\ref{sec:explicit-forms}). Structural maximality is
+ES2022's saturation, by the next fact. Closure's requirement depends only on
+symbols; that of structural maximality depends on the whole programme,
+through $\ell \dual P$. Section~\ref{sec:loss} shows what each dependence
+costs when a programme is executed in stages and its plain residuals are fed
+back.
+
+\begin{proposition}\label{prop:embedding}
+For a plain programme $P$ and a set of symbols $A$, the interactions accepted
+on $A$ relative to $\ob(P)$ are the admissible, connected and solvable
+interactions over $P$ that link every occurrence of a literal on $A$ with a
+partner in $P$. The label at each unlinked occurrence of a residual is the
+item of $P$ there, and the plain residual is the list of values. This agrees
+with the library's execution of plain programmes, class by class and with
+plain residuals that are variants, and with combination.
+\end{proposition}
+% status: Lean EnrichedObject.embedding, EnrichedObject.embedding_union,
+% EnrichedObject.accepted_embed, EnrichedObject.complete_embed,
+% EnrichedObject.embedClass, EnrichedObject.embedClassInv,
+% EnrichedObject.resolvent_embedClass, EnrichedObject.residual_embed_values,
+% EnrichedObject.residual_embed_labels, at main 5614c167
+
+\begin{leanline}
+\leanref{F45}, for every plain programme: \lean{EnrichedObject.embedding},
+\lean{EnrichedObject.embedding\_union},
+\lean{EnrichedObject.accepted\_embed},
+\lean{EnrichedObject.residual\_embed\_labels}.
+\end{leanline}
+
+\begin{proof}
+The first two sentences restate Definitions~\ref{def:interaction}
+and~\ref{def:completion} for a plain programme: links compare labels, which
+are the items of $P$; equations compare values, which are the same items;
+and the obligations are the items of $P$. The library defines the execution
+of plain programmes separately, with the completion as a parameter, and
+proves in Lean that it agrees with the execution of $P$ read as a programme
+with labels and obligations.
+\end{proof}
 
 \begin{fact}[Structural maximality is maximality]\label{fact:maximality}
 ES2022 orders diagrams by extension: ``$\delta \sqsubseteq \delta'$ if there
 exists an isomorphism $\phi$ from a graph $H \subseteq G_{\delta'}$ to
 $G_\delta$ such that $\delta = \delta' \circ \phi$. A maximal $A$-diagram
 w.r.t.\ $\sqsubseteq$ is called saturated'' \cite[Def.~2.19,
-p.~13]{EngSeiller2022}. For an interaction $\delta$ admissible on $A$,
+p.~13]{EngSeiller2022}. For a plain programme $P$ and an interaction
+$\delta$ over $P$, admissible on $A$,
 \[
   \delta \text{ complete for } \sm \text{ on } A \iff
   \text{no interaction admissible on } A \text{ extends } \delta
@@ -277,9 +488,9 @@ p.~13]{EngSeiller2022}. For an interaction $\delta$ admissible on $A$,
 \]
 where an extension adds instances and links.
 \end{fact}
-% status: Lean Interaction.complete_maximal_iff; in ES2022's words
-% ES2022.Diagram.saturated_iff_complete and
-% ES2022.Diagram.saturated_iff_not_strictlyExtends (F32)
+% status: Lean Interaction.complete_maximal_iff,
+% ES2022.Diagram.saturated_iff_complete,
+% ES2022.Diagram.saturated_iff_not_strictlyExtends, at main 5614c167
 \begin{leanline}
 \leanref{F32}: \lean{Interaction.complete\_maximal\_iff}; in ES2022's words,
 \lean{ES2022.Diagram.saturated\_iff\_complete},
@@ -299,168 +510,14 @@ clauses of the programme, before and independently of solvability. This is
 the source of the mechanism we call instantiation
 (Section~\ref{sec:mechanisms}).
 
-\begin{definition}[Execution]\label{def:execution}
-The \emph{classes} of $P$ on $A$ for $\gamma$, and the \emph{execution} of
-$P$ on $A$ for $\gamma$, are
-\[
-  \Cl^\gamma_A(P) := \Acc^\gamma_A(P) / {\cong}, \qquad
-  \ex{P}^\gamma_A := (r_\kappa)_{\kappa \in \Cl^\gamma_A(P)},
-\]
-where $r_\kappa$ is the resolvent of a representative of $\kappa$ that the
-execution fixes, with its variables renamed apart. We use two presentations.
-\begin{enumerate}
-\item \emph{As a programme}, indexed by the classes: one clause for each
-  class, its resolvent. Staging feeds an execution back in this form.
-\item \emph{As a set of resolvents}, $\{ r_\kappa : \kappa \in
-  \Cl^\gamma_A(P) \}$, each compared up to variants.
-\end{enumerate}
-We leave out $A$ when it is $\Sym$, and $\gamma$ when a statement holds for
-both completions or a section fixes one. A single symbol $f$ stands for the
-set $\{f\}$ where a set of symbols is expected, as in $\ex{P}_{\sy c}$.
-\end{definition}
-
-The resolvent of a class does not depend on its representative, up to
-variants (\leanref{F7}). Under structural maximality on all symbols, this is
-ES2022's execution, the actualisations of the correct saturated diagrams
-\cite[Def.~2.27]{EngSeiller2022}; the library proves the two in bijection
-(Appendix~\ref{app:correspondence}).
-
-We draw an interaction in words: its clauses, with two linked literals joined
-by a dash marked with their symbol, as in
-$[\sy c^+(x), \sy d(x)] \lk{\sy c} [\sy c^-(\sy a)]$.
-Figure~\ref{fig:two-classes} shows how the figures draw one.
-
-\begin{example}[A first execution]\label{ex:first-execution}
-Here $\sy c$ and $\sy e$ are symbols used in literals, $\sy d$ is a symbol
-used in terms, and $\sy a$, $\sy b$ are constants. Let
-\[
-  P := [\sy c^+(x), \sy d(x)] + [\sy c^-(\sy a)].
-\]
-Each clause has one literal, so in an admissible interaction each instance
-lies on at most one link, and there are three interactions up to
-isomorphism:
-\begin{center}
-\begin{tabularx}{\textwidth}{@{}ll>{\raggedright\arraybackslash}X@{}}
-\toprule
-Interaction & Solvable & Complete, for either completion on $\sy c$ \\
-\midrule
-$[\sy c^+(x), \sy d(x)]$ alone & yes & no: $\sy c^+(x)$ is required and
-  unlinked \\
-$[\sy c^-(\sy a)]$ alone & yes & no: $\sy c^-(\sy a)$ is required and
-  unlinked \\
-$[\sy c^+(x), \sy d(x)] \lk{\sy c} [\sy c^-(\sy a)]$ & yes, by
-  $x \mapsto \sy a$ & yes: its unlinked item $\sy d(x)$ is a term \\
-\bottomrule
-\end{tabularx}
-\end{center}
-So, for either completion,
-\begin{leftdisplay}
-\ex{P} &= [\sy d(\sy a)],\\
-\ex{P + [\sy c^-(\sy b)]} &= [\sy d(\sy a)] + [\sy d(\sy b)],\\
-\ex{[\sy c^+(x), \sy e^+(x)] + [\sy c^-(\sy a)] + [\sy e^-(\sy b)]} &= 0.
-\end{leftdisplay}
-In the second, the clause $[\sy c^+(x), \sy d(x)]$ is used twice, in two
-classes: adding $[\sy c^-(\sy b)]$ adds the class
-$[\sy c^+(x), \sy d(x)] \lk{\sy c} [\sy c^-(\sy b)]$
-(Figure~\ref{fig:two-classes}). In the third, an accepted interaction
-must link both literals of the first clause, since each is required, and
-$[\sy e^-(\sy b)] \lk{\sy e} [\sy c^+(x), \sy e^+(x)] \lk{\sy c}
-[\sy c^-(\sy a)]$ needs $x \mapsto \sy a$ and $x \mapsto \sy b$. Finally,
-$[\sy c^+]$ with two instances of $[\sy c^-]$ linked to its one occurrence is
-not admissible: links are disjoint.
-\end{example}
-
-\begin{figure}[tbp]
-\centering
-\begin{tikzpicture}[node distance=9mm]
-\foreach \cst/\y in {a/0mm, b/-19mm} {
-  \node[ts star=2, anchor=west] (s1\cst) at (0,\y)
-    {$\sy c^+(x)$\nodepart{two}$\sy d(x)$};
-  \node[ts star, right=of s1\cst] (s2\cst) {$\sy c^-(\sy\cst)$};
-  \draw[ts link] (s1\cst.one south) to[bend right=40]
-    node[ts colour, below] {$\sy c$} (s2\cst.south);
-  \node[ts note, anchor=west] at ($(s2\cst.east)+(8mm,0)$)
-    {principal unifier $x \mapsto \sy\cst$, resolvent $[\sy d(\sy\cst)]$};
-}
-\end{tikzpicture}
-\caption{The two classes of
-$[\sy c^+(x), \sy d(x)] + [\sy c^-(\sy a)] + [\sy c^-(\sy b)]$
-(Example~\ref{ex:first-execution}). An instance is drawn as a row of boxes,
-one for each item in the order of positions, and a link as an arc between two
-boxes, marked with its symbol. The first clause occurs in both classes; its
-box $\sy d(x)$ is the one unlinked occurrence.}
-\label{fig:two-classes}
-\end{figure}
-
-\begin{definition}[Two readings]\label{def:readings}
-Two programmes $P = (P_i)_{i \in I}$ and $Q = (Q_j)_{j \in J}$ have \emph{the
-same clauses}, or \emph{the same counts}, when
-\begin{leftdisplay}
-P \eqs Q &\iff \text{each } P_i \text{ is a variant of some } Q_j,
-  \text{ and each } Q_j \text{ of some } P_i,\\
-P \eqc Q &\iff Q_{\beta(i)} \var P_i \text{ for every } i \in I,
-  \text{ for some bijection } \beta \colon I \to J.
-\end{leftdisplay}
-An execution is a programme indexed by its classes, so
-$\ex{P}_A \eqs \ex{Q}_B$ says that the two executions have \emph{the same
-resolvents}, and $\ex{P}_A \eqc \ex{Q}_B$ that a bijection between their
-classes carries the resolvent of each class to a variant.
-\end{definition}
-
-These are ES2022's two ways of reading an execution (\leanref{F8}).
-ES2022's Definition~2.27 forms a set, while its p.~17 asks for indexed
-families (above); the thesis counts classes:
-``$\mathrm{AEx}([X, +c(X)] + [-c(X)]) = [X]$ but
-$\mathrm{AEx}([X, +c(X)] + [-c(X)] + [-c(X)]) = [X] + [X]$''
-\cite[\S52.3, p.~259]{Eng2023}. We state every result for the reading it
-covers. In examples, $\ex{P} = C_1 + \dots + C_n$ means
-$\ex{P} \eqc C_1 + \dots + C_n$: one class for each clause listed, with that
-clause as its resolvent; $\ex{P} = C_1 + C_2 + \cdots$ lists infinitely many,
-and $\ex{P} = 0$ means that $P$ has no class. Elsewhere, executions are
-compared only by $\eqs$ and $\eqc$.
-
-\begin{example}[Two readings]\label{ex:readings}
-For either completion, $[\sy c^+]$ is linked to either instance of
-$[\sy c^-]$, both with resolvent $[\,]$:
-\begin{leftdisplay}
-\ex{[\sy c^+] + [\sy c^-] + [\sy c^-]} &= [\,] + [\,],
-  & \ex{[\sy c^+] + [\sy c^-]} &= [\,].
-\end{leftdisplay}
-So the two executions have the same resolvents but not the same counts:
-\begin{leftdisplay}
-\ex{[\sy c^+] + [\sy c^-] + [\sy c^-]} &\eqs \ex{[\sy c^+] + [\sy c^-]},\\
-\ex{[\sy c^+] + [\sy c^-] + [\sy c^-]} &\neqc \ex{[\sy c^+] + [\sy c^-]}.
-\end{leftdisplay}
-The thesis's example above is of the same kind.
-\end{example}
-\begin{leanline}
-\lean{Examples.Three.listing}, \lean{Examples.Pair.oneClass}, for
-structural maximality; closure accepts the same interactions here, since
-every literal has a partner, \lean{EveryLiteralHasPartner.accepted\_iff}.
-\end{leanline}
-
-\begin{remark}[Finite means finitely many classes]\label{rem:finite}
-We say that an execution is \emph{finite} when it has finitely many classes.
-A finite set of resolvents is not enough for what follows: for both
-completions,
-\[
-  \ex{[\sy b^+(x), \sy b^-(x)]}_{\sy b} = [\,] + [\,] + \cdots
-  \qquad \text{(its cyclic covers)},
-\]
-infinitely many classes with the single resolvent $[\,]$ (\leanref{F9}).
-Every class is a cycle: each instance has both of its literals required,
-hence linked, and a connected multigraph in which every vertex has degree two
-is a cycle. This last step is by hand.
-\end{remark}
-
 \subsection{Three facts}\label{sec:facts}
 
 \begin{fact}[Staged unification]\label{fact:staged-unification}
 Let $E$ and $F$ be finite sets of equations, and $\theta$ a principal unifier
 of $E$.
 \begin{enumerate}
-\item Every unifier $\sigma$ of $E \cup F$ factors as $\sigma = \mu \circ
-  \theta$.
+\item Every unifier $\sigma$ of $E \cup F$ factors as
+  $\sigma = \theta' \circ \theta$.
 \item If $\rho$ is a principal unifier of $\theta(F)$, then $\rho \circ
   \theta$ is a principal unifier of $E \cup F$; and
   \[
@@ -470,7 +527,7 @@ of $E$.
 \end{fact}
 % status: Lean FiniteUnification.Principal.factor_append,
 % FiniteUnification.Principal.compose_append,
-% FiniteUnification.Principal.solvable_append_iff (F33)
+% FiniteUnification.Principal.solvable_append_iff, at main 5614c167
 \begin{leanline}
 \leanref{F33}: \lean{FiniteUnification.Principal.factor\_append},
 \lean{FiniteUnification.Principal.compose\_append},
@@ -485,18 +542,19 @@ E &= \{ x \eqd \sy f(y) \}, & F &= \{ y \eqd \sy a \},\\
   \sy f(\sy a),\ y \mapsto \sy a),
 \end{leftdisplay}
 and $\rho \circ \theta$ is a principal unifier of $E \cup F$.
-Sections~\ref{sec:closure} and~\ref{sec:maximality} use (2) to solve an
-interaction one block at a time, and (1) to cut a unifier into blocks.
+Sections~\ref{sec:compositionality} and~\ref{sec:loss} use (2) to solve an
+interaction one part at a time, and (1) to cut a unifier into parts.
 
 \begin{fact}[Covers]\label{fact:covers}
-For any set $A$ and either completion: if an interaction in $\Acc_A(P)$ has a
-link on a cycle, then $\ex{P}_A$ has infinitely many classes. Hence, when
-$\ex{P}_A$ is finite, every class is a tree: it has no cycle, no loop and no
-parallel links.
+Let $P$ be a plain programme, $A$ a set of symbols and $\gamma$ a completion.
+If an interaction accepted on $A$ for $\gamma$ has a link on a cycle, then
+infinitely many classes of interactions are accepted on $A$ for $\gamma$.
+Hence, when finitely many are, every accepted interaction is a tree: it has
+no cycle, no loop and no parallel links.
 \end{fact}
 % status: Lean Execution.not_finiteClasses_of_not_isBridge,
 % Execution.isTree_of_finiteClasses, Interaction.IsTree.not_loop,
-% Interaction.IsTree.not_parallel (F34), for every completion
+% Interaction.IsTree.not_parallel, at main 5614c167
 \begin{leanline}
 \leanref{F34}: \lean{Execution.not\_finiteClasses\_of\_not\_isBridge},
 \lean{Execution.isTree\_of\_finiteClasses},
@@ -508,27 +566,105 @@ which gives infinitely many classes. Without finiteness, accepted
 interactions need not be trees; cycles and parallel links occur throughout
 Section~\ref{sec:loss}.
 
-\begin{corollary}[Resolvents never link]\label{cor:exposed}
-Let $\delta, \delta' \in \Acc_A(P)$, with an unlinked literal $\ell$ of
-$\delta$ and an unlinked literal $\ell'$ of $\delta'$. Then
+\begin{corollary}[Residuals never link]\label{cor:exposed}
+Let $X$ be a programme, $O$ a set of items containing $\ob(X)$, and $\Gamma$,
+$\Gamma'$ interactions over $X$ accepted on $A$ relative to $O$, with an
+unlinked occurrence $o$ of $\Gamma$ and an unlinked occurrence $o'$ of
+$\Gamma'$ whose values are literals. Then
 \[
-  \theta_\delta(\ell) \dual \theta_{\delta'}(\ell') \implies
-  \sym(\ell) \notin A.
+  \theta_\Gamma(e_o) \dual \theta_{\Gamma'}(e_{o'}) \implies
+  \sym(e_o) \notin A.
 \]
 \end{corollary}
-% status: by hand, proof below (the structurally maximal case was checked
-% for the old text, record 7523996610)
+% status: by hand, proof in the paper
 
 \begin{proof}
-The proof is by hand. Under closure on $A$, every literal of $\delta$ whose
-symbol lies in $A$ is required, hence linked; so $\sym(\ell) \notin A$.
-Under structural maximality on $A$, suppose that $\theta_\delta(\ell) \dual
-\theta_{\delta'}(\ell')$ and $\sym(\ell) \in A$. Then $\ell \dual \ell'$ by
-Fact~\ref{fact:descent}. But $\ell'$ is a literal of $P$, up to renaming, so
-$\ell \dual P$ and $\ell$ is required; yet it is unlinked in the complete
-interaction $\delta$.
+We prove this by hand. Suppose $\theta_\Gamma(e_o) \dual
+\theta_{\Gamma'}(e_{o'})$ and $\sym(e_o) \in A$. By
+Fact~\ref{fact:descent}, $e_o \dual e_{o'}$. By \textup{(W1)}, $e_o$ and
+$e_{o'}$ are instances of the labels $\ell_o$ and $\ell_{o'}$, so
+$\ell_o \dual \ell_{o'}$, again by Fact~\ref{fact:descent}. The label
+$\ell_{o'}$ lies in $\ob(X) \subseteq O$ by the representation invariant. So
+$\ell_o \in \Req_A(O)$, and $o$ is required; yet it is unlinked in the
+complete interaction $\Gamma$.
 \end{proof}
 
-So the resolvents of an execution on $A$ cannot be linked to each other on
-$A$; under closure they contain no literal whose symbol lies in $A$ at all.
+So the residuals of the interactions accepted on $A$ cannot be linked to each
+other on $A$. Under closure they contain no literal whose symbol lies in $A$
+at all, since every such literal is required. For a plain programme under
+structural maximality, an unlinked literal on $A$ has no partner in the
+programme. Lemma~\ref{lem:inert} sharpens this.
 
+\subsection{Obligations in context}\label{sec:obligations-context}
+
+Obligations decide the requirement of every label, including the labels that
+a context brings. Two sets of obligations therefore behave alike in every
+context exactly when they require the same literals, among all literals and
+not only among the labels present.
+
+\begin{proposition}[Equivalent obligations]\label{prop:obligations-equivalent}
+Let $O$ and $O'$ be sets of items and $A$ a set of symbols. The following are
+equivalent.
+\begin{enumerate}
+\item $\Req_A(O) = \Req_A(O')$: the same literals on $A$ have a partner in
+  $O$ as in $O'$.
+\item For every set of items $O''$, every programme $Y$ and every interaction
+  $\Gamma$ over $Y$, $\Gamma$ is accepted on $A$ relative to $O \cup O''$
+  exactly when it is accepted on $A$ relative to $O' \cup O''$.
+\item For every literal $\ell$ on $A$, the interaction with one instance of
+  the clause $[\ell]$, labelled by itself, and no link is accepted on $A$
+  relative to $O \cup \{\ell\}$ exactly when it is accepted relative to
+  $O' \cup \{\ell\}$.
+\end{enumerate}
+Moreover, adding to $O$ an instance of one of its elements does not change
+$\Req_A(O)$, and replacing an element by a more general one, of which it is
+an instance, can only add required literals.
+\end{proposition}
+% status: by hand, proof in the paper
+
+\begin{proof}
+We prove this by hand. (1) implies (2): only completeness depends on the
+obligations, and $\Req_A(O \cup O'') = \Req_A(O) \cup \Req_A(O'')$, which is
+$\Req_A(O' \cup O'')$ by (1). (2) implies (3), taking $Y = [\ell]$ and
+$O'' = \{\ell\}$. (3) implies (1): no literal is complementary to itself, so
+$\ell \in \Req_A(O \cup \{\ell\})$ exactly when $\ell \in \Req_A(O)$; and the
+interaction of (3), with its one unlinked occurrence of label $\ell$, is
+accepted exactly when $\ell$ is not required. For the last sentence: if
+$\ell \dual \theta(o_0)$, then $\ell \dual o_0$ by Fact~\ref{fact:descent},
+so every partner of an instance of $o_0$ is a partner of $o_0$.
+\end{proof}
+
+\begin{corollary}[The obligations of closure]\label{cor:closure-obligations}
+On every set of symbols $A$, the obligations
+$\{ f^s(x) : f \in \Sym,\ s \in \{+, -\} \}$ of closure are equivalent to the
+set of all literals, and to $\{ f^+(x), f^-(x) : f \in A \}$: each requires
+every literal on $A$.
+\end{corollary}
+% status: by hand, proof in the paper
+
+\begin{proof}
+We prove this by hand. Every literal $f^s(t)$ with $f \in A$ has the partner
+$f^{\bar s}(x)$, which lies in each of the three sets; so each requires every
+literal on $A$, and Proposition~\ref{prop:obligations-equivalent} applies.
+\end{proof}
+
+A comparison that looks only at the labels present does not give this
+equivalence. Take the label $\sy a^+$ and the obligations $O = \emptyset$.
+Adding the label to the obligations changes the requirement of no label
+present, since $\sy a^+$ has no partner in $\{\sy a^+\}$. Now add a context
+with the label $\sy a^-$, whose obligations contain it. The obligations become
+$\{\sy a^-\}$ and $\{\sy a^+, \sy a^-\}$, and the context's occurrence
+$\sy a^-$ is unrequired relative to the first and required relative to the
+second. So a programme carries obligations, not a set of required labels: a
+set of required labels is relative to the labels present, and obligations
+fix the requirement in every extension. The representation invariant is
+what makes the obligations of a programme contain its labels.
+
+Obligations come from three places. A programme \emph{owns} its own,
+$\ob(X)$, its labels and its support; this gives structural maximality. An
+interface may \emph{impose} obligations, as composition along an interface
+does when it requires every literal on its symbols. And the completion rule
+may \emph{fix} them, as closure on $A$ requires every literal on $A$. An
+execution reads the union of the three; by
+Proposition~\ref{prop:obligations-equivalent}, only the literals they
+require matter.
