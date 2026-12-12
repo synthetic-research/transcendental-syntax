@@ -1,10 +1,11 @@
-"""Weighted execution Ex_A(S) by enumeration of interactions: the
-combinatorial side of the checker.
+"""The series of the weighted image mu(X_A) of a residual programme, by
+enumeration of interactions: the combinatorial side of the checker.
 
-A programme S = sum of w_i z^(n_i) C_i is given as a list of clauses
-(w_i, n_i, items_i).  Each position in the list is a clause label, and
-items_i is the fixed representative list of its configuration.  Two labels
-may carry the same configuration: they are still different clauses.
+A programme X with trivial groups, whose series is S = sum of w_i z^(n_i) C_i,
+is given as a list of clauses (w_i, n_i, items_i).  Each position in the
+list is an index, and items_i is the fixed representative list of its
+configuration.  Two indices may carry the same configuration: they are
+still different clauses.  Below, mu_A(S) is the series of mu(X_A).
 
 This side shares only terms.py (unification and the canonical form) with
 the algebra side, tsalg.py.  It never forms products of configurations,
@@ -36,16 +37,16 @@ def renamed_apart(items, j):
     return [rename(item, lambda v: (j, v)) for item in items]
 
 
-def same_clause_bijections(labels):
+def same_clause_bijections(indices):
     """The bijections g of the instances 0, ..., k-1 that keep the clause:
-    labels[g[j]] == labels[j]."""
+    indices[g[j]] == indices[j]."""
     blocks = {}
-    for j, label in enumerate(labels):
-        blocks.setdefault(label, []).append(j)
+    for j, index in enumerate(indices):
+        blocks.setdefault(index, []).append(j)
     blocks = list(blocks.values())
     result = []
     for images in product(*[permutations(block) for block in blocks]):
-        g = [None] * len(labels)
+        g = [None] * len(indices)
         for block, image in zip(blocks, images):
             for j, gj in zip(block, image):
                 g[j] = gj
@@ -68,8 +69,8 @@ def is_connected(k, matching):
     return len(reached) == k
 
 
-def execution(A, clauses, N, symmetry_factor=True):
-    """Ex_A(S) up to degree N, as {(degree, residual): coefficient}, with counts.
+def weighted_image(A, clauses, N, groupoid_weights=True):
+    """mu_A(S) up to degree N, as {(degree, residual): coefficient}, with counts.
 
     An interaction is a list of instances (clauses, renamed apart) with a
     matching: disjoint pairs of occurrences (instance, position) holding
@@ -80,14 +81,14 @@ def execution(A, clauses, N, symmetry_factor=True):
     classes by applying every bijection of same-clause instances, which also
     counts Aut.  Each solvable class adds w z^deg / |Aut| R, where R is the
     residual: the unmatched occurrences with the principal unifier applied.
-    With symmetry_factor=False a class adds w z^deg R instead (for C8)."""
+    With groupoid_weights=False a class adds w z^deg R instead (for C8)."""
     A = set(A)
     result = {}
     counts = {'closed matchings': 0, 'classes': 0, 'solvable classes': 0,
               'solvable classes with |Aut| > 1': 0}
     for m in multiplicity_vectors([n for _, n, _ in clauses], N):
-        labels = [i for i, mi in enumerate(m) for _ in range(mi)]
-        instances = [renamed_apart(clauses[i][2], j) for j, i in enumerate(labels)]
+        indices = [i for i, mi in enumerate(m) for _ in range(mi)]
+        instances = [renamed_apart(clauses[i][2], j) for j, i in enumerate(indices)]
         plus, minus = {}, {}
         for j, items in enumerate(instances):
             for p, item in enumerate(items):
@@ -97,20 +98,20 @@ def execution(A, clauses, N, symmetry_factor=True):
         symbols = sorted(set(plus) | set(minus))
         if any(len(plus.get(f, [])) != len(minus.get(f, [])) for f in symbols):
             continue            # no matching is closed on A
-        if len(labels) > 1 and any(not any(item[0] == 'lit' and item[1] in A for item in items)
+        if len(indices) > 1 and any(not any(item[0] == 'lit' and item[1] in A for item in items)
                                    for items in instances):
             continue            # an instance with no literal on A is isolated
         weight = Fraction(1)
         for (w, _, _), mi in zip(clauses, m):
             weight *= Fraction(w) ** mi
         degree = sum(n * mi for (_, n, _), mi in zip(clauses, m))
-        group = same_clause_bijections(labels)
+        group = same_clause_bijections(indices)
         seen = set()
         for images in product(*[permutations(minus[f]) for f in symbols]):
             matching = frozenset(pq for f, image in zip(symbols, images)
                                  for pq in zip(plus[f], image))
             counts['closed matchings'] += 1
-            if matching in seen or not is_connected(len(labels), matching):
+            if matching in seen or not is_connected(len(indices), matching):
                 continue
             orbit, automorphisms = set(), 0
             for g in group:
@@ -132,7 +133,7 @@ def execution(A, clauses, N, symmetry_factor=True):
                                   for j, items in enumerate(instances)
                                   for p, item in enumerate(items)
                                   if (j, p) not in matched])
-            if symmetry_factor:
+            if groupoid_weights:
                 c = weight / automorphisms
             else:
                 c = weight

@@ -29,7 +29,7 @@ ORIGINAL = {'unify': terms.unify, 'canonical': terms.canonical,
             'times': alg.times, 'contract_once': alg.contract_once,
             'pi': alg.pi, 'log_one_plus': alg.log_one_plus,
             'renamed_apart': inter.renamed_apart, 'is_connected': inter.is_connected,
-            'execution': inter.execution}
+            'weighted_image': inter.weighted_image}
 
 
 # ------------------------------------------------------------ mutations
@@ -103,8 +103,8 @@ def contract_once_twice(A, C):
     return tuple((D, 2 * k) for D, k in ORIGINAL['contract_once'](A, C))
 
 
-def execution_plain(A, clauses, N, symmetry_factor=True):
-    return ORIGINAL['execution'](A, clauses, N, symmetry_factor=False)
+def weighted_image_plain(A, clauses, N, groupoid_weights=True):
+    return ORIGINAL['weighted_image'](A, clauses, N, groupoid_weights=False)
 
 
 def connected_without_loops(k, matching):
@@ -128,7 +128,7 @@ MUTATIONS = [
     ('algebra', 'X instead of log(1 + X)', [((alg, 'log_one_plus'), lambda X, N: dict(X))]),
     ('enumeration', 'instances not renamed apart',
      [((inter, 'renamed_apart'), lambda items, j: list(items))]),
-    ('enumeration', 'no 1/|Aut|', [((checks, 'execution'), execution_plain)]),
+    ('enumeration', 'no 1/|Aut|', [((checks, 'weighted_image'), weighted_image_plain)]),
     ('enumeration', 'disconnected interactions kept',
      [((inter, 'is_connected'), lambda k, matching: True)]),
     ('enumeration', 'pairs inside one instance forbidden',

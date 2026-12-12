@@ -1,13 +1,25 @@
 # Computed checks
 
-These scripts compute both sides of the main identities of *Execution in
-Transcendental Syntax as an Algebra of Contraction* on examples and random
-programmes, exactly, with rational coefficients. Appendix A of the paper
-describes them. They need Python 3 and its standard library only.
+These scripts compute both sides of the main identities of *Algebraic
+Execution in Transcendental Syntax* on examples and random programmes,
+exactly, with rational coefficients. Appendix A of the paper describes them.
+They need Python 3 and its standard library only. There are two groups:
 
-    python3 -I -B checks.py            every check
-    python3 -I -B checks.py C3 C7      only the named checks
-    python3 -I -B mutations.py         the mutation tests
+- the checks C0 to C8 compute under closure, on the algebra of
+  configurations, for closure programmes;
+- the checks L0 to L7, and the exact-conditions check, compute on labelled
+  configurations, relative to a set of obligations.
+
+Run them from this folder:
+
+    python3 -I -B checks.py                      the checks C0 to C8
+    python3 -I -B checks.py C3 C7                only the named checks
+    python3 -I -B labchecks.py                   the checks L0 to L7
+    python3 -I -B labchecks.py L4 L5             only the named checks
+    python3 -I -B reseed.py 1000 L4 L5 L7        the named checks among L1 to L7,
+                                                 with every seed increased by 1000
+    python3 -I -B conditions.py 2001 2002 2003   the exact-conditions check, once per seed
+    python3 -I -B mutations.py                   the mutation tests of C0 to C8
 
 The random generators have fixed seeds, so every run gives the same cases.
 
@@ -15,69 +27,199 @@ The random generators have fixed seeds, so every run gives the same cases.
 
 | file | contents |
 | --- | --- |
-| `terms.py` | the code both sides share: terms, literals and items; Robinson unification with the occurs check; the canonical form of configurations |
-| `tsalg.py` | the algebra side: the graded configuration algebra, the contraction operator, the closure projection, exponential and logarithm, expectation, hiding, the fusion bracket, the contraction flow, the augmentation |
-| `interactions.py` | the enumeration side: weighted execution, by listing interactions, sorting them into isomorphism classes and counting automorphisms by brute force |
-| `checks.py` | runs the checks C0 to C10 and prints a table; C9 and C10 test Section 10, the category of programmes and its types; it also holds the test-only code (a second unification algorithm, the brute-force canonical form, power series, determinants and graph walks) |
+| `terms.py` | the code that both sides share: terms, literals and items; Robinson unification with the occurs check; the canonical form of configurations |
+| `tsalg.py` | the algebra side under closure: the graded configuration algebra, the contraction operator, the closure projection, exponential and logarithm, expectation and execution, the fusion bracket, the contraction flow, the augmentation |
+| `interactions.py` | the enumeration side under closure: the series of the weighted image of a residual programme, by listing interactions, sorting them into isomorphism classes and counting automorphisms by brute force |
+| `checks.py` | runs the checks C0 to C8 and prints a table; it also holds the test-only code (a second unification algorithm, the brute-force canonical form, power series, determinants and graph walks) |
 | `mutations.py` | breaks one function at a time and records which of the checks C0 to C8 notice; a test of the checks, not part of them |
+| `labterms.py` | the code that both sides of the labelled checks share: labelled items and the canonical form of labelled configurations, complementarity and requirement |
+| `labalg.py` | the algebra side relative to obligations: contraction, the requirement projection, expectation and execution, on top of the series arithmetic of `tsalg.py` |
+| `labinter.py` | the enumeration side relative to obligations: programmes with trivial groups and their obligations, the weighted image, the residual programme |
+| `labchecks.py` | runs the checks L0 to L7 and prints a table |
+| `reseed.py` | runs some of the checks L1 to L7 with every seed increased by a given offset |
+| `conditions.py` | the exact-conditions check: the identities T1 to T6 on random pools of labels that need not lie in the obligations |
 
 `tsalg.py` and `interactions.py` do not import each other; each imports only
-`canonical`, `rename`, `substitute` and `unify` from `terms.py`.
+`canonical`, `rename`, `substitute` and `unify` from `terms.py`. Likewise
+`labalg.py` and `labinter.py` do not import each other, and `labinter.py`
+imports neither `tsalg.py` nor `labalg.py`. The test code of `labchecks.py`
+takes the second unification algorithm from `checks.py`.
 
 ## Reading of the definitions
 
 - `f^s` is `f^s(nil)`, and `f(t)` is the pair `(f, t)`.
 - A pair is unordered: one occurrence holds `f^+(t)`, the other `f^-(u)`,
-  with `f` in `A`. Inside a configuration the variables are shared: the two
-  ends of a pair are not renamed apart.
+  with `f` in the selection. Inside a configuration the variables are
+  shared: the two ends of a pair are not renamed apart.
 - Isomorphisms of interactions are bijections between instances of the same
-  clause that keep positions and pairs. Pairs inside one instance are
+  index that keep positions and links. Links inside one instance are
   allowed.
 - The canonical form puts each connected factor in its least serialisation
   over all orders of its items, with variables numbered in order of first
   appearance, and sorts the factors.
+- A labelled item `(e | e')` has a value `e` and a label `e'`. Links are
+  formed on values, and requirement is read on labels: an occurrence is
+  required on `B` relative to `O` when its label is a literal on `B`
+  complementary to an element of `O`. Each label is put in its own
+  canonical form and its variables are frozen into constants, so that the
+  canonical form renames the values jointly and each label on its own.
+- The programmes of the enumeration side have trivial groups; their
+  obligations are their labels and a support. A residual programme, whose
+  clauses have the groups `Aut`, is listed with trivial groups and the
+  weights `w / |Aut|`, which gives the same series (the presentation
+  corollary of the paper).
 
-## Recorded run
+## Runs
 
-Every check passes. The run below, of these files with Python 3.14.0,
-took 588 s. The degree is the largest power of z compared; "at 1" means
-values at z = 1.
+Every table below comes from a run of the files in this folder as they
+stand, with Python 3.14.0. The degree is the largest power of z compared.
+
+### C0 to C8
+
+Every check passes; the run took 525.7 s.
 
 | check | what | result | degrees | cases | seconds | note |
 | --- | --- | --- | --- | --- | --- | --- |
-| C0a | canonical form = least serialisation (brute force) | pass | - | 400 short lists, 13418 pairs, 300 long lists | 0.4 |  |
+| C0a | canonical form = least serialisation (brute force) | pass | - | 400 short lists, 13418 pairs, 300 long lists | 0.5 |  |
 | C0b | unification = second algorithm, up to renaming | pass | - | 3000 lists (545 solvable) | 0.0 |  |
-| C1 | small examples: H = Ex = hand value | pass | z^1..z^6 | 7 | 0.0 |  |
-| C2 | hiding twice, S = X | pass | z^1..z^10 | 3 | 3.8 | all three = closed form |
-| C2 | same, by enumeration (5 Ex = H) | pass | z^1..z^8 | 5 | 0.3 |  |
-| C2 | hiding twice, S = X + 1/3 z [b+, b-] | pass | z^1..z^10 | 3 | 5.6 | all three = closed form |
-| C2 | same, by enumeration (5 Ex = H) | pass | z^1..z^8 | 5 | 2.8 |  |
-| C3a | H = Ex, hand-picked cases | pass | z^1..z^6 | 12 | 0.5 |  |
-| C3b | H = Ex, random: 2-3 clauses of 1-3 items | pass | z^1..z^6 | 600 (263 nontrivial, 138 with a nontrivial automorphism) | 21.8 |  |
-| C3b | H = Ex, random: 3 clauses of 3 items | pass | z^1..z^6 | 150 (75 nontrivial, 45 with a nontrivial automorphism) | 94.2 |  |
-| C4a | H_B H_A (S) = H_{A u B}(S) | pass | z^1..z^5 | 294 (72 disjoint, 42 equal, 144 nested, 36 overlapping; 157 nontrivial, 99 at both stages) | 40.4 |  |
-| C4b | H_B(H_A(S) + T) = H_{A u B}(S + T), T A-free | pass | z^1..z^5 | 294 (72 disjoint, 42 equal, 144 nested, 36 overlapping; 203 nontrivial, 161 at both stages) | 120.3 |  |
-| C4c | counterexample when T has an A-literal | pass | z^1..z^5 | 1 shown; random: fails 15/37 | 4.1 | identity fails, as it should |
+| C1 | small examples: S_A = mu = hand value | pass | z^1..z^6 | 7 | 0.1 |  |
+| C2 | executing twice, S = X | pass | z^1..z^10 | 3 | 5.1 | all three = closed form |
+| C2 | same, by enumeration (5 mu = S_A) | pass | z^1..z^8 | 5 | 0.4 |  |
+| C2 | executing twice, S = X + 1/3 z [b+, b-] | pass | z^1..z^10 | 3 | 7.3 | all three = closed form |
+| C2 | same, by enumeration (5 mu = S_A) | pass | z^1..z^8 | 5 | 3.9 |  |
+| C3a | S_A = mu, hand-picked cases | pass | z^1..z^6 | 12 | 1.0 |  |
+| C3b | S_A = mu, random: 2-3 clauses of 1-3 items | pass | z^1..z^6 | 600 (263 nontrivial, 138 with \|Aut\| > 1) | 32.8 |  |
+| C3b | S_A = mu, random: 3 clauses of 3 items | pass | z^1..z^6 | 150 (75 nontrivial, 45 with \|Aut\| > 1) | 135.9 |  |
+| C4a | (S_A)_B = S_{A u B} | pass | z^1..z^5 | 294 (72 disjoint, 42 equal, 144 nested, 36 overlapping; 157 nontrivial, 99 at both stages) | 47.3 |  |
+| C4b | (S_A + T)_B = (S + T)_{A u B}, T A-free | pass | z^1..z^5 | 294 (72 disjoint, 42 equal, 144 nested, 36 overlapping; 203 nontrivial, 161 at both stages) | 142.0 |  |
+| C4c | counterexample when T has an A-literal | pass | z^1..z^5 | 1 shown; random: fails 15/37 | 4.2 | identity fails, as it should |
 | C5 | D_A D_B = D_B D_A (any A, B) | pass | elements of degree 1, N = 3 | 150 (106 nonzero) | 0.1 |  |
 | C5 | pi_A D_B = D_B pi_A (A, B disjoint) | pass | elements of degree 1, N = 3 | 150 (145 nonzero) | 0.1 |  |
 | C5 | D_A(F G) = D_A(F) G (G A-free) | pass | elements of degree 1, N = 3 | 150 (132 nonzero) | 0.3 |  |
-| C5 | second-order identity for D_A | pass | elements of degree 1, N = 3 | 150 (145 nonzero) | 1.1 |  |
-| C5 | {F, GH}_A = {F, G}_A H + G {F, H}_A | pass | elements of degree 1, N = 3 | 150 (140 nonzero) | 1.1 |  |
+| C5 | second-order identity for D_A | pass | elements of degree 1, N = 3 | 150 (145 nonzero) | 1.0 |  |
+| C5 | {F, GH}_A = {F, G}_A H + G {F, H}_A | pass | elements of degree 1, N = 3 | 150 (140 nonzero) | 1.2 |  |
 | C5 | D_A [ ] = 0 | pass | - | 7 | 0.0 |  |
-| C6 | flow: pi_A(sum W_k) = H_A(S) | pass | z^1..z^5 | 162 (130 with fusion) | 10.5 |  |
-| C7a | two graphs: [ ] = -log det(1 - z^2 F_c G_c) | pass | z^1..z^6 | 1 | 19.6 |  |
+| C6 | flow: pi_A(sum Psi_k) = S_A | pass | z^1..z^5 | 162 (130 with fusion) | 11.0 |  |
+| C7a | two graphs: [ ] = -log det(1 - z^2 F_c G_c) | pass | z^1..z^6 | 1 | 20.2 |  |
 | C7a | two graphs: rest = alternating walks | pass | z^1..z^6 | 8 configurations | 0.0 |  |
-| C7a | two graphs: H = Ex | pass | z^1..z^6 | 1 | 0.1 |  |
-| C7b | three graphs, both orders (9 identities) | pass | z^1..z^6 | 9 | 117.3 |  |
-| C8 | Ex(split labels) = Ex(merged clause) | pass | z^1..z^5 | 62 | 3.4 |  |
+| C7a | two graphs: S_A = mu | pass | z^1..z^6 | 1 | 0.1 |  |
+| C7b | three graphs, both orders (9 identities) | pass | z^1..z^6 | 9 | 108.0 |  |
+| C8 | mu(split indices) = mu(merged clause) | pass | z^1..z^5 | 62 | 3.3 |  |
 | C8 | plain class counts break presentation invariance | pass | z^1..z^5 | 2 shown; random: 11/60 differ | 0.0 | breaks, as it should |
-| C9 | identity laws: H = Ex = F relabelled | pass | z^1..z^4 | 60 (46 with literals on X, 46 on Y) | 2.7 | degree raised by the wires used |
-| C9 | H_b(S) = (cap on b1, b2) o split(S) | pass | z^1..z^6 | 40 | 13.8 | degree raised by the b+ literals |
-| C9 | zigzag: a path of four wires hides to one wire | pass | z^1..z^8 | 2 | 4.2 |  |
-| C9 | dimension: two wires joined at both ends | pass | z^1..z^10 | 1 | 1.1 | sum of z^2m / m |
-| C9 | associativity, random arguments | pass | z^1..z^5 | 150 (23 with a composite of 2 or more clauses) | 60.7 |  |
-| C9 | associativity, mostly unifiable arguments | pass | z^1..z^5 | 60 (45 with a composite of 3 or more clauses) | 30.8 |  |
-| C9 | (F' + G') o (F + G) = (F' o F) + (G' o G) | pass | z^1..z^5 | 25 (14 with a composite of 2 or more clauses) | 21.0 |  |
-| C10 | partitions: x_q o u_p = components of a forest, else a double cover | pass | z^1..z^6 | 30 pairs on up to 3 elements (11 with a cycle) | 5.1 |  |
-| C10 | constructor M and destructor N: N o M = id, M o N is not | pass | at 1 | 8 identities | 0.2 |  |
-| C10 | addresses: Q o P = id, P o Q is a projection | pass | at 1 | 2 | 0.6 |  |
+
+### Mutation tests
+
+Twelve changes to the code under closure, one at a time, each rerun on
+shortened versions of C0 to C8; every change is noticed. The run took
+320.0 s.
+
+| side | mutation | noticed by |
+| --- | --- | --- |
+| shared | unifier not most general | C0b, C3a, C4a, C4b, C5, C8 |
+| shared | no occurs check | C3a, C4 (crash: RecursionError), C5 (crash: RecursionError); C0 timed out after 90 s |
+| shared | canonical form blind to variable identity | C0a, C1, C3a, C3b, C4b, C5, C6, C8 |
+| algebra | products not renamed apart | C1, C3a, C3b, C4b, C5, C6, C8 |
+| algebra | D_A renames p and q apart | C3a, C3b, C5, C8 |
+| algebra | D_A counts each pair twice | C1, C2, C3a, C3b, C7a, C8 |
+| algebra | no closure projection | C1, C2, C3a, C3b, C4a, C4b, C8; C7 timed out after 90 s |
+| algebra | X instead of log(1 + X) | C1, C2, C3a, C3b, C4a, C4b, C6, C7a, C8 |
+| enumeration | instances not renamed apart | C3a, C3b, C8 |
+| enumeration | no 1/\|Aut\| | C1, C2, C3a, C3b, C7a, C8 |
+| enumeration | disconnected interactions kept | C1, C2, C3a, C3b, C7a, C8 |
+| enumeration | pairs inside one instance forbidden | C1, C2, C3a, C3b, C8 |
+
+### L0 to L7
+
+Every identity holds and every control fails, as it should; the run, with
+the seeds 100 to 107, took 263.8 s.
+
+| check | what | result | degrees | cases | seconds | note |
+| --- | --- | --- | --- | --- | --- | --- |
+| L0a | labelled canonical form = brute force; invariant under the 3 changes | pass | - | 550 short lists, 30160 pairs (217 equal), 200 long lists, 755 must-differ | 0.5 |  |
+| L0b | complementary and required = second unification algorithm | pass | - | 3000 pairs (1232 compl.), 1000 requirement tests (283 req.) | 0.0 |  |
+| L1 | E_{B,O}[K] = sum over matchings (brute force), labels in O | pass | - | 4000 (1399 with D_B K != 0, 322 with E != pi, 156 with 2+ pairs) | 3.9 |  |
+| L1 | E_{B,O}[K] = sum over matchings (brute force), labels not all in O | pass | - | 4000 (1764 with D_B K != 0, 760 with E != pi, 359 with 2+ pairs) | 6.1 |  |
+| L2a | E_{B,O}[G] = G, G with no required occurrence (labels in O) | pass | degree 1 | 2000 (413 with E[F] != pi F, 909 with D(FG) != 0) | 3.4 |  |
+| L2b | E_{B,O}[F] has no required occurrence (labels in O) | pass | degree 1 | 2000 (413 with E[F] != pi F, 909 with D(FG) != 0) | 0.0 |  |
+| L2c | E_{B,O}[FG] = E_{B,O}[F] G, G no required occurrence (labels in O) | pass | degree 1, N = 2 | 2000 (413 with E[F] != pi F, 909 with D(FG) != 0) | 0.0 |  |
+| L2c-ctrl | (c) fails when a label of F or G is not in O | pass | degree 1, N = 2 | 3 shown; random: fails 172/2000 | 0.9 | identity fails, as it should |
+| L3 | E_{B'} E_B = E_{B u B'} (labels in O) | pass | degree 1 | 980 (240 disjoint, 140 equal, 480 nested, 120 overlapping; 552 at both stages, 462 nonzero) | 5.6 |  |
+| L3-ctrl | tower with labels outside O | pass | degree 1 | 1 shown; random: fails 6/111 | 0.3 | identity fails: labels in O is needed |
+| L4 | S_{B,O} = mu_{B,O}, hand-picked, O = ob(X) | pass | z^1..z^5 | 9 | 0.1 |  |
+| L4 | S_{B,O} = mu_{B,O}, random, O = ob(X) | pass | z^1..z^5 | 300 (187 nontrivial, 161 with \|Aut\| > 1, 264 with loops) | 25.5 |  |
+| L4 | S_{B,O} = mu_{B,O}, random, O strictly larger than ob(X) | pass | z^1..z^5 | 300 (178 nontrivial, 161 with \|Aut\| > 1, 268 with loops); 58 with a new requirement | 33.4 |  |
+| L4 | S_{B,O} = mu_{B,O}, random, O arbitrary (labels may be outside O) | pass | z^1..z^5 | 300 (197 nontrivial, 169 with \|Aut\| > 1, 270 with loops) | 79.2 |  |
+| L5 | mu((X_A + Y)_B) = mu((X + Y)_B) | pass | z^1..z^5 | 600 (407 A < B, 193 A = B; 428 nontrivial first stage, 123 X-Y interacting, 102 Y joined to a residual class) | 56.1 |  |
+| L5 | mu((X_A + Y)_B) = (S(X)_{A,O} + S(Y))_{B,O} | pass | z^1..z^5 | 600 (407 A < B, 193 A = B; 428 nontrivial first stage, 123 X-Y interacting, 102 Y joined to a residual class) | 0.0 |  |
+| L5 | S(X_A) = S(X)_{A,ob X} = S(X)_{A,O} | pass | z^1..z^5 | 600 (407 A < B, 193 A = B; 428 nontrivial first stage, 123 X-Y interacting, 102 Y joined to a residual class) | 0.0 |  |
+| L5 | mu((X_A + Y)_B) = mu((X + Y)_B) | pass | z^1..z^6 | 150 (104 A < B, 46 A = B; 110 nontrivial first stage, 32 X-Y interacting, 29 Y joined to a residual class) | 40.9 |  |
+| L5 | mu((X_A + Y)_B) = (S(X)_{A,O} + S(Y))_{B,O} | pass | z^1..z^6 | 150 (104 A < B, 46 A = B; 110 nontrivial first stage, 32 X-Y interacting, 29 Y joined to a residual class) | 0.0 |  |
+| L5 | S(X_A) = S(X)_{A,ob X} = S(X)_{A,O} | pass | z^1..z^6 | 150 (104 A < B, 46 A = B; 110 nontrivial first stage, 32 X-Y interacting, 29 Y joined to a residual class) | 0.0 |  |
+| L6 | Unc_O(D_B K) = D_B(Unc_O K) | pass | degree 1 | 2000 (897 with D != 0, 361 with E != pi) | 0.8 |  |
+| L6 | Unc_O(pi_{B,Req(O)} K) = pi_B(Unc_O K) | pass | degree 1 | 2000 (897 with D != 0, 361 with E != pi) | 0.0 |  |
+| L6 | Unc_O(E_{B,O}[K]) = E_B[Unc_O K] | pass | degree 1 | 2000 (897 with D != 0, 361 with E != pi) | 0.0 |  |
+| L6-ctrl | first identity fails without (W1) | pass | degree 1 | smallest of a systematic search + 1 more | 0.1 | identity fails, as it should |
+| L7a | L5 with the support of X_A dropped | pass | z^1..z^4 | smallest of a search; random: fails 9/150 | 2.1 | identity fails, as it should |
+| L7b | L5 with Y having an A-literal complementary to a label of X | pass | z^1..z^4 | smallest of a search; random: fails 51/150 | 3.0 | identity fails, as it should |
+
+### L1 to L7 with every seed increased by 1000
+
+`reseed.py 1000 L1 L2 L3 L6` (10.3 s) and `reseed.py 1000 L4 L5 L7`
+(720.7 s). Every identity holds and every control fails again. In L7b the
+second identity fails in 9 of the 150 random cases, only where
+`S(X)_{A,ob X}` and `S(X)_{A,O}` differ (15 cases), and it holds in all 150
+with the first in place of the second; with the seeds of the table above
+these numbers are 7 and 19.
+
+| check | what | result | degrees | cases | seconds |
+| --- | --- | --- | --- | --- | --- |
+| L1 | E_{B,O}[K] = sum over matchings (brute force), labels in O | pass | - | 4000 (1324 with D_B K != 0, 341 with E != pi, 148 with 2+ pairs) | 2.2 |
+| L1 | E_{B,O}[K] = sum over matchings (brute force), labels not all in O | pass | - | 4000 (1704 with D_B K != 0, 714 with E != pi, 319 with 2+ pairs) | 2.7 |
+| L2a | E_{B,O}[G] = G, G with no required occurrence (labels in O) | pass | degree 1 | 2000 (393 with E[F] != pi F, 885 with D(FG) != 0) | 1.3 |
+| L2b | E_{B,O}[F] has no required occurrence (labels in O) | pass | degree 1 | 2000 (393 with E[F] != pi F, 885 with D(FG) != 0) | 0.0 |
+| L2c | E_{B,O}[FG] = E_{B,O}[F] G, G no required occurrence (labels in O) | pass | degree 1, N = 2 | 2000 (393 with E[F] != pi F, 885 with D(FG) != 0) | 0.0 |
+| L2c-ctrl | (c) fails when a label of F or G is not in O | pass | degree 1, N = 2 | 3 shown; random: fails 168/2000 | 0.5 |
+| L3 | E_{B'} E_B = E_{B u B'} (labels in O) | pass | degree 1 | 980 (240 disjoint, 140 equal, 480 nested, 120 overlapping; 555 at both stages, 444 nonzero) | 2.4 |
+| L3-ctrl | tower with labels outside O | pass | degree 1 | 1 shown; random: fails 4/115 | 0.1 |
+| L4 | S_{B,O} = mu_{B,O}, hand-picked, O = ob(X) | pass | z^1..z^5 | 9 | 0.0 |
+| L4 | S_{B,O} = mu_{B,O}, random, O = ob(X) | pass | z^1..z^5 | 300 (190 nontrivial, 153 with \|Aut\| > 1, 267 with loops) | 39.9 |
+| L4 | S_{B,O} = mu_{B,O}, random, O strictly larger than ob(X) | pass | z^1..z^5 | 300 (178 nontrivial, 159 with \|Aut\| > 1, 268 with loops); 77 with a new requirement | 52.4 |
+| L4 | S_{B,O} = mu_{B,O}, random, O arbitrary (labels may be outside O) | pass | z^1..z^5 | 300 (199 nontrivial, 165 with \|Aut\| > 1, 253 with loops) | 113.1 |
+| L5 | mu((X_A + Y)_B) = mu((X + Y)_B) | pass | z^1..z^5 | 600 (405 A < B, 195 A = B; 431 nontrivial first stage, 117 X-Y interacting, 102 Y joined to a residual class) | 65.4 |
+| L5 | mu((X_A + Y)_B) = (S(X)_{A,O} + S(Y))_{B,O} | pass | z^1..z^5 | 600 (405 A < B, 195 A = B; 431 nontrivial first stage, 117 X-Y interacting, 102 Y joined to a residual class) | 0.0 |
+| L5 | S(X_A) = S(X)_{A,ob X} = S(X)_{A,O} | pass | z^1..z^5 | 600 (405 A < B, 195 A = B; 431 nontrivial first stage, 117 X-Y interacting, 102 Y joined to a residual class) | 0.0 |
+| L5 | mu((X_A + Y)_B) = mu((X + Y)_B) | pass | z^1..z^6 | 150 (108 A < B, 42 A = B; 113 nontrivial first stage, 40 X-Y interacting, 35 Y joined to a residual class) | 438.4 |
+| L5 | mu((X_A + Y)_B) = (S(X)_{A,O} + S(Y))_{B,O} | pass | z^1..z^6 | 150 (108 A < B, 42 A = B; 113 nontrivial first stage, 40 X-Y interacting, 35 Y joined to a residual class) | 0.0 |
+| L5 | S(X_A) = S(X)_{A,ob X} = S(X)_{A,O} | pass | z^1..z^6 | 150 (108 A < B, 42 A = B; 113 nontrivial first stage, 40 X-Y interacting, 35 Y joined to a residual class) | 0.0 |
+| L6 | Unc_O(D_B K) = D_B(Unc_O K) | pass | degree 1 | 2000 (883 with D != 0, 349 with E != pi) | 0.9 |
+| L6 | Unc_O(pi_{B,Req(O)} K) = pi_B(Unc_O K) | pass | degree 1 | 2000 (883 with D != 0, 349 with E != pi) | 0.0 |
+| L6 | Unc_O(E_{B,O}[K]) = E_B[Unc_O K] | pass | degree 1 | 2000 (883 with D != 0, 349 with E != pi) | 0.0 |
+| L6-ctrl | first identity fails without (W1) | pass | degree 1 | smallest of a systematic search + 1 more | 0.1 |
+| L7a | L5 with the support of X_A dropped | pass | z^1..z^4 | smallest of a search; random: fails 12/150 | 3.6 |
+| L7b | L5 with Y having an A-literal complementary to a label of X | pass | z^1..z^4 | smallest of a search; random: fails 55/150 | 5.0 |
+
+### The exact-conditions check
+
+`conditions.py 2001 2002 2003`. Each line gives the cases that pass out of
+the cases tried; for T3b and T4b, the witnesses that fail, as they should.
+Every identity holds in every case, for each seed (5.4 s, 19.5 s and 5.5 s).
+
+| identity | seed 2001 | seed 2002 | seed 2003 |
+| --- | --- | --- | --- |
+| T1 disjoint tower, any O | 720 / 720 | 720 / 720 | 720 / 720 |
+| T2 module law, G with no occurrence on B, any O | 938 / 938 | 937 / 937 | 942 / 942 |
+| T3a tower in the covering regime for B n B' | 1237 / 1237 | 1259 / 1259 | 1266 / 1266 |
+| T3b witness fails outside the covering regime | 243 / 243 | 221 / 221 | 214 / 214 |
+| T4a module law in the full regime for B | 656 / 656 | 684 / 684 | 663 / 663 |
+| T4b witness fails outside the full regime | 388 / 388 | 355 / 355 | 378 / 378 |
+| T5 full regime iff requirement unchanged by O u L | 2100 / 2100 | 2100 / 2100 | 2100 / 2100 |
+| T6 staging, T with no occurrence on B, covering on B n B' | 232 / 232 | 231 / 231 | 229 / 229 |
+
+| identity | seed 2001 | seed 2002 | seed 2003 |
+| --- | --- | --- | --- |
+| T1 | both stages contract: 121; of these, pool not in the covering regime for B u B': 72 | both stages contract: 119; of these, pool not in the covering regime for B u B': 69 | both stages contract: 106; of these, pool not in the covering regime for B u B': 58 |
+| T2 | E[F] != pi F: 300; of these, pool not in the covering regime for B: 148 | E[F] != pi F: 252; of these, pool not in the covering regime for B: 114 | E[F] != pi F: 280; of these, pool not in the covering regime for B: 120 |
+| T3a | covering but not full regime, L not in O: 168 | covering but not full regime, L not in O: 202 | covering but not full regime, L not in O: 193 |
+| T4a | L not all instances of O: 600; G with unrequired occurrences on B possible: 410 | L not all instances of O: 636; G with unrequired occurrences on B possible: 416 | L not all instances of O: 614; G with unrequired occurrences on B possible: 405 |
+| T5 | full regime: 1341 | full regime: 1343 | full regime: 1360 |
+| T6 | disjoint: 67; nontrivial outside the full regime for B u B' (covering, if B n B' is empty): 48 | disjoint: 71; nontrivial outside the full regime for B u B' (covering, if B n B' is empty): 52 | disjoint: 71; nontrivial outside the full regime for B u B' (covering, if B n B' is empty): 51 |
