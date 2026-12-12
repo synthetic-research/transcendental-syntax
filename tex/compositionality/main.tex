@@ -197,6 +197,7 @@
 \newcommand{\Req}{\operatorname{Req}}
 \newcommand{\Acc}{\operatorname{Acc}}
 \newcommand{\Cl}{\operatorname{Cl}}
+\newcommand{\Aut}{\operatorname{Aut}}
 \newcommand{\occ}{\operatorname{occ}}
 \newcommand{\linked}{\operatorname{linked}}
 \newcommand{\lit}{\operatorname{lit}}
@@ -285,6 +286,8 @@
 % the module, proved in Lean, except what it says of the support after
 % hiding (Lemma lem:support-after-hiding, by hand). The last sentence says
 % so, in place of "the algebra of hiding apart from one item".
+% 2026-12-12, on the owner's go: the sentence on weighted counts (Section
+% sec:weighted-hiding), and "the weighted counts" in the last sentence.
 Girard's transcendental syntax proposes that logic should emerge from the
 interaction of computational objects. Our source calculus is the stellar
 resolution of Eng and Seiller, which executes a programme, a family of
@@ -324,7 +327,10 @@ Hiding then composes: on sets, hiding in stages agrees with hiding at
 once, in either order, and the composition it defines is associative; on
 counts the same holds under rigidity, and without it, for disjoint sets
 of symbols, hiding in stages changes counts only through witness symmetry
-and only at resolvents with finitely many classes. Finally, under
+and only at resolvents with finitely many classes. If each class counts
+the inverse of the number of its automorphisms, and each hidden clause
+carries the weight of its class, hiding keeps these weighted counts with no
+rigidity hypothesis, and the algebra of hiding holds for them. Finally, under
 % 2026-12-10: the clause on counts without rigidity rests on the by-hand
 % converse of Proposition prop:coherence, which concerns hiding in stages
 % and which change C1 keeps for disjoint sets; the clause now says both.
@@ -338,7 +344,7 @@ We prove in Lean the failures of the sources' statements, the results on
 staging under both completions, hiding adequacy on sets and, under
 rigidity, on counts, and the algebra of hiding apart from what it says of
 the support after hiding, except for parts that we mark as proved by hand;
-the limits are proved by hand.
+the weighted counts and the limits are proved by hand.
 \end{abstract}
 
 \tableofcontents
@@ -617,6 +623,17 @@ literals of the programme, and we do not claim it for other calculi.
   % whole and did not restrict it; it rests on the by-hand converse of
   % Proposition prop:coherence, which concerns hiding in stages and which
   % change C1 keeps for disjoint sets.
+  Weights give a count that hiding keeps with no rigidity hypothesis: if
+  each class counts the inverse of the number of its automorphisms, as in
+  the cardinality of a groupoid, and each hidden clause carries the weight
+  of its class, then hiding changes no weighted count against any context
+  free of the hidden symbols, and the relations above hold in weight, with
+  congruence for hiding as well (Theorem~\ref{thm:weighted-HA} and
+  Corollary~\ref{cor:weighted-algebra}, by hand). No other weight that
+  depends only on the number of automorphisms, and is $1$ when the identity
+  is the only one, does this (Proposition~\ref{prop:weights-forced}). The
+  weighted counts forget the number of classes.
+  % 2026-12-12: added with Section sec:weighted-hiding, on the owner's go.
   Contextual adequacy for a module, $\ex{P \hide H + T} \eqs \ex{P + T}^{\sm}$
   for every context $T$, and recovery of plain execution are instances of
   hiding adequacy, with $X = P$ and $A = H$ (Corollaries~\ref{cor:T7}
@@ -754,8 +771,9 @@ on counts, its application to plain programmes, and the algebra of hiding
 apart from what it says of the support after hiding are proved in Lean. The
 instances for modules combine hiding adequacy in one line with a result
 proved in Lean, and keep the statuses of the parts of hiding adequacy that
-they use. The representations by plain programmes and the remaining parts
-are proved by hand, with the longer proofs in
+they use. The representations by plain programmes, weighted hiding
+(Section~\ref{sec:weighted-hiding}) and the remaining parts are proved by
+hand, with the longer proofs in
 Appendix~\ref{app:representations}. Section~\ref{sec:limits} is proved by
 hand, with the longer proofs in Appendix~\ref{app:limits}.
 Appendix~\ref{app:lean} lists the Lean declarations as items F1--F50 and
@@ -781,7 +799,8 @@ parts when the symbols executed first are private, and
 Section~\ref{sec:maximality} that it composes under structural maximality
 when the conditions hold.
 Section~\ref{sec:hiding-section} presents the enriched execution and
-proves hiding adequacy and the algebra of hiding. Section~\ref{sec:limits}
+proves hiding adequacy and the algebra of hiding, and their weighted forms.
+Section~\ref{sec:limits}
 proves, by hand, the limits of executing public links in advance and of
 representing executions by plain programmes. Section~\ref{sec:related}
 discusses related work, describes the library, and ends with open
@@ -5335,7 +5354,16 @@ and the support are the same at both positions, so no change to labels or
 support identifies the two classes. What would repair the counts is the
 action of the automorphism group of each hidden class on its unlinked
 occurrences: a symmetry-preserving reconstruction, which we defer
-(Section~\ref{sec:open}). By Theorem~\ref{thm:HA}(2), hiding adds classes
+(Section~\ref{sec:open}). Weights give a different count, which hiding
+keeps: if each class counts the inverse of the number of its automorphisms,
+and each hidden clause carries the weight of its class, the two classes of
+$X \hide \sy b \hide \sy e$ with residual $[\sy a, \sy d]$ weigh $1/2$
+each, as much in total as the one class on the other two routes, and hiding
+changes no such weighted count, with no rigidity hypothesis
+(Section~\ref{sec:weighted-hiding}).
+% 2026-12-12: the sentence on weights was added with Section
+% sec:weighted-hiding, on the owner's go.
+By Theorem~\ref{thm:HA}(2), hiding adds classes
 only through automorphisms of hidden classes that move occurrences linked in
 the second stage, and it changes the count of a resolvent exactly when the
 resolvent has finitely many classes and one of its hidden interactions has a
@@ -5418,6 +5446,339 @@ plain programme. Section~\ref{sec:limits} shows, for the classes of plain
 programmes stated there, that with variables a plain programme cannot do the
 same job without keeping an internal link, and that counting classes across
 a symmetric boundary needs a private cycle.
+
+% ===========================================================================
+\subsection{Weighted hiding}\label{sec:weighted-hiding}
+% ===========================================================================
+% Added on 2026-12-12 on the owner's go. Proved by hand; checked by
+% computation against bounded enumerations under both completions, with no
+% counterexample (record 7648688287 on issue 658). Not in Lean.
+
+Hiding loses no resolvent, but it can add classes
+(Example~\ref{ex:hiding-twice}), and no change to labels or support prevents
+this (Remark~\ref{rem:counting-obstruction}). Counting each class with the
+inverse of the number of its automorphisms, and giving each hidden clause
+the weight of its class, gives a count that hiding keeps, with no rigidity
+hypothesis.
+This is how a groupoid is counted~\cite{BaezDolan2001}: an object with $m$
+automorphisms counts $1/m$.
+
+\begin{definition}[Weighted objects and executions]\label{def:weighted}
+A \emph{weighted enriched object} is an enriched object $X = (L, \Sigma)$
+with a weight $w_i \in [0, \infty]$ for each index $i$ of $L$; in
+$[0, \infty]$, $0 \cdot \infty = 0$. Combination puts the weights side by
+side with the families. For an interaction $\delta$ over $X$, let
+$\Aut(\delta)$ be the group of its isomorphisms onto itself
+(Definition~\ref{def:interaction}), and
+\[
+  w(\delta) := \prod_{v} w_{i_v}, \qquad
+  \mu(\delta) := \frac{w(\delta)}{|\Aut(\delta)|},
+\]
+the product running over the instances of $\delta$. Isomorphisms keep
+indices, so isomorphic interactions have the same weight and isomorphic
+automorphism groups; and an interaction has finitely many instances, so
+$\Aut(\delta)$ is finite.
+\begin{enumerate}
+\item The \emph{weighted execution} of $X$ on a set of symbols $B$ gives each
+  labelled clause $R$ the coefficient
+  \[
+    \ex{X}^{\mu}_B(R) := \sum_{\kappa \in \Cl_B(X),\ \res_\kappa \var R}
+      \mu(\delta_\kappa) \;\in\; [0, \infty],
+  \]
+  which depends on $R$ only up to variants.
+\item The \emph{weighted hiding} of $A$ in $X$ is $X \hide A$ of
+  Definition~\ref{def:hiding}, with the weight $\mu(\delta_\kappa)$ on the
+  clause $\res_\kappa$, for each $\kappa \in \Cl_A(X)$.
+\item For a set of private symbols $H$, two weighted enriched objects are
+  \emph{equal in weight}, $X \approx_{\mu} Y$, when they have the same
+  obligations up to items inert for $H$ and, for every labelled clause $R$,
+  the weights of their clauses that are variants of $R$ have the same sum.
+  They are \emph{contextually equal in weight}, $X \simeq^{H}_{\mu} Y$, when
+  $\ex{X + W}^{\mu} = \ex{Y + W}^{\mu}$ for every weighted enriched object
+  $W$ free of $H$, all symbols being selected.
+\end{enumerate}
+\end{definition}
+
+With all weights~$1$, a class counts $1/|\Aut(\delta_\kappa)|$, and the
+weight of a hidden clause is $1$ exactly when the only automorphism of its
+class is the identity. The weighted execution of an enriched object
+determines its execution on sets: a labelled clause is a residual exactly
+when its coefficient is nonzero, if all weights are nonzero. It does not
+determine the counts: in Example~\ref{ex:weighted-hiding-twice}, the
+residual $[\sy a, \sy d]$ has two classes on one route and one on another,
+with the same coefficient.
+
+\begin{theorem}[Weighted hiding adequacy]\label{thm:weighted-HA}
+Let $X$ be a weighted enriched object, $A \subseteq B$ sets of symbols, and
+$W$ a weighted enriched object free of $A$, and let $S$, $U$ and
+$q \colon S \to U$ be as in Theorem~\ref{thm:HA}, with $X \hide A$ the
+weighted hiding.
+\begin{enumerate}
+\item \emph{Fibres.} Let $\Gamma \in \Acc_B(X + W)$, and let
+  $\kappa_1, \dots, \kappa_m$ be the classes on $A$ of its $A$-components
+  made of instances of clauses of $X$. Then
+  \[
+    \sum_{[\Delta] \in q^{-1}[\Gamma]} \frac{1}{|\Aut(\Delta)|}
+    = \frac{\prod_{j} |\Aut(\delta_{\kappa_j})|}{|\Aut(\Gamma)|},
+    \qquad
+    \sum_{[\Delta] \in q^{-1}[\Gamma]} \mu(\Delta) = \mu(\Gamma).
+  \]
+\item \emph{Executions.}
+  \[
+    \ex{X \hide A + W}^{\mu}_B = \ex{X + W}^{\mu}_B.
+  \]
+\end{enumerate}
+Neither rigidity nor finiteness is assumed.
+\end{theorem}
+% status: by hand (frames and the orbit-stabiliser theorem, below); the
+% fibre of q is Theorem thm:HA(2), Lean F46 (expansionClass_eq_iff,
+% exists_list_of_expansionClass_eq). Checked by computation, with no
+% counterexample, and every step of the proof checked at every class
+% (record 7648688287). The frame bijections and the count are not in Lean.
+\begin{leanline}
+Not in Lean. By hand, proof below; it reuses the contraction and the
+expansion of the proof of Theorem~\ref{thm:HA}.
+\end{leanline}
+
+\begin{proof}
+By Step~0 of the proof of Theorem~\ref{thm:HA}, the $A$-components of
+$\Gamma$ are single instances of clauses of $W$ and components
+$b_1, \dots, b_m$ made of instances of clauses of $X$, and by its
+contraction step each $b_j$ is accepted over $X$ on $A$, in the class
+$\kappa_j$.
+
+\emph{Frames.} A \emph{frame} of $\Gamma$ is a tuple
+$\pi = (\pi_j)_{j \le m}$ of isomorphisms
+$\pi_j \colon b_j \to \delta_{\kappa_j}$. Since $\Aut(\delta_{\kappa_j})$
+acts on the isomorphisms $b_j \to \delta_{\kappa_j}$ simply transitively, by
+composition, the set $F(\Gamma)$ of frames has
+$\prod_j |\Aut(\delta_{\kappa_j})|$ elements. The \emph{contraction along}
+$\pi$, $\con_\pi(\Gamma)$, is the contraction of the proof of
+Theorem~\ref{thm:HA} with $\pi_{b_j} := \pi_j$. It replaces each $b_j$ by
+one instance $u_j$ of $\res_{\kappa_j}$. An end $(v, p)$ of a link not on
+$A$, with $v$ in $b_j$, is unlinked in $b_j$, and the link is attached at the
+position of $u_j$ that Definition~\ref{def:hiding} gives the occurrence
+$\pi_j(v, p)$ of $\delta_{\kappa_j}$. That proof shows that
+$\con_\pi(\Gamma)$ is accepted, with the residual of $\Gamma$ up to
+variants, and that $\exp(\con_\pi(\Gamma)) \cong \Gamma$.
+
+\emph{The fibre consists of the contractions along frames.} By the last
+sentence, each contraction lies in $q^{-1}[\Gamma]$. Conversely, let
+$\varphi \colon \exp(\Delta) \to \Gamma$ be an isomorphism. As in the proof
+of Theorem~\ref{thm:HA}, $\varphi$ maps the copy $c_u$ of
+$\delta_{\kappa(u)}$ inserted at each residual instance $u$ of $\Delta$ onto
+a component $b_{j(u)}$, with $\kappa_{j(u)} = \kappa(u)$, and $u \mapsto
+j(u)$ is a bijection. Let $\pi_{j(u)}$ be $(\varphi|_{c_u})^{-1}$ followed by
+the identification of $c_u$ with $\delta_{\kappa(u)}$. Sending $u_{j(u)}$ to
+$u$, and each instance $x$ of a clause of $W$ to $\varphi^{-1}(x)$, is an
+isomorphism $\con_\pi(\Gamma) \to \Delta$.
+
+\emph{Orbits.} An automorphism $g$ of $\Gamma$ keeps indices, hence labels
+and the symbols of links, so it permutes the components $b_j$:
+$g(b_j) = b_{\sigma(j)}$, with $\kappa_{\sigma(j)} = \kappa_j$. It acts on
+frames by
+\[
+  (g \cdot \pi)_{\sigma(j)} := \pi_j \circ (g|_{b_j})^{-1}.
+\]
+Two contractions are isomorphic if and only if their frames lie in one
+orbit. If $\pi' = g \cdot \pi$, sending $u_j$ to $u_{\sigma(j)}$, and each
+instance $x$ of a clause of $W$ to $g(x)$, is an isomorphism
+$\con_\pi(\Gamma) \to \con_{\pi'}(\Gamma)$, because
+$\pi'_{\sigma(j)}(g(v), p) = \pi_j(v, p)$. Conversely, let
+$\psi \colon \con_\pi(\Gamma) \to \con_{\pi'}(\Gamma)$ be an isomorphism. It
+sends $u_j$ to some $u_{\psi(j)}$ with $\kappa_{\psi(j)} = \kappa_j$. Let
+$g$ be the bijection of the instances of $\Gamma$ that is
+$\pi'^{-1}_{\psi(j)} \circ \pi_j$ on $b_j$, for each $j$, and $\psi$ on the
+instances of clauses of $W$. It keeps indices and carries the links on $A$
+onto links on $A$. An end $(v, p)$ in $b_j$ of a link not on $A$ sits at the
+position of $\pi_j(v, p)$ on $u_j$; $\psi$ keeps positions, and the link at
+that position of $u_{\psi(j)}$ in $\con_{\pi'}(\Gamma)$ has the end
+$\pi'^{-1}_{\psi(j)}(\pi_j(v, p)) = g(v, p)$. So $g$ carries every link of
+$\Gamma$ onto a link of $\Gamma$; there are finitely many, so
+$g \in \Aut(\Gamma)$, and $g \cdot \pi = \pi'$.
+
+\emph{Stabilisers.} For $\pi' = \pi$, the two constructions are inverse to
+each other, and they are group homomorphisms. So the stabiliser of $\pi$ is
+isomorphic to $\Aut(\con_\pi(\Gamma))$.
+
+\emph{Counting.} Hence $q^{-1}[\Gamma]$ is in bijection with the orbits of
+$\Aut(\Gamma)$ on $F(\Gamma)$, and by the orbit-stabiliser theorem,
+\[
+  \sum_{[\Delta] \in q^{-1}[\Gamma]} \frac{1}{|\Aut(\Delta)|}
+  = \sum_{\text{orbits } O} \frac{|O|}{|\Aut(\Gamma)|}
+  = \frac{|F(\Gamma)|}{|\Aut(\Gamma)|}
+  = \frac{\prod_j |\Aut(\delta_{\kappa_j})|}{|\Aut(\Gamma)|}.
+\]
+Isomorphisms keep indices, so $w(b_j) = w(\delta_{\kappa_j})$, and every
+$\Delta$ in the fibre has the weight
+\[
+  w(\Delta) = \prod_j \mu(\delta_{\kappa_j}) \cdot \prod_x w_{i_x}
+  = \frac{w(\Gamma)}{\prod_j |\Aut(\delta_{\kappa_j})|},
+\]
+the second product running over the instances $x$ of clauses of $W$. So
+\[
+  \sum_{[\Delta] \in q^{-1}[\Gamma]} \mu(\Delta)
+  = \frac{w(\Gamma)}{\prod_j |\Aut(\delta_{\kappa_j})|} \cdot
+    \frac{\prod_j |\Aut(\delta_{\kappa_j})|}{|\Aut(\Gamma)|}
+  = \mu(\Gamma),
+\]
+which proves part~1. The set $S$ is the disjoint union of the fibres of $q$, and
+the fibre over a class lies over the residual of that class, up to variants
+(Theorem~\ref{thm:HA}(1)). Sums in $[0, \infty]$ may be regrouped, so
+part~1 gives part~2.
+\end{proof}
+
+Fix a frame $\pi^0$. Every frame is $\pi^0$ followed by automorphisms
+$\alpha_j$ of the $\delta_{\kappa_j}$, and the contraction along it is the
+reattachment of $\con_{\pi^0}(\Gamma)$ by $\alpha$. So the frames are the
+reattachments of Theorem~\ref{thm:HA}(2), each counted once for each choice
+of $\alpha$, and the action of $\Aut(\Gamma)$ says which of them are
+isomorphic.
+
+\begin{corollary}[The weighted algebra of hiding]\label{cor:weighted-algebra}
+Let $X$, $Y$, $Z$ be weighted enriched objects, $A$, $B$ sets of symbols and
+$H$ a set of private symbols.
+\begin{enumerate}
+\item[\textup{(i)}] \emph{Presentations.} If $X \approx_{\mu} Y$, then
+  $\ex{X + W}^{\mu}_B = \ex{Y + W}^{\mu}_B$ for every $W$ free of $H$ and
+  every $B$. In particular $X \simeq^{H}_{\mu} Y$.
+\item[\textup{(ii)}] \emph{Congruence.} If $X \simeq^{H}_{\mu} Y$, $Z$ is
+  free of $H$ and $f$ is a symbol, then
+  \[
+    X + Z \simeq^{H}_{\mu} Y + Z, \qquad
+    X \hide f \simeq^{H \cup f}_{\mu} Y \hide f.
+  \]
+\item[\textup{(iii)}] \emph{Coherence.}
+  $X \hide A \hide B \approx_{\mu} X \hide (A \cup B) \approx_{\mu}
+  X \hide B \hide A$.
+\item[\textup{(iv)}] \emph{Associativity.} If $Z$ is free of $A$ and $X$ is
+  free of $B$,
+  \[
+    \bigl((X + Y) \hide A + Z\bigr) \hide B \approx_{\mu}
+    \bigl(X + (Y + Z) \hide B\bigr) \hide A.
+  \]
+\item[\textup{(v)}] \emph{Idempotence.} $X \hide A \hide A \approx_{\mu}
+  X \hide A$.
+\end{enumerate}
+\end{corollary}
+% status: by hand, from Theorem thm:weighted-HA; not in Lean.
+\begin{leanline}
+Not in Lean. By hand, proof below, from Theorem~\ref{thm:weighted-HA}.
+\end{leanline}
+
+\begin{proof}
+(i) Choose a representative $\bar R$ of each class of labelled clauses of
+$X$ up to variants, with weight the sum of the weights of the clauses of $X$
+in the class, and, for each clause of $X$, a variant map onto its
+representative. This gives an object $\bar X$ with the obligations of $X$.
+Replacing the index of each instance by its representative, and moving
+each link along the variant map, maps an interaction over $X + W$ to one over $\bar X + W$, with the same acceptance,
+since labels, values and obligations are kept up to renaming, and with the
+same residual up to variants. The interactions over $X + W$ above one
+$\bar \Gamma$ over $\bar X + W$ correspond to the choices of an index of
+$X$ in the class of each instance of $\bar\Gamma$, and $\Aut(\bar\Gamma)$
+acts on these choices: its orbits are the classes above $[\bar\Gamma]$, and
+the stabilisers their automorphism groups. As in the proof of
+Theorem~\ref{thm:weighted-HA}, the orbit-stabiliser theorem and the
+distributivity of products over sums in $[0, \infty]$ give
+$\sum \mu = \mu(\bar\Gamma)$ over the classes above $[\bar\Gamma]$. So
+$\ex{X + W}^{\mu}_B = \ex{\bar X + W}^{\mu}_B$, and $\bar X$ depends on $X$
+only through what $\approx_{\mu}$ compares, once items inert for $H$ are
+pruned (Lemma~\ref{lem:pruning}).
+
+(ii) For $W$ free of $H \cup f$, Theorem~\ref{thm:weighted-HA} with
+$A = \{f\}$ gives
+$\ex{X \hide f + W}^{\mu} = \ex{X + W}^{\mu} = \ex{Y + W}^{\mu} =
+\ex{Y \hide f + W}^{\mu}$; the first statement holds since $Z + W$ is free
+of $H$.
+
+(iii) As in the proof of Theorem~\ref{thm:HA}, no interaction over
+$X \hide A$ links on $A$, and an occurrence of $X \hide A$ whose label has
+its symbol in $A$ is required by no obligation. So
+$\Cl_B(X \hide A) = \Cl_{A \cup B}(X \hide A)$, and the clauses of
+$X \hide A \hide B$ are the residuals of these classes, with the weights
+$\mu$. Theorem~\ref{thm:weighted-HA}, with $W = 0$ and the sets
+$A \subseteq A \cup B$, says that for each $R$ they have the same total
+weight as the clauses of $X \hide (A \cup B)$ that are variants of $R$. All
+three objects have the obligations $\ob(X)$.
+
+(iv) The same argument: $Z$ is free of $A$, so $(X + Y) \hide A + Z$ has no
+link on $A$, and both sides have, for each $R$, the total weight
+$\ex{X + Y + Z}^{\mu}_{A \cup B}(R)$, by Theorem~\ref{thm:weighted-HA}
+applied to $X + Y$ and $A$ with the context $Z$, and to $Y + Z$ and $B$ with
+the context $X$.
+
+(v) The classes of $X \hide A$ on $A$ are single instances, whose only
+automorphism is the identity, so $X \hide A \hide A$ has the clauses of
+$X \hide A$, up to variants, with the same weights.
+\end{proof}
+
+So the relations of Theorem~\ref{thm:algebra} hold in weight with no
+rigidity hypothesis, and so does congruence for hiding, which is open on
+counts.
+
+\begin{example}[Hiding twice, weighted]\label{ex:weighted-hiding-twice}
+Take $X$ of Example~\ref{ex:hiding-twice}, with all weights~$1$, and the
+residual $[\sy a, \sy d]$.
+\begin{itemize}
+\item \emph{Hiding $\sy b$, then $\sy e$.} The cycle $\delta_2$ has two
+  automorphisms, so the clause $[\sy e^+, \sy e^+]$ of
+  $X \hide \sy b$ has the weight $1/2$. Its two cappings are two classes
+  whose only automorphism is the identity: $2 \cdot \tfrac12 = 1$.
+\item \emph{Hiding $\sy e$, then $\sy b$, or both at once.} One class, whose
+  only automorphism is the identity: $1$.
+\end{itemize}
+For $[\sy a, \sy a, \sy d]$, hiding $\sy b$ first gives three cappings of
+$[\sy e^+, \sy e^+, \sy e^+]$, of weight $1/3$, none with an automorphism
+other than the identity: in total $1$, as on the other two routes. With the
+clause $[\sy b^+, \sy b^-]$ added, every multiplicity is infinite
+(Example~\ref{ex:hiding-twice}), and so is every total weight, but the
+weights agree for each number $k$ of instances of $[\sy b^+, \sy b^-]$.
+Among the classes with $k$ such instances, the residual $[\sy a, \sy d]$
+has $2(\lfloor k/2 \rfloor + 1)$ classes after hiding $\sy b$ first and
+$k + 1$ after hiding both at once, and the weight $k + 1$ on both routes: the hidden classes in which a rotation exchanges the two
+copies of $[\sy b^+, \sy b^-, \sy e^+]$ have weight $1/2$. These
+computations are by hand.
+\end{example}
+% status: by hand; the counts are those of Example ex:hiding-twice, and
+% the weights are checked by computation (record 7648688287).
+
+\begin{proposition}[The weights are forced]\label{prop:weights-forced}
+Let $f$ be a function on the positive integers with $f(1) = 1$. Suppose
+that a class $\delta$ counts $w(\delta) \, f(|\Aut(\delta)|)$, that hiding
+gives the clause of each class that weight, and that part~2 of
+Theorem~\ref{thm:weighted-HA} holds with these counts. Then $f(m) = 1/m$ for every $m \ge 1$.
+\end{proposition}
+% status: by hand; the analogue of the companion paper's forcing of the
+% symmetry weights, here on the witness of Example ex:hiding-twice.
+\begin{leanline}
+Not in Lean. By hand, proof below.
+\end{leanline}
+
+\begin{proof}
+Let $X := [\sy b^+, \sy b^-, \sy e^+]$ with weight $1$, $A := \{\sy b\}$,
+$B := \{\sy b, \sy e\}$, and let $W$ consist of the clauses
+$[\sy e^-, \sy a_i]$ for $1 \le i \le m$, with distinct constants
+$\sy a_i$ and weight $1$. Every occurrence with symbol $\sy b$ is required,
+so the classes of $X$ on $\sy b$ are the cycles $\delta_k$, with
+$|\Aut(\delta_k)| = k$. For the resolvent $[\sy a_1, \dots, \sy a_m]$, the
+classes of $X + W$ are the $(m-1)!$ cappings of $\delta_m$ up to rotation,
+and those of $X \hide A + W$ are the $m!$ cappings of the clause
+$[\sy e^+, \ldots, \sy e^+]$ of $X \hide A$ with $m$ items. The
+only automorphism of each of them is the identity, so each class of $X + W$
+counts $1$, and each class of $X \hide A + W$ counts $f(m)$, the weight of
+its hidden clause. So $m! \, f(m) = (m - 1)!$.
+\end{proof}
+
+\begin{remark}[What weighted hiding does not give]\label{rem:weighted-limits}
+The weighted execution forgets the number of classes, and
+Theorem~\ref{thm:weighted-HA} says nothing about
+$\eqc$: Remark~\ref{rem:counting-obstruction} still applies to the
+number of classes, and whether $\cxc{H}$ is a congruence for hiding without
+rigidity is still open. Like Theorem~\ref{thm:HA},
+Theorem~\ref{thm:weighted-HA} is adequacy, not full abstraction
+(Section~\ref{sec:open}).
+\end{remark}
 
 % ===========================================================================
 \section{Limits of reconstruction}\label{sec:limits}
@@ -5984,7 +6345,14 @@ public occurrences (Example~\ref{ex:hiding-twice}).
 Keeping the symmetry would need data about the automorphisms of the
 boundary, such as the action of the automorphism group of each hidden class
 on its unlinked occurrences (Remark~\ref{rem:counting-obstruction}); we
-defer this reconstruction.
+defer this reconstruction. Weights avoid the cycle for a different count: if
+the clause $[\sy e^+, \ldots, \sy e^+]$ with $k$ items has the weight
+$1/k$, the inverse of the number of automorphisms of its class, then the two
+classes with resolvent $[\sy a, \sy d]$ against $T$ weigh $1/2$ each, as
+much in total as the one class of $P_{\mathrm{sym}} + T$
+(Section~\ref{sec:weighted-hiding}); the number of classes is still lost.
+% 2026-12-12: the last sentence was added with Section sec:weighted-hiding,
+% on the owner's go.
 
 \subsection{With variables, a plain programme needs an internal link}%
 \label{sec:variables}
@@ -6743,9 +7111,16 @@ hiding in stages loses the rotation of a hidden class
 (Example~\ref{ex:hiding-twice}). A reconstruction that keeps the action of
 each hidden class's automorphisms
 on its unlinked occurrences would repair the counts of
-Example~\ref{ex:hiding-twice}; we defer it. On counts it is also open
-whether $\cxc{H}$ is a congruence for hiding without rigidity
-(Theorem~\ref{thm:algebra}(ii)).
+Example~\ref{ex:hiding-twice}; we defer it. Weights give a different
+count, which hiding keeps with no rigidity hypothesis: each class counts the
+inverse of the number of its automorphisms, and each hidden clause carries
+the weight of its class (Section~\ref{sec:weighted-hiding}). For these
+weighted counts the algebra of hiding holds, congruence for hiding included
+(Corollary~\ref{cor:weighted-algebra}), but they forget the number of
+classes. For the number of classes it is still open whether $\cxc{H}$ is a
+congruence for hiding without rigidity (Theorem~\ref{thm:algebra}(ii)).
+% 2026-12-12: the sentences on weights were added with Section
+% sec:weighted-hiding, on the owner's go.
 
 \paragraph{Public links.}
 Question~\ref{q:cycle} asks when an interface compositional on sets of
