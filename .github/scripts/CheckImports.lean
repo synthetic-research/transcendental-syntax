@@ -3,9 +3,10 @@ import Lean
 /-!
 # CI check: every project import is used
 
-Each import of a project module (`TranscendentalSyntax.…`) in a project
-module must be used: the module must reference at least one declaration
-defined in the imported module.
+Each import of a project module in a module of the checked library must be used: the module must
+reference at least one declaration defined in the imported module. The checked library is the
+core library `TranscendentalSyntax` by default, or the one named by `--library`; its modules are
+project modules, and so are those of every library named by `--dependency`.
 An import kept only for what it brings in transitively is reported,
 so the import graph keeps reflecting real dependencies instead of the order
 in which modules were written.
@@ -14,20 +15,39 @@ Run from the repository root after `lake build`, which builds the library:
 
     lake env lean --run .github/scripts/CheckImports.lean
 
+and, for the package `contraction/`, whose modules import the core library and Mathlib, from its
+directory after its build; imports of Mathlib are not checked:
+
+    lake env lean --run ../.github/scripts/CheckImports.lean --library Contraction \
+      --dependency TranscendentalSyntax
+
 An import needed for a reason this check cannot see, such as notation, can be
 kept by ending its line with `-- import-check: keep`.
 -/
 
 open Lean
 
-/-- Modules of the project's library. -/
-def inProject (n : Name) : Bool :=
-  (`TranscendentalSyntax).isPrefixOf n
+/-- The command line: the checked library and the other project libraries. -/
+structure ImportOptions where
+  library : Name := `TranscendentalSyntax
+  dependencies : List Name := []
 
-/-- Checked modules: every project module except the root, whose job is to
+/-- Read `--library L` and `--dependency D` (repeatable). -/
+def parseArgs : List String → ImportOptions → Except String ImportOptions
+  | "--library" :: lib :: rest, o => parseArgs rest { o with library := lib.toName }
+  | "--dependency" :: dep :: rest, o =>
+    parseArgs rest { o with dependencies := o.dependencies ++ [dep.toName] }
+  | arg :: _, _ => .error s!"unknown or incomplete option {arg}"
+  | [], o => .ok o
+
+/-- Modules of the project's libraries: the checked one and its dependencies. -/
+def inProject (o : ImportOptions) (n : Name) : Bool :=
+  (o.library :: o.dependencies).any (·.isPrefixOf n)
+
+/-- Checked modules: every module of the checked library except the root, whose job is to
 import everything. -/
-def isChecked (n : Name) : Bool :=
-  inProject n && n != `TranscendentalSyntax
+def isChecked (o : ImportOptions) (n : Name) : Bool :=
+  o.library.isPrefixOf n && n != o.library
 
 /-- Equation and induction lemmas are generated in whichever module first needs
 them, so a use of one counts as a use of its parent declaration. -/
@@ -46,14 +66,15 @@ def keptImports (path : System.FilePath) : IO NameSet := do
       kept := kept.insert module.toName
   return kept
 
-def main : IO UInt32 := do
+def main (args : List String) : IO UInt32 := do
   initSearchPath (← findSysroot)
-  let env ← importModules #[{ module := `TranscendentalSyntax }] {} 0
+  let o ← IO.ofExcept (parseArgs args {})
+  let env ← importModules #[{ module := o.library }] {} 0
   let names := env.header.moduleNames
   let mut failures := 0
   for i in [0:names.size] do
     let m := names[i]!
-    unless isChecked m do continue
+    unless isChecked o m do continue
     let data := env.header.moduleData[i]!
     let mut used : NameSet := {}
     for ci in data.constants do
@@ -66,7 +87,7 @@ def main : IO UInt32 := do
     let kept ← keptImports path
     for imp in data.imports do
       let n := imp.module
-      if inProject n && !used.contains n && !kept.contains n then
+      if inProject o n && !used.contains n && !kept.contains n then
         IO.eprintln s!"{path}: imports {n} but uses nothing it defines"
         failures := failures + 1
   if failures > 0 then

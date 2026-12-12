@@ -38,13 +38,13 @@ Each module's header states what it proves and under which hypotheses. `Terms/` 
 
 ## Where the results are
 
-- **The paper's results.** The paper *Compositionality and Information Loss in Stellar Resolution* cites 50 Lean declarations, F1–F50 of its appendix, by their names at the archive tag below. [`docs/reconstruction.md`, §4.1](docs/reconstruction.md#41-the-papers-results) groups them and names the directory where each group's statements are proved again. What is rebuilt is their statements, not the declarations: one general theorem may replace several of them. The statements of ES2022 and Eng's thesis that fail belong to `Sources/`.
+- **The paper's results.** The paper *Compositionality and Information Loss in Transcendental Syntax*, on the branch `paper/compositionality`, cites the library's declarations at `b95839e9` as items F1–F50 and C1–C6 of its Appendix D, numbered as in the results map below. Its version at `347cc8c3`, titled *Compositionality and Information Loss in Stellar Resolution*, cited 50 declarations of the old library, F1–F50, by their names at the archive tag below; the results map and the scope audit compare the library with that version. [`docs/reconstruction.md`, §4.1](docs/reconstruction.md#41-the-papers-results) groups them and names the directory where each group's statements are proved again. What is rebuilt is their statements, not the declarations: one general theorem may replace several of them. The statements of ES2022 and Eng's thesis that fail belong to `Sources/`. Where a comment in the Lean files cites the paper by number, such as "Definition 4.3", or by label, such as `def:conditions`, it means the version at `347cc8c3`: the rewrite renumbered the paper and removed some of those labels.
 - **The closure results.** [`docs/reconstruction.md`, §4.2](docs/reconstruction.md#42-the-closure-results) lists six results about closure: structural maximality as closure on the required literals, staging under closure, counting under closure, the failure of ⊥R under staging, witness symmetry under closure, and the agreement of closure and structural maximality on ES2022's MLL vehicles and tests. They belong to `Execution/`, `Composition/` and `Testing/`, and the design records the failure of ⊥R in `Sources/` (§6, decision 4).
 - **The results map.** Every item F1–F50 and every closure result is proved. [`docs/results-map.md`](docs/results-map.md) has a row for each: the paper's statement, the modules that prove it, and their main declarations. [`docs/reconstruction.md`, §4.5](docs/reconstruction.md#45-beyond-the-appendix-and-what-is-not-proved) lists what is proved beyond the paper's appendix and what is not proved.
 
 ## The archive
 
-The tag [`pre-reconstruction`](https://github.com/synthetic-research/transcendental-syntax/tree/pre-reconstruction), on commit `5991ff9d`, keeps the repository as it was before the reconstruction: 946 modules in three libraries (`TranscendentalSyntax`, `Calibration` and `Experiments`), its documents, its ledgers and its research scripts. The paper cites that commit, and everything proved there stays checkable there:
+The tag [`pre-reconstruction`](https://github.com/synthetic-research/transcendental-syntax/tree/pre-reconstruction), on commit `5991ff9d`, keeps the repository as it was before the reconstruction: 946 modules in three libraries (`TranscendentalSyntax`, `Calibration` and `Experiments`), its documents, its ledgers and its research scripts. The paper's version at `347cc8c3` cites that commit, and everything proved there stays checkable there:
 
 ```sh
 git checkout pre-reconstruction
@@ -74,6 +74,8 @@ lake env lean --run .github/scripts/CheckAxioms.lean
 ```
 
 The axiom audit finds the modules in the source tree, so it also audits a module that the root does not import, and it fails on `sorry`, `native_decide` or any other axiom. CI also tests the audit: it plants a `sorry`, a `native_decide`, an axiom, a use of it and a use of that use in a new module, and requires the audit to report each of them. An import needed for a reason the import check cannot see, such as notation, can be kept by ending its line with `-- import-check: keep`.
+
+The directory [`contraction/`](contraction/README.md) is a second Lake package, the library `Contraction`, which formalises the paper *Execution in Transcendental Syntax as an Algebra of Contraction*. It depends on Mathlib and on this library; this library does not depend on it. CI builds and checks it in a job of its own, with the same scripts pointed at it.
 
 ## Language convention
 

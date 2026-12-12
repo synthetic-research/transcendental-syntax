@@ -17,7 +17,14 @@ Examples.
 Header parsing fails closed: an unterminated block comment, an `import` without a
 module name, or an `import` outside the module header is reported as a violation.
 
+With `--library NAME`, the same checks apply to another library of a package rooted at
+PACKAGE_ROOT, such as the library `Contraction` of the package `contraction/`: the root
+`NAME.lean`, and modules anywhere under `NAME/`, each reachable from the root. A `.lean`
+file directly in the package root, other than the root, is reported as a misplaced source.
+Nothing else is scanned, so dependencies in `.lake/` are not.
+
 Usage: check_import_boundary.py [REPO_ROOT]
+       check_import_boundary.py --library NAME [PACKAGE_ROOT]
 """
 import sys
 from pathlib import Path
@@ -84,26 +91,33 @@ def module_name(repo, path):
     return ".".join(path.relative_to(repo).with_suffix("").parts)
 
 
-def check(repo):
-    """Return the violations of the repository rooted at `repo`."""
+def check(repo, library=LIBRARY):
+    """Return the violations of the library `library` of the package rooted at `repo`."""
+    # The core library keeps its directories; another library may use any layout under its
+    # own directory.
+    directories = DIRECTORIES if library == LIBRARY else None
     violations = []
 
     def report(path, message):
         violations.append(f"{path.relative_to(repo)}: {message}")
 
-    root = repo / f"{LIBRARY}.lean"
-    directory = repo / LIBRARY
+    root = repo / f"{library}.lean"
+    directory = repo / library
     paths = {}
     if root.is_file():
-        paths[LIBRARY] = root
+        paths[library] = root
     else:
-        violations.append(f"{LIBRARY}.lean: the root is missing")
+        violations.append(f"{library}.lean: the root is missing")
     for path in sorted(directory.rglob("*.lean")) if directory.is_dir() else []:
         parts = path.relative_to(directory).parts
-        if len(parts) < 2 or parts[0] not in DIRECTORIES:
+        if directories is not None and (len(parts) < 2 or parts[0] not in directories):
             report(path, "is outside the library's directories ("
-                         + ", ".join(DIRECTORIES) + ")")
+                         + ", ".join(directories) + ")")
         paths[module_name(repo, path)] = path
+    if directories is None:
+        for path in sorted(repo.glob("*.lean")):
+            if path != root:
+                report(path, f"is outside the library's directory {library}/")
 
     graph = {}
     for name, path in paths.items():
@@ -113,7 +127,7 @@ def check(repo):
             report(path, err)
             graph[name] = []
 
-    seen, stack = set(), [LIBRARY] if LIBRARY in graph else []
+    seen, stack = set(), [library] if library in graph else []
     while stack:
         current = stack.pop()
         if current in seen:
@@ -122,17 +136,26 @@ def check(repo):
         stack.extend(t for t in graph[current] if t in graph)
     for name in sorted(graph):
         if name not in seen:
-            report(paths[name], f"is not reachable from {LIBRARY}.lean, so Lake does not "
+            report(paths[name], f"is not reachable from {library}.lean, so Lake does not "
                                 "build it")
     return violations
 
 
 def main(argv):
-    repo = Path(argv[1]) if len(argv) > 1 else Path(".")
+    args, library = argv[1:], LIBRARY
+    if args[:1] == ["--library"]:
+        if len(args) < 2:
+            print("--library needs a library name", file=sys.stderr)
+            return 2
+        library, args = args[1], args[2:]
+    if len(args) > 1:
+        print("usage: check_import_boundary.py [--library NAME] [ROOT]", file=sys.stderr)
+        return 2
+    repo = Path(args[0]) if args else Path(".")
     if not repo.is_dir():
         print(f"{repo}: not a directory", file=sys.stderr)
         return 2
-    violations = check(repo.resolve())
+    violations = check(repo.resolve(), library)
     for v in violations:
         print(v)
     if violations:
