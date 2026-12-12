@@ -1,0 +1,96 @@
+# Contraction
+
+A Lean package that formalises the paper *Execution in Transcendental Syntax as an Algebra of
+Contraction* (the contraction paper). Its Lean comments cite the paper at commit `a38b294d` of the
+branch `paper/contraction`, by statement number.
+
+## Design
+
+- **A separate package.** The library `Contraction` lives in its own Lake package, in this
+  directory, with its own `lakefile.toml`, `lean-toolchain` (the core's, Lean v4.35.0) and
+  `lake-manifest.json`. It requires Mathlib at the tag `v4.35.0` and the core package
+  `transcendental-syntax` by path (`..`). The core library stays free of dependencies: the root
+  `lakefile.toml` does not require Mathlib.
+- **The core's syntax.** Terms, literals, items, lists of items, substitutions, the certified
+  unifier and staged unification are the core's (`TranscendentalSyntax.Terms`,
+  `TranscendentalSyntax.Interactions`); this package does not redefine them.
+- **Mathlib's algebra.** The configuration algebra is `MonoidAlgebra k (Configuration Symbol)`
+  over a field `k` of characteristic `0`, series are `PowerSeries` over it, and `z` is
+  `PowerSeries.X`.
+- **Positions.** A configuration is a class of lists of items up to renaming and permutation
+  (Definition 2.2). Pairs, matchings and contractions are taken in families of items indexed by a
+  finite type, so that the positions left by a contraction are a subtype of the old ones.
+- **Not module-system files.** Mathlib is written for Lean's module system and the core is not;
+  `allowNonModules` in `lakefile.toml` keeps Lake from warning about it.
+
+## What is formalised
+
+| Module | The paper's statements |
+| --- | --- |
+| `Contraction/Configuration.lean` | Definition 2.2: variants, configurations, their product and unit, the commutative monoid |
+| `Contraction/Algebra.lean` | Definition 3.1 (configuration algebra), Definition 3.4 (`A`-free configurations, closure projection), Proposition 3.5, Definition 3.6 (augmentation) |
+| `Contraction/Series.lean` | Definition 3.3 (series, programmes, clauses, finite programmes, exponential and logarithm), the augmentation of series and its value at `z = 1` (Definition 3.6) |
+| `Contraction/Unifier.lean` | Fact 2.5 (tidy principal unifiers: existence and uniqueness up to a renaming); Fact 2.7 is the core's `FiniteUnification.Principal.factor_append`, `compose_append` and `solvable_append_iff` |
+| `Contraction/Matching.lean` | Definition 2.6 (pairs, matchings, solvable, closed, contraction `C/M`) and its independence of the unifier and of the representing family, Lemma 2.8 (contracting in stages), Lemma 2.9 (separate factors) |
+| `Contraction/Exponential.lean` | The exponential of a locally nilpotent operator, and `e^{D + D'} = e^D e^{D'}` for commuting ones (used in Section 4 and in the proof of Theorem 5.3) |
+| `Contraction/Operator.lean` | Definition 4.1 (contraction operator) and the facts after it, Proposition 4.6 (laws of contraction), Proposition 4.7 (matching identity) |
+| `Contraction/Expectation.lean` | Definition 5.1 (expectation and hiding), Proposition 5.2 (expectation of a configuration), Theorem 5.3 (a conditional expectation: items (1), (2) and the tower property (3)) |
+| `Contraction/MatchingOn.lean` | Definition 2.6, Lemma 2.9 and Proposition 5.2 restated for the positions of a finite set inside a family indexed by any type, as Section 6 uses them |
+| `Contraction/Interaction.lean` | Definition 6.1 (families and the programmes they present), Definition 6.2 (instances, occurrences, interactions, isomorphisms), Definition 6.3 (weighted execution) |
+| `Contraction/Relabelling.lean` | The remark after Definition 6.2: relabelling instances by a map that keeps indices keeps degree, weight, connectedness and the closed solvable matchings with their residuals |
+| `Contraction/Components.lean` | Lemma 6.8(1) (components) for labelled instances: the decomposition at the component of an instance, and its form weighted by degrees |
+| `Contraction/Copies.lean` | Lemma 6.6 (copies) in sequence form: in degree `d`, `e^{S_P}` sums over the sequences of indices of total degree `d`; with Proposition 5.2, the same for `E_A[e^{S_P}]` |
+| `Contraction/ExponentialFormula.lean` | The step of the proof of Theorem 6.4 that groups interactions by components, on labelled instances: `d F_d = ∑ d₁ G_{d₁} F_{d₂}`, and the solution `F = e^G` of this equation |
+| `Contraction/Orbits.lean` | The remark after Definition 6.2 (isomorphisms are relabellings and keep degree, weight, connectedness, closedness, solvability, residual and the number of automorphisms), Lemma 6.7 (orbits) in sequence form, with Mathlib's orbit–stabiliser theorem: the coefficients of the weighted execution as labelled sums |
+| `Contraction/Correspondence.lean` | Theorem 6.4 (correspondence, `Family.hide_programme`: `H_A(S_P) = Ex_A(P)`), with `E_A[e^{S_P}] = exp(Ex_A(P))` on the way, and Corollary 6.5 (presentation invariance) |
+| `Contraction/Measurement.lean` | Definition 9.1 (interaction measurement) with its second expression, the remark after it (the measurement of two families sums the symmetry weights of the classes of interactions of their sum, by Theorem 6.4; with nonnegative real weights, its value at `z = 1` is their total) and Lemma 9.2 (free action). Proposition 9.3 is not formalised |
+| `Contraction/Staging.lean` | Corollary 5.4 (staging), the remark after it (hiding nothing is the identity) and Corollary 5.5 (independent parts), with the step of its proof that hiding creates no literal; Corollary 5.5(2) without the hypothesis that `A₁` and `A₂` are disjoint |
+| `Contraction/StagedFamily.lean` | Definition 7.1 (the staged family `⟨P⟩_A`, indexed by the classes of connected, solvable, closed interactions), the sentence after it (`⟨P⟩_A` presents `Ex_A(P)`) and Theorem 7.2 (weighted staging), for every decidable equality on the new indices |
+| `Contraction/StagingOnSets.lean` | Corollary 7.4 (staging on sets), with positive real weights: the configurations with a nonzero coefficient in `Ex_A(P)` are the residuals of `P` on `A`, which do not depend on the weights; executing `⟨P⟩_A` on `B` gives the residuals of `P` on `A ∪ B`, and executing `⟨P⟩_A + Q` on `B` those of `P + Q` on `A ∪ B` when no literal of `Q` has its symbol in `A`; residuals degree by degree and forgetting the degree, and for the first paper's staged programme (weight `1` on each class) as well |
+| `Contraction/Translation/Automorphisms.lean` | The paragraph after Definition 6.2, for isomorphisms, and the order `\|Aut Γ\|` of Definition 6.3, on the core's interactions: the first paper's isomorphisms (its Definition 2.6) taken on the instances (`InstanceIso`), which are the core's `Interaction.Iso` restricted to the instances when links join instances; the automorphisms form a finite group, of positive order (`InstanceIso.autCard`) invariant under isomorphism, and of order `1` for admissible trees (the first paper's Lemma 5.8) |
+| `Contraction/Translation/Occurrences.lean` | The paragraph after Definition 6.2, for one interaction of the first paper (its Definitions 2.6–2.8): links that match literals (`LinksMatch`), and a link of a solvable interaction joins complementary literals (`complementary_of_solvable`); on the family of the occurrences, the links with their positive ends first are a matching on `A` (this paper's Definition 2.6), solvable when the interaction is, closed when it is complete for closure, and contracting to the resolvent (`LinksMatch.residualOn_eq`) |
+| `Contraction/Translation/Interactions.lean` | The paragraph after Definition 6.2: the translations between the first paper's interactions (the core's, with a sequence of instances) and those of Definition 6.2 (`Interaction.ofSequence`, `Interaction.toSequence`); they keep connectedness, solvability, closedness (complete for closure), the residual (the resolvent), the indices, degree, weight, isomorphisms and the number of automorphisms; the connected, solvable interactions are those admissible on `A` and solvable; both round trips give isomorphic interactions |
+| `Contraction/Translation/Execution.lean` | Definition 6.3 over the first paper's classes: the classes of its execution under closure (its Definition 2.9, the core's `Execution`) are the classes of connected, solvable, closed interactions (`executionEquiv`), with the resolvent as residual and the same degree, weight and number of automorphisms; so, in each degree, `Ex_A(P)` and, by Theorem 6.4, `H_A(S_P)` are finite sums over these classes of `w(κ)/\|Aut κ\|` times the resolvent (`Family.coeff_weightedExecution_eq_sum`, `Family.coeff_hide_programme_eq_finsum`) |
+| `Contraction/WeightedHiding/Weights.lean` | The first paper's Definition 6.26, items 1 and 2, on the core's enriched objects: weights beside an enriched object, side by side for a combination; the weight `w(δ)` and the groupoid weight `μ(δ) = w(δ)/\|Aut δ\|` of an interaction, kept by isomorphisms; the weighted execution (`weightedExecution`), which depends on the labelled clause only up to variants; the weights `μ(δ_κ)` of the weighted hiding (`hiddenWeight`) |
+| `Contraction/WeightedHiding/Frames.lean` | The frames, orbits, stabilisers and count of the proof of the first paper's Theorem 6.27, for any exposed, solvable, pairwise non-isomorphic pieces of a staged interaction: frames (an automorphism of the piece at each instance), as many as the product of the numbers of automorphisms of the pieces (`card_frame`); every reattachment is one along a frame; the pairs of a frame and an isomorphism of reattachments are the isomorphisms of expansions; so the frames with an isomorphic reattachment, times its number of automorphisms, are as many as the automorphisms of the expansion (`card_isomorphic_mul_autCard`) |
+| `Contraction/WeightedHiding/Adequacy.lean` | The first paper's Theorem 6.27 (weighted hiding adequacy), with no rigidity. Item 1, fibres: the fibre of `q` over a class consists of the contractions along frames and is finite; over it, `∑ 1/\|Aut Δ\| = ∏_j \|Aut δ_{κ_j}\| / \|Aut Γ\|`, in `ℚ≥0` and in `[0, ∞]` (`finsum_inv_autCard_fibre`, `tsum_inv_autCard_fibre`), and `∑ μ(Δ) = μ(Γ)` (`tsum_groupoidWeight_fibre`). Item 2, executions: when `W` is free of `A`, `⟨X ∖ A + W⟩^μ_B = ⟨X + W⟩^μ_B` (`weightedExecution_union_hide`) |
+
+Definition 2.3, Lemma 2.4 and Proposition 3.2 (components, factorisation and the polynomial
+algebra), Definition 4.3 (the fusion bracket) and Propositions 4.4 and 4.5 are not formalised:
+the later statements formalised here do not use them.
+
+Section 6 is formalised in sequence form: the instances of a sequence `σ` of `N` indices are
+`(σ t, t)`, and Lemmas 6.6 and 6.7 are proved for these labelled instances, with the symmetric
+group on `N` positions in place of the paper's `∏ᵢ 𝔖_{mᵢ}`. The paper's proof of Theorem 6.4
+groups isomorphism classes of interactions by their components with Lemma 6.8(2) and (3); the
+proof here uses the labelled exponential formula instead (Lemma 6.8(1) weighted by degrees and the
+equation `z F' = z G' F`), so Lemma 6.8(2) and (3) are not formalised.
+
+In Sections 5 and 7, Lemma 5.6 and the rest of Section 5 after Corollary 5.5, Remark 7.3,
+Corollary 7.5 (staging on counts, which needs the rigidity of trees), Example 7.6 and
+Proposition 7.7 are not formalised.
+
+The modules in `Contraction/WeightedHiding/` formalise weighted hiding, Section 6.7 of the first
+paper at f4bcd4dd, on the core's enriched objects; their comments cite that paper. Item 3 of
+Definition 6.26 (equality in weight), Corollary 6.28, Example 6.29, Proposition 6.30 and
+Remark 6.31 are not formalised.
+
+## Build and check
+
+From this directory:
+
+```sh
+lake exe cache get   # Mathlib's prebuilt files; never build Mathlib from source
+lake build --wfail
+lake env lean --run ../.github/scripts/CheckImports.lean --library Contraction \
+  --dependency TranscendentalSyntax
+lake env lean --run ../.github/scripts/CheckAxioms.lean --library Contraction
+python3 ../.github/scripts/check_import_boundary.py --library Contraction .
+```
+
+The build also builds the core library, in the repository root's `.lake`. CI runs these steps in
+the job `contraction` of `.github/workflows/lean.yaml`: the check that every module of the
+package is under `Contraction/` and reachable from `Contraction.lean` (so that Lake builds it),
+the build with warnings as errors, the check that every import of a package module or of a core module is used (imports of Mathlib are
+not checked), the audit of the axioms of every declaration of the package (only `propext`,
+`Classical.choice` and `Quot.sound`), and a self-test of the audit on planted declarations.
