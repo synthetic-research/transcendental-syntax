@@ -12,3 +12,5 @@ import Contraction.Relabelling
 import Contraction.Components
 import Contraction.Copies
 import Contraction.ExponentialFormula
+import Contraction.Orbits
+import Contraction.Correspondence

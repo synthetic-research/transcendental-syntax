@@ -41,10 +41,19 @@ branch `paper/contraction`, by statement number.
 | `Contraction/Components.lean` | Lemma 6.8(1) (components) for labelled instances: the decomposition at the component of an instance, and its form weighted by degrees |
 | `Contraction/Copies.lean` | Lemma 6.6 (copies) in sequence form: in degree `d`, `e^{S_P}` sums over the sequences of indices of total degree `d`; with Proposition 5.2, the same for `E_A[e^{S_P}]` |
 | `Contraction/ExponentialFormula.lean` | The step of the proof of Theorem 6.4 that groups interactions by components, on labelled instances: `d F_d = ∑ d₁ G_{d₁} F_{d₂}`, and the solution `F = e^G` of this equation |
+| `Contraction/Orbits.lean` | The remark after Definition 6.2 (isomorphisms are relabellings and keep degree, weight, connectedness, closedness, solvability, residual and the number of automorphisms), Lemma 6.7 (orbits) in sequence form, with Mathlib's orbit–stabiliser theorem: the coefficients of the weighted execution as labelled sums |
+| `Contraction/Correspondence.lean` | Theorem 6.4 (correspondence, `Family.hide_programme`: `H_A(S_P) = Ex_A(P)`), with `E_A[e^{S_P}] = exp(Ex_A(P))` on the way, and Corollary 6.5 (presentation invariance) |
 
 Definition 2.3, Lemma 2.4 and Proposition 3.2 (components, factorisation and the polynomial
 algebra), Definition 4.3 (the fusion bracket) and Propositions 4.4 and 4.5 are not formalised:
 the later statements formalised here do not use them.
+
+Section 6 is formalised in sequence form: the instances of a sequence `σ` of `N` indices are
+`(σ t, t)`, and Lemmas 6.6 and 6.7 are proved for these labelled instances, with the symmetric
+group on `N` positions in place of the paper's `∏ᵢ 𝔖_{mᵢ}`. The paper's proof of Theorem 6.4
+groups isomorphism classes of interactions by their components with Lemma 6.8(2) and (3); the
+proof here uses the labelled exponential formula instead (Lemma 6.8(1) weighted by degrees and the
+equation `z F' = z G' F`), so Lemma 6.8(2) and (3) are not formalised.
 
 ## Build and check
 
