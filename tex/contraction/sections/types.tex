@@ -5,7 +5,9 @@
 % 7617236180 and its addendum 7617568064). Hyland and Schalk are cited with
 % the numbering of their preprint of 8 February 2001. The subsection "Types
 % and proofs" follows notes XXVII, XXVIII and XXXIII to XXXV on #658, as
-% checked in comments 7630377373 and 7630999784.
+% checked in comments 7630377373 and 7630999784; its remark
+% rem:slack-closed reports notes XXXVI to XXXVIII, checked in comment
+% 7644232168.
 
 Transcendental syntax builds its types from tests
 (Section~\ref{sec:tests}). This section puts them in a standard categorical
@@ -626,9 +628,10 @@ programme of a proof net.
 \begin{enumerate}
 \item For $\mathcal{F}_{\mathrm{fin}}$ and $\mathcal{F}_{\mathrm{GoI}}$, the
   wire of $X^\perp \parr X$ plus the clause $[\,]$ is a uniform point.
-\item For $\mathcal{F}_1$, every programme on the interface of $D^\perp
-  \parr D$ is a uniform point, where $D := (X \otimes X^\perp) \otimes (Y
-  \otimes Y^\perp)$.
+\item For every focus contained in $\mathcal{F}_1$, such as
+  $\mathcal{F}_1$ and $\{[\,]\}$, every programme on the interface of
+  $D^\perp \parr D$ is a uniform point, where $D := (X \otimes X^\perp)
+  \otimes (Y \otimes Y^\perp)$.
 \end{enumerate}
 \end{proposition}
 % status: by hand, proof in the paper
@@ -640,19 +643,21 @@ nothing to link, so $x \circ (\mathrm{id}_R + [\,]) \circ u = x \circ u +
 [\,]$, which lies in the focus because $x \circ u$ does. So $\mathrm{id}_R +
 [\,]$ is a map $A \to A$.
 
-(2) Let $s(P)$ be the total weight of the clauses without literals of a
-programme $P$. Hiding keeps these clauses, so $s(g \circ f) \ge s(f) +
-s(g)$. Let $A$ be a type with a point $u$ and a test $x$, and $f$ a map $A
-\to A$. Then $1 = \aug(x \circ f^n \circ u) \ge n \, s(f)$ for every $n$, so
-$s(f) = 0$. Now the tests of $A \otimes A^\perp$ are the maps $A \to A$, up
-to relabelling. Such a test $f$ meets the programme $[\,]$ in $[\,]$ and in
-its own clauses without literals, since no two of its clauses can be linked;
-the augmentation is $1 + s(f) = 1$. So $[\,]$ is a point of $A \otimes
-A^\perp$.
+(2) Let $\mathcal{F} \subseteq \mathcal{F}_1$ be the focus, and $s(P)$ the
+total weight of the clauses without literals of a programme $P$. Hiding
+keeps these clauses, so $s(g \circ f) \ge s(f) + s(g)$. Let $A$ be a type
+with a point $u$ and a test $x$, and $f$ a map $A \to A$. Then $1 =
+\aug(x \circ f^n \circ u) \ge n \, s(f)$ for every $n$, so $s(f) = 0$. Now
+the tests of $A \otimes A^\perp$ are the maps $A \to A$, up to relabelling.
+Such a test $f$ meets a scalar $c \in \mathcal{F}$, which has no literals,
+in $c$ and in its own clauses without literals, since no two of its clauses
+can be linked; this is $c$, since $s(f) = 0$. So every scalar of
+$\mathcal{F}$ is a point of $A \otimes A^\perp$.
 
 Let $A$ and $B$ interpret $X$ and $Y$. If both have a point and a test, then
-$[\,] + [\,]$ is a point of $D$, which no test can meet in a scalar of
-augmentation $1$; so $D$ has no test. Otherwise $A \otimes A^\perp$, say,
+$\mathcal{F}$ is not empty, and for $c \in \mathcal{F}$, $c + c$ is a point
+of $D$, which every test meets in a scalar of augmentation at least $2$; so
+$D$ has no test. Otherwise $A \otimes A^\perp$, say,
 has a factor without points. So every programme on its dual interface is a
 test, and no programme meets both the tests $0$ and $[\,]$ in scalars of
 augmentation $1$; so $A \otimes A^\perp$ has no point, and neither has $D$,
@@ -855,9 +860,12 @@ must leave $[\sy b_1^-(y)]$, and conversely. Let
 \end{leftdisplay}
 Then $A$ is a slack type, and $M \colon A \to B$ and $N \colon B \to A$ are
 maps. Interpret every atom of $F$ by $A$. Composing the point $P$ with a
-copy of $M$ at each leaf $X$ and a copy of the dual map $N^\perp$ at
-each leaf $X^\perp$ gives a point $P'$ of $F'$ in the free interpretation,
-because $\otimes$ and $\parr$ are functors. Each wire of a clause of $P$
+copy of $M$ at each leaf $X$ and a copy of the dual map $N^\perp \colon
+A^\perp \to B^\perp$ at each leaf $X^\perp$ gives a point $P'$ of $F'$ in
+the free interpretation, because $\otimes$ and $\parr$ are functors. Here
+$N^\perp$ is the programme $N$ itself: a morphism $B \to A$ and a morphism
+$A^\perp \to B^\perp$ lie on the same interface, and the two conditions
+for a map are the same. Each wire of a clause of $P$
 can be linked to the clauses with $c_0$ at both of its ends, or to those
 with $c_1$. These choices are independent for different wires, whose
 variables are distinct. Each choice gives a connected, solvable
@@ -906,11 +914,44 @@ Other models that characterise the proofs by uniformity are Loader's
 totality spaces \cite{Loader1994} and Chu spaces
 \cite{DevarajanHughesPrattPlotkin1999}; Girard claims the case of the
 identity \cite[annex~A.1]{Girard2022TS4}. For realisability over nets,
-Ragot, Seiller and Tortora de Falco state it for every sequent and nets with
-binary links \cite[Thm.~88]{RagotSeillerTortoraDeFalco2025}. In the case
-of a tensor, their proof assumes that the two subproofs have no
-propositional variable in common, without giving a reason
-\cite[App.~G.6]{RagotSeillerTortoraDeFalco2025}.
+Ragot, Seiller and Tortora de Falco state it for every sequent and the
+cut-free nets made of the syntactic forest of the sequent and of daimon
+links with two outputs at its leaves \cite[Thm.~88 and
+Rem.~68]{RagotSeillerTortoraDeFalco2025}; these nets pair the leaves, but
+not necessarily $X$ with $X^\perp$. In the case of a tensor, their
+proof assumes that the two subproofs have no propositional variable in
+common, without giving a reason
+\cite[App.~G.6]{RagotSeillerTortoraDeFalco2025}. Read literally, the
+hypothesis of their theorem is never met. Their interpretation bases
+\cite[Def.~57]{RagotSeillerTortoraDeFalco2025} include the one that
+interprets every atom by the empty set of nets, which is a type, and in it
+no net realises a sequent; so the bases have to be restricted.
+\end{remark}
+
+\begin{remark}[Fewer interpretations and closed sides]\label{rem:slack-closed}
+For a formula with $k$ different atoms, the proof of
+Theorem~\ref{thm:slack-proofs} uses $8 + k$ interpretations: the free one
+in~(b), $k$ in the second item of~(d), two in each other item of~(d), and
+one in~(e). So a programme that is a point of the formula in these
+interpretations is the programme of a proof net. Binary codes bring the
+number down to $8 + \lceil \log_2 k \rceil$: number the atoms from $0$ to
+$k - 1$, and for each binary digit give $c_1$ to the atoms whose number has
+the digit $1$ there, and $c_0$ to the others \cite[note~XXXVI]{Notes658}.
+
+For the focus $\{[\,]\}$, the points of each slack type used by these
+interpretations are closed under biorthogonality, and so are its tests,
+which are not all the tests orthogonal to the points
+\cite[note~XXXVI]{Notes658}. Compound types can be closed too. Still for
+this focus, the slack types $(R, U, T)$ with $U = U^{\circ\circ}$ and $T =
+T^{\circ\circ}$ form a $*$-autonomous category when the points $U + V$ of a
+tensor product are replaced by $(U + V)^{\circ\circ}$, and dually the tests
+of a par. Its uniform points are again the programmes of the proof nets,
+and the same interpretations suffice \cite[note~XXXVII]{Notes658}. The
+atoms are still interpreted by chosen pairs of sets. The types of
+Theorem~\ref{thm:types} are among the objects of this category, with the
+same connectives \cite[note~XXXVIII]{Notes658}; so, by
+Proposition~\ref{prop:tight-proofs}(2), interpretations by them alone do
+not characterise the proofs.
 \end{remark}
 
 \subsection{Scope}
