@@ -1,0 +1,313 @@
+% ===========================================================================
+\section{Representation and reconstruction}\label{sec:reconstruction}
+% ===========================================================================
+
+A residual programme is not a plain programme: it keeps labels, obligations
+and groups. This section asks how far plain programmes can represent it.
+Its obligations can be encoded by plain clauses, its labels by plain clauses
+when the module is ground, and, at the price of private links, in general
+(Section~\ref{sec:stubs}). Some limits cannot be avoided: executing a public
+link in advance changes what some context observes, counting across a
+symmetric boundary needs a private cycle, and with variables a plain
+programme needs an internal link (Section~\ref{sec:limits}).
+
+\subsection{Representation schemes}\label{sec:criteria}
+
+A \emph{representation scheme} assigns to each plain module $P$, with
+private symbols $H$, a representation $I(P)$, with a sum with contexts and a
+projection that executes $I(P)$ with no context. The residual programme
+$P_H$ is one; Section~\ref{sec:stubs} gives plain ones. The criteria are:
+\begin{description}
+\item[(R1) normal form] no link remains between two private literals of
+  $I(P)$, and $I$ is idempotent up to redundant obligations;
+\item[(R2) projection] the projection of $I(P)$ agrees with $P_{\Sym}$;
+\item[(R3) economy] $I(P)$ depends only on the part of $P_{\Sym}$ with no
+  unlinked public occurrence, on the private residuals, and on data indexed
+  by unlinked public occurrences or by public literals, not on internal
+  interactions;
+\item[(R4) compositionality] executing $I(P)$ against any context $T$ agrees
+  with $(P + T)_{\Sym}$ in the reading stated, and representations of
+  modules with disjoint private symbols compose by sums.
+\end{description}
+Criterion~(R3) is informal: a theorem about economy would need a definition
+of it first. The residual programme $P_H$ meets (R2), since
+$(P_H)_{\Sym} \simeq P_{\Sym}$ (Theorem~\ref{thm:staging} with $W = 0$),
+and (R4), since $(P_H + T)_{\Sym} \simeq (P + T)_{\Sym}$ for every context
+$T$ and $(P + Q)_{H \cup H'} \simeq P_H + Q_{H'}$ for modules with disjoint
+private symbols (Corollaries~\ref{cor:laws} and~\ref{cor:sets}); with the
+groups forgotten, it meets both on sets, and on counts under rigidity
+(Corollary~\ref{cor:modules-counts}). It meets (R3) as far as that informal
+criterion goes: the private classes with no unlinked public occurrence are
+classes of $P_{\Sym}$, the others are recorded by their residuals, and of
+the obligations only the public literals act: the terms and the private
+literals that are not labels are inert and may be pruned
+(Proposition~\ref{prop:enrichment-hiding}). The public links inside each
+module and between modules are executed only by the final execution against
+a context; Section~\ref{sec:public-links} shows when executing them before
+the context is known changes what some context observes.
+
+Taken literally, (R1) fails for the stub encodings below: a stub contains
+private literals that are required. What matters about a stub is that it
+occurs in no accepted interaction. So (R1) splits into two forms. Its
+\emph{structural} form, for a programme, is that no private label is
+complementary to an obligation; it holds for $P_H$ by
+Lemma~\ref{lem:inert}, and it gives idempotence,
+$(P_H)_H \simeq P_H$ (Corollary~\ref{cor:laws}). Its
+\emph{observational} form, (R1-obs), for any representation, says that no
+accepted interaction over the representation and a context contains a link
+with a private symbol. (R1-obs) holds for $P_H$, by
+Corollary~\ref{cor:survivors}, and for the two stub encodings, and fails for
+the module itself, whose private links are executed again, and for the
+gadget below (Appendix~\ref{app:representations}).
+
+\subsection{Stubs and gadgets}\label{sec:stubs}
+
+\paragraph{Stubs.}
+For a set $S$ of items and a fresh symbol $g$, the \emph{stubs} of $S$ form
+the plain programme indexed by $S$
+\[
+  \Stub(S) := \bigl( [e, g^+, g^+, g^-] \bigr)_{e \in S},
+\]
+each clause renamed apart. For a module $P$ with private symbols $H$,
+$\Stub(P) := \Stub(\lit_{\Sym \setminus H}(P))$ has one stub for each
+public literal of $P$. A fresh symbol can always be supplied
+(Section~\ref{sec:terms}). No accepted interaction with $g$ selected
+contains a stub: every occurrence with symbol $g$ is required, linked only
+to occurrences with symbol $g$, which occur only in stubs, and $n$ stubs
+have $2n$ occurrences of $g^+$ and $n$ of $g^-$, as in
+Lemma~\ref{lem:stuck}. A literal whose symbol is not $g$ is complementary to
+a literal of the stub of $e$ exactly when it is complementary to $e$. The
+stubs are Girard's catch-alls restricted to the module's own public literals
+(Section~\ref{sec:related} and Proposition~\ref{prop:explicit-forms}(4)).
+
+For a programme $X$ with a skeletal presentation $(L, O, w, G)$, write
+$X^\circ := (L, \labels(L), w, G)$ for $X$ with its support removed.
+
+\begin{theorem}[Stubs encode the obligations]\label{thm:stubs}
+Let $X$ be a programme with a skeletal presentation $(L, O, w, G)$, $S$ a set
+of items with $O = \labels(L) \cup S$, $W$ a programme free of $g$, and $B$ a
+set of symbols containing $g$. Then
+\[
+  \Int_B\bigl(X^\circ + \Stub(S) + W\bigr) = \Int_B(X + W),
+\]
+with the same objects, isomorphisms and residuals.
+\end{theorem}
+% status: by hand, proof in the paper
+
+\begin{proof}
+We prove this by hand. Let $Z := X^\circ + \Stub(S) + W$. The items of a
+stub are their own labels, so up to renaming
+$\ob(Z) = \ob(X + W) \cup \{g^+, g^-\}$. Let $\Gamma$ be an interaction over
+$Z$ accepted on $B$, with $n$ instances of stubs. Each occurrence with
+symbol $g$ is complementary to $g^+$ or to $g^-$, which are obligations, so
+it is linked, and only to an occurrence with symbol $g$ and the opposite
+sign, since $g$ occurs only in stubs, $W$ being free of $g$. The $n$ stubs
+have $2n$ occurrences of $g^+$ and $n$ of $g^-$, and the links on $g$ pair
+them one to one, so $n = 0$. For an interaction over $X^\circ + W$, which is
+one over $X + W$, links and equations are the same in both settings, and an
+unlinked occurrence, whose symbol is not $g$, is required relative to
+$\ob(Z)$ exactly when it is required relative to $\ob(X + W)$. So the two
+groupoids have the same objects; their isomorphisms are those of $X + W$,
+since stubs do not occur; and residuals are read off the same interactions.
+\end{proof}
+
+The hypothesis that $g$ is selected is needed: with $g$ unselected, the stub
+of an item that nothing links to would be a class on its own. So stubs encode
+the obligations for a final execution. Two stub encodings are adequate
+against contexts free of $g$, in particular against narrow contexts
+(Theorems~\ref{thm:B1} and~\ref{thm:B2}).
+
+\begin{theorem}[Ground stubs]\label{thm:B1}
+For a ground plain module $P$ with private symbols $H$, let
+$E_{\mathrm{st}}(P) := r(P_H) + \Stub(P)$, a plain programme. For every
+plain context $T$ free of $g$, in particular every narrow one,
+\[
+  \Res\bigl((E_{\mathrm{st}}(P) + T)_{\Sym}\bigr) =
+  \Res\bigl((P + T)_{\Sym}\bigr),
+\]
+and the counts agree if every class of $\Int_H(P)$ is a tree, in particular
+when $\Int_H(P)$ has finitely many classes.
+\end{theorem}
+% status: by hand, proof in the paper
+
+\begin{theorem}[Labelled stubs]\label{thm:B2}
+For a plain module $P$ with private symbols $H$, variables allowed, let
+$E^{\mathrm{lab}}(P) := ((P_H)^\flat)^\circ + \Stub(P)$: the labelled
+residuals of the classes of $\Int_H(P)$, with trivial groups and their
+labels as their only obligations, together with the stubs. For every
+programme $T$ free of $H$ and of $g$, in particular every narrow context,
+\[
+  \Res\bigl((E^{\mathrm{lab}}(P) + T)_{\Sym}\bigr) =
+  \Res\bigl((P + T)_{\Sym}\bigr),
+\]
+and the counts agree if every class of $\Int_H(P)$ is a tree.
+\end{theorem}
+% status: by hand, proof in the paper
+
+\begin{proof}[Proof of Theorems~\ref{thm:B1} and~\ref{thm:B2}]
+We prove this by hand. Let $\Lambda := \lit_{\Sym \setminus H}(P)$, so that
+$\Stub(P) = \Stub(\Lambda)$. A narrow context has no private literal and
+uses no fresh symbol, so it is free of $H$ and of $g$.
+
+Let $Y$ be $(P_H)^\flat$ with its obligations pruned to its labels and
+$\Lambda$. By Proposition~\ref{prop:enrichment-hiding} the pruned items are
+inert for $H$, and $T$ is free of $H$, so by Lemma~\ref{lem:pruning}
+$\Int_{\Sym}(Y + T) = \Int_{\Sym}((P_H)^\flat + T)$, up to the obligations.
+The obligations of $Y$ are $\labels(Y) \cup \Lambda$, so
+Theorem~\ref{thm:stubs}, with $X := Y$, $S := \Lambda$, $W := T$ and
+$B := \Sym$, gives $\Int_{\Sym}(E^{\mathrm{lab}}(P) + T) =
+\Int_{\Sym}(Y + T)$, with the same residuals. By
+Theorem~\ref{thm:forgetting}(1), with $X := P$, $A := H$, $B := \Sym$ and
+$W := T$, the residuals are those of $(P + T)_{\Sym}$. If every class of
+$\Int_H(P)$ is a tree, $\rigpub{H}{\Sym}$ holds for $P$, whose groups are
+trivial (Theorem~\ref{thm:forgetting}(3)), and the counts agree as well.
+This proves Theorem~\ref{thm:B2}.
+
+For Theorem~\ref{thm:B1}, let $P$ be ground. A substitution fixes every item
+of $P$, so the value at each unlinked occurrence of a class of $\Int_H(P)$
+is the item of $P$ there, which is its label. So $E^{\mathrm{lab}}(P)$ is the
+plain programme $E_{\mathrm{st}}(P)$, each item labelled by itself, with its
+items as obligations, and Theorem~\ref{thm:B1} follows from
+Theorem~\ref{thm:B2}; when $\Int_H(P)$ has finitely many classes, each is a
+tree (Fact~\ref{fact:covers}).
+\end{proof}
+
+So Theorem~\ref{thm:B2} is contextual staging read through
+Theorem~\ref{thm:stubs}, and Theorem~\ref{thm:B1} is its case where each
+value is its own label. The obligations are needed even when each value is
+its own label, because of drop-out (Example~\ref{ex:enriched}(2)). More
+generally, when each value that is a public literal is a renaming of its
+label, the plain residuals with the support, or with stubs, are adequate
+against every such context (Proposition~\ref{prop:plain-residuals}).
+
+\paragraph{Labels and sharing.}
+Each label is taken up to renaming on its own, so two labels of a labelled
+clause share no variable, even when the items of the module that they come
+from did. This loses nothing. Every operation of the calculus reads a label
+only through complementarity with a label or an obligation renamed apart,
+through its sign and symbol, by copying it, or up to its own renaming, as
+condition \textup{(W1)} and variants of residuals do; so labels taken
+independently up to renaming suffice for every operation, repeated
+execution and sums included. The sharing between the items of a clause lives
+in its values, which every principal unifier updates. Conditions that
+inspect the variables shared inside a clause, such as
+\cond{variables separated}, do not survive this, and must be read on values.
+We checked this by hand, against each definition.
+
+\paragraph{Plain programmes with private links.}
+For instantiated labels a plain programme can do the same job at the price of
+private links. A \emph{gadget} replaces a labelled clause $C$ whose labels
+$e'_1, \ldots, e'_n$ have values $e_1, \ldots, e_n$, not all renamings of
+them, by two plain clauses
+\[
+  G_C := [e''_1, \ldots, e''_n, h_C^+(\bar x)]
+  \qquad\text{and}\qquad
+  M_C := [h_C^-(\sigma(\bar x))],
+\]
+where the $e''_i$ are the labels renamed apart, $\bar x$ lists their
+variables, $\sigma$ is the matcher with $\sigma(e''_i) = e_i$, which exists
+by \textup{(W1)} since the $e''_i$ have disjoint variables, and $h_C$ is a
+fresh private symbol, a different one for each such clause $C$. So the
+encoding needs one fresh symbol for each labelled clause it replaces,
+possibly infinitely many, and they can be supplied as in
+Section~\ref{sec:terms}. The other labelled clauses are replaced by the plain
+clauses of their values. In an accepted interaction each $G_C$ is linked to
+one $M_C$, and merging the pair gives back $C$. Together with stubs for the
+support, this plain programme has classes in bijection, class for class and
+with the same plain residuals, with those of $(P_H)^\flat$, against every
+programme in which no literal has a fresh symbol
+(Proposition~\ref{prop:gadget}); every class that uses a gadget contains its
+private link on $h_C$, so the gadget fails (R1-obs). For the plain programmes
+considered in Section~\ref{sec:variables}, some internal link is
+unavoidable.
+
+\subsection{Executing part of a plain programme}\label{sec:plain-staging}
+
+Read with the context as a second programme, contextual staging is a partial
+pre-execution lemma.
+
+\begin{proposition}[Executing part of a plain programme]\label{prop:H}
+For plain programmes $P$ and $Q$ and sets of symbols $A$ and $B$, with
+$\lit_B(Q) = \emptyset$, that is, no literal of $Q$ has its symbol in $B$,
+\[
+  (P_B + Q)_{A \cup B} \simeq (P + Q)_{A \cup B}, \qquad
+  \Res\bigl(((P_B)^\flat + Q)_{A \cup B}\bigr) =
+  \Res\bigl((P + Q)_{A \cup B}\bigr),
+\]
+and the counts of the last two agree if $\rigpub{B}{A \cup B}$ holds for $P$;
+no other hypothesis on $P$ is needed (in particular, no semantic separation
+or normalisation for $B$).
+\end{proposition}
+% status: partly Lean: the statements with the groups forgotten,
+% EnrichedObject.hide_embed_sameClauses,
+% EnrichedObject.hide_embed_sameCounts_of_rigidPub,
+% EnrichedObject.hide_embed_bijective_withResolvent, at main 8438f77d; by
+% hand: the equivalence with the groups kept, proof in the paper
+
+\begin{leanline}
+\leanref{F50}: \lean{EnrichedObject.hide\_embed\_sameClauses},
+\lean{EnrichedObject.hide\_embed\_sameCounts\_of\_rigidPub},
+\lean{EnrichedObject.hide\_embed\_bijective\_withResolvent}, a bijection
+for each plain residual, for the statements with the groups forgotten.
+\end{leanline}
+
+\begin{proof}
+We prove this by hand. $Q$ is a plain programme with no literal on $B$, so
+it is free of $B$. The first statement is Theorem~\ref{thm:staging} with
+$X := P$, executed first on $B$, $W := Q$, and the second selection
+$A \cup B$;
+the others are Theorem~\ref{thm:forgetting}(1) and~(3).
+\end{proof}
+
+This is an analogue, with labels and obligations, of ES2022's
+Lemma~3.17. It shows that the law can be recovered by changing how
+execution is represented, not by strengthening its hypotheses. It does not
+vindicate Lemma~3.17 for plain execution, which fails as printed
+(Table~\ref{tab:audit}).
+
+Proposition~\ref{prop:H} is the counterpart, under structural maximality, of
+staging by parts under closure. Closure gives
+\[
+  \Res\bigl(r((Q + r(P^{\cl}_B))^{\cl}_{A \cup B})\bigr) =
+  \Res\bigl(r((Q + P)^{\cl}_{A \cup B})\bigr)
+\]
+under the same hypothesis, that no literal of $Q$ has its symbol in $B$: the
+symbols executed first are private to their part (\leanref{C2},
+Section~\ref{sec:closure}). Under structural maximality the plain staged
+execution $r((Q + r(P_B))_{A \cup B})$ does not suffice, since its
+requirement is recomputed on plain residuals: in the instantiation example
+(Example~\ref{ex:eligibility}(3)), the symbol $\sy c$ executed first is
+private to its part, and still the two sides differ. The residual programme
+$P_B$ keeps the labels and the obligations that the second stage needs.
+
+The hypothesis on $Q$ cannot be dropped: for
+\[
+  P := [\sy b^+] + [\sy b^-], \qquad Q := [\sy b^-, \sy d], \qquad
+  B := \{\sy b\}, \qquad A := \emptyset,
+\]
+the two sides have different plain residuals,
+\[
+  r\bigl((P + Q)_{\sy b}\bigr) = [\,] + [\sy d], \qquad
+  r\bigl((P_{\sy b} + Q)_{\sy b}\bigr) = [\,],
+\]
+because $[\sy b^-, \sy d]$ stays required through the obligations of
+$P_{\sy b}$, while its only partner was consumed. This is competition, as in
+the triple $\mathcal{A}^*$ defined after Theorem~\ref{thm:C1prime} in
+Section~\ref{sec:public-links}. Under semantic separation and normalisation
+for $B$, labels and obligations are redundant, and plain and labelled
+execution agree: semantic separation guards against instantiation, and
+normalisation against drop-out. This explains the library's theorem
+(\leanref{F29}; Proposition~\ref{prop:redundancy}).
+
+When $Q$ does use symbols executed first, labels and obligations do not
+suffice, because they do not undo competition.
+
+\begin{remark}[Staging by parts with labels]\label{rem:B2prime}
+Let the first stage execute every symbol of $P$, and let
+$S := (Q + (P_{\Sym})^\flat)_{\Sym}$, the labelled staged execution of
+$Q + P$. Then $\Res(S) = \Res((Q + P)_{\Sym})$ under \cond{separated} alone,
+and $\#(S) = \#((Q + P)_{\Sym})$ under \cond{separated} and
+\cond{rigid}: labels and obligations remove lost eligibility, and
+competition remains (Appendix~\ref{app:representations}).
+\end{remark}
+% status: by hand, proof in the paper

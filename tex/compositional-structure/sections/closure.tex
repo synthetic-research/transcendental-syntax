@@ -159,31 +159,7 @@ ES2022 defines three tests, which it calls orthogonalities
 \cite[Def.~5.1, p.~44]{EngSeiller2022}. We read them in our calculus, for
 either completion.
 
-\begin{definition}[Tests]\label{def:tests}
-Fix a completion $\gamma$, a set of symbols $A$, a programme $P$ and a
-programme $T$, the \emph{test}. The tests \emph{on counts} are
-\begin{leftdisplay}
-&T \perp^{\mathrm{fin}} P &&\iff \ex{T + P}^\gamma_A
-  \text{ has finitely many classes},\\
-&T \perp^{1} P &&\iff \ex{T + P}^\gamma_A \text{ has exactly one class},\\
-&T \perp^{R} P &&\iff \ex{T + P}^\gamma_A \eqc \operatorname{roots}(T + P),
-\end{leftdisplay}
-where the \emph{roots} $\operatorname{roots}(T + P)$ are the clause of all
-the terms of $T + P$, with the variables of different clauses renamed
-apart: $T \perp^R P$ when $\ex{T + P}^\gamma_A$ has exactly one class, whose
-resolvent is a variant of the roots. \emph{On sets}, the first two count
-resolvents up to variants instead of classes, and the third asks for exactly
-one resolvent: $\ex{T + P}^\gamma_A \eqs \operatorname{roots}(T + P)$.
-\end{definition}
-% status: Lean Orthogonal.FiniteClasses, Orthogonal.OneClass,
-% Orthogonal.FiniteResolvents, Orthogonal.OneResolvent
-% (Testing/Orthogonality); Orthogonal.Roots, Orthogonal.RootsSets
-% (Sources/Roots), with the roots renamed apart. Appendix app:sources
-% compares the roots as printed.
-
-The three tests are symmetric and unchanged when a clause is replaced by a
-variant; for $\perp^R$ this needs the roots renamed apart
-(Appendix~\ref{app:sources}).
+The tests are those of Definition~\ref{def:tests}.
 
 \begin{corollary}[Tests under closure]\label{cor:closure-tests}
 Let $A \subseteq B$, and let no literal of the test $T$ have its symbol in

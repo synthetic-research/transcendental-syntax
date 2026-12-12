@@ -1,0 +1,782 @@
+% ===========================================================================
+\section{Representations of execution}\label{sec:representations}
+% ===========================================================================
+
+The residual programme $X_A$ keeps, for each class, its residual, its
+weight, its degree and its whole automorphism group, with the action of the
+group on the positions of the residual. Smaller representations forget part
+of this. A skeletal presentation with its groups forgotten keeps the
+labelled clauses, the weights and the degrees; the programme of groupoid
+weights keeps, in addition, the orders of the groups, as weights; and the
+plain residual programme $r(X_A)$ keeps the values alone
+(Section~\ref{sec:loss}). This section says which observations each of
+them keeps when it is executed again, beside a context.
+
+Throughout, $X$ and $W$ are programmes, $W$ free of $A$, $B$ is a set of
+symbols, and $Y$ is a skeletal presentation of $X_A$, with representatives
+$\delta_\kappa$ (Section~\ref{sec:consequences}). An interaction over
+$Y^\flat + W$ is an interaction over $Y + W$; we write $[\Gamma]^\flat$ and
+$[\Gamma]$ for its classes in $\Int_B(Y^\flat + W)$ and in
+$\Int_B(Y + W)$. The \emph{comparison}
+\[
+  q \colon \pz \Int_B(Y^\flat + W) \to \pz \Int_{A \cup B}(X + W), \qquad
+  [\Gamma]^\flat \mapsto [\Expand(\Gamma)],
+\]
+is well defined, since an isomorphism over $Y^\flat + W$ is one over
+$Y + W$, and expansion is a functor (Proposition~\ref{prop:expand}). For a
+labelled clause $K$, $\St(K)$ and $\Dir(K)$ are the classes of the two sides
+whose residual is a variant of $K$: the \emph{staged} and the \emph{direct}
+classes over $K$.
+
+\subsection{Forgetting the groups}\label{sec:forgetting}
+
+\begin{definition}[Reattachment and rigidity]\label{def:rigidity}
+Let $\Gamma$ be an interaction over $Y^\flat + W$, and choose an
+automorphism $\alpha_v$ of $\delta_{\kappa(v)}$ at each residual instance
+$v$. The \emph{reattachment} $\Gamma^\alpha$ is the image of $\Gamma$ under
+the isomorphism $(\mathrm{id}, \alpha)$ over $Y + W$, with identities at
+the instances of $W$: each link at a position $r$ of a residual instance $v$
+moves to the position $\res(\alpha_v)(r)$.
+\begin{description}
+\item[$\rigex$] holds at $\Gamma$ when every reattachment of $\Gamma$ is
+  isomorphic to $\Gamma$ over $Y^\flat + W$.
+\item[$\rigpub{A}{B}$] holds for $X$ when, for every class $\kappa$ of
+  $\Int_A(X)$, every automorphism of $\delta_\kappa$ fixes each position of
+  $\res(\delta_\kappa)$ whose label is a literal with its symbol in
+  $B \setminus A$.
+\end{description}
+\end{definition}
+
+Neither condition depends on the representatives, since two
+representatives of one class are isomorphic.
+
+\begin{theorem}[Forgetting the groups]\label{thm:forgetting}
+In the setting above:
+\begin{enumerate}
+\item \emph{Sets.} $q$ is onto, keeps residuals up to variants, and maps
+  $\St(K)$ onto $\Dir(K)$ for every labelled clause $K$. Hence
+  \[
+    \Res\bigl((Y^\flat + W)_B\bigr) = \Res\bigl((X + W)_{A \cup B}\bigr).
+  \]
+\item \emph{Counts.} The fibre of $q$ through $[\Gamma]^\flat$ is the
+  finite set $\{[\Gamma^\alpha]^\flat : \alpha\}$ of the classes of the
+  reattachments of $\Gamma$. So $q$ is injective at $[\Gamma]^\flat$ exactly
+  when $\rigex$ holds at $\Gamma$. Moreover
+  $\#((Y^\flat + W)_B) = \#((X + W)_{A \cup B})$ exactly when $q$ is
+  injective over every $K$ for which $\Dir(K)$ is finite; at such a $K$
+  where $q$ is not injective, $\St(K)$ has more elements than $\Dir(K)$.
+\item \emph{Rigidity.} $\rigpub{A}{B}$ holds for $X$ exactly when $q$ is
+  injective for every $W$ free of $A$, and plain programmes $W$ free of $A$
+  suffice to detect its failure. If the groups of $X$ are trivial, it holds
+  when every interaction accepted over $X$ on $A$ is a tree, in particular
+  when $\Int_A(X)$ has finitely many classes.
+\end{enumerate}
+No finiteness is assumed for (1).
+\end{theorem}
+% status: partly Lean: for A in B and programmes whose clauses carry no
+% groups, EnrichedObject.expansionClass_surjective,
+% EnrichedObject.hiding_resolventsAgree,
+% EnrichedObject.expansionClass_injectiveAt_iff,
+% EnrichedObject.injectiveOn_of_countsAgree,
+% EnrichedObject.countsAgree_of_injectiveOn,
+% EnrichedObject.hiding_sameCounts_of_rigidPub,
+% EnrichedObject.rigidPub_of_isTree, EnrichedObject.rigidPub_of_finiteClasses,
+% at main 8438f77d; by hand: the general case, the counts from injectivity
+% over the residuals with finitely many direct classes, and the necessity of
+% rigid_pub(A, B), proof in the paper
+
+\begin{leanline}
+For $A \subseteq B$ and programmes whose groups are trivial,
+\leanref{F46}: (1) \lean{EnrichedObject.expansionClass\_surjective},
+\lean{EnrichedObject.hiding\_resolventsAgree}; (2)
+\lean{EnrichedObject.expansionClass\_injectiveAt\_iff},
+\lean{EnrichedObject.injectiveOn\_of\_countsAgree},
+\lean{EnrichedObject.countsAgree\_of\_injectiveOn}, the last from
+injectivity over every residual; (3), the sufficiency of
+$\rigpub{A}{B}$ and the tree and finite cases,
+\lean{EnrichedObject.hiding\_sameCounts\_of\_rigidPub},
+\lean{EnrichedObject.rigidPub\_of\_isTree},
+\lean{EnrichedObject.rigidPub\_of\_finiteClasses}. We prove the general
+statement here.
+\end{leanline}
+
+\begin{proof}
+We prove this by hand. The proof of Corollary~\ref{cor:one-execution}
+uses no hypothesis on the groups, so its conclusions hold here. (1) By its
+(3), each class of $\Int_B(Y^\flat + W)$ lies in one class of
+$\Int_B(Y + W)$, with the same interactions and residuals. By its (1),
+every class of
+$\Int_{A \cup B}(X + W)$ is the class of an expansion $\Expand(\Gamma)$,
+$\Gamma$ over $Y + W$, with a residual that is a variant of that of
+$\Gamma$. So $q$ is onto and keeps residuals up to variants.
+
+(2) Let $\Gamma'$ be over $Y^\flat + W$ with
+$[\Expand(\Gamma')] = [\Expand(\Gamma)]$. Then $\Gamma'$ and $\Gamma$ are
+isomorphic over $Y + W$, by (1) of that corollary, by some
+$(\phi, g)$. Let $\alpha$ be $g$ at the residual instances, and $g^W$ be $g$
+at the instances of $W$ with identities elsewhere. Then
+$(\phi, g) = (\phi, g^W) \circ (\mathrm{id}, \alpha)$, since the two
+families are not the identity at disjoint sets of instances; so
+$(\phi, g^W)$ is an isomorphism from $\Gamma^\alpha$ onto $\Gamma'$ whose
+morphisms at the residual instances are identities, an isomorphism over
+$Y^\flat + W$, and $[\Gamma']^\flat = [\Gamma^\alpha]^\flat$. Conversely,
+$(\mathrm{id}, \alpha)$ is an isomorphism over $Y + W$, so
+$\Expand(\Gamma^\alpha) \cong \Expand(\Gamma)$, and $\Gamma^\alpha$ is
+accepted (Lemma~\ref{lem:transport}). The choices $\alpha$ are finitely
+many, since an interaction has finitely many instances and the groups are
+finite. This gives the fibre, and the statement on injectivity is the
+definition of $\rigex$.
+
+By (1), $q$ maps $\St(K)$ onto $\Dir(K)$, with finite fibres. If $\Dir(K)$
+is finite, so is $\St(K)$, and $|\St(K)| \ge |\Dir(K)|$, with equality
+exactly when $q$ is injective over $K$. If $\Dir(K)$ is infinite, then
+$|\Dir(K)| \le |\St(K)| \le |\Dir(K)| \cdot \aleph_0 = |\Dir(K)|$, by
+cardinal arithmetic with the axiom of choice, so the two have the same
+cardinal whether $q$ is injective over $K$ or not. The counts are these
+cardinals, one for each $K$ up to variants.
+
+(3) At a residual instance of an interaction over $Y^\flat + W$ accepted on
+$B$, a link lies at a position whose label is a literal with its symbol in
+$B \setminus A$: terms never link, links are on $B$, and none is on $A$
+(Corollary~\ref{cor:survivors}(2)). If $\rigpub{A}{B}$ holds, every
+$\res(\alpha_v)$ fixes these positions, so $\Gamma^\alpha = \Gamma$, and $q$
+is injective by (2). Conversely, suppose that an automorphism $g$ of some
+$\delta_\kappa$ moves a position $r$ of $\res(\delta_\kappa)$ whose label is
+a literal with its symbol in $B \setminus A$. Let the \emph{probe} $W_\kappa$
+be the plain programme with one clause $[\opp{e_t}]$ for each such position
+$t$, where $e_t$ is the value at $t$ and $\opp{e_t}$ is $e_t$ with its sign
+changed, its variables renamed to fresh ones. Its literals have their
+symbols in $B \setminus A$, so it is free of $A$. By \textup{(W1)}, $e_t$ is
+an instance of the label $\ell_t$ at $t$, so $\opp{e_t} \dual \ell_t$. Let
+$\Gamma$ have one residual instance $u$ of $\kappa$ and one instance of each
+clause of $W_\kappa$, linked at its position $t$. It is connected and
+admissible on $B$; it is solvable, by the substitution that sends the fresh
+variables of each probe to the corresponding variables of $e_t$; and it is
+complete on $B$ relative to $\ob(X) \cup \ob(W_\kappa)$, since its unlinked
+occurrences carry terms, literals not on $B$, or literals on $A$, which no
+element of $\ob(X)$ requires (Lemma~\ref{lem:inert}) and no element of
+$\ob(W_\kappa)$ can, having another symbol. The reattachment by $g$ at $u$
+links the probe of $r$ at $\res(g)(r) \ne r$. An isomorphism over
+$Y^\flat + W_\kappa$ fixes $u$ and each probe, since distinct indices of a
+plain programme are not isomorphic, and keeps positions, since all its
+morphisms are identities; so it would carry the links of $\Gamma$ to
+themselves, and $\Gamma^g \not\cong \Gamma$ over $Y^\flat + W_\kappa$. So
+$q$ is not injective at $[\Gamma]^\flat$.
+
+If the groups of $X$ are trivial and $\delta_\kappa$ is a tree, its only
+automorphism is the identity, by the argument of Lemma~\ref{lem:rigidity}
+read on labels: an automorphism that fixes an instance fixes its positions,
+hence everything, and one that exchanges the two ends of the central link
+would join a label to a renaming of itself, which complementarity forbids.
+If $\Int_A(X)$ has finitely many classes, every accepted interaction is a
+tree, by the argument of Fact~\ref{fact:covers} read on labelled
+interactions: a cover of an interaction with a cycle is solved by copying
+its principal unifier to each sheet, and keeps its unlinked labels.
+\end{proof}
+
+\begin{remark}[Rigidity is not necessary for counts]%
+\label{rem:rig-not-necessary}
+Let $X$ be the plain programme
+$[\sy b^+, \sy b^-, \sy e^+] + [\sy b^+, \sy b^-]$, with $A = \{\sy b\}$ and
+$B = \Sym$. The cycle of two instances of $[\sy b^+, \sy b^-, \sy e^+]$ is a
+class of $\Int_{\sy b}(X)$, and its rotation exchanges its two unlinked
+occurrences of $\sy e^+$, so $\rigpub{A}{B}$ fails. Yet the counts agree
+against every $W$ free of $A$. Let $K$ be a labelled clause with $\Dir(K)$
+finite. Every literal on $\sy b$ is required, and is linked only to a
+clause of $X$, since $W$ is free of $\sy b$; so a class in $\Dir(K)$ that
+met a clause of $X$ would contain a cycle of links on $\sy b$. Putting a new
+instance of $[\sy b^+, \sy b^-]$ in the middle of one of its links keeps it
+connected, solvable, since the clauses of $X$ are ground, and complete, and
+keeps its residual; doing so any number of times would give infinitely many
+classes in $\Dir(K)$. So no class in $\Dir(K)$ meets a clause of $X$, and no
+class in $\St(K)$ has a residual instance, since its expansion would meet
+one. On interactions over $W$ alone, $q$ is injective, and
+Theorem~\ref{thm:forgetting}(2) applies. We prove this by hand.
+\end{remark}
+
+For a plain module, Theorem~\ref{thm:forgetting} reads as follows.
+
+\begin{corollary}[Modules on counts]\label{cor:modules-counts}
+Let $P$ be a plain module with private symbols $H$, $Y$ a skeletal
+presentation of $P_H$, and $T$ a plain context.
+\begin{enumerate}
+\item The comparison $q$ is injective for every plain context exactly when
+  $\rigpub{H}{\Sym}$ holds for $P$: every automorphism of every class of
+  $\Int_H(P)$ fixes its unlinked public occurrences. Then
+  $\#((Y^\flat + T)_{\Sym}) = \#((P + T)_{\Sym})$ for every $T$, in
+  particular when $\Int_H(P)$ has finitely many classes.
+\item At a given $T$, the counts agree exactly when $q$ is injective over
+  every residual with finitely many classes of $(P + T)_{\Sym}$; otherwise
+  the side with the groups forgotten has more classes over some such
+  residual.
+\item \emph{Recovery.} $\#((Y^\flat)_{\Sym}) = \#(P_{\Sym})$ when $\rigex$
+  holds at every interaction over $Y^\flat$ accepted on $\Sym$.
+\end{enumerate}
+\end{corollary}
+% status: partly Lean: for plain contexts on counts under rigid_pub(H, S),
+% EnrichedObject.hiding_sameCounts_of_rigidPub,
+% EnrichedObject.injectiveOn_of_countsAgree, with
+% EnrichedObject.embedding_union, at main 8438f77d; by hand: the rest, proof
+% in the paper
+
+\begin{proof}
+We prove this by hand. This is Theorem~\ref{thm:forgetting} with $X = P$,
+$A = H$, $B = \Sym$ and $W = T$, which is free of $H$. The public symbols
+are those of $\Sym \setminus H$, and the probe of its proof is a plain
+context. For (3), take $T = 0$; by (2) of the theorem, $q$ is then a
+bijection that keeps residuals.
+\end{proof}
+
+With the groups forgotten, the laws of Section~\ref{sec:consequences} hold
+on sets, and on counts under rigidity. For programmes $Z$ and $Z'$ with
+trivial groups, $\aps$ and $\apc$ of Definition~\ref{def:ctx-equiv} compare
+their skeletal presentations.
+
+\begin{corollary}[The laws with the groups forgotten]%
+\label{cor:forgetting-laws}
+Let $X$, $Z$ and $V$ be programmes and $A$, $B$, $H$ sets of symbols.
+\begin{enumerate}
+\item[\textup{(i)}] \emph{Staging.}
+  $(((X_A)^\flat)_B)^\flat \aps (X_{A \cup B})^\flat$, and both have the
+  obligations $\ob(X)$. They are related by $\apc$ exactly when $q$, with
+  $W = 0$, is injective over every labelled clause with finitely many
+  classes in $X_{A \cup B}$; in particular when $\rigpub{A}{B}$ holds for
+  $X$.
+\item[\textup{(ii)}] \emph{Congruence.} If $X \cxs{H} Z$, then
+  $(X_A)^\flat \cxs{H \cup A} (Z_A)^\flat$. If $X \cxc{H} Z$ and
+  $\rigpub{A}{\Sym}$ holds for $X$ and for $Z$, then
+  $(X_A)^\flat \cxc{H \cup A} (Z_A)^\flat$.
+\item[\textup{(iii)}] \emph{Associativity.} If $V$ is free of $A$ and $X$ is
+  free of $B$, the programmes $((((X + Z)_A)^\flat + V)_B)^\flat$ and
+  $((X + ((Z + V)_B)^\flat)_A)^\flat$ are related by $\aps$, and by $\apc$
+  when $\rigpub{A}{B}$ holds for $X + Z$ and $\rigpub{B}{A}$ for $Z + V$.
+\item[\textup{(iv)}] \emph{Idempotence.}
+  $(((X_A)^\flat)_A)^\flat \apc (X_A)^\flat$.
+\end{enumerate}
+\end{corollary}
+% status: partly Lean: for programmes whose clauses carry no groups,
+% EnrichedObject.hide_hide_sameClauses,
+% EnrichedObject.hide_or_sameClauses_hide_hide,
+% EnrichedObject.hide_hide_sameCounts,
+% EnrichedObject.ContextEquivE.hide_symbol,
+% EnrichedObject.ContextEquivN.hide_symbol,
+% EnrichedObject.compose_assoc_sameClauses,
+% EnrichedObject.compose_assoc_sameCounts, EnrichedObject.hide_hide_self, at
+% main 8438f77d; by hand: the general case and the criterion in (i), proof
+% in the paper
+
+\begin{leanline}
+For programmes whose groups are trivial, \leanref{F49} and \leanref{F47}:
+(i) \lean{EnrichedObject.hide\_hide\_sameClauses},
+\lean{EnrichedObject.hide\_or\_sameClauses\_hide\_hide},
+\lean{EnrichedObject.hide\_hide\_sameCounts}; (ii)
+\lean{EnrichedObject.ContextEquivE.hide\_symbol},
+\lean{EnrichedObject.ContextEquivN.hide\_symbol}; (iii)
+\lean{EnrichedObject.compose\_assoc\_sameClauses},
+\lean{EnrichedObject.compose\_assoc\_sameCounts}; (iv)
+\lean{EnrichedObject.hide\_hide\_self}. Lean proves these relations in a
+finer reading, which keeps labels and asks for equal obligations.
+\end{leanline}
+
+\begin{proof}
+We prove this by hand. (i) By Theorem~\ref{thm:forgetting}(1) with $W = 0$,
+the two programmes have the same labelled clauses up to variants, and both
+have the obligations $\ob(X)$. They are related by $\apc$ exactly when the
+counts agree, which is (2) of the theorem; (3) gives the case
+$\rigpub{A}{B}$. (ii) For $W$ free of $H \cup A$,
+Theorem~\ref{thm:forgetting}(1) with $B = \Sym$, the hypothesis, and the
+theorem again give
+$\Res(((X_A)^\flat + W)_{\Sym}) = \Res((X + W)_{\Sym}) =
+\Res((Z + W)_{\Sym}) = \Res(((Z_A)^\flat + W)_{\Sym})$; under the rigidity
+hypotheses, (3) of the theorem gives the same chain for counts. (iii) The
+first programme is $(X + Z + V)_{A \cup B}$ with the groups forgotten, on
+sets, by the theorem with $V$ as the context; the second is
+$(Z + V + X)_{B \cup A}$, with $X$ as the context; and these two agree
+(Lemma~\ref{lem:A2}). Under the rigidity hypotheses, (3) of the theorem
+makes both comparisons injective. (iv) By
+Corollary~\ref{cor:survivors}, with $W = 0$, an interaction over
+$(X_A)^\flat$ accepted on $A$ has no link, hence one instance; its only
+automorphism is the identity, and its residual is the clause of that
+instance, by the identity on positions.
+\end{proof}
+
+\begin{example}[Executing twice with the groups forgotten]%
+\label{ex:forgetting-twice}
+Take $X$ of Example~\ref{ex:executing-twice}, and $Y$ a skeletal
+presentation of $X_{\sy b}$. The class $c_2$ gives $Y$ the clause
+$[\sy e^+, \sy e^+]$, whose group exchanges its two positions. In
+$(Y^\flat)_{\sy e}$, capping position~1 with $[\sy e^-, \sy a]$ and
+position~2 with $[\sy e^-, \sy d]$, or the converse, gives two classes over
+$[\sy a, \sy d]$: an isomorphism over $Y^\flat$ fixes the instance of
+$[\sy e^+, \sy e^+]$ and its positions. In $(Y_{\sy e})^\flat$, which is
+$(X_{\{\sy b, \sy e\}})^\flat$ up to $\simeq$, there is one. Likewise
+$(Y^\flat)_{\sy e}$ has three classes over $[\sy a, \sy a, \sy d]$, one for
+each position of $[\sy e^+, \sy e^+, \sy e^+]$ capped by $[\sy e^-, \sy d]$,
+and $X_{\{\sy b, \sy e\}}$ has one. So forgetting the groups does not
+commute with execution, and $\rigpub{\{\sy b\}}{\{\sy e\}}$ fails for $X$:
+the rotation of $c_2$ exchanges its two unlinked occurrences of $\sy e^+$.
+The classes of $\Int_{\sy e}(X)$ are trees, and executing $\sy e$ first
+agrees with executing both, with the groups forgotten or not.
+
+Add the clause $[\sy b^+, \sy b^-]$ to $X$. Among the classes over
+$[\sy a, \sy d]$ with $k$ instances of it, a direct class is a cycle of the
+two instances of $[\sy b^+, \sy b^-, \sy e^+]$ and the $k$ others, capped,
+and it is fixed by the number $i$ of instances of $[\sy b^+, \sy b^-]$ that
+follow the instance capped by $\sy a$ before the other: $k + 1$ classes. A
+class of $\Int_{\sy b}(X)$ with two unlinked occurrences of $\sy e^+$ and $k$
+instances of $[\sy b^+, \sy b^-]$ is fixed by the unordered pair
+$\{i, k - i\}$, and its group is trivial, unless $i = k - i$, when it has
+order~$2$ and exchanges the two positions. So $(Y^\flat)_{\sy e}$ has
+$2(\lfloor k/2 \rfloor + 1)$ classes over $[\sy a, \sy d]$ with $k$ such
+instances, one more than the $k + 1$ direct classes when $k$ is even. Over
+all $k$, both sides have countably many classes over every residual, so the
+counts agree, and the two programmes of
+Corollary~\ref{cor:forgetting-laws}(i) are related by $\apc$; yet $q$ is not
+injective. This is why the criterion of
+Theorem~\ref{thm:forgetting}(2) reads only the residuals with finitely many
+direct classes. We prove these counts by hand.
+\end{example}
+
+\begin{remark}[The counting obstruction]\label{rem:counting-obstruction}
+The two classes of $(Y^\flat)_{\sy e}$ over $[\sy a, \sy d]$ in
+Example~\ref{ex:forgetting-twice} differ only in which position of
+$[\sy e^+, \sy e^+]$ each cap is linked to. The labels and the obligations
+are the same at both positions, so no change to labels or obligations
+identifies the two classes. The group of the class does: with it, the two
+are one (Corollary~\ref{cor:one-execution}). The orders of the groups give
+a count that execution keeps, through weights (Section~\ref{sec:weights}).
+By Theorem~\ref{thm:forgetting}(2), forgetting the groups adds classes only
+through automorphisms of classes of $\Int_A(X)$ that move occurrences linked
+in the second stage, and it changes the count over a residual exactly when
+the residual has finitely many direct classes and one of its staged
+interactions has a reattachment that is not isomorphic to it. So witness
+symmetry is necessary for forgetting the groups to change counts, but not
+sufficient (Remark~\ref{rem:rig-not-necessary}). For plain staging it is one
+of the mechanisms that a failure on counts can exhibit, competition being
+another (Proposition~\ref{prop:classification}). We prove this by hand.
+\end{remark}
+
+\subsection{Weights}\label{sec:weights}
+
+The orders of the groups are enough for the weights. For a programme $Z$
+with a skeletal presentation $(L, O, w, G)$, let
+\[
+  Z' := \bigl(L, O, (w_j / |G_j|)_j, 1\bigr),
+\]
+with trivial groups and the groupoid weights as weights, so that
+$\mu(Z') = \mu(Z)$. Conversely, the pair $\mu(Z)$ is read as the programme
+with trivial groups that has, for each degree $n$ and each labelled clause
+$K$ up to variants with a nonzero coefficient $c$ at $z^n K$, one index with
+the labelled clause $K$, the weight $c$ and the degree $n$, and the
+obligations $\ob(Z)$. Its weights are $\mu(Z)$ again, and it satisfies the
+representation invariant, since its labels are labels of $Z$.
+
+\begin{lemma}[Orbits and stabilisers]\label{lem:orbit-stabiliser}
+Let $Z$ be a programme with a skeletal presentation $(L, O, w, G)$, and $J'$
+a set of its indices. Let $Z^{J'}$ be $Z$ with the groups $G_j$, $j \in J'$,
+made trivial and their weights divided by $|G_j|$. For every set of symbols
+$B$, the interactions over $Z$ and over $Z^{J'}$ are the same, accepted
+under the same conditions, with the same residuals, and every class of
+$\Int_B(Z^{J'})$ lies in one class of $\Int_B(Z)$. For each
+$\Gamma \in \Int_B(Z)$, with $t_j$ instances of each index $j$,
+\[
+  \sum_{[\Delta]} \frac{1}{|\Aut_{Z^{J'}}(\Delta)|}
+  = \frac{\prod_{j \in J'} |G_j|^{t_j}}{|\Aut_Z(\Gamma)|},
+  \qquad
+  \sum_{[\Delta]} \mu_{Z^{J'}}(\Delta) = \mu_Z(\Gamma),
+\]
+the sums running over the classes of $\Int_B(Z^{J'})$ contained in the
+class of $\Gamma$. Hence $\mu(Z^{J'}_B) = \mu(Z_B)$.
+\end{lemma}
+% status: partly Lean: for Z the sum of a residual programme and a programme
+% whose clauses carry no groups, with J' the indices of the residual
+% programme and A in B, Contraction.finsum_inv_autCard_symmetricClass,
+% Contraction.tsum_inv_autCard_fibre, Contraction.tsum_groupoidWeight_fibre,
+% at main 8438f77d; by hand: the general statement, proof in the paper
+
+\begin{proof}
+We prove this by hand. An interaction assigns an index to each instance, and
+its acceptance and residual read only the labelled clauses and the
+obligations, which $Z$ and $Z^{J'}$ share. An isomorphism $(\phi, g)$
+between interactions over $Z$ keeps the index of each instance, since
+distinct indices of a skeletal presentation are not isomorphic, and has
+$g_v \in G_{j(v)}$; over $Z^{J'}$ it has, in addition, $g_v = 1$ whenever
+$j(v) \in J'$. So each class of $\Int_B(Z^{J'})$ lies in one class of
+$\Int_B(Z)$, and the index counts $t = (t_j)$, the \emph{type}, are
+constant on classes.
+
+Fix the type $t$ of $\Gamma$, a set $I$ of $\sum_j t_j$ instances with
+$t_j$ of them assigned the index $j$, and the set $T$ of the interactions in
+$\Int_B(Z)$ with these instances. $T$ is finite: an interaction in $T$ is
+fixed by its links, a set of pairs of the finitely many occurrences. The
+group
+\[
+  H := \prod_j \bigl(G_j \wr \mathfrak{S}_{t_j}\bigr)
+\]
+of pairs $(\phi, g)$, with $\phi$ a permutation of $I$ that keeps indices
+and $g_v \in G_{j(v)}$, composed as isomorphisms are, acts on $T$: $(\phi,
+g)$ sends $\Delta$ to its image under the isomorphism $(\phi, g)$, which is
+accepted (Lemma~\ref{lem:transport}). Every interaction of type $t$ is
+isomorphic to one in $T$, by renaming its instances, and the isomorphisms
+between interactions in $T$ are exactly the elements of $H$. So the classes
+of $\Int_B(Z)$ of type $t$ are the orbits of $H$ on $T$, and
+$\Aut_Z(\Delta)$ is the stabiliser of $\Delta$. In the same way, the classes
+of $\Int_B(Z^{J'})$ of type $t$ are the orbits on $T$ of the subgroup $H'$
+of the $(\phi, g)$ with $g_v = 1$ whenever $j(v) \in J'$, with the
+stabilisers in $H'$ as automorphism groups. By the orbit-stabiliser theorem,
+for the orbit $\mathcal{O}$ of $\Gamma$ under $H$,
+\[
+  \sum_{\mathcal{O}' \subseteq \mathcal{O}}
+    \frac{1}{|\mathrm{Stab}_{H'}(\mathcal{O}')|}
+  = \sum_{\mathcal{O}' \subseteq \mathcal{O}} \frac{|\mathcal{O}'|}{|H'|}
+  = \frac{|\mathcal{O}|}{|H'|}
+  = \frac{|H|}{|H'|} \cdot \frac{1}{|\mathrm{Stab}_H(\Gamma)|},
+\]
+the sum running over the orbits of $H'$ contained in $\mathcal{O}$, and
+$|H| / |H'| = \prod_{j \in J'} |G_j|^{t_j}$. This is the first identity.
+Every interaction of type $t$ has the weight $w_Z = \prod_j w_j^{t_j}$ over
+$Z$, and $w_Z / \prod_{j \in J'} |G_j|^{t_j}$ over $Z^{J'}$; in $[0, \infty]$
+with $0 \cdot \infty = 0$, dividing by a positive integer commutes with these
+products. Multiplying the first identity by the weight over $Z^{J'}$ gives
+the second. The classes of $\Int_B(Z^{J'})$ are partitioned by the classes
+of $\Int_B(Z)$ that contain them, with the same residuals and degrees, and
+the obligations are the same; sums in $[0, \infty]$ may be regrouped, so
+$\mu(Z^{J'}_B) = \mu(Z_B)$.
+\end{proof}
+
+\begin{theorem}[Weights]\label{thm:weights}
+Let $Z$ be a programme with a skeletal presentation, and $B$ a set of
+symbols.
+\begin{enumerate}
+\item \emph{The groups as weights.} $\mu(Z_B) = \mu(Z'_B)$.
+\item \emph{Presentations.} If $\mu(Z_1)$ and $\mu(Z_2)$ agree once items
+  inert for $H$ are removed from their obligations, then $(Z_1 + W)_B$ and
+  $(Z_2 + W)_B$ have the same weights, the same formal sum of
+  Definition~\ref{def:readings}(3), for every $W$ free of $H$. In
+  particular $\mu((\mu(Z) + W)_B) = \mu((Z + W)_B)$, with $\mu(Z)$ read as a
+  programme.
+\item \emph{Contextual staging in weight.} In the setting of this section,
+  with no hypothesis on $A$ and $B$, for every class $[\Gamma]$ of
+  $\Int_B(Y + W)$,
+  \[
+    \sum_{[\Delta]^\flat \subseteq [\Gamma]}
+      \frac{1}{|\Aut_{Y^\flat + W}(\Delta)|}
+    = \frac{\prod_v |\Aut(\delta_{\kappa(v)})|}{|\Aut(\Gamma)|},
+  \]
+  the product running over the residual instances, and
+  \[
+    \mu\bigl((Y' + W)_B\bigr) = \mu\bigl((X + W)_{A \cup B}\bigr).
+  \]
+\end{enumerate}
+Neither rigidity nor finiteness is assumed.
+\end{theorem}
+% status: partly Lean: for A in B and programmes whose clauses carry no
+% groups, (3) is Contraction.weightedExecution_union_hide with
+% Contraction.tsum_inv_autCard_fibre, Contraction.tsum_groupoidWeight_fibre
+% and Contraction.finsum_inv_autCard_symmetricClass, at main 8438f77d; by
+% hand: (1), (2) and the general case of (3), proof in the paper
+
+\begin{leanline}
+For $A \subseteq B$ and programmes whose groups are trivial, (3) is
+\lean{Contraction.weightedExecution\_union\_hide}, with the fibres
+\lean{Contraction.tsum\_inv\_autCard\_fibre},
+\lean{Contraction.tsum\_groupoidWeight\_fibre} and
+\lean{Contraction.finsum\_inv\_autCard\_symmetricClass}; the weights are
+\lean{Contraction.weightedExecution}, \lean{Contraction.groupoidWeight} and
+\lean{Contraction.hiddenWeight}. We prove the theorem here.
+\end{leanline}
+
+\begin{proof}
+We prove this by hand. (1) is Lemma~\ref{lem:orbit-stabiliser} with $J'$ all
+indices.
+
+(2) By Lemma~\ref{lem:pruning}, we may remove the inert items, so that
+$\mu(Z_1) = \mu(Z_2)$. By Lemma~\ref{lem:orbit-stabiliser}, with $J'$ the
+indices of $Z_i$ in $Z_i + W$, we may replace $Z_i$ by $Z'_i$, which has
+trivial groups and the same weights. An interaction with an instance of
+weight $0$ has weight $0$, and removing the indices of weight $0$, with the
+obligations kept, changes no other interaction or its acceptance; so we may
+assume that no weight of $Z'_i$ is $0$. Let $\bar Z$ be $\mu(Z'_i)$ read as a
+programme, the same for $i = 1, 2$. We show that
+$\mu((Z'_1 + W)_B) = \mu((\bar Z + W)_B)$. For each index $i$ of $Z'_1$,
+fix the index $\bar\imath$ of $\bar Z$ with the same degree and a variant
+labelled clause, and a morphism $s_i$ of $\Rc$ from the clause of $i$ to
+that of $\bar\imath$. Replacing the index $i$ of each instance by
+$\bar\imath$, and moving its links along $s_i$, maps an interaction over
+$Z'_1 + W$ to one over $\bar Z + W$: labels and values are kept up to
+renaming, so acceptance is kept, with a variant residual
+(Lemma~\ref{lem:transport}), and the degree is kept. Fix $\bar\Gamma$ over
+$\bar Z + W$. The interactions above it are given by a choice of an index
+$i_v$ with $\bar\imath_v = \bar\imath(v)$ at each of its instances $v$ of
+$\bar Z$. Since the groups of $Z'_1$ and $\bar Z$ are trivial, an
+isomorphism between two interactions above $\bar\Gamma$ keeps indices and
+positions at these instances, and is an automorphism of $\bar\Gamma$
+carrying the first choice to the second; conversely, every automorphism of
+$\bar\Gamma$ carries a choice to a choice. So the classes above
+$[\bar\Gamma]$ are the orbits of $\Aut(\bar\Gamma)$ on the choices, with the
+stabilisers as automorphism groups, and by the orbit-stabiliser theorem and
+the distributivity of finite products over sums in $[0, \infty]$,
+\[
+  \sum_{\text{classes above } [\bar\Gamma]} \frac{w}{|\Aut|}
+  = \frac{1}{|\Aut(\bar\Gamma)|} \sum_{(i_v)_v} \prod_v w_{i_v}
+    \cdot w_W
+  = \frac{\prod_v \bar w_{\bar\imath(v)} \cdot w_W}{|\Aut(\bar\Gamma)|}
+  = \mu(\bar\Gamma),
+\]
+where $w_W$ is the product of the weights of the instances of $W$, and
+$\bar w_{\bar\imath}$ is the sum of the weights of the indices $i$ with
+$\bar\imath$ as their image, by the definition of $\mu(Z'_1)$. Regrouping
+the sums gives the claim, and likewise for $Z'_2$. The last sentence is the
+case $Z_1 = \mu(Z)$, $Z_2 = Z$.
+
+(3) The first identity is Lemma~\ref{lem:orbit-stabiliser} for $Y + W$ with
+$J'$ the indices of $Y$, since $Y^{J'} + W$ has the classes of
+$Y^\flat + W$. By the same lemma, $\mu((Y' + W)_B) = \mu((Y + W)_B)$, and
+by the proof of Corollary~\ref{cor:one-execution}, which uses no
+hypothesis on the groups, and Theorem~\ref{thm:staging},
+$(Y + W)_B \simeq (X + W)_{A \cup B}$; an
+equivalence over $\Rc$ keeps weights, automorphism groups up to isomorphism,
+degrees and residuals up to variants.
+\end{proof}
+
+So execution keeps one structure at three levels: the residuals
+(Corollary~\ref{cor:sets}); the groupoid of interactions, up to
+equivalence, when each residual clause carries the automorphism group of its
+class (Theorem~\ref{thm:staging}); and the cardinality of that groupoid, in
+the sense of Baez and Dolan \cite{BaezDolan2001}, which the groupoid weights
+compute from the orders of the groups alone (Theorem~\ref{thm:weights}).
+With all weights~$1$, the coefficient of $z^n K$ in
+$\mu((X + W)_{A \cup B})$ is the cardinality of the part of the groupoid
+whose classes have degree $n$ and residuals variants of $K$, and by the
+first identity of (3) it is computed by $(Y' + W)_B$, where each class of
+$\Int_B(Y + W)$ contributes $1/|\Aut(\Gamma)|$.
+
+\begin{corollary}[The weighted laws]\label{cor:weighted-laws}
+Let $X$, $Z$ and $V$ be programmes, $A$, $B$ and $H$ sets of symbols.
+\begin{enumerate}
+\item[\textup{(i)}] \emph{Congruence.} If $X \simeq^H_\mu Z$, then
+  $X + V \simeq^H_\mu Z + V$ for $V$ free of $H$, and
+  $(X_A)' \simeq^{H \cup A}_\mu (Z_A)'$, the primes taken on skeletal
+  presentations.
+\item[\textup{(ii)}] \emph{Staging.}
+  $\mu(((X_A)')_B) = \mu(X_{A \cup B}) = \mu(((X_B)')_A)$.
+\item[\textup{(iii)}] \emph{Associativity.} If $V$ is free of $A$ and $X$ is
+  free of $B$,
+  $\mu(((((X + Z)_A)' + V)_B) = \mu((X + ((Z + V)_B)')_A)$.
+\item[\textup{(iv)}] \emph{Idempotence.} $\mu(((X_A)')_A) = \mu(X_A)$.
+\end{enumerate}
+\end{corollary}
+% status: by hand, proof in the paper
+
+\begin{proof}
+We prove this by hand. (i) The first statement holds since $V + W$ is free
+of $H$ when $V$ and $W$ are. For $W$ free of $H \cup A$,
+Theorem~\ref{thm:weights}(3) with $B = \Sym$, the hypothesis, and the
+theorem again give the same weights for $((X_A)' + W)_{\Sym}$,
+$(X + W)_{\Sym}$, $(Z + W)_{\Sym}$ and $((Z_A)' + W)_{\Sym}$. (ii), (iii)
+and (iv) are Theorem~\ref{thm:weights}(3) with $W = 0$, or with $V$ and $X$
+as the contexts, followed by Corollary~\ref{cor:laws} and
+Lemma~\ref{lem:A2}.
+\end{proof}
+
+So the laws of composition hold in weight with no rigidity hypothesis, for
+the representation that keeps only the orders of the groups.
+
+\begin{example}[Executing twice, in weight]\label{ex:weights-twice}
+Take $X$ of Example~\ref{ex:executing-twice}, with all weights~$1$, and
+$Y$ a skeletal presentation of $X_{\sy b}$. The class $c_2$ has two
+automorphisms, so the clause $[\sy e^+, \sy e^+]$ of $Y'$ has the weight
+$1/2$. Over $[\sy a, \sy d]$, the two classes of $(Y')_{\sy e}$ of
+Example~\ref{ex:forgetting-twice} have trivial groups and weigh $1/2$ each,
+in total $1$, and $X_{\{\sy b, \sy e\}}$ has one class, with trivial group,
+of weight $1$. Over $[\sy a, \sy a, \sy d]$, the three classes of
+$(Y')_{\sy e}$ weigh $1/3$ each, and the one class of
+$X_{\{\sy b, \sy e\}}$ weighs $1$. So
+$\mu((Y')_{\sy e}) = \mu((X_{\sy b})_{\sy e}) = \mu(X_{\{\sy b, \sy e\}})$
+over these residuals, as Theorem~\ref{thm:weights}(3) and
+Theorem~\ref{thm:staging} say for all of them, although the counts differ.
+With the clause $[\sy b^+, \sy b^-]$ added, the weight over
+$[\sy a, \sy d]$ with $k$ instances of it is $k + 1$ on both sides: in
+$(Y')_{\sy e}$, the two cappings of a class with $i \ne k - i$ weigh $1$
+each, and those of the class with $i = k - i$ weigh $1/2$ each. With the
+groups kept, $Y_{\sy e}$ has $k + 1$ classes over $[\sy a, \sy d]$ with
+$k$ such instances, as the direct side does: the two cappings of the class
+with $i = k - i$ are isomorphic over $Y$, through the half rotation. We
+prove these values by hand.
+\end{example}
+
+\begin{proposition}[The weights are forced]\label{prop:weights-forced}
+Let $f$ be a function on the positive integers with $f(1) = 1$. Suppose that
+each class $\delta$ counts $w(\delta)\, f(|\Aut(\delta)|)$, that the
+representation of $X_A$ gives the clause of each class that weight, with
+trivial groups, and that the second identity of
+Theorem~\ref{thm:weights}(3) holds for these counts. Then $f(m) = 1/m$ for
+every $m \ge 1$.
+\end{proposition}
+% status: by hand, proof in the paper
+
+\begin{proof}
+We prove this by hand. Let $X := [\sy b^+, \sy b^-, \sy e^+]$ with weight
+$1$, $A := \{\sy b\}$, $B := \{\sy b, \sy e\}$, and let $W$ consist of the
+clauses $[\sy e^-, \sy a_i]$ for $1 \le i \le m$, with distinct constants
+$\sy a_i$ and weight $1$. Every literal is required, so the classes of
+$\Int_{\sy b}(X)$ are the cycles $c_k$, with $|\Aut(c_k)| = k$
+(Proposition~\ref{prop:hierarchy}). Over the plain residual
+$[\sy a_1, \dots, \sy a_m]$, the classes of $(X + W)_B$ are the cycles $c_m$
+with each occurrence of $\sy e^+$ capped by a distinct
+$[\sy e^-, \sy a_i]$, up to rotation: $m!/m = (m - 1)!$ classes, since the
+rotations act freely on the cappings, each with trivial group, counting
+$1$. Those of the second stage, on $B$, are the $m!$ cappings of the clause
+$[\sy e^+, \dots, \sy e^+]$ of $c_m$, with trivial groups, each counting
+$f(m)$, the weight of that clause. So $m!\, f(m) = (m - 1)!$.
+\end{proof}
+
+\begin{remark}[What the weights do not give]\label{rem:weighted-limits}
+The weights forget the number of classes over each residual:
+Theorem~\ref{thm:weights} says nothing about counts, and
+Remark~\ref{rem:counting-obstruction} still applies to $(Y')_B$. With the
+groups kept, $\cxc{H}$ is a congruence for execution with no hypothesis
+(Theorem~\ref{thm:algebra}(ii)); whether it is one for execution followed by
+forgetting the groups, without rigidity, is open
+(Section~\ref{sec:open}). Like the staging theorem,
+Theorem~\ref{thm:weights} is adequacy, not full abstraction.
+\end{remark}
+
+\subsection{Tests under execution}\label{sec:tests}
+
+The tests of ES2022 read whether an execution has finitely many classes, or
+exactly one.
+
+\begin{definition}[Tests]\label{def:tests}
+Fix a completion $\gamma$, a set of symbols $A$, a plain programme $P$ and a
+plain programme $T$, the \emph{test}. The tests \emph{on counts} are
+\begin{leftdisplay}
+&T \perp^{\mathrm{fin}} P &&\iff (T + P)^\gamma_A
+  \text{ has finitely many classes},\\
+&T \perp^{1} P &&\iff (T + P)^\gamma_A \text{ has exactly one class},\\
+&T \perp^{R} P &&\iff (T + P)^\gamma_A \text{ has exactly one class, whose
+  plain residual is a variant of } \operatorname{roots}(T + P),
+\end{leftdisplay}
+where the \emph{roots} $\operatorname{roots}(T + P)$ are the clause of all
+the terms of $T + P$, with the variables of different clauses renamed
+apart. \emph{On sets}, the first two count the plain residuals up to
+variants instead of the classes, and the third asks that the roots be the
+only plain residual, up to variants.
+\end{definition}
+
+The three tests are symmetric and unchanged when a clause is replaced by a
+variant; for $\perp^R$ this needs the roots renamed apart
+(Appendix~\ref{app:sources}).
+
+Counted in total, over all residuals, the classes need no groups.
+
+\begin{corollary}[Tests under execution]\label{cor:tests}
+In the setting of this section, let the groups of $X$ and $W$ be trivial.
+\begin{enumerate}
+\item \emph{Counts.} $(Y^\flat + W)_B$ and $(X + W)_{A \cup B}$ have the same
+  number of classes, finite or infinite.
+\item \emph{Weights.} If every weight of $X$ and $W$ is $1$, the total
+  weight of $(Y' + W)_B$, the sum of all the coefficients of its formal
+  sum, is that number.
+\end{enumerate}
+So $(X + W)_{A \cup B}$ has finitely many classes, or exactly one, exactly
+when $(Y^\flat + W)_B$ has, and exactly when this total weight is finite, or
+equal to $1$. Neither rigidity nor finiteness of $\Int_A(X)$ is assumed.
+\end{corollary}
+% status: by hand, proof in the paper
+
+\begin{proof}
+We prove this by hand. Two facts hold for every programme $Z$ with trivial
+groups. First, if $\Int_B(Z)$ has finitely many classes, every accepted
+interaction is a tree, and a tree has no automorphism but the identity
+(proof of Theorem~\ref{thm:forgetting}(3)). Second, an automorphism of an
+interaction over $Z$ that fixes an instance is the identity, by the first
+step of the proof of Lemma~\ref{lem:rigidity}, which does not use trees; so
+the automorphisms act freely on the instances, and an interaction with $n$
+instances has at most $n$ automorphisms.
+
+(1) By Theorem~\ref{thm:forgetting}, $q$ is onto, with finite fibres; so
+the two sides have the same infinite cardinal when either is infinite, by
+cardinal arithmetic. Let the direct side be finite, and $\Gamma$ over
+$Y^\flat + W$ accepted on $B$. Then $\Expand(\Gamma)$ is a tree, by the
+first fact, and each $\delta_{\kappa(v)}$, a connected part of it, is a
+tree; so its only automorphism is the identity, every reattachment of
+$\Gamma$ is $\Gamma$, and $q$ is injective at $[\Gamma]^\flat$
+(Theorem~\ref{thm:forgetting}(2)). So $q$ is a bijection.
+
+(2) By Theorem~\ref{thm:weights}(3), the total weight is
+$\sum 1/|\Aut(\Delta)|$ over the classes of $\Int_{A \cup B}(X + W)$. If
+there are finitely many, every term is $1$, by the first fact, and the sum
+is their number. If there are infinitely many and every class is a tree,
+the sum has infinitely many terms $1$. Otherwise some accepted $\Delta$,
+with $n$ instances, has a link on a cycle; its covers of each degree
+$d \ge 1$ are accepted and pairwise non-isomorphic
+(Fact~\ref{fact:covers}, read on labelled interactions), with $dn$
+instances, hence with at most $dn$ automorphisms, by the second fact, and
+the sum is at least $\sum_{d \ge 1} 1/(dn) = \infty$.
+\end{proof}
+
+With $W$ as the test, under structural maximality, the corollary says that
+$\perp^{\mathrm{fin}}$ and $\perp^1$ on counts, against a test with no
+literal on $A$, do not change when $A$ is executed first and the groups are
+forgotten, and that they ask whether one number of the groupoid weights is
+finite, or equal to $1$. For plain programmes $P$ and $T$, with no literal
+of $T$ on $A$, and $Y$ a skeletal presentation of $P_A$:
+$T \perp^{\mathrm{fin}} P$ on $A \cup B$ exactly when $(Y^\flat + T)_B$ has
+finitely many classes, and $T \perp^1 P$ exactly when it has one. On sets
+the two tests do not change either (Corollary~\ref{cor:sets}).
+Corollary~\ref{cor:closure-tests} is the corresponding result for plain
+staging under closure, where the first stage is fed back as a plain
+programme.
+
+\subsection{What each observation needs}\label{sec:needs}
+
+Table~\ref{tab:needs} collects what the first stage must keep for each
+observation to compose. In each row, the representation $Z$ of $X_A$ is
+executed beside a context $W$ free of $A$, on $B$, and compared with
+$(X + W)_{A \cup B}$.
+
+\begin{table}[tbp]
+\centering
+\small
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.3cm}
+  >{\raggedright\arraybackslash}X
+  >{\raggedright\arraybackslash}p{3.2cm}
+  >{\raggedright\arraybackslash}p{2.4cm}@{}}
+\toprule
+Observation & What $Z$ must keep & Result & In Lean \\
+\midrule
+residuals & the labelled residuals: $(X_A)^\flat$ &
+  Corollary~\ref{cor:sets}, Theorem~\ref{thm:forgetting}(1) &
+  trivial groups \\
+total number of classes; tests $\perp^{\mathrm{fin}}$, $\perp^1$ &
+  the labelled residuals with their multiplicities: $(X_A)^\flat$, for $X$
+  with trivial groups & Corollary~\ref{cor:tests} & no \\
+counts over each residual & the groups, with their action on positions:
+  $X_A$ & Theorem~\ref{thm:staging}, Corollary~\ref{cor:one-execution} &
+  trivial groups \\
+the same, groups forgotten & $(X_A)^\flat$: exact when $\rigex$ holds at
+  every staged interaction; $\rigpub{A}{B}$ suffices, and is not necessary &
+  Theorem~\ref{thm:forgetting}(2), (3), Remark~\ref{rem:rig-not-necessary}
+  & in part \\
+weights & the orders of the groups: $(X_A)'$, or $\mu(X_A)$ read as a
+  programme & Theorem~\ref{thm:weights} & trivial groups, $A \subseteq B$ \\
+the groupoid, up to equivalence & the groups with their actions: $X_A$ &
+  Theorem~\ref{thm:staging} & trivial groups \\
+\bottomrule
+\end{tabularx}
+\caption{What the first stage must keep for each observation to compose
+(Section~\ref{sec:needs}). ``Trivial groups'' means that Lean proves the row
+for programmes whose groups are trivial.}
+\label{tab:needs}
+\end{table}
+
+The weights are forced (Proposition~\ref{prop:weights-forced}), and with the
+groups forgotten the order of two stages changes counts
+(Example~\ref{ex:forgetting-twice}). Programmes with groups are closed under
+execution, so the comparison of one stage with direct execution iterates:
+Theorem~\ref{thm:staging} applies again to $X_A$, and the comparisons
+compose coherently (Proposition~\ref{prop:coherence}). With the groups
+forgotten, it iterates only under rigidity
+(Corollary~\ref{cor:forgetting-laws}). Whether less data suffices for some
+row, and full abstraction, are open (Section~\ref{sec:open}).

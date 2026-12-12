@@ -1,0 +1,1007 @@
+% ===========================================================================
+\section{Compositionality}\label{sec:compositionality}
+% ===========================================================================
+
+Execution keeps its result as a programme, $X_A$, so it can be executed
+again, alone or beside other programmes. This section proves the staging
+theorem: executing $X_A$ beside a programme $W$ on $B$ gives, up to
+equivalence over $\Rc$, the execution of $X$ beside $W$ on $A \cup B$, as
+long as $W$ does not use $A$. The equivalence is expansion. It replaces each
+instance of a clause of $X_A$ by the interaction that the clause records.
+Its inverse, collapse, cuts an interaction along its links on $A$. The laws
+of composition follow: executing in stages is executing at once (L1),
+executing beside a programme that does not use $A$ commutes with adding it
+(L2), and both hold up to specified equivalences that compose coherently.
+
+\subsection{Modules, contexts and privacy}\label{sec:modules}
+
+\begin{definition}[Modules and contexts]\label{def:contexts}
+A \emph{module} is a programme $X$ with a set $H$ of symbols, its
+\emph{private} symbols; every other symbol is \emph{public}, and a literal is
+private or public as its symbol is. A \emph{context} for $H$ is a programme
+free of $H$. A \emph{plain context} is a plain programme with no private
+literal; it is a context, since its obligations are its items. It may use
+any public symbol, fresh ones included, and terms. A plain context $T$ is
+\emph{narrow} for a plain module $P$ when it uses only terms and literals
+whose symbols are public symbols of literals of $P$.
+\end{definition}
+
+When a programme $Y$ is added to a programme $X$ before $A$ is executed, two
+conditions keep $Y$ out of the way of the execution on $A$:
+\begin{description}
+\item[\textup{(P1)}] no label of $Y$ is a literal with its symbol in $A$;
+\item[\textup{(P2)}] every label of $X$ on $A$ that is complementary to an
+  obligation of $Y$ is complementary to an obligation of $X$.
+\end{description}
+(P1) says that $Y$ has no occurrence that a link on $A$ could use, and (P2)
+that the obligations of $Y$ add no requirement on $A$ to the labels of $X$.
+A programme $Y$ free of $A$ satisfies both: its labels are among its
+obligations, and a literal on $A$ is complementary only to literals on $A$.
+
+\begin{definition}[Contextual equivalence]\label{def:ctx-equiv}
+Let $H$ be a set of symbols, and $X$ and $Y$ programmes.
+\begin{enumerate}
+\item $X \cxs{H} Y$ when $\Res((X + W)_{\Sym}) = \Res((Y + W)_{\Sym})$ for
+  every programme $W$ free of $H$. Likewise $X \cxc{H} Y$ when
+  $(X + W)_{\Sym}$ and $(Y + W)_{\Sym}$ have the same counts, and
+  $X \simeq^H_{\mu} Y$ when they have the same weights, the same formal sum
+  in Definition~\ref{def:readings}(3), for every $W$ free of $H$.
+\item Let $X$ and $Y$ be skeletal presentations with trivial groups.
+  $X \apc Y$ when, after some items
+  of their supports that are inert for $H$ are removed, $X$ and $Y$ have the
+  same obligations and a bijection of their indices carries each labelled
+  clause of $X$ to a variant of the labelled clause of $Y$. $X \aps Y$ when,
+  after such a removal, they have the same obligations and every labelled
+  clause of each is a variant of a labelled clause of the other.
+\end{enumerate}
+\end{definition}
+
+So $X \cxc{H} Y$ compares the numbers of classes over each residual, and
+$X \simeq^H_{\mu} Y$ the sums of their groupoid weights, against every
+context that does not use $H$. Through inertness, $\apc$ and $\aps$ depend
+on $H$.
+
+\begin{proposition}[The same clauses]\label{prop:same-clauses}
+Let $H$ be a set of symbols, and $X$ and $Y$ programmes.
+\begin{enumerate}
+\item If $X \simeq Y$, then $X \cxs{H} Y$, $X \cxc{H} Y$ and
+  $X \simeq^H_{\mu} Y$.
+\item If $X \apc Y$, then $X \cxc{H} Y$ and $X \cxs{H} Y$. If $X \aps Y$,
+  then $X \cxs{H} Y$.
+\end{enumerate}
+\end{proposition}
+% status: by hand, proof in the paper
+
+\begin{proof}
+We prove this by hand. Let $W$ be free of $H$. (1) Sums respect $\simeq$, so
+$X + W \simeq Y + W$, and $(X + W)_{\Sym} \simeq (Y + W)_{\Sym}$ by
+Lemma~\ref{lem:A2}. An equivalence over $\Rc$ induces a bijection of classes
+that carries each labelled clause to a variant and keeps the weights and the
+automorphism groups, up to isomorphism; so the three images agree.
+
+(2) By Lemma~\ref{lem:pruning}, removing items inert for $H$ from the
+supports changes no interaction groupoid $\Int_{\Sym}(X + W)$, so we may
+assume $\ob(X) = \ob(Y)$. If $X \apc Y$, the bijection of indices, with a
+morphism of $\Rc$ from each labelled clause of $X$ to that of $Y$, is an
+equivalence of groupoids over $\Rc$ that need not keep weights, and the
+construction of Lemma~\ref{lem:A2} still gives an equivalence of the
+interaction groupoids of $X + W$ and $Y + W$ over $\Rc$; so the counts and
+the residuals agree. If $X \aps Y$, replace each instance of an interaction
+over $X + W$ at a clause of $X$ by an instance of a clause of $Y$ with a
+variant labelled clause, moving its links along a morphism of $\Rc$. By
+Lemma~\ref{lem:transport}, the result is accepted exactly when the
+interaction is, with a variant residual; so every residual of
+$(X + W)_{\Sym}$ is one of $(Y + W)_{\Sym}$, and conversely.
+\end{proof}
+
+Contexts must be free of $H$. For $H = \{\sy c\}$, let $X$ be the programme
+with no clause and the obligation $\sy c^+$, and $Y := 0$. Then $X \apc Y$,
+since $\sy c^+$ is inert in a programme with no label. Yet the plain
+programme $[\sy c^-]$, which is not free of $H$, separates them: beside $X$
+its label $\sy c^-$ is required, and it has no class; beside $Y$ it is not
+required, and it is a class by itself. Contexts are programmes, not only
+plain ones, so that the equivalences are congruences for sums: if $Z$ and
+$W$ are free of $H$, so is $Z + W$.
+
+\subsection{Inert survivors}\label{sec:survivors}
+
+A link of an admissible interaction joins two literals with one symbol, the
+\emph{symbol} of the link; the link is \emph{on} $A$ when its symbol is in
+$A$. An occurrence of an interaction accepted on $A$ whose label has its
+symbol in $A$, and which the interaction leaves unlinked, is a
+\emph{survivor} on $A$.
+
+\begin{lemma}[Inert survivors]\label{lem:inert}
+Let $\Gamma \in \Int_{A,O}(X)$, and let $o$ be a survivor on $A$ of
+$\Gamma$. Then no element of $O$ is complementary to $\ell_o$. In
+particular, if $O \supseteq \ob(X)$, no label of $X$ is complementary to
+$\ell_o$.
+\end{lemma}
+% status: by hand, proof in the paper
+
+\begin{proof}
+We prove this by hand. Otherwise $\ell_o \in \Req_A(O)$, so $o$ is required
+on $A$ relative to $O$, and $\Gamma$, being complete, links it. The last
+sentence follows by the representation invariant.
+\end{proof}
+
+\begin{corollary}[Survivors never link]\label{cor:survivors}
+Let $X$ and $W$ be programmes, with $W$ free of $A$.
+\begin{enumerate}
+\item Every label of $X_A + W$ whose symbol is in $A$ is the label of a
+  survivor on $A$ of an object of $X_A$.
+\item No two labels of $X_A + W$ whose symbol is in $A$ are complementary.
+  So no interaction over $X_A + W$ that is admissible on a set of symbols
+  has a link on $A$.
+\item No label of $X_A + W$ whose symbol is in $A$ is required relative to
+  $\ob(X_A + W) = \ob(X) \cup \ob(W)$.
+\item Hence, for every set of symbols $B$,
+  \[
+    \Int_B(X_A + W) = \Int_{A \cup B}(X_A + W),
+  \]
+  with the same objects and the same isomorphisms.
+\end{enumerate}
+\end{corollary}
+% status: partly Lean: for programmes whose clauses carry no groups,
+% EnrichedObject.labelsUnlinkable_hide, EnrichedObject.LabelsUnlinkable.union,
+% EnrichedObject.accepted_or_iff, Contraction.accepted_union_hide_or_iff, at
+% main 8438f77d; by hand: the general case, proof in the paper
+
+\begin{leanline}
+For programmes whose clauses carry no groups:
+\lean{EnrichedObject.labelsUnlinkable\_hide},
+\lean{EnrichedObject.LabelsUnlinkable.union},
+\lean{EnrichedObject.accepted\_or\_iff},
+\lean{Contraction.accepted\_union\_hide\_or\_iff}. We prove the general case
+here.
+\end{leanline}
+
+\begin{proof}
+We prove this by hand. (1) Since $W$ is free of $A$, no label of $W$ is a
+literal on $A$. The labels of $X_A$ are those of the residuals
+$\res(\delta)$ of its objects $\delta$, and the positions of $\res(\delta)$
+are the unlinked occurrences of $\delta$. (2) Let $\ell$ be the label of a
+survivor of $\delta \in \Int_A(X)$, and $\ell'$ a label complementary to
+it. Then $\ell'$ has the symbol of $\ell$, which is in $A$, so by (1) it is a
+label of $X_A$, hence a label of $X$
+(Proposition~\ref{prop:execution-programme}), which
+Lemma~\ref{lem:inert} excludes. A link of an admissible interaction joins
+complementary labels, so none is on $A$. (3) An obligation complementary to
+$\ell$ is a literal with its symbol in $A$. None is in $\ob(W)$, and
+Lemma~\ref{lem:inert} excludes $\ob(X)$. (4) By (2), an interaction is
+admissible on $A \cup B$ exactly when it is admissible on $B$. By (3), an
+occurrence whose label has its symbol in $A$ is never required, so the
+required occurrences on $A \cup B$ and on $B$ are the same. Connectedness,
+solvability and isomorphisms do not depend on the set of symbols.
+\end{proof}
+
+So the residuals of an execution on $A$ cannot link with each other on $A$,
+and a context free of $A$ can neither link them on $A$ nor require them.
+This is what makes a second execution blind to $A$. The survivors stay in
+the residuals: execution does not eliminate $A$.
+
+\subsection{Solving in stages}\label{sec:stages}
+
+An interaction can be built from smaller ones by gluing: each instance is
+replaced by an interaction whose residual is the clause of that instance,
+and each link is attached where that residual puts its position. The
+following lemma says that gluing keeps solvability and residuals; it is the
+one place where the proof of the staging theorem meets unification.
+
+\begin{definition}[Gluing]\label{def:gluing}
+Let $\Gamma$ be an interaction over a programme $Z$, with the object $z_v$ at
+each instance $v$. For each instance $v$, let $\delta_v$ be a solvable
+interaction over a programme $Z'$, with a morphism
+$s_v \colon \res(\delta_v) \to p(z_v)$ of $\Rc$. The \emph{gluing}
+$\Gamma[\delta]$ is the interaction over $Z'$ whose instances are the pairs
+$(v, u)$, with $u$ an instance of $\delta_v$, each carrying the object of
+$\delta_v$ at $u$, and whose links are
+\begin{itemize}
+\item the \emph{inner} links: for each $v$, the links of $\delta_v$, each
+  occurrence $(u, q)$ read as $((v, u), q)$;
+\item the \emph{outer} links: for each link $(v, r) \,\text{---}\, (v', r')$
+  of $\Gamma$, the link $((v, u), q) \,\text{---}\, ((v', u'), q')$, where
+  $(u, q) := s_v^{-1}(r)$ and $(u', q') := s_{v'}^{-1}(r')$.
+\end{itemize}
+The positions of $\res(\delta_v)$ are the unlinked occurrences of
+$\delta_v$, so each outer link joins unlinked occurrences of the
+$\delta_v$. An instance $v$ is \emph{left as it is} when $\delta_v$ has one
+instance, carrying $z_v$, and no link; its residual is then a variant of
+$p(z_v)$ by the identity on positions, since a principal unifier of no
+equation is a renaming (Lemma~\ref{lem:principal-unique}, compared with the
+identity), and $s_v$ is that identity.
+\end{definition}
+
+\begin{lemma}[Solving in stages]\label{lem:stages}
+In Definition~\ref{def:gluing}:
+\begin{enumerate}
+\item $\Gamma[\delta]$ is an interaction. The map
+  $((v, u), q) \mapsto (v, s_v(u, q))$ is a bijection from its unlinked
+  occurrences onto those of $\Gamma$, and the labels at corresponding
+  occurrences are renamings of each other.
+\item If every $\delta_v$ is connected, $\Gamma[\delta]$ is connected
+  exactly when $\Gamma$ is. For a set of symbols $C$, $\Gamma[\delta]$ is
+  admissible on $C$ exactly when $\Gamma$ and every $\delta_v$ are.
+\item $\Gamma[\delta]$ is solvable exactly when $\Gamma$ is, and then the
+  bijection of (1) is a morphism $\res(\Gamma[\delta]) \to \res(\Gamma)$ of
+  $\Rc$.
+\item For a set of symbols $C$ and a set of items $O$, $\Gamma[\delta]$ is
+  complete on $C$ relative to $O$ exactly when $\Gamma$ is.
+\end{enumerate}
+\end{lemma}
+% status: partly Lean: for programmes whose clauses carry no groups, the
+% expansion of an interaction over the residual programme,
+% EnrichedObject.accepted_expand, EnrichedObject.residual_expand_variant, at
+% main 8438f77d; by hand: the general statement, proof in the paper
+
+\begin{proof}
+We prove this by hand. (1) The links of one $\delta_v$ are disjoint, and
+those of distinct $v$ lie at distinct instances. An outer link joins
+unlinked occurrences of the $\delta_v$, so it meets no inner link, and two
+outer links come from disjoint links of $\Gamma$ through the bijections
+$s_v$. So the links of $\Gamma[\delta]$ are disjoint. An occurrence
+$((v, u), q)$ is on no inner link exactly when $(u, q)$ is a position of
+$\res(\delta_v)$, and it is then on an outer link exactly when
+$s_v(u, q)$ is linked in $\Gamma$. So the unlinked occurrences of
+$\Gamma[\delta]$ are the $((v, u), q)$ with $(u, q)$ a position of
+$\res(\delta_v)$ and $s_v(u, q)$ unlinked in $\Gamma$, and the map is a
+bijection onto the unlinked occurrences of $\Gamma$. The label at
+$((v, u), q)$ is the label of $\delta_v$ at $(u, q)$, which is the label of
+$\res(\delta_v)$ at the position $(u, q)$; the label of $\Gamma$ at
+$(v, s_v(u, q))$ is the label of $p(z_v)$ at $s_v(u, q)$, a renaming of it,
+since $s_v$ is a morphism of $\Rc$.
+
+(2) A path of links of $\Gamma$ lifts to $\Gamma[\delta]$, through paths of
+inner links inside each connected $\delta_v$; conversely, a path of links of
+$\Gamma[\delta]$ maps to one of $\Gamma$, since inner links stay at one $v$
+and outer links come from links of $\Gamma$. The inner links are those of the
+$\delta_v$. By the argument of (1), the ends of an outer link carry
+renamings of the labels at the ends of the link of $\Gamma$ it comes from,
+and complementarity and symbols are unchanged by renaming.
+
+(3) The occurrence $(u, q)$ of $\delta_v$ has the value $e^v_{(u, q)}$, with
+the variables of $\delta_v$ renamed apart by instance. In $\Gamma[\delta]$
+the occurrence $((v, u), q)$ has the value $\kappa_v(e^v_{(u, q)})$, where
+$\kappa_v$ renames the variables of $\delta_v$ to those of the instances
+$(v, \cdot)$; the $\kappa_v$ are injective, with disjoint images. Let
+$\theta_v$ be the principal unifier of $\delta_v$, so that the value of
+$\res(\delta_v)$ at $(u, q)$ is $\theta_v(e^v_{(u, q)})$. Since $s_v$ is a
+morphism of $\Rc$, one renaming carries these values to the values of
+$p(z_v)$ at the positions $s_v(u, q)$, and after the renaming apart of the
+instances of $\Gamma$ we obtain a renaming $\lambda_v$ with
+\[
+  \lambda_v\bigl(\theta_v(e^v_{(u, q)})\bigr) = e^\Gamma_{(v, s_v(u, q))}
+  \quad \text{for every position } (u, q) \text{ of } \res(\delta_v), \tag{$*$}
+\]
+where $e^\Gamma_o$ is the value of $\Gamma$ at $o$. We extend $\lambda_v$ to
+every variable of the terms $\theta_v(y)$, $y$ a variable of $\delta_v$,
+injectively, sending the extra variables to fresh ones, so that the
+$\lambda_v$ have disjoint images. The equations of $\Gamma[\delta]$ are the
+sets $\kappa_v(E(\delta_v))$ and one equation for each outer link, between
+the arguments of the values at its ends; by $(*)$, the corresponding link of
+$\Gamma$ gives the equation between the arguments of the corresponding
+values of $\Gamma$.
+
+Let $\tau$ unify $E(\Gamma[\delta])$. For each $v$, $\tau \circ \kappa_v$
+unifies $E(\delta_v)$, so $\tau \circ \kappa_v = \sigma_v \circ \theta_v$ for
+some $\sigma_v$, as $\theta_v$ is principal. Let $\tau'$ send each variable
+$\lambda_v(y)$ to $\sigma_v(y)$, and every other variable to itself. Then
+$\tau'(\lambda_v(\theta_v(e))) = \tau(\kappa_v(e))$ for every item $e$ of
+$\delta_v$, so by $(*)$ $\tau'$ sends the two sides of each equation of
+$E(\Gamma)$ to the images under $\tau$ of the two sides of an equation of
+$\Gamma[\delta]$, which are equal. So $\tau'$ unifies $E(\Gamma)$.
+Conversely, let $\tau'$ unify $E(\Gamma)$, and let $\tau$ send each variable
+$\kappa_v(y)$ to $\tau'(\lambda_v(\theta_v(y)))$, and every other variable to
+itself. Then $\tau(\kappa_v(e)) = \tau'(\lambda_v(\theta_v(e)))$ for every
+item $e$ of $\delta_v$. It unifies $\kappa_v(E(\delta_v))$, since $\theta_v$
+unifies $E(\delta_v)$, and the equations of the outer links, by $(*)$. So
+$\Gamma[\delta]$ is solvable exactly when $\Gamma$ is.
+
+Now let both be solvable, with the principal unifiers $\theta$ of
+$\Gamma[\delta]$ and $\theta'$ of $\Gamma$. The first construction, applied
+to $\tau := \theta$, gives a unifier $\alpha$ of $E(\Gamma)$ with
+$\alpha(e^\Gamma_{o'}) = \theta(e^{\Gamma[\delta]}_o)$ whenever $o'$ is the
+image of $o$ under the map of (1), extended to all occurrences
+$((v, u), q)$ with $(u, q)$ a position of $\res(\delta_v)$; and
+$\alpha = \sigma \circ \theta'$ for some $\sigma$. The second, applied to
+$\tau' := \theta'$, gives a unifier $\beta$ of $E(\Gamma[\delta])$ with
+$\beta(e^{\Gamma[\delta]}_o) = \theta'(e^\Gamma_{o'})$, and
+$\beta = \sigma' \circ \theta$ for some $\sigma'$. So, for corresponding
+unlinked occurrences, the values $a_o := \theta(e^{\Gamma[\delta]}_o)$ of
+$\res(\Gamma[\delta])$ and $b_{o'} := \theta'(e^\Gamma_{o'})$ of
+$\res(\Gamma)$ satisfy $a_o = \sigma(b_{o'})$ and $b_{o'} = \sigma'(a_o)$.
+Then $\sigma'\sigma$ fixes every variable of the $b_{o'}$, and, as in the
+proof of Lemma~\ref{lem:principal-unique}, $\sigma$ is a renaming of these
+variables that carries each $b_{o'}$ to $a_o$. With (1) for the labels, the
+bijection of (1) is a morphism of $\Rc$.
+
+(4) By (1), the unlinked occurrences correspond, with labels that are
+renamings of each other, and $\Req_C(O)$ is closed under renaming.
+\end{proof}
+
+\subsection{Expansion and collapse}\label{sec:expand-collapse}
+
+Fix programmes $X$ and $W$ and a set of symbols $A$. An instance $v$ of an
+interaction $\Gamma$ over $X_A + W$ carries either an object $\delta_v$ of
+$X_A$, an interaction over $X$ accepted on $A$, and we call $v$ a
+\emph{residual instance}, or an object $y_v$ of $W$. The \emph{$A$-components}
+of an interaction are the classes of its instances under paths of links on
+$A$.
+
+\begin{definition}[Expansion]\label{def:expand}
+The \emph{expansion} of an interaction $\Gamma$ over $X_A + W$ is the
+gluing
+\[
+  \Expand(\Gamma) := \Gamma[\delta],
+\]
+where at each residual instance $v$ the interaction is the object
+$\delta_v$, with $s_v$ the identity of $\res(\delta_v) = p(\delta_v)$, and
+each instance of $W$ is left as it is. So $\Expand(\Gamma)$ is an
+interaction over $X + W$: its instances are the pairs $(v, u)$, with $u$ an
+instance of $\delta_v$ carrying the object $x_u$ of $\delta_v$, and the
+instances of $W$; its links are the links of each $\delta_v$, and the links
+of $\Gamma$, a link at the position $(u, q)$ of a residual instance $v$ being
+attached at $((v, u), q)$. For an isomorphism
+$(\phi, h) \colon \Gamma \to \Gamma'$, with
+$h_v = (\phi_v, g^v) \colon \delta_v \to \delta'_{\phi(v)}$ at a residual
+instance $v$, the isomorphism $\Expand(\phi, h)$ sends $(v, u)$ to
+$(\phi(v), \phi_v(u))$, with the morphism $g^v_u$, and each instance $v$ of
+$W$ to $\phi(v)$, with the morphism $h_v$.
+\end{definition}
+
+\begin{proposition}[Expansion]\label{prop:expand}
+Let $W$ be free of $A$, let $B$ be a set of symbols, and $C := A \cup B$.
+Expansion is a functor
+\[
+  \Expand \colon \Int_B(X_A + W) \to \Int_C(X + W)
+\]
+over $\Rc$, with the natural isomorphism
+$\res(\Expand(\Gamma)) \to \res(\Gamma)$ of
+Lemma~\ref{lem:stages}(3), and it keeps weights and degrees.
+\end{proposition}
+% status: partly Lean: for programmes whose clauses carry no groups,
+% Contraction.SymmetricIso.acceptedExpansion,
+% Contraction.SymmetricIso.acceptedExpansion_refl,
+% Contraction.SymmetricIso.acceptedExpansion_trans,
+% Contraction.SymmetricIso.residual_variant, at main 8438f77d; by hand: the
+% general case, proof in the paper
+
+\begin{proof}
+We prove this by hand. Let $\Gamma \in \Int_B(X_A + W)$. By
+Corollary~\ref{cor:survivors}(4), $\Gamma$ is accepted on $C$ relative to
+$O := \ob(X) \cup \ob(W)$, which is $\ob(X_A + W)$ and $\ob(X + W)$. Each
+$\delta_v$ is connected, admissible on $A \subseteq C$ and solvable, so by
+Lemma~\ref{lem:stages} $\Expand(\Gamma)$ is an interaction, connected,
+admissible on $C$, solvable and complete on $C$ relative to $O$: it lies in
+$\Int_C(X + W)$.
+
+Let $(\phi, h) \colon \Gamma \to \Gamma'$ be an isomorphism. Since $h_v$ is
+an isomorphism of interactions, $\Expand(\phi, h)$ carries the links of
+$\delta_v$ onto those of $\delta'_{\phi(v)}$. The occurrence map of
+$(\phi, h)$ sends $(v, (u, q))$ to $(\phi(v), (\phi_v(u), p(g^v_u)(q)))$,
+since $p(h_v) = \res(h_v)$ is the restriction of the occurrence map of
+$h_v$; and $\Expand(\phi, h)$ sends $((v, u), q)$ to
+$((\phi(v), \phi_v(u)), p(g^v_u)(q))$. So it carries the outer links of
+$\Expand(\Gamma)$, which sit where those of $\Gamma$ do, onto those of
+$\Expand(\Gamma')$; at the instances of $W$ the same holds with $h_v$. So
+$\Expand(\phi, h)$ is an isomorphism, and expansion preserves identities and
+composites, component by component.
+
+The bijection of unlinked occurrences of Lemma~\ref{lem:stages}(1) sends
+$((v, u), q)$ to $(v, (u, q))$, and the occurrence maps of $\Expand(\phi, h)$
+and of $(\phi, h)$ correspond under it, so these morphisms of $\Rc$ form a
+natural isomorphism $\res \circ \Expand \Rightarrow \res$. Finally, the weight of
+$\Expand(\Gamma)$ is the product of the weights $w(x_u)$, over the residual
+instances $v$ and the instances $u$ of $\delta_v$, and of the weights of the
+instances of $W$. Grouping the factors by $v$ gives $w(\Gamma)$, since the
+weight of $\delta_v$ in $X_A$ is $\prod_u w(x_u)$; products in $[0, \infty]$
+with $0 \cdot \infty = 0$ are associative and commutative. Degrees are sums,
+and agree likewise.
+\end{proof}
+
+\begin{lemma}[Decomposition]\label{lem:decomposition}
+Let $W$ be free of $A$ and $\Gamma \in \Int_B(X_A + W)$. The links of
+$\Expand(\Gamma)$ on $A$ are exactly its inner links, the links of the
+$\delta_v$. So the $A$-components of $\Expand(\Gamma)$ are the sets
+$\{(v, u) : u \text{ an instance of } \delta_v\}$, for the residual
+instances $v$, and the single instances of $W$.
+\end{lemma}
+% status: partly Lean: for programmes whose clauses carry no groups,
+% Contraction.same_expand_hide_iff, Contraction.inner_expand_iff, at main
+% 8438f77d; by hand: the general case, proof in the paper
+
+\begin{proof}
+We prove this by hand. The outer links are links of $\Gamma$, at the same
+labels up to renaming, and no link of $\Gamma$ is on $A$, by
+Corollary~\ref{cor:survivors}(2). The links of $\delta_v$ are on $A$, since
+$\delta_v$ is admissible on $A$. Each $\delta_v$ is connected, and an
+instance of $W$ has no label on $A$, hence no link on $A$.
+\end{proof}
+
+\begin{definition}[Collapse]\label{def:collapse}
+Let $W$ be free of $A$, and $\Delta$ an interaction over $X + W$ admissible
+on a set of symbols. An instance of $W$ has no label on $A$, so each
+$A$-component $D$ of $\Delta$ is a set of instances of $X$ or a single
+instance of $W$. For $D$ of the first kind, $\Delta|_D$ is the interaction
+with the instances of $D$ and the links of $\Delta$ on $A$ between them,
+which are all the links of $\Delta$ on $A$ at instances of $D$. The
+\emph{collapse} $\Collapse(\Delta)$ has one instance for each $A$-component
+$D$, carrying $\Delta|_D$ or the object of the single instance of $W$, and as
+links the links of $\Delta$ that are not on $A$, an end $(u, q)$ in $D$ read
+as the position $(u, q)$ of $\res(\Delta|_D)$, or as the position $q$ of the
+instance of $W$. For an isomorphism $(\phi, g) \colon \Delta \to \Delta'$,
+$\Collapse(\phi, g)$ sends each $A$-component $D$ to the component
+$\phi(D)$, with the restriction $(\phi|_D, g|_D)$ as its morphism, or with
+$g_v$ at an instance $v$ of $W$.
+\end{definition}
+
+An end $(u, q)$ of a link not on $A$ is unlinked in $\Delta|_D$, since the
+links of $\Delta$ are disjoint, so it is a position of $\res(\Delta|_D)$, as
+the definition needs. Collapse makes no choice: the objects of $X_A$ are the
+accepted interactions themselves, so each component is its own object.
+
+\begin{proposition}[Collapse]\label{prop:collapse}
+Let $W$ be free of $A$, let $B$ be a set of symbols, $C := A \cup B$, and
+$\Delta \in \Int_C(X + W)$.
+\begin{enumerate}
+\item For each $A$-component $D$ of instances of $X$, $\Delta|_D$ is an
+  object of $X_A$: it is accepted on $A$ relative to $\ob(X)$.
+\item $\Collapse(\Delta) \in \Int_B(X_A + W)$, and collapse is a functor
+  $\Collapse \colon \Int_C(X + W) \to \Int_B(X_A + W)$.
+\item $\Expand(\Collapse(\Delta))$ is $\Delta$ with each instance $u$
+  renamed $(D, u)$, for its component $D$; and for
+  $\Gamma \in \Int_B(X_A + W)$, $\Collapse(\Expand(\Gamma))$ is $\Gamma$ with
+  each object $\delta_v$ replaced by its copy with each instance $u$ renamed
+  $(v, u)$. These renamings, with identity morphisms, are isomorphisms,
+  natural in $\Delta$ and in $\Gamma$.
+\end{enumerate}
+\end{proposition}
+% status: partly Lean: for programmes whose clauses carry no groups,
+% Contraction.exists_accepted_iso_expand, Contraction.same_expand_hide_iff,
+% at main 8438f77d; by hand: the general case, proof in the paper
+
+\begin{proof}
+We prove this by hand. (1) $\Delta|_D$ is admissible on $A$, since its links
+are links of $\Delta$ on $A$; it is connected, by the definition of an
+$A$-component; and it is solvable, since its equations are among those of
+$\Delta$. It is complete relative to $\ob(X)$: an occurrence of $\Delta|_D$
+required on $A$ relative to $\ob(X)$ is required on $C \supseteq A$ relative
+to $\ob(X) \cup \ob(W)$, so $\Delta$ links it, by a link whose symbol is that
+of its label, in $A$; the other end lies in $D$, and the link is a link of
+$\Delta|_D$.
+
+(2) By construction $\Delta$ is the gluing $\Collapse(\Delta)[\delta]$ with
+$\delta_D := \Delta|_D$, the identities $s_D$, and the instances of $W$ left
+as they are, up to the renaming of each instance $u$ to $(D, u)$: its inner
+links are the links of $\Delta$ on $A$, and its outer links are the others.
+By Lemma~\ref{lem:stages}, $\Collapse(\Delta)$ is therefore connected,
+solvable and complete on $C$ relative to $\ob(X) \cup \ob(W)$, which is
+$\ob(X_A + W)$; it is admissible on $C$, since its links are links of
+$\Delta$, at labels that are the same. By Corollary~\ref{cor:survivors}(4)
+it lies in $\Int_B(X_A + W)$. An isomorphism $(\phi, g)$ keeps the labels up
+to renaming, hence the symbols of links, so it carries the links on $A$ onto
+the links on $A$, and $A$-components onto $A$-components. Its restriction to
+a component $D$ of instances of $X$ is an isomorphism
+$\Delta|_D \to \Delta'|_{\phi(D)}$, a morphism of $X_A$, whose image under
+$\res$ is the restriction of the occurrence map of $(\phi, g)$; so
+$\Collapse(\phi, g)$ carries the links not on $A$ onto those of
+$\Collapse(\Delta')$. Restriction preserves identities and composites.
+
+(3) The first statement is the description of $\Delta$ as a gluing in (2).
+For the second, by Lemma~\ref{lem:decomposition} the $A$-components of
+$\Expand(\Gamma)$ are the sets of instances $(v, \cdot)$ and the instances
+of $W$, and the restriction of $\Expand(\Gamma)$ to the component of $v$ is
+$\delta_v$ with its instances renamed; the links not on $A$ are those of
+$\Gamma$, at the same positions. A renaming of instances that keeps the
+objects and the links, with identity morphisms, is an isomorphism of
+interactions. Both families of renamings commute with $\Expand(\phi, h)$ and
+$\Collapse(\phi, g)$, since these act on the instances through $\phi$ and
+the $\phi_v$, or through $\phi$ and its restrictions.
+\end{proof}
+
+\subsection{The staging theorem}\label{sec:staging-theorem}
+
+\begin{theorem}[Staging]\label{thm:staging}
+Let $X$ and $W$ be programmes and $A$ and $B$ sets of symbols, with $W$ free
+of $A$. Expansion is an equivalence over $\Rc$,
+\[
+  \Expand \colon \Int_B(X_A + W) \to \Int_{A \cup B}(X + W),
+\]
+that keeps weights and degrees. Its inverse is collapse, and
+$\Collapse \circ \Expand$ and $\Expand \circ \Collapse$ are isomorphic to the
+identities by the canonical renamings of instances. In particular,
+\[
+  (X_A + W)_B \simeq (X + W)_{A \cup B}, \qquad
+  (X_A)_B \simeq X_{A \cup B}, \qquad X_{\emptyset} \simeq X.
+\]
+\end{theorem}
+% status: partly Lean: Contraction.SymmetricIso.acceptedExpansion,
+% Contraction.SymmetricIso.acceptedExpansion_refl,
+% Contraction.SymmetricIso.acceptedExpansion_trans,
+% Contraction.SymmetricIso.acceptedExpansion_bijective,
+% Contraction.SymmetricIso.residual_variant,
+% Contraction.exists_accepted_iso_expand,
+% Contraction.SymmetricIso.acceptedExpansion_bijective_of_avoids,
+% Contraction.SymmetricClass.expansionEquivOr, at main 8438f77d (programmes
+% whose clauses carry no groups); by hand: the general case, proof in the
+% paper
+
+\begin{leanline}
+For programmes whose clauses carry no groups, on a skeleton of $X_A$, Lean
+proves the theorem as the first paper's symmetric form of staging: the
+functor, \lean{Contraction.SymmetricIso.acceptedExpansion}, with
+\lean{Contraction.SymmetricIso.acceptedExpansion\_refl} and
+\lean{Contraction.SymmetricIso.acceptedExpansion\_trans}; its bijection on
+isomorphisms, \lean{Contraction.SymmetricIso.acceptedExpansion\_bijective},
+and, without $A \subseteq B$,
+\lean{Contraction.SymmetricIso.acceptedExpansion\_bijective\_of\_avoids};
+its residuals, \lean{Contraction.SymmetricIso.residual\_variant}; every
+interaction over $X + W$ isomorphic to an expansion,
+\lean{Contraction.exists\_accepted\_iso\_expand}; the bijection of classes on
+$A \cup B$, \lean{Contraction.SymmetricClass.expansionEquivOr}. We prove the
+general case here.
+\end{leanline}
+
+\begin{proof}
+We prove this by hand. By Propositions~\ref{prop:expand}
+and~\ref{prop:collapse}, $\Expand$ and $\Collapse$ are functors between the
+two groupoids, and both composites are naturally isomorphic to the
+identities. So $\Expand$ is an equivalence of groupoids with inverse
+$\Collapse$; it lies over $\Rc$ and keeps weights and degrees, by
+Proposition~\ref{prop:expand}. The obligations of $(X_A + W)_B$ and of
+$(X + W)_{A \cup B}$ are both $\ob(X) \cup \ob(W)$, which gives the first
+equivalence of programmes; the second is the case $W = 0$. For the third, an
+interaction accepted on $\emptyset$ has no link, hence, being connected, one
+instance. So $x \mapsto$ the interaction with the one instance $x$, and
+$g \mapsto (\mathrm{id}, g)$, is an isomorphism of groupoids from $X$ onto
+$\Int_\emptyset(X)$. Its residual is a variant of $p(x)$ by the identity on
+positions (Definition~\ref{def:gluing}), naturally in $x$, and the weight,
+degree and obligations are those of $X$.
+\end{proof}
+
+The equivalence keeps whole automorphism groups, kernels included: the
+restriction of an automorphism of $\Expand(\Gamma)$ to the instances
+$(v, \cdot)$ is an automorphism of $\delta_v$, whether or not it moves
+positions. It induces a bijection of classes,
+\[
+  \pz \Expand \colon \pz \Int_B(X_A + W) \to \pz \Int_{A \cup B}(X + W),
+\]
+which keeps residuals up to variants, with
+$\Aut(\Gamma) \cong \Aut(\Expand(\Gamma))$ for each $\Gamma$.
+Figure~\ref{fig:expansion} shows an expansion and a collapse.
+
+Only the following facts about $W$ enter the proof: no label of $W$ is on
+$A$, so that the $A$-components are as described, and the labels of $X$ on
+$A$ that survive are required by no obligation of $W$. The first is (P1);
+the second follows from (P2), since a survivor is a label of $X$ that no
+obligation of $X$ requires (Lemma~\ref{lem:inert}). So the theorem holds for
+every $W$ that satisfies (P1) and (P2) relative to $X$ and $A$. When
+$A \subseteq B$, (P1) alone suffices.
+
+\begin{proposition}[Privacy]\label{prop:privacy}
+Let $X$ and $Y$ be programmes and $A$ a set of symbols.
+\begin{enumerate}
+\item If $Y$ satisfies \textup{(P1)} and \textup{(P2)} relative to $X$ and
+  $A$, Theorem~\ref{thm:staging} holds with $Y$ in place of $W$.
+\item If $Y$ satisfies \textup{(P1)} and $A \subseteq B$, expansion is an
+  equivalence over $\Rc$ from $\Int_B(X_A + Y)$ onto $\Int_B(X + Y)$ that
+  keeps weights and degrees, so $(X_A + Y)_B \simeq (X + Y)_B$; here $X_A$
+  is executed relative to $\ob(X)$ alone.
+\item Without $A \subseteq B$, (P1) alone does not suffice: for
+  $X := [\sy c^+, \sy e^+]$, the programme $Y$ with the clause
+  $[\sy e^-, \sy a]$, labelled by itself, and the obligations
+  $\{\sy e^-, \sy a, \sy c^-\}$, $A := \{\sy c\}$ and $B := \{\sy e\}$,
+  $(X_A + Y)_B$ has a class with the plain residual $[\sy c^+, \sy a]$, and
+  $(X + Y)_{A \cup B}$ has no class.
+\item The module law below needs (P2): for $X := [\sy c^+]$, the programme
+  $Y$ with the clause $[\sy d]$, labelled by itself, and the obligations
+  $\{\sy d, \sy c^-\}$, where $\sy d$ is a term, and $A := \{\sy c\}$,
+  $X_A + Y$ has two classes and $(X + Y)_A$ has one.
+\end{enumerate}
+\end{proposition}
+% status: by hand, proof in the paper
+
+\begin{proof}
+We prove this by hand. (1) With (P1) in place of freeness,
+Corollary~\ref{cor:survivors}(1) holds as stated, and (2) as well, since a
+partner of a survivor would be a label of $X_A$ on $A$, hence of $X$. For
+(3) of that corollary, an obligation of $Y$ complementary to a survivor would
+make it complementary to an obligation of $X$, by (P2), which
+Lemma~\ref{lem:inert} excludes. The rest of the proof of
+Theorem~\ref{thm:staging} uses only these facts, and that an instance of $Y$
+has no label on $A$, which is (P1).
+
+(2) Here a survivor may be required by an obligation of $Y$, but
+Corollary~\ref{cor:survivors}(4) is not needed, since $A \cup B = B$. No
+link of an admissible interaction over $X_A + Y$ is on $A$, by
+Corollary~\ref{cor:survivors}(2), which uses only (P1). In the proofs of
+Propositions~\ref{prop:expand} and~\ref{prop:collapse}, read on $B$ relative
+to $\ob(X) \cup \ob(Y)$ on both sides, completeness transfers through
+Lemma~\ref{lem:stages}(4), and the completeness of $\Delta|_D$ relative to
+$\ob(X)$ is proved as before, since $A \subseteq B$.
+
+(3) $X_A$ executes $X$ relative to $\{\sy c^+, \sy e^+\}$, where nothing is
+required and no link is possible, so $X_A \simeq X$. In $(X_A + Y)_B$,
+relative to $\{\sy c^+, \sy e^+, \sy e^-, \sy a, \sy c^-\}$, the interaction
+linking $\sy e^+$ to $\sy e^-$ is accepted on $\{\sy e\}$: its unlinked
+$\sy c^+$ is not on $B$. Its plain residual is $[\sy c^+, \sy a]$. On
+$A \cup B$, the literal $\sy c^+$ is required, since $\sy c^- \in \ob(Y)$,
+and no label $\sy c^-$ exists, so no accepted interaction contains $X$; and
+$Y$ alone leaves its required $\sy e^-$ unlinked. Here (P2) fails: $\sy c^+$
+is complementary to the obligation $\sy c^-$ of $Y$ and to no obligation of
+$X$.
+
+(4) $X_A$ executes $[\sy c^+]$ relative to $\{\sy c^+\}$, where $\sy c^+$ is
+not required, so $X_A \simeq X$, and $X_A + Y$ has the two clauses
+$[\sy c^+]$ and $[\sy d]$. In $(X + Y)_A$, relative to
+$\{\sy c^+, \sy d, \sy c^-\}$, the literal $\sy c^+$ is required and has no
+partner among the labels, so $[\sy c^+]$ lies in no class, and $[\sy d]$ is
+the one class. (P1) holds, and (P2) fails as in (3).
+\end{proof}
+
+The representation invariant enters the proof only through
+Corollary~\ref{cor:survivors}: survivors are complementary neither to each
+other nor to an obligation. Executions relative to a fixed set of
+obligations, $\Int_{A,O}$ with $O$ not containing the labels, need not
+compose. Take the clause $K := [\sy c^+, \sy c^-]$, labelled by itself, and
+$O := \emptyset$, so that nothing is required, and count the classes with one
+instance of $K$ in all. Executed once on $\sy c$ relative to $\emptyset$,
+there are two: $K$ alone, with residual $[\sy c^+, \sy c^-]$, and $K$ with
+its $\sy c^+$ linked to its own $\sy c^-$, with residual $[\,]$. Executed in
+two stages, both on $\sy c$ relative to $\emptyset$, there are three: the
+loop formed in the first stage and kept alone in the second; $K$ alone in
+both stages; and $K$ alone in the first stage, with the loop formed in the
+second. The first and the third expand to the same interaction. With the
+obligations of a programme, $\{\sy c^+, \sy c^-\}$, both literals are
+required, every class is a cycle with residual $[\,]$, and no loop can be
+formed in the second stage.
+
+\subsection{The laws of composition}\label{sec:consequences}
+
+\begin{corollary}[The laws]\label{cor:laws}
+Let $X$, $Y$ and $W$ be programmes, and $A$ and $B$ sets of symbols.
+\begin{enumerate}
+\item[\textup{(L1)}] \emph{Staging.} $(X_A)_B \simeq X_{A \cup B}$ and
+  $X_{\emptyset} \simeq X$.
+\item[\textup{(L2)}] \emph{The module law.} If $Y$ satisfies \textup{(P1)}
+  and \textup{(P2)} relative to $X$ and $A$, in particular if $Y$ is free
+  of $A$, then $(X + Y)_A \simeq X_A + Y$.
+\item[\textup{(3)}] \emph{Contextual staging.} If $W$ is free of $A$, then
+  $(X_A + W)_B \simeq (X + W)_{A \cup B}$, which is $(X + W)_B$ when
+  $A \subseteq B$.
+\item[\textup{(4)}] \emph{Independent execution.} If $X$ is free of $B$ and
+  $Y$ is free of $A$, then $(X + Y)_{A \cup B} \simeq X_A + Y_B$.
+\item[\textup{(5)}] \emph{Idempotence and commutativity.}
+  $(X_A)_A \simeq X_A$ and $(X_A)_B \simeq (X_B)_A$.
+\end{enumerate}
+\end{corollary}
+% status: by hand, proof in the paper
+
+\begin{proof}
+We prove this by hand. (L1) and (3) are Theorem~\ref{thm:staging}. For (L2),
+an accepted interaction over $X + Y$ on $A$ that meets an instance of $Y$
+has no link there, since by (P1) that instance has no label on $A$; being
+connected, it is that instance alone, with no link, and it is accepted,
+since by (P1) no occurrence of it is on $A$. An accepted interaction that
+meets no instance of $Y$ is an interaction over $X$; its occurrences carry
+labels of $X$, which by (P2) are required on $A$ relative to
+$\ob(X) \cup \ob(Y)$ exactly when they are required relative to $\ob(X)$.
+No isomorphism joins interactions of the two kinds, since an isomorphism
+carries objects of $X$ to objects of $X$. So $\Int_A(X + Y)$ is the disjoint
+union of $\Int_{A, \ob(X)}(X)$, which is $X_A$, and of
+$\Int_\emptyset(Y) \simeq Y$ (Theorem~\ref{thm:staging}), with the
+obligations $\ob(X) \cup \ob(Y)$ on both sides. For (4), by (L1), (L2) and
+Lemma~\ref{lem:A2},
+\[
+  (X + Y)_{A \cup B} \simeq ((X + Y)_A)_B \simeq (X_A + Y)_B
+  \simeq (Y + X_A)_B \simeq Y_B + X_A,
+\]
+since $Y$ is free of $A$, and $X_A$ is free of $B$, as $\ob(X_A) = \ob(X)$.
+(5) follows from (L1), since $A \cup A = A$ and $A \cup B = B \cup A$.
+\end{proof}
+
+Iterated execution is (L1) applied again, and the equivalences of
+Theorem~\ref{thm:staging} compose coherently. For a programme $X$ and sets of
+symbols $A$ and $B$, write $E_{A,B} \colon (X_A)_B \to X_{A \cup B}$ for the
+expansion of Theorem~\ref{thm:staging} with $W = 0$, and $F_*$ for the
+equivalence that an equivalence $F$ over $\Rc$ induces on executions
+(Lemma~\ref{lem:A2}).
+
+\begin{proposition}[Coherence]\label{prop:coherence}
+Let $X$ be a programme and $A$, $B$ and $B'$ sets of symbols. The two
+equivalences over $\Rc$
+\[
+  E_{A \cup B, B'} \circ (E_{A,B})_* \quad\text{and}\quad
+  E_{A, B \cup B'} \circ E^{X_A}_{B, B'} \colon\;
+  ((X_A)_B)_{B'} \to X_{A \cup B \cup B'},
+\]
+the first through $(X_{A \cup B})_{B'}$ and the second through
+$(X_A)_{B \cup B'}$, where $E^{X_A}$ is the expansion for the programme
+$X_A$, are isomorphic by the natural isomorphism that renames each instance
+$(t, (v, u))$ of the first image to $((t, v), u)$, with identity morphisms.
+Likewise $E_{\emptyset, B}$ and $E_{A, \emptyset}$ agree with the units
+$X_\emptyset \simeq X$ and $(X_A)_\emptyset \simeq X_A$ up to such renamings.
+So the equivalences of Theorem~\ref{thm:staging} make execution a
+pseudo-action of the monoid $(\mathcal{P}(\Sym), \cup, \emptyset)$ on
+programmes up to equivalence over $\Rc$, whose coherence isomorphisms are
+canonical renamings of instances.
+\end{proposition}
+% status: by hand, proof in the paper
+
+\begin{proof}
+We prove this by hand. An object of $((X_A)_B)_{B'}$ is an interaction
+$\Gamma$ whose instances $t$ carry interactions $\gamma_t$ over $X_A$, whose
+instances $v$ carry interactions $\delta_{t,v}$ over $X$, whose instances
+$u$ carry objects $x_{t,v,u}$ of $X$. Since the natural isomorphism of
+Proposition~\ref{prop:expand} is the identity on the names of occurrences,
+$(E_{A,B})_*$ replaces each $\gamma_t$ by $\Expand(\gamma_t)$ and keeps the
+links of $\Gamma$; then $E_{A \cup B, B'}$ gives the interaction with the
+instances $(t, (v, u))$. The other route gives the instances
+$((t, v), u)$. In both, the instance for $(t, v, u)$ carries $x_{t,v,u}$,
+and the links are the links of the $\delta_{t,v}$, of the $\gamma_t$ and of
+$\Gamma$, at the same occurrences. So the renaming is an isomorphism; on
+isomorphisms both routes act by the same morphisms of $X$ at each leaf, so
+it is natural. The unit cases are the same argument with one layer trivial.
+Every composite of these equivalences sends $\Gamma$ to an interaction with
+the same leaves, objects, morphisms and links, and differs from any other
+only by how the names of the leaves are bracketed; any two composites of
+renamings between the same two bracketings are the same renaming. So the
+pentagon and the triangles of a pseudo-action commute.
+\end{proof}
+
+Iterated execution is therefore defined up to these specified equivalences.
+On skeletal presentations the comparisons must be carried along: we do not
+claim that chosen representatives agree.
+
+A skeletal presentation of $X_A$ chooses a representative $\delta_\kappa$ of
+each class $\kappa$ of $\Int_A(X)$. It is the programme $Y$ whose index
+$\kappa$ carries the labelled clause $\res(\delta_\kappa)$, the weight
+$w(\delta_\kappa)$, the degree $n(\delta_\kappa)$ and the group
+$\Aut(\delta_\kappa)$, acting on the positions of $\res(\delta_\kappa)$
+through $\res$, with the obligations $\ob(X)$: the full subgroupoid of $X_A$
+on the representatives. Forgetting its groups gives $Y^\flat$. An instance
+of an interaction over $Y + W$ that carries an index of $Y$ is a
+\emph{residual instance}.
+
+\begin{corollary}[One execution, with the groups of its classes]%
+\label{cor:one-execution}
+Let $X$ and $W$ be programmes whose groups are trivial, $W$ free of $A$, $B$
+a set of symbols, and $Y$ a skeletal presentation of $X_A$.
+\begin{enumerate}
+\item Expansion induces a bijection
+  $\pz \Int_B(Y + W) \to \pz \Int_{A \cup B}(X + W)$ that keeps residuals up
+  to variants.
+\item For each $\Gamma \in \Int_B(Y + W)$, it maps $\Aut(\Gamma)$
+  isomorphically onto $\Aut(\Expand(\Gamma))$.
+\item The interactions over $Y^\flat + W$ are those over $Y + W$, accepted
+  under the same conditions. Each class of $\Int_B(Y^\flat + W)$ lies in
+  one class of $\Int_B(Y + W)$, and the classes of $\Int_B(Y^\flat + W)$
+  whose expansions are isomorphic to $\Expand(\Gamma)$ are those contained
+  in the class of $\Gamma$.
+\end{enumerate}
+\end{corollary}
+% status: Lean Contraction.SymmetricClass.expansionEquiv,
+% Contraction.SymmetricClass.expansionEquivOr,
+% Contraction.SymmetricClass.residual_expansionClass,
+% Contraction.SymmetricClass.residual_expansionEquivOr,
+% Contraction.autMulEquiv,
+% Contraction.expansionClass_eq_iff_toSymmetricClass_eq, at main 8438f77d
+
+\begin{leanline}
+\lean{Contraction.SymmetricClass.expansionEquiv}, for $A \subseteq B$, and
+\lean{Contraction.SymmetricClass.expansionEquivOr}, for all $A$ and $B$,
+with \lean{Contraction.SymmetricClass.residual\_expansionClass} and
+\lean{Contraction.SymmetricClass.residual\_expansionEquivOr} for the
+residuals; \lean{Contraction.autMulEquiv};
+\lean{Contraction.expansionClass\_eq\_iff\_toSymmetricClass\_eq}. Lean calls
+the isomorphisms of interactions over $Y + W$ \emph{symmetric}.
+\end{leanline}
+
+\begin{proof}
+Every object of $X_A$ is isomorphic to a representative, and the
+isomorphisms between representatives are their automorphisms. So, choosing
+an isomorphism $h_v \colon \delta_v \to \delta_{\kappa(v)}$ at each residual
+instance of an interaction over $X_A + W$, and the identity elsewhere,
+carries it by the isomorphism $(\mathrm{id}, h)$ onto an interaction over
+$Y + W$; and the isomorphisms in $\Int_B(X_A + W)$ between interactions over
+$Y + W$ are the isomorphisms over $Y + W$. Acceptance is the same, since $Y$
+and $X_A$ have the same labelled clauses up to isomorphism and the same
+obligations. So $\Int_B(Y + W)$ is a full subgroupoid of
+$\Int_B(X_A + W)$ that meets every class, and the inclusion is an
+equivalence. Composed with Theorem~\ref{thm:staging}, it gives (1) and (2),
+as an equivalence of groupoids does. For (3), $Y$ and $Y^\flat$ have the
+same objects and labelled clauses, and an interaction, its acceptance and
+its residual involve no morphism of the programme. The isomorphisms over
+$Y^\flat + W$ are those over $Y + W$ whose morphisms at the residual
+instances are identities. So each class of $\Int_B(Y^\flat + W)$ lies in
+one class of $\Int_B(Y + W)$, and by (1) two interactions over $Y + W$ have
+isomorphic expansions exactly when they are isomorphic over $Y + W$.
+\end{proof}
+
+So one execution keeps the number of classes over each residual when each
+residual clause carries the automorphism group of its class, acting on its
+positions. Section~\ref{sec:representations} shows what is lost when the
+groups are forgotten, and what the orders of the groups alone keep.
+
+\begin{example}[Executing twice]\label{ex:executing-twice}
+Let
+\[
+  X := [\sy b^+, \sy b^-, \sy e^+] + [\sy e^-, \sy a] + [\sy e^-, \sy d],
+\]
+with $\sy a$ and $\sy d$ constants used as terms, and follow the plain
+residual $[\sy a, \sy d]$.
+\begin{itemize}
+\item \emph{On $\sy b$, then on $\sy e$.} The classes of $X_{\sy b}$ are the
+  cycles $c_k$ of $k \ge 1$ instances of $[\sy b^+, \sy b^-, \sy e^+]$, with
+  the residual $E_k = [\sy e^+, \dots, \sy e^+]$ and the cyclic group of
+  order $k$ rotating its positions, and the single instances of
+  $[\sy e^-, \sy a]$ and $[\sy e^-, \sy d]$
+  (Proposition~\ref{prop:hierarchy}). Every literal on $\sy e$ is required.
+  An interaction over $X_{\sy b}$ on $\sy e$ with plain residual
+  $[\sy a, \sy d]$ links the two positions of one instance of $c_2$ to
+  $[\sy e^-, \sy a]$ and $[\sy e^-, \sy d]$, in one of two ways. The
+  rotation of $c_2$, at that instance, is an isomorphism between them. So
+  $(X_{\sy b})_{\sy e}$ has one class over $[\sy a, \sy d]$; its only
+  automorphism is the identity, which fixes the two instances of the other
+  clauses and hence both positions.
+\item \emph{On $\sy e$, then on $\sy b$.} The classes of $X_{\sy e}$ are
+  $[\sy b^+, \sy b^-, \sy e^+] \lk{\sy e} [\sy e^-, \sy a]$ and
+  $[\sy b^+, \sy b^-, \sy e^+] \lk{\sy e} [\sy e^-, \sy d]$, with residuals
+  $[\sy b^+, \sy b^-, \sy a]$ and $[\sy b^+, \sy b^-, \sy d]$ and trivial
+  groups. Over $[\sy a, \sy d]$, $(X_{\sy e})_{\sy b}$ has one class, the
+  cycle of one instance of each.
+\item \emph{On both at once.} $X_{\{\sy b, \sy e\}}$ has one class over
+  $[\sy a, \sy d]$ (Proposition~\ref{prop:hierarchy}).
+\end{itemize}
+The three agree, as Corollary~\ref{cor:laws} says. The same count gives one
+class over $[\sy a, \sy a, \sy d]$ on each route: the three ways of attaching
+$[\sy e^-, \sy d]$ to $c_3$ are related by its rotations. Forgetting the
+groups breaks this: $((X_{\sy b})^\flat)_{\sy e}$ has two classes over
+$[\sy a, \sy d]$ and three over $[\sy a, \sy a, \sy d]$
+(Section~\ref{sec:forgetting}).
+\end{example}
+
+\subsection{Sets of residuals and the algebra of execution}%
+\label{sec:sets}
+
+Forgetting the groups changes no residual. A programme $Y$ with a skeletal
+presentation and $Y^\flat$ have the same objects with the same labelled
+clauses, and an interaction does not involve morphisms; so the interactions
+over $Y + W$ and over $Y^\flat + W$ are the same, accepted under the same
+conditions, with the same residuals:
+\[
+  \Res\bigl((Y^\flat + W)_B\bigr) = \Res\bigl((Y + W)_B\bigr).
+\]
+Only the isomorphisms, and with them the classes, differ. So the staging
+theorem gives the set forms for the executions with the groups forgotten.
+
+\begin{corollary}[Staging on sets]\label{cor:sets}
+Let $X$ and $W$ be programmes, $W$ free of $A$, and $P$ and $Q$ plain
+programmes.
+\begin{enumerate}
+\item $\Res((X_A^\flat + W)_B) = \Res((X + W)_{A \cup B})$; for
+  $A \subseteq B$ this is $\Res((X + W)_B)$.
+\item \emph{Contextual staging of a module.} For private symbols $H$ and a
+  plain context $T$,
+  $\Res(((P_H)^\flat + T)_{\Sym}) = \Res((P + T)_{\Sym})$, and the same holds
+  with any programme free of $H$ in place of $T$.
+\item \emph{Recovery.} $\Res(((P_H)^\flat)_{\Sym}) = \Res(P_{\Sym})$.
+\item \emph{Disjoint private symbols.} If no literal of $P$ has its symbol in
+  $H'$ and none of $Q$ in $H$, then
+  $(P + Q)_{H \cup H'} \simeq P_H + Q_{H'}$.
+\end{enumerate}
+\end{corollary}
+% status: partly Lean: (1) for A in B and X with trivial groups,
+% EnrichedObject.expansionClass_surjective,
+% EnrichedObject.hiding_resolventsAgree, EnrichedObject.hiding_sameClauses,
+% and for all A and B, EnrichedObject.hide_union_hide_sameClauses; (2) and
+% (3), the same with EnrichedObject.embedding_union and
+% EnrichedObject.embedding; (4) for the pruned programmes,
+% EnrichedObject.ofModule_union, at main 8438f77d; by hand: the rest, proof
+% in the paper
+
+\begin{leanline}
+\leanref{F46}: \lean{EnrichedObject.expansionClass\_surjective},
+\lean{EnrichedObject.hiding\_resolventsAgree},
+\lean{EnrichedObject.hiding\_sameClauses}, for $A \subseteq B$; for all $A$
+and $B$, \lean{EnrichedObject.hide\_union\_hide\_sameClauses}; with
+\leanref{F45} for plain programmes,
+\lean{EnrichedObject.embedding\_union}, \lean{EnrichedObject.embedding}; for
+the pruned programmes of Proposition~\ref{prop:enrichment-hiding},
+\lean{EnrichedObject.ofModule\_union}. We prove the general statements
+here.
+\end{leanline}
+
+\begin{proof}
+We prove this by hand. (1) Take $X_A$ on a skeletal presentation
+(Lemma~\ref{lem:A2}); its residuals are those of $(X_A)^\flat$ by the
+remark above, and those of $(X + W)_{A \cup B}$ by
+Theorem~\ref{thm:staging}. (2) is (1) with $X = P$, $A = H$, $B = \Sym$ and
+$W = T$, a plain context being free of $H$. (3) is (2) with $T = 0$.
+(4) $P$ is free of $H'$, since its obligations are its items, and $Q$ is
+free of $H$; so this is Corollary~\ref{cor:laws}(4).
+\end{proof}
+
+\begin{theorem}[The algebra of execution]\label{thm:algebra}
+Let $X$, $Y$ and $Z$ be programmes, $A$, $B$ and $H$ sets of symbols, and
+let $\simeq^H_\bullet$ be any of $\cxs{H}$, $\cxc{H}$ and $\simeq^H_\mu$.
+\begin{enumerate}
+\item[\textup{(i)}] \emph{Sums.} $X + Y \simeq Y + X$,
+  $(X + Y) + Z \simeq X + (Y + Z)$ and $X + 0 \simeq X$.
+\item[\textup{(ii)}] \emph{Congruence.} If $X \simeq^H_\bullet Y$, then
+  $X + Z \simeq^H_\bullet Y + Z$ for $Z$ free of $H$, and
+  $X_A \simeq^{H \cup A}_\bullet Y_A$ for every $A$.
+\item[\textup{(iii)}] \emph{Coherence.} $(X_A)_B \simeq X_{A \cup B} \simeq
+  (X_B)_A$.
+\item[\textup{(iv)}] \emph{Associativity.} If $Z$ is free of $A$ and $X$ is
+  free of $B$,
+  \[
+    \bigl((X + Y)_A + Z\bigr)_B \simeq \bigl(X + (Y + Z)_B\bigr)_A.
+  \]
+\item[\textup{(v)}] \emph{Idempotence.} $(X_A)_A \simeq X_A$.
+\item[\textup{(vi)}] \emph{Modules.} For a plain module $P$ with private
+  symbols $H$ and a public symbol $f$, $(P_H)_f \simeq P_{H \cup f}$, and
+  after pruning the items inert for $H \cup \{f\}$ the obligations of both
+  are their labels and the public literals of $P$ whose symbol is not $f$.
+\end{enumerate}
+No rigidity and no finiteness is assumed.
+\end{theorem}
+% status: partly Lean: with the groups forgotten, on sets, and on counts
+% under rigidity, EnrichedObject.union_comm,
+% EnrichedObject.ContextEquivE.union, EnrichedObject.ContextEquivE.hide_symbol,
+% EnrichedObject.hide_hide_sameClauses,
+% EnrichedObject.hide_or_sameClauses_hide_hide,
+% EnrichedObject.hide_hide_sameCounts, EnrichedObject.compose_assoc_sameClauses,
+% EnrichedObject.compose_assoc_contextEquivE,
+% EnrichedObject.compose_assoc_sameCounts, EnrichedObject.hide_hide_self, at
+% main 8438f77d; by hand: the equivalences with the groups kept, proof in the
+% paper
+
+\begin{leanline}
+With the groups forgotten, on sets, and on counts under the rigidity of
+Section~\ref{sec:forgetting}: (i) \lean{EnrichedObject.union\_comm} and its
+companions; (ii) \leanref{F47}, \lean{EnrichedObject.ContextEquivE.union},
+\lean{EnrichedObject.ContextEquivE.hide\_symbol}; (iii) \leanref{F49},
+\lean{EnrichedObject.hide\_hide\_sameClauses},
+\lean{EnrichedObject.hide\_or\_sameClauses\_hide\_hide},
+\lean{EnrichedObject.hide\_hide\_sameCounts}; (iv)
+\lean{EnrichedObject.compose\_assoc\_sameClauses},
+\lean{EnrichedObject.compose\_assoc\_contextEquivE},
+\lean{EnrichedObject.compose\_assoc\_sameCounts}; (v)
+\lean{EnrichedObject.hide\_hide\_self}. We prove the equivalences with the
+groups kept here.
+\end{leanline}
+
+\begin{proof}
+We prove this by hand. (i) holds by reindexing. (ii) If $W$ is free of $H$
+and $Z$ is free of $H$, then $Z + W$ is free of $H$, which gives the first
+statement. If $W$ is free of $H \cup A$, then by Theorem~\ref{thm:staging}
+$(X_A + W)_{\Sym} \simeq (X + W)_{\Sym}$, and likewise for $Y$; the images
+of $(X + W)_{\Sym}$ and $(Y + W)_{\Sym}$ agree, since $W$ is free of $H$, and
+equivalent programmes have the same images
+(Proposition~\ref{prop:same-clauses}). (iii) and (v) are
+Corollary~\ref{cor:laws}. (iv) By Theorem~\ref{thm:staging}, with $Z$ as the
+programme free of $A$, $((X + Y)_A + Z)_B \simeq (X + Y + Z)_{A \cup B}$;
+with $X$ as the programme free of $B$, and Lemma~\ref{lem:A2} for the
+reordering, $(X + (Y + Z)_B)_A \simeq ((Y + Z)_B + X)_A \simeq
+(Y + Z + X)_{B \cup A}$. (vi) The equivalence is (L1). The obligations of
+both are the items of $P$ (Proposition~\ref{prop:enrichment-hiding}), and
+$P_H$ is well formed for $H$, so by Lemma~\ref{lem:support-after-hiding}
+every item of $P$ that is a term, or a literal on $H \cup \{f\}$, is a label
+of $(P_H)_f$ or inert in it for $H \cup \{f\}$; Lemma~\ref{lem:pruning}
+removes the inert ones. The same holds for $P_{H \cup f}$, by
+Proposition~\ref{prop:enrichment-hiding} with $H \cup \{f\}$.
+\end{proof}
+
+So programmes are reusable interfaces: execution can be applied in any
+grouping and any order, beside any context that does not use what is
+executed, without changing the groupoid of interactions up to equivalence.
+Contextual equivalence alone needs less: three applications of contextual
+staging give $(X_A)_B \cxs{A \cup B} X_{A \cup B}$, and the congruence (ii)
+for $\cxs{H}$ needs only the sets of residuals; on sets, these are the
+statements Lean proves for programmes with trivial groups
+(\lean{EnrichedObject.hide\_hide\_resolventsAgree},
+\lean{EnrichedObject.hide\_hide\_contextEquivE},
+\lean{EnrichedObject.ContextEquivE.hide}). The theorem is stronger: the
+programmes themselves are equivalent, with their groups. Section~\ref{sec:representations}
+shows which images of $X_A$ keep which part of this.
