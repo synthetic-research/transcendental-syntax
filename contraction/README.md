@@ -44,6 +44,7 @@ branch `paper/contraction`, by statement number.
 | `Contraction/Orbits.lean` | The remark after Definition 6.2 (isomorphisms are relabellings and keep degree, weight, connectedness, closedness, solvability, residual and the number of automorphisms), Lemma 6.7 (orbits) in sequence form, with Mathlib's orbit–stabiliser theorem: the coefficients of the weighted execution as labelled sums |
 | `Contraction/Correspondence.lean` | Theorem 6.4 (correspondence, `Family.hide_programme`: `H_A(S_P) = Ex_A(P)`), with `E_A[e^{S_P}] = exp(Ex_A(P))` on the way, and Corollary 6.5 (presentation invariance) |
 | `Contraction/Measurement.lean` | Definition 9.1 (interaction measurement) with its second expression, the remark after it (the measurement of two families sums the symmetry weights of the classes of interactions of their sum, by Theorem 6.4; with nonnegative real weights, its value at `z = 1` is their total) and Lemma 9.2 (free action). Proposition 9.3 is not formalised |
+| `Contraction/Staging.lean` | Corollary 5.4 (staging), the remark after it (hiding nothing is the identity) and Corollary 5.5 (independent parts), with the step of its proof that hiding creates no literal; Corollary 5.5(2) without the hypothesis that `A₁` and `A₂` are disjoint |
 
 Definition 2.3, Lemma 2.4 and Proposition 3.2 (components, factorisation and the polynomial
 algebra), Definition 4.3 (the fusion bracket) and Propositions 4.4 and 4.5 are not formalised:
