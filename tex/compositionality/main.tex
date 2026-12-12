@@ -472,8 +472,10 @@ what the literals of a clause required & lost eligibility, under
   \cond{finds partners}; labels and support \\
 the automorphisms of interactions & witness symmetry, under both
   completions: counts only & $[\sy b^+, \sy b^-, \sy e^+]$;
-  $[\sy e^-, \sy a] + [\sy e^-, \sy d]$ & \cond{rigid}; symmetry data
-  (open, Section~\ref{sec:open}) \\
+  $[\sy e^-, \sy a] + [\sy e^-, \sy d]$ & \cond{rigid}; weights;
+  symmetric classes, for one hiding (Section~\ref{sec:weighted-hiding}) \\
+% Later on 2026-12-12, on the owner's go: the last response, which read
+% "symmetry data (open, Section sec:open)" before Section sec:weighted-hiding.
 \bottomrule
 \end{tabular}
 \caption{What staging discards, under which completion, and what this
@@ -646,10 +648,19 @@ literals of the programme, and we do not claim it for other calculi.
   $X \hide A$, counted up to the isomorphisms that may also move each
   instance of a hidden clause by such an automorphism, are as many as those
   over $X$, with the same resolvents, and with no rigidity hypothesis
-  (Theorem~\ref{thm:symmetric-HA}, by hand). Hiding again needs clauses
+  (Theorem~\ref{thm:symmetric-HA}, by hand). Expansion is then an
+  equivalence between the groupoids of interactions, whose cardinality is
+  the weighted count. Over all resolvents together, hiding keeps the number
+  of classes against every context free of $A$, finite or not; so ES2022's
+  tests $\perp^{\mathrm{fin}}$ and $\perp^1$ do not change when $A$ is
+  hidden, under structural maximality and with no rigidity hypothesis, and
+  they ask
+  whether one number of the weighted hiding is finite, or equal to $1$
+  (Corollary~\ref{cor:hiding-tests}, by hand). Hiding again needs clauses
   that carry these groups, which we do not treat.
   % Later on 2026-12-12, on the owner's go: the two sentences on symmetric
-  % hiding (Theorem thm:symmetric-HA).
+  % hiding (Theorem thm:symmetric-HA). Later still, the groupoid reading and
+  % the tests under hiding (Corollary cor:hiding-tests), on the owner's go.
   Contextual adequacy for a module, $\ex{P \hide H + T} \eqs \ex{P + T}^{\sm}$
   for every context $T$, and recovery of plain execution are instances of
   hiding adequacy, with $X = P$ and $A = H$ (Corollaries~\ref{cor:T7}
@@ -5848,8 +5859,20 @@ these groups.
 
 \begin{theorem}[Symmetric hiding adequacy]\label{thm:symmetric-HA}
 Let $X$, $A \subseteq B$, $W$ free of $A$, and $U$ be as in
-Theorem~\ref{thm:HA}. Expansion extends to symmetric isomorphisms, with the
-following properties.
+Theorem~\ref{thm:HA}. Let $\mathbf{S}$ be the groupoid of the accepted
+interactions over $X \hide A + W$ on $B$ and their symmetric isomorphisms,
+and $\mathbf{U}$ the groupoid of the accepted interactions over $X + W$ on
+$B$ and their isomorphisms; the classes of $\mathbf{U}$ up to isomorphism
+are those in $U$, and those of $\mathbf{S}$ are the symmetric classes.
+Expansion extends to a functor
+\[
+  E \colon \mathbf{S} \to \mathbf{U},
+\]
+which keeps residuals up to variants and is an \emph{equivalence of
+groupoids}: for all $\delta'$ and $\delta''$, it is a bijection from the
+symmetric isomorphisms $\delta' \to \delta''$ onto the isomorphisms
+$\exp(\delta') \to \exp(\delta'')$, and every object of $\mathbf{U}$ is
+isomorphic to an expansion. Hence:
 \begin{enumerate}
 \item \emph{Classes.} It induces a bijection from the symmetric classes of
   accepted interactions over $X \hide A + W$ on $B$ onto $U$, which keeps
@@ -5863,6 +5886,8 @@ following properties.
 Neither rigidity nor finiteness is assumed.
 \end{theorem}
 % status: by hand (records 7649335258 and 7649435399). Not in Lean.
+% Later on 2026-12-12, on the owner's go: stated as an equivalence of
+% groupoids, which its proof already showed; the three parts are unchanged.
 \begin{leanline}
 Not in Lean. By hand, proof below; it reuses the expansion and contraction of
 the proof of Theorem~\ref{thm:HA}.
@@ -5906,15 +5931,18 @@ $\pi(v)$. As $\varphi$ is a bijection between the links of $\exp(\delta')$
 and of $\exp(\delta'')$ that leave the copies, $(\pi, g)$ is a symmetric
 isomorphism, and $E(\pi, g) = \varphi$.
 
-\emph{The three parts.} By the first step and fullness,
-$\exp(\delta') \cong \exp(\delta'')$ if and only if $\delta'$ and $\delta''$
-are symmetrically isomorphic. So expansion induces an injection from the
-symmetric classes into $U$, which keeps residuals up to variants, as
-expansion does, and which is onto, since every accepted interaction $\delta$
-over $X + W$ on $B$ is isomorphic to $\exp(\con(\delta))$ with $\con(\delta)$
-accepted (Theorem~\ref{thm:HA}(1)). This is part~1. Part~2 is fullness and
-faithfulness for $\delta'' = \delta'$. Part~3 is the first sentence of this
-step, read on classes.
+\emph{Equivalence, and the three parts.} Expansion keeps acceptance
+(Theorem~\ref{thm:HA}(1)), so by the first step $E$ is a functor from
+$\mathbf{S}$ to $\mathbf{U}$; by faithfulness and fullness it is a bijection
+on the isomorphisms between any two objects; and every accepted interaction
+$\delta$ over $X + W$ on $B$ is isomorphic to $\exp(\con(\delta))$ with
+$\con(\delta)$ accepted (Theorem~\ref{thm:HA}(1)). So $E$ is an equivalence
+of groupoids, and it keeps residuals up to variants, as expansion does. In
+particular, $\exp(\delta') \cong \exp(\delta'')$ if and only if $\delta'$ and
+$\delta''$ are symmetrically isomorphic, so expansion induces a bijection
+from the symmetric classes onto $U$, which keeps residuals up to variants.
+This is part~1. Part~2 is fullness and faithfulness for
+$\delta'' = \delta'$. Part~3 is the same equivalence, read on classes.
 \end{proof}
 
 By parts~2 and~3, the first identity of Theorem~\ref{thm:weighted-HA}(1)
@@ -5929,6 +5957,22 @@ $[\delta']_{\mathrm{sym}}$ of $\delta'$, and the product over its residual
 instances. The weighted counts add up the classes of each symmetric class,
 and forget which classes are symmetrically isomorphic;
 Theorem~\ref{thm:symmetric-HA} keeps this, and with it the number of classes.
+
+% Later on 2026-12-12, on the owner's go: the groupoid reading of the three
+% counts.
+With all weights of $X$ and $W$ equal to $1$, the coefficient
+$\ex{X + W}^{\mu}_B(R)$ is the cardinality~\cite{BaezDolan2001} of the part
+of $\mathbf{U}$ whose residuals are variants of $R$: the sum, over its
+classes up to isomorphism, of the inverse of the number of automorphisms.
+Summing the identity above over the symmetric classes shows that
+$\ex{X \hide A + W}^{\mu}_B(R)$ is the cardinality of the corresponding part
+of $\mathbf{S}$, since each symmetric class then contributes
+$1 / |\Aut_{\mathrm{sym}}(\delta')|$. So hiding keeps one structure at three
+levels: the resolvents (Theorem~\ref{thm:HA}(1)); the groupoid of accepted
+interactions, up to equivalence, when each hidden clause carries the
+automorphism group of its class (Theorem~\ref{thm:symmetric-HA}); and the
+cardinality of that groupoid, which the weighted hiding computes from the
+orders of these groups alone (Theorem~\ref{thm:weighted-HA}(2)).
 
 \begin{example}[Hiding twice, symmetric]\label{ex:symmetric-hiding-twice}
 In Example~\ref{ex:hiding-twice}, hiding $\sy b$ first gives the clause
@@ -5957,6 +6001,84 @@ groups, with symmetric isomorphisms at every stage, and the algebra of hiding
 on counts without rigidity would be stated for them; we do not treat them
 here (Section~\ref{sec:open}).
 \end{remark}
+
+Counted in total, over all residuals, the classes need no such groups: one
+hiding keeps their number, finite or infinite, and the weighted hiding
+computes it.
+
+% Later on 2026-12-12, on the owner's go: Corollary cor:hiding-tests, the
+% tests under hiding with no rigidity hypothesis.
+\begin{corollary}[Tests under hiding]\label{cor:hiding-tests}
+Let $X$, $A \subseteq B$ and $W$ free of $A$ be as in
+Theorem~\ref{thm:HA}.
+\begin{enumerate}
+\item \emph{Counts.} $\ex{X \hide A + W}_B$ and $\ex{X + W}_B$ have the same
+  number of classes, finite or infinite.
+\item \emph{Weights.} If every weight of $X$ and $W$ is $1$ and $X \hide A$
+  is the weighted hiding, then the total weight
+  \[
+    \sum_{R} \ex{X \hide A + W}^{\mu}_B(R),
+  \]
+  over the labelled clauses $R$ up to variants, is that number.
+\end{enumerate}
+So $\ex{X + W}_B$ has finitely many classes, or exactly one, exactly when
+$\ex{X \hide A + W}_B$ has, and exactly when this total weight is finite, or
+equal to $1$. Neither rigidity nor finiteness of $\Cl_A(X)$ is assumed.
+\end{corollary}
+% status: by hand, proof below. Not in Lean.
+\begin{leanline}
+Not in Lean. By hand, proof below, from Theorems~\ref{thm:HA}
+and~\ref{thm:weighted-HA}.
+\end{leanline}
+
+\begin{proof}
+The proof is by hand. Let $S$, $U$ and $q$ be as in Theorem~\ref{thm:HA}.
+Two facts hold for every enriched object $Y$ and set of symbols $B$. First,
+if $\Cl_B(Y)$ is finite, every interaction in $\Acc_B(Y)$ is a tree, by the
+covering argument of Fact~\ref{fact:covers} read on labelled interactions
+(proof of Theorem~\ref{thm:HA}(3)), and a tree has no automorphism but the
+identity (Lemma~\ref{lem:rigidity}, read on labels). Second, an automorphism
+of an interaction that fixes an instance is the identity, by the first step
+of the proof of Lemma~\ref{lem:rigidity}, which does not use trees; so the
+automorphisms act freely on the instances, and an interaction with $n$
+instances has at most $n$ automorphisms.
+
+(1) The map $q$ is onto, by Theorem~\ref{thm:HA}(1), with finite fibres, by
+Theorem~\ref{thm:HA}(2); so $S$ is infinite exactly when $U$ is. Let $U$ be
+finite, and let $\delta' \in \Acc_B(X \hide A + W)$. Then $\exp(\delta')$ is
+a tree, by the first fact, and for each residual instance $v$ the copy of
+$\delta_{\kappa(v)}$ in $\exp(\delta')$ is connected, hence a tree; so
+$\delta_{\kappa(v)}$ has no automorphism but the identity, every
+reattachment of $\delta'$ is $\delta'$, and the fibre of $q$ over the class
+of $\exp(\delta')$ is $\{[\delta']\}$ (Theorem~\ref{thm:HA}(2)). So $q$ is a
+bijection.
+
+(2) Every weight of $X + W$ is $1$, so by Theorem~\ref{thm:weighted-HA}(2)
+the total weight is $\sum_{[\Gamma] \in U} 1/|\Aut(\Gamma)|$. If $U$ is
+finite, every term is $1$, by the first fact, and the sum is the number of
+classes. If $U$ is infinite and every class is a tree, the sum has
+infinitely many terms $1$. Otherwise some accepted $\Gamma$, with $n$
+instances, has a link on a cycle; its covers of each degree $d \ge 1$ are
+accepted and pairwise non-isomorphic (Fact~\ref{fact:covers}, read on
+labelled interactions), with $dn$ instances, hence with at most $dn$
+automorphisms by the second fact, and the sum is at least
+$\sum_{d \ge 1} 1/(dn) = \infty$.
+
+The last sentence of the corollary follows from~(1) and~(2).
+\end{proof}
+
+With $W$ as the test, and the tests of Definition~\ref{def:tests} read on
+enriched objects under structural maximality on $B$, the corollary says
+that the tests $\perp^{\mathrm{fin}}$ and $\perp^1$ on counts against an
+object free of $A$ do not change when $A$ is hidden, and that they ask
+whether one number of the weighted hiding is finite, or equal to $1$. In
+particular, for programmes $P$ and $T$ with no literal of $T$ on $A$, read
+as enriched objects (Proposition~\ref{prop:embedding}), $T \perp^{\mathrm{fin}}
+P$ on $B$ exactly when $\ex{P \hide A + T}_B$ has finitely many classes, and
+$T \perp^1 P$ on $B$ exactly when it has one. On sets the two tests do not
+change either, by Theorem~\ref{thm:HA}(1). Corollary~\ref{cor:closure-tests}
+is the corresponding result for staging under closure, where the staged
+programme is counted with weight $1$ on each class.
 
 % ===========================================================================
 \section{Limits of reconstruction}\label{sec:limits}
