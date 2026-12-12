@@ -11,10 +11,10 @@ components.
 
 \subsection{Programmes and interactions}
 
-A programme is a family of labelled clauses, each with a weight, a degree
-and a finite group of symmetries, together with a set of obligations. The
-groups record how a clause may be turned round; they arise when the output of
-one execution is kept for the next.
+A programme is a collection of labelled clauses, indexed by a set, each with
+a weight, a degree and a finite group of symmetries, together with a set of
+obligations. The groups record how a clause may be turned round; they arise
+when the output of one execution is kept for the next.
 
 \begin{definition}[Programmes]\label{def:programme}
 A \emph{symmetry} of a labelled list $L = [\lab{e_1}{e'_1}, \dots,
@@ -58,9 +58,9 @@ A programme is \emph{under closure} when every literal has a partner in its
 obligations, as when they contain $f^+(x)$ and $f^-(x)$ for every symbol
 $f$; then every occurrence on the executed symbols is required. A
 \emph{closure programme} is a programme under closure with trivial groups
-whose lists are labelled by themselves. Forgetting its labels gives a family
-of configurations with weights and degrees, and its series is $\iota$ of a
-series of $\Alg$; by Corollary~\ref{cor:closure-forgets}, executing it is
+whose lists are labelled by themselves. Forgetting its labels gives one
+configuration for each index, with its weight and degree, and its series is
+$\iota$ of a series of $\Alg$; by Corollary~\ref{cor:closure-forgets}, executing it is
 executing that series under closure in $\Alg$. Sums of programmes under
 closure are under closure.
 
