@@ -30,9 +30,14 @@ branch `paper/contraction`, by statement number.
 | `Contraction/Configuration.lean` | Definition 2.2: variants, configurations, their product and unit, the commutative monoid |
 | `Contraction/Algebra.lean` | Definition 3.1 (configuration algebra), Definition 3.4 (`A`-free configurations, closure projection), Proposition 3.5, Definition 3.6 (augmentation) |
 | `Contraction/Series.lean` | Definition 3.3 (series, programmes, clauses, finite programmes, exponential and logarithm), the augmentation of series and its value at `z = 1` (Definition 3.6) |
+| `Contraction/Unifier.lean` | Fact 2.5 (tidy principal unifiers: existence and uniqueness up to a renaming); Fact 2.7 is the core's `FiniteUnification.Principal.factor_append`, `compose_append` and `solvable_append_iff` |
+| `Contraction/Matching.lean` | Definition 2.6 (pairs, matchings, solvable, closed, contraction `C/M`) and its independence of the unifier and of the representing family, Lemma 2.8 (contracting in stages), Lemma 2.9 (separate factors) |
+| `Contraction/Exponential.lean` | The exponential of a locally nilpotent operator, and `e^{D + D'} = e^D e^{D'}` for commuting ones (used in Section 4 and in the proof of Theorem 5.3) |
+| `Contraction/Operator.lean` | Definition 4.1 (contraction operator) and the facts after it, Proposition 4.6 (laws of contraction), Proposition 4.7 (matching identity) |
 
 Definition 2.3, Lemma 2.4 and Proposition 3.2 (components, factorisation and the polynomial
-algebra) are not formalised: the later statements do not use them.
+algebra), Definition 4.3 (the fusion bracket) and Propositions 4.4 and 4.5 are not formalised:
+the later statements formalised here do not use them.
 
 ## Build and check
 
