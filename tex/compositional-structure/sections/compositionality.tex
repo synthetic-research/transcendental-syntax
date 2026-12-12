@@ -907,7 +907,7 @@ programmes.
 and $B$, \lean{EnrichedObject.hide\_union\_hide\_sameClauses}; with
 \leanref{F45} for plain programmes,
 \lean{EnrichedObject.embedding\_union}, \lean{EnrichedObject.embedding}; for
-the pruned programmes of Proposition~\ref{prop:enrichment-hiding},
+the pruned programmes of Proposition~\ref{prop:private-execution},
 \lean{EnrichedObject.ofModule\_union}. We prove the general statements
 here.
 \end{leanline}
@@ -985,12 +985,12 @@ programme free of $A$, $((X + Y)_A + Z)_B \simeq (X + Y + Z)_{A \cup B}$;
 with $X$ as the programme free of $B$, and Lemma~\ref{lem:A2} for the
 reordering, $(X + (Y + Z)_B)_A \simeq ((Y + Z)_B + X)_A \simeq
 (Y + Z + X)_{B \cup A}$. (vi) The equivalence is (L1). The obligations of
-both are the items of $P$ (Proposition~\ref{prop:enrichment-hiding}), and
-$P_H$ is well formed for $H$, so by Lemma~\ref{lem:support-after-hiding}
+both are the items of $P$ (Proposition~\ref{prop:private-execution}), and
+$P_H$ is well formed for $H$, so by Lemma~\ref{lem:support-after-execution}
 every item of $P$ that is a term, or a literal on $H \cup \{f\}$, is a label
 of $(P_H)_f$ or inert in it for $H \cup \{f\}$; Lemma~\ref{lem:pruning}
 removes the inert ones. The same holds for $P_{H \cup f}$, by
-Proposition~\ref{prop:enrichment-hiding} with $H \cup \{f\}$.
+Proposition~\ref{prop:private-execution} with $H \cup \{f\}$.
 \end{proof}
 
 So programmes are reusable interfaces: execution can be applied in any

@@ -3,18 +3,18 @@
 % Conventions of this source.
 % - It compiles with LuaLaTeX and BibTeX (fontspec, unicode-math, TeX Gyre
 %   Pagella and Pagella Math). The files are plain ASCII.
-% - Lean names are declarations of the library at main 5614c167, in the
+% - Lean names are declarations of the library at main 8438f77d, in the
 %   namespace TranscendentalSyntax (folder TranscendentalSyntax/) or in the
 %   namespace Contraction (folder contraction/Contraction/). Appendix D
 %   numbers them F1-F50 and C1-C6 as the repository's docs/results-map.md
-%   does. Each Lean name links to its declaration at 5614c167 through
+%   does. Each Lean name links to its declaration at 8438f77d through
 %   lean-links.tex, which mklinks.py generates from the library; from this
 %   folder, run
 %     python3 -I mklinks.py ../.. lean-links.tex <every .tex citing Lean>
 %   Without that file the names print without links.
 % - After each theorem, proposition, lemma, corollary, fact, claim and
 %   conjecture, a comment gives its status, in one of the forms
-%     % status: Lean <declarations>, at main 5614c167
+%     % status: Lean <declarations>, at main 8438f77d
 %     % status: by hand, proof in the paper
 %     % status: computed, <the check in the appendix>
 %     % status: partly Lean: <what>; by hand: <what>
@@ -119,7 +119,7 @@
 % library at the cited commit when the table lean-links.tex knows it. Lines
 % may break after a dot or an underscore, and between a lower-case letter or
 % digit and an upper-case letter; no hyphen is added.
-\newcommand{\leanurl}{https://github.com/synthetic-research/transcendental-syntax/blob/5614c167/}
+\newcommand{\leanurl}{https://github.com/synthetic-research/transcendental-syntax/blob/8438f77d/}
 \newcommand{\leanbreak}{\penalty50\relax}
 \ExplSyntaxOn
 \tl_new:N \l__paper_lean_tl
@@ -221,6 +221,9 @@
 \newcommand{\Collapse}{\operatorname{Collapse}}
 \newcommand{\St}{\operatorname{St}}
 \newcommand{\Dir}{\operatorname{Dir}}
+% The companion papers, listed before the bibliography.
+\newcommand{\compII}{\hyperlink{companion:II}{[II]}}
+\newcommand{\compIII}{\hyperlink{companion:III}{[III]}}
 % Readings of executions and programmes.
 \newcommand{\eqs}{\simeq_{\mathrm{set}}}
 \newcommand{\eqc}{\simeq_{\#}}

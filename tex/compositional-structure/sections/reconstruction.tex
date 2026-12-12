@@ -41,7 +41,7 @@ criterion goes: the private classes with no unlinked public occurrence are
 classes of $P_{\Sym}$, the others are recorded by their residuals, and of
 the obligations only the public literals act: the terms and the private
 literals that are not labels are inert and may be pruned
-(Proposition~\ref{prop:enrichment-hiding}). The public links inside each
+(Proposition~\ref{prop:private-execution}). The public links inside each
 module and between modules are executed only by the final execution against
 a context; Section~\ref{sec:public-links} shows when executing them before
 the context is known changes what some context observes.
@@ -150,7 +150,7 @@ $\Stub(P) = \Stub(\Lambda)$. A narrow context has no private literal and
 uses no fresh symbol, so it is free of $H$ and of $g$.
 
 Let $Y$ be $(P_H)^\flat$ with its obligations pruned to its labels and
-$\Lambda$. By Proposition~\ref{prop:enrichment-hiding} the pruned items are
+$\Lambda$. By Proposition~\ref{prop:private-execution} the pruned items are
 inert for $H$, and $T$ is free of $H$, so by Lemma~\ref{lem:pruning}
 $\Int_{\Sym}(Y + T) = \Int_{\Sym}((P_H)^\flat + T)$, up to the obligations.
 The obligations of $Y$ are $\labels(Y) \cup \Lambda$, so
@@ -175,7 +175,7 @@ tree (Fact~\ref{fact:covers}).
 So Theorem~\ref{thm:B2} is contextual staging read through
 Theorem~\ref{thm:stubs}, and Theorem~\ref{thm:B1} is its case where each
 value is its own label. The obligations are needed even when each value is
-its own label, because of drop-out (Example~\ref{ex:enriched}(2)). More
+its own label, because of drop-out (Example~\ref{ex:labels-at-work}(2)). More
 generally, when each value that is a public literal is a renaming of its
 label, the plain residuals with the support, or with stubs, are adequate
 against every such context (Proposition~\ref{prop:plain-residuals}).

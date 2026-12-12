@@ -133,7 +133,7 @@ For literals $\ell$, $m$ and substitutions $\theta$, $\theta'$,
   \theta(\ell) \dual \theta'(m) \implies \ell \dual m.
 \]
 \end{fact}
-% status: Lean Literal.Complementary.of_subst, at main 5614c167
+% status: Lean Literal.Complementary.of_subst, at main 8438f77d
 \begin{leanline}
 \leanref{F31}: \lean{Literal.Complementary.of\_subst}
 \end{leanline}
@@ -236,7 +236,7 @@ Section~\ref{sec:observations}; the reader may take every degree to be $1$.
 The support presents the obligations: $\ob(X)$ is the union of the labels
 and the support. Obligations are part of the data, and are not computed from
 the clauses: after an execution, a programme keeps as obligations the items
-of clauses that took part in no class (Example~\ref{ex:enriched}).
+of clauses that took part in no class (Example~\ref{ex:labels-at-work}).
 
 \begin{definition}[Presentations]\label{def:presentation}
 A \emph{skeletal presentation} $X = (L, O, w, G)$ consists of labelled
@@ -455,7 +455,7 @@ plain residuals that are variants, and with combination.
 % EnrichedObject.accepted_embed, EnrichedObject.complete_embed,
 % EnrichedObject.embedClass, EnrichedObject.embedClassInv,
 % EnrichedObject.resolvent_embedClass, EnrichedObject.residual_embed_values,
-% EnrichedObject.residual_embed_labels, at main 5614c167
+% EnrichedObject.residual_embed_labels, at main 8438f77d
 
 \begin{leanline}
 \leanref{F45}, for every plain programme: \lean{EnrichedObject.embedding},
@@ -490,7 +490,7 @@ where an extension adds instances and links.
 \end{fact}
 % status: Lean Interaction.complete_maximal_iff,
 % ES2022.Diagram.saturated_iff_complete,
-% ES2022.Diagram.saturated_iff_not_strictlyExtends, at main 5614c167
+% ES2022.Diagram.saturated_iff_not_strictlyExtends, at main 8438f77d
 \begin{leanline}
 \leanref{F32}: \lean{Interaction.complete\_maximal\_iff}; in ES2022's words,
 \lean{ES2022.Diagram.saturated\_iff\_complete},
@@ -527,7 +527,7 @@ of $E$.
 \end{fact}
 % status: Lean FiniteUnification.Principal.factor_append,
 % FiniteUnification.Principal.compose_append,
-% FiniteUnification.Principal.solvable_append_iff, at main 5614c167
+% FiniteUnification.Principal.solvable_append_iff, at main 8438f77d
 \begin{leanline}
 \leanref{F33}: \lean{FiniteUnification.Principal.factor\_append},
 \lean{FiniteUnification.Principal.compose\_append},
@@ -554,7 +554,7 @@ no cycle, no loop and no parallel links.
 \end{fact}
 % status: Lean Execution.not_finiteClasses_of_not_isBridge,
 % Execution.isTree_of_finiteClasses, Interaction.IsTree.not_loop,
-% Interaction.IsTree.not_parallel, at main 5614c167
+% Interaction.IsTree.not_parallel, at main 8438f77d
 \begin{leanline}
 \leanref{F34}: \lean{Execution.not\_finiteClasses\_of\_not\_isBridge},
 \lean{Execution.isTree\_of\_finiteClasses},

@@ -168,7 +168,7 @@ concern statements that this text has since brought in line with Lean.
   proved (Table~\ref{tab:audit}); and the row of
   Table~\ref{tab:irredundance} where \cond{keeps partners} and
   \cond{finds partners} fail by instantiation, with every condition
-  checked. Example~\ref{ex:enriched}(1) reuses the two programmes.}
+  checked. Example~\ref{ex:labels-at-work}(1) reuses the two programmes.}
   {\lean{ES2022.Adjunction.not\_corollary522\_one},
   \lean{ES2022.Adjunction.not\_corollary522\_roots},
   \lean{ES2022.Adjunction.not\_corollary6946\_one},
@@ -626,7 +626,7 @@ concern statements that this text has since brought in line with Lean.
   a correspondence of classes. Its reading of $P$ as an enriched object,
   each item labelled by itself and the support empty, is
   \lean{EnrichedObject.embed}, which the text writes as $P$ itself.
-  Proposition~\ref{prop:enrichment-hiding} uses the proposition to
+  Proposition~\ref{prop:private-execution} uses the proposition to
   identify the labelled clauses of the enriched execution $P \hide H$ of
   a module.}
   {\lean{EnrichedObject.embedding}, \lean{EnrichedObject.embedding\_union},
@@ -691,7 +691,7 @@ concern statements that this text has since brought in line with Lean.
   \lean{EnrichedObject.ContextEquivN.union}, and for $\cxc{H}$ under
   rigidity \lean{EnrichedObject.ContextEquivN.hide},
   \lean{EnrichedObject.ContextEquivN.hide\_symbol}}
-\leanitem{F48}{Example~\ref{ex:enriched}(1), labels at work: against
+\leanitem{F48}{Example~\ref{ex:labels-at-work}(1), labels at work: against
   $T$, the only class is $[\sy d]$; with the label forgotten, as in plain
   staging, the clause $[\sy e^+(\sy a)]$ alone is accepted; and
   $\ex{P + T}^{\sm} = [\sy d]$, for the same clauses (\leanref{F12}). Lean
@@ -700,7 +700,7 @@ concern statements that this text has since brought in line with Lean.
   $[(\sy e^+(\sy a) \mid \sy e^+(x))]$, with the public literal
   $\sy e^+(x)$ of $P$ as its support, where the support of $P \hide H$
   also has the private literals of $P$, which are inert
-  (Proposition~\ref{prop:enrichment-hiding}) and may be pruned
+  (Proposition~\ref{prop:private-execution}) and may be pruned
   (Lemma~\ref{lem:pruning}). Lean gives this object as the example
   computes it by hand, and does not compute it from $P$; that computation,
   the pruning, and items~2 and~3 of the example are by hand.}
@@ -728,7 +728,7 @@ concern statements that this text has since brought in line with Lean.
   \lean{EnrichedObject.hide\_hide\_sameCounts}, and its contextual
   equivalence $\cxs{H \cup f}$ is
   \lean{EnrichedObject.hide\_hide\_contextEquivE}; only its description of
-  the support after hiding (Lemma~\ref{lem:support-after-hiding}) is by
+  the support after hiding (Lemma~\ref{lem:support-after-execution}) is by
   hand. Neither Lean nor the
   text assumes $A$ and $B$ disjoint in these relations. The text keeps
   disjoint sets only in the equivalence that ends

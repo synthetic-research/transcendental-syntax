@@ -304,7 +304,7 @@ complementary to a label with that symbol, hence to a label of $X$, and an
 inert item is complementary to none of them.
 \end{proof}
 
-\begin{proposition}[Executing private symbols]\label{prop:enrichment-hiding}
+\begin{proposition}[Executing private symbols]\label{prop:private-execution}
 Let $P$ be a plain programme and $H$ a set of symbols. The labelled clauses of
 $P_H$ are the residuals of the classes of $P$ on $H$, each unlinked occurrence
 carrying its value under the principal unifier and, as its label, the item of
@@ -340,12 +340,12 @@ it never holds a term.
 
 For a set of symbols $H$, call a programme $X$ \emph{well formed} for $H$
 when no label of $X$ whose symbol is in $H$ is complementary to an obligation
-of $X$. By Proposition~\ref{prop:enrichment-hiding}, $P_H$ and $(P_H)^\flat$
+of $X$. By Proposition~\ref{prop:private-execution}, $P_H$ and $(P_H)^\flat$
 are well formed for $H$: their labels on $H$ are items at unlinked
 occurrences of interactions complete relative to the items of $P$, which are
 their obligations.
 
-\begin{lemma}[The support after execution]\label{lem:support-after-hiding}
+\begin{lemma}[The support after execution]\label{lem:support-after-execution}
 Let $X$ be well formed for $H$, and let $f$ be a symbol not in $H$. Then
 $X_f$ is well formed for $H \cup \{f\}$, and every obligation of $X$ that is
 not a label of $X_f$ and is a term, or a literal with its symbol in
@@ -373,7 +373,7 @@ adds is inert and may be pruned. The literals with symbol $f$ act during the
 execution on $f$, where they oblige the literals with symbol $f$, and never
 afterwards.
 
-\begin{example}[Labels and obligations at work]\label{ex:enriched}
+\begin{example}[Labels and obligations at work]\label{ex:labels-at-work}
 \leavevmode
 \begin{enumerate}
 \item \emph{Labels.} Take the instantiation pair of
@@ -468,7 +468,7 @@ By hand: the computation of $P_{\sy c}$ and its pruning
   {labels $\sy e^+(x)$ and $\sy e^-(\sy b)$ complementary: a link; values
   $\sy e^+(\sy a)$ and $\sy e^-(\sy b)$: not solvable};
 \end{tikzpicture}
-\caption{Labels at work (Example~\ref{ex:enriched}(1)). Top: executing
+\caption{Labels at work (Example~\ref{ex:labels-at-work}(1)). Top: executing
 $P = [\sy c^-(x), \sy e^+(x)] + [\sy c^+(\sy a)]$ on $\sy c$ keeps the item
 $\sy e^+(x)$ as the label of the value $\sy e^+(\sy a)$, and among the
 obligations, with the other items of $P$, which are inert. Bottom: against
@@ -632,7 +632,7 @@ vertex has degree two is a cycle.
 % status: partly Lean: the infinitely many classes and the single plain
 % residual, Examples.Loop.not_finiteClasses,
 % Examples.Loop.execution_resolvent_eq_nil, Examples.Loop.cycle_accepted,
-% Examples.Loop.cycle_not_isomorphic, at main 5614c167; by hand: every class
+% Examples.Loop.cycle_not_isomorphic, at main 8438f77d; by hand: every class
 % is a cycle, proof in the paper
 
 The images form a hierarchy. The execution kept as a programme determines

@@ -317,7 +317,7 @@ literals of the programme, and we do not claim it for other calculi.
   staging, which compares $P \hide H \hide f$ with $P \hide (H \cup f)$ for
   a public symbol $f$ and is the case $X = P$, $A = H$, $B = \{f\}$ of the
   first relation above; what that item says of the support after hiding
-  rests on a lemma proved by hand (Lemma~\ref{lem:support-after-hiding}).
+  rests on a lemma proved by hand (Lemma~\ref{lem:support-after-execution}).
   The instances for modules combine Theorem~\ref{thm:HA} in one line with
   Proposition~\ref{prop:embedding}, which is proved in Lean
   (\leanref{F45}), and keep the statuses of the parts of
@@ -385,14 +385,14 @@ where none of the three conditions can fail.
 % the enriched execution of a module P with private symbols H is P \hide H.
 % So Corollaries cor:T7 and cor:N2 combine Theorem thm:HA with Proposition
 % prop:embedding (F46, F45) in one line, no longer through Proposition
-% prop:enrichment-hiding and Lemma lem:pruning, which are by hand; their
+% prop:private-execution and Lemma lem:pruning, which are by hand; their
 % clauses on counts keep the statuses of the parts of Theorem thm:HA they
 % use. Theorem thm:algebra(iv) is the instance A = H, B = {f} of item (iii)
 % for X = P (EnrichedObject.hide_hide_sameClauses, and
 % EnrichedObject.hide_hide_sameCounts under the same rigidity hypothesis);
 % its contextual equivalence is EnrichedObject.hide_hide_contextEquivE
 % (F49) for X = P; what it says of the support after hiding rests on Lemma
-% lem:support-after-hiding, by hand. C1: items (iii) and (v) of Theorem
+% lem:support-after-execution, by hand. C1: items (iii) and (v) of Theorem
 % thm:algebra and Proposition prop:coherence no longer assume the hidden
 % sets disjoint, except the by-hand converse of the proposition. Before
 % these changes, item 4 above and the paragraph "Scope and status" below

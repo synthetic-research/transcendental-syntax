@@ -283,7 +283,7 @@ Of our witnesses that staging changes an execution, or the verdict of a
 test, under structural maximality, in Sections~\ref{sec:loss}
 to~\ref{sec:hiding-section} and Appendix~\ref{app:sources}, three meet his
 restrictions: the instantiation example (Example~\ref{ex:eligibility}(3),
-which recurs in Table~\ref{tab:irredundance}, in Example~\ref{ex:enriched}(1)
+which recurs in Table~\ref{tab:irredundance}, in Example~\ref{ex:labels-at-work}(1)
 and in Table~\ref{tab:audit}), the witness of instantiation for staging by
 symbols (Appendix~\ref{app:sources}), which is
 $P_{\mathrm{I}} + [\sy c^-(\sy 1)]$ of Proposition~\ref{prop:variables}, and
@@ -327,7 +327,7 @@ $[\sy c^+(x), \sy d^+(x)]$; it lies inside the visible star
 $[\sy c^+(x), \sy d^+(x), \sy n(x)]$, so it is not retained. Hiding keeps
 such a literal instead: hiding $\sy c$ in Example~\ref{ex:eligibility}(3)
 keeps $\sy e^+(x)$ as the label of the value $\sy e^+(\sy a)$
-(Example~\ref{ex:enriched}(1)). In the witness for $\perp^R$, staging changes
+(Example~\ref{ex:labels-at-work}(1)). In the witness for $\perp^R$, staging changes
 no resolvent, only the roots. Competition cannot occur in staging by symbols,
 since each literal has one symbol (Section~\ref{sec:symbols}); staging by
 symbols is how Girard means to obtain the compositionality of cut
@@ -721,9 +721,9 @@ by hand; formalising them is open. The main ones are:
   item~(iv) of Theorem~\ref{thm:algebra};
   Proposition~\ref{prop:union} for $P \hide H$ and $Q \hide H'$, which Lean
   proves for the pruned objects;
-  Proposition~\ref{prop:enrichment-hiding} and Lemmas~\ref{lem:pruning}
-  and~\ref{lem:support-after-hiding}; the computation of the enriched
-  execution in Example~\ref{ex:enriched}, Example~\ref{ex:hiding-twice} and
+  Proposition~\ref{prop:private-execution} and Lemmas~\ref{lem:pruning}
+  and~\ref{lem:support-after-execution}; the computation of the enriched
+  execution in Example~\ref{ex:labels-at-work}, Example~\ref{ex:hiding-twice} and
   Remark~\ref{rem:counting-obstruction}; and the results on plain
   programmes and plain contexts in Sections~\ref{sec:representations}
   to~\ref{sec:algebra}, among them those proved in
@@ -736,13 +736,13 @@ by hand; formalising them is open. The main ones are:
 \end{itemize}
 % Change C2: Corollaries cor:T7 and cor:N2 are now instances of Theorem
 % thm:HA with X = P and A = H, with Proposition prop:embedding (F46, F45),
-% and no longer use Proposition prop:enrichment-hiding or Lemma
+% and no longer use Proposition prop:private-execution or Lemma
 % lem:pruning; their clauses on counts keep the statuses of the parts of
 % Theorem thm:HA they use, and only Corollary cor:T7 uses parts by hand
 % (the necessity in item 3, and the direction of item 2 in its last
 % sentence). Item (iv) of Theorem thm:algebra is an instance of item (iii),
 % proved in Lean; its description of the support rests on Lemma
-% lem:support-after-hiding, by hand. Proposition prop:union is by hand for
+% lem:support-after-execution, by hand. Proposition prop:union is by hand for
 % P \hide H and Q \hide H', whose supports hold all items; Lean's
 % ofModule_union proves it for the objects pruned to the public literals.
 The readings of the premises marked with a dagger in
