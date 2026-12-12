@@ -594,7 +594,10 @@ literals of the programme, and we do not claim it for other calculi.
   $A$, the two sides have executions with the same resolvents, and with the
   same counts (Definition~\ref{def:ctx-equiv}), and, with $\Sym$ the set of
   all symbols, $\rigpub{A}{\Sym}$ is the rigidity just stated
-  (Definition~\ref{def:rigidity}). Hiding composes
+  (Definition~\ref{def:rigidity}). This is adequacy, not full abstraction:
+  the theorem says that $X \hide A$ loses nothing that a context free of $A$
+  can observe, not that objects which no such context tells apart have
+  isomorphic enriched executions (Section~\ref{sec:open}). Hiding composes
   (Theorem~\ref{thm:algebra}): on sets of resolvents, hiding in stages
   agrees with hiding at once, in either order, and composition along $A$,
   written $(X + Y) \hide A$, is associative. The two sides are even related
@@ -727,12 +730,16 @@ hand.
 
 \paragraph{Scope and status.}
 All results concern the calculus of Section~\ref{sec:calculus}. It settles
-three points where the sources leave room (Appendix~\ref{app:correspondence}):
-signs occur only at the head of a literal, a set of symbols selects both signs
-of each symbol, and the links of an interaction are disjoint. The results say
-nothing directly about other readings of the sources, such as selections that
-contain a signed symbol without its opposite, or the readings of ES2022's
-Definition~2.16 that Appendix~\ref{app:correspondence} sets aside. Programmes,
+three points where the sources leave room (Appendix~\ref{app:correspondence}),
+and each is a restriction of scope. Signs occur only at the head of a literal,
+so every ray is objective in the sense of Eng's thesis; a set of symbols
+selects both signs of each symbol, so every selection of colours is closed
+under reversing polarity; and the links of an interaction are disjoint, so
+every diagram is ray-injective, as the thesis and ES2020 require. The results
+say nothing directly about other readings of the sources, such as rays with
+colours inside their arguments, selections that contain a signed symbol
+without its opposite, or the readings of ES2022's Definition~2.16 that
+Appendix~\ref{app:correspondence} sets aside. Programmes,
 enriched objects and contexts may be indexed by any set. Each result states
 the completion and the reading of execution it covers, the same resolvents or
 the same counts, and ``finite'' always means finitely many classes. Each
@@ -6600,8 +6607,14 @@ the context's terms as a direct link does \cite{TSSpec}.
 % here; it can return to a comment without loss to the question.
 
 \paragraph{Representations.}
-It is open whether plain contexts confined to narrow ones are as strong as
-enriched ones (Section~\ref{sec:algebra}), and what bound on the number of
+Hiding adequacy shows that labels and support suffice, not that they are
+needed: Theorem~\ref{thm:HA} is not a full-abstraction theorem.
+Section~\ref{sec:limits} shows what plain representations of the kinds it
+specifies need; whether a smaller representation than the enriched execution
+serves every context, and whether objects that no context free of the hidden
+symbols tells apart have isomorphic enriched executions, we have not studied.
+It is also open whether plain contexts confined to narrow ones are as strong
+as enriched ones (Section~\ref{sec:algebra}), and what bound on the number of
 links a plain representation needs, beyond the bound class by class of
 Section~\ref{sec:variables}.
 
