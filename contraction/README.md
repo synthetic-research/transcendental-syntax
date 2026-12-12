@@ -54,6 +54,8 @@ branch `paper/contraction`, by statement number.
 | `Contraction/WeightedHiding/Weights.lean` | The first paper's Definition 6.26, items 1 and 2, on the core's enriched objects: weights beside an enriched object, side by side for a combination; the weight `w(δ)` and the groupoid weight `μ(δ) = w(δ)/\|Aut δ\|` of an interaction, kept by isomorphisms; the weighted execution (`weightedExecution`), which depends on the labelled clause only up to variants; the weights `μ(δ_κ)` of the weighted hiding (`hiddenWeight`) |
 | `Contraction/WeightedHiding/Frames.lean` | The frames, orbits, stabilisers and count of the proof of the first paper's Theorem 6.27, for any exposed, solvable, pairwise non-isomorphic pieces of a staged interaction: frames (an automorphism of the piece at each instance), as many as the product of the numbers of automorphisms of the pieces (`card_frame`); every reattachment is one along a frame; the pairs of a frame and an isomorphism of reattachments are the isomorphisms of expansions; so the frames with an isomorphic reattachment, times its number of automorphisms, are as many as the automorphisms of the expansion (`card_isomorphic_mul_autCard`) |
 | `Contraction/WeightedHiding/Adequacy.lean` | The first paper's Theorem 6.27 (weighted hiding adequacy), with no rigidity. Item 1, fibres: the fibre of `q` over a class consists of the contractions along frames and is finite; over it, `∑ 1/\|Aut Δ\| = ∏_j \|Aut δ_{κ_j}\| / \|Aut Γ\|`, in `ℚ≥0` and in `[0, ∞]` (`finsum_inv_autCard_fibre`, `tsum_inv_autCard_fibre`), and `∑ μ(Δ) = μ(Γ)` (`tsum_groupoidWeight_fibre`). Item 2, executions: when `W` is free of `A`, `⟨X ∖ A + W⟩^μ_B = ⟨X + W⟩^μ_B` (`weightedExecution_union_hide`) |
+| `Contraction/SymmetricHiding/Decomposition.lean` | The decomposition lemma of the first paper at 0a8a6b16 (the step *Fullness* of the proof of its Theorem 6.33): over exposed pieces, two instances of the expansion of an admissible staged interaction lie in one unit exactly when they lie in one copy, and an instance of the rest is a unit on its own (`same_expand_iff`, `unitOf_expand`); so for an interaction over `X ∖ A + W` (`same_expand_hide_iff`), whose units, when `W` is free of `A` and `A ⊆ B`, are the paper's `A`-components (`inner_expand_iff`) |
+| `Contraction/SymmetricHiding/Isomorphisms.lean` | The first paper's Definition 6.32 (symmetric isomorphisms) and the paragraph after it, over a staged programme: a symmetric isomorphism (`SymmetricIso`) is a bijection of the instances that keeps indices, with an automorphism of the piece at each instance, that carries links onto links at the moved positions; identities, composites and inverses, with the groupoid laws, and the group `Aut_sym(δ)`; the isomorphisms are the symmetric isomorphisms whose automorphisms are identities, the reattachment along a frame is the image under `(id, t)`, and the symmetric isomorphisms are the pairs of a frame and an isomorphism from the reattachment along it (`SymmetricIso.equivFrameIso`); over `X ∖ A + W`, they keep acceptance |
 
 Definition 2.3, Lemma 2.4 and Proposition 3.2 (components, factorisation and the polynomial
 algebra), Definition 4.3 (the fusion bracket) and Propositions 4.4 and 4.5 are not formalised:
@@ -74,6 +76,12 @@ The modules in `Contraction/WeightedHiding/` formalise weighted hiding, Section 
 paper at f4bcd4dd, on the core's enriched objects; their comments cite that paper. Item 3 of
 Definition 6.26 (equality in weight), Corollary 6.28, Example 6.29, Proposition 6.30 and
 Remark 6.31 are not formalised.
+
+The modules in `Contraction/SymmetricHiding/` formalise symmetric hiding, Section 6.7 of the first
+paper at 0a8a6b16, on the core's enriched objects; their comments cite that paper. They state the
+decomposition lemma and Definition 6.32. They use the frames of
+`Contraction/WeightedHiding/Frames.lean`, whose bijection from the pairs of a frame and an
+isomorphism to the isomorphisms of expansions is stated there for two interactions.
 
 ## Build and check
 
