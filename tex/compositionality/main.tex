@@ -1823,7 +1823,7 @@ gives two classes.
 % Examples.WitnessSymmetry.staged_closed (C5), and the expansion is not
 % injective, Examples.WitnessSymmetry.expand_not_injective (F15); by hand:
 % the description of the classes, the sets of resolvents and the counts of
-% [a, a, d] (also computed by bounded enumeration in the project's notes).
+% [a, a, d], in the proof below (2026-12-12).
 \begin{leanline}
 \leanref{C5}: \lean{Examples.WitnessSymmetry.direct\_maximal},
 \lean{Examples.WitnessSymmetry.staged\_maximal},
@@ -1831,10 +1831,89 @@ gives two classes.
 \lean{Examples.WitnessSymmetry.staged\_closed}: $[\sy a, \sy d]$ has one
 direct class and two staged classes, under both completions;
 \leanref{F15}: \lean{Examples.WitnessSymmetry.expand\_not\_injective}:
-expansion is not injective. By hand, and by bounded enumeration in the
-project's notes~\cite{TSNoteCMP}: the rest of the example, and the counts of
-$[\sy a, \sy a, \sy d]$.
+expansion is not injective. By hand, in the proof below: the rest of the
+example, and the counts of $[\sy a, \sy a, \sy d]$.
 \end{leanline}
+
+\begin{proof}[Proof of the claims of Example~\ref{ex:symmetry}]
+The proof is by hand. Write $E_m$ for the clause of $m$ items $\sy e^+$.
+Here $\sy b^\pm$ and $\sy e^\pm$ stand for $\sy b^\pm(\nil)$ and
+$\sy e^\pm(\nil)$, so every equation below is $\nil \eqd \nil$ and every
+interaction is solvable.
+
+\emph{First stage.} In $P$, only $\sy b^+$ and $\sy b^-$ have partners, so
+structural maximality on all symbols and closure on $\{\sy b\}$ both require
+exactly these two literals and allow links only between them; they accept the
+same interactions over $P$. Let $\delta$ be one. In each instance, the
+$\sy b^+$ and the $\sy b^-$ are required, so linked, each to one occurrence
+by \cond{disjoint}, and a link joins a $\sy b^+$ to a $\sy b^-$. For an instance
+$v$, let $\sigma(v)$ be the instance whose $\sy b^-$ is linked to the
+$\sy b^+$ of $v$. As each $\sy b^-$ lies on one link, $\sigma$ is injective,
+hence a permutation of the instances, and the links of $\delta$ are those
+from position~1 of $v$ to position~2 of $\sigma(v)$. The instances that links
+connect to $v$ are the $\sigma^j(v)$, so by \cond{connected} $\sigma$ is a
+single cycle through all $k$ instances, and numbering them along it,
+$\sigma(v) = v + 1 \pmod k$, gives an isomorphism $\delta \cong \delta_k$.
+The resolvent of $\delta_k$ is $E_k$. An automorphism $\pi$ of $\delta_k$
+carries the link at position~1 of $v$ to the link at position~1 of $\pi(v)$,
+so $\pi(\sigma(v)) = \sigma(\pi(v))$, and $\pi$ is the rotation $\sigma^j$
+with $\sigma^j(1) = \pi(1)$. So $\ex{P}^{\sm} = \ex{P}^{\cl}_{\sy b} = E_1 +
+E_2 + \cdots$, with one class $[\delta_k]$ for each $k \ge 1$, and the
+automorphism group of $\delta_k$ is $\mathbb{Z}/k$.
+
+\emph{Staged.} In $Q + \ex{P}$, every literal has its symbol in
+$\{\sy b, \sy e\}$ and a partner, so structural maximality on all symbols and
+closure on $\{\sy b, \sy e\}$ both require every literal and allow the same
+links. Let $\varepsilon$ be accepted over $Q + \ex{P}$. A link joins an
+$\sy e^-$ to an $\sy e^+$, and every literal is linked, to one occurrence.
+An instance of a clause of $Q$ has one literal, so it lies on exactly one
+link, to an instance of some $E_m$. Links join instances of the $E_m$ to
+instances of clauses of $Q$ only, so a path of links between two instances of
+the $E_m$ would enter and leave an instance of a clause of $Q$ by two links.
+There is at least one instance of some $E_m$, since $\varepsilon$ is not
+empty and an instance of a clause of $Q$ is linked to one. By
+\cond{connected}, $\varepsilon$ therefore has exactly one instance $u$ of
+some $E_m$, and its $m$ positions are linked to $m$ distinct instances of
+clauses of $Q$, which are all the other instances. Let $w_p \in \{\sy a,
+\sy d\}$ be the term of the instance linked to position $p$, and call
+$w_1 \cdots w_m$ the \emph{word} of $\varepsilon$; the resolvent of
+$\varepsilon$ is a variant of $[w_1, \dots, w_m]$. An isomorphism keeps
+indices, so it maps $u$ to the instance of $E_m$ of the other interaction,
+and the instance linked to each position to the instance linked to the same
+position: isomorphic interactions have the same word. Conversely,
+interactions with the same word are isomorphic, and every nonempty word
+arises. So the staged classes are the nonempty words in $\sy a$ and $\sy d$:
+$S_{[\sy a, \sy d]}$ consists of the words $\sy a \sy d$ and $\sy d \sy a$,
+and $S_{[\sy a, \sy a, \sy d]}$ of $\sy a \sy a \sy d$, $\sy a \sy d \sy a$
+and $\sy d \sy a \sy a$.
+
+\emph{Direct.} In $Q + P$, again every literal has its symbol in
+$\{\sy b, \sy e\}$ and a partner, and the two completions accept the same
+interactions. Let $\varepsilon$ be accepted over $Q + P$. Links join a
+$\sy b^+$ to a $\sy b^-$ or an $\sy e^+$ to an $\sy e^-$, and, as above, each
+instance of a clause of $Q$ lies on exactly one link, to the $\sy e^+$ of an
+instance of $P$, so no path of links passes through it. Hence the instances
+of $P$ are connected by the links on $\sy b$ alone; there is at least one,
+and, as in the first stage, they form a cycle $\delta_k$. The $\sy e^+$ of
+each of them is linked to an instance of a clause of $Q$ of its own, and
+these are all the other instances. Reading their terms along the cycle gives
+a word up to rotation, a \emph{necklace}, and the resolvent of $\varepsilon$
+is a variant of the clause of its letters. An isomorphism maps the cycle onto
+the cycle and commutes with $\sigma$, as in the first stage, so after
+numbering it is a rotation, and it carries the instance of a clause of $Q$ at
+each instance of $P$ along. So two such interactions are isomorphic exactly
+when their words are rotations of each other, and the direct classes are the
+nonempty necklaces in $\sy a$ and $\sy d$. The words $\sy a \sy d$ and
+$\sy d \sy a$ are rotations of each other, and so are $\sy a \sy a \sy d$,
+$\sy a \sy d \sy a$ and $\sy d \sy a \sy a$, so
+$|U_{[\sy a, \sy d]}| = |U_{[\sy a, \sy a, \sy d]}| = 1$.
+
+\emph{Verdict.} On both sides the resolvents are, up to variants, exactly the
+nonempty clauses of items $\sy a$ and $\sy d$, so $S \eqs U$. A bijection
+between the classes of $S$ and of $U$ that carries each resolvent to a
+variant would map $S_{[\sy a, \sy d]}$, with two classes, onto
+$U_{[\sy a, \sy d]}$, with one; so $S \neqc U$.
+\end{proof}
 
 The automorphism groups of the covers of the loop $[\sy b^+(x), \sy b^-(x)]$
 are cyclic (\leanref{F13}); Lean does not state this for the cycles of this
@@ -2052,9 +2131,9 @@ condition, such a staging.
 % Examples.Irredundance.FindsPartnersFails.row (F14). Row 7:
 % Examples.Irredundance.RigidFails.row,
 % Examples.Irredundance.RigidFails.not_sameCounts (F15). By hand: the full
-% sets of rows 5 and 6, and the counts of [a, a, d] in row 7; every row
-% was also checked by hand (record 7523996610) and computed by bounded
-% enumeration.
+% sets of rows 5 and 6, and the counts of [a, a, d] in row 7, which are those
+% of Example ex:symmetry (proof after it); every row was also checked by
+% hand and computed by bounded enumeration.
 \begin{leanline}
 \leanref{F10}, \leanref{F12}, \leanref{F14}, \leanref{F15}: every row, as in
 \lean{Examples.Irredundance.SeparatedFailsOnCounts.row},
@@ -2116,7 +2195,22 @@ complementary to $\sy e^-(\sy b)$ while its value $\sy e^+(\sy a)$ is
 complementary to no literal of $Q$. In the row where only \cond{finds
 partners} fails, $\sy e^+(\sy a)$ is complementary to $\sy e^-(\sy a)$, so
 \cond{keeps partners} holds, but no value is complementary to
-$\sy e^-(\sy b)$.
+$\sy e^-(\sy b)$. The full sets of these two rows follow by hand. In the row
+where only \cond{keeps partners} fails, every literal of $Q + P$ is required.
+The clause $[\sy c^-(x), \sy e^+(x)]$ lies in no direct class, since linking
+both of its literals needs $x \mapsto \sy a$ and $x \mapsto \sy b$, and so
+neither does $[\sy c^+(\sy a)]$, whose only partner is in that clause; the
+direct classes are $[\sy e^+(\sy b)] \lk{\sy e} [\sy e^-(\sy b)]$ and
+$[\sy d]$. In the first stage $\sy e^+(x)$ and $\sy e^+(\sy b)$ have no
+partner, so $\ex{P} = [\sy e^+(\sy a)] + [\sy e^+(\sy b)]$; against $Q$, the
+clause $[\sy e^+(\sy b)]$ links to $[\sy e^-(\sy b)]$, and $[\sy e^+(\sy a)]$
+has no partner and is a class by itself. In the row where only \cond{finds
+partners} fails, the direct classes are $[\sy e^-(\sy a)] \lk{\sy e}
+[\sy c^-(x), \sy e^+(x)] \lk{\sy c} [\sy c^+(\sy a)]$ and $[\sy d]$, since
+linking $\sy e^-(\sy b)$ would also need $x \mapsto \sy b$; the first stage
+gives $[\sy e^+(\sy a)]$, which links only to $[\sy e^-(\sy a)]$, and
+$[\sy e^-(\sy b)]$ is a class by itself.
+% status: by hand, the derivation above (2026-12-12).
 
 This is irredundance, not necessity. The conditions quantify over all
 classes and literals of $P$, including those that occur in no staged class,
@@ -3186,9 +3280,8 @@ groundness: \cond{separated}, \cond{in pieces} and
 (\lean{Staging.VariablesSeparated.sameResolvents}).
 \end{leanline}
 
-Corollary~\ref{cor:ground} proves, without any locatedness hypothesis, a
-claim of an earlier hand sketch in the project's notes \cite{TSNoteBridge},
-which assumed locatedness and finitely many classes on each side. With
+Corollary~\ref{cor:ground} assumes no locatedness, in the sense of the
+remark on located linear programmes below, and on sets no finiteness. With
 variables, \cond{separated} and \cond{in pieces} do not suffice: the
 instantiation example of Example~\ref{ex:eligibility} satisfies both, but
 not \cond{keeps each partner}. Replacing its $\sy e^+(x)$ by $\sy e^+(y)$
@@ -3446,8 +3539,7 @@ classes, on counts, and the trefoil property and the adjunction for
 ES2022's orthogonalities $\perp^{\mathrm{fin}}$ and $\perp^1$
 \cite[Def.~5.1, p.~44]{EngSeiller2022}, on sets and on counts
 (\leanref{F30}). It derives them from items~(1) and~(3) of
-Corollary~\ref{cor:surjection}, as a sketch in one of the project's notes
-proposed \cite[Section~9.1]{TSSpec}. At most one partner gives
+Corollary~\ref{cor:surjection}. At most one partner gives
 \cond{separated}, since a literal with partners in both parts would have
 two; locatedness gives \cond{keeps each partner}, hence
 \cond{keeps partners}; the three properties give normalisation, hence
@@ -3470,13 +3562,11 @@ fails, because it is not located.
 \section{Hiding}\label{sec:hiding-section}
 % ===========================================================================
 % Rewritten in the library's vocabulary from the old Section 5, "Enriched
-% execution", of the text at 347cc8c3. The definitions and hand proofs come
-% from the specification of the enriched calculus (TSSpec; research branch
-% research/compositionality-spec, commit 812167fc, note.md, "For the
-% paper", Sections 1, 2 and 5), checked by hand (record 7527128604). An
-% adversarial check of Theorems thm:HA and thm:algebra (record 7529192664),
-% on paper and by bounded checks on non-rigid modules, confirmed both and
-% found three side statements of the note false as stated; they are stated
+% execution", of the text at 347cc8c3. The definitions and hand proofs
+% were checked by hand. An adversarial check of Theorems thm:HA and
+% thm:algebra, on paper and by bounded checks on non-rigid modules,
+% confirmed both and found three side statements of an earlier draft false
+% as stated; they are stated
 % corrected here: terms in the support are inert, the counting clause of
 % Proposition prop:coherence, and idempotence in Theorem thm:algebra(vi).
 % Statuses follow docs/results-map.md and docs/scope-audit.md (F45-F50)
@@ -3547,16 +3637,16 @@ A \emph{module} is a programme $P$ with a set $H$ of symbols, its
 \emph{private} symbols; every other symbol is \emph{public}, and a literal is
 private or public as its symbol is. A \emph{context} is a programme $T$ with
 no private literal; it may use any other symbol, fresh ones included, and
-terms. The contexts of the project's earlier notes \cite{TSNoteCMP} use only
-terms and literals whose symbols are public symbols of literals of $P$; we
-call them \emph{narrow}. We write $\ex{P}_H$ for the execution of $P$ on
+terms. A context is \emph{narrow} when it uses only terms and literals
+whose symbols are public symbols of literals of $P$. We write $\ex{P}_H$ for
+the execution of $P$ on
 $H$: it executes the private symbols and leaves the public literals
 unlinked. Section~\ref{sec:public-links} shows why public links must stay
 unexecuted: in the cases stated there, executing one in advance changes what
 some context observes.
 
-The candidates were judged against four criteria, fixed before any
-construction \cite{TSNoteCMP}. A candidate enrichment assigns to each module
+Candidate enrichments are judged against four criteria. A candidate
+enrichment assigns to each module
 $P$ an object $I(P)$, with a composition with contexts and a projection that
 executes such an object with no context. The criteria are:
 \begin{description}
@@ -4543,9 +4633,9 @@ $2n$ occurrences of $g^+$ and $n$ of $g^-$, as in Lemma~\ref{lem:stuck}. A
 literal whose symbol is not $g$ is complementary to a literal of the stub of
 $e$ exactly when it is complementary to $e$. The stubs are Girard's
 catch-alls restricted to the module's own public literals
-(Section~\ref{sec:related}).
+(Section~\ref{sec:related} and Proposition~\ref{prop:explicit-forms}(4)).
 % That stubs are catch-alls restricted to the module's own public literals:
-% hand proof, checked (record 7523996610).
+% by hand, Proposition prop:explicit-forms(4) (2026-12-12).
 
 \begin{theorem}[Stubs encode the support]\label{thm:stubs}
 For enriched objects $X = (L, \Sigma)$ and $W$ free of $g$, and a set of
@@ -4558,11 +4648,10 @@ symbols $B$ containing $g$,
 \end{leftdisplay}
 and these interactions have the same residuals in both.
 \end{theorem}
-% status: by hand, proof below (the note's Theorem 3.1, TSSpec, reported
-% in record 7527128604; checked on 2026-12-09, with the proof written in
-% full). It replaces an earlier argument for the stub encoding, and is
-% stated for every enriched W, as the proof uses only that z occurs in
-% neither object; Appendix app:representations applies it to objects that
+% status: by hand, proof below (checked on 2026-12-09, with the proof
+% written in full). It replaces an earlier argument for the stub encoding,
+% and is stated for every enriched W, as the proof uses only that g occurs
+% in neither object; Appendix app:representations applies it to objects that
 % are not admissible contexts. Not in Lean.
 
 \begin{proof}
@@ -4587,8 +4676,9 @@ read off the same interactions.
 The hypothesis that $g$ is selected is needed: with $g$ unselected, the stub
 of an item that nothing links to would be a class on its own. So stubs encode
 the support for a final execution, and hiding is defined on $P \hide H$
-itself. In the project's earlier notes \cite{TSNoteCMP}, contextual adequacy
-was proved directly for two stub encodings, against narrow contexts.
+itself. Two stub encodings are contextually adequate against narrow
+contexts (Theorems~\ref{thm:B1} and~\ref{thm:B2}); we derive this from
+Corollary~\ref{cor:T7} and Theorem~\ref{thm:stubs}.
 
 \begin{theorem}[Ground stubs]\label{thm:B1}
 For a ground module $P$ with private symbols $H$, write
@@ -4600,8 +4690,9 @@ $E_{\mathrm{st}}(P) := \ex{P}_H + \Stub(P)$. For every narrow context $T$,
 \end{leftdisplay}
 in particular when $\ex{P}_H$ is finite.
 \end{theorem}
-% status: by hand, in the earlier notes (TSNoteCMP), checked (record
-% 7523996610). Not in Lean.
+% status: by hand, proof after Theorem thm:B2 (2026-12-12), from Corollary
+% cor:T7, Theorem thm:stubs, Lemma lem:pruning and Propositions
+% prop:embedding and prop:enrichment-hiding. Not in Lean.
 
 \begin{theorem}[Labelled stubs]\label{thm:B2}
 For a module $P$ with private symbols $H$, variables allowed, let
@@ -4614,21 +4705,65 @@ context $T$, executing with complementarity read on labels,
   \quad \text{if every class of } P \text{ on } H \text{ is a tree}.
 \end{leftdisplay}
 \end{theorem}
-% status: by hand, in the earlier notes (TSNoteCMP), checked (record
-% 7523996610). Not in Lean.
+% status: by hand, proof below (2026-12-12), from Corollary cor:T7, Theorem
+% thm:stubs, Lemma lem:pruning and Propositions prop:embedding and
+% prop:enrichment-hiding. Not in Lean.
 
-The proofs of Theorems~\ref{thm:B1} and~\ref{thm:B2} in those notes
-\cite{TSNoteCMP}, which are by hand, are those of
-Section~\ref{sec:maximality}, with the components of the private links as
-blocks and the context added at the second stage. In the present terms,
-execution with complementarity read on labels is the execution of enriched
-objects (Definition~\ref{def:enriched-execution}), and
-Theorem~\ref{thm:B2} is Corollary~\ref{cor:T7} read through
+\begin{proof}[Proof of Theorems~\ref{thm:B1} and~\ref{thm:B2}]
+The proof is by hand. Execution with complementarity read on labels is the
+execution of enriched objects (Definition~\ref{def:enriched-execution}), with
+all symbols selected. Let $\Lambda := \lit_{\Sym \setminus H}(P)$, so that
+$\Stub(P) = \Stub(\Lambda)$. A narrow context $T$ is a context, so it has no
+private literal and is free of $H$; its literals have symbols of literals of
+$P$, and $g$ is fresh, so it is also free of $g$.
+
+By Proposition~\ref{prop:enrichment-hiding}, $P \hide H = (L, \Sigma)$, where
+$L$ lists the residuals of the classes of $P$ on $H$, labelled by the items of
+$P$ at their unlinked occurrences, and $\Sigma$ is the set of the items of
+$P$. We let $\ex{P}_H$ fix the representatives and the orders that $L$ fixes;
+by Proposition~\ref{prop:embedding} they are representatives of the same
+classes. Then $E^{\mathrm{lab}}(P)$ is the enriched object
+$(L, \emptyset) + \Stub(\Lambda)$.
+
+Let $Y := (L, \Lambda)$. The items of $\Sigma$ outside $\Lambda$ are the terms
+and the private literals of $P$, which are inert in $P \hide H$ for $H$
+(Proposition~\ref{prop:enrichment-hiding}). As $T$ is free of $H$,
+Lemma~\ref{lem:pruning} shows that $Y + T$ and $P \hide H + T$ have the same
+classes, with the same residuals. Both $Y$ and $T$ are free of $g$, so
+Theorem~\ref{thm:stubs}, with $X := Y$, $W := T$ and $B := \Sym$, shows that
+the accepted interactions over $E^{\mathrm{lab}}(P) + T$ are those over
+$Y + T$, with the same residuals. Isomorphisms compare instances and links
+only, so the classes agree as well, and
+\[
+  \ex{E^{\mathrm{lab}}(P) + T} \eqc \ex{Y + T} \eqc \ex{P \hide H + T}.
+\]
+Corollary~\ref{cor:T7} gives $\ex{P \hide H + T} \eqs \ex{P + T}$, which is
+the first claim of Theorem~\ref{thm:B2}. If every class of $P$ on $H$ is a
+tree, then $\rigpub{H}{\Sym}$ holds for $P$, by Theorem~\ref{thm:HA}(3) with
+$X := P$ read as an enriched object, whose classes on $H$ are those of the
+programme $P$ (Proposition~\ref{prop:embedding}), $A := H$ and $B := \Sym$;
+then Corollary~\ref{cor:T7} gives $\ex{P \hide H + T} \eqc \ex{P + T}$. This
+proves Theorem~\ref{thm:B2}.
+
+For Theorem~\ref{thm:B1}, let $P$ be ground. A substitution fixes every item
+of $P$, so the value at each unlinked occurrence of a class of $P$ on $H$ is
+the item of $P$ there, which is its label. So $E^{\mathrm{lab}}(P) + T$ is the
+embedding of the programme $E_{\mathrm{st}}(P) + T$, and by
+Proposition~\ref{prop:embedding} the two executions have the same classes and
+resolvents. Theorem~\ref{thm:B1} follows from Theorem~\ref{thm:B2}; and when
+$\ex{P}_H$ is finite, every class of $P$ on $H$ is a tree
+(Fact~\ref{fact:covers}).
+\end{proof}
+
+So Theorem~\ref{thm:B2} is Corollary~\ref{cor:T7} read through
 Theorem~\ref{thm:stubs}: $E^{\mathrm{lab}}(P)$ is the stub encoding of
 $P \hide H$ with its support pruned to the public literals of $P$
-(Lemma~\ref{lem:pruning}). That reading extends it to all contexts free of
-$g$; Theorem~\ref{thm:B1} is its case where each value is its own label.
-The support is needed even then, because of drop-out
+(Lemma~\ref{lem:pruning}), and Theorem~\ref{thm:B1} is its case where each
+value is its own label. The proof uses only that $T$ is free of $H$ and of
+$g$, so both theorems hold for every context free of $g$, narrow or not, and
+Theorem~\ref{thm:B2} also for every admissible enriched context free of $g$,
+with Theorem~\ref{thm:HA} in place of Corollary~\ref{cor:T7}. The support is
+needed even when each value is its own label, because of drop-out
 (Example~\ref{ex:enriched}(2)). More generally, when each value that is a
 public literal is a renaming of its label, the plain residuals with the
 support, or with stubs, are adequate against every such context
@@ -4645,12 +4780,10 @@ support, or with stubs, are adequate against every such context
 % for it and for the support pruned to the public literals, against
 % contexts free of H, by Lemma lem:pruning, since a private literal of P is
 % complementary to no value of the residuals (Fact fact:descent).
-% status of the reading through thm:stubs: by hand; it rests on Theorem
-% thm:stubs (the note's Theorem 3.1, reported in record 7527128604, checked
-% on 2026-12-09) and, since C2, on Lemma lem:pruning (by hand). Status of
-% the last sentence: by hand, Appendix C (Proposition prop:plain-residuals),
-% from the note's Corollary 6.1, reported in record 7527128604, proved on
-% 2026-12-09.
+% status of the reading through thm:stubs: by hand, the proof after Theorem
+% thm:B2; it rests on Theorem thm:stubs (checked on 2026-12-09) and, since
+% C2, on Lemma lem:pruning (by hand). Status of the last sentence: by hand,
+% Appendix C (Proposition prop:plain-residuals), proved on 2026-12-09.
 % Changed 2026-12-10 (C2): the enriched execution is now P \hide H, whose
 % support has all the items of P, so the reading adds the pruning step.
 
@@ -4704,7 +4837,7 @@ each definition.
 
 \paragraph{Plain programmes with private links.}
 For instantiated labels a plain programme can do the same job at the price of
-private links. A gadget from the project's notes \cite{TSNoteCMP} replaces a
+private links. A \emph{gadget} replaces a
 labelled clause $C$ whose labels $e'_1, \ldots, e'_n$ have values
 $e_1, \ldots, e_n$, not all renamings of them, by two plain clauses
 \[
@@ -4723,8 +4856,8 @@ clauses of their values. In an accepted interaction each $G_C$ is linked to
 one $M_C$, and merging the pair gives back $C$. Together with stubs for the
 support, this plain programme has classes in bijection, class for class and
 with the same resolvents, with those of $P \hide H$, against every object in
-which no literal has a fresh symbol (Proposition~\ref{prop:gadget}, after
-\cite[Thm.~7.1]{TSSpec}); every class that uses a gadget contains its private
+which no literal has a fresh symbol (Proposition~\ref{prop:gadget}); every
+class that uses a gadget contains its private
 link on $h_C$, so the gadget fails (N1-obs). For the plain programmes
 considered in Section~\ref{sec:variables}, some internal link is unavoidable.
 % status: by hand, Appendix C (Proposition prop:gadget), from the note's
@@ -5341,8 +5474,6 @@ $I(P) = I(E_\lambda)$, and \emph{executes it with labels and support} when,
 for every context $T$, the projection of $I(P)$ composed with $T$ is
 $\ex{E^{\mathrm{lab}}_\lambda + T}$.
 \end{definition}
-% E_lambda^lab is from the specification note (TSSpec, record 7527128604,
-% its Section 8.4).
 
 All the literals of $\Lambda$ have the symbol of $\lambda$, and replacing it
 keeps every link, since $\Lambda$ is closed under partners: $P$ and
@@ -5578,8 +5709,8 @@ interaction; so no class contains $[m', f]$, and no resolvent contains $f$.
 In both cases the sets of resolvents differ from the union's.
 \end{proof}
 
-The triple $\mathcal{A}^* = ([\sy c^-, \sy d], [\sy c^+] + [\sy c^-], G)$ of
-our audit of the sources \cite{TSNoteSources}, with $G$ as in
+The triple $\mathcal{A}^* = ([\sy c^-, \sy d], [\sy c^+] + [\sy c^-], G)$,
+with $G$ as in
 Example~\ref{ex:tripleA}, is Theorem~\ref{thm:C1prime} in miniature. We
 seal $[\sy c^+] + [\sy c^-]$ with a stub, into the $E_\lambda$ of
 Example~\ref{ex:sealing}, next to $G$, and test against
@@ -5615,10 +5746,8 @@ Theorem~\ref{thm:C1prime} also hold with $E^{\mathrm{lab}}_\lambda$ in place
 of $E_\lambda$.
 \end{theorem}
 % status: by hand, Appendix C (Appendix app:limits), where the proof is
-% written out in full and was checked on 2026-12-09. First reported in the
-% specification note (TSSpec, record 7527128604) as its C1* and C1''
-% (Section 8.4, Theorem F of its "For the paper"), with the extension of
-% C1' to E_lambda^lab.
+% written out in full and was checked on 2026-12-09, with the extension of
+% Theorem thm:C1prime to E_lambda^lab.
 
 \begin{proof}[Proof sketch; the full proof is in Appendix~\ref{app:limits}]
 Against $T$:
@@ -5731,9 +5860,7 @@ occur.
   and not the swapped resolvent.
 \end{itemize}
 % status: by hand, Appendix C (Appendix app:limits), written out in full on
-% 2026-12-09. First reported in the specification note (TSSpec, record
-% 7527128604, its Section 8.4) and computed by its scripts (its Section
-% 11 E); both rechecked by hand for the draft (no record).
+% 2026-12-09, and rechecked by hand for the draft.
 % The old text says "for every context T", with c nullary. Here c
 % has no arity, and for every context the claim fails: against
 % [+c(X), m(X)] + [-c(Y), n(Y)], a chain through one wire forces X and Y
@@ -5752,9 +5879,9 @@ between occurrences of $\ell$ and $m$ has no unlinked occurrence, and every
 such link lies on a cycle. When can an interface that is compositional on
 sets of resolvents execute $\lambda$, with stubs or with labels and support?
 \end{question}
-% status: open. The specification note (TSSpec) suggests, without a precise
-% formulation or a test, that this holds exactly when every path through the
-% module acts on the context's terms as a direct link does.
+% status: open. A guess, without a precise formulation or a test: this
+% holds exactly when every path through the module acts on the context's
+% terms as a direct link does (Section sec:open).
 
 So ``no internal link left'' can only mean ``no private link left'', which is
 why hiding (Section~\ref{sec:hiding-section}) executes only the private
@@ -5855,9 +5982,9 @@ twice against $T$, as in Example~\ref{ex:symmetry}, and so does the enriched
 execution, whose hidden class $[\delta_2]$ has a rotation that moves its
 public occurrences (Example~\ref{ex:hiding-twice}).
 Keeping the symmetry would need data about the automorphisms of the
-boundary, as in the project's earlier notes, which summarise boundaries by
-their automorphism groups \cite{TSNoteBoundary}; we defer this
-reconstruction.
+boundary, such as the action of the automorphism group of each hidden class
+on its unlinked occurrences (Remark~\ref{rem:counting-obstruction}); we
+defer this reconstruction.
 
 \subsection{With variables, a plain programme needs an internal link}%
 \label{sec:variables}
@@ -5929,10 +6056,7 @@ ones included.
 \end{enumerate}
 \end{proposition}
 % status: by hand, proof below, written out in full and checked on
-% 2026-12-09. First reported in the specification note (TSSpec, record
-% 7527128604) as its Theorem 7.2 (LB-link) and Proposition 6.2
-% (LB-support), Theorem D of its "For the paper". The hypothesis
-% Ex(Xi) eqE Ex(Psi) of (1) is not used.
+% 2026-12-09. The hypothesis Ex(Xi) eqE Ex(Psi) of (1) is not used.
 
 \begin{proof}
 (1) An interaction with no link has one instance, since interactions are
@@ -5977,21 +6101,23 @@ values.
 % ===========================================================================
 \section{Related work}\label{sec:related}
 % ===========================================================================
-% Drawn from the related-work survey (record 7522065264 on issue #58).
+% Drawn from the survey of the literature described below.
 % Quotations are taken from the text files of the sources where we have
 % them (ES2022, the thesis, Girard's TS I and II, Maestracci--Seiller
 % 2026, Maestracci's thesis); other sources are paraphrased from the
 % survey, which marks what it read in full, read in part, or saw as an
 % abstract only.
 
-This section relies on a survey of the literature made for this paper
-\cite{TSNoteRelated}. Its
-verdicts concern the sources it searched: the stellar sources (ES2020,
-ES2022, Eng's thesis and his other papers and prototypes, Girard's
-\emph{Transcendental Syntax} series), the neighbouring work on interaction
-graphs and linear realisability, and a selection of work on compositional
-semantics elsewhere. When we say that something was not found, we mean that
-it was not found in these sources; this is not a proof of novelty.
+This section rests on a survey of the literature made for this paper. It
+covered the stellar sources (ES2020, ES2022, Eng's thesis and his other
+papers and prototypes, Girard's \emph{Transcendental Syntax} series), the
+works citing ES2020 or ES2022 that OpenAlex, Semantic Scholar or our reading
+turned up, the neighbouring work on interaction graphs and linear
+realisability, and a selection of work on compositional semantics
+elsewhere; we looked for Eng's papers on arXiv and HAL. When we say that
+something was not found, we mean that it was not found in these sources;
+this is not a proof of novelty. The bibliography marks the works that we
+know only from their abstracts or from a restatement.
 
 When we report a source, we keep its words, translated as in the
 introduction; Appendix~\ref{app:correspondence} states the correspondence.
@@ -6202,23 +6328,29 @@ maximality and the catch-alls are added to its output. So explicit forms are
 a compositional reconstruction of the closed normal form of TS~I, not of
 ES2022's execution, and the stubs of Section~\ref{sec:representations} are
 catch-all clauses restricted to the module's own literals, with the deletion
-done by structural maximality itself.
-% status: by hand, checked (record 7523996610): the note's (EF1), (EF5)
-% and the comparison with stubs. The note's (EF4), that explicit forms
-% repair the instantiation witness of staging by symbols but not its
-% witness-symmetry witness, is computed and not checked; we do not state it.
-% (EF5) is the note's Ex^cl(Psi' + Ex(Psi)) eqE Ex^cl(Psi' + Psi), with
-% Ex ES2022's execution (TSSpec, Section 8.5, T9), as the words "when the
-% first stage ... to its output" say. Under closure at both stages,
-% staging by parts needs privacy instead (Section sec:closure, stranding).
-On the triples of Section~\ref{sec:mechanisms}, the two stagings of the
-triple $\mathcal{B}$ and its direct execution all have an empty closed part,
-so explicit forms agree there but lose $G$; in the triple $\mathcal{A}$,
-whose right staging fails \cond{separated}, the right staging has one closed
-class where the direct execution has two (computed \cite{TSNoteCMP}).
-% Computed by bounded enumeration (record 7523996610), not checked by hand:
-% on A, union {[] x2}, right bracketing {[] x1}, left agrees; on B,
-% everything is empty.
+done by structural maximality itself (Proposition~\ref{prop:explicit-forms}).
+The agreements above are on sets of resolvents. On counts, staging by
+symbols needs the condition of Theorem~\ref{thm:closure}(3), and staging by
+parts can still differ by witness symmetry: Example~\ref{ex:symmetry}
+satisfies \cond{separated}, and none of its resolvents has a literal.
+% status: by hand, Proposition prop:explicit-forms (Appendix
+% app:explicit-forms, 2026-12-12); its item (2) rests on Theorem
+% thm:closure (Lean, C2). Under closure at both stages, staging by parts
+% needs privacy instead (Section sec:closure, stranding).
+On the triples of Section~\ref{sec:mechanisms}, explicit forms with the
+first stage under structural maximality keep the closed parts of the
+executions (Proposition~\ref{prop:explicit-forms}(1)). In the triple
+$\mathcal{B}$, the right staging gives $[\sy e^-] + G$ and the direct
+execution $G$ (Example~\ref{ex:eligibility}(2)), and the left staging gives
+$G$ too, since $\ex{[\sy e^-] + K} = 0$: $K$ lies in no class
+(Lemma~\ref{lem:stuck}), and $\sy e^-$ is required and has its only partner
+in $K$. Every resolvent there has a literal, so the three closed parts are
+empty: explicit forms agree there but lose $G$. In the triple $\mathcal{A}$,
+whose right staging fails \cond{separated}, the right staging,
+$[\sy c^-] + [\,] + G$, has one closed class, and the left staging and the
+direct execution, $[\,] + [\,] + G$, have two (Example~\ref{ex:tripleA}):
+explicit forms agree there on sets but not on counts.
+% status: by hand, the text above (2026-12-12).
 
 Invisible stars and hiding repair different defects
 (Table~\ref{tab:invisible}). By Girard's account, his three ways of
@@ -6242,58 +6374,81 @@ $\sy q^+(x)$.
 % p. 7) and at once (TS I p. 9); the invisible star left by green first (Wo
 % p. 7). The colours of the star: computed from the page image of Wo p. 7,
 % checked by eye. That the copies chain, that all three ways diverge with
-% invisible stars, and our classes C_k: by hand, checked (record
-% 7560811939, Section 2). That closure has no class, in every order: by
+% invisible stars, and our classes C_k: by hand (for C_k, as in the first
+% stage of the proof after Example ex:symmetry, the equations x_v = x_{v+1}
+% of a cycle being solvable). That closure has no class, in every order: by
 % hand, for this rewrite (+q(X) has no partner, and closure requires it).
 
-Of our failure witnesses for structural maximality, in
-Sections~\ref{sec:loss} to~\ref{sec:hiding-section} and
-Appendix~\ref{app:sources}, only two meet his restrictions: the
-instantiation example (Example~\ref{ex:eligibility}(3)) and the witness of
-instantiation for staging by symbols (Appendix~\ref{app:sources}). Each of
-the others has, in his terms, two rays that are not disjoint, a closed
-correct diagram, or infinitely many correct diagrams
-\cite[pp.~5--6]{Girard2024Wo}. Under structural maximality, drop-out
-survives the restrictions: executing $\{\sy c, \sy d\}$ first in
+Of our witnesses that staging changes an execution, or the verdict of a
+test, under structural maximality, in Sections~\ref{sec:loss}
+to~\ref{sec:hiding-section} and Appendix~\ref{app:sources}, three meet his
+restrictions: the instantiation example (Example~\ref{ex:eligibility}(3),
+which recurs in Table~\ref{tab:irredundance}, in Example~\ref{ex:enriched}(1)
+and in Table~\ref{tab:audit}), the witness of instantiation for staging by
+symbols (Appendix~\ref{app:sources}), which is
+$P_{\mathrm{I}} + [\sy c^-(\sy 1)]$ of Proposition~\ref{prop:variables}, and
+the witness $[\sy c^+(x), \sy d(x)] + [\sy c^-(\sy a)]$ against $0$ for
+$\perp^R$ (Table~\ref{tab:audit}). In each, no two items have a common
+instance once renamed apart, the items of each clause have the same
+variables, and the admissible solvable interactions are trees, finitely many
+up to isomorphism, each with an unlinked occurrence. Each of the other
+witnesses has, in his terms, two rays that are not disjoint, a closed correct
+diagram, or infinitely many correct diagrams \cite[pp.~5--6]{Girard2024Wo}:
+for instance, the two clauses $[\sy c^-]$ of $\mathcal{A}$, the two literals
+$\sy c^+$ of $K$, the literals $\sy e^+(x)$ and $\sy e^+(\sy b)$ in the row
+of Table~\ref{tab:irredundance} where only \cond{keeps partners} fails, the
+closed interaction $[\sy e^-(\sy a)] \lk{\sy e} [\sy c^-(x), \sy e^+(x)]
+\lk{\sy c} [\sy c^+(\sy a)]$ in the row where only \cond{finds partners}
+fails, and the chains of copies of $[\sy b^+, \sy b^-, \sy e^+]$ in
+Example~\ref{ex:symmetry}, solvable at every length.
+
+Under structural maximality, drop-out survives the restrictions: executing
+$\{\sy c, \sy d\}$ first in
 \[
   [\sy c^+(x), \sy d^+(x), \sy e^+(x)] + [\sy c^-(\sy a)] + [\sy d^-(\sy b)]
   + [\sy e^-(y), \sy n(y)],
 \]
 where $\sy n(y)$ is a term, leaves $[\sy e^-(y), \sy n(y)]$, while executing
-everything gives no class. In these three programmes staging changes only
-resolvents with a literal, which his normal forms discard, and his three
-ways agree, with or without invisible stars. Competition cannot occur in
-staging by symbols, since each literal has one symbol
-(Section~\ref{sec:symbols}); staging by symbols is how Girard means to
-obtain the compositionality of cut \cite[pp.~12--13]{Girard2017TS1}, and
-hiding neutralises competition by symbols too. In both instantiation
-witnesses, a resolvent of the first stage that keeps an eliminated literal
-has at most one other item, so Girard discards the invisible star it would
-leave \cite[p.~7]{Girard2024Wo}, while hiding keeps the literal of the
-clause as the label of its value. As his normal forms are sets, and strong
-normalisation excludes our solvable cycles while trees are rigid
-(Lemma~\ref{lem:rigidity}), witness symmetry cannot arise for him. We
-compare definitions and prove none of his claims; the computations are in a
-note \cite{TSNoteInvisible}.
-% status: quoted: the restrictions (Wo pp. 5-6: sets of pairwise disjoint
-% rays with the same variables, trees, finitely many correct diagrams,
-% non-empty residuals), the one-ray exclusion (Wo p. 7), the
+everything gives no class. In the first stage, $\sy c^+(x)$ and $\sy d^+(x)$
+are required, and linking both needs $x \mapsto \sy a$ and $x \mapsto \sy b$,
+while $[\sy c^-(\sy a)]$ and $[\sy d^-(\sy b)]$ have their only partners in
+the first clause; at once, $\sy e^-(y)$ is required too, and its only partner
+is in the first clause. This programme meets the restrictions as well. In it
+and in the two instantiation witnesses, staging changes only resolvents with
+a literal, which his normal forms discard \cite[p.~8]{Girard2017TS1}, and his
+three ways, read with groups of symbols in place of his two pairs of colours,
+agree, with or without invisible stars: with the groups $\{\sy c, \sy d\}$
+and $\{\sy e\}$, $\{\sy c\}$ and $\{\sy e\}$, and $\{\sy b, \sy c\}$ and
+$\{\sy a\}$, they give $\emptyset$, $\{[\sy d]\}$ and $\emptyset$. Every
+invisible star that they would leave has at most one item, so he discards it
+\cite[p.~7]{Girard2024Wo}, except in the drop-out programme with $\sy e$
+first, where the first clause alone leaves the invisible star of
+$[\sy c^+(x), \sy d^+(x)]$; it lies inside the visible star
+$[\sy c^+(x), \sy d^+(x), \sy n(x)]$, so it is not retained. Hiding keeps
+such a literal instead: hiding $\sy c$ in Example~\ref{ex:eligibility}(3)
+keeps $\sy e^+(x)$ as the label of the value $\sy e^+(\sy a)$
+(Example~\ref{ex:enriched}(1)). In the witness for $\perp^R$, staging changes
+no resolvent, only the roots. Competition cannot occur in staging by symbols,
+since each literal has one symbol (Section~\ref{sec:symbols}); staging by
+symbols is how Girard means to obtain the compositionality of cut
+\cite[pp.~12--13]{Girard2017TS1}, and hiding neutralises competition by
+symbols too. As his normal forms are sets, and strong normalisation excludes
+our solvable cycles, since a solvable cycle unrolls into chains of every
+length, each solved by copies of the unifier of the cycle, while trees are
+rigid (Lemma~\ref{lem:rigidity}), witness symmetry cannot arise for him. We
+compare definitions and prove none of his claims.
+% status: quoted: the restrictions (Wo pp. 5-6: stars of pairwise disjoint
+% rays with the same variables, constellations of pairwise disjoint rays,
+% diagrams that are trees, finitely many correct diagrams, non-empty
+% residuals), invisible stars and the retention of maximal stars (Wo p. 7),
+% the normal form as the uncoloured residual stars (TS I p. 8), the
 % compositionality of cut from the three options (TS I pp. 12-13). By hand,
-% checked against this paper (record 7560811939, Sections 4-6): the census
-% of the failure witnesses of Sections 3-5 of the paper at that time, the
-% drop-out example, the agreement of his three ways on the three
-% constellations with and without invisible stars, the one-ray residuals of
-% the instantiation witnesses, and that strong normalisation excludes
-% correct cycles (by unrolling a cycle into correct chains of every length).
-% The note's examples E1' (drop-out by counting) and E4 (competition by
-% staging by parts, where his own normal forms also disagree) are not used
-% here.
-% The census (record 7560811939, Section 4) covered the failure
-% witnesses of the paper at 45a3dbd1, now in Sections 3, 5 and 6 and
-% Appendix A. The rewrite added no failure witness for structural
-% maximality: its new examples are closure witnesses, the example after
-% Proposition prop:hbr and Remark rem:coincidence, in which the two sides
-% agree; their stars [-g, +g, +g, +c] and K fail (R1) anyway.
+% in the text (2026-12-12): the census of the witnesses of Sections
+% sec:loss to sec:hiding-section and Appendix app:sources, with
+% disjointness read over the whole programme; the drop-out example; the
+% normal forms of the three ways on the three programmes, with and without
+% invisible stars, with groups of symbols in place of pairs of colours; and
+% that strong normalisation excludes solvable cycles.
 
 \begin{table}[ht]
 \centering
@@ -6585,9 +6740,8 @@ that counting classes needs data about the symmetries of hidden classes,
 which neither labels nor support provide: a plain programme of the kind
 specified in Proposition~\ref{prop:symmetric} needs a private cycle, and
 hiding in stages loses the rotation of a hidden class
-(Example~\ref{ex:hiding-twice}). The project's earlier notes summarised
-boundaries by their automorphism groups \cite{TSNoteBoundary}. A
-reconstruction that keeps the action of each hidden class's automorphisms
+(Example~\ref{ex:hiding-twice}). A reconstruction that keeps the action of
+each hidden class's automorphisms
 on its unlinked occurrences would repair the counts of
 Example~\ref{ex:hiding-twice}; we defer it. On counts it is also open
 whether $\cxc{H}$ is a congruence for hiding without rigidity
@@ -6599,10 +6753,10 @@ resolvents can execute a live public link that lies only on cycles, in
 classes with no unlinked occurrence. Both outcomes occur
 (Section~\ref{sec:public-links}): the identity wire is executed invisibly
 against every context in which its symbol occurs only in the literals
-$\sy c^+$ and $\sy c^-$, and a context separates the swap wire. One of the
-project's notes suggests, without a precise formulation or a test, that such
-a link can be executed exactly when every path through the module acts on
-the context's terms as a direct link does \cite{TSSpec}.
+$\sy c^+$ and $\sy c^-$, and a context separates the swap wire. A natural
+guess, which we have neither made precise nor tested, is that such a link can
+be executed exactly when every path through the module acts on the context's
+terms as a direct link does.
 % The suggestion is the status comment of Question q:cycle, made visible
 % here; it can return to a comment without loss to the question.
 
@@ -6718,8 +6872,8 @@ for that; we do not pursue logical or type-theoretic interpretations here.
 
 Table~\ref{tab:audit} lists the compositional statements of ES2022 and of the
 thesis that fail as printed, with witnesses that meet their premises. It is
-drawn from our audit of the sources \cite{TSNoteSources} and from the
-library's results map and scope audit (\nolinkurl{docs/results-map.md} and
+drawn from the library's results map and scope audit
+(\nolinkurl{docs/results-map.md} and
 \nolinkurl{docs/scope-audit.md} in the repository \cite{TSRepo}). This
 appendix reads the sources, so their statements keep their own words:
 constellations, stars, rays, colours and behaviours. The witnesses are
@@ -6751,8 +6905,9 @@ the readings and says which failures survive the others. Under ES2022's
 stronger gloss of its Definition~3.15, for instance, Lemma~3.17,
 Corollary~5.22 and Lemma~5.12, which has no premise, still fail, and
 Lemma~5.2 fails for $\perp^R$ alone, with a witness checked by hand.
-Statements that fail only under particular readings
-are listed at the end of this appendix, not in the table.
+Statements whose verdict depends on the test or on the reading of a premise
+are treated in the paragraph \emph{Further statements} below, not in the
+table.
 
 The tests $\perp^{\mathrm{fin}}$, $\perp^1$ and $\perp^R$ of ES2022's
 Definition~5.1 ask, in its notation, that the execution of
@@ -7089,7 +7244,7 @@ from one constellation to the other in $\mathfrak{D}[\Phi_A \uplus \Phi_B]$''
 Lemmas~3.17 and~5.2 link across the two parties, so they meet the premise as
 Definition~3.15 prints it but not that gloss. Under the gloss, Lemma~5.2
 still fails for $\perp^R$, at $\Phi' = \emptyset$, which shares nothing, % sources' notation
-with a witness from note~XII \cite{TSNoteRoots} on issue~658. The
+with the following witness. The
 programme $P = [\sy c^+(x), \sy d(x)] + [\sy c^-(\sy a)]$ has one class on
 all symbols, $[\sy c^+(x), \sy d(x)] \lk{\sy c} [\sy c^-(\sy a)]$, solved by
 $x \mapsto \sy a$, with resolvent $[\sy d(\sy a)]$; each clause alone has a
@@ -7175,8 +7330,9 @@ The two-party premise of \S69.46,
 $\Cap_C(\Phi_a, \Phi_b) = \emptyset$, read over % sources' notation
 $\Phi_a \uplus \Phi_b$ as its notation suggests, therefore holds % sources' notation
 for the witnesses of Corollary~5.22, whether reachability is
-read with walks, paths or single links, since their $\Phi_a$ and % sources' notation
-$\Phi_b$ do not link to each other \cite{TSNoteSources}. Lean % sources' notation
+read with walks, paths or single links, since no ray of their $\Phi_a$ is % sources' notation
+dual for $C$ to a ray of their $\Phi_b$ (Lemma~\ref{lem:no-link-across}; % sources' notation
+paths and single links are walks). Lean
 proves it, read with walks, for the two consumption triples and for the
 instantiation triple (\leanref{F27}, \leanref{F12}). Read over
 $\Phi_f \uplus \Phi_a \uplus \Phi_b$ with walks, it would % sources' notation
@@ -7184,10 +7340,10 @@ exclude them; this is by hand. Two-party premises are delicate in general:
 read with walks, a single link between $\Phi$ and $\Phi'$ makes % sources' notation
 both of its rays shared, so the premise forbids all interaction between the
 parties.
-% The source audit (record 7522064441) notes that, under walks, Sections
-% 69.8 and 69.31 hold but are idle, and that Section 69.46's premise,
-% evaluated over Phi_f + Phi_a + Phi_b with walks, would exclude its
-% witnesses.
+% Under walks, Section 69.8 holds for perp^fin and perp^1 and fails for
+% perp^R (paragraph Further statements); Section 69.46's premise, evaluated
+% over Phi_f + Phi_a + Phi_b with walks, would exclude its witnesses (by
+% hand, the text above).
 
 \begin{remark}[An inert third party]\label{rem:inert}
 A premise that restricts only what all three constellations share holds as
@@ -7246,9 +7402,69 @@ constellation by design: its black holes
 % The survey's caveat (record 7522065264) applies: this is a statement
 % about the sources searched, not a proof that these observations are new.
 
-Some further statements fail only under particular readings (the thesis's
-\S\S69.8 and~69.31 under the narrow reading of \S64.7). Our audit of the
-sources lists them \cite{TSNoteSources}; we do not discuss them here.
+\paragraph{Further statements.}
+The thesis states the invariance of orthogonality under execution: ``Let % sources' notation
+$\Phi$ and $\Phi'$ be constellations such that $\Cap_C(\Phi, \Phi') = % sources' notation
+\emptyset$ for a set of colours $C \subseteq F^+ \uplus F^-$. We have % sources' notation
+$\Phi \perp_C \Phi'$ if and only if $\Ex_C(\Phi) \perp_C \Phi'$ for % sources' notation
+$\perp_C \in \{\perp^1_C, \perp^{\mathrm{fin}}_C, \perp^R_C\}$'' % sources' notation
+\cite[\S69.8, p.~324]{Eng2023}. Its tests are those of its \S69.4, which
+Definition~\ref{def:tests} restates with the roots renamed apart, and its
+proof reads each test as a property of $\Ex_C(\Phi \uplus \Phi')$ alone. % sources' notation
+Let $A$ be the set of the symbols of $C$, which we take closed under $\op$, % sources' notation
+as in Appendix~\ref{app:correspondence}.
+\begin{enumerate}
+\item For $\perp^R$ the lemma fails in every reading of the premise. At
+  $\Phi' = \emptyset$, which shares nothing, the programme % sources' notation
+  $P = [\sy c^+(x), \sy d(x)] + [\sy c^-(\sy a)]$ of the paragraph
+  \emph{Premises read by hand} gives $0 \perp^R \ex{P}$ but not
+  $0 \perp^R P$, on sets and on counts: the execution keeps the resolvent
+  and changes the roots, which the test also reads.
+\item In the \emph{narrow} reading of \S64.7, a ray is shared when it is
+  dual for $C$ to a ray of each constellation. This reading gives the sets
+  that \S64.8 prints for the three examples of Figure~64.1, the third with
+  its internal ray replaced by a variable, as in Figure~64.2
+  \cite[pp.~300--302]{Eng2023}; walks do not. In the first example, % sources' notation
+  $\Phi = [X, +c(X)] + [-c(l \cdot X)]$ and $\Phi' = [-c(r \cdot X)]$, and % sources' notation
+  \S64.8 prints $\Cap(\Phi, \Phi') = \{+c(X)\}$, while walks also reach % sources' notation
+  $-c(r \cdot X)$ from both. In the narrow reading the lemma also fails for % sources' notation
+  $\perp^1$ and $\perp^{\mathrm{fin}}$: the witnesses $K + [\sy d]$ against
+  $[\sy e^-]$, for $\perp^1$ and $\perp^R$, and $G + K$ against
+  $[\sy b^-, \sy b'^-, \sy e^-]$, for $\perp^{\mathrm{fin}}$, which refute
+  ES2022's Lemma~5.2 in both readings (\leanref{F19}), share nothing. In
+  this reading a literal is shared only if it has partners in both
+  programmes. The literals of the tests are all negative, so none has a
+  partner in its test, and their partners $\sy e^+$, $\sy b^+$ and
+  $\sy b'^+$ have none in the tested programme; the literals $\sy c^\pm$ of
+  $K$ have partners only in $K$, and $\sy d$ is a term.
+\item Under walks, as in Lean and in \emph{Premises read by hand}, the
+  premise forbids every link between $\Phi$ and $\Phi'$: if a ray $r$ of % sources' notation
+  $\Phi$ is dual for $C$ to a ray $r'$ of $\Phi'$, then $r$ is reached % sources' notation
+  from $r'$, and from $r$ itself by the walk $r, r', r$. For the programmes
+  $P$ of $\Phi$ and $T$ of $\Phi'$, this gives % sources' notation
+  \[
+    \ex{P + T}_A \eqc \ex{P}_A + \ex{T}_A \eqc \exb{\ex{P}_A + T}_A.
+  \]
+  An accepted interaction is connected, so it lies in $P$ or in $T$, and a
+  literal whose symbol lies in $A$ has the same partners in $P + T$ as in its
+  own part. A literal of $\ex{P}_A$ whose symbol lies in $A$ has no partner
+  in $T$, by Fact~\ref{fact:descent}, and none in $\ex{P}_A$, by
+  Corollary~\ref{cor:exposed}; so each clause of $\ex{P}_A$ is a class of
+  $\ex{P}_A + T$ by itself, and the other classes are those of $T$. So under
+  walks the lemma holds for $\perp^{\mathrm{fin}}$ and $\perp^1$, on sets
+  and on counts, and fails for $\perp^R$ by~(1). Paths and single links
+  make the premise weaker, and the witnesses of~(2) do not meet it there,
+  since $\sy e^+$ is reached in one step from the $\sy e^-$ of the test and,
+  inside $K$, from $\sy c^-$; for these readings we leave
+  $\perp^{\mathrm{fin}}$ and $\perp^1$ open.
+\end{enumerate}
+The thesis's \S69.31, invariance of typing under execution, follows from
+\S69.8 through $\mathbf{A} = \mathbf{A}^{\perp\perp}$ for a behaviour % sources' notation
+$\mathbf{A}$ \cite[\S\S69.31--69.32, p.~329]{Eng2023}, so under walks it % sources' notation
+holds for $\perp^{\mathrm{fin}}$ and $\perp^1$. For $\perp^R$, and in the
+other readings, its premise ranges over all of $\mathbf{A}^\perp$, and we % sources' notation
+have not settled it.
+
 ES2022's Lemmas~6.5 and~6.6, which concern divergent programmes, fail for
 a reason unrelated to composition (Lemma~\ref{lem:divergent-star}). One more is outside our scope, and we write it
 in ES2022's notation, since our calculus cannot express its selections: with
@@ -7912,13 +8128,27 @@ instead ``that a diagram has a ray linking graph which is a simple graph (A
 graph without loop on vertices and without multiple edges between two
 vertices)'' \cite[p.~13]{EngSeiller2022}, whose vertices are the rays of the
 diagram tagged with their stars. Read with occurrences of rays as vertices,
-this leaves no saturated diagram with an edge (\leanref{F5}); the other
-literal readings are analysed in our audit of the sources
-\cite{TSNoteSources} and contradict the paper's own examples of infinite
-executions. Our interactions are diagrams whose links are disjoint
+this leaves no saturated diagram with an edge (\leanref{F5}). The other
+literal readings fare no better. ES2022 tags each ray of a diagram with the
+index of its star, $(\delta(x), j)$ \cite[p.~13]{EngSeiller2022}, so the % sources' notation
+occurrences of a star share their vertices. If the edges form a set, a
+diagram with a link between occurrences $x$ and $y$ extends strictly: add a % sources' notation
+new occurrence of the star of $y$, linked to $x$ with the same label. The % sources' notation
+graph does not change, so again no saturated diagram has an edge, and the
+saturated diagrams, which make up the execution, are the single stars none
+of whose rays is dual to a ray of the constellation: a single star with such
+a ray extends by a link to a new occurrence, which is not a loop of the
+graph since no ray is dual to itself (\leanref{F4}). If instead each link
+gives an edge, a diagram has at most one link for each pair of dual rays of
+the constellation, and, being connected, at most one more occurrence than
+links. So under each of these readings a finite constellation has a finite
+execution, while ES2022 computes % sources' notation
+$\Ex(\Phi^{\mathrm{comp}}_S) = \sum_{i=1}^{\infty} [\,]$ for a % sources' notation
+constellation of three stars \cite[Ex.~4.21, p.~38]{EngSeiller2022}. Our
+interactions are diagrams whose links are disjoint
 (Definition~\ref{def:interaction}).
-% The source audit's analysis of the other literal readings of Def 2.16 is a
-% hand analysis that was not checked by the coordinator.
+% status: by hand, the argument above (2026-12-12); the reading with
+% occurrences of rays as vertices is F5.
 
 \paragraph{Correctness.} ES2022's Definitions~2.21 and~2.23 state the
 unification problem of a diagram after erasing colours
@@ -7956,21 +8186,23 @@ as a set of entries it is the set of resolvents (\leanref{F8}).
 % for hiding, programmes read as enriched objects without a symbol).
 This appendix proves by hand results that the main text states without a
 full proof: in Appendix~\ref{app:representations}, representation results
-of Section~\ref{sec:hiding-section}, and in Appendix~\ref{app:limits},
-limit results of Section~\ref{sec:limits}. The library states none of them,
-except the conclusion of Proposition~\ref{prop:redundancy}, which is its
-theorem \leanref{F29}. As in those sections, the completion is structural
-maximality, so that $\ex{P}_A$ stands for $\ex{P}^{\sm}_A$; a final
+of Section~\ref{sec:hiding-section}; in Appendix~\ref{app:limits}, limit
+results of Section~\ref{sec:limits}; and in
+Appendix~\ref{app:explicit-forms}, the claims of
+Section~\ref{sec:explicit-forms} about explicit forms. The library states
+none of them, except the conclusion of Proposition~\ref{prop:redundancy},
+which is its theorem \leanref{F29}. In the first two, as in those sections,
+the completion is structural maximality, so that $\ex{P}_A$ stands for
+$\ex{P}^{\sm}_A$; a final
 execution, written $\ex{X}$, selects every symbol, and enriched objects are
 executed relative to their obligations
 (Definition~\ref{def:enriched-execution}).
 
 \subsection{The representation results}\label{app:representations}
 % ===========================================================================
-% Written on 2026-12-09, as the hand check of the results that the
-% project's notes reported without a checked proof (the external review's
-% request; record of the check on issue 58). Each proof re-derives the
-% reported argument from the definitions of this paper. Rewritten in the
+% Written on 2026-12-09, as the hand check of results that had no checked
+% proof (the external review's request). Each proof derives its result
+% from the definitions of this paper. Rewritten in the
 % library's vocabulary; no proof was changed.
 % Set in the notation of 2026-12-10, with change C2: the enriched execution
 % of a module P with private symbols H is P \hide H, whose support is the
@@ -7982,8 +8214,8 @@ executed relative to their obligations
 % unchanged up to notation.
 
 We prove here the results of Section~\ref{sec:hiding-section} that the
-project's notes report \cite{TSSpec,TSNoteCMP} and that the main text states
-without a full proof. For a module $P$ with private symbols $H$, the
+main text states without a full proof. For a module $P$ with private
+symbols $H$, the
 enriched execution is
 \[
   P \hide H = (L, \Sigma),
@@ -8022,8 +8254,8 @@ with $X^\circ$ in place of $P \hide H$, and with the plain programme
 $\ex{P}_H + \Stub(P)$ in its place against every context free of the
 symbol $g$ of the stubs.
 \end{proposition}
-% status: by hand, proof below, written on 2026-12-09 as the check of the
-% note's Corollary 6.1 (TSSpec, reported in record 7527128604). Not in Lean.
+% status: by hand, proof below, written and checked on 2026-12-09. Not in
+% Lean.
 % Under C2 (2026-12-10) the object X^o has the support of P \hide H, all
 % the items of P, where the old (R^o, Sigma_Psi) had the public literals;
 % the proof covers the extra items and prunes them before the stubs.
@@ -8083,8 +8315,7 @@ symbols $h_C$ and $g$, there is a bijection
 that preserves resolvents, up to variants. Every class that uses some $G_C$
 contains a link on $h_C$.
 \end{proposition}
-% status: by hand, proof below, written on 2026-12-09 as the check of the
-% note's Theorem 7.1 (TSSpec, reported in record 7527128604); the
+% status: by hand, proof below, written and checked on 2026-12-09; the
 % distinctness of the d_s, which the proof needs, is now in the statement.
 % Not in Lean.
 
@@ -8153,10 +8384,9 @@ occur in none of $X$, $Y$ and $W$, as many as $\Gad(W)$ needs. Then
 \]
 and likewise for $\cxc{H}$ and $\eqc$.
 \end{corollary}
-% status: by hand, proof below, written on 2026-12-09 as the check of the
-% note's Proposition 5.3 (TSSpec, reported in record 7527128604; confirmed
-% by the adversarial check of record 7529192664, given the stubs and the
-% gadget). Not in Lean.
+% status: by hand, proof below, written and checked on 2026-12-09, and
+% confirmed by an adversarial check, given the stubs and the gadget. Not in
+% Lean.
 
 \begin{proof}
 Plain admissible contexts are admissible, which gives one direction.
@@ -8182,8 +8412,8 @@ stub, so no link is on $g$, and the other clauses are those of $P \hide H$,
 with their labels or, for a ground module, with their values, which are
 their labels; the same argument applies. A class that uses a gadget
 contains its link on $h_C$ (Proposition~\ref{prop:gadget}).
-% status: by hand, proof above, written on 2026-12-09 as the check of the
-% note's Section 3 (TSSpec, reported in record 7527128604). Not in Lean.
+% status: by hand, proof above, written and checked on 2026-12-09. Not in
+% Lean.
 % Under C2 (2026-12-10) it is stated for P \hide H, whose support holds all
 % the items of P; the support enters only requirement, so the argument is
 % unchanged.
@@ -8204,8 +8434,7 @@ residual values. So Proposition~\ref{prop:H} gives
 \]
 which is the library's theorem (\leanref{F29}).
 \end{proposition}
-% status: by hand, proof below, written on 2026-12-09 as the check of the
-% note's Proposition 9.3 (TSSpec, reported in record 7527128604). Not in
+% status: by hand, proof below, written and checked on 2026-12-09. Not in
 % Lean; the library's theorem it recovers is F29.
 
 \begin{proof}
@@ -8297,8 +8526,7 @@ for the triple $\mathcal{A}^*$ of Section~\ref{sec:public-links}, with
 the labelled staged execution gives $\{[\,], G\}$, as $\sy c^-$ is
 complementary to the obligation $\sy c^+$ and has no partner among the
 labels, while the union gives $\{[\sy d], [\,], G\}$.
-% status: by hand, proof above, written on 2026-12-09 as the check of the
-% result reported in the earlier notes (TSNoteCMP, record 7523996610). The
+% status: by hand, proof above, written and checked on 2026-12-09. The
 % Remark said "on counts under Rig"; the proof needs Sep as well, which the
 % Remark now states. Not in Lean.
 
@@ -8378,8 +8606,8 @@ $\delta_\ell$ with $[m', f]$ linked to it, as above, whose resolvent
 contains $f$, while on the executed side $m'$ is required and has no
 partner, so no resolvent contains $f$.
 % status: by hand, proof above; written out in full and checked on
-% 2026-12-09, for the specification note's C1*, C1'' and the extension of
-% C1' to E_lambda^lab (TSSpec, reported in record 7527128604).
+% 2026-12-09, for Theorem thm:C1star and the extension of Theorem
+% thm:C1prime to E_lambda^lab.
 
 \paragraph{The claims of Remark~\ref{rem:C2}.}
 Let $P = [\sy c^+] + [\sy c^-]$, with $\sy c$ public, and $T$ a context
@@ -8444,11 +8672,150 @@ literals of $T$, required through the stubs or the support, can only be
 linked to each other, which gives $z_3 = z_1$ and $z_4 = z_2$. So for odd
 $k$ the union has the resolvent $[\sy m(z_1, z_2), \sy n(z_2, z_1)]$, and
 the executed sides do not.
-% status: by hand, proof above; written out in full on 2026-12-09, from the
-% computations reported in the specification note (TSSpec, record
-% 7527128604). The identity wire is restricted to contexts in which c occurs
+% status: by hand, proof above; written out in full on 2026-12-09. The
+% identity wire is restricted to contexts in which c occurs
 % only as +c and -c: see the comment after the two wires in Section
 % sec:public-links.
+
+% ===========================================================================
+\subsection{Explicit forms}\label{app:explicit-forms}
+% ===========================================================================
+% Written on 2026-12-12 for the claims of Section sec:explicit-forms.
+
+We prove here the claims of Section~\ref{sec:explicit-forms} about Girard's
+explicit forms transplanted to our calculus. In this subsection we write the
+completion of every execution. Fix a fresh constant $\sy k$, which occurs in
+none of the programmes below and is used only as a term. The
+\emph{catch-alls} on a set of symbols $A$ are the programme
+\[
+  \mathrm{CA}_A := \bigl( [f^s(x), \sy k] \bigr)_{f \in A \setminus \{\sy k\},\
+  s \in \{+, -\}}.
+\]
+Since $f^s(x)$ is complementary to every literal $f^{\bar s}(t)$, every
+literal whose symbol lies in $A$ has a partner in $\mathrm{CA}_A$. The
+\emph{projection} $\mathrm{pr}$ of an execution keeps its classes whose
+resolvent does not contain $\sy k$, and the \emph{explicit form} on $A$ of a
+programme $X$ in which $\sy k$ does not occur is
+$\mathrm{pr}\, \ex{X + \mathrm{CA}_A}^{\sm}_A$, a programme indexed by the
+classes that it keeps.
+
+Let $X$ be a programme in which $\sy k$ does not occur, and $Z$ a programme
+of clauses $[e, \sy k]$, each with a literal $e$ in which $\sy k$ does not
+occur, such as $\mathrm{CA}_A$. A solvable interaction over $X + Z$ has an
+instance of a clause of $Z$ exactly when its resolvent contains $\sy k$. If
+it has one, the term $\sy k$ of that instance is unlinked, and its value is
+$\sy k$. If it has none, its equations do not contain $\sy k$, and neither
+do the values of their principal unifier $\theta$: otherwise, replacing
+$\sy k$ by a fresh variable in the values of $\theta$ would give another
+unifier, since the equations do not contain $\sy k$, and it would not factor
+through $\theta$, since a substitution leaves $\sy k$ in place. Its
+resolvent then does not contain $\sy k$, since the items of $X$ do not. In
+particular, $\sy k$ occurs in no execution of a programme in which it does
+not occur.
+
+\begin{proposition}[Explicit forms]\label{prop:explicit-forms}
+Let $P$, $Q$ and $X$ be programmes in which $\sy k$ does not occur, and $A$
+and $B$ sets of symbols.
+\begin{enumerate}
+\item \emph{Closed part.} The explicit form of $X$ on $A$ has the classes of
+  $\ex{X}^{\cl}_A$, with the same resolvents:
+  $\mathrm{pr}\, \ex{X + \mathrm{CA}_A}^{\sm}_A \eqc \ex{X}^{\cl}_A$. On all
+  symbols, an admissible solvable interaction is complete for closure exactly
+  when its resolvent has no literal, so $\ex{X}^{\cl}$ consists of the
+  classes of $\ex{X}^{\sm}$ whose resolvent has no literal.
+\item \emph{Staging by symbols.} With explicit forms at each stage,
+  \[
+    \mathrm{pr}\, \exb{\mathrm{pr}\, \ex{P + \mathrm{CA}_A}^{\sm}_A +
+    \mathrm{CA}_B}^{\sm}_B
+    \eqs
+    \mathrm{pr}\, \ex{P + \mathrm{CA}_{A \cup B}}^{\sm}_{A \cup B},
+  \]
+  and $\eqc$ holds under the condition of Theorem~\ref{thm:closure}(3) for
+  staging by symbols.
+\item \emph{Staging by parts.} If no literal of $P$ has partners both in
+  $P$ and in $Q$, that is, under \cond{separated} on all symbols, then
+  \[
+    \mathrm{pr}\, \exb{Q + \ex{P}^{\sm} + \mathrm{CA}_{\Sym}}^{\sm}
+    \eqs
+    \mathrm{pr}\, \ex{Q + P + \mathrm{CA}_{\Sym}}^{\sm}.
+  \]
+\item \emph{Stubs.} Let $\Lambda$ be a set of literals and $g \in B$, and let
+  neither $\sy k$ nor $g$ occur in $X$ or in $\Lambda$. With
+  $\mathrm{CA}_\Lambda := ([e, \sy k])_{e \in \Lambda}$, the executions
+  $\mathrm{pr}\, \ex{X + \mathrm{CA}_\Lambda}^{\sm}_B$ and
+  $\ex{X + \Stub(\Lambda)}^{\sm}_B$ have the same classes and resolvents:
+  those of the interactions over $X$, admissible on $B$ and solvable, that
+  link every occurrence of a literal whose symbol lies in $B$ and that has a
+  partner in $X$ or in $\Lambda$.
+\end{enumerate}
+\end{proposition}
+% status: by hand, proof below (2026-12-12). Not in Lean; item (2) uses
+% Theorem thm:closure (C2), item (3) Lemmas lem:expansion and
+% lem:contraction (F36), and item (4) Theorem thm:stubs and Proposition
+% prop:embedding.
+
+\begin{proof}
+The proof is by hand.
+
+(1) Over $X + \mathrm{CA}_A$, every literal whose symbol lies in $A$ has a
+partner, so structural maximality on $A$ requires exactly the literals that
+closure on $A$ requires. By the remark above, the classes that $\mathrm{pr}$
+keeps are those with no instance of a catch-all: the classes of the
+interactions over $X$ that are admissible on $A$, solvable, and link every
+occurrence of a literal whose symbol lies in $A$. These are the classes of
+$\Acc^{\cl}_A(X)$, since isomorphisms keep indices, and choosing for
+$\ex{X}^{\cl}_A$ the representatives that the explicit form fixes gives the
+same resolvents. On all symbols, closure requires every literal, and a
+substitution keeps the sign and the symbol of a literal and never turns a
+term into one; so an admissible solvable interaction links every literal
+exactly when its resolvent has no literal. As
+$\Acc^{\cl}(X) \subseteq \Acc^{\sm}(X)$, the last claim follows.
+
+(2) By~(1), we may take the explicit form of $P$ on $A$ to be
+$\ex{P}^{\cl}_A$, in which $\sy k$ does not occur. Applying~(1) to
+$X := \ex{P}^{\cl}_A$ on $B$, and to $X := P$ on $A \cup B$, the two sides
+are $\eqc$ to $\exb{\ex{P}^{\cl}_A}^{\cl}_B$ and to $\ex{P}^{\cl}_{A \cup B}$,
+which Theorem~\ref{thm:closure}(1) compares on sets, and
+Theorem~\ref{thm:closure}(3) on counts under its condition.
+
+(3) The constant $\sy k$ does not occur in $\ex{P}^{\sm}$, so by~(1) the two
+sides are $\eqc$ to $\exb{Q + \ex{P}^{\sm}}^{\cl}$ and to $\ex{Q + P}^{\cl}$.
+Let $\varepsilon \in \Acc^{\cl}(Q + \ex{P}^{\sm})$. By
+Lemma~\ref{lem:expansion}(1), with all symbols in both stages,
+$\exp(\varepsilon)$ is an admissible solvable interaction over $Q + P$ whose
+resolvent is a variant of that of $\varepsilon$, and so has no literal; by
+the second claim of~(1), $\exp(\varepsilon) \in \Acc^{\cl}(Q + P)$.
+Conversely, let $\delta \in \Acc^{\cl}(Q + P)$, so that
+$\delta \in \Acc^{\sm}(Q + P)$. By Lemma~\ref{lem:contraction}, which uses
+\cond{separated}, $\con(\delta)$ is accepted over $Q + \ex{P}^{\sm}$, with a
+resolvent that is a variant of that of $\delta$, and so has no literal; by
+the second claim of~(1), $\con(\delta) \in \Acc^{\cl}(Q + \ex{P}^{\sm})$. So
+the two executions under closure have the same resolvents, up to variants.
+
+(4) The literals of $\mathrm{CA}_\Lambda$ are the elements of $\Lambda$, and
+$\sy k$ occurs only in its clauses. As in~(1), the classes that $\mathrm{pr}$
+keeps are those of the interactions over $X$, admissible on $B$ and solvable,
+that link every occurrence of a literal whose symbol lies in $B$ and that has
+a partner in $X + \mathrm{CA}_\Lambda$, that is, in $X$ or in $\Lambda$. On
+the other side, read $X$ as an enriched object by its embedding,
+$X = (L, \emptyset)$, and let $Y := (L, \Lambda)$. By
+Theorem~\ref{thm:stubs}, with $Y$ in place of its $X$, $W := 0$ and the same
+$B$, the accepted interactions over $(L, \emptyset) + \Stub(\Lambda)$ are the
+interactions over $X$, admissible on $B$, solvable and complete relative to
+$\ob(Y)$, the items of $X$ together with $\Lambda$, with the same residuals.
+A term is complementary to nothing, so completeness relative to $\ob(Y)$ is
+the condition above. Finally, $(L, \emptyset) + \Stub(\Lambda)$ is the
+embedding of the programme $X + \Stub(\Lambda)$, so by
+Proposition~\ref{prop:embedding} its classes and resolvents are those of
+$\ex{X + \Stub(\Lambda)}^{\sm}_B$.
+\end{proof}
+
+So stubs are catch-alls restricted to the literals of $\Lambda$, with the
+projection replaced by structural maximality, which keeps every stub out of
+every class. On counts, staging by parts can still differ:
+Example~\ref{ex:symmetry} satisfies \cond{separated}, and none of its
+resolvents has a literal, so by~(1) the two sides of~(3) have the classes and
+resolvents of its staged and direct executions, which differ on counts.
 
 % ===========================================================================
 \section{Lean declarations}\label{app:lean}
