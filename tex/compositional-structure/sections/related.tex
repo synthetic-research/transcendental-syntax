@@ -1,0 +1,758 @@
+% ===========================================================================
+\section{Related work}\label{sec:related}
+% ===========================================================================
+% Drawn from the survey of the literature described below.
+% Quotations are taken from the text files of the sources where we have
+% them (ES2022, the thesis, Girard's TS I and II, Maestracci--Seiller
+% 2026, Maestracci's thesis); other sources are paraphrased from the
+% survey, which marks what it read in full, read in part, or saw as an
+% abstract only.
+
+This section rests on a survey of the literature made for this paper. It
+covered the stellar sources (ES2020, ES2022, Eng's thesis and his other
+papers and prototypes, Girard's \emph{Transcendental Syntax} series), the
+works citing ES2020 or ES2022 that OpenAlex, Semantic Scholar or our reading
+turned up, the neighbouring work on interaction graphs and linear
+realisability, and a selection of work on compositional semantics
+elsewhere; we looked for Eng's papers on arXiv and HAL. When we say that
+something was not found, we mean that it was not found in these sources;
+this is not a proof of novelty. The bibliography marks the works that we
+know only from their abstracts or from a restatement.
+
+When we report a source, we keep its words, translated as in the
+introduction; Appendix~\ref{app:correspondence} states the correspondence.
+Formulas quoted from a source keep its notation; the others are in ours.
+
+\subsection{Stellar resolution and its compositional statements}
+
+The compositional statements of Appendix~\ref{app:sources} come with their
+own diagnosis, which Appendix~\ref{app:sources} quotes: ES2022 and the thesis
+both identify competition and consumption between two parties, and ES2022
+compares the problem with ``the idea of mutual exclusion in concurrent
+programming'' \cite[p.~27]{EngSeiller2022}. The failures they exhibit are
+presented as unrestricted ones, which motivate their premises (ES2022
+Figures~20 and~32, and the thesis's Figures~64.1 and~69.2). Yet Figure~32
+meets the premise of ES2022's Theorem~5.20 as Definition~3.15 prints it, an
+intersection over all pairs of constellations \cite[p.~28]{EngSeiller2022},
+since its second and third constellations share no variable; the proof of
+Theorem~5.20 reads the premise as ``no variable is shared by the three
+constellations'' \cite[p.~50]{EngSeiller2022}, which Figure~32 does not meet.
+% status: by hand, checked on 2026-12-09, from ES2022 p. 28 (the n-ary
+% notation is the intersection over all pairs i, j) and p. 50 (Figure 32:
+% [X, +c(X)], [-c(l.X)], [-c(r.X)]; the last two have no edge between
+% them), prompted by the fidelity audit.
+The thesis is
+also aware that the trefoil property depends on these statements: ``This
+trefoil property is often the consequence of associativity of binary
+execution which itself comes from confluence. Both only hold under some
+conditions as explained above'' \cite[\S65.4, p.~304]{Eng2023}. What we did
+not find in the sources searched is listed at the end of
+Appendix~\ref{app:sources}: drop-out and instantiation as separate routes,
+the failure of confluence at
+$\Phi' = \emptyset$ in ES2022's notation, % sources' notation
+the effect on multiplicities, and the observation that a three-way premise
+is vacuous when one party is inert. ES2020 states associativity under a
+premise on locations \cite[Thm.~68]{EngSeiller2020}; we have not checked
+whether our witnesses meet that premise.
+% The survey records an unchecked reading that triple A meets ES2020
+% Thm 68's premise; it asks for a check before the paper cites it, so the
+% paper makes no claim about ES2020 Thm 68.
+
+Eng's thesis is the most complete account of stellar resolution, and the
+source of two of our choices: it builds ray-injectivity, our disjoint links,
+into its diagrams, and counts classes (Section~\ref{sec:calculus}). It also
+describes an implementation: ``I tried to implement it in Haskell''
+\cite[\S51.1, p.~251]{Eng2023}.
+
+Maestracci's thesis \cite{Maestracci2025} studies ``the star model, defined
+in Eng's thesis'', and gives ``a new version of this model, correcting and
+refining essential definitions and properties, some of which, although
+present in Eng's thesis, were problematic'' \cite[Abstract]{Maestracci2025}.
+Its Chapter~4, which it describes as based on a joint article with Eng and
+Seiller, keeps colours as static locations, apart from the terms
+\cite[pp.~114--115]{Maestracci2025}. Its diagrams record which ray each link
+uses, as our interactions do (``the need for injections $\delta_v$ for all
+vertices $v$ of a diagram'' \cite[p.~139]{Maestracci2025}), and its execution
+is a multiset \cite[p.~130]{Maestracci2025}. Its saturation is our closure
+(Section~\ref{sec:completion}), not ES2022's: a diagram is saturated for a
+set $C$ of colours when none of its free rays % sources' notation
+has a colour in $C$, % sources' notation
+whether or not that ray has a partner \cite[p.~126 and Def.~431,
+p.~128]{Maestracci2025}. So $[\sy c^+(\sy a)] + [\sy c^-(\sy b)]$, whose two
+literals are not complementary, executes to no clause there, as under
+closure, and to both clauses under structural maximality
+(Definition~\ref{def:completion}); with all symbols selected, the
+interactions kept there are those whose resolvents have no literal, as in
+Girard's normal forms (Section~\ref{sec:explicit-forms}). For this execution
+the thesis states staging by symbols and staging by parts
+\cite[Def.~469, p.~141, and pp.~142--143]{Maestracci2025}; as its
+executions are multisets, the two laws say, in our notation,
+\begin{leftdisplay}
+&\exb{\ex{P}^{\cl}_A}^{\cl}_B \eqc \ex{P}^{\cl}_{A \cup B}
+  && \text{for disjoint } A \text{ and } B,\\
+&\exb{\ex{P}^{\cl}_A + Q}^{\cl}_B \eqc \ex{P + Q}^{\cl}_B
+  && \text{for } A \subseteq B, \text{ when no edge of colour in } A\\
+& && \text{of the dependency graph joins } P \text{ and } Q.
+\end{leftdisplay}
+Its proofs establish both laws for sets of resolvents, with no premise such
+as our \cond{keeps partners in resolvents}
+(Proposition~\ref{prop:symbols}). In Lean, the first law holds on sets of
+resolvents for any two sets of symbols, disjoint or not, and the second when
+no literal of $Q$ has a symbol in $A$ (\cond{private}), a premise stronger
+than his (Section~\ref{sec:closure}, \leanref{C2}).
+
+Its Figure~4.8, whose first example has the stars of ES2022's Figure~32,
+shows why the premise of the second law is needed: ``stars from two distinct
+constellations want to access the same ray'' \cite[p.~140]{Maestracci2025},
+which is the competition and consumption of Section~\ref{sec:mechanisms}.
+Counting classes, as its multisets do, both laws fail, by witness symmetry,
+which closure does not remove. The clauses of Example~\ref{ex:symmetry},
+taken as one programme, give the resolvent $[\sy a, \sy d]$ twice when
+executed on $\{\sy b\}$ and then on $\{\sy e\}$, and once when executed on
+$\{\sy e\}$ and then on $\{\sy b\}$, or on both symbols at once. With the
+programmes $P$ and $Q$ of that example, $A = \{\sy b\}$ and
+$B = \{\sy b, \sy e\}$, they meet the premise of the second law, whose two
+sides give $[\sy a, \sy d]$ twice and once. These counts are the same under
+closure and under structural maximality. Lean proves those of the second law
+under both completions (\leanref{F15}, \leanref{C5}), and, for the first
+law, the same failure on another programme, whose second stage repeats the
+symbol of the first (\leanref{C5}); the order $\sy e$ then $\sy b$, and the
+identification of our classes with the thesis's multisets, are by hand. The
+step that fails is the claim that contraction and expansion are mutually
+inverse, ``these two processes, reduction and expansion, are dual to one
+another'' \cite[p.~143]{Maestracci2025}. Expansion is onto, under
+\cond{separated}, \cond{keeps partners} and \cond{finds partners} for
+structural maximality (Theorem~\ref{thm:surjection}) and, under closure,
+when the symbols executed first are private (\cond{private}), as they are in
+staging by symbols (\leanref{F37}). But its fibre over a class consists of
+the classes of the reattachments, so it is one-to-one exactly at the staged
+classes where $\rigex$ holds, for instance everywhere under \cond{rigid}
+(Proposition~\ref{prop:split}); the fibres are proved in Lean for both
+completions (\leanref{F39}). So the thesis proves the laws on sets for
+closure; we also study ES2022's saturation, structural maximality, and ask
+when the laws hold, on sets and on counts. We found in its Chapter~4 no
+counterpart of the enriched execution, of hiding adequacy
+(Theorem~\ref{thm:HA}) or of the results of Sections~\ref{sec:rigidity}
+and~\ref{sec:limits}, nor the observations listed as not found at the end
+of Appendix~\ref{app:sources}; its hiding
+(Chapter~5) concerns interaction graphs, like Maestracci and Seiller's in
+Section~\ref{sec:related-ig}. Its Section~4.4.1 shows that an execution that
+builds correct diagrams from the ground up is not confluent, because it may
+not terminate, and cites Girard's invisible stars
+(Section~\ref{sec:explicit-forms}) among the attempts to repair this, of
+which ``none are considered to be completely satisfactory''
+\cite[p.~176]{Maestracci2025}.
+% status: by hand, 2026-12-09, from the text of the author's PDF of the
+% thesis (pp. 114-144 and 175-176 read; Chapter 5 searched for hiding). The
+% free rays of colour in C are defined on p. 126, after Def. 424; staging is
+% the Theorem "Church-Rosser / Confluence" and the union law the Corollary
+% "Partial pre-execution", both on p. 143. Both proofs were checked by hand
+% for the thesis's saturation, on sets of entries. Counting classes, both
+% laws fail (2026-12-09, on rereading pp. 122-125 and 142-143): a diagram
+% chooses a ray index for each edge end (Def. 405, p. 122), diagrams are
+% taken up to the equivalence of Def. 419 (p. 125), which keeps these
+% indices, and execution is the multiset of the correct diagrams (p. 130).
+% For Example ex:symmetry, b then e gives [a, d] from the two cappings of
+% [+e, +e]; e then b gives it from the one 2-cycle of [+b, -b, a] and
+% [+b, -b, d]; both at once give it from the one capped 2-cycle. If
+% equivalences could permute equal rays of a star, which Def. 419 does not
+% allow, the entry [a, a, d, d] would fail the other way: one staged class
+% against two at once (the two necklaces aadd and adad).
+% Figure 4.8 prints values computed with
+% ES2022's saturation: it keeps [-c(r.X)], whose c-ray is unlinked. Under
+% Def. 431, (a) gives [l.X] staged against [l.X] + [r.X] at once, and (b)
+% [X, a] against [X, a] + [X, b], so both remain counterexamples.
+% Lean, at 2b4c9b5d: the laws under closure are C2
+% (Staging.sameResolvents_twoStages_closed, Staging.sameResolvents_closed
+% under Staging.Private; the scope audit rates the first more general and
+% the second narrower than the thesis's laws). The counts of the second law
+% are C5 (Examples.WitnessSymmetry.direct_closed and staged_closed: one class
+% against two, with {b} then {b, e}); for the first law, C5's
+% Examples.WitnessSymmetryBySymbols has {b} then {a, b} on another
+% programme. Expansion onto: F37; fibres: F39 (expandClosed_eq_iff and
+% expandClosed_injectiveAt_iff need only A included in C). The scope audit's
+% finding that "Section 7.1" says too little about the fibres refers to
+% this paragraph, Section 7.1 in the paper at 347cc8c3.
+% The thesis writes the two laws with its own symbols for execution and
+% union, the second "up to reordering of indices" (p. 143); they are
+% restated here in our notation, with its sets of colours C and D as A
+% and B and its constellations Phi and Phi' as P and Q, and its equality
+% of multisets read as the same counts.
+
+\subsection{Girard's explicit forms}\label{sec:explicit-forms}
+
+A precedent for hiding (Section~\ref{sec:hiding-section}) is inside
+transcendental syntax itself. Girard observes that normalising a
+constellation colour by colour can terminate where normalising it at once
+does not, because of stars of arity greater than two, and proposes a repair:
+``If the additional stars [\ldots] are systematically added to coloured
+stars, the normal forms thus obtained, the explicit forms, enjoy a full
+Church-Rosser property. Usual normal forms are just what remains of explicit
+forms when we remove all stars making use of the extra symbols gr, mg,
+\ldots'' \cite[p.~9]{Girard2017TS1}. The compositionality of cut is then to
+follow: ``From this, it will be possible to show the compositionality of
+cut'' \cite[p.~13]{Girard2017TS1}. The second paper calls the repair
+``technically correct'' but ``a sort of minor unknitting
+constat/performance'', and goes on ``as if Church-Rosser were completely
+unproblematic. This is slightly incorrect'' \cite[p.~8]{Girard2016TS2};
+among its open questions, ``Church-Rosser remains slightly awkward''
+\cite[p.~13]{Girard2016TS2}. We did not find a proof of the
+compositionality of cut in the four papers on transcendental syntax. In June
+2024 Girard replaced the repair (``Ce qui suit remplace le bricolage peu
+satisfaisant de [1]'', where [1] is TS~I) by \emph{invisible stars}. A normal
+form keeps the residual stars of correct diagrams, including those that
+still carry the colours being eliminated; removing the rays of those colours
+leaves an invisible star, as does a diagram that uses invisible stars; and
+only the stars maximal for inclusion are retained. Girard states that this is
+``exactement ce qu'il manquait pour obtenir Church-Rosser'', and that the
+proof that a normal form is a constellation can be adapted, ``mais je n'ai
+pas v\'erifi\'e les d\'etails'' \cite[p.~7]{Girard2024Wo}. The Eng--Seiller
+papers and the thesis do not mention explicit forms.
+% The extra stars are printed with coloured variables, which the text
+% extraction loses; we elide them ("[...]") rather than restore colours.
+
+The comparison depends on the observable. Girard's normal form is ``the
+(finite) set of its uncoloured residual stars'' \cite[p.~8]{Girard2017TS1}:
+it keeps only diagrams with no free coloured ray. ES2022's execution keeps
+saturated diagrams, which may expose coloured rays with no partner.
+Transplanted to the calculus of Section~\ref{sec:calculus}, with catch-all
+clauses for every symbol, explicit forms make every literal required, so
+that their projection keeps exactly the classes with no unlinked literal,
+the \emph{closed part} of execution, which is closure on all symbols
+(Definition~\ref{def:completion}). It is closed for literals only: Girard's
+closed diagrams have no free ray at all, and his strong normalisation
+excludes correct ones \cite[p.~8]{Girard2017TS1}. Staging by symbols and
+staging by parts then agree on this closed part, the latter under
+\cond{separated} alone when the first stage is executed under structural
+maximality and the catch-alls are added to its output. So explicit forms are
+a compositional reconstruction of the closed normal form of TS~I, not of
+ES2022's execution, and the stubs of Section~\ref{sec:representations} are
+catch-all clauses restricted to the module's own literals, with the deletion
+done by structural maximality itself (Proposition~\ref{prop:explicit-forms}).
+The agreements above are on sets of resolvents. On counts, staging by
+symbols needs the condition of Theorem~\ref{thm:closure}(3), and staging by
+parts can still differ by witness symmetry: Example~\ref{ex:symmetry}
+satisfies \cond{separated}, and none of its resolvents has a literal.
+% status: by hand, Proposition prop:explicit-forms (Appendix
+% app:explicit-forms, 2026-12-12); its item (2) rests on Theorem
+% thm:closure (Lean, C2). Under closure at both stages, staging by parts
+% needs privacy instead (Section sec:closure, stranding).
+On the triples of Section~\ref{sec:mechanisms}, explicit forms with the
+first stage under structural maximality keep the closed parts of the
+executions (Proposition~\ref{prop:explicit-forms}(1)). In the triple
+$\mathcal{B}$, the right staging gives $[\sy e^-] + G$ and the direct
+execution $G$ (Example~\ref{ex:eligibility}(2)), and the left staging gives
+$G$ too, since $\ex{[\sy e^-] + K} = 0$: $K$ lies in no class
+(Lemma~\ref{lem:stuck}), and $\sy e^-$ is required and has its only partner
+in $K$. Every resolvent there has a literal, so the three closed parts are
+empty: explicit forms agree there but lose $G$. In the triple $\mathcal{A}$,
+whose right staging fails \cond{separated}, the right staging,
+$[\sy c^-] + [\,] + G$, has one closed class, and the left staging and the
+direct execution, $[\,] + [\,] + G$, have two (Example~\ref{ex:tripleA}):
+explicit forms agree there on sets but not on counts.
+% status: by hand, the text above (2026-12-12).
+
+Invisible stars and hiding repair different defects
+(Table~\ref{tab:invisible}). By Girard's account, his three ways of
+eliminating two pairs of colours, at once or either pair first, agree on
+normal forms but not on strong normalisation \cite[pp.~6--7]{Girard2024Wo}.
+The star $\lb x, x, x\rb$, % sources' notation
+coloured blue, yellow and green, normalises to
+$\emptyset$ if green and magenta go first, % sources' notation
+but diverges if blue and yellow go first \cite[p.~7]{Girard2024Wo} or if
+all colours go at once \cite[p.~9]{Girard2017TS1}, since its copies chain
+through blue and yellow. With invisible stars, green first leaves
+$\cdot\lb x, x\rb$ \cite[p.~7]{Girard2024Wo}, % sources' notation
+whose copies chain in turn, so all three ways diverge. Our execution needs
+no finiteness: read as the clause $[\sy p^+(x), \sy p^-(x), \sy q^+(x)]$,
+with blue, yellow and green as $\sy p^+$, $\sy p^-$ and $\sy q^+$, the
+clause has as classes, in every order, its cycles of $k \ge 1$ instances
+under structural maximality, and none under closure, which requires
+$\sy q^+(x)$.
+% status: quoted: the three ways and their agreement on normal forms only
+% (Wo pp. 6-7, TS I p. 9); the star under green first and blue first (Wo
+% p. 7) and at once (TS I p. 9); the invisible star left by green first (Wo
+% p. 7). The colours of the star: computed from the page image of Wo p. 7,
+% checked by eye. That the copies chain, that all three ways diverge with
+% invisible stars, and our classes C_k: by hand (for C_k, as in the first
+% stage of the proof after Example ex:symmetry, the equations x_v = x_{v+1}
+% of a cycle being solvable). That closure has no class, in every order: by
+% hand, for this rewrite (+q(X) has no partner, and closure requires it).
+
+Of our witnesses that staging changes an execution, or the verdict of a
+test, under structural maximality, in Sections~\ref{sec:loss}
+to~\ref{sec:hiding-section} and Appendix~\ref{app:sources}, three meet his
+restrictions: the instantiation example (Example~\ref{ex:eligibility}(3),
+which recurs in Table~\ref{tab:irredundance}, in Example~\ref{ex:enriched}(1)
+and in Table~\ref{tab:audit}), the witness of instantiation for staging by
+symbols (Appendix~\ref{app:sources}), which is
+$P_{\mathrm{I}} + [\sy c^-(\sy 1)]$ of Proposition~\ref{prop:variables}, and
+the witness $[\sy c^+(x), \sy d(x)] + [\sy c^-(\sy a)]$ against $0$ for
+$\perp^R$ (Table~\ref{tab:audit}). In each, no two items have a common
+instance once renamed apart, the items of each clause have the same
+variables, and the admissible solvable interactions are trees, finitely many
+up to isomorphism, each with an unlinked occurrence. Each of the other
+witnesses has, in his terms, two rays that are not disjoint, a closed correct
+diagram, or infinitely many correct diagrams \cite[pp.~5--6]{Girard2024Wo}:
+for instance, the two clauses $[\sy c^-]$ of $\mathcal{A}$, the two literals
+$\sy c^+$ of $K$, the literals $\sy e^+(x)$ and $\sy e^+(\sy b)$ in the row
+of Table~\ref{tab:irredundance} where only \cond{keeps partners} fails, the
+closed interaction $[\sy e^-(\sy a)] \lk{\sy e} [\sy c^-(x), \sy e^+(x)]
+\lk{\sy c} [\sy c^+(\sy a)]$ in the row where only \cond{finds partners}
+fails, and the chains of copies of $[\sy b^+, \sy b^-, \sy e^+]$ in
+Example~\ref{ex:symmetry}, solvable at every length.
+
+Under structural maximality, drop-out survives the restrictions: executing
+$\{\sy c, \sy d\}$ first in
+\[
+  [\sy c^+(x), \sy d^+(x), \sy e^+(x)] + [\sy c^-(\sy a)] + [\sy d^-(\sy b)]
+  + [\sy e^-(y), \sy n(y)],
+\]
+where $\sy n(y)$ is a term, leaves $[\sy e^-(y), \sy n(y)]$, while executing
+everything gives no class. In the first stage, $\sy c^+(x)$ and $\sy d^+(x)$
+are required, and linking both needs $x \mapsto \sy a$ and $x \mapsto \sy b$,
+while $[\sy c^-(\sy a)]$ and $[\sy d^-(\sy b)]$ have their only partners in
+the first clause; at once, $\sy e^-(y)$ is required too, and its only partner
+is in the first clause. This programme meets the restrictions as well. In it
+and in the two instantiation witnesses, staging changes only resolvents with
+a literal, which his normal forms discard \cite[p.~8]{Girard2017TS1}, and his
+three ways, read with groups of symbols in place of his two pairs of colours,
+agree, with or without invisible stars: with the groups $\{\sy c, \sy d\}$
+and $\{\sy e\}$, $\{\sy c\}$ and $\{\sy e\}$, and $\{\sy b, \sy c\}$ and
+$\{\sy a\}$, they give $\emptyset$, $\{[\sy d]\}$ and $\emptyset$. Every
+invisible star that they would leave has at most one item, so he discards it
+\cite[p.~7]{Girard2024Wo}, except in the drop-out programme with $\sy e$
+first, where the first clause alone leaves the invisible star of
+$[\sy c^+(x), \sy d^+(x)]$; it lies inside the visible star
+$[\sy c^+(x), \sy d^+(x), \sy n(x)]$, so it is not retained. Hiding keeps
+such a literal instead: hiding $\sy c$ in Example~\ref{ex:eligibility}(3)
+keeps $\sy e^+(x)$ as the label of the value $\sy e^+(\sy a)$
+(Example~\ref{ex:enriched}(1)). In the witness for $\perp^R$, staging changes
+no resolvent, only the roots. Competition cannot occur in staging by symbols,
+since each literal has one symbol (Section~\ref{sec:symbols}); staging by
+symbols is how Girard means to obtain the compositionality of cut
+\cite[pp.~12--13]{Girard2017TS1}, and hiding neutralises competition by
+symbols too. As his normal forms are sets, and strong normalisation excludes
+our solvable cycles, since a solvable cycle unrolls into chains of every
+length, each solved by copies of the unifier of the cycle, while trees are
+rigid (Lemma~\ref{lem:rigidity}), witness symmetry cannot arise for him. We
+compare definitions and prove none of his claims.
+% status: quoted: the restrictions (Wo pp. 5-6: stars of pairwise disjoint
+% rays with the same variables, constellations of pairwise disjoint rays,
+% diagrams that are trees, finitely many correct diagrams, non-empty
+% residuals), invisible stars and the retention of maximal stars (Wo p. 7),
+% the normal form as the uncoloured residual stars (TS I p. 8), the
+% compositionality of cut from the three options (TS I pp. 12-13). By hand,
+% in the text (2026-12-12): the census of the witnesses of Sections
+% sec:loss to sec:hiding-section and Appendix app:sources, with
+% disjointness read over the whole programme; the drop-out example; the
+% normal forms of the three ways on the three programmes, with and without
+% invisible stars, with groups of symbols in place of pairs of colours; and
+% that strong normalisation excludes solvable cycles.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}X%
+  >{\raggedright\arraybackslash}X@{}}
+\toprule
+& Invisible stars & Enriched execution \\
+\midrule
+Kept & for each correct diagram whose residual has eliminated rays, the rest
+  of that residual, as an invisible star if at least two rays remain & for
+  each class, its residual with values and labels; the support keeps the
+  literals of clauses that drop out \\
+\addlinespace
+Role & partners: invisible stars enter diagrams and make their residuals
+  invisible & obligations: labels and obligations decide links and
+  completeness, values decide equations \\
+\addlinespace
+Selection & the residuals of all correct diagrams, then those maximal for
+  inclusion & the accepted interactions \\
+\addlinespace
+Domain & finite sets; pairwise disjoint rays, relaxed for invisible stars;
+  one set of variables per star; trees, finitely many correct and none
+  closed & programmes indexed by any set; loops, parallel links and cycles;
+  no finiteness \\
+\addlinespace
+Law & the three ways agree (Church--Rosser), with the compositionality of
+  cut to follow & hiding adequacy to contexts free of the hidden symbols,
+  and the algebra of hiding \\
+\addlinespace
+Multiplicities & none: constellations and normal forms are sets & sets of
+  resolvents, and counts under rigidity \\
+\bottomrule
+\end{tabularx}
+\caption{Invisible stars \cite[pp.~5--7]{Girard2024Wo} and the enriched
+execution $P \hide H$ of Section~\ref{sec:hiding-section}.}
+\label{tab:invisible}
+\end{table}
+% status: Girard's column quoted or paraphrased from Wo pp. 5-7 and TS I
+% pp. 7-8 and 13; ours from Definitions def:clauses, def:interaction,
+% def:enriched and def:enriched-execution, the introduction of Section
+% sec:hiding-section, and Theorems thm:HA and thm:algebra.
+% The old entry read "countable families of stars of objective rays".
+% "Indexed by any set" follows Section sec:terms and Definition
+% def:enriched, and Lean's EnrichedObject, indexed by any type with any set
+% of literals as support.
+% Change C2: the enriched execution of a module P with private symbols H
+% is P \hide H (after Definition def:hiding); its support is the set of
+% items of P, those of clauses that drop out included, so the column's
+% entries still hold.
+
+\subsection{Interaction graphs and linear realisability}\label{sec:related-ig}
+
+ES2022 points to Seiller's interaction graphs for the restriction it needs
+(Appendix~\ref{app:sources}). There, execution is associative for three
+graphs whose sets of vertices have no common element \cite{Seiller2012IGM};
+in the formulation of Maestracci and Seiller, ``Given three graphs $G$, $H$,
+$J$ with $V_G \cap V_H \cap V_J = \emptyset$, then $G :: (H :: J) = (G :: H)
+:: J$'' \cite[Thm.~2.5, p.~3]{MaestracciSeiller2026}. Seiller notes that the
+assumption comes from the locativity of the framework, and that composition
+up to delocation gives a genuine associativity \cite{Seiller2012IGM}.
+Maestracci and Seiller later present the associativity of execution and the
+trefoil property of interaction graphs as projections of a single
+higher-dimensional associativity \cite{MaestracciSeiller2023}. In
+interaction graphs, paths consume nothing, and a three-way premise suffices.
+Remark~\ref{rem:inert} shows that no premise of that kind suffices for our
+execution, as the triple $\mathcal{A}'$, whose third party is empty, fails
+associativity on counts; it does so under closure as well (\leanref{C1}).
+Seiller's habilitation has the closest precedent we found in this family
+for keeping what execution discards. When execution is restricted to
+paths that use no edge twice, the naive approach fails the adjunction:
+``One therefore has to bookkeep some information to avoid using twice an
+edge once execution is performed'', and a symmetric relation on edges,
+which execution carries along, does so. For
+paths that visit no vertex twice, ``the mismatch comes from the fact that
+execution forgets about some information'', and a coherence relation repairs
+it again \cite[\S10.4, pp.~186--187]{Seiller2024HDR}.
+% The IG statements are paraphrased from the survey, which read IG-M
+% (Prop 12, and p. 8 on delocation). The fidelity audit (2026-12-09) found
+% that in IG-A arXiv v5 Theorem 24 is the trefoil property and Corollary 40
+% the homothety lemma, so it is ES2022's "[99, Theorem 40]" for the trefoil
+% property (p. 50) that does not match; the APAL numbering is unchecked.
+% Remark rem:inert rests on the triple A', whose third party is empty. Under
+% closure, C1's Examples.Competition.OnCounts.closed_not_sameCounts gives
+% four classes for the union against two for the right bracketing, and
+% Examples.Competition.OnCounts.closed_bracketings_differ, in the same module
+% but not in the results map, compares the two bracketings (four against
+% two). The left bracketing has the counts of the union by Corollary
+% cor:exposed, which holds for both completions.
+
+Several abstract frameworks for linear realisability take an associative
+execution as an axiom: Seiller's habilitation
+\cite[Def.~10.1.1]{Seiller2024HDR}, Lucquin, Pellissier and Seiller
+\cite[Def.~10]{LucquinPellissierSeiller2026}, and Gastaldi, Jarvis, Seiller
+and Terilla \cite[Def.~11]{GastaldiJarvisSeillerTerilla2026}. The
+habilitation \cite[Ch.~10]{Seiller2024HDR} and the paper of Lucquin,
+Pellissier and Seiller \cite{LucquinPellissierSeiller2026} list
+transcendental syntax among their examples. Our
+results qualify that use: on the calculus of Section~\ref{sec:calculus},
+execution is associative on the stagings that meet conditions such as
+those of Sections~\ref{sec:closure} and~\ref{sec:maximality}, not in
+general, under either completion (\leanref{F10}, \leanref{C1}).
+% The fidelity audit (2026-12-09) checked these against the PDFs in the
+% survey's folders: the habilitation's Def 10.1.1 (p. 175) and Ch. 10
+% (p. 191), LPS Def 10 and p. 3, GJST Def 11 (v1 and v2).
+
+Maestracci and Seiller decompose execution in interaction graphs into three
+steps: ``Gluing composes programs without loss of information, saturation
+computes the information represented by the space, and finally hiding
+removes partial computations'' \cite[p.~1]{MaestracciSeiller2026}. They name
+the middle step after our setting, ``saturation, as it is a similar
+phenomenon to the computation of saturated diagrams in [9]''
+\cite[p.~6]{MaestracciSeiller2026}, where [9] is Eng's thesis, and they
+recover data lost by composition with wagers: ``By adjoining one to every
+program, one can get back the missing information''
+\cite[p.~7]{MaestracciSeiller2026}, before asking: ``But why lose and then
+recover the data?'' \cite[p.~8]{MaestracciSeiller2026}. We take this as an
+analogy for hiding (Section~\ref{sec:hiding-section}), which also enriches,
+composes and then projects. Their hiding is not ours: after saturation it
+keeps only the paths whose ends lie on the boundary, a step ``only necessary
+if one wants a denotational semantics'' \cite[p.~10]{MaestracciSeiller2026},
+whereas $X \hide A$ executes the symbols of $A$. If anything, $X \hide A$ is
+closer to their whole execution, saturation followed by hiding
+\cite[Def.~5.22, p.~14]{MaestracciSeiller2026}, applied to a set of symbols,
+with labels and support kept. The difference is structural: their paths
+consume nothing, so the saturation of a glued object is generated by the
+saturations of its parts, whereas ES2022's saturation, our structural
+maximality, is maximality, which consumption, drop-out and instantiation
+make non-monotone under union.
+
+\subsection{Compositional semantics elsewhere}
+
+The same pattern, an observable that is not compositional and an enriched
+object that repairs it, appears in other settings. We cite these as
+analogies; we prove nothing about them.
+\begin{itemize}
+\item \emph{Partial deduction.} Pre-executing part of a logic program is
+  correct, goal by goal, under a closedness condition and an independence
+  condition \cite{LloydShepherdson1991}, as restated by Leuschel and
+  Bruynooghe \cite{LeuschelBruynooghe2002}: without closedness a call can
+  lose the clauses that served it, as \cond{in pieces} and
+  \cond{finds partners} prevent here, and without independence a call can
+  be served from two specialised sources, as \cond{separated} prevents.
+  Compositional semantics of logic programs under union
+  \cite{GaifmanShapiro1989,BossiGabbrielliLeviMeo1994} keep open programs or
+  sets of clauses as denotations; in Etalle and Gabbrielli's restatement, the
+  resultants whose remaining calls are all to open predicates
+  \cite[pp.~6--7]{EtalleGabbrielli1995}. Etalle and Gabbrielli's
+  transformations of modules give the same answers as the original module in
+  every union with a module that shares only open predicates
+  \cite[Thm.~5.4]{EtalleGabbrielli1995}, the shape of Theorem~\ref{thm:HA} on
+  sets and of Proposition~\ref{prop:H}. The transformations never unfold a
+  call to an open predicate, and their examples show why: when the module
+  does not define the predicate, unfolding deletes the clause, and
+  constraining the call by the module's own answers is refuted by a module
+  that defines the predicate otherwise
+  \cite[pp.~16--17]{EtalleGabbrielli1995}. The two examples are analogues of
+  drop-out and of instantiation, and the condition is an analogue of
+  Theorem~\ref{thm:C0}. The resultants semantics keeps an open call next to
+  its resolutions \cite[Ex.~3.11]{EtalleGabbrielli1995}, and we found there
+  no counterpart of Theorems~\ref{thm:C1prime} and~\ref{thm:C1star}.
+\item \emph{CSP.} Hiding makes events invisible without changing the
+  transition system \cite[p.~78]{Roscoe1997}, and its laws have the shape of
+  Theorem~\ref{thm:HA} on sets and of Theorem~\ref{thm:algebra}: hiding
+  distributes over a parallel composition that does not synchronise on the
+  hidden events, and hiding in stages agrees with hiding at once
+  \cite[laws (3.2), (3.3) and (3.8), pp.~79--82]{Roscoe1997}. These laws hold
+  in each of the models of the book's Chapters~8 and~10, as it records
+  \cite[p.~274]{Roscoe1997}. CSP's hiding
+  executes nothing, so it has no counterpart of drop-out, instantiation or
+  rigidity; its known difficulty is divergence, which hiding can introduce
+  \cite[p.~83]{Roscoe1997}. Maximal observables are the closer analogue of
+  structural maximality: a model that records, besides the traces, the
+  traces on which a process can deadlock is not a congruence for parallel
+  composition with synchronisation, and failures, which record what a
+  process can still refuse, repair this \cite[\S8.1,
+  pp.~184--185]{Roscoe1997}. Structural maximality keeps only maximal
+  interactions, and the support of hiding keeps the literals against which
+  an unlinked literal is required, those of clauses that dropped out
+  included. Unlike a refusal set, which depends on the trace, it is one set
+  for the whole object, since structural maximality is decided on the
+  literals of the programme (Fact~\ref{fact:maximality}).
+\item \emph{Open systems.} For open Petri nets, the reachability semantics
+  is only laxly compositional, because a token can cross the boundary back
+  and forth, while the operational semantics composes strictly
+  \cite{BaezMaster2020}.
+\item \emph{Linearity.} In interaction nets each port carries exactly one
+  wire, so distinct redexes are disjoint and reduction is strongly confluent
+  up to renaming \cite{deFalco2010}; linear designs in ludics are separated
+  by their orthogonals, and the separation fails without linearity
+  \cite{BasaldellaTerui2010}. Linearity excludes competition, as do the
+  located linear programmes of the library, in which each literal has at
+  most one partner (\leanref{F30}; Section~\ref{sec:library-relation}). In
+  Girard's geometry of interaction, staged execution needs only nilpotency
+  \cite{Girard1995GoI3}.
+\item \emph{Game semantics.} Composition of strategies is parallel
+  composition followed by hiding, after the trace semantics of CSP
+  \cite[p.~9]{AbramskyJagadeesanMalacaria}. Interaction sequences play the
+  role of interactions, and hiding that of taking resolvents. Associativity
+  rests on a zipping lemma, by which each play of a composite has a unique
+  interaction witness \cite[Lemma~B.7, Prop.~B.8]{CastellanClairambault2024}.
+  With symmetry, congruence relies on a condition on strategies,
+  \emph{thin}, ``without which congruence fails''
+  \cite[p.~24:46]{CastellanClairambault2024}, as counts rely on rigidity
+  here.
+\end{itemize}
+% Readings, from the survey: Leuschel--Bruynooghe, Roscoe (sections 3.3 and
+% 8.1), Baez--Master (sections 1 and 6), de Falco, Basaldella--Terui and
+% Abramsky--Jagadeesan--Malacaria were read in the relevant parts; Lloyd--
+% Shepherdson was not read (cited through Leuschel--Bruynooghe);
+% Gaifman--Shapiro and Bossi et al. were seen as abstracts only; GoI III
+% was read at its Theorem 1 ("transitivity of cut") and Remark 4.
+% The novelty audit of 2026-12-09 added Etalle--Gabbrielli (CWI report
+% pp. 4-7 and 16-18), Roscoe pp. 77-83 and 274 (pages of the revised
+% edition), Castellan--Clairambault pp. 24:39, 24:46 and 24:112, Seiller's
+% habilitation pp. 185-188, Girard's Wo pp. 6-7 and the theses.fr record of
+% Maestracci's thesis; every quotation above was checked against those
+% texts. Not read: Abramsky--Jagadeesan's associativity proof, the
+% published version of Etalle--Gabbrielli. Maestracci's thesis itself, found
+% later on its author's page, was read on 2026-12-09 (see the status
+% comment after its paragraph in the related work).
+% Wo: the survey read the revision of 24 November 2026; a review pointed to
+% a version of 19 June 2024, and the Internet Archive's capture of 22 June
+% 2024 has the same Section 2.1.3, p. 7, except that it cites TS I as [1]
+% where the revision has [3] (checked on 2026-12-09).
+
+\subsection{Mechanisation}\label{sec:mechanisation}
+
+
+We did not find, in the sources searched, a mechanised formalisation of
+stellar resolution. The implementations we found are executable prototypes:
+the program of Eng's thesis \cite[\S51.1]{Eng2023}, and Stellogen
+(\url{https://github.com/engboris/stellogen}), which presents itself as an
+experimental proof of concept.
+% The survey also lists engboris/transcendental-syntax, which its author
+% calls an experiment. Searches paired "stellar resolution" and
+% "transcendental syntax" with Coq/Rocq, Agda, Isabelle and Lean.
+
+Our library \cite{TSRepo} formalises the calculus of
+Section~\ref{sec:calculus} in Lean~4 and depends on nothing beyond Lean
+itself; we cite it at commit \texttt{b95839e9}. Its continuous integration
+builds it with every warning treated as an error, and runs an axiom audit,
+which checks that every declaration depends only on the axioms
+\texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}, and fails
+on \texttt{sorry}. Its unifier, \lean{TotalExecutableUnifier.solve}, returns,
+with no fuel, either a principal unifier with its certificate or a proof that
+there is none. The proofs are classical, and the library computes principal
+unifiers but not executions: an execution is a quotient of the accepted
+interactions, whose representatives are chosen. Its directory
+\texttt{Sources/} states the sources' definitions in their own words, and
+relates ES2022's terms, diagrams and execution to the library's
+(Appendix~\ref{app:correspondence}). Two documents accompany it. Its results
+map (\texttt{docs/results-map.md}) names, for each item F1--F50 and C1--C6 of
+Appendix~\ref{app:lean}, the modules that prove it; its scope audit
+(\texttt{docs/scope-audit.md}) compares each item's Lean statement with the
+statement of an earlier version of this paper, and says whether it is the
+same, more general, narrower, reformulated or new. The results of
+Section~\ref{sec:limits} are not formalised.
+% Claims about the library from README.md and docs/ at 2b4c9b5d, which
+% b95839e9 leaves unchanged apart from the closure rows of docs/: Lean 4
+% (v4.35.0, lean-toolchain), no dependency beyond Lean, lake build --wfail
+% in CI, the axiom audit (.github/scripts/CheckAxioms.lean: propext,
+% Classical.choice, Quot.sound; it fails on sorry, native_decide and any
+% other axiom), TotalExecutableUnifier.solve, Sources/ (README: "relates
+% ES2022's terms, diagrams and execution to the library's"),
+% docs/results-map.md and docs/scope-audit.md (which compares with the
+% paper at 347cc8c3). The scope audit says that results with no Lean
+% counterpart, such as those of its Section 6, now Section sec:limits, are
+% not its entries.
+
+\subsection{Open problems}\label{sec:open}
+% Moved from the old Section 9, "Formal verification and discussion", now
+% dissolved: its paragraphs "Symmetries", "Open problems" and "Beyond this
+% paper", in the library's vocabulary. Its paragraphs "Scope", "An
+% interpretation" and "A law recovered" are in the introduction. Its two
+% tables of statuses are superseded by the status comments, Appendix
+% app:lean and the subsection on mechanisation above. The list of what
+% Lean does not prove follows docs/reconstruction.md, Section 4.5, and
+% docs/scope-audit.md at the library's tree, with the status comments of
+% Sections 2 to 7 and Appendix app:sources; recheck it when those change.
+% The old report that Theorem thm:surjection subsumes the library's results
+% on linear pairs, which was unchecked, is resolved: Lean derives them from
+% Corollary cor:surjection (F30; the remark on located linear programmes in
+% Section sec:library-relation).
+
+\paragraph{Symmetries.}
+Section~\ref{sec:symmetric} and Remark~\ref{rem:counting-obstruction} show
+that counting classes needs data about the symmetries of hidden classes,
+which neither labels nor support provide: a plain programme of the kind
+specified in Proposition~\ref{prop:symmetric} needs a private cycle, and
+hiding in stages loses the rotation of a hidden class
+(Example~\ref{ex:hiding-twice}). Keeping the action of each hidden class's
+automorphisms on its unlinked occurrences repairs the counts for one hiding:
+counted up to the symmetric isomorphisms that this action allows, the
+classes of $X \hide A + W$ are those of $X + W$, with no rigidity hypothesis
+(Theorem~\ref{thm:symmetric-HA}). Hiding again needs objects whose clauses
+carry groups, with symmetric isomorphisms at every stage; we have not
+treated them, so the algebra of hiding on counts without rigidity is not
+proved here (Remark~\ref{rem:symmetric-one-step}). Weights give a different
+count, which hiding keeps with no rigidity hypothesis: each class counts the
+inverse of the number of its automorphisms, and each hidden clause carries
+the weight of its class (Section~\ref{sec:weighted-hiding}). For these
+weighted counts the algebra of hiding holds, congruence for hiding included
+(Corollary~\ref{cor:weighted-algebra}), but they forget the number of
+classes. For the number of classes, without these groups, it is still open
+whether $\cxc{H}$ is a congruence for hiding without rigidity
+(Theorem~\ref{thm:algebra}(ii)).
+% 2026-12-12: the sentences on weights were added with Section
+% sec:weighted-hiding, and those on symmetric isomorphisms, which replace
+% "A reconstruction ... would repair the counts ...; we defer it", with
+% Theorem thm:symmetric-HA, both on the owner's go.
+
+\paragraph{Public links.}
+Question~\ref{q:cycle} asks when an interface compositional on sets of
+resolvents can execute a live public link that lies only on cycles, in
+classes with no unlinked occurrence. Both outcomes occur
+(Section~\ref{sec:public-links}): the identity wire is executed invisibly
+against every context in which its symbol occurs only in the literals
+$\sy c^+$ and $\sy c^-$, and a context separates the swap wire. A natural
+guess, which we have neither made precise nor tested, is that such a link can
+be executed exactly when every path through the module acts on the context's
+terms as a direct link does.
+% The suggestion is the status comment of Question q:cycle, made visible
+% here; it can return to a comment without loss to the question.
+
+\paragraph{Representations.}
+Hiding adequacy shows that labels and support suffice, not that they are
+needed: Theorem~\ref{thm:HA} is not a full-abstraction theorem.
+Section~\ref{sec:limits} shows what plain representations of the kinds it
+specifies need; whether a smaller representation than the enriched execution
+serves every context, and whether objects that no context free of the hidden
+symbols tells apart have isomorphic enriched executions, we have not studied.
+It is also open whether plain contexts confined to narrow ones are as strong
+as enriched ones (Section~\ref{sec:algebra}), and what bound on the number of
+links a plain representation needs, beyond the bound class by class of
+Section~\ref{sec:variables}.
+
+\paragraph{Closure and the sources.}
+The limits of Section~\ref{sec:limits} are proved under structural
+maximality; we have not studied them under closure. ES2020 states
+associativity under a premise on locations \cite[Thm.~68]{EngSeiller2020},
+and we have not checked whether our witnesses meet that premise
+(Section~\ref{sec:related}).
+
+\paragraph{What Lean does not prove.}
+Where a result is stated, the text marks the parts of it that are proved
+by hand; formalising them is open. The main ones are:
+\begin{itemize}
+\item in Section~\ref{sec:calculus}, Corollary~\ref{cor:exposed}, and, in
+  Remark~\ref{rem:finite}, that every class of the loop
+  $[\sy b^+(x), \sy b^-(x)]$ is a cycle;
+\item in Section~\ref{sec:loss}, parts of Example~\ref{ex:symmetry}: the
+  description of its classes, among them that the automorphisms of its
+  cycles are their rotations, its sets of resolvents, and the counts of
+  $[\sy a, \sy a, \sy d]$;
+\item in Section~\ref{sec:closure}, the classification of the losses
+  under closure that follows Theorem~\ref{thm:closure};
+\item in Section~\ref{sec:symbols}, one derivation in the remark on a
+  second programme next to the first stage;
+\item in Section~\ref{sec:hiding-section}, the direction of item~2 of
+  Theorem~\ref{thm:HA} from injectivity over the resolvents with finitely
+  many classes to the same counts, the necessity of rigidity in its
+  item~3, and Remark~\ref{rem:rig-not-necessary}, with the clauses on
+  counts of Corollary~\ref{cor:T7} that rest on them or on the count in
+  the proof of item~2 (otherwise
+  Corollaries~\ref{cor:T7} and~\ref{cor:N2} are one-line instances of
+  Lean theorems, \leanref{F46} and \leanref{F45}); the step from $\aps$
+  and $\apc$ to $\cxs{H}$ and $\cxc{H}$; the criterion of
+  Proposition~\ref{prop:coherence}; the description of the support in
+  item~(iv) of Theorem~\ref{thm:algebra};
+  Proposition~\ref{prop:union} for $P \hide H$ and $Q \hide H'$, which Lean
+  proves for the pruned objects;
+  Proposition~\ref{prop:enrichment-hiding} and Lemmas~\ref{lem:pruning}
+  and~\ref{lem:support-after-hiding}; the computation of the enriched
+  execution in Example~\ref{ex:enriched}, Example~\ref{ex:hiding-twice} and
+  Remark~\ref{rem:counting-obstruction}; and the results on plain
+  programmes and plain contexts in Sections~\ref{sec:representations}
+  to~\ref{sec:algebra}, among them those proved in
+  Appendix~\ref{app:representations};
+\item Section~\ref{sec:limits} as a whole;
+\item in Section~\ref{sec:related}, the readings of other calculi and the
+  computations in them;
+\item in Appendix~\ref{app:sources}, the two claims of the table made by
+  hand, and Remark~\ref{rem:inert} in general.
+\end{itemize}
+% Change C2: Corollaries cor:T7 and cor:N2 are now instances of Theorem
+% thm:HA with X = P and A = H, with Proposition prop:embedding (F46, F45),
+% and no longer use Proposition prop:enrichment-hiding or Lemma
+% lem:pruning; their clauses on counts keep the statuses of the parts of
+% Theorem thm:HA they use, and only Corollary cor:T7 uses parts by hand
+% (the necessity in item 3, and the direction of item 2 in its last
+% sentence). Item (iv) of Theorem thm:algebra is an instance of item (iii),
+% proved in Lean; its description of the support rests on Lemma
+% lem:support-after-hiding, by hand. Proposition prop:union is by hand for
+% P \hide H and Q \hide H', whose supports hold all items; Lean's
+% ofModule_union proves it for the objects pruned to the public literals.
+The readings of the premises marked with a dagger in
+Appendix~\ref{app:sources} are readings of the sources, which no proof in
+Lean replaces. ES2022's Theorem~4.31 is not rebuilt in the library
+(Remark~\ref{rem:mll}).
+
+\paragraph{Beyond this paper.}
+(\emph{Interpretation.}) If types are to emerge from interaction, as
+transcendental syntax proposes, composition is among the structures they
+must inherit, and the results above describe what an execution has to keep
+for that; we do not pursue logical or type-theoretic interpretations here.
+

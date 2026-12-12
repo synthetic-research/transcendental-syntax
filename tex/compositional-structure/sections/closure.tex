@@ -1,0 +1,307 @@
+% ===========================================================================
+\section{Composition under closure}\label{sec:closure}
+% ===========================================================================
+% Written from the closure results C2, C3, C4 and C6 of docs/results-map.md
+% (docs/reconstruction.md, Section 4.2), with the witnesses of C1 in
+% Section sec:loss. Every result of this section is proved in Lean.
+% ===========================================================================
+
+In this section every execution is under closure: $\ex{P}_A$ is
+$\ex{P}^{\cl}_A$, and $\Cl_A$ and $\Acc_A$ are $\Cl^{\cl}_A$ and
+$\Acc^{\cl}_A$; the completion is written only where both appear.
+Closure's requirement depends only on symbols, so lost eligibility cannot
+occur, and staging adds no resolvent (Proposition~\ref{prop:inclusion}).
+What remains is competition and stranding, which \cond{private} excludes,
+and witness symmetry, which \cond{rigid} excludes
+(Section~\ref{sec:mechanisms}). Every result of this section is proved in
+Lean. On sets, the two results of
+Section~\ref{sec:closure-staging} are the two staging laws of Maestracci's
+thesis, whose saturation is our closure, the second under \cond{private} in
+place of his weaker premise (Section~\ref{sec:related}).
+
+\subsection{Staging}\label{sec:closure-staging}
+
+\begin{theorem}[Staging under closure]\label{thm:closure}
+\leavevmode
+\begin{leftdisplay}
+&\textup{(1)} && \exb{\ex{P}_A}_B \eqs \ex{P}_{A \cup B}
+  && \text{by symbols, for every $P$, $A$ and $B$},\\
+&\textup{(2)} && \exb{Q + \ex{P}_A}_B \eqs \ex{Q + P}_B
+  && \text{by parts, if $A \subseteq B$ and \cond{private}},\\
+&\textup{(3)} && \exb{Q + \ex{P}_A}_B \eqc \ex{Q + P}_B
+  && \text{on counts: in (2), if \cond{rigid} holds too},\\
+& && \exb{\ex{P}_A}_B \eqc \ex{P}_{A \cup B}
+  && \text{and in (1), under the condition below}.
+\end{leftdisplay}
+In~(3), the condition for staging by symbols is that every automorphism of
+the representative of a class of $\ex{P}_A$ fixes its unlinked occurrences,
+for each class whose resolvent is the clause of an instance of an
+interaction in $\Acc_B(\ex{P}_A)$.
+\end{theorem}
+% status: Lean Staging.sameResolvents_twoStages_closed (1),
+% Staging.sameResolvents_closed (2), Staging.sameCounts_closed and
+% Staging.sameCounts_twoStages_closed under Staging.RigidSecondStage (3)
+% (C2).
+\begin{leanline}
+\leanref{C2}: (1) \lean{Staging.sameResolvents\_twoStages\_closed};
+(2) \lean{Staging.sameResolvents\_closed}; (3)
+\lean{Staging.sameCounts\_closed}, and
+\lean{Staging.sameCounts\_twoStages\_closed} under
+\lean{Staging.RigidSecondStage}.
+\end{leanline}
+
+\begin{proof}[Outline]
+Expansion maps each staged class to a direct class with a variant
+resolvent, with no condition (Proposition~\ref{prop:inclusion}). It remains
+to show that, under \cond{private}, every direct class is reached. Let
+$\delta \in \Acc_B(Q + P)$. Every literal on $A$ of a $P$-instance of
+$\delta$ is linked, since $\delta$ is complete for closure on
+$B \supseteq A$, and it is linked to a $P$-instance, since no literal of $Q$
+has its symbol in $A$. So each block of $\delta$
+(Definition~\ref{def:blocks}) is an interaction over $P$ that links all its
+literals on $A$, and it is solvable, as a part of $\delta$: it is accepted,
+and isomorphic to the representative $\delta_\kappa$ of its class. Replacing
+each block by an instance of $r_\kappa$, and attaching the other links of
+$\delta$ at the corresponding positions, gives an interaction in
+$\Acc_B(Q + \ex{P}_A)$ whose expansion is isomorphic to $\delta$: its
+contraction, as in Lemma~\ref{lem:contraction}. This gives~(2). Item~(1) is
+the case $Q = 0$ of~(2), first on $A$ and then on $A \cup B$: no resolvent
+of $\ex{P}_A$ has a literal on $A$, so executing it on $B$ or on $A \cup B$
+is the same, and
+\[
+  \exb{\ex{P}_A}_B \eqc \exb{\ex{P}_A}_{A \cup B} \eqs \ex{P}_{A \cup B}.
+\]
+Under the rigidity of~(3), expansion is also injective on classes, as under
+structural maximality (Section~\ref{sec:rigidity}). The proofs are in Lean
+(\leanref{C2}).
+\end{proof}
+
+No hypothesis of Theorem~\ref{thm:closure} can be dropped. Without
+\cond{private}, competition and stranding make the two sides of~(2) differ
+on sets (Examples~\ref{ex:competition} and~\ref{ex:stranding}, both proved
+in Lean under closure). Without the rigidity of~(3), witness symmetry makes
+them differ on counts, in staging by parts (Example~\ref{ex:symmetry}) and in
+staging by symbols (Appendix~\ref{app:sources}); Lean proves both under
+closure (\leanref{C5}). Maestracci's premise for staging by parts is weaker
+than \cond{private}: it asks only that no literal of $P$ on $A$ be
+complementary to a literal of $Q$ (Section~\ref{sec:related}),
+\[
+  \neg(\ell \dual Q) \quad \text{for every } \ell \in \lit_A(P),
+  \qquad\text{where \cond{private} asks}\qquad \lit_A(Q) = \emptyset.
+\]
+Lean proves the law under \cond{private}. On sets his premise suffices, by
+the proof of~(2), which uses \cond{private} only to make every link on $A$
+of an accepted direct interaction that meets a $P$-instance join two
+$P$-instances; and a link joins instances of complementary literals. So,
+under closure, a resolvent that staging by parts loses needs a literal of
+$P$ on $A$ with a partner in $Q$: competition when the literal also has a
+partner in $P$, and stranding otherwise. This argument is by hand.
+
+Under structural maximality, \cond{private} does not suffice:
+Example~\ref{ex:eligibility}(3) keeps its first-stage symbol private to $P$,
+and the two sides differ by instantiation. Section~\ref{sec:maximality} needs
+\cond{keeps partners} and \cond{finds partners} for this reason. Under
+closure they are not needed, because no literal loses its requirement.
+
+\subsection{Counting}\label{sec:closure-counting}
+
+\begin{theorem}[Counting under closure]\label{thm:closure-counting}
+Let $A \subseteq B$, and assume \cond{private}: the symbols $A$ are private
+to $P$.
+\begin{enumerate}
+\item Expansion maps the staged classes onto the direct classes, with
+  variant resolvents, and each direct class is the image of finitely many
+  staged classes.
+\item $S$ has finitely many classes exactly when $U$ has, and exactly one
+  class exactly when $U$ has.
+\item If $S$ or $U$ has finitely many classes, every interaction in
+  $\Acc_B(Q + P)$ is a tree, and expansion is a bijection on classes; so
+  $S \eqc U$. The counts also agree when $\ex{P}_A$ has finitely many
+  classes.
+\end{enumerate}
+\end{theorem}
+% status: Lean Staging.expandClosed_surjective,
+% Staging.exists_list_of_expandClosed_eq (1; the finiteness of the fibres
+% needs no privacy); Staging.finiteClasses_iff_closed,
+% Staging.oneClass_iff_closed (2); Staging.isTree_of_finiteClasses_closed,
+% Staging.bijective_of_finiteClasses_closed,
+% Staging.sameCounts_closed_of_finiteClasses (3) (C3).
+\begin{leanline}
+\leanref{C3}: (1) \lean{Staging.expandClosed\_surjective},
+\lean{Staging.exists\_list\_of\_expandClosed\_eq}; (2)
+\lean{Staging.finiteClasses\_iff\_closed},
+\lean{Staging.oneClass\_iff\_closed}; (3)
+\lean{Staging.sameCounts\_closed\_of\_finiteClasses}. The finiteness of the
+fibres in~(1) needs no \cond{private}.
+\end{leanline}
+
+\begin{proof}[Outline]
+(1) Expansion is onto by the proof of Theorem~\ref{thm:closure}. The staged
+classes over a direct class are its contractions, one for each choice of
+isomorphisms from its blocks to the representatives; a block has finitely
+many instances, hence finitely many automorphisms, so there are finitely
+many, as under structural maximality (Proposition~\ref{prop:split}).
+(3) If an interaction in $\Acc_B(Q + P)$ is not a tree, its covers
+(Fact~\ref{fact:covers}) are infinitely many direct classes, so both sides
+are infinite, by~(1). An automorphism of a tree fixes an instance or
+exchanges the two ends of a link; the second is impossible, since the two
+ends would hold the same literal of the same clause, and the first fixes
+every instance, since isomorphisms preserve positions and the tree is
+connected. So the blocks have no automorphism but the identity, and
+expansion is injective. (2) For finitely many classes, this follows
+from~(1); for exactly one, from~(1) and~(3). The proofs are in Lean
+(\leanref{C3}).
+\end{proof}
+
+\subsection{Tests}\label{sec:closure-tests}
+
+ES2022 defines three tests, which it calls orthogonalities
+\cite[Def.~5.1, p.~44]{EngSeiller2022}. We read them in our calculus, for
+either completion.
+
+\begin{definition}[Tests]\label{def:tests}
+Fix a completion $\gamma$, a set of symbols $A$, a programme $P$ and a
+programme $T$, the \emph{test}. The tests \emph{on counts} are
+\begin{leftdisplay}
+&T \perp^{\mathrm{fin}} P &&\iff \ex{T + P}^\gamma_A
+  \text{ has finitely many classes},\\
+&T \perp^{1} P &&\iff \ex{T + P}^\gamma_A \text{ has exactly one class},\\
+&T \perp^{R} P &&\iff \ex{T + P}^\gamma_A \eqc \operatorname{roots}(T + P),
+\end{leftdisplay}
+where the \emph{roots} $\operatorname{roots}(T + P)$ are the clause of all
+the terms of $T + P$, with the variables of different clauses renamed
+apart: $T \perp^R P$ when $\ex{T + P}^\gamma_A$ has exactly one class, whose
+resolvent is a variant of the roots. \emph{On sets}, the first two count
+resolvents up to variants instead of classes, and the third asks for exactly
+one resolvent: $\ex{T + P}^\gamma_A \eqs \operatorname{roots}(T + P)$.
+\end{definition}
+% status: Lean Orthogonal.FiniteClasses, Orthogonal.OneClass,
+% Orthogonal.FiniteResolvents, Orthogonal.OneResolvent
+% (Testing/Orthogonality); Orthogonal.Roots, Orthogonal.RootsSets
+% (Sources/Roots), with the roots renamed apart. Appendix app:sources
+% compares the roots as printed.
+
+The three tests are symmetric and unchanged when a clause is replaced by a
+variant; for $\perp^R$ this needs the roots renamed apart
+(Appendix~\ref{app:sources}).
+
+\begin{corollary}[Tests under closure]\label{cor:closure-tests}
+Let $A \subseteq B$, and let no literal of the test $T$ have its symbol in
+$A$. With both tests on $B$,
+\[
+  T \perp^{\mathrm{fin}} \ex{P}_A \iff T \perp^{\mathrm{fin}} P,
+  \qquad
+  T \perp^{1} \ex{P}_A \iff T \perp^{1} P,
+\]
+on counts and on sets.
+\end{corollary}
+% status: Lean Orthogonal.finiteClasses_staged_iff_closed,
+% Orthogonal.oneClass_staged_iff_closed,
+% Orthogonal.finiteResolvents_staged_iff_closed,
+% Orthogonal.oneResolvent_staged_iff_closed (C3).
+\begin{leanline}
+\leanref{C3}: \lean{Orthogonal.finiteClasses\_staged\_iff\_closed},
+\lean{Orthogonal.oneClass\_staged\_iff\_closed}, on counts;
+\lean{Orthogonal.finiteResolvents\_staged\_iff\_closed},
+\lean{Orthogonal.oneResolvent\_staged\_iff\_closed}, on sets.
+\end{leanline}
+
+\begin{proof}
+On counts, this is Theorem~\ref{thm:closure-counting}(2), with the test $T$
+as the rest $Q$. On sets, it follows from Theorem~\ref{thm:closure}(2),
+since the two executions have the same resolvents. The proofs are in Lean
+(\leanref{C3}).
+\end{proof}
+
+The third test is not invariant, even with the symbols executed first
+private to the programme.
+
+\begin{example}[$\perp^R$ under staging]\label{ex:roots-staging}
+The tests on all symbols, and the first stage on $\{\sy a\}$, which is
+private to $P$; $\sy p$ is a constant.
+\begin{leftdisplay}
+&\rowlabel{parts} && P = [\sy p, \sy a^+, \sy b^+] + [\sy a^-]
+  + [\sy a^-, \sy d^+], \qquad T = [\sy b^-]\\
+&\rowlabel{first stage} && \ex{P}_{\sy a} = [\sy p, \sy b^+]
+  + [\sy p, \sy b^+, \sy d^+]\\
+&\rowlabel{staged} && \exb{T + \ex{P}_{\sy a}} = [\sy p], \qquad
+  \operatorname{roots}(T + \ex{P}_{\sy a}) = [\sy p, \sy p]\\
+&\rowlabel{direct} && \ex{T + P} = [\sy p], \qquad
+  \operatorname{roots}(T + P) = [\sy p]\\
+&\rowlabel{verdict} && T \perp^R P, \quad \text{not } T \perp^R
+  \ex{P}_{\sy a}, \quad \text{on sets and on counts}
+\end{leftdisplay}
+\begin{itemize}
+\item \emph{At once}, $T + P$ has one class, $[\sy p, \sy a^+, \sy b^+]$
+  linked to $[\sy a^-]$ and to $[\sy b^-]$, with resolvent $[\sy p]$, which
+  is the roots of $T + P$. So $T \perp^R P$. No class has an instance of
+  $[\sy a^-, \sy d^+]$, whose literal $\sy d^+$ is required and has no
+  partner.
+\item \emph{Staged}, $\ex{P}_{\sy a}$ has two classes,
+  $[\sy p, \sy a^+, \sy b^+]$ linked to $[\sy a^-]$ or to
+  $[\sy a^-, \sy d^+]$, with resolvents $[\sy p, \sy b^+]$ and
+  $[\sy p, \sy b^+, \sy d^+]$. Against $T$ it has one class, $[\sy b^-]$
+  linked to $[\sy p, \sy b^+]$, with resolvent $[\sy p]$. But both clauses of
+  the first stage carry the term $\sy p$, so the roots of
+  $T + \ex{P}_{\sy a}$ have two items, and $\perp^R$ fails, on sets and on
+  counts.
+\end{itemize}
+Under structural maximality, $\sy d^+$ has no partner and is not required,
+so the classes with $[\sy a^-, \sy d^+]$ are kept and $\perp^R$ fails on
+both sides: the change is closure's.
+\end{example}
+% status: Lean Examples.RootsStaging.direct_roots,
+% Examples.RootsStaging.staged_oneClass,
+% Examples.RootsStaging.staged_not_roots,
+% Examples.RootsStaging.staged_not_rootsSets; under structural maximality
+% Examples.RootsStaging.Maximal.direct_not_roots,
+% Examples.RootsStaging.Maximal.staged_not_roots (C4). The terms are ground,
+% so the roots as printed give the same verdicts
+% (Examples.RootsStaging.direct_printedRoots,
+% Examples.RootsStaging.staged_not_printedRoots).
+\begin{leanline}
+\leanref{C4}: \lean{Examples.RootsStaging.direct\_roots},
+\lean{Examples.RootsStaging.staged\_not\_roots}, on counts, and
+\lean{Examples.RootsStaging.staged\_not\_rootsSets}, on sets; under
+structural maximality \lean{Examples.RootsStaging.Maximal.direct\_not\_roots},
+\lean{Examples.RootsStaging.Maximal.staged\_not\_roots}. Lean proves the
+example in both completions.
+\end{leanline}
+
+Staging keeps the class and its resolvent, and changes the terms that
+$\perp^R$ expects.
+
+\begin{remark}[Where every literal has a partner]\label{rem:mll}
+When every literal on $A$ of a programme $P$ has a partner in it, closure
+and structural maximality on $A$ require the same literals, accept the same
+interactions, and have executions in bijection that preserves resolvents;
+so $\perp^{\mathrm{fin}}$ and $\perp^1$ give the same verdicts under both.
+In ES2022's proof structures of multiplicative linear logic, the programmes
+under test and the tests are of this kind, so the two completions agree
+there (\leanref{C6}); ES2022's Theorem~4.31 itself is not rebuilt in Lean.
+Without the hypothesis, every interaction accepted under closure is accepted
+under structural maximality. In symbols:
+\begin{leftdisplay}
+&\Acc^{\cl}_A(P) = \Acc^{\sm}_A(P), \quad
+  \ex{P}^{\cl}_A \eqc \ex{P}^{\sm}_A
+  && \text{if } \ell \dual P \text{ for every } \ell \in \lit_A(P),\\
+&\Acc^{\cl}_A(P) \subseteq \Acc^{\sm}_A(P) && \text{always}.
+\end{leftdisplay}
+\end{remark}
+% status: Lean EveryLiteralHasPartner.complete_iff,
+% EveryLiteralHasPartner.accepted_iff,
+% EveryLiteralHasPartner.finiteClasses_iff,
+% EveryLiteralHasPartner.oneClass_iff;
+% ES2022.MLL.ProofStructure.everyLiteralHasPartner,
+% ES2022.MLL.ProofStructure.accepted_iff,
+% ES2022.MLL.ProofStructure.oneClass_iff,
+% ES2022.MLL.ProofStructure.finiteClasses_iff (C6);
+% Interaction.accepted_maximal_of_closed. Theorem 4.31 is not rebuilt
+% (docs/reconstruction.md, Section 4.3).
+\begin{leanline}
+\leanref{C6}: \lean{EveryLiteralHasPartner.accepted\_iff},
+\lean{EveryLiteralHasPartner.finiteClasses\_iff},
+\lean{ES2022.MLL.ProofStructure.everyLiteralHasPartner}; without the
+hypothesis, \lean{Interaction.accepted\_maximal\_of\_closed}.
+\end{leanline}
+

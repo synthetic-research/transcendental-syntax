@@ -1,0 +1,484 @@
+% ===========================================================================
+\section{Introduction}\label{sec:intro}
+% ===========================================================================
+% Rewritten in the library's vocabulary (STYLE.md). The user's decision of
+% 2026-12-08 (review.md) makes enriched execution the paper's principal
+% original contribution, provisionally; record 7525354140 makes the
+% surjection the principal theorem of the conditions part. The
+% introduction follows both. It puts closure first (decision 1 of the
+% rewrite plan) and gives the sources' failing statements a paragraph that
+% points to Appendix app:sources (decision 2). The paragraphs "Scope", "An
+% interpretation" and "A law recovered" of the old Section 9, "Formal
+% verification and discussion", now dissolved, are moved here; its other
+% discussion paragraphs are in Section sec:open.
+% Set in the notation of the notation sheet on 2026-12-10: the staging
+% laws, hiding adequacy as one law, the algebra of hiding and the partial
+% pre-execution statement of Proposition prop:H are displayed where they
+% are stated.
+
+Girard's transcendental syntax proposes that logic should emerge from the
+interaction of computational objects rather than be supplied in advance
+\cite{Girard2017TS1,Girard2016TS2}. Stellar resolution, the calculus that Eng
+and Seiller extracted from it \cite{EngSeiller2020,EngSeiller2022,Eng2023}, is
+the source calculus of this paper. In our words, it executes a
+\emph{programme}, a family of \emph{clauses}, by linking complementary
+literals of instances of its clauses, and keeps the \emph{resolvents} of the
+solvable interactions that are complete in a sense the sources call
+saturation. We translate the sources' words once, here: their constellations,
+stars and rays are our programmes, clauses and items, their colours our signed
+symbols, their selections of colours our sets of symbols, their diagrams our
+interactions, their correct diagrams our solvable ones, their actualisations
+our resolvents, and ES2022's saturation is our structural maximality
+(Definition~\ref{def:completion}); Appendix~\ref{app:correspondence} states
+the correspondence. Types then arise from testing: ``Generalising the
+correctness criterion of proof-nets actually gives rise to a notion of type
+(or formula)'' \cite[p.~44]{EngSeiller2022}. For such types to form a logic,
+composition must behave well. Girard puts it as a requirement: ``the
+associativity of composition requires a Church-Rosser property, which belongs
+in the performative block'' \cite[p.~4]{Girard2017TS1}. ES2022 says what rests
+on it: ``The associativity of execution (Theorem 5.20) is essential for the
+associativity of the composition and the property of adjunction (Corollary
+5.22) ensures a monoidal closure'' \cite[p.~58]{EngSeiller2022}. Execution
+must therefore support compositional reasoning: executing part of a programme
+first must not change what the rest can observe.
+
+The sources state a partial pre-execution lemma, a confluence theorem,
+associativity, the trefoil property and an adjunction, under premises that
+restrict the variables or the items that the parts of a programme share;
+the thesis states confluence without a premise. They also know that some
+restriction is needed: ES2022 shows ``that associativity fails when
+execution is treated as a binary operator on constellations''
+\cite[p.~50]{EngSeiller2022}. We show that the printed premises do not
+suffice, and we ask what \emph{staging}, executing part of a programme
+first and feeding the result back as a programme, loses, and under which
+conditions, or with which representation of executions, it composes.
+
+\paragraph{Two completions.}
+We work in the calculus of the library that accompanies this paper
+\cite{TSRepo}, which is one reference calculus within transcendental
+syntax, not its definition. Its objects are those of resolution: terms,
+literals, clauses and programmes. Its executions are those of stellar
+resolution, with one change: the \emph{completion}, which says which
+literals of an interaction are \emph{required}, that is, must be linked, is
+a parameter, and we study two (Section~\ref{sec:calculus}).
+\emph{Closure} on a set of symbols $A$ requires every literal whose symbol
+lies in $A$; it is the saturation of Maestracci's thesis \cite[p.~126 and
+Def.~431, p.~128]{Maestracci2025}. \emph{Structural maximality} on $A$
+requires only those that also have a \emph{partner}, a complementary
+literal, in the programme; it is ES2022's saturation
+(Fact~\ref{fact:maximality}).
+
+\paragraph{What staging loses.}
+Closure's requirement depends only on symbols, and staging does not change
+the symbol of a literal. So under closure staging adds no resolvent
+(Proposition~\ref{prop:inclusion}), and it loses resolvents in two ways. By
+\emph{competition}, a literal executed first has partners in both parts,
+and the first stage commits it to one side. By \emph{stranding}, its only
+partners lie in the part executed later, and the first stage, which
+requires it to be linked, discards its clause. Structural maximality's
+requirement looks for partners, so stranding cannot occur. But the
+requirement is recomputed on the staged programme, and a literal can lose
+its partners in the first stage, by consumption, drop-out or
+instantiation; this \emph{lost eligibility} adds resolvents. Each
+completion's failure is thus the other's virtue. Competition occurs under
+both completions, and so does \emph{witness symmetry}, which changes counts
+only. Hiding (Section~\ref{sec:hiding-section}) recovers composition under
+structural maximality, by keeping what lost eligibility discards.
+Table~\ref{tab:intro} gives the smallest witness of each mechanism, in the
+notation of Section~\ref{sec:calculus}: $P$ is executed first, against
+the rest $Q$, and every symbol is selected unless an example of
+Section~\ref{sec:mechanisms} says otherwise. A literal written without an
+argument, such as $\sy c^+$, stands for $\sy c^+(\nil)$, and a symbol
+without a sign, such as $\sy d$, is a term. The clause
+$K := [\sy c^-, \sy c^+, \sy c^+, \sy e^+]$ lies in no accepted
+interaction when it is the only clause with the symbol $\sy c$
+(Lemma~\ref{lem:stuck}), and $G := [\sy b^+, \sy b'^+]$.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{@{}L{0.19\textwidth}L{0.24\textwidth}L{0.25\textwidth}%
+  L{0.20\textwidth}@{}}
+\toprule
+Information discarded & Mechanism & Smallest witness ($P$;~$Q$) &
+  Response \\
+\midrule
+the other partners of a literal & competition, under both completions &
+  $[\sy c^+] + [\sy c^-]$; $[\sy c^-] + [\sy c^+]$ & \cond{separated};
+  \cond{private}; public links kept open \\
+the partners in the part executed later & stranding, under closure &
+  $[\sy c^+]$; $[\sy c^-]$ & \cond{private} \\
+what the literals of a clause required & lost eligibility, under
+  structural maximality: consumption, drop-out, instantiation &
+  $[\sy c^+] + [\sy c^-]$; $[\sy c^-]$ \newline $K + G$; $[\sy e^-]$
+  \newline $[\sy c^-(x), \sy e^+(x)] + [\sy c^+(\sy a)]$;
+  $[\sy e^-(\sy b)] + [\sy d]$ & \cond{keeps partners},
+  \cond{finds partners}; labels and support \\
+the automorphisms of interactions & witness symmetry, under both
+  completions: counts only & $[\sy b^+, \sy b^-, \sy e^+]$;
+  $[\sy e^-, \sy a] + [\sy e^-, \sy d]$ & \cond{rigid}; weights;
+  symmetric classes, for one hiding (Section~\ref{sec:weighted-hiding}) \\
+% Later on 2026-12-12, on the owner's go: the last response, which read
+% "symmetry data (open, Section sec:open)" before Section sec:weighted-hiding.
+\bottomrule
+\end{tabular}
+\caption{What staging discards, under which completion, and what this
+paper does about it. The witnesses are examples of
+Section~\ref{sec:mechanisms}.}
+\label{tab:intro}
+\end{table}
+
+Instantiation shows the phenomenon most sharply. Under structural
+maximality the literal at an occurrence plays two roles: through its
+partners in the programme it decides whether the occurrence is required,
+and its value, its instance under the principal unifier, is what execution
+outputs. In the last witness of lost eligibility, the literal
+$\sy e^+(x)$ is complementary to $\sy e^-(\sy b)$, but execution outputs
+the value $\sy e^+(\sy a)$, which is not; a programme records only values,
+so what the literal required is lost (Example~\ref{ex:eligibility}(3)).
+Hiding keeps the literal as the label of its value.
+
+\paragraph{An interpretation.}
+Each mechanism discards one kind of information: competition and
+stranding, which partners a literal could have had in the rest of the
+programme; lost eligibility, what the literals of a clause required; and
+witness symmetry, how the interaction behind a resolvent could be turned
+round. Read together, Sections~\ref{sec:loss} to~\ref{sec:limits} suggest
+that a calculus must remember possibilities, obligations and symmetries in
+order to compose. This is an interpretation, not a theorem. It rests on
+results about one calculus and two completions, both decided on the
+literals of the programme, and we do not claim it for other calculi.
+
+\paragraph{Contributions.}
+\begin{enumerate}
+\item \emph{Where information is lost} (Section~\ref{sec:loss}). We name
+  the mechanisms, give a small witness for each under both completions, and
+  state the conditions that exclude them: \cond{separated} excludes
+  competition, \cond{keeps partners} and \cond{finds partners} lost
+  eligibility, and \cond{rigid} witness symmetry, while \cond{private}, the
+  privacy of the symbols executed first, excludes both competition and
+  stranding. Under closure, staging adds no resolvent
+  (Proposition~\ref{prop:inclusion}). Under structural maximality, the
+  conditions are irredundant, though not necessary
+  (Proposition~\ref{prop:irredundance}), and the witnesses refute
+  associativity. Lean proves the failures that the witnesses exhibit, the
+  inclusion, and every row of the irredundance (\leanref{F10},
+  \leanref{F11}, \leanref{F12}, \leanref{F14}, \leanref{F15}, \leanref{C1},
+  \leanref{C5}); some computations around them, such as the counts of
+  $[\sy a, \sy a, \sy d]$ in the witness of symmetry, are by hand.
+\item \emph{Composition under closure} (Section~\ref{sec:closure}). Staging
+  by symbols keeps the resolvents with no premise, and staging by parts
+  keeps them when the symbols executed first are private to their part
+  (Theorem~\ref{thm:closure}):
+  \begin{leftdisplay}
+  &\exb{\ex{P}^{\cl}_A}^{\cl}_B \eqs \ex{P}^{\cl}_{A \cup B}
+    && \text{for every } P, A, B,\\
+  &\exb{Q + \ex{P}^{\cl}_A}^{\cl}_B \eqs \ex{Q + P}^{\cl}_B
+    && \text{if } A \subseteq B \text{ and } \cond{private}.
+  \end{leftdisplay}
+  Here $\eqs$ says that two executions have the same resolvents, and
+  $\eqc$ that they have the same counts (Definition~\ref{def:readings}); on
+  counts both laws hold under rigidity. Privacy leaves the rest no literal
+  on the symbols executed first, so staging by parts is of interest when the
+  second stage selects more symbols than the first, as hiding does. Under
+  privacy, each direct class comes from finitely many staged classes; the
+  staged execution has finitely many classes, or exactly one, exactly when
+  the direct one has; and when either is finite, every direct class is a
+  tree and the counts agree (Theorem~\ref{thm:closure-counting}). So, for a
+  test with no literal on the symbols executed first, ES2022's tests
+  $\perp^{\mathrm{fin}}$ and $\perp^1$ are invariant under staging
+  (Corollary~\ref{cor:closure-tests}), and $\perp^R$ is not
+  (Example~\ref{ex:roots-staging}). Where every literal has a partner, as
+  in ES2022's proof structures for multiplicative linear logic, the two
+  completions agree (Remark~\ref{rem:mll}). Lean proves all of this
+  (\leanref{C2}, \leanref{C3}, \leanref{C4}, \leanref{C6}). On sets, the
+  two laws are those of Maestracci's thesis, the first in a more general
+  form and the second under a stronger premise; counting classes, both fail
+  by witness symmetry, which closure does not remove
+  (Section~\ref{sec:related}; partly by hand).
+\item \emph{Composition under structural maximality}
+  (Section~\ref{sec:maximality}). With one set of symbols for both stages,
+  we give three conditions, \cond{separated}, \cond{keeps partners} and
+  \cond{finds partners}, under which expansion of interactions is a
+  surjection from the staged classes onto the direct classes that keeps
+  resolvents up to variants, and a bijection under a fourth, \cond{rigid}
+  (Theorem~\ref{thm:surjection}). So (Corollary~\ref{cor:surjection})
+  \begin{leftdisplay}
+  &\exb{Q + \ex{P}^{\sm}_A}^{\sm}_A \eqs \ex{Q + P}^{\sm}_A
+    && \text{under the three conditions},\\
+  &\exb{Q + \ex{P}^{\sm}_A}^{\sm}_A \eqc \ex{Q + P}^{\sm}_A
+    && \text{under the four}.
+  \end{leftdisplay}
+  The proof splits by hypothesis: \cond{keeps partners} and
+  \cond{finds partners} give the expansion and \cond{separated} the
+  contraction, so a resolvent that only one side has tells which condition
+  failed. On counts, \cond{separated} alone bounds the direct classes of
+  each resolvent by the staged ones, and under \cond{keeps partners} and
+  \cond{finds partners} expansion is injective exactly at the staged
+  classes whose reattachments, by automorphisms of their blocks, are all
+  isomorphic to them (Proposition~\ref{prop:split}). \cond{rigid} holds
+  when the classes concerned are trees, in particular in the finite case
+  (Section~\ref{sec:rigidity}). Every failure on sets exhibits competition
+  or lost eligibility, and every failure on counts under the three
+  conditions exhibits witness symmetry
+  (Proposition~\ref{prop:classification}). Corollaries give the ground
+  case, without any locatedness hypothesis, and staging by symbols, under a
+  condition of its own. Lean proves all of this: the items
+  \leanref{F36}--\leanref{F44} hold most of it, and
+  Section~\ref{sec:maximality} cites the declarations of the
+  classification and of staging by symbols.
+\item \emph{Hiding} (Section~\ref{sec:hiding-section}). We define an
+  enriched execution that keeps the item at each unlinked occurrence as a
+  label, and the items met so far as a support. Its general operation,
+  hiding, executes a set of symbols $A$ in an enriched object $X$, and
+  gives the enriched object $X \hide A$; hiding binds more tightly than
+  combination, $+$. Under structural maximality, a
+  programme is read as the enriched object whose items are labelled by
+  themselves and whose support is empty, which changes none of its
+  executions (Proposition~\ref{prop:embedding}), and the enriched execution
+  of a module $P$ with private symbols $H$ is $P \hide H$. Hiding adequacy,
+  our principal theorem (Theorem~\ref{thm:HA}), says that hiding changes
+  nothing that a context free of the hidden symbols can observe: on sets of
+  resolvents, with variables and with no further hypothesis, and on counts
+  when the hidden classes are rigid on their public occurrences, in
+  particular when they are trees; this rigidity is exactly what injectivity
+  of the comparison needs in every context. As one law, for every enriched
+  object $X$ and set of symbols $A$,
+  \[
+    X \hide A \cxs{A} X, \qquad\text{and}\qquad
+    X \hide A \cxc{A} X \quad\text{if } \rigpub{A}{\Sym},
+  \]
+  where $\cxs{A}$ and $\cxc{A}$ say that, against every context free of
+  $A$, the two sides have executions with the same resolvents, and with the
+  same counts (Definition~\ref{def:ctx-equiv}), and, with $\Sym$ the set of
+  all symbols, $\rigpub{A}{\Sym}$ is the rigidity just stated
+  (Definition~\ref{def:rigidity}). This is adequacy, not full abstraction:
+  the theorem says that $X \hide A$ loses nothing that a context free of $A$
+  can observe, not that objects which no such context tells apart have
+  isomorphic enriched executions (Section~\ref{sec:open}). Hiding composes
+  (Theorem~\ref{thm:algebra}): on sets of resolvents, hiding in stages
+  agrees with hiding at once, in either order, and composition along $A$,
+  written $(X + Y) \hide A$, is associative. The two sides are even related
+  by $\aps$, which compares their labelled clauses as sets
+  (Definition~\ref{def:ctx-equiv}):
+  \begin{leftdisplay}
+  &X \hide A \hide B \aps X \hide (A \cup B) \aps X \hide B \hide A,\\
+  &\bigl((X + Y) \hide A + Z\bigr) \hide B \aps
+    \bigl(X + (Y + Z) \hide B\bigr) \hide A\\
+  &\qquad \text{if } Z \text{ is free of } A \text{ and } X \text{ of } B;
+  \end{leftdisplay}
+  on counts the same holds under rigidity. Without it, hiding in stages
+  changes counts only through witness symmetry and only at resolvents with
+  finitely many classes; we prove this by hand, for disjoint sets of
+  symbols (Proposition~\ref{prop:coherence}).
+  % 2026-12-10: the old text attached this clause to hiding composes as a
+  % whole and did not restrict it; it rests on the by-hand converse of
+  % Proposition prop:coherence, which concerns hiding in stages and which
+  % change C1 keeps for disjoint sets.
+  Weights give a count that hiding keeps with no rigidity hypothesis: if
+  each class counts the inverse of the number of its automorphisms, as in
+  the cardinality of a groupoid, and each hidden clause carries the weight
+  of its class, then hiding changes no weighted count against any context
+  free of the hidden symbols, and the relations above hold in weight, with
+  congruence for hiding as well (Theorem~\ref{thm:weighted-HA} and
+  Corollary~\ref{cor:weighted-algebra}, by hand). No other weight that
+  depends only on the number of automorphisms, and is $1$ when the identity
+  is the only one, does this (Proposition~\ref{prop:weights-forced}). The
+  weighted counts forget the number of classes.
+  % 2026-12-12: added with Section sec:weighted-hiding, on the owner's go.
+  Keeping instead the automorphisms of each hidden class, acting on the
+  positions of its clause, keeps the number of classes for one hiding:
+  against every context free of $A$, the classes of interactions over
+  $X \hide A$, counted up to the isomorphisms that may also move each
+  instance of a hidden clause by such an automorphism, are as many as those
+  over $X$, with the same resolvents, and with no rigidity hypothesis
+  (Theorem~\ref{thm:symmetric-HA}, by hand). Expansion is then an
+  equivalence between the groupoids of interactions, whose cardinality is
+  the weighted count. Over all resolvents together, hiding keeps the number
+  of classes against every context free of $A$, finite or not; so ES2022's
+  tests $\perp^{\mathrm{fin}}$ and $\perp^1$ do not change when $A$ is
+  hidden, under structural maximality and with no rigidity hypothesis, and
+  they ask
+  whether one number of the weighted hiding is finite, or equal to $1$
+  (Corollary~\ref{cor:hiding-tests}, by hand). Hiding again needs clauses
+  that carry these groups, which we do not treat.
+  % Later on 2026-12-12, on the owner's go: the two sentences on symmetric
+  % hiding (Theorem thm:symmetric-HA). Later still, the groupoid reading and
+  % the tests under hiding (Corollary cor:hiding-tests), on the owner's go.
+  Contextual adequacy for a module, $\ex{P \hide H + T} \eqs \ex{P + T}^{\sm}$
+  for every context $T$, and recovery of plain execution are instances of
+  hiding adequacy, with $X = P$ and $A = H$ (Corollaries~\ref{cor:T7}
+  and~\ref{cor:N2}). Lean proves hiding adequacy on sets, its analysis of
+  the counts apart from one direction, from injectivity over the resolvents
+  with finitely many classes to the same counts, and the sufficiency of
+  rigidity, with the tree and finite cases (\leanref{F46}); that direction
+  and the necessity of rigidity are proved by hand. Lean also proves the
+  algebra of hiding (\leanref{F47}, \leanref{F49}), including its item on
+  staging, which compares $P \hide H \hide f$ with $P \hide (H \cup f)$ for
+  a public symbol $f$ and is the case $X = P$, $A = H$, $B = \{f\}$ of the
+  first relation above; what that item says of the support after hiding
+  rests on a lemma proved by hand (Lemma~\ref{lem:support-after-hiding}).
+  The instances for modules combine Theorem~\ref{thm:HA} in one line with
+  Proposition~\ref{prop:embedding}, which is proved in Lean
+  (\leanref{F45}), and keep the statuses of the parts of
+  Theorem~\ref{thm:HA} that they use.
+\item \emph{Partial pre-execution, recovered}
+  (Section~\ref{sec:plain-hiding}). ES2022's partial pre-execution lemma,
+  its Lemma~3.17, fails as printed, but its enriched analogue holds
+  (Proposition~\ref{prop:H}): for programmes $P$ and $Q$ and disjoint sets
+  of symbols $A$ and $B$, if no literal of $Q$ has its symbol in $B$, then
+  hiding $B$ in $P$, taken as an enriched object, and then executing
+  $A \cup B$ with $Q$ gives the resolvents of the plain execution,
+  \[
+    \ex{P \hide B + Q}_{A \cup B} \eqs \ex{P + Q}^{\sm}_{A \cup B},
+  \]
+  with no hypothesis on $P$, and the counts as well under
+  $\rigpub{B}{A \cup B}$ (Definition~\ref{def:rigidity}). Lean proves it
+  without assuming $A$ and $B$ disjoint (\leanref{F50}). It is the
+  counterpart, under structural maximality, of staging by parts under
+  closure, which needs the same hypothesis on $Q$ and no labels. It
+  recovers the law by changing how execution is represented, not by
+  strengthening its hypotheses: it is not unrestricted compositionality,
+  and it does not vindicate Lemma~3.17 for plain execution.
+\item \emph{Limits} (Section~\ref{sec:limits}, by hand). Under structural
+  maximality, an interface executes a public link in advance when it gives
+  the module the same object as its sealed form, in which the link's
+  literals, and every literal connected to them by possible links, have a
+  fresh private symbol (Definition~\ref{def:interface}); it can instead
+  add stubs, or labels and support. Without stubs, no interface that is
+  compositional on sets of resolvents can execute a public link in advance.
+  With stubs, or with labels and support, none compositional on counts can
+  execute a live public link, and none compositional on sets can when the
+  link is a bridge of a class containing it or lies on a cycle of a class
+  with an unlinked occurrence. For a link that lies only on cycles, in
+  classes with no unlinked occurrence, both outcomes occur, and a
+  criterion is open (Question~\ref{q:cycle}). For plain programmes of the
+  kinds we specify, counting classes across a symmetric boundary needs a
+  private cycle, and variables need an internal link; these are not lower
+  bounds for arbitrary interfaces. We have not studied these limits under
+  closure.
+\end{enumerate}
+We regard the enriched execution, provisionally, as the paper's principal
+original contribution, hiding adequacy (Theorem~\ref{thm:HA}) as its
+principal theorem, and the surjection (Theorem~\ref{thm:surjection}) as the
+principal theorem of the conditions part. The pattern of the enriched
+execution, keeping what execution discards so that executing a part in
+advance changes nothing that a context observes, has precedents
+(Section~\ref{sec:related}). The proof of hiding adequacy reuses the
+expansion and contraction of Section~\ref{sec:maximality}, in a calculus
+where none of the three conditions can fail.
+% The user's decision of 2026-12-08 makes enriched execution the principal
+% contribution provisionally (review.md; record 7524947836). Hiding adequacy
+% as its principal theorem was the coordinator's proposal (record
+% 7527128604); the user's review of 2026-12-09 adopts it and authorises its
+% formalisation through milestone M6 (record 7540076431), which was completed
+% on a research branch (record 7548160363) and has landed on the main branch
+% (PRs 598 to 606, record 7552934197). With PR 607 (Proposition prop:H and
+% the sets part of Remark rem:adequacy-gives), the scope of the formalisation
+% is frozen (record 7554687492). Theorems
+% thm:HA and thm:algebra are checked by the coordinator (record 7527128604)
+% and confirmed by an adversarial check (record 7529192664), which corrected
+% three side statements. The Lean statuses above follow the library's
+% rebuilt results map and scope audit (docs/results-map.md,
+% docs/scope-audit.md) and the status comments of Sections 3 to 6.
+% Changed on 2026-12-10 with changes C1 and C2 of the notation sheet. C2:
+% the enriched execution of a module P with private symbols H is P \hide H.
+% So Corollaries cor:T7 and cor:N2 combine Theorem thm:HA with Proposition
+% prop:embedding (F46, F45) in one line, no longer through Proposition
+% prop:enrichment-hiding and Lemma lem:pruning, which are by hand; their
+% clauses on counts keep the statuses of the parts of Theorem thm:HA they
+% use. Theorem thm:algebra(iv) is the instance A = H, B = {f} of item (iii)
+% for X = P (EnrichedObject.hide_hide_sameClauses, and
+% EnrichedObject.hide_hide_sameCounts under the same rigidity hypothesis);
+% its contextual equivalence is EnrichedObject.hide_hide_contextEquivE
+% (F49) for X = P; what it says of the support after hiding rests on Lemma
+% lem:support-after-hiding, by hand. C1: items (iii) and (v) of Theorem
+% thm:algebra and Proposition prop:coherence no longer assume the hidden
+% sets disjoint, except the by-hand converse of the proposition. Before
+% these changes, item 4 above and the paragraph "Scope and status" below
+% said that the algebra of hiding is proved in Lean "apart from one item,
+% staging", and that the instances for modules are proved by hand.
+
+\paragraph{The sources' statements that fail as printed.}
+Appendix~\ref{app:sources} lists the compositional statements of ES2022 and
+of Eng's thesis that fail as printed: ES2022's partial pre-execution lemma
+(Lemma~3.17), confluence theorem (Theorem~3.18) and associativity
+(Theorem~5.20), two lemmas on its tests (Lemmas~5.2 and~5.12), its trefoil
+property (Theorem~5.21) and its adjunction (Corollary~5.22), and the
+corresponding statements of the thesis. Each fails under structural
+maximality, the sources' completion, with witnesses that meet its premise
+and exhibit the mechanisms above. Each failure is proved in Lean, except
+one, marked by hand. That a failure refutes the published
+statement rests on the scope set out in Appendix~\ref{app:correspondence}
+and, for some premises, on a reading that we make explicit and in which
+Lean proves the premise for the witness. Under ES2022's stronger gloss of
+its premise on shared variables, Lemmas~3.17 and~5.12 and Corollary~5.22
+still fail, and so does Lemma~5.2 for $\perp^R$, with a witness checked by
+hand.
+
+\paragraph{Scope and status.}
+All results concern the calculus of Section~\ref{sec:calculus}. It settles
+three points where the sources leave room (Appendix~\ref{app:correspondence}),
+and each is a restriction of scope. Signs occur only at the head of a literal,
+so every ray is objective in the sense of Eng's thesis; a set of symbols
+selects both signs of each symbol, so every selection of colours is closed
+under reversing polarity; and the links of an interaction are disjoint, so
+every diagram is ray-injective, as the thesis and ES2020 require. The results
+say nothing directly about other readings of the sources, such as rays with
+colours inside their arguments, selections that contain a signed symbol
+without its opposite, or the readings of ES2022's Definition~2.16 that
+Appendix~\ref{app:correspondence} sets aside. Programmes,
+enriched objects and contexts may be indexed by any set. Each result states
+the completion and the reading of execution it covers, the same resolvents or
+the same counts, and ``finite'' always means finitely many classes. Each
+result proved in Lean cites its item of Appendix~\ref{app:lean} or its
+declarations; each proof by hand says so, and so does the text where only part
+of a result is proved in Lean. In Sections~\ref{sec:calculus}
+to~\ref{sec:maximality}, everything is proved in Lean apart from one corollary
+of Section~\ref{sec:calculus}, the classification of the losses under closure
+in Section~\ref{sec:closure}, and parts of a few examples and remarks. In
+Section~\ref{sec:hiding-section}, hiding adequacy on sets and, under rigidity,
+on counts, its application to plain programmes, and the algebra of hiding
+apart from what it says of the support after hiding are proved in Lean. The
+instances for modules combine hiding adequacy in one line with a result
+proved in Lean, and keep the statuses of the parts of hiding adequacy that
+they use. The representations by plain programmes, weighted and symmetric
+hiding (Section~\ref{sec:weighted-hiding}) and the remaining parts are
+proved by hand, with the longer proofs in
+Appendix~\ref{app:representations}. Section~\ref{sec:limits} is proved by
+hand, with the longer proofs in Appendix~\ref{app:limits}.
+Appendix~\ref{app:lean} lists the Lean declarations as items F1--F50 and
+C1--C6, numbered as in the library's results map, and we cite them by these
+numbers; Section~\ref{sec:related} describes the library and its checks. When
+we say that something was not found in the literature, we mean in the sources
+searched by our survey (Section~\ref{sec:related}).
+% Decision 6 (records 7580386456 and 7582255737) kept an exception for
+% countable objects and contexts. It was dropped on 2026-12-10, on the
+% owner's go: the last clause of Theorem thm:HA(2) holds for any index set,
+% by cardinal arithmetic (its proof).
+% Changed on 2026-12-10 with changes C1 and C2 of the notation sheet: this
+% paragraph said "the algebra of hiding apart from one item" and counted
+% the instances for modules among the results proved by hand.
+
+\paragraph{Plan of the paper.}
+Section~\ref{sec:calculus} presents the calculus, its two completions and
+the two readings of an execution. Section~\ref{sec:loss} defines staging,
+names the mechanisms under both completions, and states the conditions
+that exclude them and their irredundance. Section~\ref{sec:closure} proves
+that staging composes under closure, by symbols with no premise and by
+parts when the symbols executed first are private, and
+Section~\ref{sec:maximality} that it composes under structural maximality
+when the conditions hold.
+Section~\ref{sec:hiding-section} presents the enriched execution and
+proves hiding adequacy and the algebra of hiding, their weighted forms,
+and a symmetric form of hiding adequacy for one hiding.
+Section~\ref{sec:limits}
+proves, by hand, the limits of executing public links in advance and of
+representing executions by plain programmes. Section~\ref{sec:related}
+discusses related work, describes the library, and ends with open
+problems (Section~\ref{sec:open}). Appendix~\ref{app:sources} lists the
+sources' statements that fail as printed, Appendix~\ref{app:correspondence}
+relates our definitions to ES2022's, Appendix~\ref{app:proofs} gives the
+longer proofs by hand, and Appendix~\ref{app:lean} lists the Lean
+declarations.
+

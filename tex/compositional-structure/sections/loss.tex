@@ -1,0 +1,893 @@
+% ===========================================================================
+\section{Where information is lost}\label{sec:loss}
+% ===========================================================================
+% Rewritten in the library's vocabulary around closure result C1
+% (docs/results-map.md, the closure results, item 1; docs/reconstruction.md,
+% Section 4.2, item 1). Statuses follow the results map and
+% docs/scope-audit.md at the library's tree. The conditions and
+% irredundance come from the old Sections 4.1 and 4.7.
+% ===========================================================================
+
+Staging executes part of a programme first and feeds the result back as a
+programme. This section names the ways in which the result can differ from
+the execution of the whole programme at once, under each completion, and the
+conditions that exclude them. Sections~\ref{sec:closure}
+and~\ref{sec:maximality} prove that the conditions suffice.
+
+The account is short. Closure's requirement depends only on symbols, and
+staging does not change the symbol of a literal. So under closure staging adds
+no resolvent (Proposition~\ref{prop:inclusion}); on sets it can only lose, in
+two ways (Section~\ref{sec:closure-staging}). By \emph{competition}, a literal
+executed first has partners in both parts, and the first stage commits it to
+one side. By \emph{stranding}, it has partners only in the part executed
+later, and the first stage, which requires it to be linked, discards its
+clause. Structural maximality requires a literal only when it has a partner in
+the programme being executed, so stranding cannot occur. But the requirement
+is recomputed on the staged programme, and a literal can lose its partners on
+the way. This \emph{lost eligibility} adds resolvents. Competition occurs
+under both completions, and so does \emph{witness symmetry}, which changes
+counts only. Each completion's failure is thus the other's virtue
+(Table~\ref{tab:mechanisms}).
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+Mechanism & Structural maximality & Closure & Example \\
+\midrule
+Competition & loses & loses & \ref{ex:competition} \\
+Lost eligibility & adds & cannot occur & \ref{ex:eligibility} \\
+Stranding & cannot occur & loses & \ref{ex:stranding} \\
+Witness symmetry & counts only & counts only & \ref{ex:symmetry} \\
+\bottomrule
+\end{tabular}
+\caption{The mechanisms under each completion. A mechanism \emph{loses} when
+the direct execution can have a resolvent that the staged one lacks, and
+\emph{adds} in the converse case; \emph{counts only} means that the two
+executions keep the same resolvents.}
+\label{tab:mechanisms}
+\end{table}
+
+\subsection{Staging}\label{sec:staging}
+
+\begin{definition}[Staging]\label{def:staging}
+Fix a completion. \emph{Staging by parts} executes a programme $P$ on a set
+of symbols $A$, and then the rest $Q$ with the result on a set
+$B \supseteq A$. Its \emph{staged} and \emph{direct} executions are
+\[
+  S := \exb{Q + \ex{P}_A}_B \qquad\text{and}\qquad U := \ex{Q + P}_B,
+\]
+where $\ex{P}_A$ is the programme of Definition~\ref{def:execution}, with one
+clause for each class. We also write $S$ and $U$ for their sets of classes,
+$S_C$ and $U_C$ for their classes whose resolvent is a variant of a clause
+$C$, and drop $A$ and $B$ when both are $\Sym$. \emph{Staging by symbols}
+executes a programme $P$ on a set $A$ and the result on a set $B$, and
+compares $\exb{\ex{P}_A}_B$ with $\ex{P}_{A \cup B}$. Staging is
+\emph{faithful} in a reading (Definition~\ref{def:readings}) when the two
+executions agree in it: $S \eqs U$ on sets, $S \eqc U$ on counts.
+\end{definition}
+% status: Lean Staging.staged, Staging.direct, with Execution.rep for the
+% representatives of the first stage (Composition/Staging).
+
+The sources' compositional statements compare such pairs. ES2022's partial
+pre-execution lemma reads: ``Let $\Phi$ and $\Phi'$ be constellations and
+$A, B \subseteq C$ be sets of colours such that
+$\Phi \Cap_{A \cup B} \Phi' = \emptyset$. We have
+$\Ex_{A \cup B}(\Ex_B(\Phi) \uplus \Phi') = \Ex_{A \cup B}(\Phi \uplus
+\Phi')$'' \cite[Lemma~3.17, p.~28]{EngSeiller2022}. With
+$P := \Phi$ executed first and $Q := \Phi'$ the rest, % sources' notation
+first on $B$ and then on $A \cup B$, it compares
+\[
+  \exb{Q + \ex{P}_B}_{A \cup B} \qquad\text{and}\qquad
+  \ex{Q + P}_{A \cup B},
+\]
+and says that this staging by parts is faithful under structural
+maximality, which is ES2022's execution (Fact~\ref{fact:maximality}).
+Associativity reads: ``For constellations $\Phi_1$, $\Phi_2$ and $\Phi_3$
+such that $\Phi_1 \Cap_A \Phi_2 \Cap_A \Phi_3 = \emptyset$, we have:
+$\Ex_A(\Phi_1 \uplus \Ex_A(\Phi_2 \uplus \Phi_3)) =
+\Ex_A(\Ex_A(\Phi_1 \uplus \Phi_2) \uplus \Phi_3)$''
+\cite[Thm.~5.20, p.~50]{EngSeiller2022}. With
+$(P, Q, R) := (\Phi_1, \Phi_2, \Phi_3)$, its two sides are % sources' notation
+\[
+  \exb{P + \ex{Q + R}_A}_A \qquad\text{and}\qquad
+  \exb{\ex{P + Q}_A + R}_A.
+\]
+The left side is the staged execution of the \emph{right staging} of the
+triple, which executes $Q + R$ first and keeps $P$ as the rest; the right
+side is that of the \emph{left staging}, which executes $P + Q$ first and
+keeps $R$. Both stagings have the same direct execution, $\ex{P + Q + R}_A$.
+So associativity holds when both stagings are faithful, and fails when
+exactly one of them is. The invariance of orthogonality under execution
+\cite[Lemma~5.2, p.~45]{EngSeiller2022} compares the same observable of $U$
+and $S$ for $P := \Phi$, since ES2022's three tests % sources' notation
+\cite[Def.~5.1, p.~44]{EngSeiller2022} observe the execution of the
+combination of a programme and a test (Definition~\ref{def:tests}). Finally,
+the confluence theorem \cite[Thm.~3.18, p.~29]{EngSeiller2022} is a
+statement of staging by symbols, for disjoint $A$ and $B$. The premises of
+these statements restrict the variables that the parts share.
+Appendix~\ref{app:sources} states them, and shows that each statement fails
+as printed.
+
+\begin{example}[The triple $\mathcal{A}$]\label{ex:tripleA}
+As in Section~\ref{sec:terms}, $\sy c^+$ stands for $\sy c^+(\nil)$; here
+and in Section~\ref{sec:mechanisms}, a symbol without a sign, such as
+$\sy d$, is a term. Structural maximality on all symbols, with
+$G := [\sy b^+, \sy b'^+]$, whose literals have no partner in any programme
+below.
+\begin{leftdisplay}
+&\rowlabel{parts} && P = [\sy c^-], \qquad Q = [\sy c^+] + [\sy c^-],
+  \qquad R = G\\
+&\rowlabel{right staging} && \exb{P + \ex{Q + R}}
+  = \ex{[\sy c^-] + [\,] + G} = [\sy c^-] + [\,] + G\\
+&\rowlabel{left staging} && \exb{\ex{P + Q} + R}
+  = \ex{[\,] + [\,] + G} = [\,] + [\,] + G\\
+&\rowlabel{direct} && \ex{P + Q + R} = [\,] + [\,] + G\\
+&\rowlabel{verdict} && \text{left: } S \eqc U, \qquad
+  \text{right: } S \neqs U
+\end{leftdisplay}
+The right staging executes $Q + R$ first, with the execution $[\,] + G$, and
+the left staging $P + Q$, with the execution $[\,] + [\,]$. The direct
+execution has three classes: $[\sy c^+] \lk{\sy c} [\sy c^-]$, with the
+clause $[\sy c^-]$ of $P$ or with that of $Q$, both with resolvent $[\,]$, and
+$G$ on its own. In the right staging, the first stage links $\sy c^+$ to the
+$\sy c^-$ of $Q$ and leaves that of $P$ with no partner, so the clause of $P$
+becomes a class of its own. The left staging is faithful even on counts, the
+right one not even on sets, and associativity fails.
+Section~\ref{sec:mechanisms} calls this consumption.
+\end{example}
+% status: Lean Examples.TripleA.bracketings_differ,
+% Examples.TripleA.left_faithful (on counts),
+% Examples.TripleA.right_unfaithful (on sets) (F10). The table is computed
+% by hand. Triple A is from the source audit (record 7522064441).
+\begin{leanline}
+\leanref{F10}: \lean{Examples.TripleA.bracketings\_differ},
+\lean{Examples.TripleA.left\_faithful}, on counts, and
+\lean{Examples.TripleA.right\_unfaithful}, on sets. By hand: the executions
+listed in the rows.
+\end{leanline}
+
+The triples $\mathcal{A}'$ and $\mathcal{B}$ of Section~\ref{sec:mechanisms}
+refute associativity in the same way, by competition and by drop-out
+(\leanref{F10}).
+
+\subsection{The mechanisms}\label{sec:mechanisms}
+
+We name four mechanisms and give a small witness for each, under both
+% 2026-12-10: "five" at 01271a38; the paragraphs below and Table
+% tab:mechanisms name four (competition, lost eligibility with its three
+% forms, stranding, witness symmetry), and the text at 347cc8c3 said four.
+completions. Unless an example says otherwise, every symbol is selected in
+both stages. Each witness has the same layout: the parts, the first stage,
+the staged and the direct executions, and the verdict. Let
+\[
+  K := [\sy c^-, \sy c^+, \sy c^+, \sy e^+], \qquad
+  G := [\sy b^+, \sy b'^+].
+\]
+
+\begin{lemma}[A stuck clause]\label{lem:stuck}
+Let $\sy c \in A$, and let $K$ be the only clause of $P$ with a literal whose
+symbol is $\sy c$. Under either completion, no interaction in $\Acc_A(P)$
+has an instance of $K$.
+\end{lemma}
+% status: Lean Interaction.stuckClause_not_mem_instances_maximal,
+% Interaction.stuckClause_not_mem_instances_closed, from
+% Interaction.not_mem_instances_of_countLiterals_ne (F35; more general:
+% any terms as the arguments of the literals of K).
+\begin{leanline}
+\leanref{F35}: \lean{Interaction.stuckClause\_not\_mem\_instances\_maximal},
+\lean{Interaction.stuckClause\_not\_mem\_instances\_closed}, from
+\lean{Interaction.not\_mem\_instances\_of\_countLiterals\_ne}. More general:
+any terms as the arguments of the literals of $K$.
+\end{leanline}
+
+\begin{proof}
+Let $\delta$ be complete with $n \ge 1$ instances of $K$. Every literal of
+$\delta$ with symbol $\sy c$ is required: under closure because
+$\sy c \in A$, and under structural maximality because $\sy c^+$ and
+$\sy c^-$ are complementary literals of $K$. So each is linked, and only to
+another literal with symbol $\sy c$ of an instance of $K$. The $n$ instances
+have $2n$ literals $\sy c^+$ and $n$ literals $\sy c^-$, and links are
+disjoint, so a perfect matching between them would need $2n = n$. The proof
+is in Lean (\leanref{F35}).
+\end{proof}
+
+For instance, two instances of $K$ have four literals $\sy c^+$ and two
+literals $\sy c^-$; once both $\sy c^-$ are linked, two $\sy c^+$ remain
+unlinked, each required. Adding instances never closes the gap.
+
+\paragraph{Competition.}
+A literal of $P$ with partners both in $P$ and in $Q$ may link to either side
+in the direct execution, while the first stage commits it to its partners in
+$P$. Competition depends only on where the partners lie, so it occurs under
+both completions.
+
+\begin{example}[Competition]\label{ex:competition}
+Every literal of these programmes has the symbol $\sy c$ and a partner, so
+closure on $\{\sy c\}$ and structural maximality on all symbols accept the
+same interactions, and both items hold under either.
+\begin{enumerate}
+\item \emph{On counts}: the right staging of the triple
+  $\mathcal{A}' := ([\sy c^-] + [\sy c^+],\ [\sy c^+] + [\sy c^-],\ 0)$.
+  \begin{leftdisplay}
+  &\rowlabel{parts} && P = [\sy c^+] + [\sy c^-], \qquad
+    Q = [\sy c^-] + [\sy c^+]\\
+  &\rowlabel{first stage} && \ex{P} = [\,]\\
+  &\rowlabel{staged} && \exb{Q + \ex{P}} = [\,] + [\,]
+    \qquad \text{($[\,]$, and the pair inside $Q$)}\\
+  &\rowlabel{direct} && \ex{Q + P} = [\,] + [\,] + [\,] + [\,]\\
+  &\rowlabel{verdict} && S \eqs U, \quad S \neqc U
+  \end{leftdisplay}
+  The direct execution has one class for each pairing of a $\sy c^+$ with a
+  $\sy c^-$, all with resolvent $[\,]$.
+\item \emph{On sets}.
+  \begin{leftdisplay}
+  &\rowlabel{parts} && P = [\sy c^+, \sy d] + [\sy c^-], \qquad
+    Q = [\sy c^-, \sy a] + [\sy c^+]\\
+  &\rowlabel{first stage} && \ex{P} = [\sy d]\\
+  &\rowlabel{staged} && \exb{Q + \ex{P}} = [\sy d] + [\sy a]\\
+  &\rowlabel{direct} && \ex{Q + P} = [\,] + [\sy d] + [\sy a]
+    + [\sy d, \sy a]\\
+  & && \text{(one resolvent for each pairing)}\\
+  &\rowlabel{verdict} && S \neqs U
+  \end{leftdisplay}
+\end{enumerate}
+\end{example}
+% status: Lean (1) Examples.Competition.OnCounts.sameResolvents,
+% Examples.Competition.OnCounts.not_sameCounts, and as a failure of
+% associativity Examples.Competition.OnCounts.bracketings_differ (F10);
+% (2) Examples.Competition.OnSets.not_sameResolvents, with
+% Examples.Competition.OnSets.Union.resolventsAre and
+% Examples.Competition.OnSets.Staged.resolventsAre (F14). Under closure:
+% Examples.maximal_iff_closed,
+% Examples.Competition.OnSets.closed_not_sameResolvents,
+% Examples.Competition.OnCounts.closed_not_sameCounts (C1).
+\begin{leanline}
+\leanref{F10}, \leanref{F14}, \leanref{C1}:
+(1) \lean{Examples.Competition.OnCounts.not\_sameCounts};
+(2) \lean{Examples.Competition.OnSets.not\_sameResolvents}; under closure,
+\lean{Examples.maximal\_iff\_closed},
+\lean{Examples.Competition.OnSets.closed\_not\_sameResolvents}. Lean proves
+both items under structural maximality, their failures under closure, and
+that the two completions accept the same interactions of these programmes.
+\end{leanline}
+
+\paragraph{Lost eligibility.}
+Under structural maximality, a literal is required when it has a partner in
+the programme being executed. The staged execution recomputes this on
+$Q + \ex{P}_A$. A literal can lose its partners through the first stage, and
+then stays unlinked in $S$ although it is linked in $U$; or a value can have
+no partner where the literal it instantiates had one. This happens in three
+ways.
+
+\begin{example}[Lost eligibility]\label{ex:eligibility}
+Structural maximality on all symbols.
+\begin{enumerate}
+\item \emph{Consumption}: the right staging of the triple $\mathcal{A}$,
+  without its third part.
+  \begin{leftdisplay}
+  &\rowlabel{parts} && P = [\sy c^+] + [\sy c^-], \qquad Q = [\sy c^-]\\
+  &\rowlabel{first stage} && \ex{P} = [\,]\\
+  &\rowlabel{staged} && \exb{Q + \ex{P}} = \ex{[\sy c^-] + [\,]}
+    = [\sy c^-] + [\,]\\
+  &\rowlabel{direct} && \ex{Q + P} = [\,] + [\,]
+    \qquad \text{($\sy c^+$ linked to either $\sy c^-$)}\\
+  &\rowlabel{verdict} && S \neqs U
+    \qquad \text{(staging adds $[\sy c^-]$)}
+  \end{leftdisplay}
+  The literal $\sy c^-$ of $Q$ has the partner $\sy c^+$ in $P$, but
+  $\sy c^+$ also has a partner in $P$, and the first stage consumes it.
+\item \emph{Drop-out}: the right staging of the triple
+  $\mathcal{B} := ([\sy e^-], K, G)$.
+  \begin{leftdisplay}
+  &\rowlabel{parts} && P = K + G, \qquad Q = [\sy e^-]\\
+  &\rowlabel{first stage} && \ex{P} = G
+    \qquad \text{($K$ lies in no class, by Lemma~\ref{lem:stuck})}\\
+  &\rowlabel{staged} && \exb{Q + \ex{P}} = \ex{[\sy e^-] + G}
+    = [\sy e^-] + G\\
+  &\rowlabel{direct} && \ex{Q + P} = G\\
+  &\rowlabel{verdict} && S \neqs U
+    \qquad \text{(staging adds $[\sy e^-]$)}
+  \end{leftdisplay}
+  In the direct execution, the only partner of $\sy e^-$ is the $\sy e^+$ of
+  $K$, so a complete interaction with an instance of $[\sy e^-]$ would link
+  it to an instance of $K$, as in $[\sy e^-] \lk{\sy e} K$, which
+  Lemma~\ref{lem:stuck} forbids. So no class has an instance of
+  $[\sy e^-]$.
+\item \emph{Instantiation}, where $\sy a$, $\sy b$ and $\sy d$ are constants
+  (Figure~\ref{fig:instantiation}).
+  \begin{leftdisplay}
+  &\rowlabel{parts} && P = [\sy c^-(x), \sy e^+(x)] + [\sy c^+(\sy a)],
+    \qquad Q = [\sy e^-(\sy b)] + [\sy d]\\
+  &\rowlabel{first stage} && \ex{P} = [\sy e^+(\sy a)]
+    \qquad \text{(by $x \mapsto \sy a$)}\\
+  &\rowlabel{staged} && \exb{Q + \ex{P}} = [\sy e^+(\sy a)]
+    + [\sy e^-(\sy b)] + [\sy d]\\
+  &\rowlabel{direct} && \ex{Q + P} = [\sy d]\\
+  &\rowlabel{verdict} && S \neqs U \qquad \text{(staging adds
+    $[\sy e^+(\sy a)]$ and $[\sy e^-(\sy b)]$)}
+  \end{leftdisplay}
+  The class of $P$ is $[\sy c^-(x), \sy e^+(x)] \lk{\sy c} [\sy c^+(\sy a)]$,
+  solved by $x \mapsto \sy a$, and the literal $\sy e^+(\sy a)$ of its
+  resolvent is not complementary to $\sy e^-(\sy b)$, so each clause of the
+  staged programme is a class by itself. In the direct execution, the
+  literal $\sy e^+(x)$ is complementary to $\sy e^-(\sy b)$, so a complete
+  interaction with an instance of the first clause must link both of its
+  literals, as in
+  \[
+    [\sy e^-(\sy b)] \lk{\sy e} [\sy c^-(x), \sy e^+(x)] \lk{\sy c}
+    [\sy c^+(\sy a)],
+  \]
+  which needs $x \mapsto \sy a$ and $x \mapsto \sy b$. Hence no class has an
+  instance of that clause, and $[\sy e^-(\sy b)]$ is never complete.
+\end{enumerate}
+\end{example}
+% status: Lean (1) Examples.Consumed.not_sameResolvents, with the classes
+% listed by Examples.Consumed.listing and Examples.Three.listing (F11);
+% (2) Examples.DropOut.not_sameResolvents, and as a failure of
+% associativity Examples.DropOut.bracketings_differ (F10);
+% (3) Examples.Eligibility.direct_maximal (U has exactly the class [d]),
+% Examples.Eligibility.staged_maximal (F12). The sets S of items 1 and 2
+% are listed by hand. Item 3 is the pair of PR 290 (the source audit's
+% "#290", record 7522064441).
+\begin{leanline}
+(1) \leanref{F11}: \lean{Examples.Consumed.not\_sameResolvents}, with the
+classes listed by \lean{Examples.Consumed.listing};
+(2) \leanref{F10}: \lean{Examples.DropOut.not\_sameResolvents};
+(3) \leanref{F12}: \lean{Examples.Eligibility.direct\_maximal},
+\lean{Examples.Eligibility.staged\_maximal}. By hand: the staged executions
+of items (1) and (2) as listed.
+\end{leanline}
+
+\begin{figure}[tbp]
+\centering
+\begin{tikzpicture}[node distance=9mm]
+\node[ts row] at (-0.5,0) {direct};
+\node[ts star, anchor=west] (eb) at (0,0) {$\sy e^-(\sy b)$};
+\node[ts star=2, right=of eb] (ce)
+  {$\sy c^-(x)$\nodepart{two}$\sy e^+(x)$};
+\node[ts star, right=of ce] (ca) {$\sy c^+(\sy a)$};
+\node[ts star, right=7mm of ca] (d) {$\sy d$};
+\draw[ts link] (eb.north) to[bend left=40]
+  node[ts colour, above] {$\sy e$} (ce.two north);
+\draw[ts link] (ce.one south) to[bend right=35]
+  node[ts colour, below] {$\sy c$} (ca.south);
+\node[ts note, anchor=west] at ($(d.east)+(6mm,0)$) {$U = [\sy d]$};
+\node[ts note, anchor=north west] at ($(eb.south west)+(0,-10mm)$)
+  {the interaction linking the first three clauses is not solvable:
+  $x \eqd \sy b$ and $x \eqd \sy a$};
+\node[ts row] at (-0.5,-24mm) {staged};
+\node[ts star, anchor=west] (eb2) at (0,-24mm) {$\sy e^-(\sy b)$};
+\node[ts star, right=of eb2] (ea) {$\sy e^+(\sy a)$};
+\node[ts star, right=7mm of ea] (d2) {$\sy d$};
+\node[ts note, anchor=west] at ($(d2.east)+(6mm,0)$)
+  {$S = [\sy e^+(\sy a)] + [\sy e^-(\sy b)] + [\sy d]$};
+\node[ts note, anchor=north west] at ($(eb2.south west)+(0,-2.5mm)$)
+  {$\sy e^+(\sy a)$ and $\sy e^-(\sy b)$ are not complementary: each clause
+  is a class by itself};
+\end{tikzpicture}
+\caption{Instantiation (Example~\ref{ex:eligibility}(3)), with
+$P = [\sy c^-(x), \sy e^+(x)] + [\sy c^+(\sy a)]$ and
+$Q = [\sy e^-(\sy b)] + [\sy d]$. In the direct execution, the literal
+$\sy e^+(x)$ is complementary to $\sy e^-(\sy b)$, so no complete interaction
+leaves it unlinked. Executing $P$ first gives the value $\sy e^+(\sy a)$,
+which is complementary to no literal of $Q$.}
+\label{fig:instantiation}
+\end{figure}
+
+None of the three occurs under closure, whose requirement depends only on
+symbols. In Lean, under closure, the consumption example keeps only
+competition, since $\sy c$ is not private to $P$: both sides have only the
+resolvent $[\,]$, from one staged class against two direct ones. The
+drop-out example, with the first stage on $\{\sy c\}$ and the second on
+$\{\sy c, \sy e\}$, gives the one class $G$ on both sides, in both readings;
+on all symbols neither side has a class, since the literals of $G$ are
+required and have no partner. The instantiation example, with the first
+stage on $\{\sy c\}$ and the second on $\{\sy c, \sy e\}$, gives the one
+class $[\sy d]$ on both sides, since
+closure requires $\sy e^+(\sy a)$ and $\sy e^-(\sy b)$, which cannot be
+linked (\leanref{C1}).
+% 2026-12-10: "on {c, e}" at 01271a38; the stages are now those of
+% Examples.Eligibility.staged_closed (first stage onlyC, second cAndE).
+% status: Lean Examples.Consumed.closed_sameResolvents,
+% Examples.Consumed.closed_not_sameCounts;
+% Examples.DropOut.closed_sameResolvents, Examples.DropOut.closed_sameCounts,
+% Examples.DropOut.allClosed_sameCounts;
+% Examples.Eligibility.direct_closed, Examples.Eligibility.staged_closed
+% (C1).
+
+\paragraph{Stranding.}
+Closure has a loss of its own. Its first stage requires every literal of
+$P$ on $A$ to be linked inside $P$, even when the literal's only partners lie
+in $Q$. A clause with such a literal then lies in no class of $\ex{P}_A$, and
+the second stage can no longer link it. Under structural maximality the
+literal has no partner in $P$, so the first stage does not require it.
+
+\begin{example}[Stranding]\label{ex:stranding}
+Closure on all symbols, against structural maximality; the only symbol is
+$\sy c$.
+\begin{leftdisplay}
+&\rowlabel{parts} && P = [\sy c^+], \qquad Q = [\sy c^-]\\
+&\rowlabel{first stage} && \ex{P}^{\cl} = 0
+  \qquad \text{($\sy c^+$ is required, with no partner in $P$)}\\
+&\rowlabel{staged} && \exb{Q + \ex{P}^{\cl}}^{\cl} = \ex{[\sy c^-]}^{\cl}
+  = 0\\
+&\rowlabel{direct} && \ex{Q + P}^{\cl} = [\,]
+  \qquad \text{(the class $[\sy c^-] \lk{\sy c} [\sy c^+]$)}\\
+&\rowlabel{verdict} && S \neqs U
+\end{leftdisplay}
+Under structural maximality, $\ex{P}^{\sm} = [\sy c^+]$, and both sides have
+the one class $[\sy c^-] \lk{\sy c} [\sy c^+]$:
+\[
+  \exb{Q + \ex{P}^{\sm}}^{\sm} = \ex{Q + P}^{\sm} = [\,].
+\]
+\end{example}
+% status: Lean Examples.Stranding.closed_not_sameResolvents,
+% Examples.Stranding.maximal_sameResolvents,
+% Examples.Stranding.maximal_sameCounts (C1). These, the closure forms of
+% the consumption and drop-out examples and
+% Staging.exists_variant_direct_closed came with PR 655 (the closure
+% witnesses), merged as main b95839e9.
+\begin{leanline}
+\leanref{C1}: \lean{Examples.Stranding.closed\_not\_sameResolvents};
+\lean{Examples.Stranding.maximal\_sameResolvents},
+\lean{Examples.Stranding.maximal\_sameCounts}. Lean proves both halves.
+\end{leanline}
+
+Stranding, like competition, needs a link between the two parts on a symbol
+executed first. Maestracci's second staging law, as Section~\ref{sec:related}
+reports it, has a premise that forbids such links, so stranding does not
+contradict it.
+
+\paragraph{Witness symmetry.}
+The last mechanism concerns counts only. When a class of $P$ has
+automorphisms that move its unlinked occurrences, the direct execution counts
+the ways of attaching $Q$ to it up to these automorphisms, while the staged
+execution, whose clauses have fixed positions, counts them all. It does not
+depend on the requirement, and occurs under both completions.
+
+\begin{example}[Witness symmetry]\label{ex:symmetry}
+Structural maximality on all symbols in both stages; or closure, first on
+$\{\sy b\}$, since on all symbols it would strand $\sy e^+$, and then on
+$\{\sy b, \sy e\}$. The classes are the same in the two settings.
+\begin{leftdisplay}
+&\rowlabel{parts} && P = [\sy b^+, \sy b^-, \sy e^+], \qquad
+  Q = [\sy e^-, \sy a] + [\sy e^-, \sy d]\\
+&\rowlabel{first stage} && \ex{P}^{\sm} = \ex{P}^{\cl}_{\sy b} = [\sy e^+]
+  + [\sy e^+, \sy e^+] + [\sy e^+, \sy e^+, \sy e^+] + \cdots\\
+&\rowlabel{staged} && \text{one class for each nonempty word in $\sy a$ and
+  $\sy d$}\\
+& && |S_{[\sy a, \sy d]}| = 2, \qquad |S_{[\sy a, \sy a, \sy d]}| = 3\\
+&\rowlabel{direct} && \text{one class for each nonempty necklace in $\sy a$
+  and $\sy d$}\\
+& && |U_{[\sy a, \sy d]}| = 1, \qquad |U_{[\sy a, \sy a, \sy d]}| = 1\\
+&\rowlabel{verdict} && S \eqs U, \quad S \neqc U
+\end{leftdisplay}
+The classes of $P$ are the classes $[\delta_k]$ of the directed cycles
+$\delta_k$ of $k \ge 1$ instances, each $\sy b^+$ linked to the next
+instance's $\sy b^-$. Their automorphism groups are the rotation groups
+$\mathbb{Z}/k$, and $\ex{P}^{\sm} = \ex{P}^{\cl}_{\sy b}$ has, for each
+$k \ge 1$, one clause: $k$ items
+$\sy e^+$. A direct class is a cycle $\delta_k$ with each $\sy e^+$ linked to
+the $\sy e^-$ of an instance of $[\sy e^-, \sy a]$ or of $[\sy e^-, \sy d]$,
+counted up to rotation; a staged class does the same at each position of the
+clause of $k$ items $\sy e^+$. Both sides have as resolvents the clauses of
+items $\sy a$ and $\sy d$ with at least one item, so $S \eqs U$.
+But the resolvent $[\sy a, \sy d]$ has one direct class and two staged
+classes, and $[\sy a, \sy a, \sy d]$ has one and three: the direct execution
+counts necklaces, the staged execution words.
+
+In words, for $[\sy a, \sy d]$: the direct class is the $2$-cycle, two
+instances of $[\sy b^+, \sy b^-, \sy e^+]$ with each $\sy b^+$ linked to the
+other's $\sy b^-$, with one $\sy e^+$ linked to $[\sy e^-, \sy a]$ and the
+other to $[\sy e^-, \sy d]$. Exchanging the two instances is an automorphism
+of the $2$-cycle, so attaching $\sy a$ to the first instance or to the second
+gives the same class. On the staged side the cycle has become the clause
+$[\sy e^+, \sy e^+]$, whose two positions are distinct: linking position~1
+to $[\sy e^-, \sy a]$ and position~2 to $[\sy e^-, \sy d]$, or the converse,
+gives two classes.
+\end{example}
+% status: partly Lean: one direct class and two staged classes with the
+% resolvent [a, d], under both completions,
+% Examples.WitnessSymmetry.direct_maximal,
+% Examples.WitnessSymmetry.staged_maximal,
+% Examples.WitnessSymmetry.direct_closed,
+% Examples.WitnessSymmetry.staged_closed (C5), and the expansion is not
+% injective, Examples.WitnessSymmetry.expand_not_injective (F15); by hand:
+% the description of the classes, the sets of resolvents and the counts of
+% [a, a, d], in the proof below (2026-12-12).
+\begin{leanline}
+\leanref{C5}: \lean{Examples.WitnessSymmetry.direct\_maximal},
+\lean{Examples.WitnessSymmetry.staged\_maximal},
+\lean{Examples.WitnessSymmetry.direct\_closed},
+\lean{Examples.WitnessSymmetry.staged\_closed}: $[\sy a, \sy d]$ has one
+direct class and two staged classes, under both completions;
+\leanref{F15}: \lean{Examples.WitnessSymmetry.expand\_not\_injective}:
+expansion is not injective. By hand, in the proof below: the rest of the
+example, and the counts of $[\sy a, \sy a, \sy d]$.
+\end{leanline}
+
+\begin{proof}[Proof of the claims of Example~\ref{ex:symmetry}]
+The proof is by hand. Write $E_m$ for the clause of $m$ items $\sy e^+$.
+Here $\sy b^\pm$ and $\sy e^\pm$ stand for $\sy b^\pm(\nil)$ and
+$\sy e^\pm(\nil)$, so every equation below is $\nil \eqd \nil$ and every
+interaction is solvable.
+
+\emph{First stage.} In $P$, only $\sy b^+$ and $\sy b^-$ have partners, so
+structural maximality on all symbols and closure on $\{\sy b\}$ both require
+exactly these two literals and allow links only between them; they accept the
+same interactions over $P$. Let $\delta$ be one. In each instance, the
+$\sy b^+$ and the $\sy b^-$ are required, so linked, each to one occurrence
+by \cond{disjoint}, and a link joins a $\sy b^+$ to a $\sy b^-$. For an instance
+$v$, let $\sigma(v)$ be the instance whose $\sy b^-$ is linked to the
+$\sy b^+$ of $v$. As each $\sy b^-$ lies on one link, $\sigma$ is injective,
+hence a permutation of the instances, and the links of $\delta$ are those
+from position~1 of $v$ to position~2 of $\sigma(v)$. The instances that links
+connect to $v$ are the $\sigma^j(v)$, so by \cond{connected} $\sigma$ is a
+single cycle through all $k$ instances, and numbering them along it,
+$\sigma(v) = v + 1 \pmod k$, gives an isomorphism $\delta \cong \delta_k$.
+The resolvent of $\delta_k$ is $E_k$. An automorphism $\pi$ of $\delta_k$
+carries the link at position~1 of $v$ to the link at position~1 of $\pi(v)$,
+so $\pi(\sigma(v)) = \sigma(\pi(v))$, and $\pi$ is the rotation $\sigma^j$
+with $\sigma^j(1) = \pi(1)$. So $\ex{P}^{\sm} = \ex{P}^{\cl}_{\sy b} = E_1 +
+E_2 + \cdots$, with one class $[\delta_k]$ for each $k \ge 1$, and the
+automorphism group of $\delta_k$ is $\mathbb{Z}/k$.
+
+\emph{Staged.} In $Q + \ex{P}$, every literal has its symbol in
+$\{\sy b, \sy e\}$ and a partner, so structural maximality on all symbols and
+closure on $\{\sy b, \sy e\}$ both require every literal and allow the same
+links. Let $\varepsilon$ be accepted over $Q + \ex{P}$. A link joins an
+$\sy e^-$ to an $\sy e^+$, and every literal is linked, to one occurrence.
+An instance of a clause of $Q$ has one literal, so it lies on exactly one
+link, to an instance of some $E_m$. Links join instances of the $E_m$ to
+instances of clauses of $Q$ only, so a path of links between two instances of
+the $E_m$ would enter and leave an instance of a clause of $Q$ by two links.
+There is at least one instance of some $E_m$, since $\varepsilon$ is not
+empty and an instance of a clause of $Q$ is linked to one. By
+\cond{connected}, $\varepsilon$ therefore has exactly one instance $u$ of
+some $E_m$, and its $m$ positions are linked to $m$ distinct instances of
+clauses of $Q$, which are all the other instances. Let $w_p \in \{\sy a,
+\sy d\}$ be the term of the instance linked to position $p$, and call
+$w_1 \cdots w_m$ the \emph{word} of $\varepsilon$; the resolvent of
+$\varepsilon$ is a variant of $[w_1, \dots, w_m]$. An isomorphism keeps
+indices, so it maps $u$ to the instance of $E_m$ of the other interaction,
+and the instance linked to each position to the instance linked to the same
+position: isomorphic interactions have the same word. Conversely,
+interactions with the same word are isomorphic, and every nonempty word
+arises. So the staged classes are the nonempty words in $\sy a$ and $\sy d$:
+$S_{[\sy a, \sy d]}$ consists of the words $\sy a \sy d$ and $\sy d \sy a$,
+and $S_{[\sy a, \sy a, \sy d]}$ of $\sy a \sy a \sy d$, $\sy a \sy d \sy a$
+and $\sy d \sy a \sy a$.
+
+\emph{Direct.} In $Q + P$, again every literal has its symbol in
+$\{\sy b, \sy e\}$ and a partner, and the two completions accept the same
+interactions. Let $\varepsilon$ be accepted over $Q + P$. Links join a
+$\sy b^+$ to a $\sy b^-$ or an $\sy e^+$ to an $\sy e^-$, and, as above, each
+instance of a clause of $Q$ lies on exactly one link, to the $\sy e^+$ of an
+instance of $P$, so no path of links passes through it. Hence the instances
+of $P$ are connected by the links on $\sy b$ alone; there is at least one,
+and, as in the first stage, they form a cycle $\delta_k$. The $\sy e^+$ of
+each of them is linked to an instance of a clause of $Q$ of its own, and
+these are all the other instances. Reading their terms along the cycle gives
+a word up to rotation, a \emph{necklace}, and the resolvent of $\varepsilon$
+is a variant of the clause of its letters. An isomorphism maps the cycle onto
+the cycle and commutes with $\sigma$, as in the first stage, so after
+numbering it is a rotation, and it carries the instance of a clause of $Q$ at
+each instance of $P$ along. So two such interactions are isomorphic exactly
+when their words are rotations of each other, and the direct classes are the
+nonempty necklaces in $\sy a$ and $\sy d$. The words $\sy a \sy d$ and
+$\sy d \sy a$ are rotations of each other, and so are $\sy a \sy a \sy d$,
+$\sy a \sy d \sy a$ and $\sy d \sy a \sy a$, so
+$|U_{[\sy a, \sy d]}| = |U_{[\sy a, \sy a, \sy d]}| = 1$.
+
+\emph{Verdict.} On both sides the resolvents are, up to variants, exactly the
+nonempty clauses of items $\sy a$ and $\sy d$, so $S \eqs U$. A bijection
+between the classes of $S$ and of $U$ that carries each resolvent to a
+variant would map $S_{[\sy a, \sy d]}$, with two classes, onto
+$U_{[\sy a, \sy d]}$, with one; so $S \neqc U$.
+\end{proof}
+
+The automorphism groups of the covers of the loop $[\sy b^+(x), \sy b^-(x)]$
+are cyclic (\leanref{F13}); Lean does not state this for the cycles of this
+example, whose instances are of another clause.
+
+\paragraph{The inclusion.}
+Under closure, the staged execution has no resolvent that the direct one
+lacks.
+
+\begin{proposition}[Staging under closure adds no resolvent]%
+\label{prop:inclusion}
+Under closure, let $A \subseteq B$. The resolvent of every staged class is a
+variant of the resolvent of a direct class:
+\[
+  S_C \neq \emptyset \implies U_C \neq \emptyset
+  \qquad \text{for every clause } C.
+\]
+\end{proposition}
+% status: Lean Staging.exists_variant_direct_closed (C1). No privacy is
+% assumed.
+\begin{leanline}
+\leanref{C1}: \lean{Staging.exists\_variant\_direct\_closed}.
+\cond{private} is not assumed.
+\end{leanline}
+
+\begin{proof}
+Let $\varepsilon \in \Acc^{\cl}_B(Q + \ex{P}^{\cl}_A)$. Replace each
+instance of a resolvent $r_\kappa$ by a copy of the representative
+$\delta_\kappa$ of its class, with variables renamed apart, and attach each
+link of $\varepsilon$ at the occurrence of the copy that holds the position
+the link meets. This is the expansion of Section~\ref{sec:lifts}. Its links
+are on $B$, since those of $\delta_\kappa$ are on $A \subseteq B$, and by
+staged unification (Fact~\ref{fact:staged-unification}) it is solvable, with
+a variant of the resolvent of $\varepsilon$. Its unlinked occurrences
+correspond to those of $\varepsilon$, and each holds a literal with the
+symbol of the value at the corresponding occurrence of $\varepsilon$, or a
+term. No such symbol is in $B$, since $\varepsilon$ is complete for closure
+on $B$, so the expansion is complete for closure on $B$ too. The proof is in
+Lean (\leanref{C1}).
+\end{proof}
+
+Under structural maximality the last step fails: an unlinked literal of
+$\varepsilon$ may be required in the expansion, where its partners are
+recomputed on $Q + P$. In each item of Example~\ref{ex:eligibility}, $S$ has
+a resolvent that $U$ lacks. Section~\ref{sec:maximality} shows that, under
+structural maximality, every disagreement on sets exhibits one of the
+mechanisms (Proposition~\ref{prop:classification}).
+
+\paragraph{Staging by symbols.}
+Staging by symbols has no second part, so it has no competition and no
+stranding, but it shows the other mechanisms. Appendix~\ref{app:sources}
+gives two witnesses under structural maximality: one in which instantiation
+makes the two sides differ in both readings (\leanref{F16}), and one in
+which witness symmetry makes them differ on counts only (\leanref{F17}).
+Under closure the first has no class on either side, and the second keeps
+its counts, one class against two.
+
+\begin{remark}[Mechanisms without disagreement]\label{rem:coincidence}
+A mechanism can be present while the two sides agree. In
+Example~\ref{ex:competition}(1), competition changes counts but not
+resolvents. Under structural maximality, take
+\begin{leftdisplay}
+&\rowlabel{parts} && P = K, \qquad
+  Q = [\sy e^-, \sy q^+, \sy q^+, \sy q^-]\\
+&\rowlabel{first stage} && \ex{P} = 0\\
+&\rowlabel{staged} && \exb{Q + \ex{P}} = \ex{Q} = 0\\
+&\rowlabel{direct} && \ex{Q + P} = 0\\
+&\rowlabel{verdict} && S \eqc U
+\end{leftdisplay}
+The literal $\sy e^-$ loses its only partner by drop-out, yet $U$ and $S$ are
+both empty, because the clause of $Q$ is itself stuck, as in
+Lemma~\ref{lem:stuck}. Both checks are by hand.
+\end{remark}
+% status: by hand, proof in the text (Lemma lem:stuck on each side).
+
+\subsection{The conditions}\label{sec:the-conditions}
+
+The conditions read the first stage through representatives. For each class
+$\kappa \in \Cl_A(P)$ we fix
+\begin{leftdisplay}
+&\delta_\kappa && \text{the representative of $\kappa$ of
+  Definition~\ref{def:execution}},\\
+&\theta_\kappa && \text{its principal unifier},\\
+&r_\kappa && \text{its resolvent, the clause of $\ex{P}_A$ for $\kappa$,
+  whose positions}\\
+& && \text{are the unlinked occurrences of $\delta_\kappa$},\\
+&\theta_\kappa(e_o) && \text{the value at an unlinked occurrence $o$ of
+  $\delta_\kappa$: the item of $r_\kappa$}\\
+& && \text{at that position}.
+\end{leftdisplay}
+
+\begin{definition}[Blocks]\label{def:blocks}
+In an interaction over $Q + P$,
+\begin{leftdisplay}
+&\text{a \emph{$P$-instance}} && \text{is an instance of a clause of $P$},\\
+&\text{a \emph{$Q$-instance}} && \text{is an instance of a clause of $Q$},\\
+&\text{a \emph{block}} && \text{is a connected component of the
+  $P$-instances and the links}\\
+& && \text{on $A$ between them},\\
+&\text{a \emph{cross link}} && \text{is a link between a $Q$-instance and a
+  $P$-instance}.
+\end{leftdisplay}
+\end{definition}
+% status: Lean Staging.blockOf (Composition/Blocks).
+
+\begin{example}[A faithful staging]\label{ex:blocks}
+Structural maximality on all symbols in both stages; or closure, first on
+$\{\sy b\}$, since on all symbols it would strand $\sy e^+$, and then on
+all symbols.
+% 2026-12-10: at 01271a38 the example claimed its verdict "under either
+% completion" on all symbols, the default of Section sec:mechanisms; under
+% closure on all symbols the first stage strands e^+ (<P>^cl = 0, so S = 0
+% while U = [d]). The closure setting is now stated, as in Example
+% ex:symmetry, and the rows name each stage's completion and symbols, as
+% there (checked by hand).
+\begin{leftdisplay}
+&\rowlabel{parts} && P = [\sy b^+, \sy e^+] + [\sy b^-], \qquad
+  Q = [\sy e^-, \sy d]\\
+&\rowlabel{first stage} && \ex{P}^{\sm} = \ex{P}^{\cl}_{\sy b} = [\sy e^+]
+  \qquad \text{(the class of $\delta_\kappa = [\sy b^+, \sy e^+]
+  \lk{\sy b} [\sy b^-]$)}\\
+&\rowlabel{staged} && \exb{Q + \ex{P}^{\sm}}^{\sm}
+  = \exb{Q + \ex{P}^{\cl}_{\sy b}}^{\cl} = [\sy d]\\
+& && \text{(the class of $[\sy e^-, \sy d] \lk{\sy e} [\sy e^+]$)}\\
+&\rowlabel{direct} && \ex{Q + P} = [\sy d]\\
+&\rowlabel{verdict} && S \eqc U, \text{ in either setting}
+\end{leftdisplay}
+The unlinked occurrence of $\delta_\kappa$ holds $\sy e^+$. The direct
+execution has the single class
+\[
+  [\sy e^-, \sy d] \lk{\sy e} [\sy b^+, \sy e^+] \lk{\sy b} [\sy b^-],
+\]
+whose one block is $[\sy b^+, \sy e^+] \lk{\sy b} [\sy b^-]$, joined to the
+$Q$-instance by one cross link, on $\sy e$. Both executions have the
+resolvent $[\sy d]$. This computation is by hand.
+\end{example}
+% status: by hand.
+
+\begin{definition}[Conditions on a staging]\label{def:conditions}
+Let $A \subseteq B$, with $A$ the symbols of the first stage and $B$ those of
+the second.
+\begin{description}
+\item[\cond{separated}] $\neg(\ell \dual P \wedge \ell \dual Q)$, for every
+  $\ell \in \lit_A(P)$.
+\item[\cond{keeps partners}] $e_o \dual Q \implies \theta_\kappa(e_o) \dual
+  Q$, for every $\kappa \in \Cl_A(P)$ and every unlinked occurrence $o$ of
+  $\delta_\kappa$ that holds a literal on $B$.
+\item[\cond{finds partners}] $\ell \dual P \wedge \neg(\ell \dual Q) \implies
+  \ell \dual \ex{P}_A$, for every $\ell \in \lit_B(Q)$.
+\item[\cond{rigid}] every automorphism of $\delta_\kappa$ fixes each unlinked
+  occurrence of $\delta_\kappa$, for every class $\kappa$ whose resolvent
+  $r_\kappa$ is the clause of an instance of an interaction in
+  $\Acc_B(Q + \ex{P}_A)$.
+\item[\cond{private}] $\lit_A(Q) = \emptyset$: no literal of $Q$ has its
+  symbol in $A$. We then say that the symbols $A$ are \emph{private}
+  to~$P$.
+\end{description}
+\end{definition}
+% status: Lean Staging.Separated, Staging.KeepsPartners,
+% Staging.FindsPartners, Staging.Rigid (with the completion as a parameter),
+% Staging.Private (Composition/Conditions).
+
+Each condition rules out mechanisms of Section~\ref{sec:mechanisms}.
+\begin{itemize}
+\item \cond{separated} rules out competition. In
+  Example~\ref{ex:competition}(1), the $\sy c^+$ of $P$ has the partner
+  $\sy c^-$ in $P$ and the partner $\sy c^-$ in $Q$.
+\item \cond{keeps partners} rules out a value that loses, through
+  instantiation, a partner that its literal had in $Q$. In
+  Example~\ref{ex:eligibility}(3), the literal $\sy e^+(x)$ is complementary
+  to $\sy e^-(\sy b)$, and its value $\sy e^+(\sy a)$ is not.
+\item \cond{finds partners} rules out a literal of $Q$ that loses all its
+  partners in the first stage, by consumption, drop-out or instantiation. In
+  Example~\ref{ex:eligibility}(2), $\sy e^-$ has the partner $\sy e^+$ in
+  $P = K + G$, and none in $\ex{P} = G$.
+\item \cond{rigid} rules out witness symmetry. In Example~\ref{ex:symmetry},
+  the rotation of the $2$-cycle exchanges its two unlinked occurrences.
+\item \cond{private} rules out competition and stranding, which both need a
+  link between the parts on a symbol of $A$; it implies \cond{separated}. It
+  does not rule out lost eligibility: in Example~\ref{ex:eligibility}(3),
+  with $A = \{\sy c\}$ and $B = \{\sy c, \sy e\}$, the symbol $\sy c$ is
+  private to $P$, and the two sides still differ under structural
+  maximality.
+\end{itemize}
+Under closure, \cond{private} suffices on sets, and with \cond{rigid} on
+counts (Section~\ref{sec:closure}). Under structural maximality, with one set
+of symbols for both stages, \cond{separated}, \cond{keeps partners} and
+\cond{finds partners} suffice on sets, and with \cond{rigid} on counts
+(Section~\ref{sec:maximality}). In Example~\ref{ex:blocks},
+\cond{separated}, \cond{keeps partners}, \cond{finds partners} and
+\cond{rigid} hold under structural maximality on all symbols, and all five
+hold under closure with the first stage on $\{\sy b\}$.
+% 2026-12-10: at 01271a38 this said "all the conditions hold"; on all
+% symbols \cond{private} fails, since Q = [e^-, d] has a literal on e, and
+% under closure on all symbols \cond{finds partners} fails too, since
+% <P>^cl = 0 (checked by hand).
+None of them assumes that an execution is finite.
+
+\subsection{Irredundance}\label{sec:irredundance}
+
+\begin{proposition}[Irredundance]\label{prop:irredundance}
+Under structural maximality on all symbols, each of \cond{separated},
+\cond{keeps partners} and \cond{finds partners} can fail while the other
+conditions hold and $S \neqs U$, and \cond{rigid} can fail while the other
+three hold and $S \neqc U$. Table~\ref{tab:irredundance} gives, for each
+condition, such a staging.
+\end{proposition}
+% status: Lean, every row: the conditions hold and fail as the row says,
+% and the two executions differ at the resolvent or count that the row
+% singles out. Rows 1 and 3: Examples.Irredundance.SeparatedFailsOnCounts.row,
+% Examples.Irredundance.FindsPartnersFailsByDropOut.row (F10). Row 4:
+% Examples.Irredundance.BothFailByInstantiation.row (F12). Rows 2, 5 and 6:
+% Examples.Irredundance.SeparatedFailsOnSets.row,
+% Examples.Irredundance.KeepsPartnersFails.row,
+% Examples.Irredundance.FindsPartnersFails.row (F14). Row 7:
+% Examples.Irredundance.RigidFails.row,
+% Examples.Irredundance.RigidFails.not_sameCounts (F15). By hand: the full
+% sets of rows 5 and 6, and the counts of [a, a, d] in row 7, which are those
+% of Example ex:symmetry (proof after it); every row was also checked by
+% hand and computed by bounded enumeration.
+\begin{leanline}
+\leanref{F10}, \leanref{F12}, \leanref{F14}, \leanref{F15}: every row, as in
+\lean{Examples.Irredundance.SeparatedFailsOnCounts.row},
+\lean{Examples.Irredundance.KeepsPartnersFails.row},
+\lean{Examples.Irredundance.RigidFails.not\_sameCounts}: the conditions hold
+and fail as the row says, and the executions differ at the resolvent or count
+that the row singles out. By hand: the full sets of the rows where only
+\cond{keeps partners} or only \cond{finds partners} fails, and the counts of
+$[\sy a, \sy a, \sy d]$.
+\end{leanline}
+
+\begin{table}[ht]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}L{0.21\textwidth}L{0.23\textwidth}L{0.15\textwidth}%
+L{0.13\textwidth}L{0.17\textwidth}@{}}
+\toprule
+Fails & $P$ & $Q$ & $U$ & $S$ \\
+\midrule
+\cond{separated}, counts & $[\sy c^+] + [\sy c^-]$ &
+  $[\sy c^-] + [\sy c^+]$ & $[\,]$, 4 classes & $[\,]$, 2 classes \\
+\cond{separated}, sets & $[\sy c^+, \sy d] + [\sy c^-]$ &
+  $[\sy c^-, \sy a] + [\sy c^+]$ &
+  $\{[\,], [\sy d],\allowbreak [\sy a], [\sy d, \sy a]\}$ &
+  $\{[\sy d], [\sy a]\}$ \\
+\cond{finds partners}, by drop-out & $K + G$ & $[\sy e^-]$ & $\{G\}$ &
+  $\{[\sy e^-], G\}$ \\
+\cond{keeps partners} and \cond{finds partners}, by instantiation &
+  $[\sy c^-(x), \sy e^+(x)] + [\sy c^+(\sy a)]$ &
+  $[\sy e^-(\sy b)] + [\sy d]$ & $\{[\sy d]\}$ &
+  $\{[\sy e^+(\sy a)],\allowbreak [\sy e^-(\sy b)],\allowbreak
+  [\sy d]\}$ \\
+\cond{keeps partners} only &
+  $[\sy c^-(x), \sy e^+(x)] + [\sy c^+(\sy a)] + [\sy e^+(\sy b)]$ &
+  $[\sy e^-(\sy b)] + [\sy d]$ & $\{[\,], [\sy d]\}$ &
+  $\{[\,], [\sy e^+(\sy a)],\allowbreak [\sy d]\}$ \\
+\cond{finds partners} only, by instantiation &
+  $[\sy c^-(x), \sy e^+(x)] + [\sy c^+(\sy a)]$ &
+  $[\sy e^-(\sy b)] + [\sy e^-(\sy a)] + [\sy d]$ & $\{[\,], [\sy d]\}$ &
+  $\{[\,], [\sy e^-(\sy b)],\allowbreak [\sy d]\}$ \\
+\cond{rigid}, counts & $[\sy b^+, \sy b^-, \sy e^+]$ &
+  $[\sy e^-, \sy a] + [\sy e^-, \sy d]$ &
+  $[\sy a, \sy d]$ once, $[\sy a, \sy a, \sy d]$ once &
+  $[\sy a, \sy d]$ twice, $[\sy a, \sy a, \sy d]$ three times \\
+\bottomrule
+\end{tabular}
+\caption{An irredundant family of witnesses, under structural maximality on
+all symbols. In each row the conditions not named hold. In the last row
+\cond{finds partners} holds through the class $[\delta_1]$, whose unlinked
+$\sy e^+$ is a partner of $\sy e^-$.}
+\label{tab:irredundance}
+\end{table}
+
+In the row where only \cond{keeps partners} fails, the added clause
+$[\sy e^+(\sy b)]$ is a class of $P$ by itself and keeps $\sy e^-(\sy b)$
+eligible, so \cond{finds partners} holds; but the literal $\sy e^+(x)$ is
+complementary to $\sy e^-(\sy b)$ while its value $\sy e^+(\sy a)$ is
+complementary to no literal of $Q$. In the row where only \cond{finds
+partners} fails, $\sy e^+(\sy a)$ is complementary to $\sy e^-(\sy a)$, so
+\cond{keeps partners} holds, but no value is complementary to
+$\sy e^-(\sy b)$. The full sets of these two rows follow by hand. In the row
+where only \cond{keeps partners} fails, every literal of $Q + P$ is required.
+The clause $[\sy c^-(x), \sy e^+(x)]$ lies in no direct class, since linking
+both of its literals needs $x \mapsto \sy a$ and $x \mapsto \sy b$, and so
+neither does $[\sy c^+(\sy a)]$, whose only partner is in that clause; the
+direct classes are $[\sy e^+(\sy b)] \lk{\sy e} [\sy e^-(\sy b)]$ and
+$[\sy d]$. In the first stage $\sy e^+(x)$ and $\sy e^+(\sy b)$ have no
+partner, so $\ex{P} = [\sy e^+(\sy a)] + [\sy e^+(\sy b)]$; against $Q$, the
+clause $[\sy e^+(\sy b)]$ links to $[\sy e^-(\sy b)]$, and $[\sy e^+(\sy a)]$
+has no partner and is a class by itself. In the row where only \cond{finds
+partners} fails, the direct classes are $[\sy e^-(\sy a)] \lk{\sy e}
+[\sy c^-(x), \sy e^+(x)] \lk{\sy c} [\sy c^+(\sy a)]$ and $[\sy d]$, since
+linking $\sy e^-(\sy b)$ would also need $x \mapsto \sy b$; the first stage
+gives $[\sy e^+(\sy a)]$, which links only to $[\sy e^-(\sy a)]$, and
+$[\sy e^-(\sy b)]$ is a class by itself.
+% status: by hand, the derivation above (2026-12-12).
+
+This is irredundance, not necessity. The conditions quantify over all
+classes and literals of $P$, including those that occur in no staged class,
+and the two sides can agree when a condition fails
+(Remark~\ref{rem:coincidence}). Section~\ref{sec:maximality} proves that
+together the conditions suffice (Corollary~\ref{cor:surjection}).
+

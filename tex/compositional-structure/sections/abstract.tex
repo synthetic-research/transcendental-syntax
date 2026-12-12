@@ -1,0 +1,81 @@
+\begin{abstract}
+% Rewritten in the library's vocabulary (STYLE.md), from the results of
+% Sections 3 to 7 and Appendix A as they now stand; the old abstract's
+% qualifications are kept: irredundance, not necessity; "every failure
+% exhibits"; the limits only for the representations they cover. The last
+% sentence says what is proved in Lean and what by hand. Decision 6's
+% qualifier "for countable objects and contexts" was dropped on 2026-12-10,
+% on the owner's go: the last clause of Theorem thm:HA(2) holds for any
+% index set, by cardinal arithmetic.
+% Changed on 2026-12-10 with changes C1 and C2 of the notation sheet: the
+% enriched execution of a module is now the hiding of its private symbols,
+% so item (iv) of Theorem thm:algebra is the instance of its item (iii) for
+% the module, proved in Lean, except what it says of the support after
+% hiding (Lemma lem:support-after-hiding, by hand). The last sentence says
+% so, in place of "the algebra of hiding apart from one item".
+% 2026-12-12, on the owner's go: the sentence on weighted counts (Section
+% sec:weighted-hiding), and "the weighted counts" in the last sentence.
+% Later on 2026-12-12, on the owner's go: the sentence on symmetric hiding
+% (Theorem thm:symmetric-HA), and "and symmetric" in the last sentence.
+Girard's transcendental syntax proposes that logic should emerge from the
+interaction of computational objects. Our source calculus is the stellar
+resolution of Eng and Seiller, which executes a programme, a family of
+clauses, by linking complementary literals of instances of its clauses,
+and keeps the resolvents of the solvable interactions that are complete in
+a sense the sources call saturation. The sources state partial
+pre-execution, confluence, associativity, a trefoil property and an
+adjunction under premises that restrict what the parts of a programme
+share, or, for the thesis's confluence theorem, under none. We show that
+these statements fail as printed, with witnesses that meet their premises
+under readings we make explicit. We work in a reformulation of the
+calculus in which the completion, the rule that says which literals an
+interaction must link, is a parameter, and we compare two: closure, which
+requires every literal on the symbols executed, and structural
+maximality, ES2022's saturation, which requires only those with a partner
+in the programme. Closure's requirement depends only on symbols, so under
+closure executing part of a programme first adds no resolvent, and loses
+only by competition, when a literal has partners in both parts, and by
+stranding, when its only partners lie in the part executed later.
+Structural maximality's requirement looks for partners, so stranding
+cannot occur, but a literal can lose its partners in the first stage, by
+consumption, drop-out or instantiation, and this lost eligibility adds
+resolvents. Witness symmetry changes counts under both. Under closure,
+staging by symbols keeps the resolvents with no premise, and staging by
+parts keeps them when the symbols executed first are private to their
+part; the counts agree under rigidity. Under structural maximality,
+three irredundant conditions make expansion of interactions a surjection
+from the staged classes onto the direct ones that keeps resolvents, and a
+bijection under rigidity; every failure exhibits one of the mechanisms.
+Our principal theorem, hiding adequacy, recovers composition under
+structural maximality. An enriched execution keeps the item at each
+unlinked occurrence as a label and the items met so far as a support, and
+hiding a set of symbols changes nothing that a context free of those
+symbols can observe: on sets of resolvents with no further hypothesis, and
+on counts when the hidden classes are rigid on their public occurrences.
+Hiding then composes: on sets, hiding in stages agrees with hiding at
+once, in either order, and the composition it defines is associative; on
+counts the same holds under rigidity, and without it, for disjoint sets
+of symbols, hiding in stages changes counts only through witness symmetry
+and only at resolvents with finitely many classes. If each class counts
+the inverse of the number of its automorphisms, and each hidden clause
+carries the weight of its class, hiding keeps these weighted counts with no
+rigidity hypothesis, and the algebra of hiding holds for them. If instead
+each hidden clause keeps the automorphisms of its class, acting on its
+positions, and interactions are compared up to the isomorphisms that these
+automorphisms allow, one hiding keeps the number of classes with no
+rigidity hypothesis. Finally, under
+% 2026-12-10: the clause on counts without rigidity rests on the by-hand
+% converse of Proposition prop:coherence, which concerns hiding in stages
+% and which change C1 keeps for disjoint sets; the clause now says both.
+structural maximality, we prove limits for the representations they cover: executing
+a public link in advance changes the resolvents that some context
+observes; with stubs, or with labels and support, executing a live one
+still changes the counts, and in the cases we state the resolvents too;
+and plain programmes of the kinds we specify need a private cycle to count
+classes across a symmetric boundary and, with variables, an internal link.
+We prove in Lean the failures of the sources' statements, the results on
+staging under both completions, hiding adequacy on sets and, under
+rigidity, on counts, and the algebra of hiding apart from what it says of
+the support after hiding, except for parts that we mark as proved by hand;
+the weighted and symmetric counts and the limits are proved by hand.
+\end{abstract}

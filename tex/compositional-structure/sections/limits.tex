@@ -1,0 +1,688 @@
+% ===========================================================================
+\section{Limits of reconstruction}\label{sec:limits}
+% ===========================================================================
+
+This section proves three limits. Its results are proved by hand, here and
+in Appendix~\ref{app:limits}; the library does not state them. Each is
+stated for the class of representations it covers: interfaces that execute a
+public link in advance (Section~\ref{sec:public-links}), and normal forms
+made of plain programmes (Sections~\ref{sec:symmetric}
+and~\ref{sec:variables}). None of them is a lower bound for arbitrary
+semantic interfaces.
+
+The section builds on hiding (Section~\ref{sec:hiding-section}) and uses
+its completions. In this section, $\ex{P}_A$ is $\ex{P}^{\sm}_A$ and
+$\Cl_A(P)$ is $\Cl^{\sm}_A(P)$, for structural maximality on $A$
+(Definition~\ref{def:completion}), and $\ex{P}$ executes every symbol.
+Enriched objects are executed as in Section~\ref{sec:hiding-section}, by
+structural maximality relative to their obligations: an occurrence is
+required when the symbol of its label is selected and its label is
+complementary to an obligation. We have not studied these limits under
+closure.
+
+\subsection{Executing public links in advance}\label{sec:public-links}
+
+\begin{definition}[Interfaces and executed links]\label{def:interface}
+An \emph{interface} assigns to each module $P$ an object $I(P)$ that can be
+composed with contexts and projected to a programme; it is
+\emph{compositional} for a reading $\simeq$, one of $\eqs$ and $\eqc$, when
+the projection of $I(P)$ composed with $T$ is $\simeq$-equivalent to
+$\ex{P + T}$, for every module $P$ and context $T$.
+
+A \emph{link} of a module $P$ with private symbols $H$ is a pair
+$\lambda = (\ell, m)$ of complementary literals of $P$; it is \emph{public}
+when its symbol is public, and \emph{live} when some class of $P$ links an
+occurrence of $\ell$ to an occurrence of $m$. Let $\Lambda$ be the smallest
+set of literals of $P$ that contains $\ell$ and $m$ and is closed under
+partners in $P$, and $P^\lambda$ the programme $P$ with the symbol of each
+literal of $\Lambda$ replaced by a fresh private symbol $h$, signs and
+arguments kept; it is a module with private symbols $H \cup h$. We set
+\begin{leftdisplay}
+E_\lambda &:= \ex{P^\lambda} + \Stub(P),\\
+E^{\mathrm{lab}}_\lambda &:= (L_\lambda, \Sigma_\lambda).
+\end{leftdisplay}
+So $E_\lambda$ executes every symbol of $P^\lambda$ and has a stub for each
+literal of $P$ with a public symbol. The labelled clauses $L_\lambda$ are
+those of $P^\lambda \hide (H \cup h)$: the residuals of the classes of
+$P^\lambda$ on its private symbols, $h$ included, labelled by the items of
+$P^\lambda$. The support $\Sigma_\lambda$ is the set of literals of $P$ with
+a public symbol, with their original symbols, so that it contains $\ell$ and
+$m$ (Section~\ref{sec:labelled}). An interface \emph{executes} $\lambda$
+when $I(P) = I(P^\lambda)$, \emph{executes it with stubs} when
+$I(P) = I(E_\lambda)$, and \emph{executes it with labels and support} when,
+for every context $T$, the projection of $I(P)$ composed with $T$ is
+$\ex{E^{\mathrm{lab}}_\lambda + T}$.
+\end{definition}
+
+All the literals of $\Lambda$ have the symbol of $\lambda$, and replacing it
+keeps every link, since $\Lambda$ is closed under partners: $P$ and
+$P^\lambda$ have the same interactions and classes. Every literal of
+$\Lambda$ has a partner, hence is required and never unlinked in a complete
+interaction, so $\ex{P^\lambda}$ and $\ex{P}$ have the same classes and the
+same resolvents. Executing a link thus loses nothing for the module alone.
+If a compositional interface executes $\lambda$, then, for every context
+$T$,
+\begin{leftdisplay}
+&\ex{P + T} \simeq \ex{P^\lambda + T}
+  && \text{if it executes } \lambda,\\
+&\ex{P + T} \simeq \ex{E_\lambda + T}
+  && \text{if it executes } \lambda \text{ with stubs},\\
+&\ex{P + T} \simeq \ex{E^{\mathrm{lab}}_\lambda + T}
+  && \text{if it executes } \lambda \text{ with labels and support}.
+\end{leftdisplay}
+To show that no compositional interface executes $\lambda$, it suffices to
+find a context that separates the two sides. Below, $\opp{\ell}$ is the
+literal $\ell$ with its sign changed, and a \emph{fresh copy} of a literal is
+a renaming of it whose variables occur nowhere else.
+
+\begin{example}[Sealing a link]\label{ex:sealing}
+Let $P := [\sy c^+] + [\sy c^-]$, with $\sy c$ public, and $\lambda$ the
+link between its two literals. Then $\Lambda = \{\sy c^+, \sy c^-\}$,
+and, with $h$ the fresh private symbol and $g$ the symbol of the stubs,
+\[
+  P^\lambda = [h^+] + [h^-], \qquad
+  E_\lambda = [\,] + [\sy c^+, g^+, g^+, g^-] + [\sy c^-, g^+, g^+, g^-].
+\]
+Both $P$ and $P^\lambda$ have the one class formed by the link, with
+resolvent $[\,]$. The context $[\sy c^-]$ separates them:
+\begin{leftdisplay}
+&\rowlabel{context} && T = [\sy c^-]\\
+&\rowlabel{union} && \ex{P + T} = [\,] + [\,]
+  \qquad \text{($\sy c^+$ linked to either $\sy c^-$)}\\
+&\rowlabel{sealed} && \ex{P^\lambda + T} = [\,] + [\sy c^-]
+  \qquad \text{($[h^+] \lk{h} [h^-]$, and $[\sy c^-]$ alone)}\\
+&\rowlabel{with stubs} && \ex{E_\lambda + T} = [\,]
+  \qquad \text{($[\,]$ only)}\\
+&\rowlabel{verdict} && \ex{P + T} \neqs \ex{P^\lambda + T},\\
+& && \ex{P + T} \eqs \ex{E_\lambda + T}, \quad
+  \ex{P + T} \neqc \ex{E_\lambda + T}
+\end{leftdisplay}
+Without stubs the sealed module no longer offers $\sy c^+$ to the context,
+which is Theorem~\ref{thm:C0} below. With stubs, the context's $\sy c^-$ is
+complementary to the $\sy c^+$ of a stub, hence required, so no interaction
+that contains it is complete: the sets of resolvents agree, and only the
+counts differ, which is Theorem~\ref{thm:C1}. Marking the context with a
+constant $\sy m$, as $[\sy c^-, \sy m]$, separates the sets as well:
+\begin{leftdisplay}
+&\rowlabel{context} && T' = [\sy c^-, \sy m]\\
+&\rowlabel{union} && \ex{P + T'} = [\sy m] + [\,]
+  \qquad \text{($[\sy m]$ from $[\sy c^+] \lk{\sy c} [\sy c^-, \sy m]$)}\\
+&\rowlabel{with stubs} && \ex{E_\lambda + T'} = [\,]
+  \qquad \text{(no resolvent contains $\sy m$)}\\
+&\rowlabel{verdict} && \ex{P + T'} \neqs \ex{E_\lambda + T'}
+\end{leftdisplay}
+This is Theorem~\ref{thm:C1prime}.
+\end{example}
+% Computed by hand; rechecked in the calculus of Section sec:calculus.
+
+\begin{theorem}[Sealing without stubs loses eligibility]\label{thm:C0}
+Let $\lambda = (\ell, m)$ be a public link of $P$, live or not, and $m'$ a
+fresh copy of an instance of $m$ complementary to $\ell$, for example
+of $\theta(m)$ for a unifier $\theta$ of $\ell$ and $\opp{m}$ once their
+variables are renamed apart. Then
+\[
+  \ex{P + [m']} \neqs \ex{P^\lambda + [m']}.
+\]
+Hence no interface that is compositional on sets of resolvents executes a
+public link.
+\end{theorem}
+% status: by hand, proof below; checked (record 7523996610).
+
+\begin{proof}
+\emph{Outline.} The probe $m'$ is a literal whose only partners in $P$ are
+the sealed literals: in the union it is always linked, and in the sealed
+module never. Against the context $[m']$:
+\begin{leftdisplay}
+&\rowlabel{sealed} && [m'] \text{ alone is a class, with resolvent } [m'],\\
+&\rowlabel{union} && \text{no resolvent contains a renaming of } m'.
+\end{leftdisplay}
+
+A literal of $P$ complementary to $m'$ is complementary to $m$ by
+Fact~\ref{fact:descent}, so it lies in $\Lambda$, and has the symbol $h$ in
+$P^\lambda$. So $m'$ has no partner in $P^\lambda + [m']$, since no literal
+is complementary to itself (\leanref{F4}), and $[m']$ alone is a class
+there, with resolvent $[m']$. In $P + [m']$, on the other hand, $m'$ is
+complementary to $\ell$, hence required, so it is linked in every class that
+contains it. An unlinked literal of a class of $P + [m']$ whose value is a
+renaming of $m'$ would be, as $m'$ itself is linked, a literal $\ell_1$ of
+$P$ with an instance complementary to $\ell$; hence $\ell_1 \dual \ell$ by
+Fact~\ref{fact:descent}, and $\ell_1$ would be required. So no resolvent of
+$\ex{P + [m']}$ contains a renaming of $m'$, and in particular $[m']$ is not
+one.
+\end{proof}
+
+This is lost eligibility, as in \cond{finds partners}, not competition: the
+sealed module no longer offers the partner that the probe needs. The
+substantive question is whether stubs, which keep that eligibility, allow a
+link to be executed.
+
+\begin{lemma}[Probes]\label{lem:probes}
+Let $\lambda = (\ell, m)$ be a public link, $\kappa$ a class of $P$ with a
+link between occurrences of $\ell$ and $m$, which we also call $\lambda$,
+and $\theta_\kappa$ the principal unifier of its representative
+$\delta_\kappa$, so that $\theta_\kappa(\ell) = \opp{\theta_\kappa(m)}$ at
+these occurrences. The \emph{probes} $m'$ and $\ell'$ are fresh copies of
+$\opp{\theta_\kappa(\ell)}$ and $\opp{\theta_\kappa(m)}$. Then:
+\begin{enumerate}
+\item $m' \dual \ell'$, $m' \dual \ell$ and $\ell' \dual m$;
+\item every literal of $P$ complementary to a probe lies in $\Lambda$, and
+  no literal of $P^\lambda$, of $\ex{P^\lambda}$ or of $\ex{P}$ is
+  complementary to a probe;
+\item every accepted interaction over $P$, and every one over $P^\lambda$,
+  stays complete when probes are added to the programme.
+\end{enumerate}
+\end{lemma}
+% status: by hand, proof below; checked as part of Theorem thm:C1
+% (record 7523996610).
+
+\begin{proof}
+(1) Up to renaming, $m'$ is $\theta_\kappa(m)$ and $\ell'$ is
+$\theta_\kappa(\ell) = \opp{\theta_\kappa(m)}$, so $\opp{m'}$ and $\ell'$
+coincide, and $\ell$ and $\opp{m'} = \theta_\kappa(\ell)$ have a common
+instance; symmetrically for $\ell'$ and $m$. (2) Since $m'$ is an instance
+of $m$ and $\ell'$ one of $\ell$, a literal complementary to a probe is
+complementary to $m$ or to $\ell$ by Fact~\ref{fact:descent}, hence lies in
+$\Lambda$. In $P^\lambda$ these literals have the symbol $h$, and the other
+literals of $P^\lambda$ are not complementary to a probe. The literals of
+$\ex{P^\lambda}$ and of $\ex{P}$ are values of unlinked literals of complete
+interactions, which are not in $\Lambda$, and Fact~\ref{fact:descent}
+applies again. (3) An unlinked literal of an accepted interaction is not
+required, and by~(2) it is complementary to no probe either.
+\end{proof}
+
+\begin{theorem}[Counts]\label{thm:C1}
+Let $\lambda$ be a public link that is live, in a class $\kappa$, and
+suppose that $\ex{P}$ is finite. For the probes of Lemma~\ref{lem:probes}
+and $T := [m'] + [\ell']$, the executions $\ex{P^\lambda + T}$ and
+$\ex{E_\lambda + T}$ are finite, and $\ex{P + T}$ has strictly more classes
+than each:
+\[
+  \lvert \Cl(P + T) \rvert > \lvert \Cl(P^\lambda + T) \rvert, \qquad
+  \lvert \Cl(P + T) \rvert > \lvert \Cl(E_\lambda + T) \rvert.
+\]
+Hence no interface compositional for $\eqc$ executes, with or without stubs,
+a live public link of a module whose execution is finite.
+\end{theorem}
+% status: by hand, proof below; checked (record 7523996610).
+
+\begin{proof}
+\emph{Outline.} We count classes. In the sealed module the two probes can
+only link to each other, which adds one class. In the union they can do
+that too, but a probe can also take the place of one end of $\lambda$,
+attached to the part of $\delta_\kappa$ that the other end leaves behind,
+which adds at least one more.
+
+Let $n := \lvert \Cl(P) \rvert = \lvert \Cl(P^\lambda) \rvert$. We show
+\begin{leftdisplay}
+&\rowlabel{sealed} && \lvert \Cl(P^\lambda + T) \rvert = n + 1,\\
+&\rowlabel{with stubs} && \lvert \Cl(E_\lambda + T) \rvert = n + 1,\\
+&\rowlabel{union} && \lvert \Cl(P + T) \rvert \ge n + 2.
+\end{leftdisplay}
+\emph{Sealed side.} By Lemma~\ref{lem:probes}, no literal of $P^\lambda$ is
+complementary to a probe, so the classes of $P^\lambda + T$ are those of
+$P^\lambda$ and those over $T$ alone. Over $T$, each probe is required,
+being complementary to the other, and the pair of $[m']$ linked to $[\ell']$
+is the only accepted interaction. So there are $n + 1$ classes. Against
+$E_\lambda$, the literals of $\ex{P^\lambda}$ have no partner: they are
+complementary to no probe, to no literal of a resolvent by
+Corollary~\ref{cor:exposed}, and to no literal of a stub, since a literal
+$\ell_1$ of a stub complementary to the value of an unlinked literal would
+be a partner, in $P$, of an unlinked literal of a class of $P^\lambda$,
+which is impossible whether or not $\ell_1 \in \Lambda$. The stubs occur in
+no complete interaction, and a probe is required, being complementary to
+$\ell$ or to $m$, which have stubs, but complete only in the pair. So there
+are again $n + 1$ classes.
+
+\emph{Union side.} By Lemma~\ref{lem:probes}(3), the $n$ classes of $P$
+remain classes, and the probe pair is one more. By Fact~\ref{fact:covers},
+$\delta_\kappa$ is a tree, so removing the link $\lambda$ splits it into two
+connected parts; let $\delta_\ell$ be the one containing the occurrence of
+$\ell$. Adding an instance of $[m']$ linked to that occurrence gives a
+solvable interaction, solved by $\theta_\kappa$ extended to the variables of
+$m'$, and a complete one, since its other unlinked occurrences are unlinked
+occurrences of $\delta_\kappa$. It is a class distinct from the others, so
+the union has at least $n + 2$ classes.
+\end{proof}
+
+\begin{theorem}[Resolvents, with or without stubs]\label{thm:C1prime}
+Let $\lambda$ be a public link, live in a class $\kappa$ in which it is a
+\emph{bridge}: removing it disconnects $\delta_\kappa$. A link that is not a
+bridge lies on a cycle, so for a live link this always holds when $\ex{P}$
+is finite (Fact~\ref{fact:covers}). For the probe $m'$ of
+Lemma~\ref{lem:probes}, a fresh constant $f$ and $T := [m', f]$,
+\[
+  \ex{P + T} \neqs \ex{P^\lambda + T}
+  \qquad\text{and}\qquad
+  \ex{P + T} \neqs \ex{E_\lambda + T}.
+\]
+Hence no interface compositional on sets of resolvents executes, even with
+stubs, a public link that is a bridge of a class containing it.
+\end{theorem}
+% status: by hand, proof below; checked (record 7523996610).
+
+\begin{proof}
+\emph{Outline.} The marker $f$ records where the probe went. In the union,
+the probe replaces one end of the bridge, and $f$ appears in a resolvent;
+sealed, the probe stays unlinked next to $f$ or, with stubs, is required and
+never linked in a complete interaction, so $f$ appears only next to an
+unlinked probe, or not at all:
+\begin{leftdisplay}
+&\rowlabel{union} && \text{a resolvent contains } f\text{, and none a
+  renaming of } m',\\
+&\rowlabel{sealed} && \text{the only class containing } f \text{ is }
+  [m', f] \text{ alone},\\
+&\rowlabel{with stubs} && \text{no resolvent contains } f.
+\end{leftdisplay}
+
+\emph{Union side.} As in Theorem~\ref{thm:C1}, removing the bridge $\lambda$
+from $\delta_\kappa$ leaves a connected part $\delta_\ell$ containing the
+occurrence of $\ell$, and linking $[m', f]$ there gives a class whose
+resolvent contains $f$. No resolvent of the union contains a renaming of
+$m'$: as in the proof of Theorem~\ref{thm:C0}, the literal it comes from
+would be complementary to $\ell$, hence required. \emph{Sealed side, without
+stubs.} No literal of $P^\lambda$ is complementary to $m'$, so $[m', f]$
+alone is a class, the only one containing $f$, and its resolvent contains a
+renaming of $m'$. \emph{Sealed side, with stubs.} The only partners of $m'$
+in $E_\lambda + T$ are literals of stubs, which occur in no complete
+interaction; so no class contains $[m', f]$, and no resolvent contains $f$.
+In both cases the sets of resolvents differ from the union's.
+\end{proof}
+
+The triple $\mathcal{A}^* = ([\sy c^-, \sy d], [\sy c^+] + [\sy c^-], G)$,
+with $G$ as in
+Example~\ref{ex:tripleA}, is Theorem~\ref{thm:C1prime} in miniature. We
+seal $[\sy c^+] + [\sy c^-]$ with a stub, into the $E_\lambda$ of
+Example~\ref{ex:sealing}, next to $G$, and test against
+$[\sy c^-, \sy d]$:
+\begin{leftdisplay}
+&\rowlabel{context} && T = [\sy c^-, \sy d]\\
+&\rowlabel{union} && \ex{[\sy c^+] + [\sy c^-] + G + T}
+  \eqs [\sy d] + [\,] + G\\
+&\rowlabel{with stubs} && \ex{E_\lambda + G + T} \eqs [\,] + G
+\end{leftdisplay}
+Keeping eligibility does not repair competition, even on sets.
+
+The finiteness hypothesis of Theorem~\ref{thm:C1} can be dropped, and labels
+and support do no better than stubs.
+
+\begin{theorem}[Counts without finiteness]\label{thm:C1star}
+Let $\lambda = (\ell, m)$ be a public link of $P$ that is live, in a class
+$\kappa$. For the probes $m'$ and $\ell'$ of Lemma~\ref{lem:probes}, a fresh
+constant $f$ and $T := [m', f] + [\ell']$,
+\[
+  \ex{P + T} \neqc \ex{E_\lambda + T}
+  \qquad\text{and}\qquad
+  \ex{P + T} \neqc \ex{E^{\mathrm{lab}}_\lambda + T}.
+\]
+More precisely, at least two classes of the union contain $f$, and exactly
+one on each executed side does, with resolvent $[f]$. If $\lambda$ lies on a
+cycle of $\delta_\kappa$ and $\delta_\kappa$ has an unlinked occurrence, the
+sets of resolvents differ as well. Hence no interface compositional for
+$\eqc$ executes a live public link, with stubs or with labels and support,
+and no interface compositional on sets of resolvents does so for a link on
+a cycle of a class with an unlinked occurrence. The conclusions of
+Theorem~\ref{thm:C1prime} also hold with $E^{\mathrm{lab}}_\lambda$ in place
+of $E_\lambda$.
+\end{theorem}
+% status: by hand, Appendix C (Appendix app:limits), where the proof is
+% written out in full and was checked on 2026-12-09, with the extension of
+% Theorem thm:C1prime to E_lambda^lab.
+
+\begin{proof}[Proof sketch; the full proof is in Appendix~\ref{app:limits}]
+Against $T$:
+\begin{leftdisplay}
+&\rowlabel{executed} && \text{only } [m', f] \text{ linked to } [\ell']
+  \text{ contains } f\text{, with resolvent } [f],\\
+&\rowlabel{union} && \text{that pair and an interaction } \varepsilon
+  \text{ contain } f.
+\end{leftdisplay}
+\emph{Executed sides.} By item~(2) of Lemma~\ref{lem:probes}, no literal or
+label that comes from $P^\lambda$ is complementary to a probe. The probe
+$m'$ is complementary to $\ell$, which is in the support of
+$E^{\mathrm{lab}}_\lambda$ and has a stub in $E_\lambda$, so it is required,
+and so is $\ell'$. Their partners are each other and literals of stubs,
+which lie in no complete interaction, so the only class containing $f$ is
+the pair of $[m', f]$ linked to $[\ell']$, with resolvent $[f]$.
+\emph{Union.} The pair is a class. So is the interaction $\varepsilon$
+obtained from $\delta_\kappa$ by removing $\lambda$ and linking $m'$ to the
+occurrence of $\ell$ and $\ell'$ to that of $m$; if $\lambda$ is a bridge,
+take instead the part $\delta_\ell$ with $[m', f]$, as in
+Theorem~\ref{thm:C1prime}. The interaction $\varepsilon$ is solvable, by the
+principal unifier of $\delta_\kappa$ extended to the variables of the
+probes, and complete by Lemma~\ref{lem:probes}(3), and it contains $f$. If
+the resolvent of $\varepsilon$ is $[f]$, the numbers of classes with
+resolvent $[f]$ differ; otherwise the sets of resolvents differ. When
+$\lambda$ lies on a cycle of $\delta_\kappa$ and $\delta_\kappa$ has an
+unlinked occurrence, the resolvent of $\varepsilon$ contains $f$ and the
+item of that occurrence, and no class of the executed sides has it.
+\end{proof}
+
+\begin{remark}[One-sided contexts]\label{rem:C2}
+The universal quantifier over contexts matters. If contexts are restricted
+to those whose literals are negative, with public symbols and $\sy c$ only
+in the literal $\sy c^-$, sealing $[\sy c^+] + [\sy c^-]$ without stubs
+preserves the number of classes against every such context $T$, though not
+the resolvents:
+\[
+  \lvert \Cl([\sy c^+] + [\sy c^-] + T) \rvert
+  = \lvert \Cl([h^+] + [h^-] + T) \rvert;
+\]
+in the union each $\sy c^-$ of the context is capped by the module's
+$\sy c^+$, and in the sealed module it stays unlinked. This is particular to
+the module. Sealing $[\sy c^+] + [\sy c^+] + [\sy c^-]$ changes the number
+of classes already against the one-sided context $[\sy c^-]$: the union has
+four classes, one for each pair of a $\sy c^+$ with a $\sy c^-$, while the
+sealed module has three, its two internal pairs and $[\sy c^-]$ on its own:
+\begin{leftdisplay}
+&\rowlabel{context} && T = [\sy c^-]\\
+&\rowlabel{union} && \ex{[\sy c^+] + [\sy c^+] + [\sy c^-] + T}
+  \eqc [\,] + [\,] + [\,] + [\,]\\
+&\rowlabel{sealed} && \ex{[h^+] + [h^+] + [h^-] + T}
+  \eqc [\,] + [\,] + [\sy c^-]
+\end{leftdisplay}
+\end{remark}
+% status: by hand, Appendix C (Appendix app:limits), written out in full on
+% 2026-12-09. The claim on [+c] + [-c] was first computed by bounded
+% enumeration (record 7523996610: 272 one-sided contexts, all with equal
+% counts, 88 with equal resolvents). The note's second example uses the
+% context [-c] + [-e, +x, +x] (computed); the smaller context [-c] is a hand
+% computation (no record).
+% The old text restricts contexts to "negative public rays", with c
+% nullary. Here c has no arity, so the restriction "c only in the literal
+% -c" keeps the old scope. By hand, the claim on [+c] + [-c] holds for every
+% context whose literals are all negative: a literal of the context is
+% complementary to +c exactly when it is -c(t) with t equal to nil or a
+% variable, and the proof of Appendix app:limits goes through with these
+% literals in place of -c. The restriction could be dropped.
+
+What remains on sets is a live public link $\lambda$ such that every class
+with a link between occurrences of $\ell$ and $m$ has no unlinked
+occurrence, and every such link lies on a cycle. Such a link forces
+$\ex{P}$ to have infinitely many classes, by Fact~\ref{fact:covers}, and
+Theorem~\ref{thm:C1star} separates it on counts. On sets both outcomes
+occur.
+\begin{itemize}
+\item \emph{The identity wire is executed invisibly.} Let
+  $P := [\sy c^+, \sy c^-]$, with $\sy c$ public, and $\lambda$ the pair of
+  its two literals. The classes of $P$ are the cycles of wires, with
+  resolvent $[\,]$, and $E^{\mathrm{lab}}_\lambda$ has an empty labelled
+  clause for each of them and the support $\{\sy c^+, \sy c^-\}$. Against a
+  context in which $\sy c$ occurs only in the literals $\sy c^+$ and
+  $\sy c^-$, a chain of wires joins a literal $\sy c^+$ of the context to a
+  literal $\sy c^-$ of the context, and since these literals are ground,
+  contracting the chain to a direct link changes no equation and no
+  resolvent; closed cycles of wires match the empty labelled clauses. So
+  \[
+    \ex{P + T} \eqs \ex{E^{\mathrm{lab}}_\lambda + T}
+  \]
+  for every such context $T$.
+\item \emph{The swap wire is separated.} Let
+  \[
+    P := [\sy c^-(x, y), \sy b^+(y, x)] + [\sy b^-(x', y'), \sy c^+(x', y')],
+  \]
+  with $\sy b$ private, $\sy c$ public, and $\lambda$ the link between
+  $\sy c^+(x', y')$ and $\sy c^-(x, y)$; every class of $P$ is a closed
+  cycle. Against
+  \[
+    T := [\sy c^+(z_1, z_2), \sy m(z_1, z_2)]
+      + [\sy c^-(z_3, z_4), \sy n(z_3, z_4)],
+  \]
+  where $\sy m(z_1, z_2)$ and $\sy n(z_3, z_4)$ are terms, a chain through an
+  odd number of copies of $P$ swaps the two arguments, while on the executed
+  sides the two literals of $T$ can only be linked directly:
+  \begin{leftdisplay}
+  &\rowlabel{union} && \ex{P + T} \text{ has the resolvent }
+    [\sy m(z_1, z_2), \sy n(z_2, z_1)],\\
+  &\rowlabel{executed} && \text{the direct link gives }
+    [\sy m(z_1, z_2), \sy n(z_1, z_2)],
+  \end{leftdisplay}
+  and not the swapped resolvent.
+\end{itemize}
+% status: by hand, Appendix C (Appendix app:limits), written out in full on
+% 2026-12-09, and rechecked by hand for the draft.
+% The old text says "for every context T", with c nullary. Here c
+% has no arity, and for every context the claim fails: against
+% [+c(X), m(X)] + [-c(Y), n(Y)], a chain through one wire forces X and Y
+% to nil and gives the resolvent [m(nil), n(nil)], which the executed side,
+% with only the direct link and [m(X), n(X)], does not have. So the item is
+% restricted to contexts in which c occurs only as +c and -c, the old
+% scope, and "both outcomes occur" holds for those contexts. By hand, the
+% wire [+c(X), -c(X)] would be executed invisibly against every context
+% (a chain gives the equations t = X_1, ..., X_k = t', with the same
+% solutions on the context's variables as t = t'); it could replace the
+% example.
+
+\begin{question}\label{q:cycle}
+Let $\lambda$ be a live public link such that every class with a link
+between occurrences of $\ell$ and $m$ has no unlinked occurrence, and every
+such link lies on a cycle. When can an interface that is compositional on
+sets of resolvents execute $\lambda$, with stubs or with labels and support?
+\end{question}
+% status: open. A guess, without a precise formulation or a test: this
+% holds exactly when every path through the module acts on the context's
+% terms as a direct link does (Section sec:open).
+
+So ``no internal link left'' can only mean ``no private link left'', which is
+why hiding (Section~\ref{sec:hiding-section}) executes only the private
+symbols.
+
+\subsection{Symmetric boundaries need private cycles}\label{sec:symmetric}
+
+When counting classes, the enriched execution needs the private classes to
+be rigid on their public occurrences (Corollary~\ref{cor:T7}), and the
+ground stubs of Theorem~\ref{thm:B1} need them to be trees. The next result
+shows, for the boundary and the class of plain programmes stated, that a
+plain programme cannot avoid this without a private cycle.
+
+\begin{proposition}[Counting classes, a symmetric boundary]%
+\label{prop:symmetric}
+Let
+\[
+  P_{\mathrm{sym}} := [\sy b^+, \sy b^-, \sy e^+], \qquad
+  T := [\sy e^-, \sy a] + [\sy e^-, \sy d],
+\]
+with $\sy b$ private, $\sy e$ public, and $\sy a$ and $\sy d$ constants. Let
+$R$ be any programme whose literals have the symbols $\sy b$, $\sy e$ and
+fresh private symbols, in which $\sy b$ and $\sy e$ occur only in the
+literals $\sy b^+$, $\sy b^-$, $\sy e^+$ and $\sy e^-$, and in which
+$\sy a$ and $\sy d$ do not occur. If
+\[
+  \ex{R} \eqc \ex{P_{\mathrm{sym}}}
+  \qquad\text{and}\qquad
+  \ex{R + T} \eqc \ex{P_{\mathrm{sym}} + T},
+\]
+then some class of $R + T$ contains a cycle of links on private symbols
+between instances of clauses of $R$.
+\end{proposition}
+% status: by hand, proof below; checked (record 7523996610), with the scope
+% restriction moved into the statement, as a review asked (its correction
+% 5). The multiplicity one of [a, d] in Ex(Psi_sym + T) is also Lean's
+% Examples.WitnessSymmetry.direct_maximal (F15).
+\begin{leanline}
+By hand, proof below. One step, the multiplicity one of $[\sy a, \sy d]$ in
+$\ex{P_{\mathrm{sym}} + T}$, is \leanref{F15}:
+\lean{Examples.WitnessSymmetry.direct\_maximal}.
+\end{leanline}
+
+\begin{proof}
+\emph{Outline.} Exactly one class has the resolvent $[\sy a, \sy d]$, so the
+class over $R + T$ with that resolvent is fixed by exchanging $\sy a$ and
+$\sy d$. That exchange becomes a symmetry of the class which a tree cannot
+have (Lemma~\ref{lem:rigidity}), so the class has a cycle, and the cycle can
+only run through private links.
+
+\emph{$R$ has no literal $\sy e^-$.} $\ex{P_{\mathrm{sym}}}$ has the
+resolvent $[\sy e^+]$, from the class $[\delta_1]$ of the loop $\delta_1$
+(Example~\ref{ex:symmetry}). So $R$ has a class with one unlinked
+occurrence whose value is $\sy e^+$; since $\sy e$ occurs in $R$ only as
+$\sy e^+$ and $\sy e^-$, its literal is $\sy e^+$, and it is not required in
+$R$, so no literal of $R$ is $\sy e^-$.
+
+\emph{The target multiplicity is one.} A class of $P_{\mathrm{sym}} + T$
+with resolvent $[\sy a, \sy d]$ contains one instance of $[\sy e^-, \sy a]$
+and one of $[\sy e^-, \sy d]$, so its cycle has two instances of
+$P_{\mathrm{sym}}$, and the two ways of capping them are exchanged by the
+rotation. So $[\sy a, \sy d]$ is the resolvent of one class of
+$\ex{P_{\mathrm{sym}} + T}$ (\leanref{F15}), and therefore of exactly one
+class $[\delta]$ of $R + T$.
+
+\emph{The shape of $\delta$.} Since $\sy a$ and $\sy d$ do not occur in $R$,
+$\delta$ has exactly one instance $v$ of $[\sy e^-, \sy a]$ and one instance
+$w$ of $[\sy e^-, \sy d]$. Their literals $\sy e^-$ are required, being
+complementary to the $\sy e^+$ found above, hence linked, and only to
+literals $\sy e^+$ of instances of clauses of $R$. Every other link joins
+two instances of clauses of $R$ and is not on $\sy e$, as $R$ has no
+$\sy e^-$: it is a link on a private symbol.
+
+\emph{$\delta$ is not a tree.} Exchanging the indices of $v$ and $w$ maps
+classes with resolvent $[\sy a, \sy d]$ to classes with resolvent
+$[\sy a, \sy d]$, so it fixes $\delta$ up to isomorphism. Once $v$ and $w$
+are given a common index, an isomorphism from $\delta$ to its image becomes
+an automorphism of $\delta$ that exchanges $v$ and $w$. By
+Lemma~\ref{lem:rigidity}, $\delta$ is not a tree.
+
+\emph{The cycle is private.} $v$ and $w$ have one literal each, so each lies
+in one link, and a cycle of $\delta$ lies among instances of clauses of $R$,
+on private links.
+\end{proof}
+
+The argument only needs the number of classes with resolvent
+$[\sy a, \sy d]$ to be odd. For counting classes, then, no plain programme of
+this kind represents $P_{\mathrm{sym}}$ and satisfies (N1-obs) of
+Section~\ref{sec:representations}. The construction of
+Theorem~\ref{thm:B1} gives $\ex{P_{\mathrm{sym}}}_{\sy b}$ plus a stub,
+where
+\[
+  \ex{P_{\mathrm{sym}}}_{\sy b} \eqc [\sy e^+] + [\sy e^+, \sy e^+]
+    + [\sy e^+, \sy e^+, \sy e^+] + \cdots.
+\]
+It agrees with $P_{\mathrm{sym}}$ on resolvents, but yields $[\sy a, \sy d]$
+twice against $T$, as in Example~\ref{ex:symmetry}, and so does the enriched
+execution, whose hidden class $[\delta_2]$ has a rotation that moves its
+public occurrences (Example~\ref{ex:hiding-twice}).
+Keeping the symmetry without the cycle needs data about the automorphisms
+of the boundary: with the action of the automorphism group of each hidden
+class on its unlinked occurrences, the enriched execution yields
+$[\sy a, \sy d]$ once against $T$, counted up to symmetric isomorphism
+(Theorem~\ref{thm:symmetric-HA}). Weights avoid the cycle for a different count: if
+the clause $[\sy e^+, \ldots, \sy e^+]$ with $k$ items has the weight
+$1/k$, the inverse of the number of automorphisms of its class, then the two
+classes with resolvent $[\sy a, \sy d]$ against $T$ weigh $1/2$ each, as
+much in total as the one class of $P_{\mathrm{sym}} + T$
+(Section~\ref{sec:weighted-hiding}); the number of classes is still lost.
+% 2026-12-12: the last sentence was added with Section sec:weighted-hiding,
+% and the sentence before it, which replaces "we defer this
+% reconstruction", with Theorem thm:symmetric-HA, both on the owner's go.
+
+\subsection{With variables, a plain programme needs an internal link}%
+\label{sec:variables}
+
+\begin{proposition}\label{prop:variables}
+Let
+\[
+  P_{\mathrm{I}} := [\sy a^+(x), \sy b^+(x)] + [\sy b^-(\sy 0)]
+    + [\sy a^-(y), \sy c^+(y)],
+\]
+with $\sy a$ and $\sy b$ private and $\sy c$ public, where $\sy 0$ and
+$\sy 1$ are constants. Then
+\[
+  \ex{P_{\mathrm{I}}} \eqc [\sy c^+(\sy 0)],
+\]
+and $\ex{P_{\mathrm{I}} + [\sy c^-(\sy 1)]}$ has no class. Let $R$ be any
+programme over the symbols of $P_{\mathrm{I}}$ and fresh private symbols
+such that $\ex{R} \eqc [\sy c^+(\sy 0)]$ and
+$\ex{R + [\sy c^-(\sy 1)]}$ has no class.
+Then the unique class of $R$ has a link: it is not a clause of $R$ alone.
+\end{proposition}
+% status: by hand, proof below; checked (record 7523996610).
+
+\begin{proof}
+\emph{Outline.} The value at the unlinked occurrence must be
+$\sy c^+(\sy 0)$, to match $\ex{P_{\mathrm{I}}}$, while its literal must be
+complementary to $\sy c^-(\sy 1)$, so that the class disappears against the
+context. Only a variable, instantiated to $\sy 0$ by an equation inside the
+class, does both, and an equation needs a link.
+
+In $P_{\mathrm{I}}$, the only class links the three clauses, with
+$x = \sy 0$ and $y = x$, and its resolvent is $[\sy c^+(\sy 0)]$; against
+$[\sy c^-(\sy 1)]$ its literal $\sy c^+(y)$ is complementary to
+$\sy c^-(\sy 1)$, so it is required and must be linked, which forces
+$y = \sy 1$, and no class remains. Now let $\kappa$ be the class of $R$, with
+representative $\delta_\kappa$ and principal unifier $\theta_\kappa$, and
+with its one unlinked occurrence, of value $\sy c^+(\sy 0)$ and literal
+$\ell$. In $R + [\sy c^-(\sy 1)]$, $\delta_\kappa$ is still solvable but no
+longer accepted, so it is not complete there: $\ell$ is complementary to
+$\sy c^-(\sy 1)$, since it is complementary to no literal of $R$. So
+$\ell = \sy c^+(t)$ with $t$ unifiable with $\sy 1$, that is, $t$ is
+$\sy 1$ or a variable, while $\theta_\kappa(t) = \sy 0$. Hence $t$ is a
+variable that $\theta_\kappa$ instantiates, the equations of
+$\delta_\kappa$ are not empty, and $\delta_\kappa$ has a link.
+\end{proof}
+
+So a plain normal form of $P_{\mathrm{I}}$ must keep an internal link, or
+carry extra data such as labels. The argument applies to every resolvent
+whose loss a context witnesses. Call a resolvent $C$ of $\ex{P}$
+\emph{instantiation-witnessed} by a context $T'$ when no literal of $T'$
+is complementary to a literal of $C$ and $C$ is not a resolvent of
+$\ex{P + T'}$.
+
+\begin{proposition}[Lower bounds for plain representations]\label{prop:LB}
+Let $P$ be a module and $R$ a programme, over any symbols, fresh private
+ones included.
+\begin{enumerate}
+\item \emph{Links.} If $C$ is instantiation-witnessed by $T'$ and
+  \[
+    \ex{R} \eqs \ex{P}, \qquad \ex{R + T'} \eqs \ex{P + T'},
+  \]
+  then every class of $R$ with resolvent $C$ has a link.
+\item \emph{Support.} If, for a literal $\ell$, $[\ell]$ is not a resolvent
+  of $\ex{P + [\ell]}$ and
+  \[
+    \ex{R + [\ell]} \eqs \ex{P + [\ell]},
+  \]
+  then $R$ has a literal complementary to $\ell$.
+\end{enumerate}
+\end{proposition}
+% status: by hand, proof below, written out in full and checked on
+% 2026-12-09. The hypothesis Ex(Xi) eqE Ex(Psi) of (1) is not used.
+
+\begin{proof}
+(1) An interaction with no link has one instance, since interactions are
+connected, and its resolvent is its clause, renamed. So a class of $R$ with
+resolvent $C$ and no link is an instance of a clause of $R$ whose items are
+those of $C$, up to renaming, none of them required in $R$. No literal of
+$T'$ is complementary to them, so in $R + T'$ the instance alone is still
+accepted, and $C$ is a resolvent of $\ex{R + T'}$, hence, up to variants,
+of $\ex{P + T'}$, against the hypothesis. (2) If no literal of $R$ were
+complementary to $\ell$, then, as no literal is complementary to itself
+(\leanref{F4}), $\ell$ would not be required in $R + [\ell]$, and the clause
+$[\ell]$ alone would be a class with resolvent $[\ell]$; so $[\ell]$ would
+be a resolvent of $\ex{P + [\ell]}$, against the hypothesis.
+\end{proof}
+
+Proposition~\ref{prop:variables} is the case $C = [\sy c^+(\sy 0)]$ and
+$T' = [\sy c^-(\sy 1)]$ of~(1). Both bounds cover plain programmes only. The
+enriched execution $P \hide H$ has no link, because its labels carry the
+obligations that an instantiated plain clause cannot carry, and~(2) is met by
+its support, by stubs, or by clauses that lie in no class. The bound~(1)
+holds class by class: one link of $R$ can serve many classes, and a bound on
+the number of distinct links is open. The gadget of
+Section~\ref{sec:representations} pays one private link for each labelled
+clause with instantiated values in each class that uses it; that is its
+cost, not a proved lower bound. Stubs alone do not help. A stub that
+re-obliges the value $\sy c^+(\sy 0)$, such as
+$[\sy c^-(z), g^+, g^+, g^-]$, already fails with no context:
+$\sy c^+(\sy 0)$ is complementary to the stub's $\sy c^-(z)$, hence required
+and never linked in a complete interaction, and the projection has no class
+instead of the one class $[\sy c^+(\sy 0)]$. The stub
+$[\sy c^+(y), g^+, g^+, g^-]$ of the clause's own literal $\sy c^+(y)$ does
+not re-oblige $\sy c^+(\sy 0)$, and still gives a class against
+$[\sy c^-(\sy 1)]$.
+% status of the two stub variants: by hand, above; checked (record
+% 7523996610).
+
+The root cause is that complementarity depends only on the two literals.
+After instantiation, the obligation, fixed by the literal of the clause, and
+the value, fixed by the unifier, diverge, and a programme records only
+values.
+

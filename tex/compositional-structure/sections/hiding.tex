@@ -1,0 +1,2488 @@
+% ===========================================================================
+\section{Hiding}\label{sec:hiding-section}
+% ===========================================================================
+% Rewritten in the library's vocabulary from the old Section 5, "Enriched
+% execution", of the text at 347cc8c3. The definitions and hand proofs
+% were checked by hand. An adversarial check of Theorems thm:HA and
+% thm:algebra, on paper and by bounded checks on non-rigid modules,
+% confirmed both and found three side statements of an earlier draft false
+% as stated; they are stated
+% corrected here: terms in the support are inert, the counting clause of
+% Proposition prop:coherence, and idempotence in Theorem thm:algebra(vi).
+% Statuses follow docs/results-map.md and docs/scope-audit.md (F45-F50)
+% and, for the results with no item, docs/reconstruction.md, Section 4.5,
+% at main 2b4c9b5d. Contexts have any index set, except where a statement
+% says otherwise (decision 6, records 7580386456 and 7582255737).
+% Change C2 of 2026-12-10: the enriched execution of a module P with
+% private symbols H is the hiding P \hide H of H in P read as an enriched
+% object, no longer a separate operation whose support is the set of public
+% literals of P. Proposition prop:enrichment-hiding describes P \hide H,
+% and Corollaries cor:T7 and cor:N2 are instances of Theorem thm:HA.
+
+Section~\ref{sec:maximality} gives conditions under which staging by parts
+composes under structural maximality. Here we change what execution
+produces instead. Throughout this section, the completion is structural
+maximality, read relative to the obligations of an enriched object
+(Definition~\ref{def:enriched-execution}; in Lean,
+\lean{EnrichedObject.Complete}); on a plain programme it is the structural
+maximality of Definition~\ref{def:completion}
+(Proposition~\ref{prop:embedding}). So on plain programmes, $\ex{P}_A$ is
+$\ex{P}^{\sm}_A$ in this section, $\Cl_A(P)$ is $\Cl^{\sm}_A(P)$, and
+$\ex{P}$ executes all symbols. Under closure, whose requirement depends only
+on symbols, staging by parts already composes on sets of resolvents when the
+symbols executed first are private to their part (\leanref{C2},
+Section~\ref{sec:closure}); hiding gives the same composition under
+structural maximality (Proposition~\ref{prop:H}).
+
+The enriched calculus keeps two things that plain execution discards: the
+item at each unlinked occurrence, as a \emph{label} that carries its
+obligations, and the items met so far, as a \emph{support} that keeps other
+literals required. (The calculus is not enriched in the sense of enriched
+categories, and its support is a set of items, not the common domain of a set
+of permutations, which Eng's thesis calls its support
+\cite[\S33.22]{Eng2023}.) Its general operation is \emph{hiding}, which
+executes a set of symbols, updates values and keeps labels and support; the
+enriched execution of a module $P$ with private symbols $H$ is the hiding
+$P \hide H$, hiding applied to the module seen as an enriched object.
+
+The principal theorem, hiding adequacy (Theorem~\ref{thm:HA}; the adequacy is
+to contexts, not the computational adequacy of a model
+\cite[Thm.~2.26]{AbramskyJagadeesanMalacaria}), says that hiding a set of
+symbols changes nothing that a context free of those symbols can observe: on
+sets of resolvents with no further hypothesis, and on counts under rigidity
+of the hidden classes on their public occurrences, which is exactly what
+injectivity of the comparison needs in every context. With all symbols
+selected in the final execution, and the equivalences of
+Definition~\ref{def:ctx-equiv},
+\[
+  X \hide A \cxs{A} X, \qquad
+  X \hide A \cxc{A} X \quad \text{if } \rigpub{A}{\Sym}.
+\]
+Each mechanism of Section~\ref{sec:loss} is neutralised by one ingredient:
+competition by symbol, since contexts do not use the hidden symbols;
+instantiation by labels, since requirement reads labels; and drop-out by the
+support, which keeps the items of clauses that drop out. Hiding then composes
+(Theorem~\ref{thm:algebra}): on sets of resolvents, hiding in stages agrees
+with hiding at once, in either order, and the composition it defines is
+associative; on counts the same holds under rigidity, and without it counts
+change only through witness symmetry, and only at resolvents with
+finitely many classes (Example~\ref{ex:hiding-twice} and
+Remark~\ref{rem:rig-not-necessary}).
+% The clause rests on the last clause of Theorem thm:HA(2), which holds for
+% any index set; see Remark rem:counting-obstruction.
+
+\subsection{Modules, contexts and criteria}\label{sec:criteria}
+
+A \emph{module} is a programme $P$ with a set $H$ of symbols, its
+\emph{private} symbols; every other symbol is \emph{public}, and a literal is
+private or public as its symbol is. A \emph{context} is a programme $T$ with
+no private literal; it may use any other symbol, fresh ones included, and
+terms. A context is \emph{narrow} when it uses only terms and literals
+whose symbols are public symbols of literals of $P$. We write $\ex{P}_H$ for
+the execution of $P$ on
+$H$: it executes the private symbols and leaves the public literals
+unlinked. Section~\ref{sec:public-links} shows why public links must stay
+unexecuted: in the cases stated there, executing one in advance changes what
+some context observes.
+
+Candidate enrichments are judged against four criteria. A candidate
+enrichment assigns to each module
+$P$ an object $I(P)$, with a composition with contexts and a projection that
+executes such an object with no context. The criteria are:
+\begin{description}
+\item[(N1) normal form] no link remains between two private literals of
+  $I(P)$, and $I$ is idempotent up to redundant support;
+\item[(N2) projection] the projection of $I(P)$ agrees with $\ex{P}$;
+\item[(N3) economy] $I(P)$ depends only on the part of $\ex{P}$ with no
+  unlinked public occurrence, on the private residuals, and on data indexed
+  by unlinked public occurrences or by public literals, not on internal
+  interactions;
+\item[(N4) compositionality] executing $I(P)$ against any context $T$ agrees
+  with $\ex{P + T}$ in the reading stated, and enrichments of modules with
+  disjoint private symbols compose by combination.
+\end{description}
+Criterion~(N3) is informal: a theorem about economy would need a definition of
+it first. Criterion~(N1), taken literally, fails for the stub encoding, and
+Section~\ref{sec:representations} splits it into a structural and an
+observational form; the enriched execution $P \hide H$ meets both
+(Section~\ref{sec:representations}).
+
+\subsection{The enriched calculus}\label{sec:labelled}
+
+Programmes and enriched objects may be indexed by any set, as in Lean.
+Classes are isomorphism classes of interactions, which preserve the index of
+each instance and positions (Definition~\ref{def:interaction}).
+
+\begin{definition}[Enriched objects]\label{def:enriched}
+Enriched objects are built from labelled items:
+\begin{leftdisplay}
+&\text{labelled items} && (e \mid e'), \quad e \text{ an instance of } e'
+  \quad \textup{(W1)}\\
+&\text{labelled clauses} && [(e_1 \mid e'_1), \dots, (e_n \mid e'_n)],
+  \quad n \ge 0\\
+&\text{enriched objects} && X = (L, \Sigma)\\
+&\text{obligations} && {\ob(X)} := \labels(L) \cup \Sigma\\
+&\text{combination} && (L, \Sigma) + (L', \Sigma') :=
+  (L + L', \Sigma \cup \Sigma')\\
+&\text{the empty object} && 0 := (\emptyset, \emptyset)
+\end{leftdisplay}
+A labelled item $(e \mid e')$ is a pair of items, its \emph{value} $e$ and
+its \emph{label} $e'$, such that the value is an instance of the label; we
+call this condition \textup{(W1)}. So both are terms, or both are literals
+with the same sign and symbol. A labelled clause is a finite list of
+labelled items, indexed by positions. Its values share the variables of the
+clause; each label has variables of its own and is taken up to renaming on
+its own. In an enriched object $X = (L, \Sigma)$, $L$ is a family of
+labelled clauses, indexed by any set, $\labels(L)$ is the set of the labels
+of its items, and $\Sigma$ is a set of items taken up to renaming, its
+\emph{support}; $\ob(X)$ is the set of the \emph{obligations} of $X$.
+Combination puts two families side by side, on the disjoint union of their
+index sets, so that $\ob(X + Y) = \ob(X) \cup \ob(Y)$. The \emph{embedding}
+labels each item of a programme $P$ by itself, with the empty support:
+\[
+  [e_1, \dots, e_n] \;\longmapsto\; [(e_1 \mid e_1), \dots, (e_n \mid e_n)],
+  \qquad \Sigma := \emptyset.
+\]
+We write the object so obtained $P$ as well: the embedding commutes with
+combination, and under structural maximality it changes no execution
+(Proposition~\ref{prop:embedding}), so the notation needs no symbol for it.
+\end{definition}
+
+In Lean, \textup{(W1)} is part of what a labelled item is
+(\lean{LabelledItem}), so every labelled item satisfies it. An enriched
+object is \emph{free of} a set of symbols $A$ when no literal of it, in a
+value, a label or the support, has its symbol in $A$; by \textup{(W1)}, it
+suffices that no label and no item of the support has. Values, labels and the
+items of a support are terms or literals. Signs occur only at the head of a
+literal (Section~\ref{sec:terms}), so the symbol of a literal, which inertness
+reads below, is the one at its head; the symbols inside its argument belong
+to a term. Supports may be of any size: the stubs of
+Section~\ref{sec:representations} form a programme indexed by the support.
+% In the source calculus a ray such as -c(+a), with a private and c
+% public, carries a sign inside its argument. Were it in the support, "its
+% colour" in the definition of inertness could be read as a colour
+% anywhere in it, and under that reading Lemma lem:pruning fails: as the
+% only template of an object with no stars, -c(+a) would be inert, yet the
+% label of the context [+c(Y)] is dual to it. The review of the Lean
+% design found this (record 7540076431). Here signs occur only at the
+% head of a literal, so the case cannot arise.
+
+\begin{definition}[Execution of an enriched object]\label{def:enriched-execution}
+Let $X = (L, \Sigma)$ be an enriched object and $B$ a set of symbols. An
+interaction over $X$ is an interaction over the family of clauses of $L$, as
+in Definition~\ref{def:interaction}; at an occurrence $o$ it has a value
+$e_o$ and a label $e'_o$. It is \emph{admissible on $B$} when it is
+admissible in the sense of that definition with links read on labels: each
+link $o \,\text{---}\, o'$ joins two occurrences whose labels are
+complementary literals with their symbol in $B$,
+\[
+  e'_o \dual e'_{o'}, \qquad \sym(e'_o) \in B.
+\]
+It is \emph{solvable} when the equations between the values at the ends of
+its links have a common unifier, the values of each instance being renamed
+apart from those of the others. An occurrence $o$ is \emph{required} on $B$
+relative to a set $O$ of items when its label is a literal whose symbol lies
+in $B$ and that is complementary to an element of $O$. The interaction is
+\emph{complete} when it links every occurrence required on $B$ relative to
+$\ob(X)$, and \emph{accepted} when it is admissible, solvable and complete;
+$\Acc_B(X)$ is the set of accepted interactions over $X$ on $B$. With
+requirement relative to $\ob(X)$:
+\begin{leftdisplay}
+o \text{ required} &\iff e'_o \text{ is a literal},\ \sym(e'_o) \in B,\
+  e'_o \dual \ob(X),\\
+\delta \text{ complete} &\iff \{ o \in \occ(\delta) : o \text{ required} \}
+  \subseteq \linked(\delta),\\
+\delta \in \Acc_B(X) &\iff \delta \text{ admissible on } B,
+  \text{ solvable and complete}.
+\end{leftdisplay}
+The \emph{residual} of an accepted interaction $\delta$ is the labelled
+clause of its unlinked occurrences, each value under the principal unifier
+and each label unchanged, and its \emph{resolvent} $r(\delta)$ is the clause
+of its values:
+\[
+  \res(\delta) := \bigl[\, (\theta_\delta(e_o) \mid e'_o) \,\bigr]_{o \in
+  \occ(\delta),\; o \notin \linked(\delta)}.
+\]
+Two residuals are \emph{variants} when they are equal up to a joint renaming
+of the values, an independent renaming of each label, and a permutation. The
+classes and the execution are
+\[
+  \Cl_B(X) := \Acc_B(X) / {\cong}, \qquad
+  \ex{X}_B := (\res_\kappa)_{\kappa \in \Cl_B(X)},
+\]
+the family of the residuals of the classes, one for each class, each read off
+a representative $\delta_\kappa$ that the execution fixes. The readings of
+Definition~\ref{def:readings} compare such executions through the resolvents
+$r_\kappa$ of their classes.
+\end{definition}
+
+So links and requirement read labels and obligations, and equations read
+values. Lean reads links on values; for solvable interactions the two
+readings agree, since a link between complementary labels whose values are
+not complementary gives an equation with no solution
+(\lean{EnrichedObject.admissible\_labels\_iff}). Completeness is structural
+maximality relative to the obligations, and for plain programmes nothing
+changes. Residuals satisfy \textup{(W1)}: a value under a substitution is
+still an instance of its label. So the operations below produce enriched
+objects.
+
+\begin{proposition}\label{prop:embedding}
+Let $P$ be a programme, read as an enriched object by its embedding, and $B$
+a set of symbols. An interaction over $P$ is accepted over the enriched
+object on $B$ exactly when it is accepted for structural maximality on $B$:
+\[
+  \Acc_B(P) = \Acc^{\sm}_B(P),
+\]
+where the left side reads $P$ as an enriched object and the right side as a
+programme. The classes in $\Cl_B(P)$, over the enriched object, and in
+$\Cl^{\sm}_B(P)$, over the programme, correspond through the same
+representatives, with resolvents that are variants, and the label at each
+unlinked occurrence of a residual is the item of $P$ at that occurrence.
+Since the embedding commutes with combination, also, for every programme
+$T$, the execution $\ex{P + T}$ of the combination of the enriched objects
+$P$ and $T$ has the classes and resolvents of the execution of the programme
+$P + T$.
+\end{proposition}
+% status: Lean EnrichedObject.embedding, EnrichedObject.accepted_embed,
+% EnrichedObject.complete_embed, EnrichedObject.embedClass,
+% EnrichedObject.embedClassInv, EnrichedObject.embedClassInv_embedClass,
+% EnrichedObject.embedClass_embedClassInv,
+% EnrichedObject.resolvent_embedClass,
+% EnrichedObject.residual_embed_values,
+% EnrichedObject.residual_embed_labels, EnrichedObject.embed_union,
+% EnrichedObject.embedding_union, EnrichedObject.linkable_embed (F45), for
+% every programme; reformulated
+% from the text at 347cc8c3 ("the same diagrams, classes and residual
+% values"), as the audit's entry F45 says.
+
+\begin{leanline}
+\leanref{F45}, for every programme: \lean{EnrichedObject.embedding},
+\lean{EnrichedObject.embedding\_union},
+\lean{EnrichedObject.accepted\_embed},
+\lean{EnrichedObject.residual\_embed\_labels}.
+\end{leanline}
+
+\begin{proof}
+Links compare labels, which are the items of $P$; equations compare values,
+which are the same items; and the obligations of the enriched object $P$ are
+the items of $P$, so an occurrence is required relative to them exactly when
+structural maximality requires it (Definition~\ref{def:completion}).
+\end{proof}
+
+\begin{definition}[Hiding and composition]\label{def:hiding}
+Let $X = (L, \Sigma)$ be an enriched object and $A$ a set of symbols.
+\begin{enumerate}
+\item The \emph{hiding} of $A$ in $X$ is
+  \[
+    X \hide A := (L', \Sigma \cup \labels(L)),
+  \]
+  where $L'$ has one labelled clause for each class in $\Cl_A(X)$, its
+  residual, read off a fixed representative with a fixed order on its
+  unlinked occurrences. So the execution on $A$ inside a hiding is complete
+  relative to all of $\ob(X)$, labels are kept and values updated, and, as
+  $\labels(L') \subseteq \labels(L)$, hiding keeps the obligations:
+  \[
+    \ob(X \hide A) = \ob(X).
+  \]
+  For a symbol $f$, $X \hide f$ is $X \hide \{f\}$. Hiding binds more
+  tightly than combination and associates to the left: $X \hide A \hide B$
+  is $(X \hide A) \hide B$, and $X \hide A + Y$ is $(X \hide A) + Y$.
+\item The \emph{composition} of $X$ and $Y$ along $A$ is $(X + Y) \hide A$;
+  it needs no symbol of its own.
+\end{enumerate}
+\end{definition}
+
+The \emph{enriched execution} of a module $P$ with private symbols $H$ is
+$P \hide H$, the hiding of $H$ in $P$ read as an enriched object. It executes
+the private symbols, labels each unlinked occurrence by the item of $P$
+there, and keeps the items of $P$ as its support
+(Proposition~\ref{prop:enrichment-hiding}).
+
+The support enters the execution on $A$ itself: an unlinked occurrence whose
+label has its symbol in $A$ and is complementary to an item of $\Sigma$ is
+required, so its class is not complete. The items of clauses that dropped out
+at an earlier stage stay in $\Sigma$, and they still oblige the items of $L$
+(Example~\ref{ex:enriched}(3)).
+
+Some items of a support can never be used. An item $e$ of $\Sigma$ is
+\emph{inert} in $X$, for a set of symbols $H'$, when it is a term, or when
+it is a literal whose symbol is in $H'$ and no label of $L$ is complementary
+to $e$.
+% The case of terms was added to the note's definition (record
+% 7528663930): the note (Section 1.4) defines inertness for templates with
+% a colour in P' only, but supports also collect term labels, through
+% Sigma union labels(L), and those are complementary to nothing. Without
+% the addition, Lemma lem:support-after-hiding and the clauses "the same
+% obligations up to inert items" can fail by a term, for instance for
+% Psi = [+c, -c, +c, n] with P = {c}: the clause never completes, so
+% Exh_c(Psi) = (empty, empty), while Hide_c(iota(Psi)) keeps n among its
+% obligations. The adversarial check (record 7529192664) confirmed the gap
+% and this repair, and found that the other repair, adding the terms to
+% Sigma_Psi, does not restore Lemma lem:support-after-hiding:
+% X = ([+c, n], {+c}) with P = {a}. In Lean the support is a set of
+% literals, so a term obliges nothing by construction.
+
+\begin{lemma}[Pruning]\label{lem:pruning}
+Removing from $X$ items of its support that are inert for $H'$ changes no
+execution $\ex{X + W}$ with $W$ free of $H'$, nor any object obtained from
+$X$ by combinations with such objects and by hidings, up to the same
+removal.
+\end{lemma}
+% status: by hand, proof below (checked, record 7527128604; confirmed by an
+% adversarial check, record 7529192664, with the case of terms, record
+% 7528663930)
+
+\begin{proof}
+The proof is by hand. Obligations act only through complementarity with the
+label of an occurrence. Labels never change: hiding keeps them, and a
+combination adds only labels of objects free of $H'$. A term is
+complementary to nothing. A literal whose symbol is in $H'$ can only be
+complementary to a label with that symbol, hence to a label of $L$, and an
+inert item is complementary to none of them.
+\end{proof}
+
+\begin{proposition}[Enrichment is hiding]\label{prop:enrichment-hiding}
+For a module $P$ with private symbols $H$, the labelled clauses of
+$P \hide H$ are the residuals of the classes of $P$ on $H$
+(Proposition~\ref{prop:embedding}), each unlinked occurrence carrying its
+value under the principal unifier and, as its label, the item of $P$ at that
+occurrence; its support is the set of items of $P$; and the items of $P$ that
+are terms or private literals are inert in $P \hide H$ for $H$. So, by
+Lemma~\ref{lem:pruning}, the support may be pruned to the public literals
+of $P$, $\lit_{\Sym \setminus H}(P)$.
+\end{proposition}
+% status: by hand, proof below; the identification of the labelled clauses
+% is Proposition prop:embedding (F45). Checked (record 7527128604, whose
+% check missed the terms, record 7528663930; confirmed by an adversarial
+% check, record 7529192664). The note's Proposition 1.3 fails as the note
+% states it when Psi has a term, and holds as the text at 01271a38 stated
+% it. Not in Lean: EnrichedObject.ofModule is the pruned object, and no
+% Lean theorem relates it to the hiding.
+% C2 (2026-12-10): the enriched execution is now P \hide H, so the
+% proposition describes P \hide H alone; at 01271a38 it compared the
+% enriched execution (R, Sigma_Psi), whose support was the set of public
+% literals, with Hide_P(iota(Psi)). The proof is unchanged.
+
+\begin{proof}
+The proof is by hand. $P \hide H$ executes $P$ on $H$, complete relative to
+the items of $P$, which by Proposition~\ref{prop:embedding} gives the classes
+of $P$ on $H$, with the items of $P$ as labels. Its support is the set of all
+items of $P$, the obligations of the enriched object $P$: the public
+literals, the private literals, and the terms. A term is inert. A private
+literal is inert, because a label of $P \hide H$ with a private symbol is the
+item at an unlinked occurrence of a class complete relative to the items of
+$P$, and so is complementary to no literal of $P$.
+\end{proof}
+
+In Lean, the enriched execution is this pruned object,
+\lean{EnrichedObject.ofModule}. It is indexed by the classes of $P$ on $H$
+under structural maximality; its labelled clause at a class is the residual,
+over $P$ read as an enriched object, of the representative that the plain
+execution fixes, so that its values are the resolvent of that representative
+and its labels the items of $P$ at its unlinked occurrences; and its support
+is $\lit_{\Sym \setminus H}(P)$, the set of the public literals of $P$,
+whether or not their clauses lie in a class. Its labelled clauses are those
+of $P \hide H$, up to variants, through the correspondence of classes of
+Proposition~\ref{prop:embedding}; Lean does not state this identification.
+In Lean a support is a set of literals, so it never holds a term.
+
+For private symbols $H$, call $X = (L, \Sigma)$ \emph{well formed} when
+\begin{description}
+\item[\textup{(WF1)}] every public label of $L$ is in $\Sigma$, up to
+  renaming, and
+\item[\textup{(WF2)}] no private label of $L$ is complementary to an element
+  of $\ob(X)$.
+\end{description}
+The enriched execution $P \hide H$ is well formed for $H$: its labels are
+items of $P$, hence in its support, and its private labels are complementary
+to no literal of $P$, by completeness on $H$.
+
+\begin{lemma}[The support after hiding]\label{lem:support-after-hiding}
+Let $X$ be well formed for $H$, and $f$ a public symbol. Then $X \hide f$ is
+well formed for $H \cup f$, and its support $\Sigma \cup \labels(L)$ is
+$\Sigma$ without its literals with symbol $f$, up to items that are inert for
+$H \cup f$.
+\end{lemma}
+% status: by hand, proof below (checked, record 7527128604, whose check
+% missed the terms, record 7528663930; confirmed by an adversarial check,
+% record 7529192664). The note's Lemma 1.4 fails as the note states it,
+% for X = ([+c, n], {+c}) with P = {a}, and holds as stated here. Not in
+% Lean.
+
+\begin{proof}
+The proof is by hand. Hiding keeps obligations. A label of $X \hide f$ with a
+public symbol other than $f$ is a public label of $L$, hence in $\Sigma$. A
+private label is a label of $L$, complementary to no element of $\ob(X)$ by
+\textup{(WF2)}, and a label with symbol $f$ is the label at an unlinked
+occurrence of a class on $f$, complete relative to $\ob(X)$, so it is
+complementary to no element of $\ob(X)$ either. By \textup{(WF1)}, the items
+added to the support are terms or private labels of $L$, and a label of
+$X \hide f$ complementary to one of the latter would contradict
+\textup{(WF2)}; the literals with symbol $f$ in $\Sigma$ are complementary to
+no label of $X \hide f$, by completeness on $f$. All of them are inert, and
+Lemma~\ref{lem:pruning} removes them.
+\end{proof}
+
+So the support grows with every combination and hiding, but what a hiding
+adds is inert and may be pruned. The literals with symbol $f$ act during the
+hiding of $f$, where they oblige the literals with symbol $f$, and never
+afterwards.
+
+\begin{definition}[Contexts and equivalences]\label{def:ctx-equiv}
+Let $H$ be a set of private symbols.
+\begin{enumerate}
+\item An \emph{admissible context} is an enriched object $W$ free of $H$,
+  indexed by any set. The plain admissible contexts are the contexts $T$,
+  read as enriched objects.
+\item \emph{Contextual equivalence}, on sets and on counts, compares
+  executions against every admissible context $W$, all symbols being
+  selected in the final execution:
+  \begin{leftdisplay}
+  X \cxs{H} Y &\iff \ex{X + W} \eqs \ex{Y + W}
+    \text{ for every admissible } W,\\
+  X \cxc{H} Y &\iff \ex{X + W} \eqc \ex{Y + W}
+    \text{ for every admissible } W.
+  \end{leftdisplay}
+\item The same labelled clauses, as a family or as a set:
+  \begin{description}
+  \item[$X \apc Y$] when $X$ and $Y$ have the same family of labelled
+    clauses, up to reindexing and to variants, and the same obligations up
+    to items inert for $H$;
+  \item[$X \aps Y$] when they have the same \emph{set} of labelled clauses
+    up to variants, and the same obligations up to items inert for $H$.
+  \end{description}
+  Labelled clauses are variants when they are equal up to a joint renaming
+  of the values, an independent renaming of each label, and a permutation of
+  the positions.
+\end{enumerate}
+\end{definition}
+% Decision 6 of the rewrite plan (records 7580386456 and 7582255737,
+% Section 3): contexts of any index set, as in Lean
+% (EnrichedObject.ContextEquivE, EnrichedObject.ContextEquivN, whose
+% contexts have any index type in the universe of the objects' indices).
+% The text at 347cc8c3 asked for countable contexts (its Definition 5.1).
+% Lean's Avoids reads the symbols of labels and of the support, which
+% matches "free of P" here.
+
+Through inertness, $\apc$ and $\aps$ depend on $H$; we write
+$\approx_{\#,H}$ and $\approx_{\mathrm{set},H}$ when $H$ is not clear from the
+context. Each gives the contextual equivalence of the same reading:
+\[
+  X \apc Y \implies X \cxc{H} Y, \qquad X \aps Y \implies X \cxs{H} Y.
+\]
+$X \apc Y$ gives isomorphic executions in every admissible context; and
+$X \aps Y$ gives the same resolvents, by reindexing each instance of an
+interaction to a variant labelled clause of the other family, since
+completeness reads only the obligations and Lemma~\ref{lem:pruning} removes
+the inert items. Admissibility is needed: for $H = \{\sy c\}$,
+\[
+  (\emptyset, \{\sy c^+\}) \apc (\emptyset, \emptyset),
+\]
+since $\sy c^+$ is inert in an object with no labels, yet the context
+$[\sy c^-]$, which is not admissible, separates them. With the first, the
+interaction with one instance of $[\sy c^-]$ is not complete, since its label
+is complementary to the item $\sy c^+$ of the support, and the execution is
+empty; with the second, it gives the class $[\sy c^-]$.
+% Added after the external review (its M2), which gave this example.
+% status of the step from approx_set to equivE and from approx to equivN:
+% by hand, the argument above; not in Lean (docs/reconstruction.md,
+% Section 4.5).
+% Theorem thm:algebra(iv) does not use this step in Lean: its contextual
+% equivalence is proved directly (EnrichedObject.hide_hide_contextEquivE,
+% F49).
+Contexts are enriched objects so that the equivalences are congruences for
+combination: if $Z$ is free of $H$ and $W$ is admissible, then $Z + W$ is
+admissible, and it is enriched even when $W$ is plain. Plain contexts are a
+special case, and every adequacy result below covers them, narrow ones
+included.
+
+\begin{example}[Labels and support at work]\label{ex:enriched}
+\leavevmode
+\begin{enumerate}
+\item \emph{Labels.} Take the instantiation pair of
+  Example~\ref{ex:eligibility}(3) as a module and a context:
+  \[
+    P = [\sy c^-(x), \sy e^+(x)] + [\sy c^+(\sy a)], \qquad
+    T = [\sy e^-(\sy b)] + [\sy d],
+  \]
+  with $\sy c$ private and $\sy e$ public. These are the programmes $P$ and
+  $Q$ with which Section~\ref{sec:loss} shows instantiation (\leanref{F12}).
+  The private stage gives the class
+  $[\sy c^-(x), \sy e^+(x)] \lk{\sy c} [\sy c^+(\sy a)]$, so $P \hide \sy c$
+  has the one labelled clause $[(\sy e^+(\sy a) \mid \sy e^+(x))]$, and its
+  support is the set of items of $P$,
+  \[
+    \{\sy c^-(x), \sy e^+(x), \sy c^+(\sy a)\},
+  \]
+  whose private literals $\sy c^-(x)$ and $\sy c^+(\sy a)$ are inert, since
+  no label is complementary to them; pruned, the support is
+  $\{\sy e^+(x)\}$. Against $T$, the label $\sy e^+(x)$ is complementary to
+  $\sy e^-(\sy b)$, so neither that clause nor $[\sy e^-(\sy b)]$ is complete
+  alone, and the interaction linking them is not solvable, since the values
+  $\sy e^+(\sy a)$ and $\sy e^-(\sy b)$ have the arguments $\sy a$ and
+  $\sy b$, which do not unify. Only $[\sy d]$ remains
+  (Figure~\ref{fig:labels}):
+  \[
+    \ex{P \hide \sy c + T} = [\sy d] = \ex{P + T},
+  \]
+  where plain staging gives $[\sy e^+(\sy a)] + [\sy e^-(\sy b)] + [\sy d]$.
+\item \emph{Support.} Take the drop-out of the triple $\mathcal{B}$
+  (Example~\ref{ex:eligibility}(2)): $P = K + G$, with $\sy c$ private and
+  $\sy b$, $\sy b'$ and $\sy e$ public, and $T = [\sy e^-]$. The private
+  stage drops $K$, so $P \hide \sy c$ has the one clause $G$, labelled by
+  itself, and as support the items of $P$, of which $\sy c^-$ and $\sy c^+$
+  are inert; pruned, the support is $\{\sy e^+, \sy b^+, \sy b'^+\}$. Against
+  $T$, the literal $\sy e^-$ is complementary to $\sy e^+$ in the support but
+  to no literal of $G$, so $[\sy e^-]$ is never complete, while $G$ is:
+  \[
+    \ex{P \hide \sy c + T} = G = \ex{P + T},
+  \]
+  where plain staging gives $[\sy e^-] + G$.
+\item \emph{Support during hiding.} Let
+  \[
+    P = [\sy a^-, \sy a^+, \sy a^+, \sy c^+] + [\sy c^-, \sy n],
+  \]
+  with $H = \{\sy a\}$ and $\sy n$ a constant, used as a term. The first
+  clause drops out, as in Lemma~\ref{lem:stuck}, so $P \hide \sy a$ has the
+  one labelled clause $[\sy c^-, \sy n]$, and its support, the items of $P$,
+  contains $\sy c^+$; of these items, $\sy n$, $\sy a^-$ and $\sy a^+$ are
+  inert. Hiding $\sy c$ then gives no labelled clause: the label $\sy c^-$
+  is complementary to $\sy c^+$ in the support, and no clause has a literal
+  $\sy c^+$. This agrees with $P \hide \{\sy a, \sy c\}$, which has no
+  labelled clause because an interaction with $[\sy c^-, \sy n]$ must contain
+  the stuck clause. Both have the items of $P$ as their support, all inert
+  for $\{\sy a, \sy c\}$, so that both are the empty object once pruned.
+  Without the support, hiding $\sy c$ would keep $[\sy c^-, \sy n]$.
+\end{enumerate}
+\end{example}
+% status: partly Lean: of item 1, with the pruned form of P \hide c (its
+% support the public literals of P, {e^+(x)}) given as the paper computes
+% it by hand (EnrichedLabels.hidden; the audit: narrower), [d] is the only
+% class against T (EnrichedLabels.accepted_iff,
+% EnrichedLabels.class_eq_dClass, EnrichedLabels.residual_dClass), the
+% label matters (EnrichedLabels.plain_value_accepted), and <P + T> = [d]
+% for the same clauses (Examples.Eligibility.direct_maximal,
+% Examples.Eligibility.resolvent_direct_d) (F48); plain staging gives the
+% three classes (Examples.Eligibility.staged_maximal, F12, whose first
+% stage runs on all symbols, which here executes only c). By hand: the
+% computation of P \hide c, its pruning (Lemma lem:pruning), and items 2
+% and 3. Items 1 and 2 are hand computations from these definitions,
+% rechecked by hand on 2026-12-08; item 3 is the note's witness (Section
+% 11 D), computed, rerun and checked by hand (record 7527128604).
+% C2 (2026-12-10): the enriched execution is now P \hide c, whose support
+% is the set of all items of P; Lean's object EnrichedLabels.hidden is its
+% pruned form, and the step between the two, Lemma lem:pruning, is by
+% hand. At 01271a38 Lean's object was the enriched execution itself, and
+% item 3 compared with Exh_{a,c}(Psi) = (empty, empty).
+
+\begin{leanline}
+\leanref{F48}, item~1, for the pruned form of $P \hide \sy c$, with the
+support $\{\sy e^+(x)\}$, given as computed here by hand
+(\lean{EnrichedLabels.hidden}): $[\sy d]$ is the only class against $T$
+(\lean{EnrichedLabels.class\_eq\_dClass}), and $\ex{P + T} = [\sy d]$
+(\lean{Examples.Eligibility.direct\_maximal}). By hand: the computation of
+$P \hide \sy c$ and its pruning (Lemma~\ref{lem:pruning}), and items~2
+and~3.
+\end{leanline}
+
+\begin{figure}[tbp]
+\centering
+\begin{tikzpicture}[node distance=9mm]
+\node[ts star=2, anchor=west] (ce) at (0,0)
+  {$\sy c^-(x)$\nodepart{two}$\sy e^+(x)$};
+\node[ts star, right=of ce] (ca) {$\sy c^+(\sy a)$};
+\draw[ts link] (ce.one south) to[bend right=40]
+  node[ts colour, below] {$\sy c$} (ca.south);
+\draw[ts arrow] ($(ca.east)+(5mm,0)$) --
+  node[ts colour, above] {$\hide \sy c$} ++(14mm,0) coordinate (out);
+\node[ts star, anchor=west] (lab) at ($(out)+(4mm,0)$)
+  {$(\sy e^+(\sy a) \mid \sy e^+(x))$};
+\node[ts note, anchor=north west] at ($(lab.south west)+(0,-2mm)$)
+  {support $\{\sy c^-(x), \sy e^+(x), \sy c^+(\sy a)\}$;\\
+  pruned, $\{\sy e^+(x)\}$};
+\node[ts star, anchor=west] (lab2) at (0,-27mm)
+  {$(\sy e^+(\sy a) \mid \sy e^+(x))$};
+\node[ts star, right=12mm of lab2] (eb) {$\sy e^-(\sy b)$};
+\node[ts star, right=7mm of eb] (d) {$\sy d$};
+\draw[ts link] (lab2.north) to[bend left=30]
+  node[ts colour, above] {$\sy e$} (eb.north);
+\node[ts note, anchor=west] at ($(d.east)+(6mm,0)$) {only class: $[\sy d]$};
+\node[ts note, anchor=north west] at ($(lab2.south west)+(0,-2.5mm)$)
+  {labels $\sy e^+(x)$ and $\sy e^-(\sy b)$ complementary: a link; values
+  $\sy e^+(\sy a)$ and $\sy e^-(\sy b)$: not solvable};
+\end{tikzpicture}
+\caption{Labels at work (Example~\ref{ex:enriched}(1)). Top: the private stage
+of $P = [\sy c^-(x), \sy e^+(x)] + [\sy c^+(\sy a)]$, with $\sy c$ private,
+keeps the item $\sy e^+(x)$ as the label of the value $\sy e^+(\sy a)$, and in
+the support, with the other items of $P$, which are inert. Bottom: against
+$[\sy e^-(\sy b)] + [\sy d]$ the label is still complementary to
+$\sy e^-(\sy b)$, so neither clause is complete alone, and the interaction
+linking them is not solvable; as in the direct execution of
+Figure~\ref{fig:instantiation}, $[\sy d]$ is the only class.}
+\label{fig:labels}
+\end{figure}
+
+\subsection{Hiding adequacy}\label{sec:hiding}
+
+Fix an enriched object $X = (L, \Sigma)$ and sets of symbols $A \subseteq B$.
+For each class $\kappa \in \Cl_A(X)$, let $\delta_\kappa$ be the
+representative and order of unlinked occurrences fixed in
+Definition~\ref{def:hiding}, and $\res_\kappa$ the labelled clause of
+$X \hide A$ read off it. As in Section~\ref{sec:lifts}, the
+\emph{expansion} $\exp(\delta')$ of an interaction $\delta'$ over
+$X \hide A + W$ replaces each instance of $\res_\kappa$, a \emph{residual
+instance}, by a fresh copy of $\delta_\kappa$, and attaches each link at a
+position of that instance to the corresponding unlinked occurrence of the
+copy. In an interaction over $X + W$, the \emph{$A$-components} are the
+connected components of the subgraph that keeps every instance and the links
+whose labels have their symbol in $A$; an instance with no such link is a
+component by itself.
+
+\begin{definition}[Reattachment and rigidity]\label{def:rigidity}
+Let $\delta'$ be an interaction over $X \hide A + W$, and choose, for each
+residual instance $v$ of $\res_{\kappa(v)}$, an automorphism $\alpha_v$ of
+$\delta_{\kappa(v)}$. The \emph{reattachment} $\delta'^{\alpha}$ moves each
+link at position $p$ of $v$ to position $\alpha_v(p)$.
+\begin{description}
+\item[$\rigex$] holds at $\delta'$ when every reattachment of $\delta'$ is
+  isomorphic to $\delta'$: $\delta'^{\alpha} \cong \delta'$ for every
+  choice of $\alpha$.
+\item[$\rigpub{A}{B}$] holds for $X$ when every automorphism of every class
+  in $\Cl_A(X)$ fixes each of its unlinked occurrences whose label has its
+  symbol in $B \setminus A$.
+\end{description}
+\end{definition}
+
+These are the reattachments and the condition $\rigex$ of
+Proposition~\ref{prop:split}, with residual instances in place of the
+instances of clauses of $\ex{P}_A$.
+
+\begin{theorem}[Hiding adequacy]\label{thm:HA}
+For an enriched object $X$, sets of symbols $A \subseteq B$, and an enriched
+object $W$ free of $A$, let
+\[
+  S := \Cl_B(X \hide A + W), \qquad U := \Cl_B(X + W),
+\]
+and let $S_C$ and $U_C$ be their classes whose resolvent is a variant of a
+clause $C$.
+\begin{enumerate}
+\item \emph{Sets.} Expansion induces a map $q \colon S \to U$ that preserves
+  resolvents and residuals, up to variants, and it is onto: every class in
+  $U$ contracts to a class in $S$ whose expansion is isomorphic to it.
+  \[
+  \begin{tikzcd}[column sep=small, row sep=large]
+  S \arrow[rr, two heads, "q"] \arrow[dr, "r"'] & & U \arrow[dl, "r"] \\
+  & \Clauses / {\var} &
+  \end{tikzcd}
+  \]
+  Hence
+  \[
+    \ex{X \hide A + W}_B \eqs \ex{X + W}_B,
+  \]
+  and $q$ maps $S_C$ onto $U_C$, so $|S_C| \ge |U_C|$, for every clause $C$.
+\item \emph{Counts.} The fibre of $q$ over the class of $\exp(\delta')$
+  consists of the classes of the reattachments of $\delta'$, and is finite.
+  So $q$ is injective at $\delta'$ if and only if $\rigex$ holds at
+  $\delta'$:
+  \[
+    q^{-1}\bigl(q[\delta']\bigr) = \{ [\delta'^{\alpha}] : \alpha \},
+    \qquad
+    q \text{ injective at } [\delta'] \iff \rigex \text{ at } \delta'.
+  \]
+  If $\ex{X \hide A + W}_B \eqc \ex{X + W}_B$, then $q$ is injective over
+  every $C$ for which $U_C$ is finite. Conversely, if $q$ is injective over
+  every $C$ for which $U_C$ is finite, the two executions are $\eqc$.
+\item \emph{Rigidity.} $\rigpub{A}{B}$ holds if and only if $q$ is injective
+  for every such $W$. This is the case when every class in $\Cl_A(X)$ is a
+  tree, in particular when $\Cl_A(X)$ is finite. So $\rigpub{A}{B}$ gives
+  $\eqc$ against every such $W$; it is not necessary for that
+  (Remark~\ref{rem:rig-not-necessary}).
+\end{enumerate}
+The proof uses none of \cond{separated}, \cond{keeps partners},
+\cond{finds partners} and Fact~\ref{fact:descent}, and, for sets, no
+finiteness.
+\end{theorem}
+% status: partly Lean (F46): item 1, EnrichedObject.expansionClass,
+% EnrichedObject.expansionClass_surjective,
+% EnrichedObject.expansionClass_surjective_withResolvent (the surjection of
+% S_eta onto U_eta), EnrichedObject.residual_expansionClass,
+% EnrichedObject.hiding_resolventsAgree, EnrichedObject.hiding_sameClauses;
+% item 2, the fibres and their finiteness, injectivity at delta' exactly under
+% (Rig^exact), injectivity over each eta with U_eta finite from the same
+% counts, and the same counts from injectivity over every eta,
+% EnrichedObject.expansionClass_eq_iff,
+% EnrichedObject.exists_list_of_expansionClass_eq,
+% EnrichedObject.expansionClass_injectiveAt_iff,
+% EnrichedObject.injectiveOn_of_countsAgree,
+% EnrichedObject.countsAgree_of_injectiveOn; item 3, the sufficiency of
+% Rig_pub(A, B) and the tree and finite cases, EnrichedObject.RigidPub,
+% EnrichedObject.rigidAt_of_rigidPub,
+% EnrichedObject.expansionClass_injective_of_rigidPub,
+% EnrichedObject.hiding_sameCounts_of_rigidPub,
+% EnrichedObject.rigidPub_of_isTree, EnrichedObject.rigidPub_of_finiteClasses
+% (the audit: narrower). Not in Lean, by hand in the proof below: item 2's
+% direction from injectivity over the resolvents with finitely many classes to
+% the same counts (for any X and W, by cardinal arithmetic with choice; until
+% 2026-12-10 it asked for countable X and W, decision 6), item 3's necessity
+% of Rig_pub(A, B), and Remark rem:rig-not-necessary. The proof was checked by
+% hand (record 7527128604) and confirmed by an adversarial check, on paper and
+% by bounded checks on non-rigid modules: 598 random objects and contexts, and
+% probes on 1,347 non-rigid classes (record 7529192664). The Lean statements
+% assume A contained in B and W free of A, as here; they need no countability,
+% and (W1) holds for every labelled item by construction (LabelledItem).
+
+\begin{leanline}
+\leanref{F46}: \lean{EnrichedObject.expansionClass\_surjective},
+\lean{EnrichedObject.hiding\_resolventsAgree},
+\lean{EnrichedObject.expansionClass\_injectiveAt\_iff},
+\lean{EnrichedObject.hiding\_sameCounts\_of\_rigidPub}. Lean proves item~1;
+item~2, except the direction from injectivity over the resolvents with
+finitely many classes to the same counts, which Lean proves from injectivity
+over every resolvent; and, of item~3, the sufficiency of $\rigpub{A}{B}$ and
+the tree and finite cases. By hand: that direction of item~2, the necessity
+of $\rigpub{A}{B}$, and Remark~\ref{rem:rig-not-necessary}. The proof below
+is by hand and covers the three items.
+\end{leanline}
+
+\begin{proof}
+\emph{Outline.} This is the expansion and contraction of
+Section~\ref{sec:maximality}, with the $A$-components as blocks, in a
+calculus where none of the three conditions can fail. Competition cannot
+occur because $W$ is free of $A$: every link on $A$ lies inside $X$, so the
+blocks are fixed by symbol, which replaces \cond{separated}. Instantiation
+and drop-out cannot change what is required, because requirement reads labels
+and obligations, and hiding changes neither: the labels of unlinked
+occurrences are kept, and $\ob(X \hide A) = \ob(X)$. This replaces
+\cond{keeps partners} and \cond{finds partners}.
+
+\emph{Step 0.} A link on $A$ of an interaction over $X + W$ joins two
+instances of clauses of $L$, since it needs a literal with its symbol in $A$
+at both ends.
+
+\emph{Contraction.} Let $\delta$ be an accepted interaction over $X + W$ on
+$B$, and $b$ an $A$-component of $\delta$ in $L$. Then
+$b$ is an accepted interaction over $X$ on $A$: its equations are
+among those of $\delta$, and an unlinked occurrence of $b$ is
+either unlinked in $\delta$, and then not required on $B$, hence not on $A$,
+relative to $\ob(X + W) \supseteq \ob(X)$, or linked in $\delta$ by a link
+that is not on $A$, and then its label does not have its symbol in $A$. This
+is where the support matters: the items of clauses that dropped out of the
+execution on $A$ are in $\Sigma$, and $b$ must avoid them too. So
+$b$ lies in a class $\kappa$. Choose an isomorphism
+$\pi_b \colon b \to \delta_\kappa$, replace $b$
+by one instance of $\res_\kappa$, and attach each remaining link at the
+position that $\pi_b$ gives its end. The reattached links join
+occurrences with the same labels as before, so they are links. By
+Fact~\ref{fact:staged-unification}, the equations split into those inside
+the components and the rest, so the result $\con(\delta)$ is solvable, with
+the same residual. It is complete, because it has the same unlinked
+occurrences, with the same labels, and the same obligations:
+$\ob(X \hide A + W) = \ob(X + W)$.
+
+\emph{Expansion.} Conversely, let $\delta'$ be an accepted interaction over
+$X \hide A + W$ on $B$. Its expansion is solvable, with the same residual, by
+Fact~\ref{fact:staged-unification}, and has the same unlinked occurrences
+with the same labels, since the occurrences that $\delta_\kappa$ links stay
+linked in each copy. The obligations are equal, so $\exp(\delta')$ is
+complete. This is where the support $\Sigma \cup \labels(L)$ matters: it
+keeps the items of the clauses that dropped out. Moreover $\delta'$ has no
+link on $A$: the label of a residual occurrence with its symbol in $A$ is an
+obligation of $X$ complementary to no element of $\ob(X)$, by the
+completeness of the classes on $A$, and $W$ is free of $A$. So the
+$A$-components of $\exp(\delta')$ are the inserted copies and the single
+instances of clauses of $W$. An isomorphism of interactions over
+$X \hide A + W$ preserves the index of each instance, so it extends by the
+identity on the copies, and $q$ is well defined on classes. It is onto, since
+$\exp(\con(\delta)) \cong \delta$ through the inverses of the
+$\pi_b$. This proves part~1.
+
+\emph{Fibres.} A reattachment $\delta'^{\alpha}$ is an accepted interaction
+with the same residual: $\alpha_v$ preserves positions, hence labels, and the
+principal unifier of $\delta_\kappa$ is invariant under $\alpha_v$ up to
+renaming. Its expansion is isomorphic to $\exp(\delta')$, through $\alpha_v$
+on each copy. Conversely, an isomorphism
+$\pi \colon \exp(\delta'_1) \to \exp(\delta'_2)$ preserves labels, hence the
+symbols of links, so it maps $A$-components to $A$-components, that is,
+copies to copies of the same $\delta_\kappa$; on each copy it is an
+automorphism $\alpha_v$, and it induces an isomorphism from
+$\delta'^{\alpha}_1$ to $\delta'_2$. A finite interaction has finitely many
+automorphisms, so the fibres are finite. If $q$ is injective over $C$, it is
+a bijection from $S_C$ onto $U_C$, by part~1. If $U_C$ is finite, then so is
+$S_C$, a union of finitely many finite fibres, and the two have the same size
+exactly when $q$ is injective over $C$. If $U_C$ is infinite, then
+$|U_C| \le |S_C|$, since $q$ maps $S_C$ onto $U_C$, and
+$|S_C| \le |U_C| \cdot \aleph_0 = |U_C|$, since $S_C$ is the union of the
+fibres over $U_C$, each finite. So $|S_C| = |U_C|$, by cardinal arithmetic
+with the axiom of choice, whether $q$ is injective over $C$ or not. A
+bijection from $S_C$ onto $U_C$ for each clause $C$ up to variants gives the
+bijection that $\eqc$ asks for. This proves part~2.
+
+\emph{Rigidity.} At a residual instance of $\delta'$, only occurrences whose
+label has its symbol in $B \setminus A$ can carry a link: those with a symbol
+in $A$ have no partner, other symbols are not selected, and terms never link.
+If every $\alpha_v$ fixes these occurrences, then
+$\delta'^{\alpha} = \delta'$, which gives sufficiency. For necessity, suppose
+that an automorphism $\alpha$ of $\delta_\kappa$ moves an unlinked occurrence
+$p$ whose label has its symbol in $B \setminus A$ to $p' \neq p$. Let the
+\emph{probe context} $W_\kappa$ have one plain clause $[\opp{\ell}]$, its
+variables renamed to fresh ones, for each unlinked occurrence of
+$\delta_\kappa$ whose label has its symbol in $B \setminus A$, where $\ell$ is
+the value at that occurrence and $\opp{\ell}$ is $\ell$ with its sign
+changed; by \textup{(W1)}, $\opp{\ell}$ is complementary
+to the label at that occurrence. The interaction $\delta'$ made of
+$\res_\kappa$ with every probe linked at its occurrence is accepted, and its
+reattachment by $\alpha$, which links the probe of $p$ at $p'$, is not
+isomorphic to it: an isomorphism preserves the index of each instance, and
+each index of $W_\kappa$ is that of one instance, so it fixes each probe
+instance, and it preserves positions. Yet both expand to isomorphic
+interactions. Finally, a tree has only the identity automorphism, by the
+proof of Lemma~\ref{lem:rigidity} read on labels, and finitely many classes
+are trees, by the covering argument of Fact~\ref{fact:covers} read on
+labelled interactions: a cover is solved by copying the principal unifier to
+each sheet.
+\end{proof}
+
+\begin{remark}[Rigidity is not necessary for counts]\label{rem:rig-not-necessary}
+Let $X$ be the programme
+\[
+  P := [\sy b^+, \sy b^-, \sy e^+] + [\sy b^+, \sy b^-],
+\]
+read as an enriched object, with $A = \{\sy b\}$ and $B = \Sym$. The class
+formed by two copies of $[\sy b^+, \sy b^-, \sy e^+]$ in a $2$-cycle has a
+rotation that exchanges its two unlinked occurrences of $\sy e^+$, so
+$\rigpub{A}{B}$ fails. Yet $\eqc$ holds against every admissible context
+$W$. Let $C$ be a resolvent with finitely many classes in $U$. A class in
+$U_C$ that contained a clause of $P$ would contain $\sy b$-cycles of such
+clauses, since every occurrence with symbol $\sy b$ is required, hence
+linked, and only to clauses of $P$; subdividing a link on $\sy b$ by a copy
+of $[\sy b^+, \sy b^-]$ keeps solvability, since everything is ground,
+completeness and the resolvent, and would give infinitely many classes in
+$U_C$. A class in $S$ with a residual instance expands to a class in $U$
+containing a clause of $P$, so no class in $S_C$ has a residual instance,
+expansion is the identity over $C$, and Theorem~\ref{thm:HA}(2) applies. This
+argument is by hand.
+\end{remark}
+% status: by hand, proof in the remark (checked, record 7527128604: "the
+% counterexample to necessity, by subdividing a b-edge"; the note's
+% Section 2.5 argues against plain contexts, and the same argument covers
+% enriched admissible ones, since they have no literal with symbol b;
+% confirmed by an adversarial check, by hand and computed, for enriched
+% contexts too, record 7529192664). Not in Lean (F46). The remark concludes
+% through the last clause of Theorem thm:HA(2), which holds for any index
+% set.
+
+The instances that the criteria of Section~\ref{sec:criteria} ask for are
+one-line applications.
+
+\begin{corollary}[Contextual adequacy]\label{cor:T7}
+Let $P$ be a module with private symbols $H$, and $T$ a context. Then
+\[
+  \ex{P \hide H + T} \eqs \ex{P + T},
+\]
+and the same holds with any admissible enriched context in place of $T$.
+Expansion is injective for every context $T$ if and only if $\rigpub{H}{\Sym}$
+holds for $P$, that is, every automorphism of every class of $P$ on $H$ fixes
+its unlinked public occurrences; then $\eqc$ holds for every $T$, in
+particular when $\ex{P}_H$ is finite. At a given $T$, if expansion is not
+injective over some resolvent with finitely many classes of $P + T$, the
+enriched side has more classes with that resolvent, and $\eqc$ holds at $T$
+exactly when expansion is injective over every such resolvent.
+\end{corollary}
+% status: partly Lean: the ingredients, Theorem thm:HA (F46) with X = P,
+% A = H, B all symbols and W = T, and Proposition prop:embedding (F45). On
+% sets, EnrichedObject.hiding_resolventsAgree, for enriched admissible
+% contexts as it stands and for plain ones through
+% EnrichedObject.embedding_union. On counts, the sufficiency of
+% Rig_pub(H, all symbols) and the counts it gives
+% (EnrichedObject.expansionClass_injective_of_rigidPub,
+% EnrichedObject.hiding_sameCounts_of_rigidPub), the finite case
+% (EnrichedObject.rigidPub_of_finiteClasses, with the bijection of classes
+% EnrichedObject.embedClass), and injectivity over each resolvent with
+% finitely many classes of P + T from the same counts at T
+% (EnrichedObject.injectiveOn_of_countsAgree). For plain contexts the
+% combination is in Lean as EnrichedObject.hide_embed_sameClauses and, under
+% Rig_pub(H, all symbols), EnrichedObject.hide_embed_sameCounts_of_rigidPub
+% (F50), with all symbols as their A and H as their B. By hand: the
+% one-line combination otherwise, and, as in the proof of Theorem thm:HA,
+% the necessity of Rig_pub(H, all symbols) (its probe context is plain), the
+% same counts at T from injectivity over the resolvents with finitely many
+% classes (the last clause of Theorem thm:HA(2)), and that the enriched side
+% has more classes over such a resolvent when expansion is not injective
+% over it (the count in the proof of Theorem thm:HA(2)). Checked: the note's
+% Corollary A.1, T7 (record 7527128604); confirmed through Theorem thm:HA by
+% an adversarial check (record 7529192664).
+% C2 (2026-12-10): the enriched execution is now P \hide H, so the
+% corollary is an instance of Theorem thm:HA and Proposition
+% prop:embedding, and no longer uses Proposition prop:enrichment-hiding or
+% Lemma lem:pruning, which are by hand. It was "by hand, proof below: an
+% instance of Theorem thm:HA, with Propositions prop:embedding and
+% prop:enrichment-hiding and Lemma lem:pruning ... Not stated in Lean".
+
+\begin{leanline}
+\leanref{F46} with \leanref{F45}:
+\lean{EnrichedObject.hiding\_resolventsAgree}, read for a plain context
+through \lean{EnrichedObject.embedding\_union}; on counts,
+\lean{EnrichedObject.hiding\_sameCounts\_of\_rigidPub}, with the finite
+case, and \lean{EnrichedObject.injectiveOn\_of\_countsAgree}; for plain
+contexts, \leanref{F50} states the combination on sets, and on counts under
+$\rigpub{H}{\Sym}$. By hand: the combination otherwise; as in
+Theorem~\ref{thm:HA}, the necessity of $\rigpub{H}{\Sym}$, and, at a given
+$T$, $\eqc$ from injectivity over the resolvents with finitely many classes,
+and the count of classes when it fails.
+\end{leanline}
+
+\begin{proof}
+This is Theorem~\ref{thm:HA} with $X = P$, $A = H$, $B = \Sym$ and $W = T$,
+read through Proposition~\ref{prop:embedding}: the enriched object $P + T$
+has the classes and resolvents of the programme $P + T$, so that $U$ is the
+set of classes of $\ex{P + T}$, and the classes of $P$ on $H$ are those of
+$\ex{P}_H$. With an admissible enriched context in place of $T$, the theorem
+applies as it stands. The equivalence for injectivity is its item~3, since
+the probe context of its proof is plain, and the finite case is item~3 as
+well. The last sentence is its item~2, with the count of its proof: over a
+resolvent $C$ with $U_C$ finite, $S_C$ is finite, and larger than $U_C$
+exactly when $q$ is not injective over $C$.
+\end{proof}
+
+\begin{corollary}[Recovery by projection]\label{cor:N2}
+Under the hypotheses of Corollary~\ref{cor:T7},
+\[
+  \ex{P \hide H} \eqs \ex{P},
+\]
+and $\eqc$ holds when $\rigex$ holds at every accepted interaction over
+$P \hide H$ alone, all symbols being selected.
+\end{corollary}
+% status: partly Lean: every ingredient, Theorem thm:HA (F46) with X = P,
+% A = H, B all symbols and W the empty object, and Proposition
+% prop:embedding (F45): on sets EnrichedObject.hiding_resolventsAgree and
+% EnrichedObject.embedding; on counts, injectivity at each class exactly
+% under Rig^exact (EnrichedObject.expansionClass_injectiveAt_iff; q is
+% injective when Rig^exact holds at every accepted interaction,
+% EnrichedObject.expansionClass_injective_of_rigidAt) and the same counts
+% from injectivity (EnrichedObject.countsAgree_of_injectiveOn, or
+% EnrichedObject.hiding_sameCounts_of_injective); the empty object is
+% removed by reindexing (EnrichedObject.empty_union,
+% EnrichedObject.countsAgree_reindex). By hand: their one-line
+% combination, not stated in Lean. Checked: the note's Corollary A.2, N2
+% (record 7527128604); confirmed through Theorem thm:HA by an adversarial
+% check (record 7529192664).
+% C2 (2026-12-10): the enriched execution is now P \hide H, so the
+% corollary is an instance of Theorem thm:HA and Proposition
+% prop:embedding. It was "by hand, proof below: an instance of Theorem
+% thm:HA ... Not stated in Lean, for the same reason as Corollary cor:T7".
+
+\begin{leanline}
+\leanref{F46} with \leanref{F45}:
+\lean{EnrichedObject.hiding\_resolventsAgree} with $W$ empty, and
+\lean{EnrichedObject.embedding}; on counts,
+\lean{EnrichedObject.expansionClass\_injectiveAt\_iff} and
+\lean{EnrichedObject.countsAgree\_of\_injectiveOn}. By hand: the
+combination.
+\end{leanline}
+
+\begin{proof}
+This is Theorem~\ref{thm:HA} with $X = P$, $A = H$, $B = \Sym$ and $W = 0$,
+read through Proposition~\ref{prop:embedding} as in the proof of
+Corollary~\ref{cor:T7}; $P \hide H + 0$ and $P + 0$ are $P \hide H$ and $P$
+up to reindexing. On counts, item~2 of the theorem makes $q$ injective when
+$\rigex$ holds at every accepted interaction over $P \hide H$, and $q$ is
+then a bijection that keeps resolvents.
+\end{proof}
+
+\begin{proposition}[Union with disjoint private symbols]\label{prop:union}
+Let $P$ and $Q$ be modules with disjoint private symbols $H$ and $H'$, such
+that no literal of $P$ has its symbol in $H'$ and none of $Q$ in $H$. Then
+\[
+  (P + Q) \hide (H \cup H') \cong P \hide H + Q \hide H'.
+\]
+A bijection of their indices carries each labelled clause to a variant, and
+their supports, the items of $P + Q$, are equal. The public links inside
+each module and between the two are not executed.
+\end{proposition}
+% status: partly Lean: for the pruned objects of Proposition
+% prop:enrichment-hiding, whose supports are the public literals,
+% EnrichedObject.ofModule_union, with EnrichedObject.unionClass,
+% EnrichedObject.unionClass_injective, EnrichedObject.unionClass_surjective,
+% EnrichedObject.ofModule_union_clauses and
+% EnrichedObject.ofModule_union_support (no item in Appendix D). Its
+% isomorphism (EnrichedObject.Isomorphic) keeps labels, which is finer than
+% the variants of Definition def:ctx-equiv; it does not assume H and H'
+% disjoint, only the two conditions on literals. By hand: the statement
+% for P \hide H and Q \hide H', proof below. The note's Proposition 5.1
+% (Proposition A.3 of its "For the paper"), proved by hand and checked
+% (record 7527128604). The text at 347cc8c3 wrote the conclusion as an
+% equality.
+% C2 (2026-12-10): the enriched execution is now P \hide H, whose support
+% is the set of items of P, not its public literals; Lean proves the
+% statement for the pruned objects (EnrichedObject.ofModule), and the
+% statement for the hidings is by hand. It was "Lean
+% EnrichedObject.ofModule_union, ...", for the enriched executions with the
+% public literals as supports, which Lean's objects then were.
+
+\begin{leanline}
+\lean{EnrichedObject.ofModule\_union} proves the statement for the pruned
+objects of Proposition~\ref{prop:enrichment-hiding}, whose supports are the
+public literals of the modules, with labels kept rather than renamed, and
+without assuming $H$ and $H'$ disjoint. By hand: the statement for
+$P \hide H$ and $Q \hide H'$, proof below.
+\end{leanline}
+
+\begin{proof}
+A link with its symbol in $H \cup H'$ joins two literals with one symbol, in
+$H$ with both literals in $P$, or in $H'$ with both in $Q$, so a connected
+interaction lies in one module. Completeness of an interaction over $P$
+relative to $P + Q$ is completeness on $H$ relative to $P$, as $Q$ has no
+literal with its symbol in $H$; and the items of $P + Q$, the support of
+$(P + Q) \hide (H \cup H')$, are those of $P$ and of $Q$, the supports of
+$P \hide H$ and of $Q \hide H'$.
+\end{proof}
+
+So the enriched execution $P \hide H$ meets (N2), by
+Corollary~\ref{cor:N2}, and (N4), by Corollary~\ref{cor:T7} and
+Proposition~\ref{prop:union}, each in the reading stated. It meets (N3) as
+far as that informal criterion goes: the private classes with no unlinked
+public occurrence are classes of $\ex{P}$, the others are recorded by their
+residuals, and the support is indexed by all items of $P$, of which only the
+public literals act: the terms and the private literals are inert and may be
+pruned (Proposition~\ref{prop:enrichment-hiding}), and so is what hiding adds
+to the support (Lemma~\ref{lem:support-after-hiding}). The public links that
+Proposition~\ref{prop:union} leaves unexecuted are executed only by the final
+execution against a context, or by a hiding; Section~\ref{sec:public-links}
+shows when executing them before the context is known changes what some
+context observes.
+
+\subsection{Representations}\label{sec:representations}
+
+The enriched object is not a plain programme. Its support can be encoded by
+plain clauses, its labels by plain clauses when the module is ground, and, at
+the price of private links, in general.
+
+\paragraph{Stubs.}
+For a set $\Sigma$ of items and a fresh symbol $g$, the \emph{stubs} of
+$\Sigma$ form the programme indexed by $\Sigma$
+\[
+  \Stub(\Sigma) := \bigl( [e, g^+, g^+, g^-] \bigr)_{e \in \Sigma},
+\]
+each clause renamed apart. For a module $P$ with private symbols $H$,
+$\Stub(P) := \Stub(\lit_{\Sym \setminus H}(P))$ has one stub for each public
+literal of $P$. A fresh symbol can always be supplied
+(Section~\ref{sec:terms}). No accepted interaction with $g$ selected contains
+a stub: every occurrence with symbol $g$ is required, linked only to
+occurrences with symbol $g$, which occur only in stubs, and $n$ stubs have
+$2n$ occurrences of $g^+$ and $n$ of $g^-$, as in Lemma~\ref{lem:stuck}. A
+literal whose symbol is not $g$ is complementary to a literal of the stub of
+$e$ exactly when it is complementary to $e$. The stubs are Girard's
+catch-alls restricted to the module's own public literals
+(Section~\ref{sec:related} and Proposition~\ref{prop:explicit-forms}(4)).
+% That stubs are catch-alls restricted to the module's own public literals:
+% by hand, Proposition prop:explicit-forms(4) (2026-12-12).
+
+\begin{theorem}[Stubs encode the support]\label{thm:stubs}
+For enriched objects $X = (L, \Sigma)$ and $W$ free of $g$, and a set of
+symbols $B$ containing $g$,
+\begin{leftdisplay}
+&\delta \in \Acc_B\bigl((L, \emptyset) + \Stub(\Sigma) + W\bigr) \iff {}\\
+&\quad \delta \text{ is an interaction over } (L, \emptyset) + W,
+  \text{ admissible on } B,\\
+&\quad \text{solvable and complete relative to } \ob(X + W),
+\end{leftdisplay}
+and these interactions have the same residuals in both.
+\end{theorem}
+% status: by hand, proof below (checked on 2026-12-09, with the proof
+% written in full). It replaces an earlier argument for the stub encoding,
+% and is stated for every enriched W, as the proof uses only that g occurs
+% in neither object; Appendix app:representations applies it to objects that
+% are not admissible contexts. Not in Lean.
+
+\begin{proof}
+The proof is by hand. Let
+\[
+  Y := (L, \emptyset) + \Stub(\Sigma) + W.
+\]
+The items of a stub are their own labels, so up to renaming
+$\ob(Y) = \ob(X + W) \cup \{g^+, g^-\}$. Let $\delta$ be an accepted
+interaction over $Y$ on $B$, with $n$ instances of stubs. Each occurrence
+with symbol $g$ is complementary to $g^+$ or to $g^-$, which are obligations,
+so it is linked, and only to an occurrence with symbol $g$ and the opposite
+sign, since $g$ occurs only in stubs. The $n$ stubs have $2n$ occurrences of
+$g^+$ and $n$ of $g^-$, and the links on $g$ pair them one to one, so
+$n = 0$. For an interaction over $(L, \emptyset) + W$, links and equations
+are the same in both settings, and an unlinked occurrence, whose symbol is not
+$g$, is required relative to $\ob(Y)$ if and only if it is required relative
+to $\ob(X + W)$. So the two sets of interactions coincide, and residuals are
+read off the same interactions.
+\end{proof}
+
+The hypothesis that $g$ is selected is needed: with $g$ unselected, the stub
+of an item that nothing links to would be a class on its own. So stubs encode
+the support for a final execution, and hiding is defined on $P \hide H$
+itself. Two stub encodings are contextually adequate against narrow
+contexts (Theorems~\ref{thm:B1} and~\ref{thm:B2}); we derive this from
+Corollary~\ref{cor:T7} and Theorem~\ref{thm:stubs}.
+
+\begin{theorem}[Ground stubs]\label{thm:B1}
+For a ground module $P$ with private symbols $H$, write
+$E_{\mathrm{st}}(P) := \ex{P}_H + \Stub(P)$. For every narrow context $T$,
+\begin{leftdisplay}
+&\ex{E_{\mathrm{st}}(P) + T} \eqs \ex{P + T},\\
+&\ex{E_{\mathrm{st}}(P) + T} \eqc \ex{P + T}
+  \quad \text{if every class of } P \text{ on } H \text{ is a tree},
+\end{leftdisplay}
+in particular when $\ex{P}_H$ is finite.
+\end{theorem}
+% status: by hand, proof after Theorem thm:B2 (2026-12-12), from Corollary
+% cor:T7, Theorem thm:stubs, Lemma lem:pruning and Propositions
+% prop:embedding and prop:enrichment-hiding. Not in Lean.
+
+\begin{theorem}[Labelled stubs]\label{thm:B2}
+For a module $P$ with private symbols $H$, variables allowed, let
+$E^{\mathrm{lab}}(P)$ be $\ex{P}_H$ with each unlinked item labelled by the
+item of $P$ at its occurrence, together with $\Stub(P)$. For every narrow
+context $T$, executing with complementarity read on labels,
+\begin{leftdisplay}
+&\ex{E^{\mathrm{lab}}(P) + T} \eqs \ex{P + T},\\
+&\ex{E^{\mathrm{lab}}(P) + T} \eqc \ex{P + T}
+  \quad \text{if every class of } P \text{ on } H \text{ is a tree}.
+\end{leftdisplay}
+\end{theorem}
+% status: by hand, proof below (2026-12-12), from Corollary cor:T7, Theorem
+% thm:stubs, Lemma lem:pruning and Propositions prop:embedding and
+% prop:enrichment-hiding. Not in Lean.
+
+\begin{proof}[Proof of Theorems~\ref{thm:B1} and~\ref{thm:B2}]
+The proof is by hand. Execution with complementarity read on labels is the
+execution of enriched objects (Definition~\ref{def:enriched-execution}), with
+all symbols selected. Let $\Lambda := \lit_{\Sym \setminus H}(P)$, so that
+$\Stub(P) = \Stub(\Lambda)$. A narrow context $T$ is a context, so it has no
+private literal and is free of $H$; its literals have symbols of literals of
+$P$, and $g$ is fresh, so it is also free of $g$.
+
+By Proposition~\ref{prop:enrichment-hiding}, $P \hide H = (L, \Sigma)$, where
+$L$ lists the residuals of the classes of $P$ on $H$, labelled by the items of
+$P$ at their unlinked occurrences, and $\Sigma$ is the set of the items of
+$P$. We let $\ex{P}_H$ fix the representatives and the orders that $L$ fixes;
+by Proposition~\ref{prop:embedding} they are representatives of the same
+classes. Then $E^{\mathrm{lab}}(P)$ is the enriched object
+$(L, \emptyset) + \Stub(\Lambda)$.
+
+Let $Y := (L, \Lambda)$. The items of $\Sigma$ outside $\Lambda$ are the terms
+and the private literals of $P$, which are inert in $P \hide H$ for $H$
+(Proposition~\ref{prop:enrichment-hiding}). As $T$ is free of $H$,
+Lemma~\ref{lem:pruning} shows that $Y + T$ and $P \hide H + T$ have the same
+classes, with the same residuals. Both $Y$ and $T$ are free of $g$, so
+Theorem~\ref{thm:stubs}, with $X := Y$, $W := T$ and $B := \Sym$, shows that
+the accepted interactions over $E^{\mathrm{lab}}(P) + T$ are those over
+$Y + T$, with the same residuals. Isomorphisms compare instances and links
+only, so the classes agree as well, and
+\[
+  \ex{E^{\mathrm{lab}}(P) + T} \eqc \ex{Y + T} \eqc \ex{P \hide H + T}.
+\]
+Corollary~\ref{cor:T7} gives $\ex{P \hide H + T} \eqs \ex{P + T}$, which is
+the first claim of Theorem~\ref{thm:B2}. If every class of $P$ on $H$ is a
+tree, then $\rigpub{H}{\Sym}$ holds for $P$, by Theorem~\ref{thm:HA}(3) with
+$X := P$ read as an enriched object, whose classes on $H$ are those of the
+programme $P$ (Proposition~\ref{prop:embedding}), $A := H$ and $B := \Sym$;
+then Corollary~\ref{cor:T7} gives $\ex{P \hide H + T} \eqc \ex{P + T}$. This
+proves Theorem~\ref{thm:B2}.
+
+For Theorem~\ref{thm:B1}, let $P$ be ground. A substitution fixes every item
+of $P$, so the value at each unlinked occurrence of a class of $P$ on $H$ is
+the item of $P$ there, which is its label. So $E^{\mathrm{lab}}(P) + T$ is the
+embedding of the programme $E_{\mathrm{st}}(P) + T$, and by
+Proposition~\ref{prop:embedding} the two executions have the same classes and
+resolvents. Theorem~\ref{thm:B1} follows from Theorem~\ref{thm:B2}; and when
+$\ex{P}_H$ is finite, every class of $P$ on $H$ is a tree
+(Fact~\ref{fact:covers}).
+\end{proof}
+
+So Theorem~\ref{thm:B2} is Corollary~\ref{cor:T7} read through
+Theorem~\ref{thm:stubs}: $E^{\mathrm{lab}}(P)$ is the stub encoding of
+$P \hide H$ with its support pruned to the public literals of $P$
+(Lemma~\ref{lem:pruning}), and Theorem~\ref{thm:B1} is its case where each
+value is its own label. The proof uses only that $T$ is free of $H$ and of
+$g$, so both theorems hold for every context free of $g$, narrow or not, and
+Theorem~\ref{thm:B2} also for every admissible enriched context free of $g$,
+with Theorem~\ref{thm:HA} in place of Corollary~\ref{cor:T7}. The support is
+needed even when each value is its own label, because of drop-out
+(Example~\ref{ex:enriched}(2)). More generally, when each value that is a
+public literal is a renaming of its label, the plain residuals with the
+support, or with stubs, are adequate against every such context
+(Proposition~\ref{prop:plain-residuals}).
+% 2026-12-10 (C2): the support of P \hide H is the set of all items of P,
+% while Stub(P), in E^lab(P) and E_st(P), covers only its public literals.
+% So the reading of Theorem thm:B2 through Theorem thm:stubs holds for the
+% object pruned to the public literals of P (Lean's EnrichedObject.ofModule),
+% and reaches P \hide H itself only through Lemma lem:pruning, which needs
+% contexts free of H (contexts are). The old text read it off
+% (R, Sigma_Psi), whose support was already the public literals.
+% Proposition prop:plain-residuals (Appendix C) is stated, since C2, with
+% the support of P \hide H, all items of P; "with the support" above holds
+% for it and for the support pruned to the public literals, against
+% contexts free of H, by Lemma lem:pruning, since a private literal of P is
+% complementary to no value of the residuals (Fact fact:descent).
+% status of the reading through thm:stubs: by hand, the proof after Theorem
+% thm:B2; it rests on Theorem thm:stubs (checked on 2026-12-09) and, since
+% C2, on Lemma lem:pruning (by hand). Status of the last sentence: by hand,
+% Appendix C (Proposition prop:plain-residuals), proved on 2026-12-09.
+% Changed 2026-12-10 (C2): the enriched execution is now P \hide H, whose
+% support has all the items of P, so the reading adds the pruning step.
+
+\paragraph{The criterion (N1), restated.}
+Taken literally, (N1) fails for the stub encodings: the stub
+$[e, g^+, g^+, g^-]$ contains private literals that are required. What
+matters about a stub is that it occurs in no accepted interaction. (N1)
+splits into two forms. Its \emph{structural} form, for an enriched object, is
+\textup{(WF2)}: no private label is complementary to an obligation. It holds
+for $P \hide H$, and it gives idempotence (Theorem~\ref{thm:algebra}(vi)).
+Its \emph{observational} form, (N1-obs), for any representation, says that
+no accepted interaction over the representation and an admissible context
+contains a link with a private symbol. (N1-obs) holds for $P \hide H$, by
+\textup{(WF2)}, since its support creates no link, and for the two stub
+encodings, and fails for the module itself, whose private links are executed
+again, and for the gadget below (Appendix~\ref{app:representations}).
+% status: the structural form and idempotence: by hand (checked, record
+% 7527128604); idempotence is also in Lean (Theorem thm:algebra(vi)).
+% (N1-obs) for P \hide H (before C2, for (R, Sigma_Psi)), for the stub
+% encodings and for the gadget: by hand, Appendix C, from the note's
+% Section 3 (reported in record 7527128604), proved on 2026-12-09. The
+% correction that the literal (N1) fails for stubs is the review's,
+% recorded in 7524947836.
+% Changed 2026-12-10 (C2): the object is now P \hide H; the argument of
+% Appendix C carries over unchanged, since it uses only (WF2) and that the
+% labels are obligations, and a support only makes occurrences required.
+
+\paragraph{Labels and sharing.}
+Each label is taken up to renaming on its own, so two labels of a labelled
+clause share no variable, even when the items of the module that they come
+from did. This loses nothing. Every operation of the calculus reads a label
+only through complementarity with a label or an item of the support renamed
+apart, through its sign and symbol, by copying it, or up to its own renaming,
+as condition \textup{(W1)} and variants of residuals do; so labels taken
+independently up to renaming suffice for every operation, repeated hiding and
+composition included. The sharing between the items of a clause lives in its
+values, which every principal unifier updates. Conditions that inspect the
+variables shared inside a clause, such as \cond{variables separated}, do not
+survive this, and must be read on values. We checked this by hand, against
+each definition.
+% status: by hand (checked by inspection of each definition, record
+% 7527128604, as edited on 2026-12-08; the note's Proposition 4.1). Its row
+% for the gadget was reported, and checked on 2026-12-09: the gadget
+% renames the labels apart and matches them to the values, so it reads
+% each label only up to its own renaming (Proposition prop:gadget). This
+% meets the condition (record 7525354140) that the labels argument not be
+% extended to repeated execution until it is proved. Confirmed by an
+% adversarial check, which found the two reads up to a label's own
+% renaming that the note's text omits, now in the text (record
+% 7529192664).
+
+\paragraph{Plain programmes with private links.}
+For instantiated labels a plain programme can do the same job at the price of
+private links. A \emph{gadget} replaces a
+labelled clause $C$ whose labels $e'_1, \ldots, e'_n$ have values
+$e_1, \ldots, e_n$, not all renamings of them, by two plain clauses
+\[
+  G_C := [e''_1, \ldots, e''_n, h_C^+(\bar x)]
+  \qquad\text{and}\qquad
+  M_C := [h_C^-(\sigma(\bar x))],
+\]
+where the $e''_i$ are the labels renamed apart, $\bar x$ lists their
+variables, $\sigma$ is the matcher with $\sigma(e''_i) = e_i$, which exists
+by \textup{(W1)} since the $e''_i$ have disjoint variables, and $h_C$ is a
+fresh private symbol, a different one for each such clause $C$. So the
+encoding needs one fresh symbol for each labelled clause it replaces,
+possibly infinitely many, and they can be supplied as in
+Section~\ref{sec:terms}. The other labelled clauses are replaced by the plain
+clauses of their values. In an accepted interaction each $G_C$ is linked to
+one $M_C$, and merging the pair gives back $C$. Together with stubs for the
+support, this plain programme has classes in bijection, class for class and
+with the same resolvents, with those of $P \hide H$, against every object in
+which no literal has a fresh symbol (Proposition~\ref{prop:gadget}); every
+class that uses a gadget contains its private
+link on $h_C$, so the gadget fails (N1-obs). For the plain programmes
+considered in Section~\ref{sec:variables}, some internal link is unavoidable.
+% status: by hand, Appendix C (Proposition prop:gadget), from the note's
+% Theorem 7.1 (reported in record 7527128604), which completes an earlier
+% sketch (record 7523996610); proved on 2026-12-09. The note calls the
+% second clause W_s; it is M_C here (M_s, with d_s, at 01271a38), as W
+% names contexts.
+% Changed 2026-12-10 (C2): the object is now P \hide H, in place of
+% (R, Sigma_Psi); the status is unchanged, as Proposition prop:gadget holds
+% for every enriched object. The stubs are those of the support of
+% P \hide H, the set of all items of P; for the bijection against objects
+% with private literals, stubs of the public literals alone would not do.
+
+\subsection{Hiding on plain programmes}\label{sec:plain-hiding}
+
+Read with the context as a second programme, hiding adequacy is a partial
+pre-execution lemma.
+
+\begin{proposition}\label{prop:H}
+For programmes $P$ and $Q$ and disjoint sets of symbols $A$ and $B$, with
+$\lit_B(Q) = \emptyset$, that is, no literal of $Q$ has its symbol in $B$,
+\begin{leftdisplay}
+&\ex{P \hide B + Q}_{A \cup B} \eqs \ex{P + Q}^{\sm}_{A \cup B},\\
+&\ex{P \hide B + Q}_{A \cup B} \eqc \ex{P + Q}^{\sm}_{A \cup B}
+  \quad \text{if } \rigpub{B}{A \cup B} \text{ holds for } P,
+\end{leftdisplay}
+the first with no hypothesis on $P$ (in particular, no semantic separation
+or normalisation for $B$).
+\end{proposition}
+% status: Lean EnrichedObject.hide_embed_sameClauses on sets, with
+% EnrichedObject.embed_union_sameCounts; on counts
+% EnrichedObject.hide_embed_sameCounts_of_injective,
+% EnrichedObject.hide_embed_sameCounts_of_rigidPub and
+% EnrichedObject.hide_embed_bijective_withResolvent, a bijection for each
+% resolvent, EnrichedObject.avoids_embed (F50). The Lean statements do not
+% need A and B disjoint (the audit: more general), nor any hypothesis on
+% Phi. The note's Proposition 9.2 (Proposition H of its
+% "For the paper"), an instance of Theorem thm:HA with Proposition
+% prop:embedding, checked as such (record 7527128604) and by an
+% adversarial check (record 7529192664). The text at 347cc8c3 said "beyond
+% objectivity"; the library's calculus builds that in (decision 5).
+\begin{leanline}
+\leanref{F50}: \lean{EnrichedObject.hide\_embed\_sameClauses},
+\lean{EnrichedObject.hide\_embed\_sameCounts\_of\_rigidPub},
+\lean{EnrichedObject.hide\_embed\_bijective\_withResolvent}, a bijection
+for each resolvent. Lean needs $A$ and $B$ disjoint in neither, and no
+hypothesis on $P$ beyond $\rigpub{B}{A \cup B}$ for the counts.
+\end{leanline}
+
+Proposition~\ref{prop:H} is the instance of Theorem~\ref{thm:HA}, combined
+with Proposition~\ref{prop:embedding}, with $X = P$ and $W = Q$, in which the
+set $A$ that the theorem hides is the set $B$ here, and the set $B$ that it
+executes is $A \cup B$. This is an analogue, in the enriched calculus, of
+ES2022's Lemma~3.17. It shows that the law can be recovered by changing how
+execution is represented, not by strengthening its hypotheses. It does not
+vindicate Lemma~3.17 for plain execution, which fails as printed
+(Table~\ref{tab:audit}).
+
+Proposition~\ref{prop:H} is the counterpart, under structural maximality, of
+staging by parts under closure. Closure gives
+\[
+  \exb{Q + \ex{P}^{\cl}_B}^{\cl}_{A \cup B} \eqs \ex{Q + P}^{\cl}_{A \cup B}
+\]
+under the same hypothesis, that no literal of $Q$ has its symbol in $B$: the
+symbols executed first are private to their part (\leanref{C2},
+Section~\ref{sec:closure}). Under structural maximality the plain staged
+execution $\exb{Q + \ex{P}^{\sm}_B}^{\sm}_{A \cup B}$ does not suffice, since
+its requirement is recomputed on resolvents: in the instantiation example
+(Example~\ref{ex:eligibility}(3)), the symbol $\sy c$ executed first is
+private to its part, and still the two sides differ. The hiding $P \hide B$
+keeps the labels and the support that the staged execution needs.
+% The relation is exact: C2's first stage B, second stage C containing B,
+% and privacy (no literal of the rest with a symbol of B) are Proposition
+% prop:H's hidden set B, final set A union B, and hypothesis on Phi'.
+% That plain staging fails under structural maximality with the
+% first-stage symbols private is the instantiation example with B = {c}
+% (Example ex:eligibility; the closure and maximal sides of C1). Lean's
+% witness of the maximal side (Examples.Eligibility.staged_maximal) runs
+% its first stage on all symbols; on that Psi, structural maximality on all
+% symbols requires and links only the literals on c, since +e(X) has no
+% partner in Psi, so it is that case (by hand).
+
+The hypothesis on $Q$ cannot be dropped: for
+\[
+  P := [\sy b^+] + [\sy b^-], \qquad Q := [\sy b^-, \sy d], \qquad
+  B := \{\sy b\},
+\]
+the union and the enriched side have different resolvents,
+\begin{leftdisplay}
+\ex{P + Q}^{\sm}_{A \cup B} &\eqs [\,] + [\sy d],\\
+\ex{P \hide B + Q}_{A \cup B} &\eqs [\,],
+\end{leftdisplay}
+because $[\sy b^-, \sy d]$ stays required through the support while its only
+partner was consumed. This is competition, as in the triple
+$\mathcal{A}^*$ defined after Theorem~\ref{thm:C1prime} in
+Section~\ref{sec:public-links}. Under the library's hypotheses, semantic
+separation and normalisation for $B$, labels and support are redundant, and
+plain and enriched execution agree: semantic separation guards against
+instantiation, and normalisation against drop-out. This explains the
+library's theorem (\leanref{F29}; Proposition~\ref{prop:redundancy}).
+% status: the counterexample: by hand (the note's Section 9.2, reported in
+% record 7527128604), recomputed by hand, and computed by the adversarial
+% check (record 7529192664), which also checked that it meets the printed
+% premise of ES2022's Lemma 3.17 (Def. 3.15, no shared variables, which
+% holds for ground programmes). The redundancy under the library's
+% hypotheses: by hand, Appendix C (Proposition prop:redundancy), from the
+% note's Proposition 9.3 (reported in record 7527128604), proved on
+% 2026-12-09.
+
+When $Q$ does use symbols executed first, labels and support do not
+suffice, because they do not undo competition:
+
+\begin{remark}[Staging by parts with labels]\label{rem:B2prime}
+If the first stage executes every symbol of $P$ and stubs are added for all
+items of $P$, the labelled staged execution $S$ of $Q + P$ satisfies
+\begin{leftdisplay}
+&S \eqs \ex{Q + P} && \text{under } \cond{separated} \text{ alone},\\
+&S \eqc \ex{Q + P} && \text{under } \cond{separated} \text{ and }
+  \cond{rigid}\text{:}
+\end{leftdisplay}
+labels and support remove lost eligibility, and competition remains
+(Appendix~\ref{app:representations}).
+\end{remark}
+% status: by hand, Appendix C (proof of Remark rem:B2prime), from a result
+% reported in the earlier notes (record 7523996610), proved on 2026-12-09,
+% when Sep was added to the counts clause, which said "under Rig". Not in
+% Lean.
+
+\subsection{The algebra of hiding}\label{sec:algebra}
+
+\begin{proposition}[Coherence of hiding]\label{prop:coherence}
+For an enriched object $X$ and sets of symbols $A$ and $B$,
+\begin{leftdisplay}
+&X \hide A \hide B \aps X \hide (A \cup B),\\
+&X \hide A \hide B \apc X \hide (A \cup B)
+  \quad \text{if } \rigpub{A}{B} \text{ holds for } X,
+\end{leftdisplay}
+and both have the obligations $\ob(X)$. Moreover, if $A$ and $B$ are
+disjoint, then
+\begin{leftdisplay}
+&X \hide A \hide B \apc X \hide (A \cup B) \iff {}\\
+&\quad q \text{ is injective over each residual, up to variants, that}\\
+&\quad \text{only finitely many classes in } \Cl_{A \cup B}(X) \text{ have},
+\end{leftdisplay}
+where $q$ is the expansion of Theorem~\ref{thm:HA} with $A$ hidden,
+$A \cup B$ executed and $W = 0$. The same holds with $A$ and $B$ exchanged.
+\end{proposition}
+% status: partly Lean: the relation approx_set, and approx in the rigid case
+% (Rig_pub(A, B)), as stated, for any A and B, in the library's finer
+% readings (labels kept, obligations equal):
+% EnrichedObject.hide_hide_sameClauses,
+% EnrichedObject.hide_or_sameClauses_hide_hide,
+% EnrichedObject.hide_hide_sameCounts (F49 lists the first and the third). By
+% hand, proof below, for disjoint A and B only: the equivalence of approx
+% with injectivity over the residuals that finitely many classes have (not in
+% Lean, docs/reconstruction.md, Section 4.5); checked (record 7527128604),
+% with the correction that restricts it to those residuals, and confirmed by
+% an adversarial check (record 7529192664), which showed that the
+% unrestricted form fails when every multiplicity is infinite (Example
+% ex:hiding-twice, last paragraph). The note's Proposition 5.4.
+% The converse uses the last clause of Theorem thm:HA(2), which holds for
+% any index set. The rigid case, which the text at 347cc8c3 drew from the
+% converse, is stated on its own: q is then a bijection.
+% Changed 2026-12-10 (C1): the two relations no longer assume A and B
+% (then D) disjoint, since Lean proves them without it; for disjoint sets
+% Rig_pub(A, B) is the old condition (occurrences with a symbol in D). The
+% by-hand equivalence keeps the assumption: it was checked only for
+% disjoint sets.
+\begin{leanline}
+\leanref{F49}: \lean{EnrichedObject.hide\_hide\_sameClauses},
+\lean{EnrichedObject.hide\_hide\_sameCounts}; for the other order,
+\lean{EnrichedObject.hide\_or\_sameClauses\_hide\_hide}. Lean proves the two
+relations in finer readings, which keep labels and ask for equal
+obligations, and for any $A$ and $B$. By hand, and checked for disjoint $A$
+and $B$ only: the equivalence of $\apc$ with the injectivity of $q$ over the
+residuals with finitely many classes.
+\end{leanline}
+
+\begin{proof}
+The proof is by hand. The classes of $Y := X \hide A$ on $B$ are its classes
+on $A \cup B$: an interaction over $Y$ has no link on $A$, as in the proof of
+Theorem~\ref{thm:HA}, and, since $\ob(Y) = \ob(X)$ and the labels of $Y$ with
+their symbol in $A$ are complementary to nothing there, the two requirements
+coincide. Theorem~\ref{thm:HA}, with $A \cup B$ executed and $W = 0$, gives a
+surjection, preserving residuals up to variants, from the classes of $Y$ on
+$A \cup B$ onto those of $X$. $Y \hide B$ lists the residuals of the former
+and $X \hide (A \cup B)$ those of the latter, so they have the same set of
+labelled clauses, and their supports are $\ob(Y) = \ob(X)$ and $\ob(X)$. The
+families agree with multiplicities when, for each residual, the two numbers
+of classes are equal. When the surjection is injective, which
+$\rigpub{A}{B}$, that is $\rigpub{A}{A \cup B}$, gives
+(Theorem~\ref{thm:HA}(3)), it is a bijection, and they are. In general, for
+disjoint $A$ and $B$, as the fibres are finite (Theorem~\ref{thm:HA}(2)),
+the numbers are equal for a residual with finitely many classes in
+$\Cl_{A \cup B}(X)$ exactly when the surjection is injective over it, and
+always for one with infinitely many classes, by the cardinal arithmetic of
+the proof of Theorem~\ref{thm:HA}(2).
+\end{proof}
+
+\begin{theorem}[The algebra of hiding]\label{thm:algebra}
+For enriched objects $X$, $Y$, $Z$ and sets of symbols $A$, $B$:
+\begin{enumerate}
+\item[\textup{(i)}] \emph{Union.} Up to reindexing,
+  \[
+    X + Y \cong Y + X, \qquad (X + Y) + Z \cong X + (Y + Z), \qquad
+    X + 0 \cong X.
+  \]
+\item[\textup{(ii)}] \emph{Congruence.} For private symbols $H$, $Z$ free of
+  $H$, and a symbol $f$,
+  \begin{leftdisplay}
+  &X \cxs{H} Y \implies X + Z \cxs{H} Y + Z,\\
+  &X \cxc{H} Y \implies X + Z \cxc{H} Y + Z,\\
+  &X \cxs{H} Y \implies X \hide f \cxs{H \cup f} Y \hide f,\\
+  &X \cxc{H} Y \implies X \hide f \cxc{H \cup f} Y \hide f
+    \quad \text{if } X \text{ and } Y \text{ satisfy } \rigpub{f}{\Sym}.
+  \end{leftdisplay}
+\item[\textup{(iii)}] \emph{Coherence.}
+  \begin{leftdisplay}
+  &X \hide A \hide B \aps X \hide (A \cup B) \aps X \hide B \hide A,\\
+  &X \hide A \hide B \apc X \hide (A \cup B)
+    \quad \text{if } \rigpub{A}{B} \text{ holds for } X,
+  \end{leftdisplay}
+  and the three objects of the first line have the obligations $\ob(X)$.
+\item[\textup{(iv)}] \emph{Staging.} For a module $P$ with private symbols
+  $H$ and a public symbol $f$,
+  \begin{leftdisplay}
+  &P \hide H \hide f \aps P \hide (H \cup f),\\
+  &P \hide H \hide f \cxs{H \cup f} P \hide (H \cup f),\\
+  &P \hide H \hide f \apc P \hide (H \cup f)
+    \quad \text{if } \rigpub{H}{f} \text{ holds for } P.
+  \end{leftdisplay}
+  The first and the last are (iii) for $X = P$, $A = H$ and $B = f$. The
+  execution of $f$ inside $\hide f$ is complete relative to the support,
+  which is the set of items of $P$; after pruning inert items, the support
+  is the set of public literals of $P$ without those with symbol $f$
+  (Lemma~\ref{lem:support-after-hiding}).
+\item[\textup{(v)}] \emph{Associativity.} If $Z$ is free of $A$ and $X$ is
+  free of $B$,
+  \begin{leftdisplay}
+  &\bigl((X + Y) \hide A + Z\bigr) \hide B \aps
+    \bigl(X + (Y + Z) \hide B\bigr) \hide A,\\
+  &\bigl((X + Y) \hide A + Z\bigr) \hide B \cxs{A \cup B}
+    \bigl(X + (Y + Z) \hide B\bigr) \hide A,\\
+  &\bigl((X + Y) \hide A + Z\bigr) \hide B \apc
+    \bigl(X + (Y + Z) \hide B\bigr) \hide A\\
+  &\qquad \text{if } \rigpub{A}{B} \text{ holds for } X + Y \text{ and }
+    \rigpub{B}{A} \text{ for } Y + Z.
+  \end{leftdisplay}
+\item[\textup{(vi)}] \emph{Idempotence.} For a module $P$ with private
+  symbols $H$,
+  \[
+    X \hide A \hide A \apc X \hide A, \qquad P \hide H \hide H \apc P \hide H.
+  \]
+  The first relation holds with the same support, so for every set of
+  private symbols; it is not an equality, because hiding reads each
+  residual off a representative with an order on its unlinked occurrences
+  (Definition~\ref{def:hiding}). The second is the first for $X = P$ and
+  $A = H$, so it too holds with the same support. For the object pruned to
+  the public literals of $P$, it holds with the same obligations: hiding
+  the private symbols again adds only inert items to the support.
+\end{enumerate}
+Without the rigidity hypotheses, the relations of (iii) to (v) need not be
+$\apc$ (Example~\ref{ex:hiding-twice}). Whether $\cxc{H}$ is a congruence
+for hiding without rigidity is open.
+\end{theorem}
+% status: partly Lean: (i) EnrichedObject.union_comm,
+% EnrichedObject.union_assoc, EnrichedObject.empty_union,
+% EnrichedObject.union_empty, EnrichedObject.isomorphic_union_comm,
+% EnrichedObject.isomorphic_union_assoc,
+% EnrichedObject.isomorphic_empty_union,
+% EnrichedObject.isomorphic_union_empty, and against contexts
+% EnrichedObject.contextEquivN_union_comm,
+% EnrichedObject.contextEquivN_union_assoc,
+% EnrichedObject.contextEquivN_empty_union; (ii)
+% EnrichedObject.ContextEquivE.union, EnrichedObject.ContextEquivN.union,
+% EnrichedObject.ContextEquivE.hide, EnrichedObject.ContextEquivE.hide_symbol,
+% and under rigidity EnrichedObject.ContextEquivN.hide,
+% EnrichedObject.ContextEquivN.hide_symbol (F47); (iii)
+% EnrichedObject.hide_hide_sameClauses,
+% EnrichedObject.hide_or_sameClauses_hide_hide,
+% EnrichedObject.hide_hide_sameCounts (F49 lists the first and the third);
+% (iv), all three relations as instances for X = P (its embedding),
+% A = H and D = {f}: EnrichedObject.hide_hide_sameClauses;
+% EnrichedObject.hide_hide_sameCounts under RigidPub P H {f}, which is
+% Rig_pub(H, f) for P (f is public, so not in H); and, for H union {f},
+% EnrichedObject.hide_hide_contextEquivE (F49), which states
+% ContextEquivE (A or D) of the two objects for every X, A and D;
+% (v) EnrichedObject.compose_assoc_sameClauses,
+% EnrichedObject.compose_assoc_sameCounts,
+% EnrichedObject.compose_assoc_contextEquivE; (vi)
+% EnrichedObject.hide_hide_self (the first relation, hence the second,
+% which is the first for the embedding of P), and
+% EnrichedObject.hide_ofModule_sameCounts (the second, for the object pruned
+% to the public literals of P, EnrichedObject.ofModule).
+% For (ii) (F47; the audit: more general, for possibly finer relations):
+% the library's contexts have any index type, and the congruences are
+% proved for the library's relations, which may be finer (than those of
+% the countable contexts of the text at 347cc8c3; Definition def:ctx-equiv
+% now has contexts of any index set). In (i), (iii), (iv), (v) and (vi), the
+% library's approx_set and approx are finer than Definition
+% def:ctx-equiv's: labels are kept, not renamed, and obligations are
+% equal; (iii) and (v) need A and B disjoint neither in Lean nor here, and
+% (v) on counts assumes Rig_pub(A, B) for X + Y and Rig_pub(B, A) for
+% Y + Z, here as in Lean. By hand, proof sketch below: the support clause
+% of (iv), from Proposition prop:enrichment-hiding and Lemmas lem:pruning
+% and lem:support-after-hiding.
+% Checked by hand (record 7527128604; Theorem B of the note's "For the
+% paper", Sections 1.4 and 5) and confirmed by an adversarial check
+% (record 7529192664), which
+% found the note's "Exh_P o Exh_P = Exh_P literally" false; (vi) is stated
+% up to inert items. The first relation of (vi) was an equality in the
+% draft the external review read; its M1 points out that hiding chooses a
+% representative and an order of unlinked occurrences, so it is approx,
+% with the same support (corrected 2026-12-09).
+% Changed 2026-12-10 (C1, C2): (iii) and (v) no longer assume A and B
+% (then D) disjoint, and (v) on counts states Lean's hypotheses, since Lean
+% proves them so (C1); the enriched execution is now P \hide H, so the
+% relations of (iv) are instances of Lean theorems for X = P, those of
+% (iii) and hide_hide_contextEquivE, and only its support clause stays by
+% hand; the second half of (vi) is the first for X = P (C2). Before, (iv)
+% was by hand only, with its step from approx_set to equivE.
+\begin{leanline}
+(i) \lean{EnrichedObject.union\_comm} and its companions;
+(ii) \leanref{F47}: \lean{EnrichedObject.ContextEquivE.union},
+\lean{EnrichedObject.ContextEquivE.hide\_symbol} and their counterparts for
+counts, with any set of symbols hidden in place of $f$;
+(iii) \lean{EnrichedObject.hide\_hide\_sameClauses},
+\lean{EnrichedObject.hide\_or\_sameClauses\_hide\_hide},
+\lean{EnrichedObject.hide\_hide\_sameCounts};
+(iv) \lean{EnrichedObject.hide\_hide\_sameClauses},
+\lean{EnrichedObject.hide\_hide\_sameCounts} and
+\lean{EnrichedObject.hide\_hide\_contextEquivE} (\leanref{F49}), each for
+$X = P$, $A = H$ and $B = f$;
+(v) \lean{EnrichedObject.compose\_assoc\_sameClauses},
+\lean{EnrichedObject.compose\_assoc\_contextEquivE},
+\lean{EnrichedObject.compose\_assoc\_sameCounts};
+(vi) \lean{EnrichedObject.hide\_hide\_self}, and
+\lean{EnrichedObject.hide\_ofModule\_sameCounts} for the pruned object.
+Lean proves the relations $\aps$ and $\apc$ in finer readings, which keep
+labels and ask for equal obligations. By hand: the support clause of (iv).
+\end{leanline}
+
+\begin{proof}[Proof sketch]
+The proof is by hand. (i) is immediate from Definition~\ref{def:enriched}.
+(ii) If $X \cxs{H} Y$ (respectively $X \cxc{H} Y$) and $Z$ is free of $H$,
+then for every context $W$ admissible for $X + Z$, the object $Z + W$ is
+admissible for $X$, which gives the congruence for union in both readings;
+this is where contexts must be enriched. For hiding, if $W$ is free of
+$H \cup f$, then
+\[
+  \ex{X \hide f + W} \eqs \ex{X + W} \eqs \ex{Y + W} \eqs
+  \ex{Y \hide f + W},
+\]
+by Theorem~\ref{thm:HA}, the hypothesis and Theorem~\ref{thm:HA} again; under
+the rigidity hypothesis, the same chain holds for $\eqc$. (iii) is
+Proposition~\ref{prop:coherence}, applied in both orders. (iv) Its first and
+last relations are (iii) for $X = P$, $A = H$ and $B = f$: as $f$ is public,
+$\rigpub{H}{f}$ for $P$ asks that the classes of $P$ on $H$ be rigid on
+their unlinked occurrences with symbol $f$. Its second relation is
+Remark~\ref{rem:adequacy-gives} for the same instance. Only the support
+clause needs an argument. The support of $P \hide H$ is the set of items of
+$P$ (Proposition~\ref{prop:enrichment-hiding}), and $P \hide H$ is well
+formed for $H$. Hiding keeps obligations, so the
+support of $P \hide H \hide f$ is the set of items of $P$ too; by
+Lemma~\ref{lem:support-after-hiding}, it is, up to items inert for
+$H \cup f$, the set of items of $P$ without the literals with symbol $f$.
+Among these, the terms and the private literals are inert
+(Proposition~\ref{prop:enrichment-hiding}), and Lemma~\ref{lem:pruning}
+removes them. (v) If $Z$ is free of $A$, then
+$X' \hide A + Z \apc (X' + Z) \hide A$ for every enriched object $X'$: no
+link on $A$ meets $Z$, so the classes of $X' + Z$ on $A$ are those of $X'$
+and the single clauses of $Z$, and $\ob(Z)$ has no literal with its symbol
+in $A$. Hence
+\begin{leftdisplay}
+\bigl((X + Y) \hide A + Z\bigr) \hide B
+  &\apc (X + Y + Z) \hide A \hide B,\\
+\bigl(X + (Y + Z) \hide B\bigr) \hide A
+  &\apc (X + Y + Z) \hide B \hide A,
+\end{leftdisplay}
+the second symmetrically, since hiding and union preserve $\apc$ and
+$\aps$; (iii) relates the two. For counts, (iii) asks $\rigpub{A}{B}$ and
+$\rigpub{B}{A}$ of $X + Y + Z$. Its classes on $A$ are those of $X + Y$ and
+the single clauses of $Z$, whose only automorphism is the identity, so
+$\rigpub{A}{B}$ holds for $X + Y + Z$ exactly when it holds for $X + Y$;
+likewise, as $X$ is free of $B$, $\rigpub{B}{A}$ holds for $X + Y + Z$
+exactly when it holds for $Y + Z$. (vi) The labels of $X \hide A$ with their
+symbol in $A$ are complementary to nothing in $\ob(X) = \ob(X \hide A)$, so
+the classes of $X \hide A$ on $A$ are its single clauses, each its own
+residual up to a renaming of its values and the order of its positions. The
+support of $X \hide A \hide A$ is $\ob(X)$, as is that of $X \hide A$. The
+second relation is the case $X = P$, $A = H$. The object pruned to the
+public literals of $P$ satisfies \textup{(WF2)}, so in the same way its
+classes on $H$ are its single clauses, and hiding $H$ adds the labels of
+$P \hide H$ to its support. Those that are public literals are in it
+already, and the others, terms or private literals, are inert. For the
+pruned object the relation holds only up to these items: for
+$P = [\sy a^+(\sy 0), \sy c^+]$ and $H = \{\sy a\}$, the support gains
+$\sy a^+(\sy 0)$.
+\end{proof}
+
+\begin{example}[Hiding twice: the order matters on counts]\label{ex:hiding-twice}
+Let
+\[
+  X := [\sy b^+, \sy b^-, \sy e^+] + [\sy e^-, \sy a] + [\sy e^-, \sy d],
+\]
+with $\sy a$ and $\sy d$ constants used as terms:
+Example~\ref{ex:symmetry} as one object. We follow the residual
+$[\sy a, \sy d]$.
+\begin{itemize}
+\item \emph{Hiding $\sy b$, then $\sy e$.} The classes of $X$ on $\sy b$ are
+  the cycles $\delta_k$ of $k \ge 1$ copies of $[\sy b^+, \sy b^-, \sy e^+]$,
+  each $\sy b^+$ linked to the next copy's $\sy b^-$, and the single clauses
+  $[\sy e^-, \sy a]$ and $[\sy e^-, \sy d]$, which have no literal with
+  symbol $\sy b$. So $X \hide \sy b$ has the labelled clauses
+  $[\sy e^+, \ldots, \sy e^+]$ with $k$ items, one for each $k \ge 1$, with
+  the $k$ unlinked occurrences of $\delta_k$ in a fixed order, and the
+  clauses $[\sy e^-, \sy a]$ and $[\sy e^-, \sy d]$; its support is
+  $\ob(X)$. Hiding $\sy e$ then caps each position of
+  $[\sy e^+, \ldots, \sy e^+]$ by a copy of $[\sy e^-, \sy a]$ or of
+  $[\sy e^-, \sy d]$. An isomorphism fixes the
+  instance of $[\sy e^+, \sy e^+]$ and its positions, so capping position~1
+  with $\sy a$ and position~2 with $\sy d$, or the converse, gives two
+  classes. $X \hide \sy b \hide \sy e$ has the labelled clause
+  $[\sy a, \sy d]$ twice.
+\item \emph{Hiding $\sy e$, then $\sy b$.} The classes of $X$ on $\sy e$ are
+  the pairs
+  \[
+    [\sy b^+, \sy b^-, \sy e^+] \lk{\sy e} [\sy e^-, \sy a], \qquad
+    [\sy b^+, \sy b^-, \sy e^+] \lk{\sy e} [\sy e^-, \sy d],
+  \]
+  which are trees, so $X \hide \sy e$ has the labelled clauses
+  $[\sy b^+, \sy b^-, \sy a]$ and $[\sy b^+, \sy b^-, \sy d]$. Hiding $\sy b$
+  then forms cycles of these clauses, counted up to rotation, and for the
+  residual $[\sy a, \sy d]$ there is one class: the $2$-cycle of
+  $[\sy b^+, \sy b^-, \sy a]$ and $[\sy b^+, \sy b^-, \sy d]$.
+  $X \hide \sy e \hide \sy b$ has $[\sy a, \sy d]$ once.
+\item \emph{Hiding both at once.} A class of $X$ on $\{\sy b, \sy e\}$ is a
+  cycle $\delta_k$ with each $\sy e^+$ capped. For $[\sy a, \sy d]$, the
+  cycle $\delta_2$ is capped by $\sy a$ on one copy and by $\sy d$ on the
+  other, and the rotation of $\delta_2$ exchanges the two cappings, so there
+  is one class. $X \hide \{\sy b, \sy e\}$ has $[\sy a, \sy d]$ once.
+\end{itemize}
+On sets the three agree, as Theorem~\ref{thm:algebra}(iii) says. On counts,
+hiding $\sy b$ first loses the rotation of $\delta_2$, which exchanges the
+two unlinked occurrences of $\sy e^+$ in the class: the rigidity hypothesis
+of Proposition~\ref{prop:coherence}, $\rigpub{A}{B}$ for $A = \{\sy b\}$
+and $B = \{\sy e\}$, fails for $X$. The classes on $\sy e$ are trees, hence
+rigid, and hiding $\sy e$ first agrees with hiding both. The same count
+gives $[\sy a, \sy a, \sy d]$ three times after hiding $\sy b$ first, and
+once otherwise.
+
+Adding the clause $[\sy b^+, \sy b^-]$ to $X$ makes every multiplicity
+infinite, since a cycle can take any number of copies of it. Then
+$X \hide \sy b \hide \sy e$ and $X \hide \{\sy b, \sy e\}$ have the same
+labelled clauses, each countably infinitely often, so they are $\apc$; yet
+expansion is still not injective, since the two cappings of a cycle in which
+a rotation exchanges the two copies of $[\sy b^+, \sy b^-, \sy e^+]$ give one
+class. This is why Proposition~\ref{prop:coherence} restricts its criterion
+to the residuals with finitely many classes. These computations are by
+hand.
+\end{example}
+% status: by hand. Computed from the note (Sections 11 D and F), rerun
+% and checked by hand (record 7527128604); the walkthrough in words and the
+% count for [a, a, d] are checked by hand. The last paragraph is the
+% adversarial check's counterexample (record 7529192664), checked by hand:
+% with k copies of [+b, -b], the residual [a, d] has 2(floor(k/2) + 1)
+% classes after hiding b first and k + 1 after hiding both at once. Not in
+% Lean.
+
+\begin{remark}[The counting obstruction]\label{rem:counting-obstruction}
+In Example~\ref{ex:hiding-twice}, the two classes of
+$X \hide \sy b \hide \sy e$ with residual $[\sy a, \sy d]$ differ only in
+which position of $[\sy e^+, \sy e^+]$ each marker is linked to. The labels
+and the support are the same at both positions, so no change to labels or
+support identifies the two classes. What repairs the counts is the action
+of the automorphism group of each hidden class on its unlinked occurrences:
+up to the symmetric isomorphisms that this action allows, the two classes
+are one, and one hiding keeps the number of classes with no rigidity
+hypothesis (Theorem~\ref{thm:symmetric-HA}). Weights give a different
+count, which hiding
+keeps: if each class counts the inverse of the number of its automorphisms,
+and each hidden clause carries the weight of its class, the two classes of
+$X \hide \sy b \hide \sy e$ with residual $[\sy a, \sy d]$ weigh $1/2$
+each, as much in total as the one class on the other two routes, and hiding
+changes no such weighted count, with no rigidity hypothesis
+(Section~\ref{sec:weighted-hiding}).
+% 2026-12-12: the sentence on weights was added with Section
+% sec:weighted-hiding, and the repair by symmetric isomorphisms with
+% Theorem thm:symmetric-HA, which replaces "a symmetry-preserving
+% reconstruction, which we defer", both on the owner's go.
+By Theorem~\ref{thm:HA}(2), hiding adds classes
+only through automorphisms of hidden classes that move occurrences linked in
+the second stage, and it changes the count of a resolvent exactly when the
+resolvent has finitely many classes and one of its hidden interactions has a
+reattachment that is not isomorphic to it. So witness symmetry is necessary
+for hiding to change counts, but not sufficient: in
+Remark~\ref{rem:rig-not-necessary} a hidden class has an automorphism that
+exchanges two unlinked occurrences, yet every resolvent at which it can act
+has infinitely many classes. For plain execution it is one of the mechanisms
+that a failure on counts can exhibit, competition being another
+(Proposition~\ref{prop:classification}). The arguments of this remark are by
+hand.
+\end{remark}
+% status: by hand (checked, record 7527128604, as the counting obstruction
+% of the note's Theorem B; the comparison with plain execution is checked
+% by hand). The draft the external review read called witness symmetry
+% "the precise obstruction"; its M3 points out that Remark
+% rem:rig-not-necessary has witness symmetry without any change of counts.
+% Restated 2026-12-09 from Theorem thm:HA(2): necessary, not sufficient,
+% with the exact condition.
+% "Exactly when" uses the last clause of Theorem thm:HA(2), which holds
+% for any index set.
+
+\begin{remark}[What adequacy gives by itself]\label{rem:adequacy-gives}
+Three applications of Theorem~\ref{thm:HA} give
+\[
+  \ex{X \hide A \hide B + W} \eqs \ex{X + W} \eqs
+  \ex{X \hide (A \cup B) + W}
+\]
+for every $W$ free of $A \cup B$, so
+$X \hide A \hide B \cxs{A \cup B} X \hide (A \cup B)$; and, as in the proof
+of Theorem~\ref{thm:algebra}(ii), $\cxs{H}$ is a congruence for hiding.
+Proposition~\ref{prop:coherence} is stronger: the two hidings have the same
+labelled clauses.
+\end{remark}
+% status: Lean EnrichedObject.hide_hide_resolventsAgree (the chain, for
+% every W free of A union D) and EnrichedObject.hide_hide_contextEquivE
+% (F49); the congruence, EnrichedObject.ContextEquivE.hide and
+% EnrichedObject.ContextEquivE.hide_symbol (F47). They need neither A and
+% D disjoint nor the counts. The last sentence compares with Proposition
+% prop:coherence, whose approx_set part is in Lean
+% (EnrichedObject.hide_hide_sameClauses).
+\begin{leanline}
+\leanref{F49}: \lean{EnrichedObject.hide\_hide\_resolventsAgree},
+\lean{EnrichedObject.hide\_hide\_contextEquivE}; the congruence,
+\leanref{F47}: \lean{EnrichedObject.ContextEquivE.hide}.
+\end{leanline}
+
+Plain contexts are as strong as enriched ones when they may use fresh symbols,
+as many as the gadget and the stubs need (Section~\ref{sec:terms}): then the
+equivalences of Definition~\ref{def:ctx-equiv} are the same whether they
+quantify over plain or over enriched contexts, through the gadget and the
+stubs (Corollary~\ref{cor:plain-contexts}). If contexts are confined to
+narrow ones, this is open. Theorem~\ref{thm:HA} does not depend on it, since
+it is proved for enriched contexts directly.
+% status: by hand, Appendix C (Corollary cor:plain-contexts), from the
+% note's Proposition 5.3 (reported in record 7527128604; confirmed by an
+% adversarial check, given the stub encoding and the gadget, record
+% 7529192664), proved on 2026-12-09 with the gadget and the stubs proved
+% there and in Theorem thm:stubs.
+
+\paragraph{What hiding gives.}
+Enriched objects are reusable interfaces on sets of resolvents: hiding can be
+applied in any grouping and any order without changing the sets of resolvents
+that any admissible context observes. On counts they are reusable under
+rigidity of the hidden classes on the occurrences that the second stage
+links, which holds in particular when each hidden execution is finite.
+Without it, hiding never loses a resolvent and can only add classes, and it
+adds them only through automorphisms of hidden classes that move those
+occurrences, that is, through witness symmetry, and it changes a count only at a
+resolvent with finitely many classes.
+The results keep five kinds of compositionality apart: contextual adequacy
+(Corollary~\ref{cor:T7}), recovery of plain execution
+(Corollary~\ref{cor:N2}), closure under union with disjoint private symbols
+(Proposition~\ref{prop:union}), congruence and coherence of hiding, and
+associativity of the composition it defines (Theorem~\ref{thm:algebra}).
+
+
+The price of labels is that the enriched execution $P \hide H$ is not a
+plain programme. Section~\ref{sec:limits} shows, for the classes of plain
+programmes stated there, that with variables a plain programme cannot do the
+same job without keeping an internal link, and that counting classes across
+a symmetric boundary needs a private cycle.
+
+% ===========================================================================
+\subsection{Weighted and symmetric hiding}\label{sec:weighted-hiding}
+% ===========================================================================
+% Added on 2026-12-12 on the owner's go. Proved by hand; checked by
+% computation against bounded enumerations under both completions, with no
+% counterexample (record 7648688287 on issue 658). Definition def:weighted
+% (items 1 and 2) and Theorem thm:weighted-HA are in Lean since main
+% 5614c167 (PR 665), in the repository's contraction package; the rest of
+% this subsection is not in Lean.
+% Symmetric hiding (Definition def:symmetric-iso to Remark
+% rem:symmetric-one-step) added later on 2026-12-12, on the owner's go;
+% proved by hand (records 7649335258 and 7649435399). Not in Lean.
+
+Hiding loses no resolvent, but it can add classes
+(Example~\ref{ex:hiding-twice}), and no change to labels or support prevents
+this (Remark~\ref{rem:counting-obstruction}). Counting each class with the
+inverse of the number of its automorphisms, and giving each hidden clause
+the weight of its class, gives a count that hiding keeps, with no rigidity
+hypothesis.
+This is how a groupoid is counted~\cite{BaezDolan2001}: an object with $m$
+automorphisms counts $1/m$. Keeping, in addition, the action of these
+automorphisms on the positions of each hidden clause keeps the number of
+classes for one hiding (Theorem~\ref{thm:symmetric-HA}).
+
+\begin{definition}[Weighted objects and executions]\label{def:weighted}
+A \emph{weighted enriched object} is an enriched object $X = (L, \Sigma)$
+with a weight $w_i \in [0, \infty]$ for each index $i$ of $L$; in
+$[0, \infty]$, $0 \cdot \infty = 0$. Combination puts the weights side by
+side with the families. For an interaction $\delta$ over $X$, let
+$\Aut(\delta)$ be the group of its isomorphisms onto itself
+(Definition~\ref{def:interaction}), and
+\[
+  w(\delta) := \prod_{v} w_{i_v}, \qquad
+  \mu(\delta) := \frac{w(\delta)}{|\Aut(\delta)|},
+\]
+the product running over the instances of $\delta$. Isomorphisms keep
+indices, so isomorphic interactions have the same weight and isomorphic
+automorphism groups; and an interaction has finitely many instances, so
+$\Aut(\delta)$ is finite.
+\begin{enumerate}
+\item The \emph{weighted execution} of $X$ on a set of symbols $B$ gives each
+  labelled clause $R$ the coefficient
+  \[
+    \ex{X}^{\mu}_B(R) := \sum_{\kappa \in \Cl_B(X),\ \res_\kappa \var R}
+      \mu(\delta_\kappa) \;\in\; [0, \infty],
+  \]
+  which depends on $R$ only up to variants.
+\item The \emph{weighted hiding} of $A$ in $X$ is $X \hide A$ of
+  Definition~\ref{def:hiding}, with the weight $\mu(\delta_\kappa)$ on the
+  clause $\res_\kappa$, for each $\kappa \in \Cl_A(X)$.
+\item For a set of private symbols $H$, two weighted enriched objects are
+  \emph{equal in weight}, $X \approx_{\mu} Y$, when they have the same
+  obligations up to items inert for $H$ and, for every labelled clause $R$,
+  the weights of their clauses that are variants of $R$ have the same sum.
+  They are \emph{contextually equal in weight}, $X \simeq^{H}_{\mu} Y$, when
+  $\ex{X + W}^{\mu} = \ex{Y + W}^{\mu}$ for every weighted enriched object
+  $W$ free of $H$, all symbols being selected.
+\end{enumerate}
+\end{definition}
+
+With all weights~$1$, a class counts $1/|\Aut(\delta_\kappa)|$, and the
+weight of a hidden clause is $1$ exactly when the only automorphism of its
+class is the identity. The weighted execution of an enriched object
+determines its execution on sets: a labelled clause is a residual exactly
+when its coefficient is nonzero, if all weights are nonzero. It does not
+determine the counts: in Example~\ref{ex:weighted-hiding-twice}, the
+residual $[\sy a, \sy d]$ has two classes on one route and one on another,
+with the same coefficient.
+
+\begin{theorem}[Weighted hiding adequacy]\label{thm:weighted-HA}
+Let $X$ be a weighted enriched object, $A \subseteq B$ sets of symbols, and
+$W$ a weighted enriched object free of $A$, and let $S$, $U$ and
+$q \colon S \to U$ be as in Theorem~\ref{thm:HA}, with $X \hide A$ the
+weighted hiding.
+\begin{enumerate}
+\item \emph{Fibres.} Let $\Gamma \in \Acc_B(X + W)$, and let
+  $\kappa_1, \dots, \kappa_m$ be the classes on $A$ of its $A$-components
+  made of instances of clauses of $X$. Then
+  \[
+    \sum_{[\Delta] \in q^{-1}[\Gamma]} \frac{1}{|\Aut(\Delta)|}
+    = \frac{\prod_{j} |\Aut(\delta_{\kappa_j})|}{|\Aut(\Gamma)|},
+    \qquad
+    \sum_{[\Delta] \in q^{-1}[\Gamma]} \mu(\Delta) = \mu(\Gamma).
+  \]
+\item \emph{Executions.}
+  \[
+    \ex{X \hide A + W}^{\mu}_B = \ex{X + W}^{\mu}_B.
+  \]
+\end{enumerate}
+Neither rigidity nor finiteness is assumed.
+\end{theorem}
+% status: by hand (frames and the orbit-stabiliser theorem, below); the
+% fibre of q is Theorem thm:HA(2), Lean F46 (expansionClass_eq_iff,
+% exists_list_of_expansionClass_eq). Checked by computation, with no
+% counterexample, and every step of the proof checked at every class
+% (record 7648688287). In Lean since main 5614c167 (PR 665), in the
+% contraction package, modules Contraction/WeightedHiding/Weights.lean,
+% Frames.lean and Adequacy.lean, following the proof below (frames, orbits
+% and stabilisers, the count), with no rigidity or finiteness assumed.
+\begin{leanline}
+In the repository's contraction package, at main \texttt{5614c167}:
+Definition~\ref{def:weighted}, items~1 and~2, is
+\lean{Contraction.weightedExecution}, with
+\lean{Contraction.groupoidWeight} and \lean{Contraction.hiddenWeight};
+item~(1) is \lean{Contraction.tsum\_inv\_autCard\_fibre} and
+\lean{Contraction.tsum\_groupoidWeight\_fibre}, and item~(2) is
+\lean{Contraction.weightedExecution\_union\_hide}. The proof is the one
+below; it reuses the contraction and the expansion of the proof of
+Theorem~\ref{thm:HA}.
+\end{leanline}
+
+\begin{proof}
+By Step~0 of the proof of Theorem~\ref{thm:HA}, the $A$-components of
+$\Gamma$ are single instances of clauses of $W$ and components
+$b_1, \dots, b_m$ made of instances of clauses of $X$, and by its
+contraction step each $b_j$ is accepted over $X$ on $A$, in the class
+$\kappa_j$.
+
+\emph{Frames.} A \emph{frame} of $\Gamma$ is a tuple
+$\pi = (\pi_j)_{j \le m}$ of isomorphisms
+$\pi_j \colon b_j \to \delta_{\kappa_j}$. Since $\Aut(\delta_{\kappa_j})$
+acts on the isomorphisms $b_j \to \delta_{\kappa_j}$ simply transitively, by
+composition, the set $F(\Gamma)$ of frames has
+$\prod_j |\Aut(\delta_{\kappa_j})|$ elements. The \emph{contraction along}
+$\pi$, $\con_\pi(\Gamma)$, is the contraction of the proof of
+Theorem~\ref{thm:HA} with $\pi_{b_j} := \pi_j$. It replaces each $b_j$ by
+one instance $u_j$ of $\res_{\kappa_j}$. An end $(v, p)$ of a link not on
+$A$, with $v$ in $b_j$, is unlinked in $b_j$, and the link is attached at the
+position of $u_j$ that Definition~\ref{def:hiding} gives the occurrence
+$\pi_j(v, p)$ of $\delta_{\kappa_j}$. That proof shows that
+$\con_\pi(\Gamma)$ is accepted, with the residual of $\Gamma$ up to
+variants, and that $\exp(\con_\pi(\Gamma)) \cong \Gamma$.
+
+\emph{The fibre consists of the contractions along frames.} By the last
+sentence, each contraction lies in $q^{-1}[\Gamma]$. Conversely, let
+$\varphi \colon \exp(\Delta) \to \Gamma$ be an isomorphism. As in the proof
+of Theorem~\ref{thm:HA}, $\varphi$ maps the copy $c_u$ of
+$\delta_{\kappa(u)}$ inserted at each residual instance $u$ of $\Delta$ onto
+a component $b_{j(u)}$, with $\kappa_{j(u)} = \kappa(u)$, and $u \mapsto
+j(u)$ is a bijection. Let $\pi_{j(u)}$ be $(\varphi|_{c_u})^{-1}$ followed by
+the identification of $c_u$ with $\delta_{\kappa(u)}$. Sending $u_{j(u)}$ to
+$u$, and each instance $x$ of a clause of $W$ to $\varphi^{-1}(x)$, is an
+isomorphism $\con_\pi(\Gamma) \to \Delta$.
+
+\emph{Orbits.} An automorphism $g$ of $\Gamma$ keeps indices, hence labels
+and the symbols of links, so it permutes the components $b_j$:
+$g(b_j) = b_{\sigma(j)}$, with $\kappa_{\sigma(j)} = \kappa_j$. It acts on
+frames by
+\[
+  (g \cdot \pi)_{\sigma(j)} := \pi_j \circ (g|_{b_j})^{-1}.
+\]
+Two contractions are isomorphic if and only if their frames lie in one
+orbit. If $\pi' = g \cdot \pi$, sending $u_j$ to $u_{\sigma(j)}$, and each
+instance $x$ of a clause of $W$ to $g(x)$, is an isomorphism
+$\con_\pi(\Gamma) \to \con_{\pi'}(\Gamma)$, because
+$\pi'_{\sigma(j)}(g(v), p) = \pi_j(v, p)$. Conversely, let
+$\psi \colon \con_\pi(\Gamma) \to \con_{\pi'}(\Gamma)$ be an isomorphism. It
+sends $u_j$ to some $u_{\psi(j)}$ with $\kappa_{\psi(j)} = \kappa_j$. Let
+$g$ be the bijection of the instances of $\Gamma$ that is
+$\pi'^{-1}_{\psi(j)} \circ \pi_j$ on $b_j$, for each $j$, and $\psi$ on the
+instances of clauses of $W$. It keeps indices and carries the links on $A$
+onto links on $A$. An end $(v, p)$ in $b_j$ of a link not on $A$ sits at the
+position of $\pi_j(v, p)$ on $u_j$; $\psi$ keeps positions, and the link at
+that position of $u_{\psi(j)}$ in $\con_{\pi'}(\Gamma)$ has the end
+$\pi'^{-1}_{\psi(j)}(\pi_j(v, p)) = g(v, p)$. So $g$ carries every link of
+$\Gamma$ onto a link of $\Gamma$; there are finitely many, so
+$g \in \Aut(\Gamma)$, and $g \cdot \pi = \pi'$.
+
+\emph{Stabilisers.} For $\pi' = \pi$, the two constructions are inverse to
+each other, and they are group homomorphisms. So the stabiliser of $\pi$ is
+isomorphic to $\Aut(\con_\pi(\Gamma))$.
+
+\emph{Counting.} Hence $q^{-1}[\Gamma]$ is in bijection with the orbits of
+$\Aut(\Gamma)$ on $F(\Gamma)$, and by the orbit-stabiliser theorem,
+\[
+  \sum_{[\Delta] \in q^{-1}[\Gamma]} \frac{1}{|\Aut(\Delta)|}
+  = \sum_{\text{orbits } O} \frac{|O|}{|\Aut(\Gamma)|}
+  = \frac{|F(\Gamma)|}{|\Aut(\Gamma)|}
+  = \frac{\prod_j |\Aut(\delta_{\kappa_j})|}{|\Aut(\Gamma)|}.
+\]
+Isomorphisms keep indices, so $w(b_j) = w(\delta_{\kappa_j})$, and every
+$\Delta$ in the fibre has the weight
+\[
+  w(\Delta) = \prod_j \mu(\delta_{\kappa_j}) \cdot \prod_x w_{i_x}
+  = \frac{w(\Gamma)}{\prod_j |\Aut(\delta_{\kappa_j})|},
+\]
+the second product running over the instances $x$ of clauses of $W$. So
+\[
+  \sum_{[\Delta] \in q^{-1}[\Gamma]} \mu(\Delta)
+  = \frac{w(\Gamma)}{\prod_j |\Aut(\delta_{\kappa_j})|} \cdot
+    \frac{\prod_j |\Aut(\delta_{\kappa_j})|}{|\Aut(\Gamma)|}
+  = \mu(\Gamma),
+\]
+which proves part~1. The set $S$ is the disjoint union of the fibres of $q$, and
+the fibre over a class lies over the residual of that class, up to variants
+(Theorem~\ref{thm:HA}(1)). Sums in $[0, \infty]$ may be regrouped, so
+part~1 gives part~2.
+\end{proof}
+
+Fix a frame $\pi^0$. Every frame is $\pi^0$ followed by automorphisms
+$\alpha_j$ of the $\delta_{\kappa_j}$, and the contraction along it is the
+reattachment of $\con_{\pi^0}(\Gamma)$ by $\alpha$. So the frames are the
+reattachments of Theorem~\ref{thm:HA}(2), each counted once for each choice
+of $\alpha$, and the action of $\Aut(\Gamma)$ says which of them are
+isomorphic.
+
+\begin{corollary}[The weighted algebra of hiding]\label{cor:weighted-algebra}
+Let $X$, $Y$, $Z$ be weighted enriched objects, $A$, $B$ sets of symbols and
+$H$ a set of private symbols.
+\begin{enumerate}
+\item[\textup{(i)}] \emph{Presentations.} If $X \approx_{\mu} Y$, then
+  $\ex{X + W}^{\mu}_B = \ex{Y + W}^{\mu}_B$ for every $W$ free of $H$ and
+  every $B$. In particular $X \simeq^{H}_{\mu} Y$.
+\item[\textup{(ii)}] \emph{Congruence.} If $X \simeq^{H}_{\mu} Y$, $Z$ is
+  free of $H$ and $f$ is a symbol, then
+  \[
+    X + Z \simeq^{H}_{\mu} Y + Z, \qquad
+    X \hide f \simeq^{H \cup f}_{\mu} Y \hide f.
+  \]
+\item[\textup{(iii)}] \emph{Coherence.}
+  $X \hide A \hide B \approx_{\mu} X \hide (A \cup B) \approx_{\mu}
+  X \hide B \hide A$.
+\item[\textup{(iv)}] \emph{Associativity.} If $Z$ is free of $A$ and $X$ is
+  free of $B$,
+  \[
+    \bigl((X + Y) \hide A + Z\bigr) \hide B \approx_{\mu}
+    \bigl(X + (Y + Z) \hide B\bigr) \hide A.
+  \]
+\item[\textup{(v)}] \emph{Idempotence.} $X \hide A \hide A \approx_{\mu}
+  X \hide A$.
+\end{enumerate}
+\end{corollary}
+% status: by hand, from Theorem thm:weighted-HA; not in Lean.
+\begin{leanline}
+Not in Lean. By hand, proof below, from Theorem~\ref{thm:weighted-HA}.
+\end{leanline}
+
+\begin{proof}
+(i) Choose a representative $\bar R$ of each class of labelled clauses of
+$X$ up to variants, with weight the sum of the weights of the clauses of $X$
+in the class, and, for each clause of $X$, a variant map onto its
+representative. This gives an object $\bar X$ with the obligations of $X$.
+Replacing the index of each instance by its representative, and moving
+each link along the variant map, maps an interaction over $X + W$ to one over $\bar X + W$, with the same acceptance,
+since labels, values and obligations are kept up to renaming, and with the
+same residual up to variants. The interactions over $X + W$ above one
+$\bar \Gamma$ over $\bar X + W$ correspond to the choices of an index of
+$X$ in the class of each instance of $\bar\Gamma$, and $\Aut(\bar\Gamma)$
+acts on these choices: its orbits are the classes above $[\bar\Gamma]$, and
+the stabilisers their automorphism groups. As in the proof of
+Theorem~\ref{thm:weighted-HA}, the orbit-stabiliser theorem and the
+distributivity of products over sums in $[0, \infty]$ give
+$\sum \mu = \mu(\bar\Gamma)$ over the classes above $[\bar\Gamma]$. So
+$\ex{X + W}^{\mu}_B = \ex{\bar X + W}^{\mu}_B$, and $\bar X$ depends on $X$
+only through what $\approx_{\mu}$ compares, once items inert for $H$ are
+pruned (Lemma~\ref{lem:pruning}).
+
+(ii) For $W$ free of $H \cup f$, Theorem~\ref{thm:weighted-HA} with
+$A = \{f\}$ gives
+$\ex{X \hide f + W}^{\mu} = \ex{X + W}^{\mu} = \ex{Y + W}^{\mu} =
+\ex{Y \hide f + W}^{\mu}$; the first statement holds since $Z + W$ is free
+of $H$.
+
+(iii) As in the proof of Theorem~\ref{thm:HA}, no interaction over
+$X \hide A$ links on $A$, and an occurrence of $X \hide A$ whose label has
+its symbol in $A$ is required by no obligation. So
+$\Cl_B(X \hide A) = \Cl_{A \cup B}(X \hide A)$, and the clauses of
+$X \hide A \hide B$ are the residuals of these classes, with the weights
+$\mu$. Theorem~\ref{thm:weighted-HA}, with $W = 0$ and the sets
+$A \subseteq A \cup B$, says that for each $R$ they have the same total
+weight as the clauses of $X \hide (A \cup B)$ that are variants of $R$. All
+three objects have the obligations $\ob(X)$.
+
+(iv) The same argument: $Z$ is free of $A$, so $(X + Y) \hide A + Z$ has no
+link on $A$, and both sides have, for each $R$, the total weight
+$\ex{X + Y + Z}^{\mu}_{A \cup B}(R)$, by Theorem~\ref{thm:weighted-HA}
+applied to $X + Y$ and $A$ with the context $Z$, and to $Y + Z$ and $B$ with
+the context $X$.
+
+(v) The classes of $X \hide A$ on $A$ are single instances, whose only
+automorphism is the identity, so $X \hide A \hide A$ has the clauses of
+$X \hide A$, up to variants, with the same weights.
+\end{proof}
+
+So the relations of Theorem~\ref{thm:algebra} hold in weight with no
+rigidity hypothesis, and so does congruence for hiding, which is open on
+counts.
+
+\begin{example}[Hiding twice, weighted]\label{ex:weighted-hiding-twice}
+Take $X$ of Example~\ref{ex:hiding-twice}, with all weights~$1$, and the
+residual $[\sy a, \sy d]$.
+\begin{itemize}
+\item \emph{Hiding $\sy b$, then $\sy e$.} The cycle $\delta_2$ has two
+  automorphisms, so the clause $[\sy e^+, \sy e^+]$ of
+  $X \hide \sy b$ has the weight $1/2$. Its two cappings are two classes
+  whose only automorphism is the identity: $2 \cdot \tfrac12 = 1$.
+\item \emph{Hiding $\sy e$, then $\sy b$, or both at once.} One class, whose
+  only automorphism is the identity: $1$.
+\end{itemize}
+For $[\sy a, \sy a, \sy d]$, hiding $\sy b$ first gives three cappings of
+$[\sy e^+, \sy e^+, \sy e^+]$, of weight $1/3$, none with an automorphism
+other than the identity: in total $1$, as on the other two routes. With the
+clause $[\sy b^+, \sy b^-]$ added, every multiplicity is infinite
+(Example~\ref{ex:hiding-twice}), and so is every total weight, but the
+weights agree for each number $k$ of instances of $[\sy b^+, \sy b^-]$.
+Among the classes with $k$ such instances, the residual $[\sy a, \sy d]$
+has $2(\lfloor k/2 \rfloor + 1)$ classes after hiding $\sy b$ first and
+$k + 1$ after hiding both at once, and the weight $k + 1$ on both routes: the hidden classes in which a rotation exchanges the two
+copies of $[\sy b^+, \sy b^-, \sy e^+]$ have weight $1/2$. These
+computations are by hand.
+\end{example}
+% status: by hand; the counts are those of Example ex:hiding-twice, and
+% the weights are checked by computation (record 7648688287).
+
+\begin{proposition}[The weights are forced]\label{prop:weights-forced}
+Let $f$ be a function on the positive integers with $f(1) = 1$. Suppose
+that a class $\delta$ counts $w(\delta) \, f(|\Aut(\delta)|)$, that hiding
+gives the clause of each class that weight, and that part~2 of
+Theorem~\ref{thm:weighted-HA} holds with these counts. Then $f(m) = 1/m$ for every $m \ge 1$.
+\end{proposition}
+% status: by hand; the analogue of the companion paper's forcing of the
+% symmetry weights, here on the witness of Example ex:hiding-twice.
+\begin{leanline}
+Not in Lean. By hand, proof below.
+\end{leanline}
+
+\begin{proof}
+Let $X := [\sy b^+, \sy b^-, \sy e^+]$ with weight $1$, $A := \{\sy b\}$,
+$B := \{\sy b, \sy e\}$, and let $W$ consist of the clauses
+$[\sy e^-, \sy a_i]$ for $1 \le i \le m$, with distinct constants
+$\sy a_i$ and weight $1$. Every occurrence with symbol $\sy b$ is required,
+so the classes of $X$ on $\sy b$ are the cycles $\delta_k$, with
+$|\Aut(\delta_k)| = k$. For the resolvent $[\sy a_1, \dots, \sy a_m]$, the
+classes of $X + W$ are the $(m-1)!$ cappings of $\delta_m$ up to rotation,
+and those of $X \hide A + W$ are the $m!$ cappings of the clause
+$[\sy e^+, \ldots, \sy e^+]$ of $X \hide A$ with $m$ items. The
+only automorphism of each of them is the identity, so each class of $X + W$
+counts $1$, and each class of $X \hide A + W$ counts $f(m)$, the weight of
+its hidden clause. So $m! \, f(m) = (m - 1)!$.
+\end{proof}
+
+\begin{remark}[What weighted hiding does not give]\label{rem:weighted-limits}
+The weighted execution forgets the number of classes, and
+Theorem~\ref{thm:weighted-HA} says nothing about
+$\eqc$: Remark~\ref{rem:counting-obstruction} still applies to the
+number of classes, and whether $\cxc{H}$ is a congruence for hiding without
+rigidity is still open. Like Theorem~\ref{thm:HA},
+Theorem~\ref{thm:weighted-HA} is adequacy, not full abstraction
+(Section~\ref{sec:open}).
+\end{remark}
+
+The number of classes is kept too if each hidden clause keeps the
+automorphisms of its class, as data that the counting reads. For
+$\kappa \in \Cl_A(X)$, an automorphism of $\delta_\kappa$ keeps positions and
+carries links onto links, so it permutes the unlinked occurrences of
+$\delta_\kappa$, and with them, through the order of
+Definition~\ref{def:hiding}, the positions of $\res_\kappa$; as in
+Definition~\ref{def:rigidity}, $g(p)$ is the image of the position $p$ under
+the automorphism $g$.
+
+\begin{definition}[Symmetric isomorphisms]\label{def:symmetric-iso}
+Let $X$ be an enriched object, $A$ a set of symbols and $W$ an enriched
+object. A \emph{symmetric isomorphism} $(\pi, g) \colon \delta' \to \delta''$
+between interactions over $X \hide A + W$ is a bijection $\pi$ of their
+instances that keeps indices, with an automorphism $g_v$ of
+$\delta_{\kappa(v)}$ for each residual instance $v$, such that
+\[
+  (v, p) \,\text{---}\, (w, p') \;\longmapsto\;
+  (\pi(v), g_v(p)) \,\text{---}\, (\pi(w), g_w(p'))
+\]
+carries the links of $\delta'$ onto those of $\delta''$, where $g_x(p) := p$
+at an instance $x$ of a clause of $W$. Symmetric isomorphisms compose,
+\[
+  (\pi', g') \circ (\pi, g) := \bigl(\pi' \pi, (g'_{\pi(v)} \, g_v)_v\bigr),
+\]
+and have inverses. A \emph{symmetric class} is a class of interactions up to
+symmetric isomorphism, and $\Aut_{\mathrm{sym}}(\delta')$ is the group of
+symmetric isomorphisms from $\delta'$ to itself.
+\end{definition}
+
+The isomorphisms of Definition~\ref{def:interaction} are the symmetric
+isomorphisms with every $g_v$ the identity, and the reattachment
+$\delta'^{\alpha}$ of Definition~\ref{def:rigidity} is the image of $\delta'$
+under $(\mathrm{id}, \alpha)$. So a symmetric isomorphism is a reattachment
+followed by an isomorphism, and it keeps acceptance and the residual up to
+variants (proof of Theorem~\ref{thm:HA}, step \emph{Fibres}). Counting the
+classes of $X \hide A + W$ up to symmetric isomorphism reads the action of
+each $\Aut(\delta_\kappa)$ on the positions of $\res_\kappa$, which
+$X \hide A$ does not record: it is a count for $X \hide A$ together with
+these groups.
+
+\begin{theorem}[Symmetric hiding adequacy]\label{thm:symmetric-HA}
+Let $X$, $A \subseteq B$, $W$ free of $A$, and $U$ be as in
+Theorem~\ref{thm:HA}. Let $\mathbf{S}$ be the groupoid of the accepted
+interactions over $X \hide A + W$ on $B$ and their symmetric isomorphisms,
+and $\mathbf{U}$ the groupoid of the accepted interactions over $X + W$ on
+$B$ and their isomorphisms; the classes of $\mathbf{U}$ up to isomorphism
+are those in $U$, and those of $\mathbf{S}$ are the symmetric classes.
+Expansion extends to a functor
+\[
+  E \colon \mathbf{S} \to \mathbf{U},
+\]
+which keeps residuals up to variants and is an \emph{equivalence of
+groupoids}: for all $\delta'$ and $\delta''$, it is a bijection from the
+symmetric isomorphisms $\delta' \to \delta''$ onto the isomorphisms
+$\exp(\delta') \to \exp(\delta'')$, and every object of $\mathbf{U}$ is
+isomorphic to an expansion. Hence:
+\begin{enumerate}
+\item \emph{Classes.} It induces a bijection from the symmetric classes of
+  accepted interactions over $X \hide A + W$ on $B$ onto $U$, which keeps
+  residuals up to variants. So, for every clause $C$, the symmetric classes
+  whose resolvent is a variant of $C$ are as many as the classes in $U_C$.
+\item \emph{Automorphisms.} For an accepted $\delta'$, it maps
+  $\Aut_{\mathrm{sym}}(\delta')$ isomorphically onto $\Aut(\exp(\delta'))$.
+\item \emph{Fibres.} The fibre of $q$ over the class of $\exp(\delta')$ is
+  the set of classes contained in the symmetric class of $\delta'$.
+\end{enumerate}
+Neither rigidity nor finiteness is assumed.
+\end{theorem}
+% status: by hand (records 7649335258 and 7649435399). Not in Lean.
+% Later on 2026-12-12, on the owner's go: stated as an equivalence of
+% groupoids, which its proof already showed; the three parts are unchanged.
+\begin{leanline}
+Not in Lean. By hand, proof below; it reuses the expansion and contraction of
+the proof of Theorem~\ref{thm:HA}.
+\end{leanline}
+
+\begin{proof}
+The proof is by hand.
+
+\emph{Expansion of a symmetric isomorphism.} Let
+$(\pi, g) \colon \delta' \to \delta''$ be a symmetric isomorphism of accepted
+interactions. Let $E(\pi, g)$ map the copy $c_v$ of $\delta_{\kappa(v)}$
+inserted at $v$ onto the copy $c_{\pi(v)}$ by $g_v$, through the
+identifications of both copies with $\delta_{\kappa(v)}$, and each instance
+$x$ of a clause of $W$ to $\pi(x)$. It keeps indices, and it carries the
+links inside $c_v$ onto those inside $c_{\pi(v)}$, since $g_v$ is an
+automorphism. A link of $\delta'$ at position $p$ of $v$ is attached in
+$\exp(\delta')$ at the unlinked occurrence of $c_v$ at position $p$, and
+$E(\pi, g)$ sends that occurrence to the one at position $g_v(p)$ of
+$c_{\pi(v)}$, where $\exp(\delta'')$ attaches the image of the link. So
+$E(\pi, g)$ is an isomorphism from $\exp(\delta')$ to $\exp(\delta'')$, and
+$E$ preserves composition and identities, componentwise.
+
+\emph{Faithfulness.} Copies are nonempty, so $E(\pi, g)$ determines $\pi$ on
+residual instances; its restriction to $c_v$ is $g_v$, and on the instances
+of clauses of $W$ it is $\pi$.
+
+\emph{Fullness.} Let $\varphi \colon \exp(\delta') \to \exp(\delta'')$ be an
+isomorphism. It keeps labels, hence the symbols of links, so it maps
+$A$-components onto $A$-components. Those of $\exp(\delta')$ are the copies
+and the single instances of clauses of $W$, since $\delta'$ has no link on
+$A$ (proof of Theorem~\ref{thm:HA}, step \emph{Expansion}), and likewise for
+$\exp(\delta'')$. As $\varphi$ keeps indices, it maps each copy $c_v$ onto a
+copy $c_w$, so $\delta_{\kappa(v)}$ and $\delta_{\kappa(w)}$ are isomorphic,
+and $\kappa(w) = \kappa(v)$. Let $\pi(v) := w$, let $g_v$ be the restriction
+of $\varphi$ to $c_v$, read through the identifications, and let $\pi$ be
+$\varphi$ on the instances of clauses of $W$. A link of $\delta'$ at position
+$p$ of $v$ is attached at the occurrence of $c_v$ at position $p$, and
+$\varphi$ sends it to the link attached at the occurrence of $c_{\pi(v)}$ at
+position $g_v(p)$, which is the link of $\delta''$ at that position of
+$\pi(v)$. As $\varphi$ is a bijection between the links of $\exp(\delta')$
+and of $\exp(\delta'')$ that leave the copies, $(\pi, g)$ is a symmetric
+isomorphism, and $E(\pi, g) = \varphi$.
+
+\emph{Equivalence, and the three parts.} Expansion keeps acceptance
+(Theorem~\ref{thm:HA}(1)), so by the first step $E$ is a functor from
+$\mathbf{S}$ to $\mathbf{U}$; by faithfulness and fullness it is a bijection
+on the isomorphisms between any two objects; and every accepted interaction
+$\delta$ over $X + W$ on $B$ is isomorphic to $\exp(\con(\delta))$ with
+$\con(\delta)$ accepted (Theorem~\ref{thm:HA}(1)). So $E$ is an equivalence
+of groupoids, and it keeps residuals up to variants, as expansion does. In
+particular, $\exp(\delta') \cong \exp(\delta'')$ if and only if $\delta'$ and
+$\delta''$ are symmetrically isomorphic, so expansion induces a bijection
+from the symmetric classes onto $U$, which keeps residuals up to variants.
+This is part~1. Part~2 is fullness and faithfulness for
+$\delta'' = \delta'$. Part~3 is the same equivalence, read on classes.
+\end{proof}
+
+By parts~2 and~3, the first identity of Theorem~\ref{thm:weighted-HA}(1)
+reads, for an accepted $\delta'$,
+\[
+  \sum_{[\delta''] \subseteq [\delta']_{\mathrm{sym}}}
+    \frac{1}{|\Aut(\delta'')|}
+  = \frac{\prod_v |\Aut(\delta_{\kappa(v)})|}{|\Aut_{\mathrm{sym}}(\delta')|},
+\]
+the sum running over the classes contained in the symmetric class
+$[\delta']_{\mathrm{sym}}$ of $\delta'$, and the product over its residual
+instances. The weighted counts add up the classes of each symmetric class,
+and forget which classes are symmetrically isomorphic;
+Theorem~\ref{thm:symmetric-HA} keeps this, and with it the number of classes.
+
+% Later on 2026-12-12, on the owner's go: the groupoid reading of the three
+% counts.
+With all weights of $X$ and $W$ equal to $1$, the coefficient
+$\ex{X + W}^{\mu}_B(R)$ is the cardinality~\cite{BaezDolan2001} of the part
+of $\mathbf{U}$ whose residuals are variants of $R$: the sum, over its
+classes up to isomorphism, of the inverse of the number of automorphisms.
+Summing the identity above over the symmetric classes shows that
+$\ex{X \hide A + W}^{\mu}_B(R)$ is the cardinality of the corresponding part
+of $\mathbf{S}$, since each symmetric class then contributes
+$1 / |\Aut_{\mathrm{sym}}(\delta')|$. So hiding keeps one structure at three
+levels: the resolvents (Theorem~\ref{thm:HA}(1)); the groupoid of accepted
+interactions, up to equivalence, when each hidden clause carries the
+automorphism group of its class (Theorem~\ref{thm:symmetric-HA}); and the
+cardinality of that groupoid, which the weighted hiding computes from the
+orders of these groups alone (Theorem~\ref{thm:weighted-HA}(2)).
+
+\begin{example}[Hiding twice, symmetric]\label{ex:symmetric-hiding-twice}
+In Example~\ref{ex:hiding-twice}, hiding $\sy b$ first gives the clause
+$[\sy e^+, \sy e^+]$, and the rotation of $\delta_2$ exchanges its two
+positions. The two cappings with residual $[\sy a, \sy d]$ are symmetrically
+isomorphic, through the identity on instances and the rotation at the
+instance of $[\sy e^+, \sy e^+]$: there is one symmetric class, as there is
+one direct class. For $[\sy a, \sy a, \sy d]$, the three cappings of
+$[\sy e^+, \sy e^+, \sy e^+]$ are related by the rotations of $\delta_3$: one
+symmetric class. With the clause $[\sy b^+, \sy b^-]$ added, among the
+interactions with $k$ instances of it, the residual $[\sy a, \sy d]$ has
+$k + 1$ symmetric classes after hiding $\sy b$ first, the number of direct
+classes: the hidden class in which a rotation exchanges the two copies of
+$[\sy b^+, \sy b^-, \sy e^+]$, which exists when $k$ is even, has its two
+cappings in one symmetric class. These computations are by hand.
+\end{example}
+% status: by hand; the counts are those of Examples ex:hiding-twice and
+% ex:weighted-hiding-twice (record 7649335258).
+
+\begin{remark}[One step]\label{rem:symmetric-one-step}
+Theorem~\ref{thm:symmetric-HA} compares one hiding with direct execution.
+Its symmetric classes are not the classes of an enriched object: counting
+them reads the action of each $\Aut(\delta_\kappa)$ on the positions of
+$\res_\kappa$. Hiding again would need objects whose clauses carry such
+groups, with symmetric isomorphisms at every stage, and the algebra of hiding
+on counts without rigidity would be stated for them; we do not treat them
+here (Section~\ref{sec:open}).
+\end{remark}
+
+Counted in total, over all residuals, the classes need no such groups: one
+hiding keeps their number, finite or infinite, and the weighted hiding
+computes it.
+
+% Later on 2026-12-12, on the owner's go: Corollary cor:hiding-tests, the
+% tests under hiding with no rigidity hypothesis.
+\begin{corollary}[Tests under hiding]\label{cor:hiding-tests}
+Let $X$, $A \subseteq B$ and $W$ free of $A$ be as in
+Theorem~\ref{thm:HA}.
+\begin{enumerate}
+\item \emph{Counts.} $\ex{X \hide A + W}_B$ and $\ex{X + W}_B$ have the same
+  number of classes, finite or infinite.
+\item \emph{Weights.} If every weight of $X$ and $W$ is $1$ and $X \hide A$
+  is the weighted hiding, then the total weight
+  \[
+    \sum_{R} \ex{X \hide A + W}^{\mu}_B(R),
+  \]
+  over the labelled clauses $R$ up to variants, is that number.
+\end{enumerate}
+So $\ex{X + W}_B$ has finitely many classes, or exactly one, exactly when
+$\ex{X \hide A + W}_B$ has, and exactly when this total weight is finite, or
+equal to $1$. Neither rigidity nor finiteness of $\Cl_A(X)$ is assumed.
+\end{corollary}
+% status: by hand, proof below. Not in Lean.
+\begin{leanline}
+Not in Lean. By hand, proof below, from Theorems~\ref{thm:HA}
+and~\ref{thm:weighted-HA}.
+\end{leanline}
+
+\begin{proof}
+The proof is by hand. Let $S$, $U$ and $q$ be as in Theorem~\ref{thm:HA}.
+Two facts hold for every enriched object $Y$ and set of symbols $B$. First,
+if $\Cl_B(Y)$ is finite, every interaction in $\Acc_B(Y)$ is a tree, by the
+covering argument of Fact~\ref{fact:covers} read on labelled interactions
+(proof of Theorem~\ref{thm:HA}(3)), and a tree has no automorphism but the
+identity (Lemma~\ref{lem:rigidity}, read on labels). Second, an automorphism
+of an interaction that fixes an instance is the identity, by the first step
+of the proof of Lemma~\ref{lem:rigidity}, which does not use trees; so the
+automorphisms act freely on the instances, and an interaction with $n$
+instances has at most $n$ automorphisms.
+
+(1) The map $q$ is onto, by Theorem~\ref{thm:HA}(1), with finite fibres, by
+Theorem~\ref{thm:HA}(2); so $S$ is infinite exactly when $U$ is. Let $U$ be
+finite, and let $\delta' \in \Acc_B(X \hide A + W)$. Then $\exp(\delta')$ is
+a tree, by the first fact, and for each residual instance $v$ the copy of
+$\delta_{\kappa(v)}$ in $\exp(\delta')$ is connected, hence a tree; so
+$\delta_{\kappa(v)}$ has no automorphism but the identity, every
+reattachment of $\delta'$ is $\delta'$, and the fibre of $q$ over the class
+of $\exp(\delta')$ is $\{[\delta']\}$ (Theorem~\ref{thm:HA}(2)). So $q$ is a
+bijection.
+
+(2) Every weight of $X + W$ is $1$, so by Theorem~\ref{thm:weighted-HA}(2)
+the total weight is $\sum_{[\Gamma] \in U} 1/|\Aut(\Gamma)|$. If $U$ is
+finite, every term is $1$, by the first fact, and the sum is the number of
+classes. If $U$ is infinite and every class is a tree, the sum has
+infinitely many terms $1$. Otherwise some accepted $\Gamma$, with $n$
+instances, has a link on a cycle; its covers of each degree $d \ge 1$ are
+accepted and pairwise non-isomorphic (Fact~\ref{fact:covers}, read on
+labelled interactions), with $dn$ instances, hence with at most $dn$
+automorphisms by the second fact, and the sum is at least
+$\sum_{d \ge 1} 1/(dn) = \infty$.
+
+The last sentence of the corollary follows from~(1) and~(2).
+\end{proof}
+
+With $W$ as the test, and the tests of Definition~\ref{def:tests} read on
+enriched objects under structural maximality on $B$, the corollary says
+that the tests $\perp^{\mathrm{fin}}$ and $\perp^1$ on counts against an
+object free of $A$ do not change when $A$ is hidden, and that they ask
+whether one number of the weighted hiding is finite, or equal to $1$. In
+particular, for programmes $P$ and $T$ with no literal of $T$ on $A$, read
+as enriched objects (Proposition~\ref{prop:embedding}), $T \perp^{\mathrm{fin}}
+P$ on $B$ exactly when $\ex{P \hide A + T}_B$ has finitely many classes, and
+$T \perp^1 P$ on $B$ exactly when it has one. On sets the two tests do not
+change either, by Theorem~\ref{thm:HA}(1). Corollary~\ref{cor:closure-tests}
+is the corresponding result for staging under closure, where the staged
+programme is counted with weight $1$ on each class.
+
