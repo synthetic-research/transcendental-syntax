@@ -1,0 +1,48 @@
+# Contraction
+
+A Lean package that formalises the paper *Execution in Transcendental Syntax as an Algebra of
+Contraction* (the contraction paper). Its Lean comments cite the paper at commit `a38b294d` of the
+branch `paper/contraction`, by statement number.
+
+## Design
+
+- **A separate package.** The library `Contraction` lives in its own Lake package, in this
+  directory, with its own `lakefile.toml`, `lean-toolchain` (the core's, Lean v4.35.0) and
+  `lake-manifest.json`. It requires Mathlib at the tag `v4.35.0` and the core package
+  `transcendental-syntax` by path (`..`). The core library stays free of dependencies: the root
+  `lakefile.toml` does not require Mathlib.
+- **The core's syntax.** Terms, literals, items, lists of items, substitutions, the certified
+  unifier and staged unification are the core's (`TranscendentalSyntax.Terms`,
+  `TranscendentalSyntax.Interactions`); this package does not redefine them.
+- **Mathlib's algebra.** The configuration algebra is `MonoidAlgebra k (Configuration Symbol)`
+  over a field `k` of characteristic `0`, series are `PowerSeries` over it, and `z` is
+  `PowerSeries.X`.
+- **Positions.** A configuration is a class of lists of items up to renaming and permutation
+  (Definition 2.2). Pairs, matchings and contractions are taken in families of items indexed by a
+  finite type, so that the positions left by a contraction are a subtype of the old ones.
+- **Not module-system files.** Mathlib is written for Lean's module system and the core is not;
+  `allowNonModules` in `lakefile.toml` keeps Lake from warning about it.
+
+## What is formalised
+
+| Module | The paper's statements |
+| --- | --- |
+| `Contraction/Configuration.lean` | Definition 2.2: variants, configurations, their product and unit, the commutative monoid |
+
+## Build and check
+
+From this directory:
+
+```sh
+lake exe cache get   # Mathlib's prebuilt files; never build Mathlib from source
+lake build --wfail
+lake env lean --run ../.github/scripts/CheckImports.lean --library Contraction \
+  --dependency TranscendentalSyntax
+lake env lean --run ../.github/scripts/CheckAxioms.lean --library Contraction
+```
+
+The build also builds the core library, in the repository root's `.lake`. CI runs these steps in
+the job `contraction` of `.github/workflows/lean.yaml`: the build with warnings as errors, the
+check that every import of a package module or of a core module is used (imports of Mathlib are
+not checked), the audit of the axioms of every declaration of the package (only `propext`,
+`Classical.choice` and `Quot.sound`), and a self-test of the audit on planted declarations.
