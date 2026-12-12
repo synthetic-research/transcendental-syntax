@@ -39,6 +39,8 @@ branch `paper/contraction`, by statement number.
 | `Contraction/Interaction.lean` | Definition 6.1 (families and the programmes they present), Definition 6.2 (instances, occurrences, interactions, isomorphisms), Definition 6.3 (weighted execution) |
 | `Contraction/Relabelling.lean` | The remark after Definition 6.2: relabelling instances by a map that keeps indices keeps degree, weight, connectedness and the closed solvable matchings with their residuals |
 | `Contraction/Components.lean` | Lemma 6.8(1) (components) for labelled instances: the decomposition at the component of an instance, and its form weighted by degrees |
+| `Contraction/Copies.lean` | Lemma 6.6 (copies) in sequence form: in degree `d`, `e^{S_P}` sums over the sequences of indices of total degree `d`; with Proposition 5.2, the same for `E_A[e^{S_P}]` |
+| `Contraction/ExponentialFormula.lean` | The step of the proof of Theorem 6.4 that groups interactions by components, on labelled instances: `d F_d = ∑ d₁ G_{d₁} F_{d₂}`, and the solution `F = e^G` of this equation |
 
 Definition 2.3, Lemma 2.4 and Proposition 3.2 (components, factorisation and the polynomial
 algebra), Definition 4.3 (the fusion bracket) and Propositions 4.4 and 4.5 are not formalised:

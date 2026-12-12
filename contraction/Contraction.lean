@@ -10,3 +10,5 @@ import Contraction.MatchingOn
 import Contraction.Interaction
 import Contraction.Relabelling
 import Contraction.Components
+import Contraction.Copies
+import Contraction.ExponentialFormula
