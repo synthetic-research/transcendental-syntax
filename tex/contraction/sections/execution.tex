@@ -127,7 +127,7 @@ Section~\ref{sec:staging} reads this in stellar resolution.
 \leavevmode
 \begin{enumerate}
 \item $\Hid_A(S + T) = \Hid_A(S) + T$ when $T$ has no literal on $A$.
-\item If $A = A_1 \sqcup A_2$, $S_1$ has no literal on $A_2$ and $S_2$ none
+\item If $A = A_1 \cup A_2$, $S_1$ has no literal on $A_2$ and $S_2$ none
   on $A_1$, then
   \[
     \Hid_A(S_1 + S_2) = \Hid_{A_1}(S_1) + \Hid_{A_2}(S_2).
@@ -138,11 +138,11 @@ Section~\ref{sec:staging} reads this in stellar resolution.
 
 \begin{proof}
 (1) Corollary~\ref{cor:staging} with $B = \emptyset$, since $\Hid_\emptyset$
-is the identity. (2) By Corollary~\ref{cor:staging} and~(1),
-$\Hid_A(S_1 + S_2) = \Hid_{A_2}(\Hid_{A_1}(S_1) + S_2)$, and
-$\Hid_{A_1}(S_1)$ has no literal on $A_2$, since hiding creates no literal;
-apply~(1) again, with $\Hid_{A_2}(S_2 + T) = \Hid_{A_2}(S_2) + T$ for
-$T = \Hid_{A_1}(S_1)$.
+is the identity. (2) By Corollary~\ref{cor:staging}, since $S_2$ has no
+literal on $A_1$, $\Hid_A(S_1 + S_2) = \Hid_{A_2}(\Hid_{A_1}(S_1) + S_2)$.
+The sets $A_1$ and $A_2$ need not be disjoint. Then $\Hid_{A_1}(S_1)$ has
+no literal on $A_2$, since hiding creates no literal, so~(1) gives
+$\Hid_{A_2}(S_2 + T) = \Hid_{A_2}(S_2) + T$ for $T = \Hid_{A_1}(S_1)$.
 \end{proof}
 
 Hiding can also be run one pair at a time. Since $\D_A$ is of order two, the
