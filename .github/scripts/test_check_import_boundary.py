@@ -113,5 +113,62 @@ class CheckTest(unittest.TestCase):
             self.assertEqual(main(["x", str(good / "missing")]), 2)
 
 
+
+class OtherLibraryTest(unittest.TestCase):
+    """`--library NAME`: a second package's library, such as `Contraction`."""
+
+    def package(self, extra):
+        return write_tree(self, {
+            "Contraction.lean": "import Contraction.A\n",
+            "Contraction/A.lean": "import Contraction.Sub.B\nimport Mathlib.Data.Nat.Basic\n",
+            # Any layout under the library's directory.
+            "Contraction/Sub/B.lean": "import TranscendentalSyntax.Terms.Term\n",
+            # Dependencies are not scanned.
+            ".lake/packages/mathlib/Mathlib/Data/Nat/Basic.lean": "",
+            ".lake/packages/mathlib/Contraction/Stray.lean": "",
+            **extra,
+        })
+
+    def test_clean_package(self):
+        self.assertEqual(check(self.package({}), "Contraction"), [])
+
+    def test_missing_root_import(self):
+        repo = self.package({"Contraction/Orphan.lean": "import Contraction.A\n"})
+        self.assertEqual(check(repo, "Contraction"), [
+            "Contraction/Orphan.lean: is not reachable from Contraction.lean, so Lake does not "
+            "build it"])
+
+    def test_misplaced_source(self):
+        repo = self.package({"Orphan.lean": ""})
+        self.assertEqual(check(repo, "Contraction"),
+                         ["Orphan.lean: is outside the library's directory Contraction/"])
+
+    def test_missing_root(self):
+        repo = write_tree(self, {"Contraction/A.lean": ""})
+        found = check(repo, "Contraction")
+        self.assertTrue(any("Contraction.lean: the root is missing" in v for v in found))
+        self.assertTrue(any("Contraction/A.lean" in v and "not reachable" in v for v in found))
+
+    def test_core_rules_unchanged(self):
+        # The core's directory rule still applies to the core, and only to it.
+        repo = write_tree(self, {**root(), "TranscendentalSyntax/Stray.lean": "",
+                                 "Stray.lean": ""})
+        self.assertEqual(check(repo), [
+            "TranscendentalSyntax/Stray.lean: is outside the library's directories (Terms, "
+            "Interactions, Execution, Composition, Testing, Sources, Examples)",
+            "TranscendentalSyntax/Stray.lean: is not reachable from TranscendentalSyntax.lean, "
+            "so Lake does not build it"])
+
+    def test_main_with_library(self):
+        good = self.package({})
+        bad = self.package({"Contraction/Orphan.lean": ""})
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(main(["x", "--library", "Contraction", str(good)]), 0)
+            self.assertEqual(main(["x", "--library", "Contraction", str(bad)]), 1)
+        with contextlib.redirect_stderr(io.StringIO()):
+            self.assertEqual(main(["x", "--library"]), 2)
+            self.assertEqual(main(["x", "--library", "Contraction", str(good), "extra"]), 2)
+
+
 if __name__ == "__main__":
     unittest.main()
