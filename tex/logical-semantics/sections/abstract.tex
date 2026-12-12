@@ -1,48 +1,30 @@
 \begin{abstract}
 \noindent
-Transcendental syntax executes a programme by joining literals of opposite
-signs and solving the equations between their arguments by unification. A
-previous paper showed that executing in two stages loses information when
-the results are counted: an interaction with symmetries counts once,
-whatever its symmetries. We show that weighting each interaction by the
-inverse of the order of its automorphism group removes this loss, and makes
-execution algebraic. In the commutative algebra spanned by lists of terms
-and literals up to renaming and permutation, the weighted execution of a
-programme $S$ on a set of symbols $A$ is
-\[
-  \Hid_A(S) = \log \cp_A \, e^{\D_A} e^S ,
-\]
-where the contraction operator $\D_A$ removes one pair of literals and
-applies their principal unifier, in every possible way, and $\cp_A$ keeps
-the lists with no literal on $A$. The contraction operator has order two;
-its bracket is binary resolution, which we call fusion; and execution solves
-a flow equation whose two terms are contraction and fusion. The map
-$\cp_A e^{\D_A}$ is a conditional expectation, and its tower property is
-staging: executing $A$ and then $B$ is executing $A \cup B$, with no
-hypothesis on symmetries. The weights are forced: among weights that depend
-only on the shape of an interaction and are $1$ on interactions without
-symmetries, they are the only ones for which a clause listed twice, with
-weights $a$ and $b$, counts as that clause listed once with weight $a + b$.
-Without variables, the
-formula is Wick's theorem. For ground lists of two literals, which are the
-edges of a graph, the coefficient of the empty list is $-\log\det(1 - M)$,
-the measurement of Girard's geometry of interaction. Seiller's execution of
-interaction graphs and his measurement are the two parts of one hiding, and
-his associativity and trefoil property follow from staging. Two of the
-orthogonality tests of transcendental syntax, finiteness and uniqueness,
-become conditions on a single number. At $z = 1$,
-programmes are the morphisms of a compact closed category, composed by
-hiding, and executing a programme is taking its trace. The tests are
-focussed orthogonalities, so Hyland and Schalk's tight construction gives
-$*$-autonomous categories of types: with the mix rule for finiteness, without
-it for uniqueness, and neither compact closed. Among linkings, these
-types characterise the proofs of multiplicative linear logic with the mix
-rule, for finiteness, for the geometry of interaction and for a focus that
-sees only sets of clauses. Among all programmes they do not: some programmes
-that are points of a formula in every interpretation of its atoms come from
-no proof net. Hyland and Schalk's slack types characterise the proofs, for
-every formula without units and every focus that contains the empty list.
-There are no finite products, but once idempotents are split, packing the
-outputs of each clause into one literal gives a linear exponential comonad,
-which lifts to the types.
+Transcendental syntax executes a series of clauses by linking literals of
+opposite signs and solving the equations between their arguments by
+unification; types are meant to emerge from this interaction. We study the
+logic that execution supports when each interaction is weighted by the
+inverse of the order of its automorphism group. At $z = 1$, with weights in
+$[0, \infty]$, interfaces of signed symbols and the series between them form
+a compact closed category, composed by execution, and executing a series is
+taking its trace. Its identities are wires because execution links every
+literal on the interface: under Eng and Seiller's saturation, no category
+with these wires as identities determines the number of classes of
+execution. The orthogonality tests of transcendental syntax, finiteness and
+uniqueness, are conditions on one number, the measurement, and they are
+focussed orthogonalities. In Hyland and Schalk's framework we build three
+$*$-autonomous categories over this category, tight types, slack types and
+slack types with closed sides, and ask of each which series are points of a
+formula in every interpretation of its atoms. With tight types, among
+linkings, these are the nets with the mix rule, for finiteness, for the
+geometry of interaction and for a focus that sees only sets of clauses; for
+uniqueness every series of some formula is one. With slack types they are
+exactly the series of the proof nets of multiplicative linear logic, for
+every focus that contains the empty configuration, and with closed sides for
+that focus alone. For uniqueness, finitely many tests single out the proof
+nets of a sequent among the points without plain terms. There are no finite
+products; once idempotents are split, packing the outputs of each clause
+into one literal gives a linear exponential comonad, which lifts to the
+types for every focus. Several of Eng and Seiller's typing statements fail
+as printed, and we give counterexamples.
 \end{abstract}

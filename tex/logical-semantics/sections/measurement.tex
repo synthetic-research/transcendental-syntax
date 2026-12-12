@@ -1,145 +1,168 @@
 % ===========================================================================
-\section{Tests as conditions on one measurement}\label{sec:tests}
+\section{Observation and measurement}\label{sec:tests}
 % ===========================================================================
 
 Transcendental syntax builds logic from tests: a programme is tested by
 executing it against another, and types are sets of programmes closed under
 passing the same tests \cite{Girard2017TS1,EngSeiller2022}. Eng and Seiller
 define three tests, which they call orthogonalities
-\cite[Def.~5.1]{EngSeiller2022}, and the first paper reads them on counts:
-for a programme $P$ and a test $T$, executed together on $A$
-\cite[Def.~4.3]{CIL},
+\cite[Def.~5.1]{EngSeiller2022}, and the companion paper \compI\ reads them
+on counts, under closure: for a programme $P$ and a test $T$, executed
+together on $A$,
 \begin{leftdisplay}
-&T \perp^{\mathrm{fin}} P &&\iff \text{the execution has finitely many
-  classes},\\
-&T \perp^{1} P &&\iff \text{it has exactly one class},\\
-&T \perp^{R} P &&\iff \text{it has exactly one class, whose resolvent}\\
-& && \phantom{\iff{}} \text{is a variant of the roots}.
+&T \perp^{\mathrm{fin}} P &&\iff (P + T)_A \text{ has finitely many
+  indices},\\
+&T \perp^{1} P &&\iff \text{it has exactly one index},\\
+&T \perp^{R} P &&\iff \text{it has exactly one index, whose configuration}\\
+& && \phantom{\iff{}} \text{is the roots of } P + T.
 \end{leftdisplay}
-The \emph{roots} of a family are the configuration of all the terms of its
-clauses, with different clauses renamed apart: the product of the
-configurations of terms of its clauses. This section shows that the three
-tests are conditions on hiding, the first two on a single number.
+Here $P + T$ is the programme indexed by the disjoint union of the indices
+of $P$ and of $T$, so $\mu(P + T) = \mu(P) + \mu(T)$, and the indices of
+$(P + T)_A$ are the classes of its accepted interactions on $A$. The
+\emph{roots} of a programme are the configuration of all the plain terms of
+its clauses, with different clauses renamed apart: the product of the
+configurations of plain terms of its clauses. This section shows that the
+three tests are conditions on execution, the first two on a single number.
 Subsection~\ref{sec:values} computes that number for rational weights,
-under a condition on unification that families without variables meet:
+under a condition on unification that programmes without variables meet:
 it is rational, infinite or transcendental, and the first two tests are
 decidable.
 
 \subsection{The tests and the measurement}\label{sec:measurement}
 
-\begin{definition}[Interaction measurement]\label{def:measurement}
-The \emph{interaction measurement} of programmes $S$ and $T$ on $A$ is
+\begin{definition}[Measurement]\label{def:measurement}
+The \emph{measurement} of series $S$ and $T$ on $A$ is
 \[
-  \Meas_A(S, T) := \aug\bigl(\Hid_A(S + T)\bigr)
+  \meas{A}{S}{T} := \aug\bigl((S + T)_A\bigr)
   = \log \aug\Bigl(\E_A\bigl[e^{S + T}\bigr]\Bigr) \in z\field[\![z]\!].
 \]
 \end{definition}
 
 The two expressions agree because the augmentation is an algebra
-homomorphism, so it commutes with the logarithm. By
-Theorem~\ref{thm:correspondence}, for families $P$ and $Q$,
+homomorphism, so it commutes with the logarithm. By the correspondence, for
+programmes $P$ and $Q$,
 \[
-  \Meas_A(S_P, S_Q) = \sum_{[\Gamma]}
+  \meas{A}{\mu(P)}{\mu(Q)} = \sum_{[\Gamma]}
     \frac{w(\Gamma) \, z^{\deg\Gamma}}{|\Aut\Gamma|},
 \]
-over the classes of connected, solvable, closed interactions of $P + Q$ on
-$A$: the total symmetry weight of the classes, whatever their residuals. With
-nonnegative real weights, $\Meas_A(S, T)(1) \in [0, \infty]$ is its value at
-$z = 1$ (Definition~\ref{def:augmentation}).
-
-\begin{lemma}[Free action]\label{lem:free-action}
-The automorphism group of a connected interaction acts freely on its
-instances. So $|\Aut\Gamma|$ is at most the number of instances of $\Gamma$
-of any one index.
-\end{lemma}
-% status: Lean Contraction.Interaction.Iso.eq_refl_of_apply_eq,
-% Contraction.Interaction.autCard_le (package Contraction, main ba70603e); by
-% hand, proof in the paper
-
-\begin{proof}
-An automorphism that fixes an instance fixes its positions, hence the links
-at that instance, hence the instances at their other ends. By connectedness
-it fixes every instance.
-\end{proof}
+over the classes of accepted interactions of $P + Q$ on $A$: the total
+groupoid weight of the classes, whatever their residuals. With nonnegative
+real weights, $\meas{A}{S}{T}(1) \in [0, \infty]$ is its value at $z = 1$,
+and by Lemma~\ref{lem:at-one}(1) it is $\aug((S(1) + T(1))_A)$. So the
+tests below are conditions on execution at $1$.
 
 \begin{proposition}[Tests as conditions on the measurement]\label{prop:tests}
-Let $P$ and $T$ be finite families with degrees and weights $1$, executed
-together on $A$, and write $\Meas := \Meas_A(S_P, S_T)(1)$. Then
+Let $P$ and $T$ be finite programmes with degrees and weights $1$, executed
+together on $A$, and write $\mval := \meas{A}{\mu(P)}{\mu(T)}(1)$. Then
 \begin{leftdisplay}
-&T \perp^{\mathrm{fin}} P &&\iff \Meas < \infty,\\
-&T \perp^{1} P &&\iff \Meas = 1,\\
-&T \perp^{R} P &&\iff \Hid_A(S_P + S_T)(1) = \text{the roots of } P + T,
+&T \perp^{\mathrm{fin}} P &&\iff \mval < \infty,\\
+&T \perp^{1} P &&\iff \mval = 1,\\
+&T \perp^{R} P &&\iff (\mu(P) + \mu(T))_A(1) = \text{the roots of } P + T,
 \end{leftdisplay}
-where $\Hid_A(S)(1)$ is evaluated at $z = 1$ coefficientwise.
+where $S_A(1)$ is evaluated at $z = 1$ coefficientwise.
 \end{proposition}
-% status: by hand, from Theorem thm:correspondence and the first paper's
-% Fact 2.16 (Lean, F34), proof in the paper
+% status: by hand, proof in the paper
+
+The proof uses the graph of an interaction $\Gamma$: its vertices are the
+instances, and each link is an edge between the instances of its two
+occurrences, a loop when they coincide. A link is a \emph{bridge} when
+removing it disconnects this graph, and $\Gamma$ is a \emph{tree} when it is
+connected and every link is a bridge.
 
 \begin{proof}
-If the execution has finitely many classes, each is a tree
-\cite[Fact~2.16]{CIL}, hence rigid (proof of
-Corollary~\ref{cor:staging-counts}), and $\Meas$ is the number of classes.
-If it has infinitely many, then either every class is a tree, and each of
-infinitely many classes contributes $1$; or a class $\Gamma$ has a link on a
-cycle. In the second case its covers of each degree $d$ are classes
-\cite[Fact~2.16]{CIL}, with $d \, |V_\Gamma|$ instances, so of symmetry
-weight at least $1/(d \, |V_\Gamma|)$ by Lemma~\ref{lem:free-action}, and
-$\sum_d 1/(d \, |V_\Gamma|) = \infty$. Either way $\Meas = \infty$. This
-proves the first equivalence. For the second: one class is a rigid tree, so
-$\Meas = 1$; conversely, $\Meas = 1$ is finite, so the classes are finitely
-many rigid trees, and there is one. For the third: if $\Hid_A(S_P +
-S_T)(1)$ is the roots, with coefficient $1$, then $\Meas = 1$, so there is
-one class, and its residual is the roots; the converse is clear.
+\emph{Trees are rigid.} Let $\alpha$ be an automorphism of a tree
+interaction. It is an automorphism of the graph, which is a finite tree, so
+it fixes a vertex or exchanges the two ends of an edge. It cannot exchange
+the ends $v$ and $w$ of a link $\{(v, p), (w, q)\}$: it would carry the link
+to $\{(w, p), (v, q)\}$, which is another link between $v$ and $w$ if $p
+\ne q$, against the tree; and if $p = q$, then $v$ and $w$ are instances of
+one index, whose literals at the position $p$ have the same sign and cannot
+form a pair. So $\alpha$ fixes an instance, and it is the identity by
+Lemma~\ref{lem:free-action}.
+
+\emph{Covers.} Let $\Gamma$ be an accepted interaction with a link $\lambda
+= \{(v_0, p_0), (w_0, q_0)\}$ that is not a bridge, and let $d \ge 1$. Its
+$d$-fold cover has the instances $(v, k)$ for $v \in V_\Gamma$ and $k \in
+\mathbb{Z}/d$, each an instance of the index of $v$; a link $\{((v, k), p),
+((w, k), q)\}$ for each link $\{(v, p), (w, q)\} \ne \lambda$ of $\Gamma$
+and each $k$; and a link $\{((v_0, k), p_0), ((w_0, k + 1), q_0)\}$ for
+each $k$. These links are disjoint and link every literal on $A$, since
+those of $\Gamma$ do. The cover is connected, since $\Gamma$ without
+$\lambda$ is, and the links that come from $\lambda$ join the copies. It is
+solvable: if $\theta$ unifies the equations of $\Gamma$, then the
+substitution that maps each variable $x_{(v, k)}$ to $\theta(x_v)$ unifies
+those of the cover, which are copies of those of $\Gamma$. Covers of
+different degrees have different numbers of instances, so they lie in
+different classes.
+
+\emph{The tests.} If the execution has finitely many classes, then no class
+has a link that is not a bridge, since its covers would give infinitely
+many classes. So every class is a tree, hence rigid, of weight $1$, and
+$\mval$ is the number of classes. If it has infinitely many, then either
+every class is a tree, and each of infinitely many classes contributes $1$;
+or a class $\Gamma$ has a link that is not a bridge. In the second case its
+$d$-fold cover has $d \, |V_\Gamma|$ instances, so its groupoid weight is
+at least $1/(d \, |V_\Gamma|)$ by Lemma~\ref{lem:free-action}, and $\sum_d
+1/(d \, |V_\Gamma|) = \infty$. Either way $\mval = \infty$. This proves the
+first equivalence. For the second: one class is a rigid tree, so $\mval =
+1$; conversely, $\mval = 1$ is finite, so the classes are finitely many
+rigid trees, and there is one. For the third: if $(\mu(P) + \mu(T))_A(1)$
+is the roots, with coefficient $1$, then $\mval = 1$, so there is one
+class, and its residual is the roots; the converse is clear.
 \end{proof}
 
 The first two tests thus ask whether one number is finite, or equal to $1$.
-The third asks for the residual too: it is a condition on $\Hid_A$, not only
-on its augmentation. Read on sets, the tests concern the configurations with
-a nonzero coefficient rather than a number. In Girard's geometry of
-interaction and Seiller's interaction graphs, orthogonality is a third
-condition on the measurement, that it be neither $0$ nor $\infty$
-\cite{Girard2011GoI5,Seiller2012IGM}; Section~\ref{sec:goi} identifies
-their measurement with the coefficient of the empty configuration.
+The third asks for the residual too: it is a condition on the execution
+$(\mu(P) + \mu(T))_A$, not only on its augmentation. Read on sets, the tests
+concern the configurations with a nonzero coefficient rather than a number.
+In Girard's geometry of interaction and Seiller's interaction graphs,
+orthogonality is a third condition on the measurement, that it be neither
+$0$ nor $\infty$ \cite{Girard2011GoI5,Seiller2012IGM}. The companion paper
+\compII\ shows that, for ground configurations of two literals, which are
+the edges of a graph, their measurement is the coefficient of the empty
+configuration in ours.
 
-With weights $1$, an interaction with a cycle makes $\Meas$ infinite, as in
+With weights $1$, an interaction with a cycle makes $\mval$ infinite, as in
 the proof above. With smaller weights, the covers of an interaction with one
 cycle can have a finite total. For rational weights,
-Section~\ref{sec:values} shows that $\Meas$ is rational, infinite or
-transcendental, and that whether $\Meas = 1$ and whether $\Meas < \infty$
-are decidable, for ground families and more generally under a condition on
+Section~\ref{sec:values} shows that $\mval$ is rational, infinite or
+transcendental, and that whether $\mval = 1$ and whether $\mval < \infty$
+are decidable, for ground programmes and more generally under a condition on
 unification (Proposition~\ref{prop:values} and Corollary~\ref{cor:decide}).
 
-Staging gives the tests against a staged programme without any condition on
+Staging gives the tests against a staged series without any condition on
 symmetries.
 
 \begin{corollary}[Tests after staging]\label{cor:tests-staging}
 If no literal of $T$ has its symbol in $A$, then
 \[
-  \Meas_B\bigl(\Hid_A(S), T\bigr) = \Meas_{A \cup B}(S, T).
+  \meas{B}{S_A}{T} = \meas{{A \cup B}}{S}{T}.
 \]
 In particular, with the notation of Proposition~\ref{prop:tests},
 $T \perp^{\mathrm{fin}} P$ on $A \cup B$ exactly when
-$\Meas_B(\Hid_A(S_P), S_T)(1)$ is finite, and $T \perp^1 P$ exactly when it
+$\meas{B}{\mu(P)_A}{\mu(T)}(1)$ is finite, and $T \perp^1 P$ exactly when it
 is $1$.
 \end{corollary}
-% status: by hand, from Corollary cor:staging
+% status: by hand, proof in the paper
 
 \begin{proof}
-Apply the augmentation to Corollary~\ref{cor:staging}.
+Apply the augmentation to staging, $(S_A + T)_B = (S + T)_{A \cup B}$, and
+use Proposition~\ref{prop:tests} on $A \cup B$.
 \end{proof}
 
-The first paper proves the corresponding equivalences on counts, for
-$A \subseteq B$, with the staged programme counted with weight $1$ on each
-class \cite[Cor.~4.4]{CIL}. Here the staged programme keeps its symmetry
-weights, and the identity holds for every $A$ and $B$, before any test is
-applied.
+The staging theorem of \compI\ gives the corresponding equivalences on
+counts, for $A \subseteq B$, with the staged programme counted with weight
+$1$ on each class, and \compI\ shows that $\perp^R$ does not survive
+staging. Here
+the staged series keeps its groupoid weights, and the identity holds for
+every $A$ and $B$, before any test is applied.
 
 \begin{remark}[Side by side]\label{rem:side-by-side}
 If the pairs $(S_1, T_1)$ and $(S_2, T_2)$ have their literals on disjoint
-sets $A_1$ and $A_2$, then by Corollary~\ref{cor:independent}
+sets $A_1$ and $A_2$, then by independent parts
 \[
-  \Meas_{A_1 \cup A_2}(S_1 + S_2, T_1 + T_2)
-  = \Meas_{A_1}(S_1, T_1) + \Meas_{A_2}(S_2, T_2).
+  \meas{{A_1 \cup A_2}}{S_1 + S_2}{T_1 + T_2}
+  = \meas{{A_1}}{S_1}{T_1} + \meas{{A_2}}{S_2}{T_2}.
 \]
 Finiteness survives placing two independent tests side by side, and
 uniqueness does not: $1 + 1 = 2$. In linear logic, placing two proofs side
@@ -150,14 +173,14 @@ makes this precise.
 
 \subsection{Values of the measurement}\label{sec:values}
 
-In this subsection $P$ and $T$ are finite families with degrees $1$ and
+In this subsection $P$ and $T$ are finite programmes with degrees $1$ and
 positive real weights, executed together on $A$. Interactions are those of
 $P + T$ on $A$, and $I$ is its set of indices. A \emph{class} is an
-isomorphism class of connected, solvable, closed interactions. As in
-Proposition~\ref{prop:tests}, $\Meas := \Meas_A(S_P, S_T)(1)$; and $\Meas(x)$
+isomorphism class of accepted interactions. As in
+Proposition~\ref{prop:tests}, $\mval := \meas{A}{\mu(P)}{\mu(T)}(1)$; and $\mval(x)$
 is the value at $x$ of the series
 \[
-  \Meas_A(S_P, S_T) = \sum_{[\Gamma]}
+  \meas{A}{\mu(P)}{\mu(T)} = \sum_{[\Gamma]}
     \frac{w(\Gamma) \, z^{|V_\Gamma|}}{|\Aut\Gamma|},
 \]
 summed over the classes, since $\deg\Gamma = |V_\Gamma|$ with degrees $1$.
@@ -184,7 +207,7 @@ converse:
 & && \text{pairs join occurrences of partners, is solvable.}
 \end{leftdisplay}
 It holds when no two literals on $A$ of one list $L_i$ have a variable in
-common, in particular for ground families. Indeed, the equations of the
+common, in particular for ground programmes. Indeed, the equations of the
 pairs of a matching then have pairwise disjoint sets of variables, since
 instances share no variable; each of them, even for a pair inside one
 instance, is a renaming of the equation of its two positions renamed apart,
@@ -197,33 +220,32 @@ pair is solvable, but together they ask for $x \eqd \sy c$ and $x \eqd \sy
 d$. Under (H), the classes are those of the connected interactions that link
 every occurrence on $A$ to an occurrence of a partner.
 
-The \emph{graph} of an interaction $\Gamma$ has the instances as vertices and
-the links as edges; a link between two occurrences of one instance is a
-loop. For connected $\Gamma$, the \emph{cycle rank} $b_\Gamma := |M_\Gamma| -
-|V_\Gamma| + 1$ is at least $0$. We use two classical facts about finite
-connected graphs with loops and parallel edges. The cycle rank is $0$
-exactly when the graph is a tree: no cycle, loop or parallel links. If it is
-$1$, the graph has exactly one cycle, possibly a loop or two parallel links,
-and every other link is a \emph{bridge}: removing it disconnects the graph.
+For connected $\Gamma$, the \emph{cycle rank} $b_\Gamma := |M_\Gamma| -
+|V_\Gamma| + 1$ of its graph (defined before the proof of
+Proposition~\ref{prop:tests}) is at least $0$. We use two classical facts
+about finite connected graphs with loops and parallel edges. The cycle rank
+is $0$ exactly when the graph is a tree: no cycle, loop or parallel links.
+If it is $1$, the graph has exactly one cycle, possibly a loop or two
+parallel links, and every other link is a bridge.
 
 \begin{proposition}[Values of the measurement]\label{prop:values}
 Items~\textup{(1)} and~\textup{(3)} assume that $P + T$ satisfies
 \textup{(H)} on $A$; item~\textup{(2)} does not.
 \begin{enumerate}
-\item If every class is a tree, the classes are finitely many; so $\Meas$ is
+\item If every class is a tree, the classes are finitely many; so $\mval$ is
   finite, and rational when the weights are.
 \item If a class has cycle rank at least $2$, that is, two independent
-  cycles, then $\Meas = \infty$.
-\item If every class has cycle rank at most $1$, then $\Meas(x) = U(x) +
+  cycles, then $\mval = \infty$.
+\item If every class has cycle rank at most $1$, then $\mval(x) = U(x) +
   C(x)$, where $U$ and $C$ are the sums of $w(\Gamma) z^{|V_\Gamma|} /
   |\Aut\Gamma|$ over the classes of cycle rank $0$ and $1$, computed in
   Lemma~\ref{lem:trees-cycles}. If moreover the weights are rational, a class
   has
-  cycle rank $1$, and $\Meas < \infty$, then
+  cycle rank $1$, and $\mval < \infty$, then
   \[
-    \Meas = a - \tfrac12 \log d
+    \mval = a - \tfrac12 \log d
   \]
-  with real algebraic numbers $a \ge 0$ and $0 < d < 1$, and $\Meas$ is
+  with real algebraic numbers $a \ge 0$ and $0 < d < 1$, and $\mval$ is
   transcendental.
 \end{enumerate}
 \end{proposition}
@@ -231,8 +253,9 @@ Items~\textup{(1)} and~\textup{(3)} assume that $P + T$ satisfies
 
 For instance, for the clause $[\sy a^-, \sy a^+]$ with weight $w$, on $A =
 \{\sy a\}$ and with $T$ empty, the classes are the cycles of $k$ instances.
-So $\Meas = -\log(1 - w)$ if $w < 1$ (Example~\ref{ex:goi-loop}), with $a =
-0$ and $d = (1 - w)^2$, and $\Meas = \infty$ if $w \ge 1$. The proof uses two
+The cycle of $k$ instances has the weight $w^k$ and its $k$ rotations as
+automorphisms, so $\mval = \sum_{k \ge 1} w^k / k = -\log(1 - w)$ if $w <
+1$, with $a = 0$ and $d = (1 - w)^2$, and $\mval = \infty$ if $w \ge 1$. The proof uses two
 classical theorems from outside combinatorics. By Tarski's decision method
 \cite{Tarski1951}, every first-order formula about the ordered field of real
 numbers, with rational constants, is equivalent to one without quantifiers;
@@ -241,7 +264,7 @@ Hermite--Lindemann theorem \cite{Lindemann1882}, $e^\alpha$ is transcendental
 for every nonzero algebraic number $\alpha$.
 
 \begin{lemma}[Balance]\label{lem:balance}
-Assume \textup{(H)}. For real families $m = (m_i)_{i \in I}$ and $k =
+Assume \textup{(H)}. For real vectors $m = (m_i)_{i \in I}$ and $k =
 (k_{pq})$, indexed by the partners $p \smile q$ with $p$ positive, let
 $\chi(m, k) := \sum_i m_i - \sum_{p, q} k_{pq}$, and let $\mathcal{N}$ be
 the set of $(m, k) \ge 0$ with $\sum_i m_i = 1$ and
@@ -263,7 +286,7 @@ the set of $(m, k) \ge 0$ with $\sum_i m_i = 1$ and
 % status: by hand, proof in the paper
 
 \begin{proof}
-Let $\Gamma$ be a closed, solvable interaction with $m_i$ instances of each
+Let $\Gamma$ be a complete, solvable interaction with $m_i$ instances of each
 index $i$ and $k_{pq}$ links between occurrences of $p$ and of $q$. Each
 occurrence of a position on $A$ lies in one link, which joins it to an
 occurrence of a partner. So $(m, k)$ satisfies the equations of
@@ -274,9 +297,10 @@ Conversely, let $(m, k) \ne 0$ satisfy these equations with integer values.
 For each position $p$ on $A$, split the occurrences of $p$ in $V_m$ into
 groups, one for each partner $q$ of $p$, of size $k_{pq}$ or $k_{qp}$; then
 join the group of $p$ for $q$ to the group of $q$ for $p$ by a bijection. By
-(H) this is a closed, solvable interaction with these counts. So $\chi(m,
-k)$ is the sum of the numbers $1 - b$ of its components, which are classes
-(Lemma~\ref{lem:components}).
+(H) this is a complete, solvable interaction with these counts. So $\chi(m,
+k)$ is the sum of the numbers $1 - b$ of its connected components. Each of
+them is complete, and solvable, since a unifier of all the equations
+unifies those of each component; so each is accepted.
 
 $\mathcal{N}$ is a polyhedron, defined by linear equations and inequalities
 with integer coefficients, and bounded, since its coordinates are at most
@@ -284,7 +308,7 @@ $1$. Each of its vertices is the only solution of a system formed by some of
 these equations and some equations $m_i = 0$ or $k_{pq} = 0$; so the
 vertices are finitely many, rational and computable. If $\mathcal{N}$ is not
 empty, $\chi$ attains its minimum at one of them. (1) A rational point of
-$\mathcal{N}$, times a common denominator, gives a nonempty closed, solvable
+$\mathcal{N}$, times a common denominator, gives a nonempty complete, solvable
 interaction, whose components are classes. (2) A class with $b_\Gamma \ge
 1$, or $\ge 2$, gives a point with $\chi \le 0$, or $< 0$. Conversely, a
 rational point where $\chi \le 0$, or $< 0$, times a common denominator,
@@ -318,7 +342,7 @@ B_{pr} &:= w_{i(p)} \, z
 \begin{lemma}[Trees and cycles]\label{lem:trees-cycles}
 Assume \textup{(H)}.
 \begin{enumerate}
-\item The family $(Y_p)_{p \in \pos}$ is the only family of series in
+\item The tuple $(Y_p)_{p \in \pos}$ is the only tuple of series in
   $z\series{\mathbb{R}}$ with
   \[
     Y_p = w_{i(p)} \, z \prod_{r \in \pos(i(p)) \setminus \{p\}} \bar Y_r
@@ -341,7 +365,7 @@ partner $q_r$ of $r$. It is a planted tree at $q_r$ with root $v_r$.
 Conversely, a new instance of index $i(p)$, with each position $r \ne p$
 linked to the root of a planted tree at a partner $q_r$ of $r$, is a planted
 tree at $p$. Isomorphisms map roots to roots and keep positions. So the
-classes of planted trees at $p$ correspond to the families of a partner
+classes of planted trees at $p$ correspond to the choices of a partner
 $q_r$ of each $r \in \pos(i(p)) \setminus \{p\}$ and a class of planted
 trees at $q_r$; weights multiply and numbers of instances add, which gives
 the equations. They determine the coefficient of $z^n$ in each $Y_p$ from
@@ -455,7 +479,7 @@ Assume \textup{(H)}, and let $0 < x < 1$.
   and $U(x) = U_1(x, \eta) - U_2(x, \eta)$. If moreover $B^\circ(x, \eta)
   \psi < \psi$ for some $\psi > 0$, then $C(x) = -\frac12 \log\det(1 -
   B^\circ(x, \eta))$; otherwise $C(x) = \infty$.
-\item If $\Meas < \infty$, then $Y_q(x) < \infty$ for every $q \in
+\item If $\mval < \infty$, then $Y_q(x) < \infty$ for every $q \in
   \mathcal{Q}$, and $\mathrm{LS}(x, (Y_q(x))_{q \in \mathcal{Q}})$.
 \end{enumerate}
 \end{lemma}
@@ -507,7 +531,7 @@ on the links (proof of Lemma~\ref{lem:trees-cycles}(2)). Hence
   w(\Gamma_0) \, x^{|V_{\Gamma_0}|} \, Y_q(x)
   \le |\pos| \sum_{[\Gamma']} |V_{\Gamma'}| \, x^{|V_{\Gamma'}|}
     \frac{w(\Gamma')}{|\Aut\Gamma'|}
-  \le |\pos| \max_{n \ge 1} (n x^n) \, \Meas < \infty.
+  \le |\pos| \max_{n \ge 1} (n x^n) \, \mval < \infty.
 \]
 So $Y(x)$ is finite, and $\mathrm{LS}(x, Y(x))$ by the proof of (1).
 \end{proof}
@@ -515,17 +539,18 @@ So $Y(x)$ is finite, and $\mathrm{LS}(x, Y(x))$ by the proof of (1).
 \begin{proof}[Proof of Proposition~\ref{prop:values}]
 (1) By Lemma~\ref{lem:balance}, either there are no classes, or $\chi_* >
 0$ and every class has at most $1/\chi_*$ instances; finitely many classes
-do. So $\Meas$ is a finite sum of numbers $w(\Gamma)/|\Aut\Gamma|$.
+do. So $\mval$ is a finite sum of numbers $w(\Gamma)/|\Aut\Gamma|$.
 
 (2) Let $\Gamma$ be a class with cycle rank $b \ge 2$ and $m_i$ instances of
-each index $i$; by Lemma~\ref{lem:orbits}(2) we may take $V_\Gamma = V_m$.
+each index $i$. Renumbering the instances of each index, we may take
+$V_\Gamma = V_m := \{(i, j) : 1 \le j \le m_i\}$.
 Let $h \ge 1$, $hm := (h m_i)_i$, and $\beta$ a bijection from $V_m \times
 \{1, \dots, h\}$ onto $V_{hm}$ that keeps indices. Each link of $\Gamma$
-has one positive end $(v, p)$. A family $\sigma$ of permutations
+has one positive end $(v, p)$. A choice $\sigma$ of permutations
 $\sigma_{v, p}$ of $\{1, \dots, h\}$, one for each link, defines an
 interaction $\Gamma_\sigma$ with set of instances $V_{hm}$: for each link
 $\{(v, p), (v', p')\}$ of $\Gamma$ with $p$ positive, and each $j$, it links
-$(\beta(v, j), p)$ to $(\beta(v', \sigma_{v, p}(j)), p')$. It is closed.
+$(\beta(v, j), p)$ to $(\beta(v', \sigma_{v, p}(j)), p')$. It is complete.
 It is solvable: if $\theta$ unifies the equations of $\Gamma$, the
 substitution that sends each variable of the instance $\beta(v, j)$ to the
 value of $\theta$ at the corresponding variable of $v$ unifies those of
@@ -544,23 +569,29 @@ links. Then these links join the $\beta(v, j)$ with one $j$, and
 $\Gamma_{\sigma'}$ is connected when $\sigma'_{v_1, p_1}$ is a cycle of
 length $h$. For fixed $g$, $\sigma_{v, p} \mapsto \sigma'_{v, p}$ is a
 bijection on each of the $b$ links outside the tree. So at least
-$(h!)^{|V_\Gamma| - 1} (h - 1)! \, (h!)^{b - 1}$ families $\sigma$ give a
-connected $\Gamma_\sigma$. By Lemma~\ref{lem:orbits}(3), with $\varphi$ the
-indicator of the connected, solvable, closed interactions, the classes with
-$h m_i$ instances of each index $i$ have a total symmetry weight of at least
+$(h!)^{|V_\Gamma| - 1} (h - 1)! \, (h!)^{b - 1}$ choices $\sigma$ give a
+connected $\Gamma_\sigma$. The group of the bijections of $V_{hm}$ that
+keep indices, of order $(hm)! := \prod_i (h m_i)!$, acts on the
+interactions with the set of instances $V_{hm}$. Two of them are isomorphic
+exactly when they lie in one orbit, and the stabiliser of $\Gamma'$ is
+$\Aut\Gamma'$; so each class with $h m_i$ instances of each index $i$ has
+$(hm)!/|\Aut\Gamma'|$ representatives with the set of instances $V_{hm}$.
+So the total groupoid weight of these classes is the number of accepted
+interactions with the set of instances $V_{hm}$, divided by $(hm)!$, and
+the connected $\Gamma_\sigma$ show that it is at least
 \[
   \frac{(h!)^{|V_\Gamma| + b - 2} \, (h - 1)!}{(hm)!}
   \ge \frac{(h!)^{b - 2} \, (h - 1)!}{c^h}, \qquad
   c := \prod_i m_i^{m_i},
 \]
 since $(h m_i)!/(h!)^{m_i}$ is a multinomial coefficient, at most $m_i^{h
-m_i}$. Each of them has the weight $w(\Gamma)^h$. As $b \ge 2$, $\Meas \ge
+m_i}$. Each of them has the weight $w(\Gamma)^h$. As $b \ge 2$, $\mval \ge
 \sum_{h \ge 1} (h - 1)! \, (w(\Gamma)/c)^h = \infty$.
 
-(3) Every class has cycle rank $0$ or $1$, so $\Meas(x) = U(x) + C(x)$. Now
-let the weights be rational, a class have cycle rank $1$, and $\Meas <
+(3) Every class has cycle rank $0$ or $1$, so $\mval(x) = U(x) + C(x)$. Now
+let the weights be rational, a class have cycle rank $1$, and $\mval <
 \infty$. By Lemma~\ref{lem:below-one}, for $0 < x < 1$ exactly one $\eta$
-satisfies $\mathrm{LS}(x, \eta)$, and since $C(x) \le \Meas < \infty$,
+satisfies $\mathrm{LS}(x, \eta)$, and since $C(x) \le \mval < \infty$,
 \[
   U(x) = U_1(x, \eta) - U_2(x, \eta), \qquad
   C(x) = -\tfrac12 \log \det(1 - B^\circ(x, \eta)).
@@ -576,16 +607,16 @@ equivalent to a Boolean combination of conditions $f(t) > 0$ and $f(t) = 0$
 with $f \in \mathbb{Q}[t]$. At a point that is a root of none of the nonzero
 $f$, each condition keeps its truth value nearby; so an isolated solution is
 such a root, and $a$ and $d$ are algebraic. A class of cycle rank $1$ has
-positive weight, so $0 < C(1) \le \Meas$, $0 < d < 1$, and $\Meas = U(1) +
-C(1) = a - \frac12 \log d$. If $\Meas$ were algebraic, so would be $\log d =
-2(a - \Meas)$, which is not $0$; by the Hermite--Lindemann theorem, $d =
+positive weight, so $0 < C(1) \le \mval$, $0 < d < 1$, and $\mval = U(1) +
+C(1) = a - \frac12 \log d$. If $\mval$ were algebraic, so would be $\log d =
+2(a - \mval)$, which is not $0$; by the Hermite--Lindemann theorem, $d =
 e^{\log d}$ would be transcendental.
 \end{proof}
 
 \begin{corollary}[Deciding the tests]\label{cor:decide}
 Let $P + T$ satisfy \textup{(H)} on $A$, and let the weights be rational.
-Then whether $\Meas < \infty$ and whether $\Meas = 1$ are decidable, and
-$\Meas \ne 1$ as soon as a class has a cycle. With weights $1$, $\Meas <
+Then whether $\mval < \infty$ and whether $\mval = 1$ are decidable, and
+$\mval \ne 1$ as soon as a class has a cycle. With weights $1$, $\mval <
 \infty$ exactly when $\mathcal{N}$ is empty or $\chi_* > 0$; so the tests
 $\perp^{\mathrm{fin}}$ and $\perp^1$ of Proposition~\ref{prop:tests} are
 decided by computing $\chi_*$ and listing the classes.
@@ -595,12 +626,12 @@ decided by computing $\chi_*$ and listing the classes.
 \begin{proof}
 The partners are decided by the unification algorithm \cite{Robinson1965}.
 Compute $\mathcal{N}$ and $\chi_*$ (Lemma~\ref{lem:balance}). If
-$\mathcal{N}$ is empty, $\Meas = 0$. If $\chi_* > 0$, the classes are trees
+$\mathcal{N}$ is empty, $\mval = 0$. If $\chi_* > 0$, the classes are trees
 with at most $1/\chi_*$ instances, and listing them computes the rational
-number $\Meas$. If $\chi_* < 0$, then $\Meas = \infty$ by
+number $\mval$. If $\chi_* < 0$, then $\mval = \infty$ by
 Proposition~\ref{prop:values}(2). If $\chi_* = 0$, every class has cycle rank
-at most $1$ and one has cycle rank $1$. So $\Meas \ne 1$ by
-Proposition~\ref{prop:values}(3), and $\Meas < \infty$ exactly when the
+at most $1$ and one has cycle rank $1$. So $\mval \ne 1$ by
+Proposition~\ref{prop:values}(3), and $\mval < \infty$ exactly when the
 sentence
 \begin{leftdisplay}
 &\exists c \ \exists \delta > 0 \ \forall x \in {]0, 1[} \ \exists \eta \
@@ -609,15 +640,15 @@ sentence
 &\quad {} \wedge U_1(x, \eta) - U_2(x, \eta) \le c \wedge \det(1 -
   B^\circ(x, \eta)) \ge \delta
 \end{leftdisplay}
-holds in the real numbers, which Tarski's method decides. Indeed, if $\Meas
+holds in the real numbers, which Tarski's method decides. Indeed, if $\mval
 < \infty$, Lemmas~\ref{lem:below-one} and~\ref{lem:nonnegative-matrices} give
 $\eta$ and
-$\psi$ for every $x$, with $c := \Meas$ and $\delta := e^{-2\Meas}$, since
-$U(x) \le \Meas$ and $C(x) \le \Meas$. Conversely, if the sentence holds,
-Lemma~\ref{lem:below-one}(1) gives $\Meas(x) = U(x) + C(x) \le c - \frac12
-\log \delta$ for $0 < x < 1$, hence $\Meas \le c - \frac12 \log \delta$.
-Deciding whether $\Meas = 1$ needs no quantifier elimination. With weights
-$1$, a class with a cycle makes $\Meas$ infinite (proof of
+$\psi$ for every $x$, with $c := \mval$ and $\delta := e^{-2\mval}$, since
+$U(x) \le \mval$ and $C(x) \le \mval$. Conversely, if the sentence holds,
+Lemma~\ref{lem:below-one}(1) gives $\mval(x) = U(x) + C(x) \le c - \frac12
+\log \delta$ for $0 < x < 1$, hence $\mval \le c - \frac12 \log \delta$.
+Deciding whether $\mval = 1$ needs no quantifier elimination. With weights
+$1$, a class with a cycle makes $\mval$ infinite (proof of
 Proposition~\ref{prop:tests}), and Lemma~\ref{lem:balance} gives the rest.
 \end{proof}
 

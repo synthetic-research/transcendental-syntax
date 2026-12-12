@@ -2,253 +2,128 @@
 \section{Introduction}\label{sec:intro}
 % ===========================================================================
 
-\subsection{Execution and its counts}
+\subsection{The logical problem}
 
 Girard's transcendental syntax rebuilds logic from a model of computation in
 which programmes are lists of first-order literals \cite{Girard2017TS1,
 Girard2016TS2}, made precise by Eng and Seiller as stellar resolution
-\cite{EngSeiller2020,EngSeiller2022,Eng2023}. A programme is executed by
-joining literals with the same symbol and opposite signs, solving the
-equations between their arguments by unification, and keeping what is left.
-For instance,
+\cite{EngSeiller2020,EngSeiller2022,Eng2023}. A series of clauses is
+executed by linking literals with the same symbol and opposite signs,
+solving the equations between their arguments by unification, and keeping
+what is left. For instance,
 \[
   [\sy c^+(x), \sy d(x)] \quad\text{and}\quad [\sy c^-(\sy a)]
   \quad\text{execute on } \sy c \text{ to} \quad [\sy d(\sy a)]:
 \]
-the two literals on $\sy c$ are joined, the equation $x \eqd \sy a$ is
-solved, and the term $\sy d(x)$ remains, instantiated. In general an
-execution forms all the \emph{interactions} of the programme: copies of its
-clauses with some of their literals joined in pairs. Executing on a set of
-symbols $A$ under \emph{closure} keeps the interactions that are solvable,
-connected, and join every literal on $A$.
+the two literals on $\sy c$ are linked, the equation $x \eqd \sy a$ is
+solved, and the plain term $\sy d(x)$ remains, instantiated. Types are meant
+to emerge from this interaction. Two series are orthogonal when their
+execution passes a test, a type is a set of series equal to its
+biorthogonal, and the connectives of linear logic act on types. The logical
+question is adequacy: does the type of a formula contain exactly the series
+of its proofs?
 
-The first paper of this series \cite{CIL} asked what is lost when an
-execution is performed in two stages, first on $A$ and then on $B$, rather
-than on $A \cup B$ at once. Under closure, nothing is lost on sets of
-results \cite[Thm~4.1]{CIL}: with no condition when the whole programme is
-executed first on $A$, and under a condition on symbols when one part of it
-is executed first and the rest is added for the second stage. On counts, which
-record how many interactions produce each result, information is lost
-whenever an interaction has symmetries, and the remedy there is a rigidity
-hypothesis \cite[Thms~4.1(3), 4.2 and~6.11]{CIL}. The simplest witness
-\cite[Ex.~6.23]{CIL} uses the clauses
-\[
-  [\sy b^+, \sy b^-, \sy e^+], \qquad [\sy e^-, \sy a], \qquad
-  [\sy e^-, \sy d].
-\]
-On $\{\sy b, \sy e\}$, the result $[\sy a, \sy d]$ comes from one
-interaction: two copies of the first clause joined in a cycle on $\sy b$,
-one capped by $\sy a$ and the other by $\sy d$ on $\sy e$. Executing
-$\sy b$ first cuts the cycle into a clause $[\sy e^+, \sy e^+]$, and its two
-places can then be capped in two ways: two results, where there was one. The
-rotation of the cycle, which exchanges its two copies, was counted once and
-is now counted twice.
+We ask it of execution as the companion paper \compII{} defines it.
+Execution on a set of symbols keeps the connected, solvable interactions
+that link every literal on these symbols, and weights each with the inverse
+of the order of its automorphism group. The companion paper \compI{} studies
+what execution in stages keeps, and \compII{} the algebra of execution. This
+paper studies the logic that execution supports.
 
-\subsection{One formula}
+\subsection{Three constructions}
 
-Count each interaction with the weight $1/|\Aut\Gamma|$, the inverse of the
-order of its automorphism group. The rotated cycle above has weight $1/2$,
-and the two capped results have total weight $2 \times 1/2 = 1$: the counts
-agree. This paper shows that the agreement is general, and that the
-weighted execution has a closed form in an algebra in which every notion of
-the calculus is an operation.
-
-The algebra $\Alg$ has as basis the lists of terms and literals up to
-renaming of variables and permutation, which we call \emph{configurations};
-the product is concatenation with variables renamed apart
-(Section~\ref{sec:algebra}). A programme is an element $S$ of $\Alg$, with a
-variable $z$ that counts the uses of its clauses. Two operators act on it:
-\begin{leftdisplay}
-&\D_A && \text{removes one pair of literals on } A \text{ and applies
-  their principal}\\
-& && \text{unifier, summed over all such pairs (\emph{contraction});}\\
-&\cp_A && \text{keeps the configurations with no literal on } A
-  \ (\text{\emph{closure}}).
-\end{leftdisplay}
-The weighted execution of $S$ on $A$ is then
-\[
-  \Hid_A(S) = \log \E_A\bigl[e^S\bigr], \qquad
-  \E_A := \cp_A \, e^{\D_A}.
-\]
-Read from the inside: $e^S$ takes copies of clauses, $e^{\D_A}$ joins pairs
-of literals in every possible way, each set of pairs once, $\cp_A$ keeps the
-outcomes in which every literal on $A$ is joined, and the logarithm keeps the
-connected outcomes. That the logarithm does this is a theorem about
-interactions, not a property of configurations: the residual of a connected
-interaction need not be a connected configuration. The symmetry weights
-appear by themselves, as orbit--stabiliser quotients of the factorials of
-the two exponentials (Theorem~\ref{thm:correspondence}).
+At $z = 1$, with weights in $[0, \infty]$, interfaces of signed symbols and
+the series between them form a compact closed category $\Prog$, composed by
+execution, and executing a series is taking its trace
+(Section~\ref{sec:interfaces}). The tests of transcendental syntax are
+conditions on one number, the measurement (Section~\ref{sec:tests}), and
+they are focussed orthogonalities in Hyland and Schalk's sense
+(Section~\ref{sec:orthogonality}). Hyland and Schalk's framework of
+orthogonality categories offers several ways to build types over $\Prog$.
+We use three, each a $*$-autonomous category
+(Section~\ref{sec:types}): \emph{tight} types, whose points and tests are
+each the polar of the other; \emph{slack} types, whose points and tests need
+only be orthogonal; and slack types with \emph{closed sides}, whose points
+and tests are each closed under biorthogonality. They answer one question,
+which series are the points of a formula in every interpretation of its
+atoms, and they differ in what they close. Section~\ref{sec:proofs}
+compares what each recovers of the proofs of multiplicative linear logic.
 
 \subsection{Results}
 
 \begin{enumerate}
-\item \emph{Correspondence} (Theorem~\ref{thm:correspondence}).
-  $\Hid_A(S)$ is the sum, over the isomorphism classes $[\Gamma]$ of
-  connected, solvable interactions of $S$ that join every literal on $A$, of
-  $w(\Gamma) z^{\deg\Gamma} / |\Aut\Gamma|$ times the residual of $\Gamma$.
-  With unit weights and no symmetries, this is the first paper's execution
-  under closure, counted.
-\item \emph{Order two} (Section~\ref{sec:contraction}). $\D_A$ is a
-  differential operator of order two. Its bracket
-  $\fus{F}{G}_A = \D_A(FG) - \D_A(F)G - F\D_A(G)$ joins a configuration of
-  $F$ to one of $G$ along a pair: this is Robinson's binary resolution
-  \cite{Robinson1965}, which we call \emph{fusion}.
-\item \emph{Flow} (Theorem~\ref{thm:flow}). Execution can be run one pair
-  at a time: $W(\tau) = \log(e^{\tau\D_A} e^S)$ satisfies
-  \[
-    \partial_\tau W = \D_A W + \tfrac12 \fus{W}{W}_A,
-  \]
-  whose two terms are contraction inside a connected piece and fusion of two
-  pieces, and $\Hid_A(S) = \cp_A W(1)$.
-\item \emph{Staging} (Theorem~\ref{thm:tower}, Corollary~\ref{cor:staging}).
-  $\E_A$ is a conditional expectation onto the configurations without
-  literals on $A$, and its tower property gives
-  \[
-    \Hid_B \circ \Hid_A = \Hid_{A \cup B}, \qquad
-    \Hid_B(\Hid_A(S) + T) = \Hid_{A \cup B}(S + T)
-  \]
-  for $T$ without literals on $A$. No rigidity is assumed.
-\item \emph{The weights are forced} (Proposition~\ref{prop:forced}). Among
-  weights that depend only on the shape of an interaction and are $1$ on
-  interactions without symmetries, $1/|\Aut\Gamma|$ is the only one for which
-  listing a clause twice, with weights $a$ and $b$, is the same as listing it
-  once with weight $a + b$. Staging alone forces the same weights on the
-  cycles of the first paper's witness.
-\item \emph{Gaussian integrals and the geometry of interaction}
-  (Section~\ref{sec:goi}). Without variables, $\E_A$ is a formal Gaussian
-  expectation and the correspondence is Wick's theorem. For configurations of
-  two literals, which are the edges of a graph, the coefficient of the empty
-  configuration is $-\log\det(1 - M)$, the measurement of Girard's geometry
-  of interaction \cite{Girard2011GoI5} and of Seiller's interaction graphs
-  \cite{Seiller2012IGM}; the rest is their execution formula. Seiller's
-  associativity, up to merging parallel edges, and his trefoil property
-  follow from staging. Among
-  measurements that add a power series without constant term over the
-  primitive cycles, $-\log(1 - x)$ is, up to a constant factor, the only one
-  compatible with merging parallel edges.
-\item \emph{Tests} (Section~\ref{sec:tests}). The orthogonality tests of
-  stellar resolution, finiteness and uniqueness, are conditions on one
-  number, the interaction measurement $\aug(\Hid_A(S + T))$ at $z = 1$; so is
-  the orthogonality of interaction graphs.
-\item \emph{Types} (Section~\ref{sec:types}). At $z = 1$, with weights in
-  $[0, \infty]$, interfaces of signed symbols and the programmes between
-  them form a compact closed category, composed by hiding
-  (Theorem~\ref{thm:prog}). Its part with positive interfaces is traced,
-  executing a programme is its trace, and the whole category is
-  $\mathrm{Int}$ of that part (Proposition~\ref{prop:trace}). The tests
-  are focussed orthogonalities, and Hyland and Schalk's tight construction
-  gives $*$-autonomous categories of types (Theorem~\ref{thm:types}):
-  finiteness satisfies the mix rule and uniqueness does not, and neither is
-  compact closed (Proposition~\ref{prop:units}). Among linkings, these
-  types characterise the proofs of multiplicative linear logic with the mix
-  rule: for finiteness, for the geometry of interaction and for a focus
-  that sees only sets of clauses, the programme of a linking of a formula
-  is a point of the formula in every interpretation of its atoms exactly
-  when the linking is a net with the mix rule (Theorem~\ref{thm:linkings});
-  for uniqueness this fails (Proposition~\ref{prop:tight-proofs}(2)).
-  Among all programmes they do not characterise the proofs
-  (Propositions~\ref{prop:tight-proofs} and~\ref{prop:other-foci}), but
-  Hyland and Schalk's slack types do: for every focus that contains the
-  empty configuration, the programmes that are points of a formula without
-  units in every interpretation of its atoms are exactly those of its proof
-  nets (Theorem~\ref{thm:slack-proofs}).
-  There are no finite products; once idempotents are split, packing the
-  outputs of each clause into one literal gives a linear exponential
-  comonad, which lifts to the types for every focus
-  (Theorems~\ref{thm:exponential} and~\ref{thm:exponential-types}).
+\item \emph{Interfaces and wires.} $\Prog$ is compact closed
+  (Theorem~\ref{thm:prog}), its part with positive interfaces is traced,
+  executing a series is its trace, and $\Prog$ is $\mathrm{Int}$ of that
+  part (Proposition~\ref{prop:trace}). Its identities are wires because
+  execution links every literal on the interface. Under Eng and Seiller's
+  saturation, which we call structural maximality, inserting a wire can
+  turn two classes into none, so no category with these wires as identities
+  determines the number of classes (Proposition~\ref{prop:wires}).
+\item \emph{Measurement.} The tests of finiteness and of uniqueness are
+  conditions on the augmentation of one execution
+  (Proposition~\ref{prop:tests}), and they survive execution in stages
+  (Corollary~\ref{cor:tests-staging}). The values of the measurement on
+  finite series are described, and the tests are decidable on them
+  (Proposition~\ref{prop:values} and Corollary~\ref{cor:decide}).
+\item \emph{Types.} For every focus, the tight construction gives a
+  $*$-autonomous category of types (Theorem~\ref{thm:types}); for
+  finiteness it satisfies the mix rule, for uniqueness it has no map $\bot
+  \to 1$, and it is never compact closed (Proposition~\ref{prop:units}).
+  Slack types with closed sides form a $*$-autonomous category too
+  (Theorem~\ref{thm:closed-sides}).
+\item \emph{Linkings.} For finiteness, for the geometry of interaction and
+  for a focus that sees only sets of clauses, the series of a linking of a
+  formula is a point of the formula in every interpretation of its atoms by
+  types exactly when the linking is a net with the mix rule
+  (Theorem~\ref{thm:linkings}). For every focus contained in uniqueness this
+  fails, and for many foci some such series come from no linking
+  (Propositions~\ref{prop:tight-proofs} and~\ref{prop:other-foci}).
+\item \emph{Slack types and closed sides.} For every focus that contains
+  the empty configuration, the series that are points of a formula in every
+  interpretation by slack types are exactly the series of its proof nets
+  (Theorem~\ref{thm:slack-proofs}). For the focus of the empty
+  configuration alone, the same holds with closed sides
+  (Theorem~\ref{thm:closed-proofs}).
+\item \emph{Finite tests.} For uniqueness, at most $3n + 9$ tests and the
+  switching tests single out the series of the proof nets of a sequent with
+  $n$ atoms and $n$ duals among the points without plain terms
+  (Proposition~\ref{prop:finite-tests}), and types characterise the proofs
+  of the sequents $X_1^\perp, \dots, X_n^\perp, Y_1 \otimes \dots \otimes
+  Y_m$ among the series without plain terms
+  (Proposition~\ref{prop:tensors-of-atoms}).
+\item \emph{Exponentials.} $\Prog$ and its types have no finite products
+  (Proposition~\ref{prop:no-products}). Once idempotents are split, packing
+  the outputs of each clause into one literal gives a linear exponential
+  comonad (Theorem~\ref{thm:exponential}), which lifts to the types for
+  every focus (Theorem~\ref{thm:exponential-types}).
+\item \emph{The sources.} Several of Eng and Seiller's typing statements
+  fail as printed: their completeness theorem for multiplicative linear
+  logic with the mix rule, and lemmas on which it rests
+  (Appendix~\ref{app:typing}).
 \end{enumerate}
-
-\subsection{Names}
-
-The algebra suggests names for what it does, and we use them throughout; the
-older names of the first paper and of the sources appear only in
-Table~\ref{tab:names} and in quotations. Two of the new names collide with
-older uses. \emph{Contraction}, as in tensor calculus and in Wick's theorem,
-removes a pair; it is not the structural rule of linear logic. And where
-Eng's thesis calls the step that removes a link of a diagram a contraction,
-and the operation that joins two stars a fusion \cite{Eng2023}, we call
-every removal of a pair a contraction, and its case that joins two
-configurations a fusion, which is what Eng and Seiller's fusion does
-\cite[Def.~2.22]{EngSeiller2022}.
-
-\begin{table}[tbp]
-\centering
-\small
-\begin{tabular}{@{}L{0.30\textwidth}L{0.27\textwidth}L{0.33\textwidth}@{}}
-\toprule
-This paper & First paper \cite{CIL} & Eng and Seiller \cite{EngSeiller2022} \\
-\midrule
-configuration: a list up to renaming and permutation & clause, up to
-  variants & star \\
-programme: an element of $z\series{\Alg}$ & programme: a family of
-  clauses & constellation \\
-symbol of a literal & symbol & colour, without its polarity \\
-literal $f^s(t)$ & literal & coloured ray \\
-pair, matching & link, links & edges of a diagram \\
-interaction & interaction & diagram \\
-residual $\ctr{C}{M}$, $\res(\Gamma)$ & resolvent & actualisation \\
-closed on $A$ & complete for closure & --- \\
-contraction $\D_A$ & --- & fusion is ``an edge contraction''
-  \cite[p.~14]{EngSeiller2022} \\
-fusion $\fus{F}{G}_A$ & --- & fusion \cite[Def.~2.22]{EngSeiller2022} \\
-hiding $\Hid_A$; weighted execution $\Ex_A$ & execution
-  $\langle P \rangle^{\mathrm{cl}}_A$; hiding & execution \\
-type $(R, U, X)$ (Section~\ref{sec:types}) & --- & behaviour
-  \cite[Def.~5.11]{EngSeiller2022} \\
-\bottomrule
-\end{tabular}
-\caption{Names in this paper, in the first paper, and in Eng and Seiller's
-paper. Closure is the saturation of Maestracci's thesis
-\cite{Maestracci2025}; Eng and Seiller's saturation is the first paper's
-structural maximality \cite[Fact~2.9]{CIL}.}
-\label{tab:names}
-\end{table}
 
 \subsection{Status and plan}
 
-Every theorem, proposition, lemma and corollary is proved in the paper.
-Theorem~\ref{thm:types} also rests on Hyland and Schalk's tight
-construction \cite{HylandSchalk2003}, and Theorem~\ref{thm:slack-proofs}
-on their slack construction \cite[Props~4.17 and~5.3]{HylandSchalk2003}
-and on Danos and Regnier's theorem that proof nets come from proofs
-\cite{DanosRegnier1989}; Theorem~\ref{thm:linkings} rests on Fleury and
-Retor\'e's theorem for the mix rule \cite{FleuryRetore1994},
-Theorem~\ref{thm:exponential} on Kelly's doctrinal adjunction
-\cite{Kelly1974} and on lemmas of Benton \cite[Lemmas~2 to~7 and
-Cor.~8]{Benton1994}, and Proposition~\ref{prop:values} on Tarski's decision
-method \cite{Tarski1951} and the Hermite--Lindemann theorem
-\cite{Lindemann1882}. The algebra, the correspondence and staging are proved
-in Lean, in a package of the library that accompanies the first paper
-\cite{TSRepo}: Fact~\ref{fact:tidy}, Lemmas~\ref{lem:stages}
-and~\ref{lem:separate}, Propositions~\ref{prop:closure}, \ref{prop:laws}
-(apart from the fusion bracket in~(3)), \ref{prop:matching}
-and~\ref{prop:expectation}, Theorems~\ref{thm:tower},
-\ref{thm:correspondence} and~\ref{thm:weighted-staging},
-Corollaries~\ref{cor:staging}, \ref{cor:independent},
-\ref{cor:presentation} and~\ref{cor:staging-sets}, Lemmas~\ref{lem:copies}
-and~\ref{lem:orbits} in a form indexed by sequences of indices,
-Lemma~\ref{lem:components}(1) and Lemma~\ref{lem:free-action}, with the
-definitions they use. The package also proves the paragraph after
-Definition~\ref{def:interaction}: its interactions are those of the first
-paper, and the weighted execution is a sum over the classes of the first
-paper's execution under closure. Staged unification
-(Fact~\ref{fact:staged}) is a result of the library itself. The other proofs
-are by hand. A reference
-implementation in Python computes both sides of the main identities on
-examples and on random programmes (Appendix~\ref{app:checks}).
+Every theorem, proposition, lemma and corollary is proved in the paper,
+from the definitions of Subsection~\ref{sec:calculus} and four results of
+\compII, which that subsection states. The proofs also use Hyland and
+Schalk's constructions \cite{HylandSchalk2003}, Danos and Regnier's theorem
+\cite{DanosRegnier1989}, Fleury and Retor\'e's theorem
+\cite{FleuryRetore1994}, Kelly's doctrinal adjunction \cite{Kelly1974}, a
+lemma of Benton \cite{Benton1994}, Tarski's decision method
+\cite{Tarski1951} and the Hermite--Lindemann theorem \cite{Lindemann1882}.
+Fact~\ref{fact:tidy} and Lemma~\ref{lem:free-action} are also proved in
+Lean, and a reference implementation in Python checks the category and two
+examples on random and exhaustive inputs (Appendix~\ref{app:checks}).
 
-Section~\ref{sec:configurations} introduces configurations and contraction
-along a matching, and Section~\ref{sec:algebra} the algebra.
-Section~\ref{sec:contraction} studies the contraction operator and fusion,
-and Section~\ref{sec:execution} defines the expectation, hiding and the
-flow, and proves staging. Section~\ref{sec:correspondence} proves the
-correspondence with stellar resolution and reads it in terms of groupoids,
-and Section~\ref{sec:staging} reads staging there and shows that the weights
-are forced. Section~\ref{sec:goi} treats the ground case and the geometry of
-interaction, Section~\ref{sec:tests} the tests,
-Section~\ref{sec:types} the category of programmes, its types and the
-proofs of multiplicative linear logic, and
-Section~\ref{sec:comparison} compares with the first paper and shows that
-under structural maximality wires are not identities.
-Section~\ref{sec:related} discusses related work, and
-Section~\ref{sec:conclusion} concludes.
+Section~\ref{sec:interfaces} restates the calculus and builds $\Prog$.
+Section~\ref{sec:tests} studies the measurement and the tests,
+Section~\ref{sec:orthogonality} the foci, and Section~\ref{sec:types} the
+three constructions. Section~\ref{sec:proofs} compares what they recover of
+the proofs, Section~\ref{sec:finite-tests} studies finite tests, and
+Section~\ref{sec:exponentials} the exponential.
+Section~\ref{sec:limitations} discusses limitations, related work and open
+problems. Appendix~\ref{app:typing} reads Eng and Seiller's typing
+statements in our calculus, and Appendix~\ref{app:checks} describes the
+computed checks.

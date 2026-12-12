@@ -1,0 +1,1092 @@
+% ===========================================================================
+\section{Proofs as uniform points}\label{sec:proofs}
+% ===========================================================================
+
+A proof of a formula should give a point of its type in every
+interpretation of the atoms. This section asks the converse for each
+construction of Section~\ref{sec:types}: is every series that is a point of
+a formula in every interpretation the series of a proof?
+Subsection~\ref{sec:nets} fixes formulas, uniform points and proof nets.
+With types, the answer depends on the focus. Among linkings, types single
+out the nets with the mix rule for $\mathcal{F}_{\mathrm{fin}}$, for
+$\mathcal{F}_{\mathrm{GoI}}$ and for a focus $\mathcal{F}_{\mathrm{set}}$
+(Theorem~\ref{thm:linkings}, Subsection~\ref{sec:linkings}). Beyond
+linkings, many foci have uniform points that are not series of linkings,
+and for every focus contained in $\mathcal{F}_1$ every series on the
+interface of some formula is a uniform point
+(Subsection~\ref{sec:beyond-linkings}). With slack types, the uniform
+points are exactly the series of proof nets, for every focus that contains
+$[\,]$ (Theorem~\ref{thm:slack-proofs}, Subsection~\ref{sec:slack-proofs});
+with slack types with closed sides, the same holds for the focus $\{[\,]\}$
+(Theorem~\ref{thm:closed-proofs}, Subsection~\ref{sec:closed-proofs}).
+Subsection~\ref{sec:recovers} compares the three constructions.
+
+\subsection{Formulas, uniform points and proof nets}\label{sec:nets}
+
+In this section a \emph{formula} is built from atoms $X, Y, \dots$ and
+their duals $X^\perp, Y^\perp, \dots$ with $\otimes$ and $\parr$, without
+units. Duals of formulas are given by the De Morgan laws, and a sequent is
+the $\parr$ of its formulas. The \emph{leaves} of a formula $F$ are the
+occurrences of atoms and duals in it, and its interface has a symbol $\sy
+a_i$ for each leaf $i$, with the sign $+$ if the leaf is an atom and $-$ if
+it is a dual.
+
+\begin{definition}[Uniform points]\label{def:uniform}
+Fix a focus and one of the three constructions of Section~\ref{sec:types}:
+types, slack types, or slack types with closed sides, whose connectives are
+then $\mathbin{\hat{\otimes}}$ and $\mathbin{\hat{\parr}}$. An
+\emph{interpretation} assigns to each atom $X$ an object of this
+construction on the interface $\{\sy a\}$ with the sign $+$. A leaf $X$
+then stands for this object and a leaf $X^\perp$ for its dual, with $\sy a$
+relabelled to the symbol of the leaf, and $F$ stands for the object that
+the connectives build from its leaves. A \emph{uniform point} of $F$ is a
+series that is a point of $F$ in every interpretation.
+\end{definition}
+
+\begin{definition}[Proof nets]\label{def:nets}
+A \emph{linking} of $F$ is a partition of its leaves into pairs, each of a
+leaf $X$ and a leaf $X^\perp$ for some atom $X$. Its series is the sum of
+the wires $[\sy a_i^+(y), \sy a_j^-(y)]$ of its pairs. A \emph{switching} of
+$F$ chooses a side of each $\parr$, and divides the leaves into
+\emph{blocks}, one of which is the \emph{root block}:
+\begin{itemize}
+\item a leaf is a block, its root block;
+\item the blocks of $G \parr H$ are those of $G$ and those of $H$, and its
+  root block is the root block of the chosen side;
+\item the blocks of $G \otimes H$ are those of $G$ and those of $H$, except
+  that the two root blocks are merged into one, its root block.
+\end{itemize}
+A linking is a \emph{proof net} when, for every switching, its pairs, as
+edges between blocks, form a tree.
+\end{definition}
+
+By Danos and Regnier's theorem \cite{DanosRegnier1989}, the proof nets of
+$F$ are the linkings given by the axioms of its proofs. For a series $S$ at
+$1$, $\mathrm{lf}(S)$ is the sum of its clauses without literals, with
+their weights.
+
+A linking is a \emph{mix net} when, for every switching, its pairs, as
+edges between blocks, form a forest: a graph without cycles, in which a
+pair between two leaves of one block is a cycle, and so are two pairs
+between the same two blocks. Every proof net is a mix net. The \emph{mix
+rule} derives $\Gamma, \Delta$ from $\Gamma$ and from $\Delta$, and by
+Fleury and Retor\'e's theorem \cite{FleuryRetore1994}, the mix nets of $F$
+are the linkings given by the axioms of its proofs with the mix rule.
+Besides the foci of Definition~\ref{def:focus}, we use the focus
+\[
+  \mathcal{F}_{\mathrm{set}} := \{c \, [\,] : 0 < c \le \infty\}
+\]
+of the scalars whose only configuration is $[\,]$. By
+Lemma~\ref{lem:at-one}(1), a configuration has a nonzero coefficient in $x
+\circ u$ exactly when it is the residual of an accepted interaction of
+clauses with nonzero weights. So orthogonality for
+$\mathcal{F}_{\mathrm{set}}$ depends only on the sets of the clauses of $u$
+and of $x$ that have nonzero weights.
+
+\subsection{Linkings}\label{sec:linkings}
+
+\begin{theorem}[Linkings]\label{thm:linkings}
+Let $\mathcal{F}$ be $\mathcal{F}_{\mathrm{fin}}$,
+$\mathcal{F}_{\mathrm{GoI}}$ or $\mathcal{F}_{\mathrm{set}}$. With the types
+of Theorem~\ref{thm:types}, the series of a linking of a formula is a
+uniform point exactly when the linking is a mix net.
+\end{theorem}
+% status: by hand, proof in the paper
+
+For every focus contained in $\mathcal{F}_1$, the theorem fails even for
+linkings: by Proposition~\ref{prop:tight-proofs}(2) below, the series of
+every linking of $D^\perp \parr D$ is a uniform point, for a formula $D$
+given there. This includes the linkings that pair the leaves $X$ and
+$X^\perp$ of $D$, which lie in one block of every switching.
+
+\begin{proof}
+Fix an interpretation. For a subformula $G$ of the formula $F$, let $U(G)$
+and $X(G)$ be the points and the tests of the type that $G$ stands for, and
+$L(G)$ the set of the symbols of its leaves; for a leaf $r$, $L(r) = \{\sy
+a_r\}$. By
+Theorem~\ref{thm:types}, the points of $G \parr H$ are $(X(G) +
+X(H))^\circ$, its tests contain $X(G) + X(H)$, and the tests of $G \otimes H$
+are $(U(G) + U(H))^\circ$. Each of the three foci has $\mathcal{F} +
+\mathcal{F} \subseteq \mathcal{F}$.
+
+\emph{Mix nets are uniform points.} By Fleury and Retor\'e's theorem, it
+suffices to show the following, by induction on a proof without cut of a
+sequent $\Gamma$ with the mix rule: the sum of the wires of its axioms is a
+point of the $\parr$ of $\Gamma$ in every interpretation. We write $\Gamma$
+for this $\parr$ too; its brackets and its order do not matter, up to
+relabelling (Theorem~\ref{thm:types}).
+\begin{itemize}
+\item \emph{Axiom.} The wire of an axiom $X^\perp, X$ is $\mathrm{id}_{\{\sy
+  a\}}$, relabelled. It is a map $A \to A$ for every type $A$, hence a point
+  of $A^\perp \parr A$.
+\item \emph{Rule $\parr$.} It changes neither the series nor the type.
+\item \emph{Mix rule.} Let it derive $\Gamma, \Delta$ from proofs of
+  $\Gamma$ and $\Delta$ with the series $p$ and $q$. For $x \in
+  X(\Gamma)$ and $y \in X(\Delta)$, Lemma~\ref{lem:at-one}(3) gives $(x + y)
+  \circ (p + q) = x \circ p + y \circ q$, which lies in $\mathcal{F} +
+  \mathcal{F} \subseteq \mathcal{F}$. So $p + q$ is a point of $\Gamma
+  \parr \Delta$.
+\item \emph{Rule $\otimes$.} Let it derive $\Gamma, \Delta, G \otimes H$
+  from proofs of $\Gamma, G$ and $\Delta, H$ with the series $p$ and $q$;
+  if $\Gamma$ or $\Delta$ is empty, we omit it below. For $x \in X(\Gamma)$,
+  $y \in X(\Delta)$ and $z \in X(G \otimes H)$, Lemma~\ref{lem:at-one}(2)
+  and~(3) give
+  \[
+    (x + y + z) \circ (p + q) = z \circ (p_x + q_y), \qquad p_x :=
+    (p + x)_{L(\Gamma)}, \quad q_y := (q + y)_{L(\Delta)}.
+  \]
+  For $x' \in X(G)$, Lemma~\ref{lem:at-one}(2) gives $x' \circ p_x = (x + x')
+  \circ p \in \mathcal{F}$, so $p_x \in U(G)$; likewise $q_y \in U(H)$. So
+  this scalar lies in $\mathcal{F}$. By Lemma~\ref{lem:stable}, the points
+  of $\Gamma \parr \Delta \parr (G \otimes H)$ are $(X(\Gamma) + X(\Delta) +
+  X(G \otimes H))^\circ$, so $p + q$ is one of them.
+\end{itemize}
+
+\emph{Uniform linkings are mix nets.} Let $u$ be the series of a linking
+that is not a mix net. Some switching then has a cycle through distinct
+blocks $K_1, \dots, K_k$, with $k \ge 1$, made of distinct pairs $w_1, \dots,
+w_k$, where $w_i$ joins a leaf $o_i$ of $K_i$ to a leaf $\iota_{i+1}$ of
+$K_{i+1}$, with indices modulo $k$. A leaf lies in one pair, so $\iota_i \ne
+o_i$. Leaves of one block are merged by tensor products, so the lowest
+common ancestor $n_i$ of $\iota_i$ and $o_i$ in $F$ is a $\otimes$. Choose
+distinct closed terms $v_1, \dots, v_k$, and call $\iota_{i+1}$ the
+\emph{trap} of $v_i$. For an atom $X$, let $V^+(X)$ be the set of the $v_i$
+whose trap is a leaf $X$, and $V^-(X)$ the set of those whose trap is a leaf
+$X^\perp$. For a leaf $\ell$ of $X$, let $V(\ell) := V^+(X)$ if $\ell$ is $X$,
+and $V(\ell) := V^-(X)$ if $\ell$ is $X^\perp$. A clause on one symbol is
+\emph{closable} at a closed term $v$ when one substitution maps the argument
+of each of its literals to $v$.
+
+Interpret each atom $X$ by the type $(\{\sy a\}, H(X)^\circ,
+H(X)^{\circ\circ})$, where
+\begin{leftdisplay}
+&H(X) := \{0\} \cup \{\infty \cdot [\sy a^-(v)] : v \in V^+(X)\}
+  &&\text{for } \mathcal{F}_{\mathrm{fin}},\\
+&H(X) := \{[\,]\} \cup \{[\,] + \infty \cdot [\sy a^-(v)] : v \in V^+(X)\}
+  &&\text{for } \mathcal{F}_{\mathrm{GoI}},\\
+&H(X) := \{[\,]\} \cup \{[\,] + [\sy a^-(v), t] : v \in V^+(X)\}
+  &&\text{for } \mathcal{F}_{\mathrm{set}},
+\end{leftdisplay}
+with a closed term $t$, a plain term of the clause $[\sy a^-(v), t]$. We
+show:
+\begin{itemize}
+\item[(T)] Let $\ell$ be a leaf and $p$ a point of $\ell$. The scalar
+  $\mathrm{lf}(p)$ has a finite augmentation for
+  $\mathcal{F}_{\mathrm{fin}}$, a finite coefficient of $[\,]$ for
+  $\mathcal{F}_{\mathrm{GoI}}$, and no configuration other than $[\,]$ for
+  $\mathcal{F}_{\mathrm{set}}$. No clause of $p$ with literals is closable
+  at a term of $V(\ell)$; for $\mathcal{F}_{\mathrm{GoI}}$, no such clause
+  without plain terms.
+\end{itemize}
+Let $p$ be a series on one symbol, and $h$ a clause on it with one
+literal, whose argument is a closed term $v$. No two instances of clauses of
+$p$ can be linked, and an instance of $h$ has one literal. So, in a
+connected, complete interaction of $p$ with $h$, an instance of a clause $C$
+of $p$ with literals has an instance of $h$ linked to each of its literals.
+The interaction is solvable exactly when $C$ is closable at $v$, and then
+its residual contains the plain terms of $C$ and those of the instances of
+$h$.
+
+Let $\ell$ be a leaf $X$, so that the points of $\ell$ are those of
+$H(X)^\circ$, relabelled. Against $p \in H(X)^\circ$, the generator $0$, or
+$[\,]$, gives $\mathrm{lf}(p)$, or $[\,] + \mathrm{lf}(p)$. This proves the
+first part of~(T). By the computation above, a clause of $p$ with literals
+that is closable at some $v \in V^+(X)$ makes the generator for $v$ meet $p$
+outside the focus:
+\begin{itemize}
+\item for $\mathcal{F}_{\mathrm{fin}}$, through an interaction of the
+  weight $\infty$;
+\item for $\mathcal{F}_{\mathrm{GoI}}$, through one of the weight $\infty$
+  with the residual $[\,]$, if the clause has no plain term;
+\item for $\mathcal{F}_{\mathrm{set}}$, through a residual that contains
+  $t$.
+\end{itemize}
+Now let $\ell$ be a leaf $X^\perp$, so that the points of $\ell$ are the
+elements of $H(X)^{\circ\circ}$, relabelled. Two different closed terms do
+not unify, and $V^+(X)$ and $V^-(X)$ are disjoint, so the following lie in
+$H(X)^\circ$: the series $0$ for $\mathcal{F}_{\mathrm{fin}}$, and $[\,]$
+for the other two foci; and, for $w \in V^-(X)$, the series $\infty \cdot
+[\sy a^+(w)]$, $[\,] + \infty \cdot [\sy a^+(w)]$ or $[\,] + [\sy a^+(w),
+t]$. The same argument, with the signs exchanged, proves~(T).
+
+Let $\delta_i$ be the clause with a literal at $\iota_i$ with the argument
+$v_{i-1}$ and a literal at $o_i$ with the argument $v_i$, both with the signs
+opposite to those of the leaves, and, for $\mathcal{F}_{\mathrm{set}}$, the
+plain term $t$. Let $T$ be the sum of the clauses $\delta_i$. For
+$\mathcal{F}_{\mathrm{GoI}}$ and $\mathcal{F}_{\mathrm{set}}$, it also has
+one clause $[\,]$ for each $i$, and one for each leaf outside the pairs
+$w_1, \dots, w_k$. We assign $\delta_i$, with its clause $[\,]$, to the node
+$n_i$, and the clause $[\,]$ of a leaf to that leaf. For a subformula $G$,
+$T(G)$ is the sum of the clauses assigned to the nodes of $G$. We say that
+$\delta_i$ \emph{straddles} $G$ when exactly one of $\iota_i$ and $o_i$ is a
+leaf of $G$.
+
+At most one $\delta_i$ straddles a subformula $G$. Indeed, the blocks of the
+switching that meet $G$ are blocks of $G$, except that the root block of
+$G$ may be merged with leaves outside $G$. So, if $\delta_i$ straddles $G$,
+then $K_i$, which contains $\iota_i$ and $o_i$, contains the root block of
+$G$; and the blocks $K_i$ are distinct. For the same reason, no $\delta_j$
+straddles $n_i$, whose root block is contained in $K_i$. If $\delta_i$
+straddles a premise of a node $G \ne n_i$, then it straddles $G$. We show,
+by induction on a subformula $G$:
+\begin{itemize}
+\item[(N)] if no $\delta_i$ straddles $G$, then $T(G) \in X(G)$;
+\item[(O)] if $\delta_i$ straddles $G$, with its leaf $r$ in $G$, then $T(G)
+  + x \in X(G)$ for every test $x$ of $r$.
+\end{itemize}
+
+\emph{A leaf.} If some $\delta_i$ straddles it, then $T(G) = 0$, and~(O) is
+clear. Otherwise the leaf lies in no $w_i$, and $T(G)$ is $0$ for
+$\mathcal{F}_{\mathrm{fin}}$ and $[\,]$ for the other two foci. This is a
+test of every leaf, by the generators above.
+
+\emph{A node $G = G_1 \parr G_2$.} It is no $n_i$, so $T(G) = T(G_1) +
+T(G_2)$, and a $\delta_i$ that straddles $G_1$ or $G_2$ straddles $G$. So,
+in~(N), both premises satisfy~(N), and $T(G) \in X(G_1) + X(G_2) \subseteq
+X(G)$. In~(O), with $r$ in $G_1$, say, $G_1$ satisfies~(O) and $G_2$
+satisfies~(N), and $T(G) + x = (T(G_1) + x) + T(G_2)$ lies in $X(G_1) +
+X(G_2)$ too.
+
+\emph{A node $G = G_1 \otimes G_2$ that is no $n_i$.} The premises satisfy
+(N) and~(O) as for $\parr$, with $r$ in $G_1$ in~(O). Let $u_1 \in U(G_1)$
+and $u_2 \in U(G_2)$. By Lemma~\ref{lem:at-one}(3), in~(N), $T(G) \circ
+(u_1 + u_2) = T(G_1) \circ u_1 + T(G_2) \circ u_2 \in \mathcal{F}$. In~(O),
+$(T(G) + x) \circ (u_1 + u_2) = (T(G_1) + x) \circ u_1 + T(G_2) \circ u_2
+\in \mathcal{F}$.
+
+\emph{A node $G = n_i = G_1 \otimes G_2$, with $\iota_i$ in $G_1$, say.} No
+$\delta_j$ straddles $G$, and $\delta_i$ is the only one that straddles
+$G_1$ or $G_2$. Let $u_1 \in U(G_1)$ and $u_2 \in U(G_2)$. By
+Lemma~\ref{lem:at-one}(2) and~(3),
+\[
+  T(G) \circ (u_1 + u_2) = (p_1 + p_2 + \delta_i)_{L(\iota_i) \cup L(o_i)}
+  \;(+ [\,]),
+\]
+where $p_1 := (u_1 + T(G_1))_{L(G_1) \setminus L(\iota_i)}$ and $p_2 :=
+(u_2 + T(G_2))_{L(G_2) \setminus L(o_i)}$. For a test $x$ of $\iota_i$,
+Lemma~\ref{lem:at-one}(2) gives $x \circ p_1 = (T(G_1) + x) \circ u_1$,
+which lies in $\mathcal{F}$ by~(O) for $G_1$. So $p_1$ is a point of
+$\iota_i$, and likewise $p_2$ is a point of $o_i$.
+
+The literal of $\delta_i$ at $\iota_i$ has the argument $v_{i-1}$, whose
+trap is $\iota_i$, so $v_{i-1} \in V(\iota_i)$. Take a connected, complete
+interaction of $p_1 + p_2 + \delta_i$ that contains an instance of
+$\delta_i$. Its literal at $\iota_i$ is linked to a literal of an instance
+of a clause $C$ of $p_1$. Every literal of $C$ is linked to the literal at
+$\iota_i$ of an instance of $\delta_i$. So the interaction is solvable only
+if $C$ is closable at $v_{i-1}$, and its residual then contains the plain
+terms of $C$.
+
+By~(T), $p_1$ has no such clause with a nonzero weight, except, for
+$\mathcal{F}_{\mathrm{GoI}}$, clauses with plain terms, whose interactions
+have residuals other than $[\,]$. An interaction without $\delta_i$ is a
+clause without literals. So the scalar above
+\begin{itemize}
+\item is $\mathrm{lf}(p_1) + \mathrm{lf}(p_2)$, of finite augmentation, for
+  $\mathcal{F}_{\mathrm{fin}}$;
+\item has the coefficient $p_1([\,]) + p_2([\,]) + 1 \in \,]0, \infty[$ of
+  $[\,]$, for $\mathcal{F}_{\mathrm{GoI}}$;
+\item is $\mathrm{lf}(p_1) + \mathrm{lf}(p_2) + [\,]$, whose only
+  configuration is $[\,]$, for $\mathcal{F}_{\mathrm{set}}$.
+\end{itemize}
+In each case it lies in $\mathcal{F}$, so $T(G) \in X(G)$, which is~(N)
+for~$G$.
+
+\emph{The refutation.} No $\delta_i$ straddles $F$, so $T$ is a test of $F$,
+by~(N). The literals of $T$ lie at the leaves of $w_1, \dots, w_k$, so a
+complete interaction of $u + T$ contains no other wire. At $o_i$ and at
+$\iota_{i+1}$, an instance of $w_i$ can only be linked to instances of
+$\delta_i$ and of $\delta_{i+1}$. For each $m \ge 1$, link $m$ copies of
+$\delta_1, w_1, \delta_2, \dots, \delta_k, w_k$, in this order, around a
+cycle. This is a connected, complete interaction. Its equations set the
+variable of each instance of $w_i$ to $v_i$, so it is solvable. It has
+\begin{itemize}
+\item the weight $1$;
+\item at most $m$ automorphisms (Lemma~\ref{lem:free-action});
+\item the residual $[\,]$, or, for $\mathcal{F}_{\mathrm{set}}$, the
+  configuration of $mk$ copies of $t$.
+\end{itemize}
+For $\mathcal{F}_{\mathrm{fin}}$ and $\mathcal{F}_{\mathrm{GoI}}$, the
+coefficient of $[\,]$ in $T \circ u$ is therefore at least $\sum_{m \ge 1}
+1/m = \infty$. For $\mathcal{F}_{\mathrm{set}}$, $T \circ u$ has the
+configuration $[t, \dots, t]$. In each case $T \circ u \notin \mathcal{F}$,
+so $u$ is not a point of $F$ in this interpretation.
+\end{proof}
+
+Giving each pair of the cycle its own term lets the traps of two pairs of
+one atom lie at leaves of opposite signs. This happens, for instance, in the
+linking of $(X \otimes X) \parr (X^\perp \otimes X^\perp)$ that pairs
+the first $X$ with the first $X^\perp$. The traps use infinite weights for
+$\mathcal{F}_{\mathrm{fin}}$ and $\mathcal{F}_{\mathrm{GoI}}$, and a plain
+term for $\mathcal{F}_{\mathrm{set}}$.
+
+\subsection{Uniform points beyond linkings}\label{sec:beyond-linkings}
+
+Theorem~\ref{thm:linkings} is about linkings. With types, other series can
+be uniform points, and for some foci every series on the interface of a
+formula is one.
+
+\begin{proposition}[Types do not characterise the
+proofs]\label{prop:tight-proofs}
+With the types of Theorem~\ref{thm:types}, a uniform point need not be the
+series of a proof net.
+\begin{enumerate}
+\item For $\mathcal{F}_{\mathrm{fin}}$ and $\mathcal{F}_{\mathrm{GoI}}$, the
+  wire of $X^\perp \parr X$ plus the clause $[\,]$ is a uniform point.
+\item For every focus contained in $\mathcal{F}_1$, such as
+  $\mathcal{F}_1$ and $\{[\,]\}$, every series on the interface of
+  $D^\perp \parr D$ is a uniform point, where $D := (X \otimes X^\perp)
+  \otimes (Y \otimes Y^\perp)$.
+\end{enumerate}
+\end{proposition}
+% status: by hand, proof in the paper
+
+\begin{proof}
+The points of $A^\perp \parr A$ are the maps $A \to A$. (1) Let $A$ be a
+type on $R$. For a point $u$ and a test $x$ of $A$, the clause $[\,]$ has
+nothing to link, so $x \circ (\mathrm{id}_R + [\,]) \circ u = x \circ u +
+[\,]$, which lies in the focus because $x \circ u$ does. So $\mathrm{id}_R +
+[\,]$ is a map $A \to A$.
+
+(2) Let $\mathcal{F} \subseteq \mathcal{F}_1$ be the focus, and $s(S) :=
+\aug(\mathrm{lf}(S))$ for a series $S$. Execution
+keeps these clauses, so $s(g \circ f) \ge s(f) + s(g)$. Let $A$ be a type
+with a point $u$ and a test $x$, and $f$ a map $A \to A$. Then $1 =
+\aug(x \circ f^n \circ u) \ge n \, s(f)$ for every $n$, so $s(f) = 0$. Now
+the tests of $A \otimes A^\perp$ are the maps $A \to A$, up to relabelling.
+Such a test $f$ meets a scalar $c \in \mathcal{F}$, which has no literals,
+in $c$ and in its own clauses without literals, since no two of its clauses
+can be linked; this is $c$, since $s(f) = 0$. So every scalar of
+$\mathcal{F}$ is a point of $A \otimes A^\perp$.
+
+Let $A$ and $B$ interpret $X$ and $Y$. If both have a point and a test, then
+$\mathcal{F}$ is not empty, and for $c \in \mathcal{F}$, $c + c$ is a point
+of $D$, which every test meets in a scalar of augmentation at least $2$; so
+$D$ has no test. Otherwise $A \otimes A^\perp$, say,
+has a factor without points. So every series on its dual interface is a
+test, and no series meets both the tests $0$ and $[\,]$ in scalars of
+augmentation $1$; so $A \otimes A^\perp$ has no point, and neither has $D$,
+for the same reason. In both cases every series on the interface is a map
+$D \to D$.
+\end{proof}
+
+Proposition~\ref{prop:tight-proofs} extends to many other foci; parts~(1)
+and~(3) below extend its two parts.
+
+\begin{proposition}[Other foci]\label{prop:other-foci}
+Let $\mathcal{F}$ be a focus. With the types of Theorem~\ref{thm:types}, a
+uniform point need not be the series of a proof net in each of the
+following cases.
+\begin{enumerate}
+\item Some scalar $c \ne 0$ has $c + \mathcal{F} \subseteq \mathcal{F}$.
+  Then $S + c$ is a uniform point of a formula whenever $S$ is one; for
+  instance, the wire of $X^\perp \parr X$ plus $c$.
+\item $\mathcal{F}$ is closed under lowering coefficients: $s' \in
+  \mathcal{F}$ whenever $s \in \mathcal{F}$ and $s'(C) \le s(C)$ for every
+  configuration $C$, as for $\mathcal{F}_{\mathrm{fin}}$ and $\{0\}$. Then
+  $0$ is a uniform point of every formula that has one, for instance of
+  $X^\perp \parr X$.
+\item $\mathcal{F}$ has a scalar other than $0$, and $M_C := \sup_{s \in
+  \mathcal{F}} s(C)$ is finite for each configuration $C$ without literals.
+  Then every series on the interface of $D^\perp \parr D$ is a uniform
+  point, with $D$ as in Proposition~\ref{prop:tight-proofs}(2).
+\end{enumerate}
+\end{proposition}
+% status: by hand, proof in the paper
+
+\begin{proof}
+Two facts from the proof of Proposition~\ref{prop:tight-proofs} serve
+throughout. Execution keeps the clauses without literals, with their weights,
+so the coefficient of such a clause $C$ in $g \circ f$ is at least $f(C) +
+g(C)$. And a series that lies on an interface has one sign on each
+symbol, so none of its literals can be linked: a test $x$ meets a scalar $c$
+in $c + \mathrm{lf}(x)$.
+The wire of $X^\perp \parr X$ is $\mathrm{id}_{\{\sy a\}}$, relabelled, a
+map $A \to A$ for every type $A$ on $\{\sy a\}$; so it is a uniform point,
+and the series of the only proof net of $X^\perp \parr X$.
+
+(1) Let $S$ be a point of a type $(R, V, Y)$. For $y \in Y$,
+Lemma~\ref{lem:at-one}(2) gives $y \circ (S + c) = y \circ S + c$, since $c$
+has no literal, and $y \circ S + c \in c + \mathcal{F} \subseteq
+\mathcal{F}$. So $S + c \in Y^\circ = V$. The wire plus $c$ is not the wire.
+
+(2) Let $(R, U, X)$ be a type with a point $u$. For $x \in X$, the
+coefficients of $x \circ 0 = \mathrm{lf}(x)$ are at most those of $x \circ u$, by the
+first fact, and $x \circ u \in \mathcal{F}$; so $x \circ 0 \in \mathcal{F}$.
+Hence $0 \in X^\circ = U$: $0$ is a point of every type that has one. And
+$0$ is not the wire.
+
+(3) We follow the proof of Proposition~\ref{prop:tight-proofs}(2), which
+uses $\mathcal{F} \subseteq \mathcal{F}_1$ in three places. First, let $A$
+be a type with a point $u$ and a test $x$, and $f$ a map $A \to A$. For a
+configuration $C$ without literals, the coefficient of $C$ in $x \circ f^n
+\circ u$ is at least $n f(C)$, by the first fact, and at most $M_C$, since
+$f^n \circ u \in U$; so $f(C) = 0$. The tests of $A \otimes A^\perp$ are the
+maps $A \to A$, up to relabelling, and by the second fact such a test $f$
+meets $c \in \mathcal{F}$ in $c + \mathrm{lf}(f) = c$. So every scalar of $\mathcal{F}$
+is a point of $A \otimes A^\perp$.
+
+Second, let $A$ and $B$ interpret $X$ and $Y$, and suppose that both have a
+point and a test. As $\mathcal{F}$ has a scalar other than $0$, some
+configuration $C$ without literals has $0 < M_C < \infty$, and some $c \in
+\mathcal{F}$ has $c(C) > M_C / 2$. By the first step, applied to $A$ and to
+$B$, $c + c$ is a point of $D$; every test $t$ of $D$ meets it in $c + c +
+\mathrm{lf}(t)$, whose coefficient of $C$ exceeds $M_C$. So $D$ has no test.
+
+Third, otherwise $A \otimes A^\perp$, say, has a factor without points, so
+every series on its dual interface is a test, $\infty \cdot [\,]$ among
+them. By Lemma~\ref{lem:at-one}(2), this test meets every series in a
+scalar whose coefficient of $[\,]$ is $\infty > M_{[\,]}$. So $A \otimes
+A^\perp$ has no point, and neither has $D$, for the same reason. In both
+cases every series on the interface of $D^\perp \parr D$ is a map $D \to
+D$.
+\end{proof}
+
+\begin{corollary}[Intervals and finitely many
+coefficients]\label{cor:intervals}
+A uniform point need not be the series of a proof net when the focus is
+$\{s : \aug(s) \in J\}$ for an interval $J \subseteq [0, \infty]$, or when
+whether a scalar $s$ lies in the focus depends only on its coefficients
+$s(C)$ for $C$ in a finite set $K$.
+\end{corollary}
+% status: by hand, proof in the paper
+
+\begin{proof}
+In the second case, since $K$ is finite, one of the configurations
+$[\nil]$, $[\nil, \nil]$, \dots, which have no literals, is not in $K$;
+adding it keeps the focus, and Proposition~\ref{prop:other-foci}(1) applies.
+In the first case, let $\mathcal{F}$ be the focus, and recall that $\aug(s
++ s') = \aug(s) + \aug(s')$, and that $\aug(s) = 0$ only for $s = 0$. If $J
+\subseteq \{0\}$, then $\mathcal{F} \subseteq \{0\}$, and part~(2) applies.
+If $J$ has an element $p > 0$ and an upper bound $M < \infty$, then $p \,
+[\,] \in \mathcal{F}$, and $s(C) \le \aug(s) \le M$ for $s \in
+\mathcal{F}$; part~(3) applies. If $\infty \in J$, adding $\infty \cdot
+[\,]$ keeps $\mathcal{F}$. Otherwise $J$ is an interval of real numbers
+without an upper bound, so it contains every real number above any of its
+elements, and adding $[\,]$ keeps $\mathcal{F}$. In these two cases
+part~(1) applies.
+\end{proof}
+
+The foci of Definition~\ref{def:focus} are among these:
+$\mathcal{F}_{\mathrm{fin}}$ and $\mathcal{F}_1$ come from the intervals $[0,
+\infty[$ and $\{1\}$, and $\mathcal{F}_{\mathrm{GoI}}$ depends only on the
+coefficient of $[\,]$.
+
+\begin{remark}[Uniform points that are not linkings]\label{rem:other-uniform}
+Theorem~\ref{thm:linkings} is about linkings. On other series the three
+foci differ.
+\begin{enumerate}
+\item For $\mathcal{F}_{\mathrm{fin}}$, lowering coefficients keeps a point
+  a point. Indeed, if $u'(C) \le u(C)$ for every configuration $C$, then
+  each coefficient of $x \circ u'$ is at most that of $x \circ u$, by
+  Lemma~\ref{lem:at-one}(1). So, for a formula with a mix net, $0$ is a
+  uniform point, and so is $\lambda$ times the series of a mix net, for
+  $\lambda \le 1$.
+\item For $\mathcal{F}_{\mathrm{fin}}$, the wire of $X^\perp \parr X$ plus
+  an instance of it is not a uniform point. Interpret $X$ by the type whose
+  tests are $\{[\sy a^+(y)]\}^\circ$ and whose points are $\{[\sy
+  a^+(y)]\}^{\circ\circ}$, and let
+  \[
+    x := \sum_{j \ge 1} 2^{-j} \, [\sy a^-(y_1), \dots, \sy a^-(y_j)],
+  \]
+  with distinct variables. For each $j$, one connected, complete interaction
+  links the $j$ literals of the $j$-th clause of $x$ to instances of $[\sy
+  a^+(y)]$. So $x$ meets $[\sy a^+(y)]$ in $\sum_j 2^{-j} \, [\,] = [\,]$,
+  and $x$ is a test. Let $c_0 := \nil$. The wire plus its instance at
+  $c_0$, on the symbols $\sy a_1$ and $\sy a_2$ of the leaves, is $[\sy
+  a_1^-(y), \sy a_2^+(y)] + [\sy a_1^-(c_0), \sy a_2^+(c_0)]$. It maps $[\sy
+  a^+(y)]$ to $[\sy a^+(y)] + [\sy a^+(c_0)]$. As each literal of $x$ may be
+  linked to either clause, $x$ meets this in $\sum_j 2^{-j} 2^j \, [\,] =
+  \infty \cdot [\,]$. So the series is not a map from this type to
+  itself, hence not a point of $X^\perp \parr X$. Likewise, for $\lambda > 1$, $\lambda$ times the wire
+  maps $[\sy a^+(y)]$ to $\lambda \, [\sy a^+(y)]$. The test $\sum_j
+  \lambda^{-j} \, [\sy a^-(y_1), \dots, \sy a^-(y_j)]$ meets $[\sy
+  a^+(y)]$ in $\frac{1}{\lambda - 1} \, [\,]$, but meets $\lambda \, [\sy
+  a^+(y)]$ in $\infty \cdot [\,]$.
+\item For $\mathcal{F}_{\mathrm{set}}$, changing nonzero weights keeps a
+  point a point, and so does adding instances of its clauses. An
+  interaction that uses instances of clauses is an instance of the
+  interaction that uses the clauses themselves, with the same links. It is
+  solvable only if that interaction is, and its residual is then an
+  instance of that residual. As $[\,]$ is its own only instance, the
+  following are uniform points: the wire of $X^\perp \parr X$ plus an
+  instance of it, and twice the series of a proof net.
+\end{enumerate}
+The wire plus $[\,]$ is a uniform point for all three foci, by
+Proposition~\ref{prop:tight-proofs}(1) and, for
+$\mathcal{F}_{\mathrm{set}}$, Proposition~\ref{prop:other-foci}(1).
+\end{remark}
+
+\subsection{Slack types}\label{sec:slack-proofs}
+
+Slack types choose the points and the tests of the atoms, and the points
+of a tensor product of slack types are only the sums of points. For every
+focus that contains $[\,]$, their uniform points are the series of proof
+nets.
+
+\begin{theorem}[Slack types characterise the
+proofs]\label{thm:slack-proofs}
+Let $\mathcal{F}$ be a focus with $[\,] \in \mathcal{F}$. With slack types,
+the uniform points of a formula are exactly the series of its proof
+nets.
+\end{theorem}
+% status: by hand, proof in the paper
+
+The proof interprets atoms by single literals. A \emph{unary} interpretation
+assigns to each atom $X$ a slack type $(\{\sy a\}, U_X, T_X)$, where $U_X$
+is a nonempty set of points $[\sy a^+(s)]$ and $T_X$ a nonempty set of tests
+$[\sy a^-(t)]$, and every $s$ unifies with every $t$, renamed apart. Then
+every test meets every point in $[\,]$, so that this is a slack type. Given
+a switching of $F$ and a test
+$\tau_i$ of each leaf $i$, the \emph{block test} of a block $K$ is the
+product $\tau_K := \prod_{i \in K} \tau_i$: one clause, with a literal at
+each leaf of $K$, and no variable in two literals. To execute a leaf is to execute
+its symbol.
+
+\begin{lemma}[Block tests]\label{lem:block-tests}
+Let $S$ be a point of $F$ in a unary interpretation, and $\tau_K$ the block
+tests of a switching of $F$.
+\begin{enumerate}
+\item $\sum_K \tau_K$ is a test of $F$.
+\item For each block $K$, executing the leaves outside $K$ in $S + \sum_{K'
+  \ne K} \tau_{K'}$ gives $\sum_{i \in K} p_i$, where $p_i$ is a point
+  of the leaf $i$.
+\item Executing all leaves in $S + \sum_K \tau_K$ gives $[\,]$.
+\end{enumerate}
+\end{lemma}
+% status: by hand, proof in the paper
+
+\begin{proof}
+Let $p_i$ be a point of each leaf $i$ of a set $K$, and $C$ a
+configuration without literals at these leaves. Executing them in $\sum_{i \in
+K} p_i + \tau_K \, C$ gives $C$: since each $p_i$ has one literal, the
+only connected complete interaction joins one instance of every $p_i$ to one
+of $\tau_K \, C$, and its equations are solvable, separately for each $i$,
+without variables of $C$. We call this~$(*)$. With $C = [\,]$, it gives~(3)
+from~(2), by executing the leaves of $K$ last (Lemma~\ref{lem:at-one}(2)).
+
+We prove (1) and~(2) by induction on $F$. For a leaf they are clear.
+
+Let $F = G \parr H$. Its block tests are those of $G$ and those of $H$, so
+(1) holds for $F$ when it does for $G$ and $H$. For~(2), let $K$ be a block
+of $G$, say. Executing the leaves of $H$ first, in $S$ and the block tests of
+$H$, gives a point of $G$, by~(1) for $H$; then (2) for $G$ applies.
+
+Let $F = G \otimes H$, with the root blocks $K_G$ of $G$ and $K_H$ of $H$;
+the root block of $F$ has the test $\tau_{K_G} \tau_{K_H}$. Let $u$ be a
+point of $G$, and execute the leaves of $G$ in the sum of $u$, of the block
+tests of $G$ other than $\tau_{K_G}$, and of $\tau_{K_G} \tau_{K_H}$. By~(2)
+for $G$, executing the leaves outside $K_G$ first leaves $\sum_{i \in K_G}
+p_i + \tau_{K_G} \tau_{K_H}$, and by~$(*)$ executing those of $K_G$ then
+leaves $\tau_{K_H}$. So executing the leaves of $G$ in $u + \sum_K \tau_K$
+leaves the sum of the block tests of $H$, a test of $H$ by~(1). The same
+holds with $G$ and $H$ exchanged, so (1) holds for $F$. For~(2), $S = u + v$
+with a point $u$ of $G$ and a point $v$ of $H$. If $K$ is the root block of
+$F$, (2) for $G$ and for $H$ give the two parts of the sum
+(Lemma~\ref{lem:at-one}(3)). Otherwise $K$ is a block of $G$, say. Executing
+the leaves of $H$ first turns $v$, the block tests of $H$ other than
+$\tau_{K_H}$, and $\tau_{K_G} \tau_{K_H}$ into $\tau_{K_G}$, as above; then
+(2) for $G$ applies.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:slack-proofs}]
+By Danos and Regnier's theorem, a proof net comes from a proof of $F$, which
+a $*$-autonomous category
+interprets by a point of $F$ in every interpretation of the atoms. The
+forgetful functor preserves the structure, so this point is the series of
+the net: the wires of the axioms.
+
+Conversely, let $S$ be a uniform point of $F$. Given a unary
+interpretation, a switching and tests $\tau_i$, we consider the accepted
+interactions of $S + \sum_K \tau_K$ on the symbols of all leaves. Their
+links join instances of clauses of $S$ to instances of block tests, since
+the signs of the two at a leaf are opposite. By
+Lemma~\ref{lem:block-tests}(3) there is an accepted interaction, and every
+accepted interaction has the residual $[\,]$.
+
+(a) \emph{An accepted interaction $\Gamma$ is a tree, with one instance of
+each block test.} Remove the instances of $\tau_K$, for a block $K$. Each
+connected piece that remains is solvable and complete on the symbols of
+the leaves outside $K$. So by Lemma~\ref{lem:block-tests}(2) its residual is one literal, at a
+leaf of $K$; that is, it had one link to the instances of $\tau_K$. With
+no such instance, $\Gamma$ itself would remain, without literals; as
+$\Gamma$ is connected, there was exactly one, and it lies on no cycle. Every
+cycle would pass through an instance of some block test, so
+$\Gamma$ is a tree. It has one link at each leaf.
+
+(b) \emph{The sets of leaves of the clauses of $S$ form a partition of the
+leaves of $F$, and a clause has one literal at each of its leaves and no
+plain term.} Take the interpretation with $U_X = \{[\sy a^+(y)]\}$ and $T_X
+= \{[\sy a^-(y)]\}$ for every atom, which we call \emph{free}, and an
+accepted $\Gamma$. For a leaf $i$, cut the link of $\Gamma$ at $i$, and let
+$\Gamma_i$ be the part with the block test. Let $C$ be a clause of $S$. It
+has a literal, by Lemma~\ref{lem:block-tests}(2), because a clause without
+literals is an interaction on its own. Link a copy of $\Gamma_i$ to each
+literal of $C$, where $i$ is its leaf. The result is accepted, since each
+new equation binds a variable that occurs nowhere else. So $C$ has no plain
+term, and by~(a) the parts $\Gamma_i$, for the literals of $C$, contain each
+block test once in all; hence these literals are at different leaves. Let
+$v$ be the instance at the other end of the link at one of these leaves,
+$i$. It lies in none of the parts: a part $\Gamma_j$ with $j \ne i$ that
+contained $v$ would contain the block test linked to $v$ at $i$, which is in
+$\Gamma_i$. So the links at $v$, which lead to block tests in these parts,
+are links at leaves of $C$. And the link at each leaf $j$ of $C$ ends at
+$v$: otherwise the path from $v$ to its end outside $\Gamma_j$, which is in
+none of the parts either, would start by entering some part by its only
+link, and could not leave it. So $C$ has the same leaves as $v$, and the
+leaves of the instances of clauses of $S$ in $\Gamma$ form a partition,
+by~(a).
+
+(c) \emph{Let $W_J$ be the total weight of the clauses of $S$ whose set of
+leaves is $J$, for each $J$ in the partition. Then $W_J = 1$, and in every
+unary interpretation, any choice of one clause for each $J$, with the block
+tests, is an accepted interaction.} By (a) and~(b) an accepted interaction
+is such a choice, with its links determined, and it has no automorphism but
+the identity. In the free interpretation all choices are accepted. Consider
+the side of $S$ of the link at a leaf $i$. By
+Lemma~\ref{lem:block-tests}(2), the product of the $W_J$ on this side is
+$1$. The side consists of the $J$ that contains $i$, of block tests, and of
+the sides of other links, for which the product is $1$ too; so $W_J = 1$. In
+any unary interpretation, the accepted choices then have the total weight
+$1$, by Lemma~\ref{lem:block-tests}(3), and all choices have the total
+weight $\prod_J W_J = 1$; so all choices are accepted.
+
+(d) \emph{Every clause of $S$ is a product of wires, each between a leaf $X$
+and a leaf $X^\perp$ for some atom $X$.} Let $c_0 := \nil$ and $c_1 :=
+(\nil, \nil)$; only variables unify with both. We apply~(c) to unary
+interpretations.
+\begin{itemize}
+\item Let the point be $[\sy a^+(c_0)]$ and the test $[\sy a^-(c_0)]$, for
+  every atom, and then $[\sy a^+(c_1)]$ and $[\sy a^-(c_1)]$: all arguments
+  of $S$ are variables.
+\item With $c_0$ for one atom and $c_1$ for the others: in a clause, a
+  variable occurs only at leaves of the same atom.
+\item Let the point be $[\sy a^+(y)]$ and the tests $[\sy a^-(c_0)]$ and
+  $[\sy a^-(c_1)]$, for every atom. Since two leaves $X$ may get different
+  tests, a variable occurs at most at one leaf $X$ of a clause. Exchanging
+  the two signs, it occurs at most at one leaf $X^\perp$.
+\item Let the point be $[\sy a^+(c_0)]$ and the test $[\sy a^-(y)]$, for
+  every atom. By Lemma~\ref{lem:block-tests}(2), the literal left at a leaf
+  $X$ has the argument $c_0$, whichever clauses are chosen; so the variable
+  at this leaf occurs at another leaf of its clause. Exchanging the two
+  signs, the same holds for a leaf $X^\perp$.
+\end{itemize}
+
+(e) \emph{Every clause of $S$ is one wire.} Let $F'$ be $F$ with each atom
+$X$ replaced by $X_0 \otimes X_1$, and so $X^\perp$ by $X_0^\perp \parr
+X_1^\perp$; let $B$ interpret $X_0 \otimes X_1$ in the free
+interpretation, on the symbols $\sy b_0$ and $\sy b_1$. Its only
+point is $[\sy b_0^+(y)] + [\sy b_1^+(y)]$. Its tests are the series of
+total weight $1$ with clauses $[\sy b_0^-(y), \sy b_1^-(y)]$ and $[\sy
+b_0^-(y), \sy b_1^-(y')]$, since execution $\sy b_0$ against $[\sy b_0^+(y)]$
+must leave $[\sy b_1^-(y)]$, and conversely. Let
+\begin{leftdisplay}
+&A := \bigl(\{\sy a\},\ \{[\sy a^+(c_0)] + [\sy a^+(c_1)]\},\ \{[\sy
+  a^-(c_0), \sy a^-(c_1)]\}\bigr),\\
+&M := [\sy a^-(c_0), \sy b_0^+(y)] + [\sy a^-(c_1), \sy b_1^+(y)],\\
+&N := [\sy b_0^-(y), \sy a^+(c_0)] + [\sy b_1^-(y), \sy a^+(c_1)].
+\end{leftdisplay}
+Then $A$ is a slack type, and $M \colon A \to B$ and $N \colon B \to A$ are
+maps. Interpret every atom of $F$ by $A$. Composing the point $S$ with a
+copy of $M$ at each leaf $X$ and a copy of the dual map $N^\perp \colon
+A^\perp \to B^\perp$ at each leaf $X^\perp$ gives a point $S'$ of $F'$ in
+the free interpretation, because $\otimes$ and $\parr$ are functors. Here
+$N^\perp$ is the series $N$ itself: a morphism $B \to A$ and a morphism
+$A^\perp \to B^\perp$ lie on the same interface, and the two conditions
+for a map are the same. Each wire of a clause of $S$
+can be linked to the clauses with $c_0$ at both of its ends, or to those
+with $c_1$. These choices are independent for different wires, whose
+variables are distinct. Each choice gives a connected, solvable
+interaction, complete on the symbols of the old leaves, with one new
+literal at each of
+the chosen leaves $X_0, X_0^\perp$ or $X_1, X_1^\perp$. The interaction
+has positive weight, and no other contribution can cancel it. The
+arguments of the new literals need not share a variable: only their
+sets of leaves matter here. If a clause of $S$ had at least two wires,
+two choices that differ for one of them only would give two clauses of
+$S'$ whose sets of leaves meet without being equal, against~(b) for
+$S'$ and $F'$, which uses only the free interpretation.
+
+By (b), (c) and~(e), $S$ is the series of a linking of $F$. By~(a), its
+wires and the block tests of any switching form a tree, so the linking is a
+proof net.
+\end{proof}
+
+\begin{remark}[What the theorem says]\label{rem:slack}
+Slack types are chosen: a point of an atom is whatever the interpretation
+says it is, and nothing is generated by tests. So they are not the
+behaviours of Girard and of Eng and Seiller, which are closed under
+biorthogonality. The focus hardly matters: it may contain every scalar,
+which gives the double glueing of Hyland and Tan \cite{Tan1997}. For types,
+Proposition~\ref{prop:other-foci} and Corollary~\ref{cor:intervals} rule out every focus kept by adding a scalar
+$c \ne 0$, every focus closed under lowering coefficients, and every focus
+on which each coefficient $s(C)$ is bounded. Whether some other focus
+characterises the proofs is open. The set of the scalars whose augmentation
+is a power of $2$ is none of these: it contains $2^k \, [\,]$ for every $k$
+but not $3 \, [\,]$, and no scalar $c \ne 0$ keeps it, since $\infty$ is not
+a power of $2$, and $2^k < 2^k + \aug(c) < 2^{k + 1}$ when $0 < \aug(c) <
+2^k$. For $\mathcal{F}_1$, types characterise them for one class of sequents: the
+uniform points of $X_1^\perp, \dots, X_n^\perp, Y_1 \otimes \dots \otimes
+Y_m$ without plain terms are the series of its proof nets
+(Proposition~\ref{prop:tensors-of-atoms}). For each such sequent, seven
+interpretations suffice, by types generated by one or two points.
+
+Full completeness by double glueing is known for other categories: Tan
+proves it over relations \cite[Thm.~2.2.14]{Tan1997}, Schalk and Steele over
+compact closed categories with finite biproducts, under a weak completeness
+hypothesis \cite[Thm.~4.24]{SchalkSteele2015}, and Haghverdi, for
+multiplicative linear logic with the mix rule, over categories obtained by
+$\mathrm{Int}$ from partially additive ones \cite{Haghverdi2000}. Schalk and
+Steele's theorem does not cover $\Prog$, which has no finite products
+(Proposition~\ref{prop:no-products}); and here the mix rule fails. A linking
+with two components in a switching meets its block tests in
+$2 \cdot [\,]$, whereas Lemma~\ref{lem:block-tests}(3) forces $[\,]$ for
+a selected point. This is a consequence of the chosen points and tests
+and their tensor and par operations, not a restriction on the focus:
+it holds even when the focus contains $2 \cdot [\,]$.
+Other models that characterise the proofs by uniformity are Loader's
+totality spaces \cite{Loader1994} and Chu spaces
+\cite{DevarajanHughesPrattPlotkin1999}; Girard claims the case of the
+identity \cite[annex~A.1]{Girard2022TS4}. For realisability over nets,
+Ragot, Seiller and Tortora de Falco state it for every sequent and the
+cut-free nets made of the syntactic forest of the sequent and of daimon
+links with two outputs at its leaves \cite[Thm.~88 and
+Rem.~68]{RagotSeillerTortoraDeFalco2025}; these nets pair the leaves, but
+not necessarily $X$ with $X^\perp$. In the case of a tensor, their
+proof assumes that the two subproofs have no propositional variable in
+common, without giving a reason
+\cite[App.~G.6]{RagotSeillerTortoraDeFalco2025}. Read literally, the
+hypothesis of their theorem is never met. Their interpretation bases
+\cite[Def.~57]{RagotSeillerTortoraDeFalco2025} include the one that
+interprets every atom by the empty set of nets, which is a type, and in it
+no net realises a sequent; so the bases have to be restricted.
+\end{remark}
+
+\begin{remark}[Fewer interpretations]\label{rem:slack-closed}
+For a formula with $k$ different atoms, the proof of
+Theorem~\ref{thm:slack-proofs} uses $8 + k$ interpretations: the free one
+in~(b), $k$ in the second item of~(d), two in each other item of~(d), and
+one in~(e). So a series that is a point of the formula in these
+interpretations is the series of a proof net. Binary codes bring the
+number down to $8 + \lceil \log_2 k \rceil$: number the atoms from $0$ to
+$k - 1$, and for each binary digit give $c_1$ to the atoms whose number has
+the digit $1$ there, and $c_0$ to the others. Two different atoms differ
+at some digit, which is all that the second item of~(d) uses.
+\end{remark}
+
+\subsection{Closed sides}\label{sec:closed-proofs}
+
+For the focus $\{[\,]\}$, the sides of the slack types that interpret the
+atoms in Remark~\ref{rem:slack-closed} are closed
+(Proposition~\ref{prop:palette}), and Theorem~\ref{thm:slack-proofs} holds
+for slack types with closed sides (Theorem~\ref{thm:closed-proofs}). We
+first describe the biorthogonals of some sets of points.
+
+\begin{lemma}[Moments]\label{lem:moments}
+Let $\mathcal{F} = \{[\,]\}$, $d \ge 1$ and $m > 0$, and let $L$ be a set of
+points of an interface $R$ such that, for every $u \in L$, the clauses of
+$u$ have no plain term and $d$ literals each, and $\aug(u) = m$. Then every
+point in $L^{\circ\circ}$ has the same properties.
+\end{lemma}
+% status: by hand, proof in the paper
+
+\begin{proof}
+Let $R = \{\sy a_1, \dots, \sy a_n\}$, with the signs $s_1, \dots, s_n$.
+For a configuration $C$, let $k_C$ be its number of literals and
+$\mathrm{pt}(C)$ the configuration of its plain terms. For $\lambda > 0$ with $m \lambda^d
+\le 1$, let
+\[
+  c_\lambda := \lambda \sum_{j = 1}^n [\sy a_j^{-s_j}(y)]
+    + (1 - m \lambda^d) \, [\,],
+\]
+a test of $R$. Let $r$ be a point of $R$. In a complete interaction of $r +
+c_\lambda$ on $R$, an instance of $[\sy a_j^{-s_j}(y)]$ has one link, to a
+literal of an instance of a clause of $r$; and no two instances of clauses
+of $r$ are linked, since their literals on $\sy a_j$ all have the sign
+$s_j$. So a chain of links between two instances of clauses of $r$ would
+pass through an instance of some $[\sy a_j^{-s_j}(y)]$ with two links, and
+a connected, solvable, complete interaction is either an instance of the
+clause $[\,]$ of $c_\lambda$, or an instance of a clause $C$ of $r$ with an
+instance of $[\sy a_j^{-s_j}(y)]$ linked to each of its literals on $\sy
+a_j$. In the second case the equations bind the variables of the instances
+of $[\sy a_j^{-s_j}(y)]$, so the interaction is solvable, with the residual
+$\mathrm{pt}(C)$; and it has one instance of the index of $C$, so its only
+automorphism is the identity (Lemma~\ref{lem:free-action}). Hence
+\[
+  c_\lambda \circ r = (1 - m \lambda^d) \, [\,]
+    + \sum_C r(C) \, \lambda^{k_C} \, \mathrm{pt}(C),
+\]
+over the clauses $C$ of $r$. For $r \in L$ this is $[\,]$, so $c_\lambda
+\in L^\circ$. Now let $r \in L^{\circ\circ}$. Then $c_\lambda \circ r =
+[\,]$, so no clause of $r$ has a plain term, and $\Phi(\lambda) := \sum_C
+r(C) \, \lambda^{k_C}$ is $m \lambda^d$. Take $q \in \,]0, 1[$ with $m q^d
+\le 1$. The sums $\Phi(q^i) = m q^{i d}$, for $i = 1, 2, 3$, are finite, so
+every $r(C)$ is finite, and
+\[
+  \sum_C r(C) \, q^{k_C} \bigl(q^{k_C} - q^d\bigr)^2
+  = \Phi(q^3) - 2 q^d \Phi(q^2) + q^{2d} \Phi(q) = 0.
+\]
+Its terms are nonnegative, so every clause $C$ of $r$ has $k_C = d$; and
+then $\Phi(q) = q^d \aug(r)$ gives $\aug(r) = m$.
+\end{proof}
+
+\begin{proposition}[The chosen sides are closed]\label{prop:palette}
+Let $\mathcal{F} = \{[\,]\}$, let $c_0 := \nil$ and $c_1 := (\nil, \nil)$,
+as in the proof of Theorem~\ref{thm:slack-proofs}, and give $\{\sy a\}$ the
+sign $+$. The six sets of points
+\begin{leftdisplay}
+&\{[\sy a^+(y)]\}, \quad \{[\sy a^+(c_0)]\}, \quad \{[\sy a^+(c_1)]\},
+  \quad \{[\sy a^+(c_0)],\ [\sy a^+(c_1)]\},\\
+&\{[\sy a^+(c_0)] + [\sy a^+(c_1)]\}, \quad \{[\sy a^+(c_0),
+  \sy a^+(c_1)]\}
+\end{leftdisplay}
+are closed, and so are the same sets with $\sy a^-$ in place of $\sy a^+$,
+as sets of tests. So the interpretations of Remark~\ref{rem:slack-closed}
+interpret the atoms by slack types with closed sides. The tests of these
+slack types are not all the tests orthogonal to their points.
+\end{proposition}
+% status: by hand, proof in the paper
+
+\begin{proof}
+These interpretations give each atom a slack type $(\{\sy a\}, U, T)$,
+where $(U, T)$ is one of
+\begin{leftdisplay}
+&(\{[\sy a^+(y)]\}, \{[\sy a^-(y)]\}), \quad (\{[\sy a^+(c_i)]\}, \{[\sy
+  a^-(c_i)]\}) \ (i = 0, 1),\\
+&(\{[\sy a^+(y)]\}, \{[\sy a^-(c_0)], [\sy a^-(c_1)]\}), \quad (\{[\sy
+  a^+(c_0)], [\sy a^+(c_1)]\}, \{[\sy a^-(y)]\}),\\
+&(\{[\sy a^+(c_0)]\}, \{[\sy a^-(y)]\}), \quad (\{[\sy a^+(y)]\}, \{[\sy
+  a^-(c_0)]\}),\\
+&(\{[\sy a^+(c_0)] + [\sy a^+(c_1)]\}, \{[\sy a^-(c_0), \sy a^-(c_1)]\}):
+\end{leftdisplay}
+the free one of~(b), the ground ones of~(d), those of its third and fourth
+items with the signs exchanged or not, and $A$ of~(e).
+
+Let $r$ be a point in the biorthogonal of one of the six sets; the sets of
+tests are the same with the signs exchanged. By Lemma~\ref{lem:moments},
+with $d = 1$ and $m = 1$, except $m = 2$ for the fifth set and $d = 2$ for
+the sixth, $r$ has no plain term, its clauses have $d$ literals each, and
+$\aug(r) = m$; in particular its weights are finite. Each test below meets
+the points of the set in $[\,]$, so it meets $r$ in $[\,]$ too. We use two
+facts about terms: only variables unify with both $c_0$ and $c_1$; and a
+term, or a clause, with a variable has infinitely many closed instances, since
+substituting a closed term $s$ for all its variables gives an instance that
+has $s$ in the place of a variable.
+
+\emph{The first set.} For $i = 0, 1$, the test $[\sy a^-(c_i)]$ meets $[\sy
+a^+(y)]$ in $[\,]$, through one link. Each connected, complete interaction of
+$r$ with this test links one instance of a clause of $r$ to one instance of
+the test, so the test meets $r$ in $w \, [\,]$, where $w$ is the total
+weight of the clauses $[\sy a^+(t)]$ of $r$ whose argument $t$ unifies with
+$c_i$. As $\aug(r) = 1$, every argument of $r$ unifies with $c_0$ and with
+$c_1$, so it is a variable, and $r = [\sy a^+(y)]$.
+
+\emph{The next four sets.} Let $G$ be the set of the arguments of their
+points: $\{c_0\}$, $\{c_1\}$ or $\{c_0, c_1\}$. For a closed term $s \notin
+G$, the test $[\sy a^-(s)] + [\,]$ meets these points in $[\,]$, since $s$
+unifies with no term of $G$. It meets $r$ in $[\,]$ plus $r(C) \, [\,]$ for
+each clause $C = [\sy a^+(t)]$ of $r$ of which $[\sy a^+(s)]$ is an
+instance. So the argument $t$ of a clause of $r$ has no closed instance
+outside $G$: it has no variable, and it lies in $G$. Thus $r = \sum_{t \in
+G} w_t \, [\sy a^+(t)]$, with $\sum_t w_t = m$, and $r = [\sy a^+(c_i)]$
+when $G = \{c_i\}$. For the fifth set, the test $[\sy a^-(c_i)]$ meets $[\sy
+a^+(c_0)] + [\sy a^+(c_1)]$ in $[\,]$, and $r$ in $w_{c_i} [\,]$; so
+$w_{c_0} = w_{c_1} = 1$. For the fourth, the test $[\sy a^-(y), \sy
+a^-(y)]$ meets each $[\sy a^+(c_i)]$ in $[\,]$: in the only class, one
+instance of the test is linked to two instances of $[\sy a^+(c_i)]$, with
+the equations $y \eqd c_i$. It meets $r$ in $(w_{c_0}^2 + w_{c_1}^2) \,
+[\,]$, since an instance of the test linked to $[\sy a^+(c_0)]$ and to $[\sy
+a^+(c_1)]$ is not solvable. So $w_{c_0}^2 + w_{c_1}^2 = 1 = (w_{c_0} +
+w_{c_1})^2$, one of the two weights is $0$, and $r$ is one of the two
+points.
+
+\emph{The sixth set}, of $b := [\sy a^+(c_0), \sy a^+(c_1)]$. The clauses
+of $r$ have two literals, and $\aug(r) = 1$. For a finite set $G$ of closed
+terms that does not contain both $c_0$ and $c_1$, the test $\sum_{s \in G}
+[\sy a^-(s)] + [\,]$ meets $b$ in $[\,]$: an instance of $b$ is in a
+complete, solvable interaction only when its literals are linked to $[\sy
+a^-(c_0)]$ and to $[\sy a^-(c_1)]$.
+Suppose that a clause $C$ of $r$ has a closed instance $[\sy a^+(s), \sy
+a^+(s')]$ other than $b$, and let $G := \{s, s'\}$. An instance of $C$ whose
+two literals are linked to instances of $[\sy a^-(s)]$ and $[\sy a^-(s')]$
+is a connected, complete and solvable interaction, with the residual $[\,]$,
+the weight $r(C)$ and no automorphism but the identity. So the test meets
+$r$ in a scalar whose coefficient of $[\,]$ is at least $1 + r(C) > 1$,
+which is impossible. Hence $b$ is the only closed instance of a clause of
+$r$, which therefore has no variable and is $b$; and $r = b$.
+
+\emph{The tests.} The points of each of these slack types satisfy the
+assumptions of Lemma~\ref{lem:moments} with $d = 1$. So, for small $\lambda
+> 0$, the test $c_\lambda$ of its proof is orthogonal to them. It has the
+clause $[\,]$, which no test of these slack types has.
+\end{proof}
+
+The focus matters: for $\mathcal{F}_1$, the point $[\sy a^+(y), \nil]$ has
+the interactions of $[\sy a^+(y)]$ with every test, with $\nil$ added to
+the residuals, so it lies in $\{[\sy a^+(y)]\}^{\circ\circ}$, and this set
+is not closed.
+
+\begin{lemma}[Sums of single literals]\label{lem:sums}
+Let $\mathcal{F} = \{[\,]\}$, and let $R = \{\sy a_1, \dots, \sy a_n\}$,
+with $n \ge 1$, have the signs $s_1, \dots, s_n$. For each $j$, let $U_j$
+be a closed set of points of $\{\sy a_j\}$, with the sign $s_j$, each of
+the form $[\sy a_j^{s_j}(t)]$. Then the set of the sums $p_1 + \dots +
+p_n$ with $p_j \in U_j$ is closed.
+\end{lemma}
+% status: by hand, proof in the paper
+
+\begin{proof}
+Let $\Sigma$ be this set and $r \in \Sigma^{\circ\circ}$. By
+Lemma~\ref{lem:moments}, with $d = 1$ and $m = n$, the clauses of $r$ are
+single literals, so $r = r_1 + \dots + r_n$, where $r_j$ is a point of
+$\{\sy a_j\}$. Let $x$ be a test of $\{\sy a_j\}$, hence of $R$. Executing $R
+\setminus \{\sy a_j\}$ in a series whose clauses are single literals on
+it, with the signs of $R$, gives $0$, since no literal has a partner. So,
+by Lemma~\ref{lem:at-one}(3), $x \circ r = x \circ r_j$ and $x \circ (p_1
++ \dots + p_n) = x \circ p_j$. For $x \in U_j^\circ$, the second
+identity gives $x \in \Sigma^\circ$, and then the first gives $x \circ r_j
+\in \mathcal{F}$. So $r_j \in U_j^{\circ\circ} = U_j$ for every $j$, and $r
+\in \Sigma$.
+\end{proof}
+
+\begin{lemma}[Block tests with closed sides]\label{lem:closed-block-tests}
+Let $\mathcal{F} = \{[\,]\}$. Lemma~\ref{lem:block-tests} holds for a unary
+interpretation by slack types with closed sides, with the connectives
+$\mathbin{\hat{\otimes}}$ and $\mathbin{\hat{\parr}}$.
+\end{lemma}
+% status: by hand, proof in the paper
+
+\begin{proof}
+For a block $K$, let $R_K$ be the interface of its leaves, and $\Sigma_K$
+the set of the sums $\sum_{i \in K} p_i$ of a point of each of its
+leaves. The points of a leaf $X$ are those of the type of $X$, and the
+points of a leaf $X^\perp$ are the tests of the type of $X$, relabelled:
+closed sets of single literals. So $\Sigma_K$ is closed, by
+Lemma~\ref{lem:sums}.
+
+The proof of Lemma~\ref{lem:block-tests} uses four facts about the
+connectives: the tests of $G \otimes H$ are those of
+Definition~\ref{def:slack}; the points of $G \parr H$ are those described
+after it; the sum of a test of $G$ and a test of $H$ is a test of $G \parr
+H$; and the points of $G \otimes H$ are the sums $u + v$ of points of $G$
+and of $H$. The first three hold for $\mathbin{\hat{\otimes}}$ and
+$\mathbin{\hat{\parr}}$, since the points of $G \mathbin{\hat{\parr}} H$ are the
+tests of $G^\perp \mathbin{\hat{\otimes}} H^\perp$, and its tests are the
+biorthogonal of these sums. The fourth is used only in~(2), for $F = G
+\mathbin{\hat{\otimes}} H$, whose points lie in $(U + V)^{\circ\circ}$, where
+$U$ and $V$ are the points of $G$ and of $H$. Fix a block $K$ of $F$, and
+let $\tau$ be the sum of the other block tests. By
+Lemma~\ref{lem:at-one}(2) and the identity law, executing the leaves outside
+$K$ in $S + \tau$ is, up to relabelling, the composite $h \circ S$ with the
+morphism $h := \tau + \mathrm{id}_{R_K}$. The proof of
+Lemma~\ref{lem:block-tests} shows that $h$ sends $U + V$ into $\Sigma_K$,
+using~(2) for all points of $G$ and of $H$, which the induction provides.
+By Lemma~\ref{lem:transport}, $h$ then sends $(U + V)^{\circ\circ}$ into
+$\Sigma_K$, which is~(2) for $F$.
+\end{proof}
+
+\begin{theorem}[Closed sides characterise the proofs]\label{thm:closed-proofs}
+Let $\mathcal{F} = \{[\,]\}$. For slack types with closed sides, with the
+connectives $\mathbin{\hat{\otimes}}$ and $\mathbin{\hat{\parr}}$, the uniform
+points of a formula are exactly the series of its proof nets. A
+series that is a point of the formula in the interpretations of
+Remark~\ref{rem:slack-closed} is already the series of a proof net.
+\end{theorem}
+% status: by hand, proof in the paper
+
+\begin{proof}
+By Theorem~\ref{thm:closed-sides}, slack types with closed sides form a
+$*$-autonomous category whose forgetful functor to $\Prog$ preserves the
+structure, and its unit is $(I, \{0\}, \{[\,]\})$, so that its maps from
+the unit to a slack type are the points of the slack type. So, as in the
+proof of Theorem~\ref{thm:slack-proofs}, the series of a proof net is a
+uniform point.
+
+Conversely, let $S$ be a point of a formula $F$ in the interpretations of
+Remark~\ref{rem:slack-closed}, which are by slack types with closed sides
+(Proposition~\ref{prop:palette}). The rest of the proof of
+Theorem~\ref{thm:slack-proofs} uses Lemma~\ref{lem:block-tests} in these
+interpretations, which holds by Lemma~\ref{lem:closed-block-tests}; and, in~(e),
+the slack type $B$, the maps $M$ and $N$, and the functoriality of the
+connectives. Here $B$ is $C_0 \mathbin{\hat{\otimes}} C_1$, where $C_j :=
+(\{\sy b_j\}, \{[\sy b_j^+(y)]\}, \{[\sy b_j^-(y)]\})$ is free. By
+Lemma~\ref{lem:sums}, its only point is
+still $[\sy b_0^+(y)] + [\sy b_1^+(y)]$, and its tests are still the set
+$Z$ of Definition~\ref{def:slack}. So $A$ and $B$ are the slack types of
+the proof, and $M$ and $N$ are maps between them; and
+$\mathbin{\hat{\otimes}}$ and $\mathbin{\hat{\parr}}$ are functors, by
+Theorem~\ref{thm:closed-sides}. Hence $S$ is the series of a proof net.
+\end{proof}
+
+After Theorem~\ref{thm:closed-proofs}, types are the slack types with
+closed sides whose tests are all the tests orthogonal to their points, with
+the same connectives (Proposition~\ref{prop:types-closed}). So, for every
+focus contained in $\mathcal{F}_1$, such as $\{[\,]\}$, interpretations of
+the atoms by types alone do not characterise the proofs: by
+Proposition~\ref{prop:tight-proofs}(2), every series on the interface of
+$D^\perp \parr D$, among them $0$, which is not the series of a proof net,
+is a point of $D^\perp \parr D$ in all of them. The interpretations of
+Remark~\ref{rem:slack-closed} are not by types
+(Proposition~\ref{prop:palette}).
+
+\subsection{What each construction recovers}\label{sec:recovers}
+
+Table~\ref{tab:recovers} collects the answers of this section.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{@{}llll@{}}
+\toprule
+construction & focus & uniform points & reference\\
+\midrule
+types & $\mathcal{F}_{\mathrm{fin}}$, $\mathcal{F}_{\mathrm{GoI}}$,
+  $\mathcal{F}_{\mathrm{set}}$ & among linkings, the mix nets &
+  Theorem~\ref{thm:linkings}\\
+ & & also series that are not linkings &
+  Remark~\ref{rem:other-uniform}\\
+types & contained in $\mathcal{F}_1$ & for $D^\perp \parr D$, every series
+  & Proposition~\ref{prop:tight-proofs}\\
+slack types & containing $[\,]$ & the proof nets &
+  Theorem~\ref{thm:slack-proofs}\\
+closed sides & $\{[\,]\}$ & the proof nets &
+  Theorem~\ref{thm:closed-proofs}\\
+\bottomrule
+\end{tabular}
+\caption{Uniform points of a formula for the three constructions of
+Section~\ref{sec:types}.}
+\label{tab:recovers}
+\end{table}
+
+The constructions differ in what they close, and the proofs above show
+where each closure acts.
+\begin{itemize}
+\item \emph{Types} close both sides and the points of tensor products. An
+  interpretation by types is fixed by the points of the atoms, since the
+  tests are their polar. In the proof of
+  Proposition~\ref{prop:tight-proofs}(2), the closed set of the points of
+  $A \otimes A^\perp$ contains every scalar of the focus, and then $D$ has
+  no test, or no point, in every interpretation. For
+  $\mathcal{F}_{\mathrm{fin}}$, $\mathcal{F}_{\mathrm{GoI}}$ and
+  $\mathcal{F}_{\mathrm{set}}$, the tests built from the cycles of a
+  switching refute every linking that is not a mix net, and every mix
+  net is a uniform point (Theorem~\ref{thm:linkings}).
+\item \emph{Slack types} close nothing. An interpretation chooses the points
+  and the tests of each atom, and the proof of
+  Theorem~\ref{thm:slack-proofs} chooses single literals, with free,
+  ground and mixed arguments. The points of a tensor product are the sums
+  of points, so a linking with two components in a switching meets its
+  block tests in $2 \cdot [\,]$, and the mix rule fails
+  (Remark~\ref{rem:slack}).
+\item \emph{Slack types with closed sides} close each side and the points
+  of tensor products, but choose the tests of the atoms. For $\{[\,]\}$,
+  the single literals of the proof of Theorem~\ref{thm:slack-proofs} form
+  closed sides, and on a tensor product of leaves the closure adds no
+  point to the sums of points (Lemma~\ref{lem:sums}).
+\end{itemize}
+Types characterise the proofs of some sequents. For $\mathcal{F}_1$, the
+uniform points without plain terms of $X_1^\perp, \dots, X_n^\perp, Y_1
+\otimes \dots \otimes Y_m$ are the series of its proof nets, and for every
+sequent finitely many tests single out the series of its proof nets among
+the points without plain terms (Section~\ref{sec:finite-tests}). With
+idempotents split, types also have an exponential
+(Section~\ref{sec:exponentials}).

@@ -1,0 +1,436 @@
+% ===========================================================================
+\section{Types: tight, slack and closed sides}\label{sec:types}
+% ===========================================================================
+
+Fix a focus $\mathcal{F}$. A type should interpret a formula of linear
+logic by an interface, a set of points and a set of tests, so that the
+connectives act on these sets and the proofs of a formula become points of
+its type. Hyland and Schalk's framework offers several ways to choose the
+sets. This section builds three over $\Prog$, and each is a
+$*$-autonomous category: \emph{tight} types, whose points and tests are
+each the polar of the other (Subsection~\ref{sec:tight}); \emph{slack}
+types, whose points and tests need only be orthogonal
+(Subsection~\ref{sec:slack}); and slack types with \emph{closed sides},
+whose points and tests are each closed under biorthogonality
+(Subsection~\ref{sec:closed-sides}). They answer one question, which
+Section~\ref{sec:proofs} asks: which series are the points of a formula in
+every interpretation of its atoms?
+
+\subsection{Tight types}\label{sec:tight}
+
+\begin{theorem}[Types]\label{thm:types}
+For every focus $\mathcal{F}$, Hyland and Schalk's tight orthogonality
+category $\Tight_{\mathcal{F}}(\Prog)$ is $*$-autonomous, and its forgetful
+functor to $\Prog$ preserves the structure. Its objects, the \emph{types},
+are the triples $A = (R, U, X)$ of an interface $R$, a set $U$ of points
+and a set $X$ of tests of $R$, with $U = X^\circ$ and $X = U^\circ$. A map
+$A \to B = (S, V, Y)$ is a morphism $f \colon R \to S$ with $f \circ U
+\subseteq V$, or equivalently $Y \circ f \subseteq X$. The structure is
+\begin{leftdisplay}
+&A \otimes B = \bigl(R \otimes S,\ (U + V)^{\circ\circ},\ (U +
+  V)^\circ\bigr), &&A^\perp = (R^*, X, U),\\
+&A \parr B = (A^\perp \otimes B^\perp)^\perp, &&A \multimap B = A^\perp
+  \parr B,\\
+&1 = (I, \mathcal{F}^\circ, \mathcal{F}), &&\bot = (I, \mathcal{F},
+  \mathcal{F}^\circ),
+\end{leftdisplay}
+and the points of $A \multimap B$ are the maps $A \to B$.
+\end{theorem}
+% status: by hand, proof in the paper
+
+\begin{proof}
+By Theorem~\ref{thm:prog}, $\Prog$ is compact closed, hence $*$-autonomous
+with the dualising object $I$. A focussed orthogonality is an orthogonality,
+and it is symmetric because its focus is a set of morphisms $I \to I$, with
+$I$ dualising \cite[Ex.~5.1(2)]{HylandSchalk2003}; it is precise
+\cite[after Def.~10]{HylandSchalk2003}, and by Lemma~\ref{lem:stable} it is
+stable, hence self-stable \cite[Lemma~5.9 and
+Def.~12]{HylandSchalk2003}. So Hyland and Schalk's Proposition~5.11 applies
+\cite{HylandSchalk2003}. The description of maps follows their
+Definition~10, and their unit is $(I, \{\mathrm{id}_I\}^{\circ\circ},
+\{\mathrm{id}_I\}^\circ)$, where $\{\mathrm{id}_I\}^\circ = \{0\}^\circ =
+\mathcal{F}$, since $x \circ 0 = x$. Their set of the $u \otimes v$ is
+$U + V$, since $u \otimes v = u + v$, and a point of $R^*$ is a test of
+$R$.
+\end{proof}
+
+In the words of Eng and Seiller \cite{EngSeiller2022}, a type is a
+behaviour, a set of series equal to its biorthogonal (their Def.~5.11
+and Prop.~5.13). Its interface does the work of their disjointness of
+behaviours (Def.~5.14); the tensor product places points side by side and
+closes under biorthogonality, as theirs does (Def.~5.16); and the points of
+$A \multimap B$ correspond to their description of linear implication
+(Prop.~5.23), whose proof rests on their adjunction (Cor.~5.22). Here the
+adjunction is associativity: $x \circ (f \circ u) = (x \circ f) \circ u$.
+
+\begin{proposition}[Units and degeneracy]\label{prop:units}
+\leavevmode
+\begin{enumerate}
+\item For $\mathcal{F}_{\mathrm{fin}}$, $1 = \bot = (I,
+  \mathcal{F}_{\mathrm{fin}}, \mathcal{F}_{\mathrm{fin}})$, and the mix rule
+  holds.
+\item For $\mathcal{F}_1$, $1 = (I, \{0\}, \mathcal{F}_1)$ and $\bot = (I,
+  \mathcal{F}_1, \{0\})$, and there is no map $\bot \to 1$.
+\item For $\mathcal{F}_{\mathrm{GoI}}$, $1 = (I, \mathcal{G},
+  \mathcal{F}_{\mathrm{GoI}})$ and $\bot = (I, \mathcal{F}_{\mathrm{GoI}},
+  \mathcal{G})$, where $\mathcal{G}$ is the set of the scalars whose
+  coefficient of $[\,]$ is finite. So $1 \ne \bot$, and $\mathrm{id}_I$ is
+  a map $\bot \to 1$.
+\item Suppose that $\mathcal{F}$ is not empty and that every scalar in
+  $\mathcal{F}$ has a finite coefficient of $[\,]$, as for the three foci
+  above. For every type $A$ on a nonempty interface $R$, the wires
+  $\mathrm{cup}_R$ are a point of $A \multimap A = A^\perp \parr A$ but not
+  of $A^\perp \otimes A$; and $\Tight_{\mathcal{F}}(\Prog)$ is not compact
+  closed.
+\end{enumerate}
+\end{proposition}
+% status: by hand, proof in the paper
+
+\begin{proof}
+Weights are nonnegative, so $\aug(s + t) = \aug(s) + \aug(t)$, and
+$\aug(s) = 0$ only for $s = 0$.
+(1) Since $0 \in \mathcal{F}_{\mathrm{fin}}$,
+$\mathcal{F}_{\mathrm{fin}}^\circ = \{u : \aug(u) < \infty\}$.
+(2) $\mathcal{F}_1^\circ = \{u : \aug(u) = 0\} = \{0\}$. A map $\bot \to 1$
+would be a scalar $f$ with $f + s = 0$ for every $s \in \mathcal{F}_1$,
+but $\aug(f + s) \ge 1$.
+(3) $\mathcal{F}_{\mathrm{GoI}}^\circ = \mathcal{G}$, since adding a scalar
+of $\mathcal{G}$ to one of $\mathcal{F}_{\mathrm{GoI}}$ keeps the
+coefficient of $[\,]$ in $]0, \infty[$, and adding one outside
+$\mathcal{G}$ makes it $\infty$; and $\mathcal{G}^\circ =
+\mathcal{F}_{\mathrm{GoI}}$, since $0 \in \mathcal{G}$. The scalar
+$\mathrm{id}_I = 0$ maps the points $\mathcal{F}_{\mathrm{GoI}}$ of $\bot$
+into $\mathcal{G}$.
+(4) Let $A = (R, U, X)$. The wires $\mathrm{cup}_R$ are $\mathrm{id}_R$
+read as a point of $R^* \otimes R$, and $\mathrm{id}_R$ is a map $A \to A$,
+so they are a point of $A \multimap A$. The tests of $A^\perp \otimes A$
+are $(X + U)^\circ$, and $\mathrm{id}_R$, read as a test of $R^* \otimes
+R$, is one of them: against $x + u$ it relabels, and gives $x \circ u \in
+\mathcal{F}$. Against $\mathrm{cup}_R$ it gives $\dim R = \infty \cdot
+[\,]$ (Remark~\ref{rem:dimension}), which is not in $\mathcal{F}$; so
+$\mathrm{cup}_R$ is not in $(X + U)^{\circ\circ}$. Suppose that
+$\Tight_{\mathcal{F}}(\Prog)$ were compact closed. Then $A$ would have a
+dual, whose unit and counit the forgetful functor, which preserves the
+structure, would send to a duality between $R$ and an interface in
+$\Prog$; and the dimension of $A$, a map $1 \to 1$, would be sent to $\dim R
+= \infty \cdot [\,]$, since dimensions do not depend on the choice of a
+dual. But a map $1 \to 1$ is a scalar $f$ with $\mathcal{F} + f \subseteq
+\mathcal{F}$, and $\mathcal{F} + \infty \cdot [\,]$ is disjoint from
+$\mathcal{F}$.
+\end{proof}
+
+Finiteness and uniqueness thus differ as Remark~\ref{rem:side-by-side}
+suggested: with $\mathcal{F}_{\mathrm{fin}}$ the units coincide and the mix
+rule holds, and with $\mathcal{F}_1$ there is no map $\bot \to 1$. In
+neither case do the types collapse into a compact closed category: the
+trace is total, but the focus records whether it is finite, and the
+dimension of every nonempty interface is infinite.
+
+\subsection{Examples}
+
+On series without variables the measurement recovers a classical
+correctness condition.
+
+\begin{proposition}[Partitions]\label{prop:partitions}
+Let $R = \{\sy a_1, \dots, \sy a_n\}$, with all signs $+$. For a partition
+$p$ of $\{1, \dots, n\}$, let $u_p := \sum_{b \in p} [\, \sy a_i^+ : i \in b
+\,]$, a point of $R$, and $x_p := \sum_{b \in p} [\, \sy a_i^- : i \in b
+\,]$, a test of $R$. Let $G(p, q)$ be the multigraph whose vertices are the
+blocks of $p$ and of $q$, with an edge, for each $i$, between the two
+blocks that contain $i$. Then $x_q \circ u_p = c \, [\,]$, where $c$ is the
+number of components of $G(p, q)$ if $G(p, q)$ is a forest, and $c =
+\infty$ otherwise. So $u_p \perp_{\mathcal{F}_1} x_q$ exactly when $G(p,
+q)$ is a tree, and $u_p \perp_{\mathcal{F}_{\mathrm{fin}}} x_q$ exactly
+when it is a forest.
+\end{proposition}
+% status: by hand, proof in the paper
+
+\begin{proof}
+The literal $\sy a_i^+$ occurs in one clause of $u_p$, and $\sy a_i^-$ in
+one clause of $x_q$. So in a complete interaction each instance of a block is
+linked once along each of its elements, to an instance of the other block
+that contains it: with instances as vertices and links as edges, the
+interaction is a covering of a union of components of $G(p, q)$, and its
+automorphisms are those of the covering. The configurations are ground, so
+every interaction is solvable, with residual $[\,]$. A tree has one
+connected covering, itself, with no automorphism other than the identity,
+so each tree component contributes $1$. A component with a cycle has
+connected coverings of every degree $d$, with at most $d$ automorphisms by
+Lemma~\ref{lem:free-action}, so it contributes $\sum_d 1/d = \infty$, as in
+the proof of Proposition~\ref{prop:tests}.
+\end{proof}
+
+A computation checks the proposition on all pairs of partitions of up to
+three elements (check C10 of Appendix~\ref{app:checks}).
+
+The tree condition is Danos and Regnier's orthogonality of partitions
+\cite{DanosRegnier1989}, \cite[Def.~2]{AcclavioMaieli2020}, from which the
+correctness criterion of multiplicative proof nets is built; the forest
+condition is acyclicity, as in the criterion for multiplicative linear logic
+with the mix rule \cite{FleuryRetore1994}. Here both are conditions on one
+scalar, as the tests $\perp^1$ and $\perp^{\mathrm{fin}}$ of
+Section~\ref{sec:tests} are.
+
+With variables, unification computes maps between types.
+
+\begin{example}[Constructors and addresses]\label{ex:constructors}
+Take interfaces $\{\sy a\}$, $\{\sy b\}$ and $\{\sy c\}$ with the sign $+$,
+and recall that $\sy f(t) := (\sy f, t)$. Let
+\begin{leftdisplay}
+&M := [\, \sy a^-(y),\ \sy b^+(\sy f(y)) \,] \colon \{\sy a\} \to
+  \{\sy b\},\\
+&N := [\, \sy b^-(\sy f(y)),\ \sy c^+(y) \,] \colon \{\sy b\} \to
+  \{\sy c\}.
+\end{leftdisplay}
+For a closed term $t$, $M \circ [\sy a^+(t)] = [\sy b^+(\sy f(t))]$ and
+$[\sy b^-(\sy f(t))] \circ M = [\sy a^-(t)]$. For the focus $\mathcal{F}_1$, let $B_t$ be the type
+whose points are those that meet the test $[\sy a^-(t)]$ once, $\{[\sy
+a^-(t)]\}^\circ$. By associativity, $M$ is a map from $B_t$ to the type
+$B_{\sy f(t)}$ on $\{\sy b\}$, and $N$ is a map from $B_{\sy f(t)}$ to
+$B_t$, on $\{\sy c\}$. Moreover $N \circ M$ is the wire from
+$\sy a$ to $\sy c$, an identity, while $M \circ N = [\sy b^-(\sy f(y)), \sy
+b'^+(\sy f(y))]$ is not: $B_t$ is a retract of $B_{\sy f(t)}$.
+
+In the same way, let
+\begin{leftdisplay}
+&M' := [\, \sy a^-(y),\ \sy c^+(\sy l(y)) \,] + [\, \sy b^-(y),\ \sy c^+(\sy
+  r(y)) \,] \colon \{\sy a, \sy b\} \to \{\sy c\},\\
+&N' := [\, \sy c^-(\sy l(y)),\ \sy a'^+(y) \,] + [\, \sy c^-(\sy r(y)),\
+  \sy b'^+(y) \,] \colon \{\sy c\} \to \{\sy a', \sy b'\}.
+\end{leftdisplay}
+Then $N' \circ M' = \mathrm{id}_{\{\sy a, \sy b\}}$, while $M' \circ N' = [\sy
+c^-(\sy l(y)), \sy c'^+(\sy l(y))] + [\sy c^-(\sy r(y)), \sy c'^+(\sy
+r(y))]$ is not the identity: the interface $\{\sy a, \sy b\}$ is a retract
+of $\{\sy c\}$. These are Girard's partial isometries $p(x) \mapsto p(xg)$
+and $p(x) \mapsto p(xd)$ \cite[\S5.9]{Girard1995GoI3}, and $M' \circ N'$ is
+the projection that, for their binary forms, Girard observes is not $1$,
+``because there are terms that unify neither with $xg$ nor with $xd$''
+\cite[\S5.8]{Girard1995GoI3}.
+\end{example}
+% status: computed, check C10 of Appendix B
+
+\begin{lemma}[Inverse images]\label{lem:inverse-image}
+Let $r \colon S \to R$ be a morphism and $A = (R, U, X)$ a type, and let $V
+:= \{v : r \circ v \in U\}$. Then $V = (X \circ r)^\circ$, so $r^* A := (S,
+V, V^\circ)$ is a type and $r$ is a map $r^* A \to A$; and if $U =
+T^\circ$ for a set $T$ of tests, then $V = (T \circ r)^\circ$. If $r \circ
+i = \mathrm{id}_R$ for a morphism $i \colon R \to S$, then $i$ is a map $A
+\to r^* A$, and $A$ is a retract of $r^* A$.
+\end{lemma}
+% status: by hand, proof in the paper
+
+\begin{proof}
+By associativity, $(x \circ r) \circ v = x \circ (r \circ v)$, so $v \in (X
+\circ r)^\circ$ exactly when $r \circ v \in X^\circ = U$; the same holds
+with $T$ in place of $X$. If $r \circ i = \mathrm{id}_R$, then $r \circ (i
+\circ u) = u \in U$ for $u \in U$, so $i \circ U \subseteq V$.
+\end{proof}
+
+With $r = N'$ and $i = M'$, every type on $\{\sy a, \sy b\}$ is a retract of
+a type on the single symbol $\sy c$, and if it is cut out by finitely many
+tests, so is its inverse image. Eng and Seiller interpret the subformulas
+of a formula at the addresses $\sy l \cdot t$ and $\sy r \cdot t$ of one
+symbol \cite[Def.~6.2]{EngSeiller2022}; the lemma relates such addresses to
+interfaces of several symbols.
+
+
+\subsection{Slack types}\label{sec:slack}
+
+\begin{definition}[Slack types]\label{def:slack}
+Let $\mathcal{F}$ be a focus. A \emph{slack type} $A = (R, U, T)$ consists
+of an interface $R$, a set $U$ of points and a set $T$ of tests of $R$, with
+$x \circ u \in \mathcal{F}$ for all $u \in U$ and $x \in T$. A \emph{map} $A
+\to B = (S, V, W)$ is a morphism $f \colon R \to S$ with $f \circ U
+\subseteq V$ and $W \circ f \subseteq T$. The connectives are
+\begin{leftdisplay}
+&A^\perp := (R^*, T, U), \qquad A \parr B := (A^\perp \otimes
+  B^\perp)^\perp,\\
+&A \otimes B := (R \otimes S,\ U + V,\ Z),
+\end{leftdisplay}
+where $Z$ is the set of the tests $z$ of $R \otimes S$ with $(u + z)_R
+\in W$ for all $u \in U$ and $(v + z)_S \in T$ for all $v \in V$.
+\end{definition}
+
+So the points of $A \otimes B$ are only the sums $u + v$. Dually, the tests
+of $A \parr B$ are the sums $x + y$ with $x \in T$ and $y \in W$, and its
+points are the series $p$ with $(x + p)_R \in V$ for all $x \in T$
+and $(y + p)_S \in U$ for all $y \in W$. Slack types and their maps form
+Hyland and Schalk's slack orthogonality category
+\cite[Def.~8]{HylandSchalk2003}. It is $*$-autonomous, with the unit $(I,
+\{0\}, \mathcal{F})$, and its forgetful functor to $\Prog$ preserves the
+structure \cite[Props~4.17 and~5.3]{HylandSchalk2003}. Types are slack
+types, with the same maps between them, but another tensor product: the
+points of a tensor product of types are closed under biorthogonality, and
+those of slack types are only the sums.
+
+
+\subsection{Closed sides}\label{sec:closed-sides}
+
+A set $U$ of points, or of tests, is \emph{closed} when $U =
+U^{\circ\circ}$, and a slack type has \emph{closed sides} when its points
+and its tests are closed. A type has closed sides, and its tests are all
+the tests orthogonal to its points; a slack type with closed sides need not
+have all of them. A test of $R$ is a point of $R^*$, and $x \circ u = (u +
+x)_R$ is symmetric in $u$ and $x$, so what we prove for points also holds
+for tests. By Lemma~\ref{lem:at-one}(1), we compute $x \circ u$ with one index
+for each clause of $u$ and one for each clause of $x$.
+
+The tensor product of Definition~\ref{def:slack} does not keep sides
+closed: for
+$\{[\,]\}$, the points and the tests of $A := (I, \{\frac35 [\,]\},
+\{\frac25 [\,]\})$ are each other's polars, since $x \circ u = u + x$ for
+scalars, but the only point $\frac65 [\,]$ of $A \otimes A$ meets no scalar
+in $[\,]$, so its biorthogonal is the set of all scalars. We close the
+points of tensor products, with the help of a consequence of
+Lemma~\ref{lem:stable}.
+
+\begin{lemma}[Closure and maps]\label{lem:transport}
+Let $f \colon R \to S$ be a morphism, $U$ a set of points of $R$ and $V$ a
+closed set of points of $S$. If $f \circ U \subseteq V$, then $f \circ
+U^{\circ\circ} \subseteq V$. Dually, for a closed set $X$ of tests of $R$
+and a set $Y$ of tests of $S$, if $Y \circ f \subseteq X$, then
+$Y^{\circ\circ} \circ f \subseteq X$.
+\end{lemma}
+% status: by hand, proof in the paper
+
+\begin{proof}
+Since $V = (V^\circ)^\circ$, the inclusion $f \circ U \subseteq V$ says that
+$y \circ f \circ u \in \mathcal{F}$ for all $u \in U$ and $y \in V^\circ$,
+that is, $f \in (U \multimap V^\circ)^\circ$. By Lemma~\ref{lem:stable},
+this is $(U^{\circ\circ} \multimap V^\circ)^\circ$, so $f \circ
+U^{\circ\circ} \subseteq V^{\circ\circ} = V$. Dually, $Y \circ f \subseteq X
+= (X^\circ)^\circ$ says that $f \in (X^\circ \multimap Y)^\circ$, which is
+$(X^\circ \multimap Y^{\circ\circ})^\circ$, so $Y^{\circ\circ} \circ f
+\subseteq X$.
+\end{proof}
+
+\begin{theorem}[Closed sides]\label{thm:closed-sides}
+Let $\mathcal{F}$ be a focus. Slack types with closed sides and their maps
+form a $*$-autonomous category, and its forgetful functor to $\Prog$
+preserves the structure. The dual of $A = (R, U, T)$ is $A^\perp = (R^*,
+T, U)$, the unit is $1 := (I, \mathcal{F}^\circ, \mathcal{F})$, and the
+tensor product of $A$ and $B = (S, V, W)$ is
+\[
+  A \mathbin{\hat{\otimes}} B := \bigl(R \otimes S,\ (U + V)^{\circ\circ},\
+    Z\bigr),
+\]
+where $Z = (U + W^\circ)^\circ \cap (T^\circ + V)^\circ$ is the set of the
+tests of $A \otimes B$ in Definition~\ref{def:slack}. The par is $A
+\mathbin{\hat{\parr}} B := (A^\perp \mathbin{\hat{\otimes}} B^\perp)^\perp$.
+For $\{[\,]\}$, the unit is $(I, \{0\}, \{[\,]\})$, as for slack types.
+\end{theorem}
+% status: by hand, proof in the paper
+
+\begin{proof}
+\emph{Objects.} Let $A$ and $B$ have closed sides. For $u \in U$, a test
+$z$ of $R \otimes S$ and a point $v'$ of $S$, Lemma~\ref{lem:at-one}(2)
+gives $(v' + (u + z)_R)_S = z \circ (u + v')$. As $W = (W^\circ)^\circ$,
+the condition $(u + z)_R \in W$ for all $u \in U$ says that $z \in (U +
+W^\circ)^\circ$; likewise the other condition says that $z \in (T^\circ +
+V)^\circ$. So $Z$ is the polar of $(U + W^\circ) \cup (T^\circ + V)$, hence
+closed, and it is contained in $(U + V)^\circ$, as $V \subseteq W^\circ$.
+So $A \mathbin{\hat{\otimes}} B$ is a slack type with closed sides, and so
+are $A^\perp$ and $1$, since $\mathcal{F} = \{0\}^\circ$, as $x \circ 0 =
+x$, and $\mathcal{F}^\circ$ are polars. For $\{[\,]\}$, $\mathcal{F}^\circ =
+\{0\}$, since $u + [\,] = [\,]$ only for $u = 0$.
+
+\emph{Three factors.} Let $C = (Q, H, Y)$ have closed sides too. By
+Lemma~\ref{lem:stable}, a summand $E^{\circ\circ}$ inside a polar can be
+replaced by $E$. With the formula for $Z$, this shows that both $(A
+\mathbin{\hat{\otimes}} B) \mathbin{\hat{\otimes}} C$ and $A
+\mathbin{\hat{\otimes}} (B \mathbin{\hat{\otimes}} C)$ have the points $(U
++ V + H)^{\circ\circ}$ and the tests
+\[
+  (U + V + Y^\circ)^\circ \cap (U + W^\circ + H)^\circ \cap
+  (T^\circ + V + H)^\circ.
+\]
+For instance, the tests of the first are $((U + V)^{\circ\circ} +
+Y^\circ)^\circ \cap (Z^\circ + H)^\circ$, where $Z^\circ = X^{\circ\circ}$
+for $X := (U + W^\circ) \cup (T^\circ + V)$.
+
+\emph{Unit and symmetry.} As $\mathcal{F}^\circ = \{0\}^{\circ\circ}$,
+Lemma~\ref{lem:stable} gives $(U + \mathcal{F}^\circ)^\circ = U^\circ$ and
+$(T^\circ + \mathcal{F}^\circ)^\circ = T^{\circ\circ} = T$. So $A
+\mathbin{\hat{\otimes}} 1$ has the points $U^{\circ\circ} = U$ and the tests
+$U^\circ \cap T = T$: it is $A$. And $A \mathbin{\hat{\otimes}} B$ and $B
+\mathbin{\hat{\otimes}} A$ are the same triple.
+
+\emph{Maps.} Maps compose, as for slack types. A map $f \colon A \to A' =
+(R', U', T')$ sends $T^\circ$ into
+$T'^\circ$: for $p \in T^\circ$ and $x' \in T'$, $x' \circ (f \circ p) =
+(x' \circ f) \circ p \in \mathcal{F}$, as $x' \circ f \in T$. Let $g \colon
+B \to B' = (S', V', W')$ be another map. By Lemma~\ref{lem:at-one}(3), $(f
++ g) \circ (u + v) = (f \circ u) + (g \circ v)$ for points $u$ of $R$ and
+$v$ of $S$. So $f + g$ sends $U + V$ into $U' + V'$, hence $(U +
+V)^{\circ\circ}$ into $(U' + V')^{\circ\circ}$, by
+Lemma~\ref{lem:transport}; and it sends $U + W^\circ$ and $T^\circ + V$ into
+$U' + W'^\circ$ and $T'^\circ + V'$, so $z' \circ (f + g) \in Z$ for every
+test $z'$ of $A' \mathbin{\hat{\otimes}} B'$. So $f \otimes g = f + g$ is a
+map $A \mathbin{\hat{\otimes}} B \to A' \mathbin{\hat{\otimes}} B'$. A
+morphism is a map $A \to B$ exactly when it is a map $B^\perp \to A^\perp$,
+since the two conditions are exchanged. The identities and the
+associativity, unit and symmetry isomorphisms of $\Prog$ relabel
+(Theorem~\ref{thm:prog}), so they are maps, as the triples above agree up
+to relabelling, and so are their inverses. Equations between maps hold
+because they hold in $\Prog$. So slack types with closed sides form a
+symmetric monoidal category, $A \mapsto A^\perp$ is a contravariant functor
+with $A^{\perp\perp} = A$, and the forgetful functor preserves this
+structure.
+
+\emph{Duality.} The morphisms $R \otimes S \to Q^*$ and the morphisms $R \to
+(S \otimes Q)^*$ are the same series: those on $R^* \otimes S^* \otimes
+Q^*$, which are also the tests of $R \otimes S \otimes Q$. Let $f$ be one of
+them. By Lemma~\ref{lem:transport}, $f$ is a map $A \mathbin{\hat{\otimes}} B
+\to C^\perp = (Q^*, Y, H)$ exactly when $f \circ (U + V) \subseteq Y =
+(Y^\circ)^\circ$ and $H \circ f \subseteq Z$; and $f$ is a map $A \to (B
+\mathbin{\hat{\otimes}} C)^\perp$ exactly when $f \circ U$ is contained in
+the tests $(V + Y^\circ)^\circ \cap (W^\circ + H)^\circ$ of $B
+\mathbin{\hat{\otimes}} C$ and $(V + H) \circ f \subseteq T =
+(T^\circ)^\circ$. By Lemma~\ref{lem:at-one}(2), for points $u$, $v$ and
+$p$ of $R$, $S$ and $Q$, the scalar $(p + f \circ (u + v))_Q$ is
+$(u + v + p + f)_{R \cup S \cup Q}$, in which $f$, as a test, meets
+the point $u + v + p$; and the other conditions unfold in the same way. So
+both say that $f$ is
+orthogonal to $U + V + Y^\circ$, to $U + W^\circ + H$ and to $T^\circ + V +
+H$, that is, that $f$ is a test of $A \mathbin{\hat{\otimes}} B
+\mathbin{\hat{\otimes}} C$. In $\Prog$ this identification of maps is the
+currying of the compact closed structure, since composing with wires
+relabels; so it is natural. Hence the category is closed, with the
+internal hom $(B \mathbin{\hat{\otimes}} C^\perp)^\perp$ from $B$ to $C$, and
+$\bot := 1^\perp$ is dualising: the internal hom from $A$ to $\bot$ is $(A
+\mathbin{\hat{\otimes}} 1)^\perp = A^\perp$, and the canonical map from $A$
+to $A^{\perp\perp} = A$ is made of wires, as in $\Prog$, so it is an
+isomorphism.
+\end{proof}
+
+
+\begin{proposition}[Types have closed sides]\label{prop:types-closed}
+Let $\mathcal{F}$ be a focus. The types of Theorem~\ref{thm:types} are the
+slack types $(R, U, T)$ with closed sides and $T = U^\circ$, with the same
+maps; and on types, the tensor product, the dual and the unit of
+Theorem~\ref{thm:closed-sides} are those of Theorem~\ref{thm:types}.
+\end{proposition}
+% status: by hand, proof in the paper
+
+\begin{proof}
+A type $(R, U, X)$ has $U = X^\circ$ and $X = U^\circ$, so both are closed;
+conversely, if $U$ is closed and $T = U^\circ$, then $U = T^\circ$. The
+maps between types are the morphisms $f$ with $f \circ U \subseteq V$, or
+equivalently $Y \circ f \subseteq X$ (Theorem~\ref{thm:types}), so they are
+their maps as slack types. For types $A = (R, U, X)$ and $B = (S, V, Y)$,
+$X^\circ = U$ and $Y^\circ = V$, so the tests $(U + Y^\circ)^\circ \cap
+(X^\circ + V)^\circ$ of $A \mathbin{\hat{\otimes}} B$ are $(U + V)^\circ$,
+those of the type $A \otimes B$; and both have the points $(U +
+V)^{\circ\circ}$. The duals agree, and so do the units, $(I,
+\mathcal{F}^\circ, \mathcal{F})$.
+\end{proof}
+
+So the three constructions differ in what they close. Types close both
+sides, each the polar of the other, and the points of tensor products.
+Slack types close nothing: the points of a tensor product are the sums of
+points, and the sides are chosen. Slack types with closed sides close each
+side and the points of tensor products, but their tests need not be all
+the tests orthogonal to their points. On types, the last two constructions
+agree with the first. Section~\ref{sec:proofs} compares what each of them
+recovers of the proofs of multiplicative linear logic.
+
