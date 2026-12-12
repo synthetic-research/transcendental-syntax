@@ -16,7 +16,7 @@ and a finite group of symmetries, together with a set of obligations. The
 groups record how a clause may be turned round; they arise when the output of
 one execution is kept for the next.
 
-\begin{definition}[Programmes]\label{def:family}
+\begin{definition}[Programmes]\label{def:programme}
 A \emph{symmetry} of a labelled list $L = [\lab{e_1}{e'_1}, \dots,
 \lab{e_n}{e'_n}]$ is a permutation $s$ of its positions such that, for one
 renaming $\rho$ of the values and a renaming $\rho_p$ of each label,
@@ -53,6 +53,16 @@ for each clause $(n, K)$ of $S$, with a representative of $K$, the degree
 $n$ and the weight $s_{n, K}$, and the labels of $S$ as obligations. With
 infinitely many clauses of one degree a coefficient of an execution can be
 infinite (Remark~\ref{rem:infinite}).
+
+A programme is \emph{under closure} when every literal has a partner in its
+obligations, as when they contain $f^+(x)$ and $f^-(x)$ for every symbol
+$f$; then every occurrence on the executed symbols is required. A
+\emph{closure programme} is a programme under closure with trivial groups
+whose lists are labelled by themselves. Forgetting its labels gives a family
+of configurations with weights and degrees, and its series is $\iota$ of a
+series of $\Alg$; by Corollary~\ref{cor:closure-forgets}, executing it is
+executing that series under closure in $\Alg$. Sums of programmes under
+closure are under closure.
 
 \begin{definition}[Interactions]\label{def:interaction}
 Let $X$ be a programme, $B$ a set of symbols and $O$ a set of obligations.
@@ -139,7 +149,7 @@ positions that carry a list to a variant of it. In particular
 $\Aut \Gamma$ acts on the positions of $\res(\Gamma)$ by symmetries, through
 the occurrence map. Execution keeps the result as a programme.
 
-\begin{definition}[Residual programme]\label{def:weighted-execution}
+\begin{definition}[Residual programme]\label{def:residual-programme}
 Let $X$ be a programme and $B$ a set of symbols, and choose an interaction
 $\delta_\kappa$ in each class $\kappa$ of $\Igr_B(X)$. The \emph{residual
 programme} $X_B$ has one index for each class $\kappa$, with the labelled

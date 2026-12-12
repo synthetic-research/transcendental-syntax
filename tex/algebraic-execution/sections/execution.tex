@@ -9,7 +9,7 @@ keep only connected ones. Each step is one operation of the algebra.
 
 \subsection{Expectation and execution}
 
-\begin{definition}[Expectation and execution]\label{def:hiding}
+\begin{definition}[Expectation and execution]\label{def:execution}
 For a set of symbols $B$ and a requirement set $R$, the \emph{expectation}
 on $\series{\Lam}$ is
 \[
@@ -76,26 +76,28 @@ proposition needs no hypothesis relating the labels to the obligations. When
 the labels are forgotten, closure is what remains.
 
 \begin{corollary}[Closure forgets labels]\label{cor:closure-forgets}
-Let $S \in z\series{\Lam}$ be a series of configurations that satisfy (W1),
-in which every label that is a literal on $B$ lies in $R$. Then
+Let $L$ be a set of labels in which every literal on $B$ lies in $R$, and let
+$F \in \series{\Lam_L}$ and $S \in z\series{\Lam_L}$ be series of
+configurations that satisfy (W1). Then
 \[
-  \Forget\bigl(\E_{B,R}[e^S]\bigr) = \E_B\bigl[e^{\Forget S}\bigr], \qquad
+  \Forget\bigl(\E_{B,R}[F]\bigr) = \E_B[\Forget F], \qquad
   \Forget\bigl(\log \E_{B,R}[e^S]\bigr) = (\Forget S)_B.
 \]
 In particular, for every $S \in z\series{\Alg}$, the closure execution of
-$S$ on $B$ is $\Forget$ of the execution under closure of $S$ labelled by
-itself.
+$S$ on $B$ is $\Forget$ of the closure execution of $\iota S$, which is $S$
+labelled by itself.
 \end{corollary}
 % status: by hand, proof in the paper
 
 \begin{proof}
-The configurations of $e^S$, and those that $\D_B$ reaches from them,
-satisfy (W1) and have their labels among those of $S$, since contraction keeps
+The configurations of $F$ and of $e^S$, and those that $\D_B$ reaches from
+them, satisfy (W1) and have their labels in $L$, since contraction keeps
 both. On them $\Forget \circ \D_B = \D_B \circ \Forget$, by
 Proposition~\ref{prop:forget}, and $\Forget \circ \cp_{B,R} = \cp_B \circ
 \Forget$, by Proposition~\ref{prop:closure}(3). The map $\Forget$ is an algebra
 homomorphism, so it commutes with the exponential and the logarithm.
-Labelling by itself satisfies the hypotheses under closure.
+Under closure every literal lies in $R$, and $\iota$ is a homomorphism with
+$\Forget \circ \iota$ the identity.
 \end{proof}
 
 So the unlabelled algebra $\Alg$ with its closure execution is the image of
@@ -191,12 +193,11 @@ composes with itself.
 \begin{corollary}[One pair at a time]\label{cor:recursion}
 For a fixed $B$, write $\Flow_\tau(S) = \sum_{k \ge 0} \tau^k \Flow^{(k)}$.
 Then $\Flow^{(0)} = S$,
-\[
-  (k + 1) \, \Flow^{(k + 1)} = \D_B \Flow^{(k)}
-  + \tfrac12 \sum_{i + j = k} \fus{\Flow^{(i)}}{\Flow^{(j)}}_B,
-  \qquad
-  \log \E_{B,R}\bigl[e^S\bigr] = \cp_{B,R} \sum_{k \ge 0} \Flow^{(k)},
-\]
+\begin{align*}
+  (k + 1) \, \Flow^{(k + 1)} &= \D_B \Flow^{(k)}
+  + \tfrac12 \sum_{i + j = k} \fus{\Flow^{(i)}}{\Flow^{(j)}}_B,\\
+  \log \E_{B,R}\bigl[e^S\bigr] &= \cp_{B,R} \sum_{k \ge 0} \Flow^{(k)},
+\end{align*}
 where in each degree in $z$ only finitely many $\Flow^{(k)}$ are nonzero.
 \end{corollary}
 % status: by hand, proof in the paper; computed, check C6 of Appendix A under
