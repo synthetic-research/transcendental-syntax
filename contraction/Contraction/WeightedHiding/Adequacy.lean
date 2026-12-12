@@ -6,10 +6,11 @@ import TranscendentalSyntax.Composition.Hiding.Fibres
 /-!
 # Weighted hiding adequacy
 
-The first paper at f4bcd4dd, Theorem 6.27 (weighted hiding adequacy), item 1 (fibres), with
-the weighted objects of its Definition 6.26 (`Contraction.WeightedHiding.Weights`). Fix an
-enriched object `X`, sets of symbols `A ⊆ B` (`hAB`) and an enriched object `W`. As in the
-core's Theorem 6.11 (`TranscendentalSyntax.Composition.Hiding.Fibres`), the context comes first:
+The first paper at f4bcd4dd, Theorem 6.27 (weighted hiding adequacy), items 1 (fibres) and 2
+(executions), with the weighted objects of its Definition 6.26
+(`Contraction.WeightedHiding.Weights`). Fix an enriched object `X`, sets of symbols `A ⊆ B`
+(`hAB`) and an enriched object `W`. As in the core's form of the paper's Theorem 6.11
+(`TranscendentalSyntax.Composition.Hiding.Adequacy` and `.Fibres`), the context comes first:
 `S` is the execution of `W ⊎ Hide_A(X)` on `B` (`W.union (X.hide A)`, the paper's `X ∖ A + W`),
 `U` that of `W ⊎ X` on `B`, and `q : S → U` is the core's
 `TranscendentalSyntax.EnrichedObject.expansionClass`, the class of the expansion of a
@@ -26,7 +27,7 @@ hiding the weights `μ(δ_κ)` (`hiddenWeight`).
   contraction along that frame.
 * **The fibre consists of the contractions along frames** (`frameClass_surjective`): every
   class over `d` is the class of a reattachment of `c₀`
-  (`TranscendentalSyntax.EnrichedObject.expansionClass_eq_iff`, the core's Theorem 6.11(2)), and
+  (`TranscendentalSyntax.EnrichedObject.expansionClass_eq_iff`, Theorem 6.11(2) in the core), and
   every reattachment is one along a frame. So the fibre is finite (`finite_fibre`).
 * **Orbits, stabilisers and counting** (`card_frameClass_mul`): the frames whose contraction is
   in a class `c` of the fibre, times `|Aut(δ_c)|`, are `|Aut(Γ)|`, with `Γ` the representative
@@ -40,6 +41,11 @@ hiding the weights `μ(δ_κ)` (`hiddenWeight`).
   `∑_{[Δ] ∈ q⁻¹[Γ]} μ(Δ) = μ(Γ)`. The classes of the fibre have the same instances up to
   isomorphism (`prod_map_instances_fibre`), so the same weight `w(Γ) / ∏_j |Aut(δ_{κ_j})|`
   (`interactionWeight_staged`).
+* **Item 2** (`weightedExecution_union_hide`): when `W` is free of `A`,
+  `⟨X ∖ A + W⟩^μ_B = ⟨X + W⟩^μ_B` at every labelled clause. The sum over `S` is regrouped by the
+  fibres of `q` (in `[0, ∞]`, `ENNReal.tsum_sigma'`); every fibre is nonempty, and lies over the
+  residual of its class up to variants
+  (`TranscendentalSyntax.EnrichedObject.residual_expansionClass`, Theorem 6.11(1) in the core).
 
 The classes `κ_1, …, κ_m` of the paper, those of the `A`-components of `Γ` made of instances of
 clauses of `X`, are read here on the class `c₀` of the fibre: they are the indices of the
@@ -47,7 +53,7 @@ instances of its representative that are classes of `X` on `A` (the paper's proo
 is a bijection). Their product `∏_j |Aut(δ_{κ_j})|` is `hiddenAutProduct c₀`, the same at every
 class of the fibre (`hiddenAutProduct_eq`). Item 1 is stated for a class `d ∈ U` with a class
 `c₀` over it: when `W` is free of `A` (`W.Avoids A`), every class of `U` has one
-(`TranscendentalSyntax.EnrichedObject.expansionClass_surjective`, the core's Theorem 6.11(1)).
+(`TranscendentalSyntax.EnrichedObject.expansionClass_surjective`, Theorem 6.11(1) in the core).
 Neither rigidity nor finiteness is assumed. Automorphisms are counted on the instances (the
 package's `InstanceIso.autCard`).
 -/
@@ -350,6 +356,34 @@ theorem tsum_groupoidWeight_fibre (hAB : ∀ s, A s → B s) (wX : ι → ℝ≥
         rw [div_eq_mul_inv, div_eq_mul_inv, mul_assoc,
           ← mul_assoc _ (hiddenAutProduct c₀ : ℝ≥0∞),
           ENNReal.inv_mul_cancel hP (ENNReal.natCast_ne_top _), one_mul]
+
+/-- **Theorem 6.27(2), the executions**: when `W` is free of `A`, the weighted executions on `B`
+of `W ⊎ Hide_A(X)`, with the weights `μ(δ_κ)` on the hiding, and of `W ⊎ X` agree at every
+labelled clause: `⟨X ∖ A + W⟩^μ_B = ⟨X + W⟩^μ_B`. -/
+theorem weightedExecution_union_hide (hAB : ∀ s, A s → B s) (hW : W.Avoids A)
+    (wX : ι → ℝ≥0∞) (wW : κ → ℝ≥0∞) (R : LabelledClause Symbol) :
+    weightedExecution (W.union (X.hide A)) (Sum.elim wW (hiddenWeight X wX A)) B R =
+      weightedExecution (W.union X) (Sum.elim wW wX) B R := by
+  rw [weightedExecution_eq_tsum, weightedExecution_eq_tsum,
+    ← (Equiv.sigmaFiberEquiv (EnrichedObject.expansionClass X A W B hAB)).tsum_eq,
+    ENNReal.tsum_sigma']
+  refine tsum_congr fun d => ?_
+  simp only [Equiv.sigmaFiberEquiv_apply]
+  obtain ⟨c₀, hc₀⟩ := EnrichedObject.expansionClass_surjective hAB hW d
+  by_cases hd : LabelledClause.Variant (EnrichedExecution.residual (W.union X) B d) R
+  · rw [Set.indicator_of_mem (s := {d | LabelledClause.Variant
+      (EnrichedExecution.residual (W.union X) B d) R}) hd,
+      ← tsum_groupoidWeight_fibre hAB wX wW hc₀]
+    refine tsum_congr fun c => Set.indicator_of_mem ?_ _
+    have h1 := EnrichedObject.residual_expansionClass hAB c.1
+    rw [c.2] at h1
+    exact h1.symm.trans hd
+  · rw [Set.indicator_of_notMem (s := {d | LabelledClause.Variant
+      (EnrichedExecution.residual (W.union X) B d) R}) hd]
+    refine ENNReal.tsum_eq_zero.2 fun c => Set.indicator_of_notMem (fun hc => hd ?_) _
+    have h1 := EnrichedObject.residual_expansionClass hAB c.1
+    rw [c.2] at h1
+    exact h1.trans hc
 
 end Adequacy
 
