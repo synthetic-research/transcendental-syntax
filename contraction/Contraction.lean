@@ -18,3 +18,7 @@ import Contraction.Measurement
 import Contraction.Staging
 import Contraction.StagedFamily
 import Contraction.StagingOnSets
+import Contraction.Translation.Automorphisms
+import Contraction.Translation.Occurrences
+import Contraction.Translation.Interactions
+import Contraction.Translation.Execution
