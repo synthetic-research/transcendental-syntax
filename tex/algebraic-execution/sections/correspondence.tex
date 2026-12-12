@@ -30,11 +30,11 @@ $p$. A \emph{programme} $X$ consists of
 \item a set of obligations $\ob(X)$ that contains every label of every
   $L_j$.
 \end{itemize}
-Its \emph{series} is $S_X := \sum_{j \in J} (w_j / |G_j|) \, z^{n_j} K_j$,
+Its \emph{series} is $S(X) := \sum_{j \in J} (w_j / |G_j|) \, z^{n_j} K_j$,
 where $K_j$ is the labelled configuration of $L_j$, and its \emph{weighted
 image} is the algebraic programme
 \[
-  \mu(X) := \bigl(S_X, \ob(X)\bigr).
+  \mu(X) := \bigl(S(X), \ob(X)\bigr).
 \]
 The series is defined when $X$ has finitely many indices of each degree. The
 \emph{sum} $X + Y$ has the disjoint union of the index sets and the
@@ -182,7 +182,7 @@ weighted. This is the observation that the algebra computes.
 Let $X$ be a programme with finitely many indices of each degree, $B$ a set
 of symbols and $O$ a set of obligations. Then
 \[
-  \log \E_{B,O}\bigl[e^{S_X}\bigr] = \sum_{[\Gamma]}
+  \log \E_{B,O}\bigl[e^{S(X)}\bigr] = \sum_{[\Gamma]}
   \frac{w(\Gamma) \, z^{\deg \Gamma}}{|\Aut \Gamma|} \, \res(\Gamma),
 \]
 summed over the classes of $\Igr_{B,O}(X)$. In particular, with
@@ -215,8 +215,8 @@ executes as one with the trivial group and weight $w / |G|$.
 % 5614c167; by hand: the rest, from Theorem thm:correspondence
 
 \begin{proof}
-By Theorem~\ref{thm:correspondence}, $\mu(X_B) = (S_X, \ob(X))_B$, which
-depends only on $S_X$ and $\ob(X)$. The three changes keep both.
+By Theorem~\ref{thm:correspondence}, $\mu(X_B) = (S(X), \ob(X))_B$, which
+depends only on $S(X)$ and $\ob(X)$. The three changes keep both.
 \end{proof}
 
 Presentation invariance is not visible in the definition of the residual
@@ -240,7 +240,7 @@ $m = (m_j)_{j \in J}$ of natural numbers, let
 
 \begin{lemma}[Copies]\label{lem:copies}
 \[
-  e^{S_X} = \sum_m \frac{w^m \, z^{n \cdot m}}{|H_m|} \, K_m .
+  e^{S(X)} = \sum_m \frac{w^m \, z^{n \cdot m}}{|H_m|} \, K_m .
 \]
 \end{lemma}
 % status: partly Lean: for unlabelled programmes with trivial groups,
@@ -250,7 +250,7 @@ $m = (m_j)_{j \in J}$ of natural numbers, let
 
 \begin{proof}
 In each degree only finitely many indices contribute, so
-$e^{S_X} = \prod_j \exp\bigl((w_j / |G_j|) z^{n_j} K_j\bigr)$, and the term
+$e^{S(X)} = \prod_j \exp\bigl((w_j / |G_j|) z^{n_j} K_j\bigr)$, and the term
 with the powers $K_j^{m_j}$ has the coefficient $\prod_j (w_j /
 |G_j|)^{m_j} / m_j!$. The product of these powers is $K_m$, since the
 instances share no variable.
@@ -342,7 +342,7 @@ representatives placed side by side, with their instances renumbered.
 \begin{proof}[Proof of Theorem~\ref{thm:correspondence}]
 By Lemma~\ref{lem:copies} and Proposition~\ref{prop:expectation},
 \[
-  \E_{B,O}\bigl[e^{S_X}\bigr]
+  \E_{B,O}\bigl[e^{S(X)}\bigr]
   = \sum_m \frac{w^m z^{n \cdot m}}{|H_m|}
     \sum_M \ctr{L_m}{M},
 \]
@@ -352,7 +352,7 @@ solvable interactions with set of instances $V_m$ that are complete relative
 to $O$, with residual $\ctr{L_m}{M}$, degree $n \cdot m$ and weight $w^m$. By
 Lemma~\ref{lem:orbits},
 \[
-  \E_{B,O}\bigl[e^{S_X}\bigr] = \sum_{[\Gamma]}
+  \E_{B,O}\bigl[e^{S(X)}\bigr] = \sum_{[\Gamma]}
     \frac{w(\Gamma) \, z^{\deg\Gamma}}{|\Aut\Gamma|} \, \res(\Gamma),
 \]
 over all classes of solvable interactions complete relative to $O$, the
@@ -365,7 +365,7 @@ $(n_\kappa)_\kappa$ indexed by these $\kappa$; and the term of the class with
 $n_\kappa$ components in each class $\kappa$ is
 $\prod_\kappa x_\kappa^{n_\kappa} / n_\kappa!$. So
 \[
-  \E_{B,O}\bigl[e^{S_X}\bigr]
+  \E_{B,O}\bigl[e^{S(X)}\bigr]
   = \sum_{(n_\kappa)_\kappa} \prod_\kappa \frac{x_\kappa^{n_\kappa}}{n_\kappa!}
   = \exp\Bigl(\sum_\kappa x_\kappa\Bigr).
 \]
@@ -419,13 +419,13 @@ For a programme $X$ with finitely many indices of each degree, a set of
 symbols $B$ and a formal parameter $\tau$, the flow of
 Theorem~\ref{thm:flow} on $B$ is
 \[
-  \Flow_\tau(S_X) = \sum_{[\Gamma]} \tau^{|M_\Gamma|} \,
+  \Flow_\tau(S(X)) = \sum_{[\Gamma]} \tau^{|M_\Gamma|} \,
     \frac{w(\Gamma) \, z^{\deg\Gamma}}{|\Aut\Gamma|} \, \res(\Gamma),
 \]
 summed over the classes of connected, solvable interactions over $X$ on $B$,
 complete or not. So $\Flow^{(k)}$ sums the connected, solvable interactions
 with $k$ links, whatever the obligations, and
-$\cp_{B,\Req(O)} \Flow_{1_B}(S_X)$ keeps those complete relative to $O$.
+$\cp_{B,\Req(O)} \Flow_{1_B}(S(X))$ keeps those complete relative to $O$.
 \end{proposition}
 % status: by hand, proof in the paper; computed under closure, for the value
 % at 1 only, checks C3 and C6 of Appendix A

@@ -4,18 +4,18 @@
 
 Execution is defined for every set of obligations, and the correspondence of
 Section~\ref{sec:correspondence} holds for all of them. What depends on the
-obligations is how executions compose. Two laws matter:
+obligations is how executions compose, through two laws:
 \begin{leftdisplay}
 &\text{staging} && (S_A)_B = S_{A \cup B},\\
-&\text{the module law} && (S + T)_A = S_A + T \quad \text{for } T
-  \text{ free of } A.
+&\text{the module law} && (S + T)_A = S_A + T.
 \end{leftdisplay}
-This section shows that each law holds exactly under a condition on one graph,
-the contraction graph of the labels present. Closure and structural
-maximality are both in the strongest regime, which is why their laws look
-alike; the general conditions also locate where composition fails. The laws
-then pass to programmes through the correspondence, where they become
-weighted staging, and the section ends with what the weights change.
+Each holds exactly under a condition on one graph, the contraction graph of
+the labels present; the module law also holds with no condition when $T$ has
+no occurrence on $A$. Closure and structural maximality are both in the
+strongest regime, which is why their laws look alike, and the conditions
+locate where composition fails. The laws then pass to programmes through the
+correspondence, where they become weighted staging, and the section ends
+with what the weights change.
 
 \subsection{The contraction graph and its regimes}
 
@@ -281,7 +281,7 @@ implies the covering regime for $B \cap B'$. Here $e^T \in
 \series{\Img_{B,R}}$, since $\Img_{B,R}$ is a subalgebra.
 (3) Sufficiency is~(1) and~(2) with $T = 0$ and with $T$ as stated. For
 necessity take the witnesses of Theorem~\ref{thm:classification}. In degree
-$1$, $S_B = z \E_B[S_1] + O(z^2)$, where $S_1$ is the coefficient of $z$. With
+$1$, $S_B = z \E_B[s_1] + O(z^2)$, where $s_1$ is the coefficient of $z$ in $S$. With
 $S = z K$ and neither end of the edge in $R$, the degree-$1$ terms are
 $z (K + 2[\,])$ for $(S_B)_{B'}$ and $z(K + [\,])$ for $S_{B \cup B'}$. With
 $S = z[\lab{\ell}{\ell}]$ and $T = z[\lab{\ell'}{\ell'}]$, where
@@ -463,7 +463,7 @@ For a programme $X$ with finitely many indices of each degree and every set
 of symbols $B$, the series of $X_B$ uncoloured relative to $\ob(X)$ is the
 closure execution on $B$ of the series of $X$ uncoloured:
 \[
-  \Unc_{\ob(X)}\bigl(S_{X_B}\bigr) = \bigl(\Unc_{\ob(X)} S_X\bigr)_B.
+  \Unc_{\ob(X)}\bigl(S(X_B)\bigr) = \bigl(\Unc_{\ob(X)} S(X)\bigr)_B.
 \]
 \end{corollary}
 % status: by hand, proof in the paper
@@ -523,22 +523,22 @@ of $X_A + Y$, since execution keeps obligations. Let $L_X$ be the set of
 labels of $X$, and $L \subseteq O$ that of $X + Y$.
 \begin{enumerate}
 \item By Theorem~\ref{thm:correspondence} with $O = \ob(X)$, the series of
-  $X_A$ is $\log \E_{A,\ob(X)}[e^{S_X}]$.
+  $X_A$ is $\log \E_{A,\ob(X)}[e^{S(X)}]$.
 \item By (P2), the projections $\cp_{A,\Req(\ob(X))}$ and $\cp_{A,\Req(O)}$
   agree on $\Lam_{L_X}$, since a projection reads only the requirement of the
   labels present; and $e^{\D_A}$ maps $\series{\Lam_{L_X}}$ into itself. So
-  the series of $X_A$ is also $\log \E_{A,O}[e^{S_X}]$, the execution of
-  $S_X$ on $A$ relative to $O$.
-\item By (P1), $S_Y$ has no occurrence on $A$.
+  the series of $X_A$ is also $\log \E_{A,O}[e^{S(X)}]$, the execution of
+  $S(X)$ on $A$ relative to $O$.
+\item By (P1), $S(Y)$ has no occurrence on $A$.
 \item By Lemma~\ref{lem:regimes-source}(1), $L$ is in the full regime for
   every selection, in particular in the covering regime for $A \cap B$.
 \item By Theorem~\ref{thm:correspondence} applied to $X_A + Y$ and to
   $X + Y$, step~2, and Corollary~\ref{cor:series-laws}(1) relative to $O$,
   \begin{align*}
     \mu\bigl((X_A + Y)_B\bigr)
-    &= \bigl(S_{X_A} + S_Y, O\bigr)_B
-    = \bigl((S_X)_A + S_Y, O\bigr)_B\\
-    &= \bigl(S_X + S_Y, O\bigr)_{A \cup B}
+    &= \bigl(S(X_A) + S(Y), O\bigr)_B
+    = \bigl((S(X))_A + S(Y), O\bigr)_B\\
+    &= \bigl(S(X) + S(Y), O\bigr)_{A \cup B}
     = \mu\bigl((X + Y)_{A \cup B}\bigr). \qedhere
   \end{align*}
 \end{enumerate}
@@ -602,20 +602,20 @@ $\series{\mathcal{N}}$.
 On a configuration of $\Lam_{L_X}$ the projections $\cp_{A,R_X}$ and
 $\cp_{A,R}$ differ only if the first keeps it and the second does not, and
 then it has an occurrence with its label in $N$. So
-$\E_{A,\ob(X)}[e^{S_X}] = \E_{A,O}[e^{S_X}] + n$ with
+$\E_{A,\ob(X)}[e^{S(X)}] = \E_{A,O}[e^{S(X)}] + n$ with
 $n \in \series{\mathcal{N}}$, and by Theorem~\ref{thm:correspondence} the
 series of $X_A$ satisfies
 \[
-  e^{S_{X_A} + S_Y} = \E_{A,O}\bigl[e^{S_X}\bigr] \, e^{S_Y} + n \, e^{S_Y},
-  \qquad n \, e^{S_Y} \in \series{\mathcal{N}}.
+  e^{S(X_A) + S(Y)} = \E_{A,O}\bigl[e^{S(X)}\bigr] \, e^{S(Y)} + n \, e^{S(Y)},
+  \qquad n \, e^{S(Y)} \in \series{\mathcal{N}}.
 \]
-By (P1), $e^{S_Y}$ has no occurrence on $A$, and $L$ is in the full regime
+By (P1), $e^{S(Y)}$ has no occurrence on $A$, and $L$ is in the full regime
 (Lemma~\ref{lem:regimes-source}(1)). By Theorem~\ref{thm:classification}(2)
 and~(3), and $A \cup B = B$,
 \[
-  \E_{B,O}\bigl[e^{S_{X_A} + S_Y}\bigr]
-  = \E_{B,O}\bigl[\E_{A,O}[e^{S_X} e^{S_Y}]\bigr]
-  = \E_{B,O}\bigl[e^{S_X + S_Y}\bigr].
+  \E_{B,O}\bigl[e^{S(X_A) + S(Y)}\bigr]
+  = \E_{B,O}\bigl[\E_{A,O}[e^{S(X)} e^{S(Y)}]\bigr]
+  = \E_{B,O}\bigl[e^{S(X) + S(Y)}\bigr].
 \]
 Take logarithms, and apply Theorem~\ref{thm:correspondence} to $X_A + Y$ and
 to $X + Y$, whose obligations are both $O$.
@@ -660,7 +660,7 @@ $[0, \infty]$, with $0 \cdot \infty = 0$. For a programme $Z$ and a labelled
 configuration $K$, write $\mu_K(Z) \in [0, \infty]$ for the sum of
 $w_j / |G_j|$ over the indices $j$ of $Z$ whose list has the configuration
 $K$. When $Z$ has finitely many indices of each degree and finite weights,
-$\mu_K(Z)$ is the sum over $n$ of the coefficients of $z^n K$ in $S_Z$. For a
+$\mu_K(Z)$ is the sum over $n$ of the coefficients of $z^n K$ in $S(Z)$. For a
 residual programme, $\mu_K(X_B)$ is the sum of the groupoid weights of the
 classes of $\Igr_B(X)$ with residual $K$.
 
@@ -718,14 +718,13 @@ Under closure (P2) holds, and (P1) is the hypothesis on $Y$. Apply
 Theorem~\ref{thm:weighted-staging}.
 \end{proof}
 
-Read on interactions, the left side sums over the classes $\gamma$ of
-$\Igr_B(X_A + Y)$, and gives $\gamma$ the weight
-\[
-  \frac{1}{|\Aut\gamma|} \prod_{\text{instances of } \res(\kappa)}
-  w(\kappa) \prod_{\text{instances of } Y_j} w_j,
-\]
-where $\Aut\gamma$ includes the groups $\Aut\kappa$ of the clauses of $X_A$,
-while the right side gives each class $\delta$ of $X + Y$ the weight
+Read on interactions, the left side sums over the classes of
+$\Igr_B(X_A + Y)$, and gives a class $\gamma$ the groupoid weight
+$w(\gamma) / |\Aut\gamma|$. Here $w(\gamma)$ multiplies the weights
+$w(\delta_\kappa)$ of the instances of the clauses of $X_A$ and the weights of
+the instances of $Y$, and $\Aut\gamma$ acts through the groups
+$\Aut\delta_\kappa$ of the clauses of $X_A$. The right side gives each class
+$\delta$ of $\Igr_{A \cup B}(X + Y)$ the groupoid weight
 $w(\delta) / |\Aut\delta|$. The theorem says that these weights have the same
 sum over the classes with a given degree and residual. Nothing is assumed
 about symmetries.

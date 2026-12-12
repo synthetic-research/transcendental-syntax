@@ -72,7 +72,7 @@ as principal unifier. So if $K$ has $a_\lambda$ occurrences of
 $\lambda^+$ and $b_\lambda$ of $\lambda^-$, it has $a_\lambda b_\lambda$
 solvable pairs at each location $\lambda$ on $A$, and each removes one
 $\lambda^+$ and one $\lambda^-$: this is $\partial^2 K / \partial\phi_\lambda
-\partial\bar\phi_\lambda$. And $K$ is free of $A$ exactly when no
+\partial\bar\phi_\lambda$. And $K$ is $A$-free exactly when no
 $\phi_\lambda$ or $\bar\phi_\lambda$ with $\lambda$ on $A$ divides it.
 \end{proof}
 
@@ -84,8 +84,8 @@ On $\series{\Alg_\gr}$, the expectation is the formal Gaussian expectation
     \Bigr) F\Bigr)
     \Big|_{\phi_\lambda = \bar\phi_\lambda = 0 \ (\lambda \text{ on } A)}.
 \]
-For a finite set $U$ of locations on $A$ and a ground configuration $K$
-free of $A$,
+For a finite set $U$ of locations on $A$ and an $A$-free ground
+configuration $K$,
 \[
   \E_A\Bigl[K \prod_{\lambda \in U} \phi_\lambda^{a_\lambda}
     \bar\phi_\lambda^{b_\lambda}\Bigr]
@@ -343,12 +343,12 @@ weights are real. Seiller calls his operation on graphs execution; we call it
 \begin{definition}[Interaction graphs]\label{def:goi-seiller}
 Following Seiller:
 \begin{enumerate}
-\item A \emph{graph} $G$ has a finite set of vertices $V_G$, a finite or
-  countable set of edges $E_G$, each with a source and a target in $V_G$,
-  and weights $\omega_G \colon E_G \to {]0, 1]}$ (Def.~1); loops and
+\item A \emph{graph} $G$ has a finite set of vertices $V(G)$, a finite or
+  countable set of edges $E(G)$, each with a source and a target in $V(G)$,
+  and weights $\omega_G \colon E(G) \to {]0, 1]}$ (Def.~1); loops and
   parallel edges are allowed. The \emph{merged} graph $\widehat G$ has one
-  edge from $v$ to $v'$, of weight $\sum_{e \in E_G(v, v')} \omega_G(e) \in
-  {]0, \infty]}$, when the set $E_G(v, v')$ of edges from $v$ to $v'$ is not
+  edge from $v$ to $v'$, of weight $\sum_{e \in E(v, v')} \omega_G(e) \in
+  {]0, \infty]}$, when the set $E(v, v')$ of the edges of $G$ from $v$ to $v'$ is not
   empty (Def.~3). Seiller speaks of ``contracting all the edges with same
   source and target'' (proof of Prop.~16), which is not our contraction.
 \item A \emph{path} $(e_0, \dots, e_n)$, $n \ge 0$, has each edge ending
@@ -365,8 +365,8 @@ Following Seiller:
   $\Circ(F, G)$, written $C(F, G)$ in Def.~9, is ``the quotient of the set
   of alternating 1-cycles by cyclic permutations''.
 \item The \emph{graph execution} $F \exe G$, called reduction in Def.~11 and
-  execution in \cite[Def.~9]{Seiller2016IGA}, has the vertices $V_F \symd
-  V_G$, and as edges from $v$ to $v'$ the alternating paths from $v$ to
+  execution in \cite[Def.~9]{Seiller2016IGA}, has the vertices $V(F) \symd
+  V(G)$, and as edges from $v$ to $v'$ the alternating paths from $v$ to
   $v'$, with their weights (Def.~11).
 \item The \emph{measurement} is $\sm FG := \sum_{\xi \in \Circ(F, G)}
   -\log(1 - \omega(\xi)) \in [0, \infty]$, ``taking $\log(0) = -\infty$''
@@ -439,12 +439,12 @@ $(X, Y)$ of its sides a symbol $v_{XY}$, read ``at $v$, from $X$ to $Y$'',
 distinct triples $(v, X, Y)$ receiving distinct symbols; all arguments are
 $\nil$, and $v_{XY}^s := v_{XY}^s(\nil)$ (Definition~\ref{def:syntax}).
 \begin{leftdisplay}
-&\text{edge } e \in E_X \text{ from } v \text{ to } v'
+&\text{edge } e \in E(X) \text{ from } v \text{ to } v'
   && \langle e \rangle := [\, v_{X^v X}^-,\ {v'}_{X X^{v'}}^+ \,]\\
 &\text{graph } X \in \mathfrak{D}
-  && \enc X := \textstyle\sum_{e \in E_X} \omega_X(e) \, \langle e \rangle\\
+  && \enc X := \textstyle\sum_{e \in E(X)} \omega_X(e) \, \langle e \rangle\\
 &\text{cut of } X \ne Y
-  && A_{XY} := \{ v_{XY},\ v_{YX} : v \in V_X \cap V_Y \}
+  && A_{XY} := \{ v_{XY},\ v_{YX} : v \in V(X) \cap V(Y) \}
 \end{leftdisplay}
 For $X \ne Y$ in $\mathfrak{D}$, the set $\mathfrak{D}_{XY} :=
 (\mathfrak{D} \setminus \{X, Y\}) \cup \{X \exe Y\}$ is again without triple
@@ -470,7 +470,7 @@ in $\mathfrak{D}$:
   e' \rangle$ exactly when $e$ ends where $e'$ starts and $X_1 \ne X_2$; it
   is then in $A_{XY}$ exactly when $\{X_1, X_2\} = \{X, Y\}$;
 \item if $X_1 \in \{X, Y\}$, the tail symbol of $\langle e \rangle$ is in
-  $A_{XY}$ exactly when $e$ starts in $V_X \cap V_Y$, and its head symbol
+  $A_{XY}$ exactly when $e$ starts in $V(X) \cap V(Y)$, and its head symbol
   exactly when $e$ ends there;
 \item the two literals of $\langle e \rangle$ never form a pair.
 \end{enumerate}
@@ -487,7 +487,7 @@ ${v'}_{Z' X_2}$, with $v'$ the start of $e'$ and $Z' := X_2^{v'}$. They
 are equal exactly when $v = v'$, $X_1 = Z'$ and $Z = X_2$: when $X_1 \ne
 X_2$ both contain $v = v'$, since a vertex in two graphs has these two as
 sides. (2) The tail symbol $v_{Z X_1}$ is in $A_{XY}$ exactly when $Z$ is the
-other graph of $\{X, Y\}$, that is, when $v \in V_X \cap V_Y$; heads are the
+other graph of $\{X, Y\}$, that is, when $v \in V(X) \cap V(Y)$; heads are the
 same. (3) A pair joins literals with the same symbol, and $v_{Z X_1} \ne
 {v'}_{X_1 Z'}$ since $Z \ne X_1$.
 \end{proof}
@@ -533,7 +533,7 @@ $\omega(e_1) \cdots \omega(e_n)$, $n \ge 1$, over the sequences in which the
 tail symbol of $e_1$ is $f \notin A$, the head symbol of $e_n$ is $g \notin
 A$, and the head symbol of each $e_j$, $j < n$, is the tail symbol of
 $e_{j+1}$ and lies in $A$. By Lemma~\ref{lem:goi-junctions} these are the
-alternating paths that start and end in $V_X \symd V_Y$, the edges $\xi$ of
+alternating paths that start and end in $V(X) \symd V(Y)$, the edges $\xi$ of
 $X \exe Y$ (Def.~11), with $f = f_\xi$ and $g = g_\xi$.
 \emph{The inherited symbols.} If $\xi$ starts at $v$, its first edge is an
 edge of $h(v)$, with the tail symbol $v_{Z h(v)} = v_{Z (X \exe Y)}$, $Z$
@@ -557,7 +557,7 @@ has the value $\sm{\proj f}{\proj g}$ at $1$, and the coefficient of the
 edge from $v$ to $v'$ has as value the weight of that edge in the merged
 graph of $F \exe G$: when $\sm{\proj f}{\proj g} < \infty$, execution gives
 the cut $\proj f \exe \proj g$ with its parallel edges merged. If
-$V_F = V_G$, only the empty configuration remains, the augmentation
+$V(F) = V(G)$, only the empty configuration remains, the augmentation
 $\aug\bigl((\enc \proj f + \enc \proj g)_{A_{FG}}\bigr)$ has the value
 $\sm{\proj f}{\proj g}$ at $1$, and $\proj f$ and $\proj g$ are orthogonal
 exactly when this value is neither $0$ nor $\infty$.
@@ -568,7 +568,7 @@ exactly when this value is neither $0$ nor $\infty$.
 The clause $(a + b) z \, [\,]$ has no literal, so
 Corollary~\ref{cor:independent}(3) and Theorem~\ref{thm:goi-execution} give
 the identity; Lemma~\ref{lem:goi-graded} and Defs.~3, 19, 20 and 24 give the
-rest. If $V_F = V_G$, then $F \exe G$ has no vertex, and $\aug(c \, [\,]) =
+rest. If $V(F) = V(G)$, then $F \exe G$ has no vertex, and $\aug(c \, [\,]) =
 c$ (Definition~\ref{def:augmentation}).
 \end{proof}
 
@@ -597,14 +597,14 @@ $\enc Z$ is the same in both encodings.
 % status: by hand, proof in the paper
 
 \begin{proof}
-No vertex lies in $X$, $Y$ and $Z$, so $V_{X \exe Y} \cap V_Z = (V_X \cap
-V_Z) \cup (V_Y \cap V_Z)$; at $v \in V_X \cap V_Z$ the inherited symbols are
+No vertex lies in $X$, $Y$ and $Z$, so $V(X \exe Y) \cap V(Z) = (V(X) \cap
+V(Z)) \cup (V(Y) \cap V(Z))$; at $v \in V(X) \cap V(Z)$ the inherited symbols are
 $v_{(X \exe Y) Z} = v_{XZ}$ and $v_{Z (X \exe Y)} = v_{ZX}$, and likewise
 for $Y$. At the other vertices of $Z$ the symbols do not change.
 \end{proof}
 
 \begin{theorem}[Trefoil and associativity]\label{thm:goi-trefoil}
-For graded graphs $F$, $G$ and $H$ with $V_F \cap V_G \cap V_H = \emptyset$,
+For graded graphs $F$, $G$ and $H$ with $V(F) \cap V(G) \cap V(H) = \emptyset$,
 an encoding of $\{F, G, H\}$, $S := \enc F + \enc G + \enc H$ and $A :=
 A_{FG} \cup A_{GH} \cup A_{HF}$,
 \begin{align*}
@@ -632,7 +632,7 @@ and $H$ count in $\sm{F \exe G}{H}_z$ on the left and in $\sm GH_z$ on the
 right. Seiller's associativity is an equality of graphs (Proposition~12).
 
 \begin{proof}
-No vertex of $H$ is in $V_F \cap V_G$, so $\enc H$ has no literal on
+No vertex of $H$ is in $V(F) \cap V(G)$, so $\enc H$ has no literal on
 $A_{FG}$. By Corollary~\ref{cor:staging}, Theorem~\ref{thm:goi-execution},
 Corollary~\ref{cor:independent}(3) and Lemma~\ref{lem:goi-inherited},
 \begin{align*}
@@ -650,16 +650,16 @@ same symbols, and none contains $[\,]$; compare the coefficients. At $z = 1$
 all coefficients are nonnegative, and Lemma~\ref{lem:goi-graded} applies.
 \end{proof}
 
-When $V_G \cap V_H = \emptyset$, the set $\Circ(G, H)$ is empty and $G \exe
+When $V(G) \cap V(H) = \emptyset$, the set $\Circ(G, H)$ is empty and $G \exe
 H$ is the union $G \cup H$ (remark after Def.~11).
 
 \begin{corollary}[Adjunction]\label{cor:goi-adjunction}
-For graded graphs $F$, $G$ and $H$ with $V_G \cap V_H = \emptyset$,
+For graded graphs $F$, $G$ and $H$ with $V(G) \cap V(H) = \emptyset$,
 \[
   \sm{F}{G \cup H}_z = \sm FG_z + \sm{F \exe G}{H}_z.
 \]
 For graphs in Seiller's sense, at $z = 1$, this is his Theorem~15, without
-its hypothesis $V_G \cup V_H \subseteq V_F$, as in
+its hypothesis $V(G) \cup V(H) \subseteq V(F)$, as in
 \cite[Cor.~15]{Seiller2016IGA}.
 \end{corollary}
 % status: by hand, proof in the paper
@@ -706,7 +706,7 @@ graphs, ``simple symmetric weighted'' graphs whose matrix has norm at most
 $1$ (Def.~59, Prop.~60); through his Theorem~73 it is Girard's measurement
 \cite{Girard2011GoI5}, a Fuglede--Kadison determinant. For finite graphs $F$
 and $G$, write $\omega_{\widehat F}$ for the weights of
-$\widehat F$ as a matrix on $V_F \cup V_G$, with $0$ where there is no edge
+$\widehat F$ as a matrix on $V(F) \cup V(G)$, with $0$ where there is no edge
 and sources in the rows; likewise $\omega_{\widehat G}$.
 
 \begin{corollary}[The determinant]\label{cor:goi-det}
@@ -725,7 +725,7 @@ extended as before Prop.~16, and the spectral radius of $\omega_{\widehat F}
 % status: by hand, proof in the paper; computed, check C7 of Appendix A
 
 \begin{proof}
-Encode $\{F, G\}$, put $c := V_F \cap V_G$, and order the cut symbols as
+Encode $\{F, G\}$, put $c := V(F) \cap V(G)$, and order the cut symbols as
 $(v_{GF})_{v \in c}$, then $(v_{FG})_{v \in c}$. An edge of $F$ from $v$ to
 $v'$ in $c$ is $[v_{GF}^-, {v'}_{FG}^+]$, and an edge of $G$ is
 $[v_{FG}^-, {v'}_{GF}^+]$, so
@@ -738,8 +738,8 @@ $[v_{FG}^-, {v'}_{GF}^+]$, so
 \]
 by a Schur complement, and Theorems~\ref{thm:goi-det}
 and~\ref{thm:goi-execution} give $\sm FG_z = -\log\det(1 - \Omega_{AA})$. As
-$\omega_{\widehat F}$ vanishes outside $V_F \times V_F$ and
-$\omega_{\widehat G}$ outside $V_G \times V_G$, the product
+$\omega_{\widehat F}$ vanishes outside $V(F) \times V(F)$ and
+$\omega_{\widehat G}$ outside $V(G) \times V(G)$, the product
 $\omega_{\widehat F} \omega_{\widehat G}$ is the product of the columns of
 $\omega_{\widehat F}$ in $c$ with the rows of $\omega_{\widehat G}$ in $c$,
 and $\det(1 - M N) = \det(1 - N M)$ gives the first equality; the second is
