@@ -5351,10 +5351,12 @@ In Example~\ref{ex:hiding-twice}, the two classes of
 $X \hide \sy b \hide \sy e$ with residual $[\sy a, \sy d]$ differ only in
 which position of $[\sy e^+, \sy e^+]$ each marker is linked to. The labels
 and the support are the same at both positions, so no change to labels or
-support identifies the two classes. What would repair the counts is the
-action of the automorphism group of each hidden class on its unlinked
-occurrences: a symmetry-preserving reconstruction, which we defer
-(Section~\ref{sec:open}). Weights give a different count, which hiding
+support identifies the two classes. What repairs the counts is the action
+of the automorphism group of each hidden class on its unlinked occurrences:
+up to the symmetric isomorphisms that this action allows, the two classes
+are one, and one hiding keeps the number of classes with no rigidity
+hypothesis (Theorem~\ref{thm:symmetric-HA}). Weights give a different
+count, which hiding
 keeps: if each class counts the inverse of the number of its automorphisms,
 and each hidden clause carries the weight of its class, the two classes of
 $X \hide \sy b \hide \sy e$ with residual $[\sy a, \sy d]$ weigh $1/2$
@@ -5362,7 +5364,9 @@ each, as much in total as the one class on the other two routes, and hiding
 changes no such weighted count, with no rigidity hypothesis
 (Section~\ref{sec:weighted-hiding}).
 % 2026-12-12: the sentence on weights was added with Section
-% sec:weighted-hiding, on the owner's go.
+% sec:weighted-hiding, and the repair by symmetric isomorphisms with
+% Theorem thm:symmetric-HA, which replaces "a symmetry-preserving
+% reconstruction, which we defer", both on the owner's go.
 By Theorem~\ref{thm:HA}(2), hiding adds classes
 only through automorphisms of hidden classes that move occurrences linked in
 the second stage, and it changes the count of a resolvent exactly when the
@@ -5448,11 +5452,14 @@ same job without keeping an internal link, and that counting classes across
 a symmetric boundary needs a private cycle.
 
 % ===========================================================================
-\subsection{Weighted hiding}\label{sec:weighted-hiding}
+\subsection{Weighted and symmetric hiding}\label{sec:weighted-hiding}
 % ===========================================================================
 % Added on 2026-12-12 on the owner's go. Proved by hand; checked by
 % computation against bounded enumerations under both completions, with no
 % counterexample (record 7648688287 on issue 658). Not in Lean.
+% Symmetric hiding (Definition def:symmetric-iso to Remark
+% rem:symmetric-one-step) added later on 2026-12-12, on the owner's go;
+% proved by hand (records 7649335258 and 7649435399). Not in Lean.
 
 Hiding loses no resolvent, but it can add classes
 (Example~\ref{ex:hiding-twice}), and no change to labels or support prevents
@@ -5461,7 +5468,9 @@ inverse of the number of its automorphisms, and giving each hidden clause
 the weight of its class, gives a count that hiding keeps, with no rigidity
 hypothesis.
 This is how a groupoid is counted~\cite{BaezDolan2001}: an object with $m$
-automorphisms counts $1/m$.
+automorphisms counts $1/m$. Keeping, in addition, the action of these
+automorphisms on the positions of each hidden clause keeps the number of
+classes for one hiding (Theorem~\ref{thm:symmetric-HA}).
 
 \begin{definition}[Weighted objects and executions]\label{def:weighted}
 A \emph{weighted enriched object} is an enriched object $X = (L, \Sigma)$
@@ -5778,6 +5787,158 @@ number of classes, and whether $\cxc{H}$ is a congruence for hiding without
 rigidity is still open. Like Theorem~\ref{thm:HA},
 Theorem~\ref{thm:weighted-HA} is adequacy, not full abstraction
 (Section~\ref{sec:open}).
+\end{remark}
+
+The number of classes is kept too if each hidden clause keeps the
+automorphisms of its class, as data that the counting reads. For
+$\kappa \in \Cl_A(X)$, an automorphism of $\delta_\kappa$ keeps positions and
+carries links onto links, so it permutes the unlinked occurrences of
+$\delta_\kappa$, and with them, through the order of
+Definition~\ref{def:hiding}, the positions of $\res_\kappa$; as in
+Definition~\ref{def:rigidity}, $g(p)$ is the image of the position $p$ under
+the automorphism $g$.
+
+\begin{definition}[Symmetric isomorphisms]\label{def:symmetric-iso}
+Let $X$ be an enriched object, $A$ a set of symbols and $W$ an enriched
+object. A \emph{symmetric isomorphism} $(\pi, g) \colon \delta' \to \delta''$
+between interactions over $X \hide A + W$ is a bijection $\pi$ of their
+instances that keeps indices, with an automorphism $g_v$ of
+$\delta_{\kappa(v)}$ for each residual instance $v$, such that
+\[
+  (v, p) \,\text{---}\, (w, p') \;\longmapsto\;
+  (\pi(v), g_v(p)) \,\text{---}\, (\pi(w), g_w(p'))
+\]
+carries the links of $\delta'$ onto those of $\delta''$, where $g_x(p) := p$
+at an instance $x$ of a clause of $W$. Symmetric isomorphisms compose,
+\[
+  (\pi', g') \circ (\pi, g) := \bigl(\pi' \pi, (g'_{\pi(v)} \, g_v)_v\bigr),
+\]
+and have inverses. A \emph{symmetric class} is a class of interactions up to
+symmetric isomorphism, and $\Aut_{\mathrm{sym}}(\delta')$ is the group of
+symmetric isomorphisms from $\delta'$ to itself.
+\end{definition}
+
+The isomorphisms of Definition~\ref{def:interaction} are the symmetric
+isomorphisms with every $g_v$ the identity, and the reattachment
+$\delta'^{\alpha}$ of Definition~\ref{def:rigidity} is the image of $\delta'$
+under $(\mathrm{id}, \alpha)$. So a symmetric isomorphism is a reattachment
+followed by an isomorphism, and it keeps acceptance and the residual up to
+variants (proof of Theorem~\ref{thm:HA}, step \emph{Fibres}). Counting the
+classes of $X \hide A + W$ up to symmetric isomorphism reads the action of
+each $\Aut(\delta_\kappa)$ on the positions of $\res_\kappa$, which
+$X \hide A$ does not record: it is a count for $X \hide A$ together with
+these groups.
+
+\begin{theorem}[Symmetric hiding adequacy]\label{thm:symmetric-HA}
+Let $X$, $A \subseteq B$, $W$ free of $A$, and $U$ be as in
+Theorem~\ref{thm:HA}. Expansion extends to symmetric isomorphisms, with the
+following properties.
+\begin{enumerate}
+\item \emph{Classes.} It induces a bijection from the symmetric classes of
+  accepted interactions over $X \hide A + W$ on $B$ onto $U$, which keeps
+  residuals up to variants. So, for every clause $C$, the symmetric classes
+  whose resolvent is a variant of $C$ are as many as the classes in $U_C$.
+\item \emph{Automorphisms.} For an accepted $\delta'$, it maps
+  $\Aut_{\mathrm{sym}}(\delta')$ isomorphically onto $\Aut(\exp(\delta'))$.
+\item \emph{Fibres.} The fibre of $q$ over the class of $\exp(\delta')$ is
+  the set of classes contained in the symmetric class of $\delta'$.
+\end{enumerate}
+Neither rigidity nor finiteness is assumed.
+\end{theorem}
+% status: by hand (records 7649335258 and 7649435399). Not in Lean.
+\begin{leanline}
+Not in Lean. By hand, proof below; it reuses the expansion and contraction of
+the proof of Theorem~\ref{thm:HA}.
+\end{leanline}
+
+\begin{proof}
+The proof is by hand.
+
+\emph{Expansion of a symmetric isomorphism.} Let
+$(\pi, g) \colon \delta' \to \delta''$ be a symmetric isomorphism of accepted
+interactions. Let $E(\pi, g)$ map the copy $c_v$ of $\delta_{\kappa(v)}$
+inserted at $v$ onto the copy $c_{\pi(v)}$ by $g_v$, through the
+identifications of both copies with $\delta_{\kappa(v)}$, and each instance
+$x$ of a clause of $W$ to $\pi(x)$. It keeps indices, and it carries the
+links inside $c_v$ onto those inside $c_{\pi(v)}$, since $g_v$ is an
+automorphism. A link of $\delta'$ at position $p$ of $v$ is attached in
+$\exp(\delta')$ at the unlinked occurrence of $c_v$ at position $p$, and
+$E(\pi, g)$ sends that occurrence to the one at position $g_v(p)$ of
+$c_{\pi(v)}$, where $\exp(\delta'')$ attaches the image of the link. So
+$E(\pi, g)$ is an isomorphism from $\exp(\delta')$ to $\exp(\delta'')$, and
+$E$ preserves composition and identities, componentwise.
+
+\emph{Faithfulness.} Copies are nonempty, so $E(\pi, g)$ determines $\pi$ on
+residual instances; its restriction to $c_v$ is $g_v$, and on the instances
+of clauses of $W$ it is $\pi$.
+
+\emph{Fullness.} Let $\varphi \colon \exp(\delta') \to \exp(\delta'')$ be an
+isomorphism. It keeps labels, hence the symbols of links, so it maps
+$A$-components onto $A$-components. Those of $\exp(\delta')$ are the copies
+and the single instances of clauses of $W$, since $\delta'$ has no link on
+$A$ (proof of Theorem~\ref{thm:HA}, step \emph{Expansion}), and likewise for
+$\exp(\delta'')$. As $\varphi$ keeps indices, it maps each copy $c_v$ onto a
+copy $c_w$, so $\delta_{\kappa(v)}$ and $\delta_{\kappa(w)}$ are isomorphic,
+and $\kappa(w) = \kappa(v)$. Let $\pi(v) := w$, let $g_v$ be the restriction
+of $\varphi$ to $c_v$, read through the identifications, and let $\pi$ be
+$\varphi$ on the instances of clauses of $W$. A link of $\delta'$ at position
+$p$ of $v$ is attached at the occurrence of $c_v$ at position $p$, and
+$\varphi$ sends it to the link attached at the occurrence of $c_{\pi(v)}$ at
+position $g_v(p)$, which is the link of $\delta''$ at that position of
+$\pi(v)$. As $\varphi$ is a bijection between the links of $\exp(\delta')$
+and of $\exp(\delta'')$ that leave the copies, $(\pi, g)$ is a symmetric
+isomorphism, and $E(\pi, g) = \varphi$.
+
+\emph{The three parts.} By the first step and fullness,
+$\exp(\delta') \cong \exp(\delta'')$ if and only if $\delta'$ and $\delta''$
+are symmetrically isomorphic. So expansion induces an injection from the
+symmetric classes into $U$, which keeps residuals up to variants, as
+expansion does, and which is onto, since every accepted interaction $\delta$
+over $X + W$ on $B$ is isomorphic to $\exp(\con(\delta))$ with $\con(\delta)$
+accepted (Theorem~\ref{thm:HA}(1)). This is part~1. Part~2 is fullness and
+faithfulness for $\delta'' = \delta'$. Part~3 is the first sentence of this
+step, read on classes.
+\end{proof}
+
+By parts~2 and~3, the first identity of Theorem~\ref{thm:weighted-HA}(1)
+reads, for an accepted $\delta'$,
+\[
+  \sum_{[\delta''] \subseteq [\delta']_{\mathrm{sym}}}
+    \frac{1}{|\Aut(\delta'')|}
+  = \frac{\prod_v |\Aut(\delta_{\kappa(v)})|}{|\Aut_{\mathrm{sym}}(\delta')|},
+\]
+the sum running over the classes contained in the symmetric class
+$[\delta']_{\mathrm{sym}}$ of $\delta'$, and the product over its residual
+instances. The weighted counts add up the classes of each symmetric class,
+and forget which classes are symmetrically isomorphic;
+Theorem~\ref{thm:symmetric-HA} keeps this, and with it the number of classes.
+
+\begin{example}[Hiding twice, symmetric]\label{ex:symmetric-hiding-twice}
+In Example~\ref{ex:hiding-twice}, hiding $\sy b$ first gives the clause
+$[\sy e^+, \sy e^+]$, and the rotation of $\delta_2$ exchanges its two
+positions. The two cappings with residual $[\sy a, \sy d]$ are symmetrically
+isomorphic, through the identity on instances and the rotation at the
+instance of $[\sy e^+, \sy e^+]$: there is one symmetric class, as there is
+one direct class. For $[\sy a, \sy a, \sy d]$, the three cappings of
+$[\sy e^+, \sy e^+, \sy e^+]$ are related by the rotations of $\delta_3$: one
+symmetric class. With the clause $[\sy b^+, \sy b^-]$ added, among the
+interactions with $k$ instances of it, the residual $[\sy a, \sy d]$ has
+$k + 1$ symmetric classes after hiding $\sy b$ first, the number of direct
+classes: the hidden class in which a rotation exchanges the two copies of
+$[\sy b^+, \sy b^-, \sy e^+]$, which exists when $k$ is even, has its two
+cappings in one symmetric class. These computations are by hand.
+\end{example}
+% status: by hand; the counts are those of Examples ex:hiding-twice and
+% ex:weighted-hiding-twice (record 7649335258).
+
+\begin{remark}[One step]\label{rem:symmetric-one-step}
+Theorem~\ref{thm:symmetric-HA} compares one hiding with direct execution.
+Its symmetric classes are not the classes of an enriched object: counting
+them reads the action of each $\Aut(\delta_\kappa)$ on the positions of
+$\res_\kappa$. Hiding again would need objects whose clauses carry such
+groups, with symmetric isomorphisms at every stage, and the algebra of hiding
+on counts without rigidity would be stated for them; we do not treat them
+here (Section~\ref{sec:open}).
 \end{remark}
 
 % ===========================================================================
@@ -6342,17 +6503,19 @@ It agrees with $P_{\mathrm{sym}}$ on resolvents, but yields $[\sy a, \sy d]$
 twice against $T$, as in Example~\ref{ex:symmetry}, and so does the enriched
 execution, whose hidden class $[\delta_2]$ has a rotation that moves its
 public occurrences (Example~\ref{ex:hiding-twice}).
-Keeping the symmetry would need data about the automorphisms of the
-boundary, such as the action of the automorphism group of each hidden class
-on its unlinked occurrences (Remark~\ref{rem:counting-obstruction}); we
-defer this reconstruction. Weights avoid the cycle for a different count: if
+Keeping the symmetry without the cycle needs data about the automorphisms
+of the boundary: with the action of the automorphism group of each hidden
+class on its unlinked occurrences, the enriched execution yields
+$[\sy a, \sy d]$ once against $T$, counted up to symmetric isomorphism
+(Theorem~\ref{thm:symmetric-HA}). Weights avoid the cycle for a different count: if
 the clause $[\sy e^+, \ldots, \sy e^+]$ with $k$ items has the weight
 $1/k$, the inverse of the number of automorphisms of its class, then the two
 classes with resolvent $[\sy a, \sy d]$ against $T$ weigh $1/2$ each, as
 much in total as the one class of $P_{\mathrm{sym}} + T$
 (Section~\ref{sec:weighted-hiding}); the number of classes is still lost.
 % 2026-12-12: the last sentence was added with Section sec:weighted-hiding,
-% on the owner's go.
+% and the sentence before it, which replaces "we defer this
+% reconstruction", with Theorem thm:symmetric-HA, both on the owner's go.
 
 \subsection{With variables, a plain programme needs an internal link}%
 \label{sec:variables}
@@ -7108,19 +7271,26 @@ that counting classes needs data about the symmetries of hidden classes,
 which neither labels nor support provide: a plain programme of the kind
 specified in Proposition~\ref{prop:symmetric} needs a private cycle, and
 hiding in stages loses the rotation of a hidden class
-(Example~\ref{ex:hiding-twice}). A reconstruction that keeps the action of
-each hidden class's automorphisms
-on its unlinked occurrences would repair the counts of
-Example~\ref{ex:hiding-twice}; we defer it. Weights give a different
+(Example~\ref{ex:hiding-twice}). Keeping the action of each hidden class's
+automorphisms on its unlinked occurrences repairs the counts for one hiding:
+counted up to the symmetric isomorphisms that this action allows, the
+classes of $X \hide A + W$ are those of $X + W$, with no rigidity hypothesis
+(Theorem~\ref{thm:symmetric-HA}). Hiding again needs objects whose clauses
+carry groups, with symmetric isomorphisms at every stage; we have not
+treated them, so the algebra of hiding on counts without rigidity is not
+proved here (Remark~\ref{rem:symmetric-one-step}). Weights give a different
 count, which hiding keeps with no rigidity hypothesis: each class counts the
 inverse of the number of its automorphisms, and each hidden clause carries
 the weight of its class (Section~\ref{sec:weighted-hiding}). For these
 weighted counts the algebra of hiding holds, congruence for hiding included
 (Corollary~\ref{cor:weighted-algebra}), but they forget the number of
-classes. For the number of classes it is still open whether $\cxc{H}$ is a
-congruence for hiding without rigidity (Theorem~\ref{thm:algebra}(ii)).
+classes. For the number of classes, without these groups, it is still open
+whether $\cxc{H}$ is a congruence for hiding without rigidity
+(Theorem~\ref{thm:algebra}(ii)).
 % 2026-12-12: the sentences on weights were added with Section
-% sec:weighted-hiding, on the owner's go.
+% sec:weighted-hiding, and those on symmetric isomorphisms, which replace
+% "A reconstruction ... would repair the counts ...; we defer it", with
+% Theorem thm:symmetric-HA, both on the owner's go.
 
 \paragraph{Public links.}
 Question~\ref{q:cycle} asks when an interface compositional on sets of
