@@ -2,84 +2,87 @@
 \section{Conclusion}\label{sec:conclusion}
 % ===========================================================================
 
-Execution in transcendental syntax under closure is an algebra of
-contraction. One operator removes a pair of literals and applies their
-principal unifier. Its exponential, followed by the closure projection, is a
-conditional expectation, and execution is the logarithm of the expectation of
-the exponential of the programme. Each notion of the calculus is then an
-operation of the algebra:
+Execution in transcendental syntax is contraction with substitution. One
+operator removes a pair of complementary literals and applies their principal
+unifier. Its exponential, followed by the projection that keeps the
+configurations with no required occurrence on the executed symbols, is the
+expectation, and execution is the logarithm of the expectation of the
+exponential of a series. Each notion of the calculus is an operation of the
+algebra:
 \begin{itemize}
-\item a clause is a basis element and a programme a sum;
+\item a clause is a basis element, and a programme presents a series, its
+  weighted image;
 \item copies are powers, and the factorials of the exponential count them;
-\item an interaction is a term of $e^{\D_A}$ applied to copies, and an
+\item an interaction is a term of $e^{\D_B}$ applied to copies, and an
   unsolvable one gives no term;
-\item closure is a projection, and keeping the connected interactions is
-  the logarithm;
-\item fusion is the bracket of the contraction operator;
-\item staging is the tower property of conditional expectations;
-\item a test is a condition on the augmentation of hiding;
-\item composing programmes is hiding the interface they share, executing
-  one is a trace, and types are Hyland and Schalk's tight orthogonality
-  construction over the resulting category.
+\item requirement is a projection, read on labels, and keeping the
+  connected interactions is the logarithm;
+\item fusion is the bracket of the contraction operator, and the flow forms
+  one pair at a time, inside a connected piece or between two;
+\item staging is the tower property of the expectation, and the module law
+  is its linearity over the image of the projection;
+\item forgetting the labels gives closure, and uncolouring turns structural
+  maximality into closure.
 \end{itemize}
-The price is that interactions count with their symmetry weights. These
-weights are not a convention. Among weights that depend only on the shape of
-an interaction and are $1$ on interactions without symmetries, they are the
-only ones invariant under the presentation, and staging alone forces them on
-the cycles of the first paper's witness (Proposition~\ref{prop:forced}).
-With them, staging needs no hypothesis on symmetries.
+Three results carry this reading. The correspondence
+(Theorem~\ref{thm:correspondence}) says that executing the weighted image of
+a programme gives the weighted image of its residual programme, for every set
+of obligations and every group of symmetries of the clauses. The exact
+conditions (Theorem~\ref{thm:classification}) say when the laws of
+composition hold: staging exactly in the covering regime on the intersection
+of the two selections, and the module law with a factor in the image exactly
+in the full regime. On invariant pairs, which include the weighted images of
+all programmes, execution is a strict action of the semilattice of sets of
+symbols (Proposition~\ref{prop:action}). The weights are not a convention:
+among weights that depend only on the shape of an interaction and are $1$ on
+interactions without symmetries, the groupoid weights are the only ones
+invariant under the presentation, and staging alone forces them on the
+cycles of the witness (Proposition~\ref{prop:forced}). With them, staging
+needs no hypothesis on symmetries.
 
 Several questions remain open.
 \begin{itemize}
-\item \emph{Counts.} The weights repair weighted counts, not counts. With
-  more data than one number per class, the action of each automorphism group
-  on the unlinked occurrences, the first paper repairs the counts for one
-  hiding under structural maximality \cite[Thm~6.33]{CIL}. Hiding again with
-  this data is open there \cite[Rem.~6.35]{CIL}, and we have not studied the
-  same repair under closure.
-\item \emph{Structural maximality.} Its requirement depends on the
-  programme, so it defines no projection of $\Alg$. An algebraic account of
-  it would need an operator that sees the programme, and we do not know one.
-  Nor can such an operator make wires identities: inserting a wire can turn
-  two classes into none (Proposition~\ref{prop:wires}). The symmetry
-  weights do reach structural maximality: there, hiding with labels and
-  support keeps the weighted counts with no rigidity hypothesis
-  \cite[Thm~6.27]{CIL}, by a count of orbits rather than through an
-  operator.
-\item \emph{Lean.} The statements listed in the introduction are proved in
-  Lean. The others are proved by hand only, among them fusion, staging and
-  the flow, and the results of Sections~\ref{sec:staging}
-  to~\ref{sec:comparison} apart from the free action.
-\item \emph{Grounding.} Replacing each clause by its closed instances turns
-  the calculus into the ground case, where hiding is Wick's theorem; but the
-  grounded programme has infinitely many clauses of each degree, and one
+\item \emph{Counts.} The algebra computes weighted counts. The counts of
+  classes need more than a number per class: the residual programme with
+  its groups (Definition~\ref{def:residual-programme}), which the staging
+  theorem of~\PaperI\ keeps. The operators of this paper forget the groups
+  once the weights are taken.
+\item \emph{Changing obligations.} Each execution has a fixed set of
+  obligations. Executing against a context that brings new obligations is
+  not an operator on $\Lam_L$, since it changes the requirement of the
+  occurrences already present. Theorem~\ref{thm:weighted-staging} handles
+  this case by fixing the final set of obligations and asking for (P2). Is
+  there an algebra indexed by sets of obligations, with maps between them,
+  in which such executions are operators?
+\item \emph{The covering regime for programmes.} Programmes are always in
+  the full regime, since their labels are among their obligations, and for
+  a fixed set of obligations the algebraic and structural conditions for
+  staging coincide (Section~\ref{sec:two-routes}). What the covering regime
+  means for programmes that bring their own obligations is open.
+\item \emph{Abstract contraction systems.} Beyond the definitions, the
+  proof of Theorem~\ref{thm:classification} uses only the laws of
+  contraction (Proposition~\ref{prop:laws}), separate factors
+  (Lemma~\ref{lem:separate}) and the projections
+  (Proposition~\ref{prop:closure}); its witnesses contract one pair of
+  complementary labels to the empty configuration. We have not written down
+  axioms for a contraction operator from which the exact conditions and the
+  correspondence follow. Their necessity would need an axiom that realises
+  every edge of the contraction graph by a nonzero contraction, since in an
+  abstract system the witness of an edge could contract to zero.
+\item \emph{Grounding.} Replacing each clause by its ground instances turns
+  the calculus into the ground case, where execution is Wick's theorem
+  (Theorem~\ref{thm:goi-wick}). But the grounded programme has infinitely
+  many clauses of each degree (Remark~\ref{rem:infinite}), and one
   interaction with variables stands for many ground ones, with other
-  symmetries. How hiding commutes with grounding is open.
+  symmetries. How execution commutes with grounding is open.
 \item \emph{Numbers.} All identities are between formal series.
-  Lemma~\ref{lem:at-one} carries hiding, staging and independent parts to
-  $z = 1$, with weights in $[0, \infty]$; identities that apply the
-  exponential or the logarithm to numbers need convergence, which we have
-  not studied.
-\item \emph{Logic.} Section~\ref{sec:types} builds the multiplicative
-  types from the tests. They do not characterise the proofs of
-  multiplicative linear logic (Propositions~\ref{prop:tight-proofs}
-  and~\ref{prop:other-foci}). Among linkings, they single out the nets with
-  the mix rule for three foci (Theorem~\ref{thm:linkings}), but not for
-  $\mathcal{F}_1$ (Proposition~\ref{prop:tight-proofs}(2)). The slack types of Hyland and Schalk
-  characterise the proofs (Theorem~\ref{thm:slack-proofs}). For the focus
-  $\{[\,]\}$, their points and tests can be closed under biorthogonality
-  (Theorem~\ref{thm:closed-proofs}), but the atoms are still interpreted by
-  chosen pairs, which are not types. For $\mathcal{F}_1$, finitely many
-  tests together with the switching tests single out the proofs of a
-  sequent among its points without plain terms
-  (Proposition~\ref{prop:finite-tests}). Among programmes without plain
-  terms, types characterise the proofs of the sequents $X_1^\perp, \dots,
-  X_n^\perp, Y_1 \otimes \dots \otimes Y_m$
-  (Proposition~\ref{prop:tensors-of-atoms}).
-  There are no finite products; once idempotents are split, there is a
-  linear exponential comonad, which lifts to the types for every focus
-  (Subsection~\ref{sec:exponentials}). Several
-  questions remain open: whether types characterise the proofs for some
-  other focus, types cut out by finitely many tests, the test $\perp^R$,
-  the additives, and Girard's exponential by addresses.
+  Corollary~\ref{cor:at-one} carries weighted staging to $z = 1$, with
+  weights in $[0, \infty]$; identities that apply the exponential or the
+  logarithm to numbers need convergence, which we have not studied.
+\item \emph{Literature.} The dictionary of Section~\ref{sec:goi} is a theorem
+  in its first rows and a reading in the others. We have not compared the
+  algebra with categorical frameworks for operations, such as Kaufmann and
+  Ward's Feynman categories, which unify operads and their relatives
+  \cite{KaufmannWard2017}, nor with the identification of indices in matrix
+  and tensor models, which may be a partial counterpart of substitution.
 \end{itemize}

@@ -947,7 +947,7 @@ alone, and we do not derive it here.
 
 \subsection{The witness, revisited}
 
-The smallest witness of lost counts \PaperI\ is the programme
+The smallest witness of lost counts in~\PaperI\ is the programme
 \[
   S := w z \, [\sy b^+, \sy b^-, \sy e^+] + w_{\sy a} z \, [\sy e^-, \sy a]
     + w_{\sy d} z \, [\sy e^-, \sy d],
@@ -1226,7 +1226,7 @@ equal $\E_A[F] \, G$ when $G$ has occurrences on $A$: the first joins them,
 among themselves and with those of $F$, and the second leaves them as they
 are. Both examples break (P1), and the weights do not weaken it.
 
-\paragraph{One table.}
+\paragraph{Sets, counts and weights.}
 Staging on sets (Corollary~\ref{cor:staging-sets}) needs privacy, and
 staging on counts (Corollary~\ref{cor:staging-counts}) needs rigidity as
 well. Weighted staging has the hypotheses of staging on sets, because the
@@ -1234,12 +1234,3 @@ weights make counting an algebra homomorphism: the augmentation of an
 execution is the logarithm of the augmentation of an expectation, and
 expectations stage. This is a reading of
 Theorem~\ref{thm:weighted-staging}, not a further result.
-
-\paragraph{What is proved where.}
-The closure case of the algebra on $\Alg$, up to the tower property, and its
-correspondence with execution are proved in Lean, in the package
-\texttt{Contraction} of the library \cite{TSRepo}; the status of each
-statement is recorded beside it. The labelled algebra, its exact conditions,
-programmes with groups, and the weighted staging of programmes with
-obligations are proved by hand here. Appendix~\ref{app:checks} computes both
-sides of the main identities on examples.

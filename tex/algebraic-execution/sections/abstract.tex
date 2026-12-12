@@ -1,48 +1,37 @@
 \begin{abstract}
 \noindent
 Transcendental syntax executes a programme by joining literals of opposite
-signs and solving the equations between their arguments by unification. A
-previous paper showed that executing in two stages loses information when
-the results are counted: an interaction with symmetries counts once,
-whatever its symmetries. We show that weighting each interaction by the
-inverse of the order of its automorphism group removes this loss, and makes
-execution algebraic. In the commutative algebra spanned by lists of terms
-and literals up to renaming and permutation, the weighted execution of a
-programme $S$ on a set of symbols $A$ is
+signs and solving the equations between their arguments by unification. We
+show that execution is an algebra. Labelled configurations, lists of items
+that keep both their current value and the item as it was written, span a
+commutative algebra. A contraction operator $\D_B$ removes one pair of
+complementary literals on a set of symbols $B$ and applies their principal
+unifier, in every possible way, and a projection keeps the configurations
+with no required occurrence, requirement being read on the labels from a set
+of obligations $O$. Execution is
 \[
-  \Hid_A(S) = \log \cp_A \, e^{\D_A} e^S ,
+  S_B = \log \cp_{B,\Req(O)} \, e^{\D_B} e^S .
 \]
-where the contraction operator $\D_A$ removes one pair of literals and
-applies their principal unifier, in every possible way, and $\cp_A$ keeps
-the lists with no literal on $A$. The contraction operator has order two;
-its bracket is binary resolution, which we call fusion; and execution solves
-a flow equation whose two terms are contraction and fusion. The map
-$\cp_A e^{\D_A}$ is a conditional expectation, and its tower property is
-staging: executing $A$ and then $B$ is executing $A \cup B$, with no
-hypothesis on symmetries. The weights are forced: among weights that depend
-only on the shape of an interaction and are $1$ on interactions without
-symmetries, they are the only ones for which a clause listed twice, with
-weights $a$ and $b$, counts as that clause listed once with weight $a + b$.
-Without variables, the
-formula is Wick's theorem. For ground lists of two literals, which are the
-edges of a graph, the coefficient of the empty list is $-\log\det(1 - M)$,
-the measurement of Girard's geometry of interaction. Seiller's execution of
-interaction graphs and his measurement are the two parts of one hiding, and
-his associativity and trefoil property follow from staging. Two of the
-orthogonality tests of transcendental syntax, finiteness and uniqueness,
-become conditions on a single number. At $z = 1$,
-programmes are the morphisms of a compact closed category, composed by
-hiding, and executing a programme is taking its trace. The tests are
-focussed orthogonalities, so Hyland and Schalk's tight construction gives
-$*$-autonomous categories of types: with the mix rule for finiteness, without
-it for uniqueness, and neither compact closed. Among linkings, these
-types characterise the proofs of multiplicative linear logic with the mix
-rule, for finiteness, for the geometry of interaction and for a focus that
-sees only sets of clauses. Among all programmes they do not: some programmes
-that are points of a formula in every interpretation of its atoms come from
-no proof net. Hyland and Schalk's slack types characterise the proofs, for
-every formula without units and every focus that contains the empty list.
-There are no finite products, but once idempotents are split, packing the
-outputs of each clause into one literal gives a linear exponential comonad,
-which lifts to the types.
+For every programme, whose clauses may carry groups of symmetries, and every
+set of obligations, this series sums the isomorphism classes of the accepted
+interactions, each with its weight divided by the order of its automorphism
+group: execution commutes with taking groupoid cardinality. The contraction
+operator has order two, its bracket is binary resolution, and execution
+solves a flow equation whose two terms are contraction and fusion. The laws
+of composition hold exactly under conditions on one graph, the contraction
+graph of the labels present: the tower property, which is staging, exactly
+when the requirement covers its edges on the common symbols, and linearity
+over the image exactly when the requirement contains its vertices with an
+edge. On series whose obligations contain their labels, execution is an
+action of the semilattice of sets of symbols. For programmes, weighted
+staging holds with no hypothesis on symmetries, and the weights are forced:
+among weights that depend only on the shape of an interaction and are $1$
+on interactions without symmetries, the groupoid weights are the only ones
+invariant under the presentation. Without variables, the formula is Wick's
+theorem. For ground configurations of two literals, which are the edges of a
+graph, execution gives $-\log\det(1 - M)$, the measurement of Girard's
+geometry of interaction, together with its execution formula; Seiller's
+execution of interaction graphs and his measurement are the two parts of one
+execution, and his associativity, trefoil property and adjunction follow
+from staging.
 \end{abstract}

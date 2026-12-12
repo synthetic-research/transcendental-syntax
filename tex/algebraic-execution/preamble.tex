@@ -26,7 +26,7 @@
 \PassOptionsToPackage{hyphens}{url}
 \usepackage[hidelinks]{hyperref}
 \makeatletter
-% A citation with a note is a superscript too, as in the first paper.
+% A citation with a note is a superscript too.
 \def\@cite#1#2{\begingroup\leavevmode
   \@if@fillglue\lastskip\relax\unskip
   \@tempcnta\spacefactor\/%
@@ -39,12 +39,11 @@
 \setlength{\emergencystretch}{2em}
 
 % ---------------------------------------------------------------------------
-% Lean declarations: the text links only the staged unification fact; each
-% name links to its file. The other declarations are cited by statement in the
-% status comments. All are at main 5614c167.
+% Lean declarations: the text names those of the staged unification fact.
+% The other declarations are cited by statement in the status comments. All
+% are at main 5614c167.
 % ---------------------------------------------------------------------------
-\newcommand{\leanurl}{https://github.com/synthetic-research/transcendental-syntax/blob/5614c167/TranscendentalSyntax/}
-\newcommand{\lean}[2]{\href{\leanurl #2}{\texttt{#1}}}
+\newcommand{\lean}[1]{\texttt{#1}}
 \newenvironment{leanline}
   {\par\smallskip\noindent\begingroup\footnotesize\raggedright
    \textsc{lean}\enspace\ignorespaces}
