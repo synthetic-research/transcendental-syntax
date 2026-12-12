@@ -4,11 +4,12 @@
 
 \subsection{The logical problem}
 
-Girard's transcendental syntax rebuilds logic from a model of computation in
-which programmes are lists of first-order literals \cite{Girard2017TS1,
-Girard2016TS2}, made precise by Eng and Seiller as stellar resolution
-\cite{EngSeiller2020,EngSeiller2022,Eng2023}. A series of clauses is
-executed by linking literals with the same symbol and opposite signs,
+Girard's transcendental syntax rebuilds logic from a model of computation
+whose programmes consist of clauses, lists of first-order literals
+\cite{Girard2017TS1, Girard2016TS2}, made precise by Eng and Seiller as
+stellar resolution \cite{EngSeiller2020,EngSeiller2022,Eng2023}. A series
+of clauses is executed by linking literals with the same symbol and
+opposite signs,
 solving the equations between their arguments by unification, and keeping
 what is left. For instance,
 \[
@@ -98,9 +99,10 @@ compares what each recovers of the proofs of multiplicative linear logic.
   comonad (Theorem~\ref{thm:exponential}), which lifts to the types for
   every focus (Theorem~\ref{thm:exponential-types}).
 \item \emph{The sources.} Several of Eng and Seiller's typing statements
-  fail as printed: their completeness theorem for multiplicative linear
-  logic with the mix rule, and lemmas on which it rests
-  (Appendix~\ref{app:typing}).
+  fail as printed (Appendix~\ref{app:typing}): their completeness theorem
+  for multiplicative linear logic with the mix rule, the lemma on which its
+  proof rests, two lemmas on behaviours, and, for one basis of
+  interpretation, their soundness theorem.
 \end{enumerate}
 
 \subsection{Status and plan}
@@ -114,8 +116,10 @@ Schalk's constructions \cite{HylandSchalk2003}, Danos and Regnier's theorem
 lemma of Benton \cite{Benton1994}, Tarski's decision method
 \cite{Tarski1951} and the Hermite--Lindemann theorem \cite{Lindemann1882}.
 Fact~\ref{fact:tidy} and Lemma~\ref{lem:free-action} are also proved in
-Lean, and a reference implementation in Python checks the category and two
-examples on random and exhaustive inputs (Appendix~\ref{app:checks}).
+Lean. A reference implementation in Python checks
+Theorem~\ref{thm:prog}, Propositions~\ref{prop:trace}
+and~\ref{prop:partitions} and Example~\ref{ex:constructors} on examples
+and random inputs (Appendix~\ref{app:checks}).
 
 Section~\ref{sec:interfaces} restates the calculus and builds $\Prog$.
 Section~\ref{sec:tests} studies the measurement and the tests,

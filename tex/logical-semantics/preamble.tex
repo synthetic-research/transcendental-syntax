@@ -26,7 +26,7 @@
 \PassOptionsToPackage{hyphens}{url}
 \usepackage[hidelinks]{hyperref}
 \makeatletter
-% A citation with a note is a superscript too, as in the first paper.
+% A citation with a note is a superscript too.
 \def\@cite#1#2{\begingroup\leavevmode
   \@if@fillglue\lastskip\relax\unskip
   \@tempcnta\spacefactor\/%
@@ -94,6 +94,12 @@
   {\end{aligned}\)\end{minipage}\par\vspace{0.6\belowdisplayskip}%
    \noindent\ignorespacesafterend}
 \newcommand{\cond}[1]{\textsc{#1}}
+% Eng and Seiller's notation in Appendix A.
+\newcommand{\rowlabel}[1]{\text{\cond{#1}}}
+\newcommand{\lb}{\lBrack}                  % interpretation brackets
+\newcommand{\rb}{\rBrack}
+\newcommand{\opp}[1]{\overline{#1}}       % a literal with its sign changed
+\newcommand{\op}{\operatorname{op}}
 \newcommand{\trace}{\operatorname{tr}}    % trace of a matrix
 % The category of series at one and its types.
 \newcommand{\Prog}{\mathbf{Prog}}        % the category Prog
