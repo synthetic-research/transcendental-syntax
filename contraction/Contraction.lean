@@ -8,3 +8,5 @@ import Contraction.Operator
 import Contraction.Expectation
 import Contraction.MatchingOn
 import Contraction.Interaction
+import Contraction.Relabelling
+import Contraction.Components
