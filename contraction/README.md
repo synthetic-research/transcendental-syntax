@@ -46,6 +46,7 @@ branch `paper/contraction`, by statement number.
 | `Contraction/Measurement.lean` | Definition 9.1 (interaction measurement) with its second expression, the remark after it (the measurement of two families sums the symmetry weights of the classes of interactions of their sum, by Theorem 6.4; with nonnegative real weights, its value at `z = 1` is their total) and Lemma 9.2 (free action). Proposition 9.3 is not formalised |
 | `Contraction/Staging.lean` | Corollary 5.4 (staging), the remark after it (hiding nothing is the identity) and Corollary 5.5 (independent parts), with the step of its proof that hiding creates no literal; Corollary 5.5(2) without the hypothesis that `A₁` and `A₂` are disjoint |
 | `Contraction/StagedFamily.lean` | Definition 7.1 (the staged family `⟨P⟩_A`, indexed by the classes of connected, solvable, closed interactions), the sentence after it (`⟨P⟩_A` presents `Ex_A(P)`) and Theorem 7.2 (weighted staging), for every decidable equality on the new indices |
+| `Contraction/StagingOnSets.lean` | Corollary 7.4 (staging on sets), with positive real weights: the configurations with a nonzero coefficient in `Ex_A(P)` are the residuals of `P` on `A`, which do not depend on the weights; executing `⟨P⟩_A` on `B` gives the residuals of `P` on `A ∪ B`, and executing `⟨P⟩_A + Q` on `B` those of `P + Q` on `A ∪ B` when no literal of `Q` has its symbol in `A`; residuals degree by degree and forgetting the degree, and for the first paper's staged programme (weight `1` on each class) as well |
 
 Definition 2.3, Lemma 2.4 and Proposition 3.2 (components, factorisation and the polynomial
 algebra), Definition 4.3 (the fusion bracket) and Propositions 4.4 and 4.5 are not formalised:
@@ -57,6 +58,10 @@ group on `N` positions in place of the paper's `∏ᵢ 𝔖_{mᵢ}`. The paper's
 groups isomorphism classes of interactions by their components with Lemma 6.8(2) and (3); the
 proof here uses the labelled exponential formula instead (Lemma 6.8(1) weighted by degrees and the
 equation `z F' = z G' F`), so Lemma 6.8(2) and (3) are not formalised.
+
+In Sections 5 and 7, Lemma 5.6 and the rest of Section 5 after Corollary 5.5, Remark 7.3,
+Corollary 7.5 (staging on counts, which needs the rigidity of trees), Example 7.6 and
+Proposition 7.7 are not formalised.
 
 ## Build and check
 

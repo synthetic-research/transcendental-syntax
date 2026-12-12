@@ -17,3 +17,4 @@ import Contraction.Correspondence
 import Contraction.Measurement
 import Contraction.Staging
 import Contraction.StagedFamily
+import Contraction.StagingOnSets
