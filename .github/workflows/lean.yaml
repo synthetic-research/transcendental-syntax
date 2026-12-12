@@ -66,3 +66,69 @@ jobs:
           TranscendentalSyntax.axiomAuditTransitiveProbe depends on [TranscendentalSyntax.axiomAuditAxiomProbe]
           EOF
           rm "$probe"
+
+  # The package `contraction/`: the library `Contraction`, which depends on Mathlib and on the
+  # core library by path. Its build also builds the core, in the root's `.lake`.
+  contraction:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+      - name: Check that the package's modules are where the library expects them and reachable from its root
+        run: python3 .github/scripts/check_import_boundary.py --library Contraction contraction
+      - uses: leanprover/lean-action@v1
+        with:
+          lake-package-directory: contraction
+          test: false
+          # Any warning fails the build, as in the core job.
+          build-args: --wfail
+          lint: false
+          # Mathlib's prebuilt files come from its own cache (`lake exe cache get`, which the
+          # action runs for a package that requires Mathlib); keeping them in the GitHub cache
+          # too would store several gigabytes for every commit.
+          use-github-cache: false
+      - name: Check that every import of the package's modules and of the core is used
+        working-directory: contraction
+        run: >
+          lake env lean --run ../.github/scripts/CheckImports.lean --library Contraction
+          --dependency TranscendentalSyntax
+      - name: Audit the axioms of every declaration of the package
+        working-directory: contraction
+        run: lake env lean --run ../.github/scripts/CheckAxioms.lean --library Contraction
+      - name: Self-test the package's axiom audit on forbidden declarations planted in it
+        timeout-minutes: 10
+        working-directory: contraction
+        run: |
+          # As in the core job: the probe is a module that the root does not import, so the
+          # audit must find it by walking the source tree.
+          probe=Contraction/AxiomAuditProbe.lean
+          cat > "$probe" <<'EOF'
+          theorem Contraction.axiomAuditProbe : False := sorry
+          theorem Contraction.axiomAuditNativeProbe : 2 + 2 = 4 := by native_decide
+          axiom Contraction.axiomAuditAxiomProbe : 1 = 2
+          theorem Contraction.axiomAuditUseProbe : 1 = 2 :=
+            Contraction.axiomAuditAxiomProbe
+          theorem Contraction.axiomAuditTransitiveProbe : 2 = 1 :=
+            Contraction.axiomAuditUseProbe.symm
+          EOF
+          lake build Contraction.AxiomAuditProbe
+          if out=$(lake env lean --run ../.github/scripts/CheckAxioms.lean --library Contraction 2>&1); then
+            echo "$out"
+            echo "CheckAxioms.lean did not fail on the planted declarations"
+            exit 1
+          fi
+          echo "$out"
+          while IFS= read -r line; do
+            if ! grep -qF "$line" <<< "$out"; then
+              echo "CheckAxioms.lean did not report: $line"
+              exit 1
+            fi
+          done <<'EOF'
+          Contraction.axiomAuditProbe depends on [sorryAx]
+          Contraction.axiomAuditNativeProbe depends on [
+          Contraction.axiomAuditAxiomProbe depends on [Contraction.axiomAuditAxiomProbe]
+          Contraction.axiomAuditUseProbe depends on [Contraction.axiomAuditAxiomProbe]
+          Contraction.axiomAuditTransitiveProbe depends on [Contraction.axiomAuditAxiomProbe]
+          EOF
+          rm "$probe"
