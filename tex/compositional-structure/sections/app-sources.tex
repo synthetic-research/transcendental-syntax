@@ -1,8 +1,6 @@
 % ===========================================================================
 \section{The sources' statements that fail as printed}\label{app:sources}
 % ===========================================================================
-% Formerly Section 3.3 of the text at 347cc8c3 (plan, decision 2). The label
-% sec:audit is kept for the references that still use it.
 % Notation: quotations, and the sources' statements restated rather than
 % quoted, keep the sources' notation (each such line ends with the comment
 % "sources' notation"); the witnesses, their executions and the verdicts
@@ -15,7 +13,7 @@ drawn from the library's results map and scope audit
 \nolinkurl{docs/scope-audit.md} in the repository \cite{TSRepo}). This
 appendix reads the sources, so their statements keep their own words:
 constellations, stars, rays, colours and behaviours. The witnesses are
-programmes, written as in Section~\ref{sec:calculus};
+plain programmes, written as in Section~\ref{sec:calculus};
 Appendix~\ref{app:correspondence} translates between the two, and a
 selection of colours is a set of symbols. The notation follows the same
 division. Where we restate a source's statement instead of quoting it, we
@@ -23,11 +21,15 @@ keep its notation: $\Phi$, $\Phi'$, $\Phi_1$, \dots{} are % sources' notation
 constellations, $\uplus$ is their union, $\emptyset$ the empty % sources' notation
 constellation, and $\Cap$ gives what they share. The witnesses, % sources' notation
 their executions and our verdicts are in the notation of
-Section~\ref{sec:calculus}, where $P + Q$ combines programmes and $0$ is
-the empty programme. In the witnesses, $\sy c^s$ is the literal
+Section~\ref{sec:calculus}, where $P + Q$ combines plain programmes and $0$
+is the empty programme. In the witnesses, $\sy c^s$ is the literal
 $\sy c^s(\nil)$, as in Section~\ref{sec:terms}, and $\sy d$ in $[\sy d]$ is
-a term. In this appendix the completion is structural maximality:
-$\ex{P}_A$ is $\ex{P}^{\sm}_A$, and $\ex{P}$ executes all symbols.
+a term. In this appendix the completion is structural maximality. For a
+plain programme $P$ and a set of symbols $A$, $r(P_A)$ is the plain
+programme of the plain residuals of the classes of $P$ on $A$, one clause
+for each class (Definition~\ref{def:forget}), and $r(P_{\Sym})$ executes all
+symbols. Plain programmes are compared through $\Res$ and $\#$
+(Definition~\ref{def:readings}).
 ES2022's execution on a selection closed under $\op$ is % sources' notation
 structural maximality on its symbols (Appendix~\ref{app:correspondence}).
 
@@ -52,11 +54,12 @@ Definition~5.1 ask, in its notation, that the execution of
 $\Phi_1 \uplus \Phi_2$ be finite, have exactly one element, or % sources' notation
 consist of the roots $\mathrm{Roots}(\Phi_1 \uplus \Phi_2)$ % sources' notation
 alone, where $\mathrm{Roots}(\Phi)$ is ``the star of uncoloured % sources' notation
-rays in $\Phi$'' \cite[Def.~5.1, p.~44]{EngSeiller2022}. We read each on
-sets of resolvents and on counts (Definition~\ref{def:readings}). The
-definition does not say whether the roots keep the variables of different
-stars apart. We rename them apart, as each use of a clause does
-(Definition~\ref{def:clauses}). Then $\perp^R$ does not depend on how the
+rays in $\Phi$'' \cite[Def.~5.1, p.~44]{EngSeiller2022}.
+Definition~\ref{def:tests} reads each on counts and on sets of plain
+residuals. ES2022's definition does not say whether the roots keep the
+variables of different stars apart. We rename them apart, as each use of a
+clause does (Definition~\ref{def:terms}), and so does
+Definition~\ref{def:tests}. Then $\perp^R$ does not depend on how the
 union is presented: it is unchanged under every bijection of the indices
 that carries each clause to a variant, on counts and on sets
 (\lean{Orthogonal.roots\_of\_reindex},
@@ -71,11 +74,9 @@ and $\perp^1$ are, in both readings (for instance
 % oneResolvent_comm, finiteClasses_of_variant, oneClass_of_variant,
 % finiteResolvents_of_variant, oneResolvent_of_variant
 % (Testing/Orthogonality.lean).
-% 2026-12-10: at 01271a38 the next line's first words ended the comment
-% above, so the PDF printed a sentence contradicting the one before; the
-% words are restored as text.
 With the roots as printed, their variables as written,
-$\perp^R$ tells apart two presentations of one programme
+$\perp^R$ tells apart two plain programmes whose clauses are variants of
+each other, index by index
 (\lean{Examples.Presentations.printed\_distinguishes}). The two readings of
 the roots agree when every term is ground
 (\lean{Orthogonal.printedRoots\_iff\_roots},
@@ -109,11 +110,11 @@ last one of Lemma~5.2.
 Mechanisms as in Section~\ref{sec:mechanisms}; $\perp^1$, $\perp^R$ and
 $\perp^{\mathrm{fin}}$ are the tests of ES2022's Definition~5.1 (for the
 thesis, those of its \S69.4, on $\mathrm{AEx}$), with the roots renamed
-apart, read on sets of resolvents or on counts, and ``both readings'' means
-both. A dagger marks a premise that we read by hand and that Lean proves in
-that reading. Premises are in the sources' notation, witnesses in ours, with
-$0$ the empty programme. In $[\sy d]$, $\sy d$ is a term; in $\sy d^+$ and
-$\sy d^-$, it is a symbol.}
+apart, read on sets of plain residuals or on counts, and ``both readings''
+means both. A dagger marks a premise that we read by hand and that Lean
+proves in that reading. Premises are in the sources' notation, witnesses in
+ours, with $0$ the empty programme. In $[\sy d]$, $\sy d$ is a term; in
+$\sy d^+$ and $\sy d^-$, it is a symbol.}
 \label{tab:audit}
 \endlastfoot
 ES2022 Lemma~3.17 (p.~28) & Def.~3.15$^\dagger$; at
@@ -196,25 +197,25 @@ Thesis \S69.46 (p.~331) & \S64.7$^\dagger$, read over
 % structural maximality, each statement refuted for the selections closed
 % under op, which its printed form implies (Sources/Audit/Statements), with
 % ES2022's execution on such a selection matched with the library's
-% (Execution.matching). Each premise is part of the Lean statement, so each
-% refutation proves it for its witness, in the reading of the paragraph
-% "Premises read by hand". J is ES2022.DropOutCycles.J = [+a, -a, -e]; the
-% text at 347cc8c3 wrote [+f, -f, -e], the same clause with f renamed a.
+% (ES2022.Execution.matching). Each premise is part of the Lean statement, so
+% each refutation proves it for its witness, in the reading of the paragraph
+% "Premises read by hand". J is ES2022.DropOutCycles.J = [+a, -a, -e].
 
 \paragraph{The witnesses of staging by symbols.}
 Lemma~3.17 at $\Phi' = \emptyset$ and Theorem~3.18 compare an % sources' notation
 execution in two stages, on one selection and then on another or on their
-union, with the execution on the union at once. Two programmes refute both.
-The first fails by instantiation, in both readings:
+union, with the execution on the union at once. Two plain programmes refute
+both. The first fails by instantiation, in both readings:
 \begin{leftdisplay}
 &\rowlabel{programme} && P = [\sy a^+(x), \sy b^+(x)] + [\sy b^-(\sy 0)]
   + [\sy a^-(y), \sy c^+(y)] + [\sy c^-(\sy 1)]\\
-&\rowlabel{first stage} && \ex{P}_{\{\sy b, \sy c\}}
+&\rowlabel{first stage} && r(P_{\{\sy b, \sy c\}})
   = [\sy a^+(\sy 0)] + [\sy a^-(\sy 1)]\\
-&\rowlabel{staged} && S := \exb{\ex{P}_{\{\sy b, \sy c\}}}_{\{\sy a,
-  \sy b, \sy c\}} = [\sy a^+(\sy 0)] + [\sy a^-(\sy 1)]\\
-&\rowlabel{direct} && U := \ex{P}_{\{\sy a, \sy b, \sy c\}} = 0\\
-&\rowlabel{verdict} && S \neqs U \qquad \text{(under closure, $S = U = 0$)}
+&\rowlabel{staged} && S := r\bigl(\bigl(r(P_{\{\sy b, \sy c\}})\bigr)_{\{\sy a,
+  \sy b, \sy c\}}\bigr) = [\sy a^+(\sy 0)] + [\sy a^-(\sy 1)]\\
+&\rowlabel{direct} && U := r(P_{\{\sy a, \sy b, \sy c\}}) = 0\\
+&\rowlabel{verdict} && \Res(S) \ne \Res(U) \qquad \text{(under closure,
+  $S = U = 0$)}
 \end{leftdisplay}
 Executing $\{\sy b, \sy c\}$ first leaves two literals that are not
 complementary, so the staged execution has two classes. On all three
@@ -224,29 +225,34 @@ and needs a unifier of $x \eqd \sy 0$, $x \eqd y$ and $y \eqd \sy 1$
 \begin{leftdisplay}
 &\rowlabel{programme} && P = [\sy b^+(x), \sy b^-(x), \sy a^+(y)]
   + [\sy a^-(z), \sy d(z)] + [\sy a^-(z), \sy e(z)]\\
-&\rowlabel{first stage} && \text{the $2$-cycle has the resolvent }
+&\rowlabel{first stage} && \text{the $2$-cycle has the plain residual }
   [\sy a^+(y), \sy a^+(y')]\\
-&\rowlabel{staged} && S := \exb{\ex{P}_{\sy b}}_{\{\sy a, \sy b\}}\\
-&\rowlabel{direct} && U := \ex{P}_{\{\sy a, \sy b\}}\\
-&\rowlabel{counts} && |U_C| = 1, \quad |S_C| = 2
-  \qquad (C := [\sy d(z), \sy e(z')])\\
-&\rowlabel{verdict} && S \neqc U; \quad S \eqs U, \text{ by hand}
+&\rowlabel{staged} && S := r\bigl(\bigl(r(P_{\sy b})\bigr)_{\{\sy a,
+  \sy b\}}\bigr)\\
+&\rowlabel{direct} && U := r(P_{\{\sy a, \sy b\}})\\
+&\rowlabel{counts} && \text{variants of } C := [\sy d(z), \sy e(z')]
+  \text{: one clause of $U$, two of $S$}\\
+&\rowlabel{verdict} && \#(S) \ne \#(U); \quad \Res(S) = \Res(U),
+  \text{ by hand}
 \end{leftdisplay}
 Here $\sy d(z)$ and $\sy e(z)$ are terms. Executing $\{\sy a, \sy b\}$ at
-once gives exactly one class whose resolvent is a term $\sy d(z)$ and a term
-$\sy e(z')$, in either order, and executing $\{\sy b\}$ first gives exactly
-two (\leanref{F17}). The direct class is a $2$-cycle: two instances of the
-first clause, each $\sy b^+(x)$ linked to the other's $\sy b^-(x)$, with one
-$\sy a^+(y)$ linked to $[\sy a^-(z), \sy d(z)]$ and the other to
+once gives exactly one class whose plain residual is a term $\sy d(z)$ and a
+term $\sy e(z')$, in either order, and executing $\{\sy b\}$ first gives
+exactly two (\leanref{F17}). The direct class is a $2$-cycle: two instances
+of the first clause, each $\sy b^+(x)$ linked to the other's $\sy b^-(x)$,
+with one $\sy a^+(y)$ linked to $[\sy a^-(z), \sy d(z)]$ and the other to
 $[\sy a^-(z), \sy e(z)]$. Exchanging the two instances is an automorphism of
 the $2$-cycle, so the two ways of attaching these clauses give one class.
-The first stage turns the $2$-cycle into the clause
+The first stage turns the $2$-cycle into the plain clause
 $[\sy a^+(y), \sy a^+(y')]$, whose two positions are distinct, so the staged
-execution has one class for each way. Under closure the counts are again one
-and two. On sets the two sides agree, by hand: up to variants, both consist
-of the clauses of $i$ terms headed by $\sy d$ and $j$ terms headed by
-$\sy e$, for all $i + j \ge 1$. Lean proves that Lemma~3.17 and the thesis's
-Lemma~64.9 fail at $\Phi' = \emptyset$ for both programmes % sources' notation
+execution has one class for each way. The residual programme $P_{\sy b}$
+keeps the exchange of the two instances as the group of that clause, and
+with it the counts agree (Theorem~\ref{thm:staging}). Under closure the
+counts are again one and two. On sets the two sides agree, by hand: up to
+variants, both consist of the clauses of $i$ terms headed by $\sy d$ and $j$
+terms headed by $\sy e$, for all $i + j \ge 1$. Lean proves that
+Lemma~3.17 and the thesis's Lemma~64.9 fail at $\Phi' = \emptyset$ for both % sources' notation
+programmes
 (\lean{ES2022.ColourBracketing.not\_lemma317},
 \lean{ES2022.WitnessSymmetry.not\_lemma317\_counts}, \leanref{F18}), as do
 Theorem~3.18 and the thesis's Theorem~64.10 (\leanref{F16},
@@ -259,59 +265,56 @@ Theorem~3.18 and the thesis's Theorem~64.10 (\leanref{F16},
 % .direct_closed and staged_closed (one class and two). That the counts
 % differ under closure is not stated as a theorem; the agreement on sets is
 % by hand (scope audit, F17).
-% The scope audit (item 4) says that F18's citation leaves out the
-% symmetry half. At 347cc8c3 the table cited F18 through a label named after
-% the instantiation half (kPreExecutionCounterexamplelemma317fails), while the
-% item listed both halves; which citation the audit means is not clear. Both
-% halves are now named here, and F18 is cited in the rows of Lemma 3.17 and
-% of the thesis's Lemma 64.9 (which cited F16 and F17 only).
 % The displays run the second stage on the union of the two selections, as
 % Lemma 3.17 does ({a, b, c} and {a, b}). The library's examples compute
 % the first programme on all symbols, which for it is the same as on
 % {a, b, c}, and the second on {a, b}; the audit modules carry the classes
 % over to the selections (Interaction.accepted_iff_of_symbols). Theorem 3.18
 % runs the second stage on {a} alone; for these programmes that gives the
-% same classes, since no literal of a resolvent of the first stage has its
-% symbol in the first selection.
+% same classes, since no literal of a plain residual of the first stage has
+% its symbol in the first selection.
 
 \paragraph{Two witnesses in words.}
-Recall $K = [\sy c^-, \sy c^+, \sy c^+, \sy e^+]$, which no structurally
-maximal interaction contains when it is the only clause with the symbol
-$\sy c$ (Lemma~\ref{lem:stuck}), and $G = [\sy b^+, \sy b'^+]$, whose
-literals have no partner. In the triple $\mathcal{B} = ([\sy e^-], K, G)$,
-the left side of Theorem~5.20 executes $K + G$ first: $K$ drops out, so
-$\ex{K + G} = G$. The right side executes $[\sy e^-] + K$ first: the only
-partner of $\sy e^-$ is the $\sy e^+$ of $K$, which is stuck, so
-$\ex{[\sy e^-] + K} = 0$, and the right side is also the execution of the
-union:
+Recall $K = [\sy c^-, \sy c^+, \sy c^+, \sy e^+]$, which no accepted
+interaction contains when it is the only clause with the symbol $\sy c$
+(Lemma~\ref{lem:stuck}), and $G = [\sy b^+, \sy b'^+]$, whose literals have
+no partner. In the triple $\mathcal{B} = ([\sy e^-], K, G)$, the left side
+of Theorem~5.20 executes $K + G$ first: $K$ drops out, so
+$r((K + G)_{\Sym}) = G$. The right side executes $[\sy e^-] + K$ first: the
+only partner of $\sy e^-$ is the $\sy e^+$ of $K$, which is stuck, so
+$r(([\sy e^-] + K)_{\Sym}) = 0$, and the right side is also the execution of
+the union:
 \begin{leftdisplay}
-&\rowlabel{left side} && \exb{[\sy e^-] + \ex{K + G}}
-  = \ex{[\sy e^-] + G} = [\sy e^-] + G\\
-&\rowlabel{right side} && \exb{\ex{[\sy e^-] + K} + G} = \ex{0 + G} = G\\
-&\rowlabel{direct} && \ex{[\sy e^-] + K + G} = G\\
+&\rowlabel{left side} && r\bigl(([\sy e^-] + r((K + G)_{\Sym}))_{\Sym}\bigr)
+  = r(([\sy e^-] + G)_{\Sym}) = [\sy e^-] + G\\
+&\rowlabel{right side} && r\bigl((r(([\sy e^-] + K)_{\Sym}) + G)_{\Sym}\bigr)
+  = r((0 + G)_{\Sym}) = G\\
+&\rowlabel{direct} && r(([\sy e^-] + K + G)_{\Sym}) = G\\
 &\rowlabel{verdict} && \text{the two sides differ: only the left one has }
   [\sy e^-]
 \end{leftdisplay}
 In the triple $(J, K, 0)$, with $J := [\sy a^+, \sy a^-, \sy e^-]$
-(\lean{ES2022.DropOutCycles.J}), $\ex{K} = 0$, so the left side of
-Theorem~5.21 asks whether $\ex{J}$ is finite. The $\sy a^+$ of an instance
-of $J$ linked to its own $\sy a^-$ is an accepted loop, and its covers, the
-cycles of $k \ge 1$ instances of $J$ linked on $\sy a$, are pairwise
-distinct classes. Their $k$ literals $\sy e^-$ stay unlinked, since $J$ has
-no $\sy e^+$, so their resolvents $[\sy e^-, \dots, \sy e^-]$ are pairwise
-distinct as well. In $J + K$, the only partner of each $\sy e^-$ is the
-$\sy e^+$ of $K$, which is stuck. So the two sides of Theorem~5.21 differ:
+(\lean{ES2022.DropOutCycles.J}), $r(K_{\Sym}) = 0$, so the left side of
+Theorem~5.21 asks whether $r(J_{\Sym})$ is finite. The $\sy a^+$ of an
+instance of $J$ linked to its own $\sy a^-$ is an accepted loop, and its
+covers, the cycles of $k \ge 1$ instances of $J$ linked on $\sy a$, are
+pairwise distinct classes. Their $k$ literals $\sy e^-$ stay unlinked, since
+$J$ has no $\sy e^+$, so their plain residuals $[\sy e^-, \dots, \sy e^-]$
+are pairwise distinct as well. In $J + K$, the only partner of each
+$\sy e^-$ is the $\sy e^+$ of $K$, which is stuck. So the two sides of
+Theorem~5.21 differ:
 \begin{leftdisplay}
-&\rowlabel{left side} && J \perp^{\mathrm{fin}} \ex{K} \text{ fails:}\\
-& && \exb{J + \ex{K}} = \ex{J} \text{ is infinite in both readings}\\
-&\rowlabel{right side} && \ex{J + K} \perp^{\mathrm{fin}} 0
-  \text{ holds:} \quad \ex{J + K} = 0
+&\rowlabel{left side} && J \perp^{\mathrm{fin}} r(K_{\Sym}) \text{ fails:}\\
+& && r\bigl((J + r(K_{\Sym}))_{\Sym}\bigr) = r(J_{\Sym}) \text{ is infinite
+  in both readings}\\
+&\rowlabel{right side} && r((J + K)_{\Sym}) \perp^{\mathrm{fin}} 0
+  \text{ holds:} \quad r((J + K)_{\Sym}) = 0
 \end{leftdisplay}
 The definition reads
 ``$\Phi_1 \perp^{\mathrm{fin}}_A \Phi_2$ when $|\Ex_A(\Phi_1 \uplus \Phi_2)|
 < \infty$'' \cite[Def.~5.1, p.~44]{EngSeiller2022}.
-% The text extraction drops the superscript "fin" and the subscripts, and
-% breaks the line after "fin"; restored.
+% The text layer of the PDF drops the superscript "fin" and the subscripts,
+% and breaks the line after "fin"; the quotation follows the printed page.
 Lean proves both failures, and that of $([\sy e^-], K, [\sy d])$ for
 $\perp^R$, in both readings (\leanref{F10}, \leanref{F23}).
 
@@ -320,24 +323,25 @@ First, the two-symbol witness of Lemma~5.2 and Corollary~5.22:
 \begin{leftdisplay}
 &\rowlabel{parts} && P = [\sy c^+, \sy d^+] + [\sy c^-], \qquad
   T = [\sy c^-, \sy d^-]\\
-&\rowlabel{first stage} && \ex{P} = [\sy d^+]\\
-&\rowlabel{staged} && \exb{\ex{P} + T} \eqs [\sy c^-]\\
-&\rowlabel{direct} && \ex{P + T} \eqs [\,]\\
-& && \text{(every accepted interaction has the resolvent $[\,]$)}\\
+&\rowlabel{first stage} && r(P_{\Sym}) = [\sy d^+]\\
+&\rowlabel{staged} && \Res\bigl(r((r(P_{\Sym}) + T)_{\Sym})\bigr)
+  = \Res([\sy c^-])\\
+&\rowlabel{direct} && \Res\bigl(r((P + T)_{\Sym})\bigr) = \Res([\,])\\
+& && \text{(every accepted interaction has the plain residual $[\,]$)}\\
 &\rowlabel{verdict} && \text{on sets, only $\perp^R$ separates the two
   sides}
 \end{leftdisplay}
-On sets each side has exactly one resolvent, so $\perp^1$ and
+On sets each side has exactly one plain residual, so $\perp^1$ and
 $\perp^{\mathrm{fin}}$ hold on both sides and separate nothing; $\perp^R$
 holds on the direct side only, since the roots are $[\,]$. Second,
 Theorem~5.21 with the triple $([\sy c^+], [\sy c^-], [\sy c^-])$. Since two
 literals $\sy c^-$ are not complementary,
-$\ex{[\sy c^-] + [\sy c^-]} = [\sy c^-] + [\sy c^-]$, so this instance of
-the theorem compares
+$r(([\sy c^-] + [\sy c^-])_{\Sym}) = [\sy c^-] + [\sy c^-]$, so this
+instance of the theorem compares
 \[
   [\sy c^+] \perp [\sy c^-] + [\sy c^-]
   \qquad\text{with}\qquad
-  \ex{[\sy c^+] + [\sy c^-]} \perp [\sy c^-].
+  r(([\sy c^+] + [\sy c^-])_{\Sym}) \perp [\sy c^-].
 \]
 That is the instance
 $(\Phi_f, \Phi_a, \Phi_b) = ([\sy c^+], [\sy c^-], [\sy c^-])$ of % sources' notation
@@ -345,8 +349,7 @@ Corollary~5.22, which fails for $\perp^R$ on sets (\leanref{F24}). So
 Theorem~5.21 fails for $\perp^R$ on sets too, besides $\perp^1$
 (\leanref{F22}); only the identification of the two instances is by hand. On
 counts both sides fail for both tests.
-% Both claims are by hand in the scope audit (F19, F22, F24); the second is
-% item 2 of its findings "Out of date or wrong in the paper".
+% Both claims are by hand in the scope audit (F19, F22, F24).
 
 \paragraph{Premises read by hand.}
 ES2022's premises restrict shared variables. Its Definition~3.15 calls a
@@ -382,17 +385,17 @@ from one constellation to the other in $\mathfrak{D}[\Phi_A \uplus \Phi_B]$''
 Lemmas~3.17 and~5.2 link across the two parties, so they meet the premise as
 Definition~3.15 prints it but not that gloss. Under the gloss, Lemma~5.2
 still fails for $\perp^R$, at $\Phi' = \emptyset$, which shares nothing, % sources' notation
-with the following witness. The
-programme $P = [\sy c^+(x), \sy d(x)] + [\sy c^-(\sy a)]$ has one class on
-all symbols, $[\sy c^+(x), \sy d(x)] \lk{\sy c} [\sy c^-(\sy a)]$, solved by
-$x \mapsto \sy a$, with resolvent $[\sy d(\sy a)]$; each clause alone has a
-required literal. The roots of $P$ are $[\sy d(x)]$, of which
+with the following witness. The plain programme
+$P = [\sy c^+(x), \sy d(x)] + [\sy c^-(\sy a)]$ has one class on all
+symbols, $[\sy c^+(x), \sy d(x)] \lk{\sy c} [\sy c^-(\sy a)]$, solved by
+$x \mapsto \sy a$, with the plain residual $[\sy d(\sy a)]$; each clause
+alone has a required literal. The roots of $P$ are $[\sy d(x)]$, of which
 $[\sy d(\sy a)]$ is not a variant, so $0 \perp^R P$ fails, while
-$0 \perp^R \ex{P}$ holds, since $\ex{P} = [\sy d(\sy a)]$ is its own roots.
-The first stage keeps the resolvent and changes the roots, as in
-Example~\ref{ex:roots-staging}. The roots of $P$ have one item, so the two
-readings of the roots agree, and the verdicts hold on sets and on counts;
-this witness is checked by hand, not in Lean. Lemma~3.17 still fails
+$0 \perp^R r(P_{\Sym})$ holds, since $r(P_{\Sym}) = [\sy d(\sy a)]$ is its
+own roots. The first stage keeps the plain residual and changes the roots,
+as in Example~\ref{ex:roots-staging}. The roots of $P$ have one item, so the
+two readings of the roots agree, and the verdicts hold on sets and on
+counts; this witness is checked by hand, not in Lean. Lemma~3.17 still fails
 through the witnesses of staging by symbols, at $\Phi' = \emptyset$; % sources' notation
 Lemma~5.12, which has no premise, fails as before; and the witnesses of
 Corollary~5.22 meet the gloss too. In the instantiation triple
@@ -425,7 +428,8 @@ condition on ES2022's constellations, not the condition
 \cond{separated} of Definition~\ref{def:conditions}.)
 \end{lemma}
 % status: Lean ES2022.Separated, ES2022.noSharedVariables$_3$_of_separated,
-% ES2022.noSharedRays$_3$_of_separated, ES2022.separated_of_isolated (F26)
+% ES2022.noSharedRays$_3$_of_separated, ES2022.separated_of_isolated, at
+% main 8438f77d
 \begin{leanline}
 \leanref{F26}: \lean{ES2022.Separated},
 \lean{ES2022.noSharedVariables$_3$\_of\_separated},
@@ -455,7 +459,8 @@ particular when no ray of $\Phi_1$ has a colour opposite to that % sources' nota
 of a ray of $\Phi_2$. % sources' notation
 \end{lemma}
 % status: Lean ES2022.NoLinkAcross, ES2022.NoLinkAcross.noSharedVariables,
-% ES2022.NoLinkAcross.noSharedRays, ES2022.noLinkAcross_of_isolated (F27)
+% ES2022.NoLinkAcross.noSharedRays, ES2022.noLinkAcross_of_isolated, at
+% main 8438f77d
 \begin{leanline}
 \leanref{F27}: \lean{ES2022.NoLinkAcross},
 \lean{ES2022.NoLinkAcross.noSharedVariables},
@@ -490,24 +495,23 @@ soon as one of them is empty or \emph{inert}, linking nothing outside itself
 constellations, in the order of Theorem~5.20. When $R$ is empty,
 associativity is exactly the two-party comparison of
 \[
-  \exb{P + \ex{Q}} \qquad\text{with}\qquad \exb{\ex{P + Q}}.
+  r\bigl((P + r(Q_{\Sym}))_{\Sym}\bigr) \qquad\text{with}\qquad
+  r\bigl(\bigl(r((P + Q)_{\Sym})\bigr)_{\Sym}\bigr).
 \]
-Since the resolvents of an execution never link
-(Corollary~\ref{cor:exposed}), $\exb{\ex{P'}} \eqc \ex{P'}$ for every
-programme $P'$, so this comparison is Lemma~3.17 with $A = B$, without a
-premise. When $R$ is inert, both sides gain the same clauses $\ex{R}$. The
-triple $\mathcal{A}'$ has an empty third party, and $\mathcal{A}$ and
-$\mathcal{B}$ an inert one. So no premise of the three-way kind can make
-associativity hold.
+Since the plain residuals of an execution never link
+(Corollary~\ref{cor:exposed}), $r((r(P'_{\Sym}))_{\Sym})$ and
+$r(P'_{\Sym})$ have the same counts for every plain programme $P'$, so this
+comparison is Lemma~3.17 with $A = B$, without a premise. When $R$ is inert,
+both sides gain the same clauses $r(R_{\Sym})$. The triple $\mathcal{A}'$
+has an empty third party, and $\mathcal{A}$ and $\mathcal{B}$ an inert one.
+So no premise of the three-way kind can make associativity hold.
 \end{remark}
 % status: partly Lean: the premise holds when one party is separated (F26),
-% and A, A' and B refute associativity (F10); by hand: the reduction of an
-% empty third party to Lemma 3.17, and the same clauses added by an inert
-% one, argued in the remark (record 7522064441). Checked on 2026-12-09, with the
-% two cases separated: an empty third party gives exactly the two-party law;
-% an inert one adds the same clauses Ex(Phi_3) to both sides, which on sets
-% could hide a difference, so the conclusion rests on A' (Lean), whose third
-% party is empty.
+% and A, A' and B refute associativity (F10), at main 8438f77d; by hand: the
+% reduction of an empty third party to Lemma 3.17, and the same clauses
+% that an inert one adds to both sides (which on sets could mask a
+% difference, so the conclusion rests on the three triples), proof in the
+% paper
 \begin{leanline}
 \leanref{F26}: the premise holds when one party is separated;
 \leanref{F10}: $\mathcal{A}$, $\mathcal{A}'$ and $\mathcal{B}$ refute
@@ -537,8 +541,6 @@ inert. The thesis does use the mechanism behind drop-out, interactions that
 can always be extended and so are never structurally maximal, to erase a
 constellation by design: its black holes
 \cite[\S62.5, pp.~294--295]{Eng2023}.
-% The survey's caveat (record 7522065264) applies: this is a statement
-% about the sources searched, not a proof that these observations are new.
 
 \paragraph{Further statements.}
 The thesis states the invariance of orthogonality under execution: ``Let % sources' notation
@@ -553,11 +555,11 @@ Let $A$ be the set of the symbols of $C$, which we take closed under $\op$, % so
 as in Appendix~\ref{app:correspondence}.
 \begin{enumerate}
 \item For $\perp^R$ the lemma fails in every reading of the premise. At
-  $\Phi' = \emptyset$, which shares nothing, the programme % sources' notation
+  $\Phi' = \emptyset$, which shares nothing, the plain programme % sources' notation
   $P = [\sy c^+(x), \sy d(x)] + [\sy c^-(\sy a)]$ of the paragraph
-  \emph{Premises read by hand} gives $0 \perp^R \ex{P}$ but not
-  $0 \perp^R P$, on sets and on counts: the execution keeps the resolvent
-  and changes the roots, which the test also reads.
+  \emph{Premises read by hand} gives $0 \perp^R r(P_{\Sym})$ but not
+  $0 \perp^R P$, on sets and on counts: the execution keeps the plain
+  residual and changes the roots, which the test also reads.
 \item In the \emph{narrow} reading of \S64.7, a ray is shared when it is
   dual for $C$ to a ray of each constellation. This reading gives the sets
   that \S64.8 prints for the three examples of Figure~64.1, the third with
@@ -578,22 +580,23 @@ as in Appendix~\ref{app:correspondence}.
 \item Under walks, as in Lean and in \emph{Premises read by hand}, the
   premise forbids every link between $\Phi$ and $\Phi'$: if a ray $r$ of % sources' notation
   $\Phi$ is dual for $C$ to a ray $r'$ of $\Phi'$, then $r$ is reached % sources' notation
-  from $r'$, and from $r$ itself by the walk $r, r', r$. For the programmes
-  $P$ of $\Phi$ and $T$ of $\Phi'$, this gives % sources' notation
+  from $r'$, and from $r$ itself by the walk $r, r', r$. For the plain
+  programmes $P$ of $\Phi$ and $T$ of $\Phi'$, this gives % sources' notation
   \[
-    \ex{P + T}_A \eqc \ex{P}_A + \ex{T}_A \eqc \exb{\ex{P}_A + T}_A.
+    \#\bigl(r((P + T)_A)\bigr) = \#\bigl(r(P_A) + r(T_A)\bigr)
+    = \#\bigl(r((r(P_A) + T)_A)\bigr).
   \]
   An accepted interaction is connected, so it lies in $P$ or in $T$, and a
-  literal whose symbol lies in $A$ has the same partners in $P + T$ as in its
-  own part. A literal of $\ex{P}_A$ whose symbol lies in $A$ has no partner
-  in $T$, by Fact~\ref{fact:descent}, and none in $\ex{P}_A$, by
-  Corollary~\ref{cor:exposed}; so each clause of $\ex{P}_A$ is a class of
-  $\ex{P}_A + T$ by itself, and the other classes are those of $T$. So under
-  walks the lemma holds for $\perp^{\mathrm{fin}}$ and $\perp^1$, on sets
-  and on counts, and fails for $\perp^R$ by~(1). Paths and single links
-  make the premise weaker, and the witnesses of~(2) do not meet it there,
-  since $\sy e^+$ is reached in one step from the $\sy e^-$ of the test and,
-  inside $K$, from $\sy c^-$; for these readings we leave
+  literal whose symbol lies in $A$ has the same partners in $P + T$ as in
+  its own part. A literal of $r(P_A)$ whose symbol lies in $A$ has no
+  partner in $T$, by Fact~\ref{fact:descent}, and none in $r(P_A)$, by
+  Corollary~\ref{cor:exposed}; so each clause of $r(P_A)$ is a class of
+  $(r(P_A) + T)_A$ by itself, and the other classes are those of $T$. So
+  under walks the lemma holds for $\perp^{\mathrm{fin}}$ and $\perp^1$, on
+  sets and on counts, and fails for $\perp^R$ by~(1). Paths and single
+  links make the premise weaker, and the witnesses of~(2) do not meet it
+  there, since $\sy e^+$ is reached in one step from the $\sy e^-$ of the
+  test and, inside $K$, from $\sy c^-$; for these readings we leave
   $\perp^{\mathrm{fin}}$ and $\perp^1$ open.
 \end{enumerate}
 The thesis's \S69.31, invariance of typing under execution, follows from
@@ -603,573 +606,12 @@ holds for $\perp^{\mathrm{fin}}$ and $\perp^1$. For $\perp^R$, and in the
 other readings, its premise ranges over all of $\mathbf{A}^\perp$, and we % sources' notation
 have not settled it.
 
-ES2022's Lemmas~6.5 and~6.6, which concern divergent programmes, fail for
-a reason unrelated to composition (Lemma~\ref{lem:divergent-star}). One more is outside our scope, and we write it
-in ES2022's notation, since our calculus cannot express its selections: with
-signed selections that are not closed under $\op$ % sources' notation
+One more statement is outside our scope, and we write it in ES2022's
+notation, since our calculus cannot express its selections: with signed
+selections that are not closed under $\op$ % sources' notation
 (Appendix~\ref{app:correspondence}, \emph{Scope~2}), the constellation
 $[+a(X)] \uplus [-a(Y)]$ with $A = \{+a\}$ and $B = \{-a\}$ % sources' notation
 refutes both equations of Theorem~3.18, and the thesis's Theorem~64.10,
 since its one link is dual for $A \cup B$ but for neither $A$ nor $B$
-(\leanref{F3}).
-
-\paragraph{ES2022's completeness theorem.}
-ES2022's Theorem~6.11 also fails as printed, for a reason unrelated to
-composition, and so does Lemma~6.8, on which its proof rests. The theorem
-says that a proof-like constellation, made of binary stars that link the
-atoms of a sequent in pairs (Definition~6.9), is the vehicle of a proof net
-of multiplicative linear logic with MIX as soon as the interpretation of the
-sequent contains it. An interpretation starts from a basis, which gives each
-atom a behaviour at each of its addresses. Definition~6.1 asks that adding
-the star of an axiom link between two addresses of an atom turn its
-behaviour at one into its behaviour at the other. This can be read as the
-equality that is printed, as an inclusion, which is how the proof of
-Theorem~6.7 uses it, or as relocation by renaming, as the text before it
-suggests. The basis that gives every atom the empty set satisfies all three
-readings and refutes the theorem, on sets and on counts, whatever the
-colours of disjointness in Definition~5.14 (Proposition~\ref{prop:empty-basis}).
-The empty set is a behaviour: Lemma~6.5, which would exclude it, fails, and
-so does Lemma~6.6 (Lemma~\ref{lem:divergent-star}). Nonempty bases refute the
-theorem too, at $\vdash X \otimes X^\perp$, on counts, when these colours % sources' notation
-leave out the colour of the addresses and there are infinitely many
-symbols: under the inclusion, the basis generated by the stars of axiom links
-(Proposition~\ref{prop:axiom-basis}), and under renaming, a basis generated
-at each location by a star with two rays (Proposition~\ref{prop:two-ray-basis}).
-For the second, Theorem~6.7 fails as well, at the axiom link, where it
-holds exactly when the inclusion does (Lemma~\ref{lem:axiom-case}). The proofs
-are by hand.
-
-\emph{Behaviours.} ES2022's Section~6.1 uses $\perp^{\mathrm{fin}}$
-``exclusively'' \cite[p.~53]{EngSeiller2022}, on all colours, since ES2022
-omits the selection ``when considering all colours''
-\cite[p.~45]{EngSeiller2022}. We read it through
-Appendix~\ref{app:correspondence}: a constellation is a programme indexed by
-a countable set, $\mathcal{U}$ is the set of all constellations, and for
-programmes $T$ and $P$
-\[
-  T \perp P \iff \ex{T + P} \text{ is finite},
-\]
-with finitely many classes on counts and finitely many resolvents up to
-variants on sets. This is $T \perp^{\mathrm{fin}} P$ on all symbols, as in
-our Definition~\ref{def:tests}. A programme $P$ is \emph{strongly
-normalising} when $\ex{P}$ is finite, that is, when $P \perp 0$. The
-relation $\perp$ is symmetric, and it is unchanged under reindexing, when a
-clause is replaced by a variant or has its items permuted, and under a
-\emph{renaming}, a bijection of the symbols applied to every clause, which
-carries complementarity, the accepted interactions and their resolvents
-along. Arguments are ES2022's terms, encoded as in
-Appendix~\ref{app:correspondence}; we write an encoded term as ES2022 writes
-the term, so that the ray $+t.p_A(\mathtt{l} \cdot X)$ % sources' notation
-is the literal $\sy t^+(\sy p_A(\mathtt{l} \cdot x))$. Here $\sy t$ is % sources' notation
-ES2022's colour of tests, $\sy p_A$ is the symbol of a conclusion $A$, and a
-path is a variable or a term $\mathtt{l} \cdot u$ or $\mathtt{r} \cdot u$ % sources' notation
-for a path $u$, with ES2022's binary symbol $\cdot$ (Definition~4.9).
-
-For a set $\mathbf{A}$ of constellations, $\mathbf{A}^\perp$ is the set of % sources' notation
-the constellations orthogonal to every member of $\mathbf{A}$, and a % sources' notation
-\emph{behaviour} is a set $\mathbf{B}^\perp$ (Definition~5.11). As $\perp$ % sources' notation
-is symmetric, $\mathbf{A} \subseteq \mathbf{A}^{\perp\perp}$, the % sources' notation
-orthogonal reverses inclusions, and $\mathbf{A}^{\perp\perp\perp} = % sources' notation
-\mathbf{A}^\perp$; so the behaviours are the sets with $\mathbf{A} = % sources' notation
-\mathbf{A}^{\perp\perp}$ (Proposition~5.13). Behaviours are closed under % sources' notation
-reindexing, variants and permutations of items, and $\rho(\mathbf{A}^\perp) = % sources' notation
-\rho(\mathbf{A})^\perp$ for a renaming $\rho$. Two behaviours % sources' notation
-$\mathbf{A}$ and $\mathbf{B}$ are \emph{disjoint} for a set $C'$ of % sources' notation
-colours when $\Phi_A \Cap_{C'} \Phi_B = \emptyset$ for all $\Phi_A \in % sources' notation
-\mathbf{A}$ and $\Phi_B \in \mathbf{B}$ (Definition~5.14), where we read % sources' notation
-Definition~3.15 as in \emph{Premises read by hand} and $C'$ as a set of
-symbols; ES2022 leaves $C'$ open. To the end of this appendix, $\emptyset$ is the % sources' notation
-empty set, not the empty constellation $0$. For disjoint
-behaviours, Definitions~5.15, 5.16 and~5.18 set $\mathbf{A} \odot % sources' notation
-\mathbf{B} := \{P + Q : P \in \mathbf{A},\ Q \in \mathbf{B}\}$, % sources' notation
-$\mathbf{A} \otimes \mathbf{B} := (\mathbf{A} \odot % sources' notation
-\mathbf{B})^{\perp\perp}$ and $\mathbf{A} % sources' notation
-\parr \mathbf{B} := % sources' notation
-(\mathbf{A}^\perp \otimes \mathbf{B}^\perp)^\perp$; we take the par to be % sources' notation
-defined when, in addition, $\mathbf{A}^\perp$ and $\mathbf{B}^\perp$ are % sources' notation
-disjoint, as its right side requires.
-
-\emph{Bases.} Definition~6.1 reads: ``A basis of interpretation is a
-function $\Omega$ producing a behaviour $\Omega(A, i, t)$ when given a % sources' notation
-formula $A \in \mathcal{F}_{\mathrm{MLL}}$, a natural number $i$ (index % sources' notation
-of occurrence) and a term $t \in \mathrm{Addr}_x(\mathcal{S})$ (cf.\ % sources' notation
-Definition~4.9). A basis of interpretation has to satisfy the condition
-that $\Omega(A, i, t) + [+t.p_A(t), +t.p_B(u)] = \Omega(B, j, u)$ when % sources' notation
-$i = j$ and otherwise $\Omega(A, i, t)$ and $\Omega(B, j, u)$ are % sources' notation
-disjoint, such that $\mathbf{A} + \phi = \{\Phi + \phi \mid \Phi \in % sources' notation
-\mathbf{A}\}$ for a behaviour $\mathbf{A}$ and a star $\phi$'' % sources' notation
-\cite[p.~53]{EngSeiller2022}. As Definition~6.2 uses them, $A$ is the
-conclusion in which an atom $X_i$ or $X_i^\perp$ lies and $t$ is the path % sources' notation
-to it; we call $(A, i, t)$ a \emph{location}. For locations % sources' notation
-$\alpha = (A, i, t)$ and $\beta = (B, j, u)$, the star of the definition % sources' notation
-is
-\[
-  w_{\alpha\beta} := [\sy t^+(\sy p_A(t)), \sy t^+(\sy p_B(u))].
-\]
-We read its condition, for all locations $\alpha$ and $\beta$ with the same
-index, in three ways:
-\begin{leftdisplay}
-&\rowlabel{equality} && \Omega(\alpha) + w_{\alpha\beta} = % sources' notation
-  \Omega(\beta), \text{ as printed;}\\ % sources' notation
-&\rowlabel{inclusion} && \Omega(\alpha) + w_{\alpha\beta} \subseteq % sources' notation
-  \Omega(\beta);\\ % sources' notation
-&\rowlabel{renaming} && \Omega(\beta) = \rho(\Omega(\alpha)) % sources' notation
-  \text{ for a renaming } \rho, % sources' notation
-\end{leftdisplay}
-each with $\Omega(\alpha)$ and $\Omega(\beta)$ disjoint when their indices % sources' notation
-differ. \cond{Equality} implies \cond{inclusion}, and \cond{inclusion} is
-how the proof of Theorem~6.7 uses the definition, at the locations
-$(X_i, i, X)$ and $(X_i^\perp, i, X)$ of an axiom: for $\Phi_2 \in % sources' notation
-\Omega(X_i^\perp, i, X)$, ``we have $\Phi^{\mathrm{ax}}_{\mathcal{S}} % sources' notation
-\uplus \Phi_2 \in \Omega(X_i, i, X)$'' \cite[p.~54]{EngSeiller2022}. % sources' notation
-\cond{Renaming} follows the text before the definition: ``Two behaviours
-$X_i(t)$ and $X_i(u)$ with $t \neq u$ represent the same atom at different % sources' notation
-locations and should correspond to the same behaviour modulo conjugation''
-\cite[p.~53]{EngSeiller2022}. A renaming is a conjugation, ``a function
-replacing the rays of a constellation such that it preserves its
-structure'' \cite[Def.~5.5, p.~46]{EngSeiller2022}, so a basis that
-satisfies \cond{renaming} also satisfies the condition read with
-conjugations.
-
-\emph{Interpretations.} For a conclusion $C$, Definition~6.2 sets % sources' notation
-$\lb C, X_i, t\rb := \Omega(C, i, t)$ and $\lb C, X_i^\perp, t\rb := % sources' notation
-\Omega(C, i, t)^\perp$, interprets $A \otimes B$ and % sources' notation
-$A \parr B$ at $t$ by the tensor and % sources' notation
-the par of the interpretations of $A$ at $\mathtt{l} \cdot t$ and of $B$ % sources' notation
-at $\mathtt{r} \cdot t$, % sources' notation
-and sets $\lb C\rb := \lb C, C, X\rb$ and $\lb \vdash C_1, \ldots, C_n\rb := % sources' notation
-\lb C_1\rb \parr \cdots % sources' notation
-\parr \lb C_n\rb$ % sources' notation
-\cite[p.~53]{EngSeiller2022}. For an axiom this gives
-$\lb \vdash X_i, X_i^\perp\rb = \Omega(X_i, i, X) % sources' notation
-\parr \Omega(X_i^\perp, i, X)^\perp$ % sources' notation
-(Remark~6.3).
-
-\emph{The statements.} A constellation is \emph{proof-like} for a sequent
-$\vdash \Gamma$ ``if it is made of binary stars only'' and its rays are the % sources' notation
-addresses of the atoms of $\Gamma$, ``i.e.\ it is a binary linking of atoms % sources' notation
-in $\Gamma$'' (Definition~6.9). The vehicle % sources' notation
-$\Phi^{\mathrm{ax}}_{\mathcal{S}}$ of a proof net $\mathcal{S}$ has one % sources' notation
-star for each axiom of $\mathcal{S}$, which joins the addresses of the % sources' notation
-axiom's two atoms (Definition~4.17). Definition~4.17 leaves the vehicle
-uncoloured, Example~6.10 colours a proof-like constellation with $c$, and
-the proof of Theorem~6.7 colours the vehicle with $t$; we colour both with
-$\sy t$, as Definition~6.1 does, and compare them up to colour. The
-statements are \cite[pp.~54--56]{EngSeiller2022}:
-\begin{itemize}
-\item Lemma~6.5: ``If $\mathbf{A}$ is a pre-behaviour then % sources' notation
-  $\mathbf{A}^\perp \neq \emptyset$.'' % sources' notation
-\item Lemma~6.6: ``If $\mathbf{A}$ is a behaviour and $\Phi \in % sources' notation
-  \mathbf{A}$ then $|\Ex(\Phi)| < \infty$.'' % sources' notation
-\item Theorem~6.7: ``Let $\vdash \mathcal{S} : \Gamma$ be an MLL+MIX % sources' notation
-  proof-net and $\Omega$ a basis of interpretation. We have % sources' notation
-  $\Ex(\Phi^{\mathrm{ax}}_{\mathcal{S}} \uplus % sources' notation
-  \Phi^{\mathrm{cut}}_{\mathcal{S}}) \in \lb \vdash \Gamma\rb_\Omega$.'' % sources' notation
-\item Lemma~6.8: ``Let $\Omega$ be a basis of interpretation and % sources' notation
-  $\vdash \Gamma$ an MLL sequent. Then, we have % sources' notation
-  $\mathrm{Tests}(\vdash \Gamma) \subseteq \lb \vdash % sources' notation
-  \Gamma\rb^{\perp^{\mathrm{fin}}}_\Omega$.'' Here % sources' notation
-  $\mathrm{Tests}(\vdash \Gamma)$ has one test for each switching of % sources' notation
-  $\vdash \Gamma$ (Definition~5.4). % sources' notation
-\item Theorem~6.11: ``If a constellation $\Phi \in \lb \vdash % sources' notation
-  \Gamma\rb_\Omega$ is proof-like w.r.t.\ $\vdash \Gamma$, then there % sources' notation
-  exists an MLL+MIX proof-net $\vdash \mathcal{S} : \Gamma$ such that % sources' notation
-  $\Phi = \Phi^{\mathrm{ax}}_{\mathcal{S}}$.'' % sources' notation
-\end{itemize}
-
-\begin{lemma}[A divergent star]\label{lem:divergent-star}
-Let $\sigma := [\sy a^-(x), \sy a^+(x), \sy q(x)]$, where $\sy q(x)$ is a
-term. On counts and on sets, $\sigma \perp P$ holds for no programme $P$.
-Hence $\mathcal{U}^\perp = \emptyset$, so that $\emptyset = % sources' notation
-\mathcal{U}^\perp$ and $\mathcal{U} = \emptyset^\perp$ are behaviours, and % sources' notation
-Lemmas~6.5 and~6.6 fail: $\{\sigma\}^\perp = \emptyset$, and the behaviour % sources' notation
-$\mathcal{U}$ contains $\sigma$, which is not strongly normalising.
-\end{lemma}
-% status: by hand, proof below; not in Lean.
-
-\begin{proof}
-In $\sigma + P$ the two literals of $\sigma$ are complementary, once renamed
-apart, so both are required. For $n \ge 1$, take $n$ instances of $\sigma$
-in a cycle, the $\sy a^+(x)$ of each linked to the $\sy a^-(x)$ of the
-next; for $n = 1$ this is a loop. The interaction links all its literals,
-and it is solved by identifying all its variables, so it is accepted; its
-resolvent is $[\sy q(x), \ldots, \sy q(x)]$, with $n$ items. These
-resolvents are pairwise not variants, so $\ex{\sigma + P}$ is infinite in
-both readings. For $P = 0$, $\sigma$ is not strongly normalising.
-\end{proof}
-
-The proof of Lemma~6.5 takes a constellation with only uncoloured rays to be
-orthogonal to every constellation; no constellation is orthogonal to
-$\sigma$.
-
-\begin{proposition}[The empty basis]\label{prop:empty-basis}
-Let $\Omega_\emptyset$ give $\emptyset$ at every location, and let % sources' notation
-$\Gamma := X_1, X_1^\perp, X_1 \otimes X_1^\perp$, with $\sy p_1$, % sources' notation
-$\sy p_2$ and $\sy p_3$ the symbols of its three conclusions. On counts and
-on sets, and for every set $C'$:
-\begin{enumerate}
-\item $\Omega_\emptyset$ is a basis of interpretation in each of the % sources' notation
-  readings \cond{equality}, \cond{inclusion} and \cond{renaming};
-\item $\lb \vdash \Gamma\rb = \mathcal{U}$, with each tensor and par % sources' notation
-  defined, whichever way the pars are bracketed;
-\item the constellation
-  \[
-    w_\Gamma := [\sy t^+(\sy p_1(x)), \sy t^+(\sy p_2(x))]
-      + [\sy t^+(\sy p_3(\mathtt{l} \cdot x)), % sources' notation
-      \sy t^+(\sy p_3(\mathtt{r} \cdot x))] % sources' notation
-  \]
-  is proof-like for $\vdash \Gamma$ and lies in $\lb \vdash \Gamma\rb$, % sources' notation
-  but it is the vehicle of no MLL+MIX proof net, so Theorem~6.11 fails;
-\item $\lb \vdash \Gamma\rb^\perp = \lb \vdash X_1^\perp\rb^\perp = % sources' notation
-  \emptyset$, while $\mathrm{Tests}(\vdash \Gamma)$ and % sources' notation
-  $\mathrm{Tests}(\vdash X_1^\perp)$ each have one member, so Lemma~6.8 % sources' notation
-  fails.
-\end{enumerate}
-\end{proposition}
-% status: by hand, proof below; not in Lean.
-
-\begin{proof}
-(1) The empty set is a behaviour (Lemma~\ref{lem:divergent-star}). Each reading
-holds, since $\emptyset + w_{\alpha\beta} = \emptyset$ and $\rho(\emptyset) % sources' notation
-= \emptyset$; and two behaviours, one of which is empty, are disjoint for
-every $C'$.
-
-(2) We have $\lb X_1\rb = \Omega_\emptyset(X_1, 1, X) = \emptyset$, % sources' notation
-$\lb X_1^\perp\rb = \Omega_\emptyset(X_1^\perp, 1, X)^\perp = \mathcal{U}$ % sources' notation
-and $\lb X_1 \otimes X_1^\perp\rb = \emptyset \otimes \mathcal{U}$. Since % sources' notation
-$\emptyset \odot \mathcal{U} = \mathcal{U} \odot \emptyset = \emptyset$ and % sources' notation
-$\emptyset^{\perp\perp} = \mathcal{U}^\perp = \emptyset$, % sources' notation
-\begin{leftdisplay}
-\emptyset \otimes \mathcal{U} &= \mathcal{U} \otimes \emptyset = % sources' notation
-  \emptyset,\\ % sources' notation
-\emptyset \parr \mathcal{U} % sources' notation
-  &= (\mathcal{U} \otimes \emptyset)^\perp = \mathcal{U}, % sources' notation
-  \qquad % sources' notation
-  \mathcal{U} \parr \emptyset % sources' notation
-  = (\emptyset \otimes \mathcal{U})^\perp = \mathcal{U}. % sources' notation
-\end{leftdisplay}
-So both bracketings of $\lb \vdash \Gamma\rb = \emptyset % sources' notation
-\parr \mathcal{U} % sources' notation
-\parr \emptyset$ give $\mathcal{U}$. % sources' notation
-Each tensor and par here combines $\emptyset$ with $\mathcal{U}$, whose % sources' notation
-orthogonals are $\mathcal{U}$ and $\emptyset$, so each is defined, % sources' notation
-by~(1).
-
-(3) The rays of $w_\Gamma$ are the addresses of the four atoms of $\Gamma$,
-two to a star, so $w_\Gamma$ is proof-like, and it lies in $\mathcal{U}$.
-Its second star joins the two atoms of $X_1 \otimes X_1^\perp$. A proof % sources' notation
-net is the translation of a sequent calculus proof (Definition~4.6), and
-each star of its vehicle joins the two atoms of an axiom of the proof. In a
-sequent calculus proof, the atoms of $A$ and those of $B$ in a tensor % sources' notation
-$A \otimes B$ come from the two premises of the rule that introduces it, % sources' notation
-and no axiom lies above both. So no vehicle has the second star of
-$w_\Gamma$.
-
-(4) By~(2), $\lb \vdash \Gamma\rb = \mathcal{U}$, and % sources' notation
-$\lb \vdash X_1^\perp\rb = \Omega_\emptyset(X_1^\perp, 1, X)^\perp = % sources' notation
-\mathcal{U}$; so both orthogonals are $\mathcal{U}^\perp = \emptyset$ % sources' notation
-(Lemma~\ref{lem:divergent-star}). Neither sequent has a par, so each has % sources' notation
-one switching and so one test (Definition~5.4). The sequent
-$\vdash X_1^\perp$, with a single atom, meets the proviso of % sources' notation
-Definition~5.4 that all variables be distinct, however it is read.
-\end{proof}
-
-\begin{lemma}[Theorem~6.7 at an axiom]\label{lem:axiom-case}
-For a basis $\Omega$ and an index $i$, let $\alpha = (X_i, i, X)$ and % sources' notation
-$\beta = (X_i^\perp, i, X)$ be the locations of the axiom % sources' notation
-$\vdash X_i, X_i^\perp$, and $w := w_{\alpha\beta}$ its vehicle. If % sources' notation
-$\lb \vdash X_i, X_i^\perp\rb$ is defined then, in both readings, % sources' notation
-Theorem~6.7 holds for this axiom if and only if $\Omega(\beta) + w % sources' notation
-\subseteq \Omega(\alpha)$. % sources' notation
-\end{lemma}
-% status: by hand, proof below; not in Lean.
-
-\begin{proof}
-The axiom has no cut, and the two literals of $w$ are positive, so
-$\ex{w}$ has one class, whose resolvent is a variant of $w$. As behaviours
-are closed under reindexing and variants, Theorem~6.7 says here that
-$w \in \lb \vdash X_i, X_i^\perp\rb$. With $\mathbf{A} := % sources' notation
-\Omega(\alpha)$ and $\mathbf{B} := \Omega(\beta) = % sources' notation
-\mathbf{B}^{\perp\perp}$, Remark~6.3 and the definitions give % sources' notation
-\[
-  \lb \vdash X_i, X_i^\perp\rb % sources' notation
-  = \mathbf{A} \parr \mathbf{B}^\perp % sources' notation
-  = (\mathbf{A}^\perp \otimes \mathbf{B})^\perp % sources' notation
-  = (\mathbf{A}^\perp \odot \mathbf{B})^{\perp\perp\perp} % sources' notation
-  = (\mathbf{A}^\perp \odot \mathbf{B})^\perp. % sources' notation
-\]
-So $w$ lies in it if and only if $w \perp P + Q$ for all $P \in % sources' notation
-\mathbf{A}^\perp$ and $Q \in \mathbf{B}$, that is, by reindexing, % sources' notation
-$P \perp Q + w$; that is, if and only if $Q + w \in % sources' notation
-\mathbf{A}^{\perp\perp} = \mathbf{A}$ for every $Q \in \mathbf{B}$. % sources' notation
-\end{proof}
-
-Nonempty bases need two tools. The first is a counter, which links an
-arbitrary number of clauses into a chain.
-
-\begin{lemma}[A counter]\label{lem:counter}
-Let $\ell$ be a literal, $Q$ a programme, and $\sy a \ne \sy b$ two symbols
-that are neither the symbol of $\ell$ nor that of a literal of $Q$. With
-$\opp{\ell}$ for $\ell$ with its sign changed, let
-\begin{leftdisplay}
-\mathrm{Count}_\ell &:= Z + N + H + S + M, \quad\text{where}\\
-Z &:= [\sy a^+(\sy 0)], \quad N := [\sy a^-(y), \sy a^+(\sy s(y)),
-  \sy q(y)], \quad H := [\sy a^-(y), \opp{\ell}],\\
-S &:= [\ell, \sy b^+(\sy 0)], \quad M := [\sy b^-(y), \sy b^+(\sy s(y))].
-\end{leftdisplay}
-If no literal of $Q$ is complementary to $\opp{\ell}$, every accepted
-interaction over $\mathrm{Count}_\ell + Q$ consists of instances of $Q$ and
-is accepted over $Q$; so $\ex{\mathrm{Count}_\ell + Q}$ is finite when
-$\ex{Q}$ is, in both readings. For every $k \ge 0$, the \emph{chain} of
-$Z$, $k$ instances of $N$ and $H$, each $\sy a^+$ linked to the $\sy a^-$
-of the next, is solvable and links all its literals but $\opp{\ell}$.
-\end{lemma}
-% status: by hand, proof below; not in Lean.
-
-\begin{proof}
-Every literal of $\mathrm{Count}_\ell$ has a partner in it, so it is
-required. Let $\delta$ be accepted over $\mathrm{Count}_\ell + Q$. Its
-literals on $\sy b$ are then all linked, each link joining a $\sy b^+$ to a
-$\sy b^-$; an instance of $S$ has one $\sy b^+$ and no $\sy b^-$, and one of
-$M$ one of each, so $\delta$ has no instance of $S$. The literal
-$\opp{\ell}$ of an instance of $H$ could then be linked to nothing: other
-instances of $H$ have the same literal, $Q$ has no partner of it, and the
-other literals of $Z$, $N$, $H$ and $M$ are on $\sy a$ and $\sy b$. So $\delta$ has no
-instance of $H$, and, counting links on $\sy a$ in the same way, none of
-$Z$. Instances of $N$ can then be linked only to each other, and so can
-those of $M$. As $\delta$ is connected and their literals are linked, an
-instance of $N$ in $\delta$ would make $\delta$ a cycle of instances of $N$,
-whose equations $y_{j+1} \eqd \sy s(y_j)$ around the cycle have no solution;
-and likewise for $M$. So $\delta$ consists of instances of $Q$. The literals
-required in $Q$ are required in $\mathrm{Count}_\ell + Q$, so $\delta$ is
-accepted over $Q$. The chain is solved by sending the variable $y$ of its
-$j$-th instance of $N$ to $\sy s^{j-1}(\sy 0)$ and that of $H$ to
-$\sy s^k(\sy 0)$.
-\end{proof}
-
-The second tool makes such bases disjoint from every behaviour.
-
-\begin{lemma}[Positive generators]\label{lem:positive-generators}
-Suppose that $\Sym$ is infinite, and let $\mathcal{G}$ be a set of finite
-programmes whose literals are all positive, with the symbol $\sy t$. On
-counts, every member of $\mathcal{G}^{\perp\perp}$ is strongly % sources' notation
-normalising, and its literals all have the symbol $\sy t$. Hence, if $C'$
-does not contain $\sy t$, $\mathcal{G}^{\perp\perp}$ is disjoint for $C'$ % sources' notation
-from every behaviour.
-\end{lemma}
-% status: by hand, proof below; not in Lean. Counts are used in Case B.
-
-\begin{proof}
-No two literals of a member $G$ of $\mathcal{G}$ are complementary, so every
-interaction over $G$ is one instance, which is accepted, and $\ex{G}$ is
-finite: $0 \in \mathcal{G}^\perp$. So every member of % sources' notation
-$\mathcal{G}^{\perp\perp}$ is orthogonal to $0$, that is, strongly % sources' notation
-normalising. Likewise, if each clause of a finite programme $K$ is a single
-literal, an interaction over $K + G$ is an instance of $G$ with instances of
-$K$ linked to some of its literals, or one or two instances of $K$; so
-$\ex{K + G}$ is finite.
-
-Let $P \in \mathcal{G}^{\perp\perp}$ have a clause $\sigma$ with a literal % sources' notation
-$\eta = c^s(v)$, where $c \ne \sy t$. We find $\Psi \in \mathcal{G}^\perp$ % sources' notation
-with $\ex{P + \Psi}$ infinite, a contradiction. Let $\theta$ send the
-variables of $\sigma$ to distinct constants that do not occur in $\sigma$,
-and call $[f^{\bar{s}'}(\theta(u))]$ the \emph{cap} of a literal
-$f^{s'}(u)$ of $\sigma$; it is complementary to that literal.
-
-\emph{Case A: $\sigma$ has no literal $c^{\bar s}(v)$.} Let
-$\ell := c^s(\theta(v))$, let $K$ consist of the caps of the literals of
-$\sigma$ other than $\eta$, one for each position, and let $\Psi :=
-\mathrm{Count}_\ell + K$, with $\sy a \ne \sy b$ different from $\sy t$
-and from the symbols of the literals of $\sigma$. A cap complementary to
-$\opp{\ell} = c^{\bar s}(\theta(v))$ would be that of a literal
-$c^{\bar s}(u)$ of $\sigma$ with $\theta(u) = \theta(v)$, that is,
-$u = v$, which this case excludes; and the literals of $G \in \mathcal{G}$
-are on $\sy t$. So, by Lemma~\ref{lem:counter} with $Q = K + G$,
-$\ex{\Psi + G}$ is finite, and $\Psi \in \mathcal{G}^\perp$. But for every % sources' notation
-$k$, the chain with $\opp{\ell}$ linked to $\eta$, and each other literal of
-$\sigma$ linked to its cap, is accepted over $P + \Psi$: it links all its
-literals, and it is solved by the solution of the chain together with
-$\theta$ on $\sigma$. These interactions have different sizes, so
-$\ex{P + \Psi}$ is infinite.
-
-\emph{Case B: $\sigma$ has a literal $\eta' = c^{\bar s}(v)$.} Let $\Psi$
-consist of the caps of the literals of $\sigma$ other than $\eta$ and
-$\eta'$. Then $\ex{\Psi + G}$ is finite for every $G \in \mathcal{G}$, so
-$\Psi \in \mathcal{G}^\perp$. For $n \ge 1$, $n$ instances of $\sigma$ in a % sources' notation
-cycle, $\eta$ of each linked to $\eta'$ of the next, with every other
-literal linked to its cap, form an accepted interaction over $P + \Psi$,
-solved by $\theta$ on every instance. So $\ex{P + \Psi}$ has infinitely
-many classes.
-
-So the literals of a member of $\mathcal{G}^{\perp\perp}$ are all on % sources' notation
-$\sy t$. If $C'$ does not contain $\sy t$, no ray of such a member is dual
-for $C'$ to a ray, since duality for $C'$ asks both rays to have a colour in
-$C'$ (Definition~2.11), and Lemma~\ref{lem:no-link-across} gives
-$\Phi \Cap_{C'} \Phi' = \emptyset$ for every member $\Phi$ and every % sources' notation
-constellation $\Phi'$. % sources' notation
-\end{proof}
-
-\begin{proposition}[The basis of axiom links]\label{prop:axiom-basis}
-Let $\mathcal{L}$ be the set of finite programmes whose clauses are stars
-$w_{\alpha\beta}$, for any locations $\alpha$ and $\beta$, and let
-$\Omega_{\mathrm{ax}}$ give $\mathcal{L}^{\perp\perp}$ at every location. % sources' notation
-\begin{enumerate}
-\item In both readings, $\Omega_{\mathrm{ax}}$ satisfies the conditions of
-  \cond{inclusion} and \cond{renaming} at locations with the same index,
-  but not that of \cond{equality}.
-\item Suppose that $\Sym$ is infinite and that $C'$ does not contain
-  $\sy t$, and read on counts. Then $\Omega_{\mathrm{ax}}$ is a basis of
-  interpretation in the readings \cond{inclusion} and \cond{renaming}, and
-  Theorem~6.7 holds at every axiom. For $C := X_1 \otimes X_1^\perp$, the % sources' notation
-  proof-like constellation
-  \[
-    w_C := [\sy t^+(\sy p_C(\mathtt{l} \cdot x)), % sources' notation
-      \sy t^+(\sy p_C(\mathtt{r} \cdot x))] % sources' notation
-  \]
-  lies in $\lb \vdash C\rb$, so Theorem~6.11 fails. % sources' notation
-\end{enumerate}
-\end{proposition}
-% status: by hand, proof below; not in Lean.
-
-\begin{proof}
-(1) Let $P \in \mathcal{L}^{\perp\perp}$, $T \in \mathcal{L}^\perp$ and % sources' notation
-$w = w_{\alpha\beta}$. For every $\lambda \in \mathcal{L}$, also
-$\lambda + w \in \mathcal{L}$, so $T \perp \lambda + w$, that is, by
-reindexing, $T + w \perp \lambda$. So $T + w \in \mathcal{L}^\perp$, hence % sources' notation
-$P \perp T + w$, that is, $P + w \perp T$; so $P + w \in % sources' notation
-\mathcal{L}^{\perp\perp}$, which is \cond{inclusion}. \cond{Renaming} % sources' notation
-holds with $\rho$ the identity. \cond{Equality} fails: $0 \in \mathcal{L} % sources' notation
-\subseteq \mathcal{L}^{\perp\perp}$, while every member of % sources' notation
-$\mathcal{L}^{\perp\perp} + w_{\alpha\beta}$ has a clause. % sources' notation
-
-(2) By Lemma~\ref{lem:positive-generators}, $\mathcal{L}^{\perp\perp}$ is disjoint % sources' notation
-from every behaviour. So $\Omega_{\mathrm{ax}}$ is a basis, and the
-interpretations of an axiom and of $\vdash C$ are defined, since each of % sources' notation
-their tensors and pars has a value of $\Omega_{\mathrm{ax}}$ on one side,
-and so has the tensor in each par. By~(1) and Lemma~\ref{lem:axiom-case}, Theorem~6.7 holds at
-every axiom. Next, $\lb \vdash C\rb = \mathbf{A}_{\mathtt{l}} \otimes % sources' notation
-\mathbf{A}_{\mathtt{r}}^\perp$, where $\mathbf{A}_{\mathtt{l}}$ and % sources' notation
-$\mathbf{A}_{\mathtt{r}}$, the values at $(C, 1, \mathtt{l} \cdot X)$ and % sources' notation
-$(C, 1, \mathtt{r} \cdot X)$, are both $\mathcal{L}^{\perp\perp}$. Here % sources' notation
-$0 \in \mathcal{L} \subseteq \mathbf{A}_{\mathtt{l}}$, and $w_C \in % sources' notation
-\mathcal{L}^\perp = \mathbf{A}_{\mathtt{r}}^\perp$, since $w_C + \lambda$, % sources' notation
-whose literals are all positive, has no link and so finitely many classes,
-for $\lambda \in \mathcal{L}$. So $0 + w_C \in \mathbf{A}_{\mathtt{l}} \odot % sources' notation
-\mathbf{A}_{\mathtt{r}}^\perp \subseteq \lb \vdash C\rb$, and so is $w_C$, % sources' notation
-a reindexing of it. Its one star joins the two atoms of $C$, so it is the
-vehicle of no proof net (proof of Proposition~\ref{prop:empty-basis}).
-\end{proof}
-
-\begin{proposition}[A basis of two-ray stars]\label{prop:two-ray-basis}
-For a location $\alpha = (A, i, t)$, let $d_\alpha := d$ if the path $t$ % sources' notation
-is $d \cdot u$, and $d_\alpha := \mathtt{l}$ if $t$ is a variable, and let % sources' notation
-\[
-  g_\alpha := [\sy t^+(\sy p_A(d_\alpha \cdot x)), % sources' notation
-    \sy t^+(\sy p_A(d_\alpha \cdot x'))], % sources' notation
-  \qquad
-  \Omega_2(\alpha) := \{g_\alpha\}^{\perp\perp}. % sources' notation
-\]
-Suppose that $\Sym$ is infinite and that $C'$ does not contain $\sy t$, and
-read on counts.
-\begin{enumerate}
-\item $\Omega_2$ is a basis of interpretation in the reading
-  \cond{renaming}, and the interpretations below are defined.
-\item At every axiom, \cond{inclusion} fails, and so does Theorem~6.7.
-\item For $C := X_1 \otimes X_1^\perp$ and the constellation $w_C$ of % sources' notation
-  Proposition~\ref{prop:axiom-basis}, $w_C \in \lb \vdash C\rb$, so % sources' notation
-  Theorem~6.11 fails.
-\end{enumerate}
-\end{proposition}
-% status: by hand, proof below; not in Lean. Counts are used in (3) and,
-% through Lemma lem:positive-generators, in (1).
-
-At the two atoms of $C$, both rays of $g_\alpha$ are at the atom's own
-address.
-
-\begin{proof}
-(1) For locations $\alpha = (A, i, t)$ and $\beta = (B, i, u)$, let $\rho$ % sources' notation
-exchange $\sy p_A$ with $\sy p_B$ if $A \ne B$, and $\mathtt{l}$ with $\mathtt{r}$ if
-$d_\alpha \ne d_\beta$, and fix the other symbols. Then $\rho(g_\alpha) =
-g_\beta$, so $\Omega_2(\beta) = \{\rho(g_\alpha)\}^{\perp\perp} = % sources' notation
-\rho(\Omega_2(\alpha))$. By Lemma~\ref{lem:positive-generators}, each % sources' notation
-$\Omega_2(\alpha)$ is disjoint from every behaviour. So the values of % sources' notation
-$\Omega_2$ are disjoint, and the interpretations below are defined, as in
-the proof of Proposition~\ref{prop:axiom-basis}.
-
-(2) At the axiom $\vdash X_i, X_i^\perp$, write $\sy p_1$ and $\sy p_2$ for % sources' notation
-the symbols of $X_i$ and $X_i^\perp$, so that, at its locations $\alpha$ % sources' notation
-and $\beta$,
-\begin{leftdisplay}
-g_\alpha &= [\sy t^+(\sy p_1(\mathtt{l} \cdot x)), % sources' notation
-  \sy t^+(\sy p_1(\mathtt{l} \cdot x'))],\\ % sources' notation
-g_\beta &= [\sy t^+(\sy p_2(\mathtt{l} \cdot x)), % sources' notation
-  \sy t^+(\sy p_2(\mathtt{l} \cdot x'))],\\ % sources' notation
-w &= [\sy t^+(\sy p_1(x)), \sy t^+(\sy p_2(x))].
-\end{leftdisplay}
-Let $\ell := \sy t^+(\sy p_2(z))$, with $\sy a \ne \sy b$ different from
-$\sy t$. No literal of $g_\alpha$ is complementary to $\opp{\ell} =
-\sy t^-(\sy p_2(z))$, so $\ex{\mathrm{Count}_\ell + g_\alpha}$ is finite by
-Lemma~\ref{lem:counter}, and $\mathrm{Count}_\ell \in % sources' notation
-\Omega_2(\alpha)^\perp$. But for every $k$, the chain with $\opp{\ell}$ % sources' notation
-linked to the literal $\sy t^+(\sy p_2(x))$ of $w$ is accepted over
-$\mathrm{Count}_\ell + g_\beta + w$, solved with $z \mapsto x$: the other
-literal of $w$ has no partner there, as $\opp{\ell}$ is the only negative
-literal on $\sy t$, and the chain links all the others. These interactions
-have different sizes, so $\mathrm{Count}_\ell \perp g_\beta + w$ fails
-and $g_\beta + w \notin \Omega_2(\alpha)$, although % sources' notation
-$g_\beta \in \Omega_2(\beta)$: \cond{inclusion} fails, as $w_{\beta\alpha}$ % sources' notation
-is $w$ with its items permuted. By~(1) and % sources' notation
-Lemma~\ref{lem:axiom-case}, so does Theorem~6.7 at this axiom.
-
-(3) Write $\sy p$ for $\sy p_C$. At the locations $(C, 1, \mathtt{l} \cdot % sources' notation
-X)$ and $(C, 1, \mathtt{r} \cdot X)$ the generators are % sources' notation
-$g_d := [\sy t^+(\sy p(d \cdot x)), \sy t^+(\sy p(d \cdot x'))]$ for % sources' notation
-$d = \mathtt{l}, \mathtt{r}$, so $\lb \vdash C\rb = \{g_{\mathtt{l}}\}^{\perp\perp} \otimes % sources' notation
-\{g_{\mathtt{r}}\}^\perp$. As $g_{\mathtt{r}} + g_{\mathtt{r}}$ has no link, % sources' notation
-$g_{\mathtt{r}} \in \{g_{\mathtt{r}}\}^\perp$, so $g_{\mathtt{l}} + g_{\mathtt{r}}$ lies in the % sources' notation
-pre-tensor and $\{g_{\mathtt{l}} + g_{\mathtt{r}}\}^{\perp\perp} \subseteq % sources' notation
-\lb \vdash C\rb$. It remains to show, for every programme $T$, that % sources' notation
-$\ex{T + g_{\mathtt{l}} + g_{\mathtt{r}}}$ is infinite if $\ex{T + w_C}$ is.
-
-The literal $\sy t^+(\sy p(d \cdot x))$ of $w_C$ and the two literals of $g_d$
-are variants, so they have the same partners; hence a literal of $T$ is
-required in $T + w_C$ if and only if it is required in $T + g_{\mathtt{l}} +
-g_{\mathtt{r}}$. Let $\delta$ be accepted over $T + w_C$. Its instances of
-$w_C$, whose literals are positive, are linked only to instances of $T$.
-Removing them leaves connected parts, the \emph{pieces} of $\delta$. An
-occurrence of a piece linked to an instance of $w_C$ is an
-\emph{attachment}, on the side $d$ of the literal of $w_C$ it is linked to.
-A piece is solvable, and each literal occurrence that it leaves unlinked is
-an attachment or is not required.
-
-Copies of a piece $Q$, renamed apart, can be \emph{glued} at an attachment
-$o$ on the side $d$: an instance of $g_d$ is linked to $o$ in one copy by
-its first literal, and to $o$ in another copy by its second. If every
-attachment of every copy is glued once and the result is connected, the
-result is accepted over $T + g_{\mathtt{l}} + g_{\mathtt{r}}$. Its links join
-complementary literals, by the remark above. Each literal occurrence of a
-copy is linked in $Q$, or an attachment, now linked, or else unlinked in
-$\delta$ and so not required. And it is solved by a principal unifier
-$\theta$ of $\delta$, renamed apart on each copy, with the variables $x$
-and $x'$ of an instance of $g_d$ that joins two copies at $o$ sent to
-$\theta(z)$ as renamed in the first copy and in the second, where
-$\sy t^+(\sy p(d \cdot z))$ is the literal of $w_C$ linked to $o$ in % sources' notation
-$\delta$.
-
-If some $\delta$ has a piece $Q$ with $q$ instances and attachments
-$o_1, \ldots, o_m$, $m \ge 2$, glue $k$ copies $Q_1, \ldots, Q_k$, for each
-even $k \ge 2$: every attachment but $o_2$ of $Q_j$ to the same
-attachment of $Q_{j+1}$ for odd $j$, and $o_2$ of $Q_j$ to that of
-$Q_{j+1}$ for even $j$, with $Q_{k+1} := Q_1$. The result is a ring with $k(q + m/2)$
-instances, so $\ex{T + g_{\mathtt{l}} + g_{\mathtt{r}}}$ is infinite. Otherwise every
-piece has at most one attachment, and every $\delta$ is a piece without
-attachment, an instance of $w_C$ alone, or an instance of $w_C$ with one or
-two pieces attached. Up to isomorphism, $\delta$ is determined by its
-pieces with their attachments and sides, so infinitely many pieces occur
-that are pairwise not isomorphic with their attachments and sides. A piece without attachment is accepted over $T + g_{\mathtt{l}} +
-g_{\mathtt{r}}$ as it is. Two copies of a piece with one attachment, glued at
-it, form an accepted interaction from which the piece, its attachment and
-its side are recovered by removing the instance of $g_d$. So
-$\ex{T + g_{\mathtt{l}} + g_{\mathtt{r}}}$ is infinite again.
-\end{proof}
-
+(\leanref{F3}). ES2022's further statements on tests, and its statements on
+types and on completeness, are examined in the companion paper~\compIII.

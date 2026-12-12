@@ -12,16 +12,16 @@ the correspondence we keep its words and its notation.
 \paragraph{Words.} ES2022's words translate as follows.
 \begin{center}
 \small
-\begin{tabular}{@{}ll@{\hspace{2em}}ll@{}}
+\begin{tabular}{@{}ll@{\hspace{1em}}ll@{}}
 \toprule
 ES2022 & our calculus & ES2022 & our calculus \\
 \midrule
 ray & item & duality & complementarity \\
 uncoloured ray & term & diagram & interaction \\
 coloured ray & literal & correctness & solvability \\
-colour & signed symbol & actualisation & resolvent \\
+colour & signed symbol & actualisation & plain residual \\
 star & clause & saturation & structural maximality \\
-constellation & programme & selection of colours & set of symbols \\
+constellation & plain programme & selection of colours & set of symbols \\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -60,7 +60,7 @@ uncoloured'' \cite[p.~9]{EngSeiller2022}. Eng's thesis calls a ray
 $r = c(r_1, \ldots, r_n)$ such that $c$ is coloured and $r_1, \ldots, r_n$ are
 uncoloured'' \cite[\S48.7, p.~229]{Eng2023}. In our calculus signs occur only
 at the head of a literal, so every clause is objective by construction, and
-every programme is the translation of an objective constellation
+every plain programme is the translation of an objective constellation
 (\leanref{F1}). Inside the calculus the word marks nothing. Against the
 sources it is a real restriction: rays with colours inside their arguments are
 outside our scope.
@@ -70,7 +70,8 @@ ES2022's Definition~2.11 reads: ``Two rays $r$ and $r'$ are dual w.r.t.\ a set
 of colours $A \subseteq C$, written $r \bowtie_A r'$, when both have at least
 one colour $c \in A$ and $\{r \stackrel{?}{=} \op(r')\}$ has a solution''
 \cite[p.~11]{EngSeiller2022}.
-% The text extraction prints the "?" of "=?" on a line of its own; restored.
+% The text layer of the PDF prints the "?" of "=?" on a line of its own;
+% the quotation follows the printed page.
 If the elements of $A$ are signed colours, a selection may contain
 $+a$ without $-a$. % sources' notation
 A set of symbols contains both signs of each, so it is a set of signed
@@ -108,17 +109,22 @@ links. So under each of these readings a finite constellation has a finite
 execution, while ES2022 computes % sources' notation
 $\Ex(\Phi^{\mathrm{comp}}_S) = \sum_{i=1}^{\infty} [\,]$ for a % sources' notation
 constellation of three stars \cite[Ex.~4.21, p.~38]{EngSeiller2022}. Our
-interactions are diagrams whose links are disjoint
+interactions over plain programmes are diagrams whose links are disjoint
 (Definition~\ref{def:interaction}).
-% status: by hand, the argument above (2026-12-12); the reading with
-% occurrences of rays as vertices is F5.
+% status: partly Lean: the reading with occurrences of rays as vertices,
+% ES2022.SimpleDiagram.not_saturated_of_edge,
+% ES2022.SimpleDiagram.edgeCount_eq_zero_of_saturated (F5), and that no
+% ray is dual to itself, Literal.not_complementary_self,
+% ES2022.not_dual_self (F4), at main 8438f77d; by hand: the other two
+% readings, the argument above
 
 \paragraph{Correctness.} ES2022's Definitions~2.21 and~2.23 state the
 unification problem of a diagram after erasing colours
 \cite[pp.~14--15]{EngSeiller2022}. For links between complementary literals
 this comes to our equations between arguments, so a diagram is correct
 exactly when the interaction is solvable (\leanref{F6}). A correct diagram
-with no free ray is kept: its actualisation is the empty star, our $[\,]$.
+with no free ray is kept: its actualisation is the empty star, our plain
+residual $[\,]$.
 ES2020's notion of correctness also asks for a free ray
 \cite[Def.~25]{EngSeiller2020}.
 
@@ -129,12 +135,15 @@ of a constellation $\Phi$ % sources' notation
 on a selection $A$ closed under $\op$, % sources' notation
 the actualisations of the correct saturated diagrams \cite[Def.~2.27,
 p.~17]{EngSeiller2022}, corresponds to the execution under structural
-maximality of the programme $P$ of $\Phi$, % sources' notation
-each ray read as an item, on the set $A'$ of the symbols of $A$:
+maximality of the plain programme $P$ of $\Phi$, % sources' notation
+each ray read as an item, on the set $A'$ of the symbols of $A$, read
+through its plain residuals:
 \[
-  \Ex_A(\Phi) \;\longleftrightarrow\; \ex{P}^{\sm}_{A'}. % sources' notation
+  \Ex_A(\Phi) \;\longleftrightarrow\; r(P_{A'}). % sources' notation
 \]
-It is in bijection with the classes of $\ex{P}^{\sm}_{A'}$, with each
-actualisation a variant of the corresponding resolvent (\leanref{F7}); read
-as a set of entries it is the set of resolvents (\leanref{F8}).
+It is in bijection with the classes of $P_{A'}$, the set
+$\pz \Int_{A'}(P)$, with each actualisation a variant of the plain residual
+of the corresponding class (\leanref{F7}); read as a set of entries it is
+the set of plain residuals, up to variants, $\Res(r(P_{A'}))$
+(\leanref{F8}).
 

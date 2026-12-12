@@ -1,56 +1,36 @@
 % ===========================================================================
 \section{Proofs by hand}\label{app:proofs}
 % ===========================================================================
-% Written for stage 4 of the rewrite, from the openings of Appendices
-% app:representations and app:limits and the status comments of their
-% results (each "by hand", and "Not in Lean" except the conclusion of
-% prop:redundancy, which is F29).
-% Set in the notation of 2026-12-10 (angle brackets for execution, \hide
-% for hiding, programmes read as enriched objects without a symbol).
+
 This appendix proves by hand results that the main text states without a
 full proof: in Appendix~\ref{app:representations}, representation results
-of Section~\ref{sec:hiding-section}; in Appendix~\ref{app:limits}, limit
+of Section~\ref{sec:reconstruction}; in Appendix~\ref{app:limits}, limit
 results of Section~\ref{sec:limits}; and in
 Appendix~\ref{app:explicit-forms}, the claims of
 Section~\ref{sec:explicit-forms} about explicit forms. The library states
 none of them, except the conclusion of Proposition~\ref{prop:redundancy},
-which is its theorem \leanref{F29}. In the first two, as in those sections,
-the completion is structural maximality, so that $\ex{P}_A$ stands for
-$\ex{P}^{\sm}_A$; a final
-execution, written $\ex{X}$, selects every symbol, and enriched objects are
-executed relative to their obligations
-(Definition~\ref{def:enriched-execution}).
+which is its theorem \leanref{F29}. Appendix~\ref{app:check} describes a
+computation that checks the staging theorem on small ground programmes. In
+the first two, as in those sections, the completion is structural
+maximality, so that $X_A$ is $X^{\sm}_A$, and a final execution selects
+every symbol, as in $X_{\Sym}$.
 
 \subsection{The representation results}\label{app:representations}
 % ===========================================================================
-% Written on 2026-12-09, as the hand check of results that had no checked
-% proof (the external review's request). Each proof derives its result
-% from the definitions of this paper. Rewritten in the
-% library's vocabulary; no proof was changed.
-% Set in the notation of 2026-12-10, with change C2: the enriched execution
-% of a module P with private symbols H is P \hide H, whose support is the
-% set of all items of P, where the old pair (R, Sigma_Psi) had the public
-% literals of P. Two proofs read that support: the proof of Proposition
-% prop:plain-residuals now covers the terms and private literals of P by
-% Fact fact:descent, and prunes them (Lemma lem:pruning) before the stubs;
-% (N1-obs) notes that the support creates no link. The other proofs are
-% unchanged up to notation.
 
-We prove here the results of Section~\ref{sec:hiding-section} that the
-main text states without a full proof. For a module $P$ with private
-symbols $H$, the
-enriched execution is
-\[
-  P \hide H = (L, \Sigma),
-\]
-where $L$ lists the residuals of the classes of $P$ on $H$, labelled by the
-items of $P$ at their unlinked occurrences
-(Proposition~\ref{prop:embedding}), and the support $\Sigma$ is the set of
-items of $P$, whose terms and private literals are inert
-(Proposition~\ref{prop:private-execution}). Two facts recur. In a class of
-a programme $P$ on a set of symbols $A$, the item at an unlinked
-occurrence, when it is a literal $\ell$ with its symbol in $A$, has no
-partner in $P$, by structural maximality:
+We prove here the results of Section~\ref{sec:reconstruction} that the main
+text states without a full proof. For a plain module $P$ with private
+symbols $H$, a skeletal presentation of $P_H$ chooses a representative
+$\delta_\kappa$ of each class $\kappa$ of $\Int_H(P)$, and has the labelled
+clause $\res(\delta_\kappa)$: the values at the unlinked occurrences of
+$\delta_\kappa$ under its principal unifier $\theta_\kappa$, labelled by the
+items of $P$ there. Its obligations are the items of $P$; those that are
+terms or private literals are labels of $P_H$ or inert in it for $H$
+(Proposition~\ref{prop:private-execution}). The programme $(P_H)^\flat$ has
+the same labelled clauses and obligations, with trivial groups. Two facts
+recur. In a class of a plain programme $P$ on a set of symbols $A$, the item
+at an unlinked occurrence, when it is a literal $\ell$ with its symbol in
+$A$, has no partner in $P$, by structural maximality:
 \[
   \sym(\ell) \in A \implies \ell \ndual P.
 \]
@@ -63,120 +43,142 @@ that literal, or to the other value's label:
 \]
 
 \begin{proposition}[Plain residuals]\label{prop:plain-residuals}
-For a module $P$ with private symbols $H$, suppose that every value of
-$P \hide H = (L, \Sigma)$ that is a public literal is a renaming of its
-label, and set $X^\circ := (L^\circ, \Sigma)$, where $L^\circ$ is $L$ with
-each label replaced by its value. Then, for every admissible context $W$
-and every interaction $\delta$,
+Let $P$ be a plain module with private symbols $H$, and suppose that every
+value of $P_H$ that is a public literal is a renaming of its label. Let $V$
+be the programme with one labelled clause for each class $\kappa$ of
+$\Int_H(P)$, the plain residual $r(\delta_\kappa)$ labelled by itself, with
+trivial groups, weights and degrees $1$, and with its items and the items
+of $P$ as obligations. Then, for every programme $W$ free of $H$ and every
+set of symbols $B$, the groupoids $\Int_B(V + W)$ and
+$\Int_B((P_H)^\flat + W)$ have the same objects and the same isomorphisms,
+and each object has the same plain residual in both. Hence, for every
+programme $W$ free of $H$,
 \[
-  \delta \text{ is accepted over } X^\circ + W
-  \iff \delta \text{ is accepted over } P \hide H + W,
+  \Res\bigl(r((V + W)_{\Sym})\bigr) = \Res\bigl(r((P + W)_{\Sym})\bigr),
 \]
-and its residual values are the same. Hence Corollary~\ref{cor:T7} holds
-with $X^\circ$ in place of $P \hide H$, and with the plain programme
-$\ex{P}_H + \Stub(P)$ in its place against every context free of the
-symbol $g$ of the stubs.
+and the two have the same counts when $\rigpub{H}{\Sym}$ holds for $P$. The
+same holds for the execution on $\Sym$ with the plain programme
+$r(P_H) + \Stub(P)$ in place of $V$, for every programme $W$ free of $H$ and
+of the symbol $g$ of the stubs.
 \end{proposition}
-% status: by hand, proof below, written and checked on 2026-12-09. Not in
-% Lean.
-% Under C2 (2026-12-10) the object X^o has the support of P \hide H, all
-% the items of P, where the old (R^o, Sigma_Psi) had the public literals;
-% the proof covers the extra items and prunes them before the stubs.
+% status: by hand, proof in the paper
 
 \begin{proof}
-The two objects have the same clauses, indexed alike, the same values and
-the same support $\Sigma$; their labels differ only at occurrences where a
-value is not a renaming of its label, which hold private literals or terms.
-A private occurrence, with label $e'$, is an unlinked occurrence of a class
-of $P$ on $H$, so $e'$ is complementary to no literal of $P$. The labels of
-$P \hide H$ and the items of $\Sigma$ are items of $P$, and the labels of
-$X^\circ$ are values of $L$, which are instances of items of $P$. Hence, by
-Fact~\ref{fact:descent}, neither $e'$ nor its value is complementary to a
-label or to an item of the support of either object, and $W$ is free of
-$H$. This covers the private literals of $P$ in $\Sigma$, which the support
-of $P \hide H$ holds besides its public literals: they are inert in
-$P \hide H$ (Proposition~\ref{prop:private-execution}) and, by the same
-argument, in $X^\circ$. So private occurrences are complementary to nothing
-on either side, and terms never are. At a public occurrence, label and value
-are renamings of each other, so they are complementary to the same
-literals. Hence the same pairs of occurrences are complementary, and the two
-objects have the same admissible interactions with $W$. Equations read
-values, which are the same, so solvability and residual values agree. For
-completeness, the obligations are
+We prove this by hand. The programmes $V$ and $(P_H)^\flat$ have the same
+indices, the same values and trivial groups; their labels differ only at
+positions where a value is not a renaming of its label, which hold private
+literals or terms. A private position of $(P_H)^\flat$, with label $e'$, is
+an unlinked occurrence of a class of $P$ on $H$, so $e'$ is complementary to
+no literal of $P$. The labels of $(P_H)^\flat$ are items of $P$, and those of
+$V$ are values, which are instances of items of $P$. Hence, by
+Fact~\ref{fact:descent}, neither $e'$ nor its value is complementary to an
+item of $P$ or to a label of either programme; and no label or obligation of
+$W$ is a literal on $H$, since $W$ is free of $H$. So private positions are
+complementary to no label and to no obligation on either side, and terms
+never are. At a public position, label and value are renamings of each
+other, so they are complementary to the same literals. Hence the same pairs
+of occurrences have complementary labels, and the two programmes have the
+same interactions with $W$, admissible on the same sets of symbols.
+Equations read values, which are the same, so solvability and plain
+residuals agree. For completeness, the obligations are
 \[
-  \labels(L) \cup \Sigma \cup \ob(W)
+  \ob(P) \cup \ob(W) \qquad\text{and}\qquad
+  \ob(P) \cup \{\text{the values of } V\} \cup \ob(W),
 \]
-on one side and the same with the values of $L$ in place of $\labels(L)$ on
-the other. Their public literals agree up to renaming, and a private
-occurrence is complementary to no element of either. So an unlinked
-occurrence is required on one side if and only if it is on the other.
+since the items of $P$ are the obligations of $P_H$
+(Proposition~\ref{prop:private-execution}). A literal complementary to a
+value is complementary to the item of $P$ of which it is an instance, by
+Fact~\ref{fact:descent}, so the values add no required literal; labels at
+public positions agree up to renaming, and private positions are required
+on neither side. So an unlinked occurrence is required on one side exactly
+when it is on the other. Both programmes have trivial groups and the same
+indices, so an isomorphism of interactions over one is an isomorphism over
+the other, with the same action on the instances of $W$.
 
-The rest follows from Corollary~\ref{cor:T7}. For stubs, prune first: the
-terms and private literals of $\Sigma$ are inert in $X^\circ$, as above, so
-by Lemma~\ref{lem:pruning} the object
-$(L^\circ, \lit_{\Sym \setminus H}(P))$, whose support is the set of public
-literals of $P$, has the same executions as $X^\circ$ against every context
-free of $H$. Theorem~\ref{thm:stubs}, applied to this object and $T$, and
-Proposition~\ref{prop:embedding} give the plain programme
-$\ex{P}_H + \Stub(P)$: the clauses of $L^\circ$, each item labelled by
-itself, are the resolvents of $\ex{P}_H$, and $\Stub(P)$ has the stubs of
-the public literals of $P$.
+Hence $\Res(r((V + W)_{\Sym})) = \Res(r(((P_H)^\flat + W)_{\Sym}))$, with the
+same counts. By Corollary~\ref{cor:sets}(2), with a programme $W$ free of
+$H$ in place of $T$, $\Res(((P_H)^\flat + W)_{\Sym}) = \Res((P + W)_{\Sym})$,
+and forgetting the labels gives the plain residuals. When $\rigpub{H}{\Sym}$
+holds for $P$, the comparison $q$ of Section~\ref{sec:representations},
+with $X := P$, $A := H$ and $B := \Sym$, is injective for every $W$ free of
+$H$ (Theorem~\ref{thm:forgetting}(3)), so $((P_H)^\flat + W)_{\Sym}$ and
+$(P + W)_{\Sym}$ have the same counts (Theorem~\ref{thm:forgetting}(2)), and
+so do their plain residuals.
+
+For stubs, prune first. Let $\Lambda := \lit_{\Sym \setminus H}(P)$. An item
+of $P$ that is a term is inert in $V$ for $H$, and so is an item $o$ of $P$
+that is a private literal: a value of $V$ complementary to $o$ would, by
+Fact~\ref{fact:descent}, have as its label in $(P_H)^\flat$ an item of $P$,
+at an unlinked occurrence of a class on $H$, that is complementary to $o$,
+and that occurrence would be required. By Lemma~\ref{lem:pruning}, the
+programme $V'$, which is $V$ with its obligations pruned to its labels and
+$\Lambda$, has the same interaction groupoids as $V$ against every
+programme free of $H$, up to the obligations. Theorem~\ref{thm:stubs}, with
+$X := V'$, $S := \Lambda$ and $B := \Sym$, gives
+$\Int_{\Sym}(V'^\circ + \Stub(\Lambda) + W) = \Int_{\Sym}(V' + W)$ for every
+$W$ free of $g$, with the same residuals. And
+$V'^\circ + \Stub(\Lambda)$ is the plain programme $r(P_H) + \Stub(P)$: the
+labelled clauses of $V'^\circ$ are the plain residuals of the classes, each
+labelled by itself, and its obligations are their items.
 \end{proof}
 
 \begin{proposition}[The gadget]\label{prop:gadget}
-For an enriched object $X = (L, \Sigma)$, let $\Gad(X)$ be the plain
-programme of $\Stub(\Sigma)$ and of the following clauses: for each
-labelled clause $C$ of $L$ whose values are not all renamings of their
-labels, the plain clauses $G_C$ and $M_C$ of
-Section~\ref{sec:representations}, with a fresh symbol $h_C$, different for
-different $C$; for every other labelled clause $C$ of $L$, the plain clause
-$C^\circ$ of its values. Then, for every enriched object $W$ free of the
-symbols $h_C$ and $g$, there is a bijection
+Let $X$ be a programme with a skeletal presentation $(L, O, w, 1)$, whose
+groups are trivial, and $S$ its support. Let $\Gad(X)$ be the plain
+programme of $\Stub(S)$ and of the following clauses: for each labelled
+clause $C$ of $L$ whose values are not all renamings of their labels, the
+plain clauses $G_C$ and $M_C$ of Section~\ref{sec:stubs}, with a fresh
+symbol $h_C$, different for different $C$; for every other labelled clause
+$C$ of $L$, the plain clause $V_C$ of its values. Then, for every programme
+$W$ free of the symbols $h_C$ and $g$, there is a bijection
 \[
-  \Cl(X + W) \longrightarrow \Cl(\Gad(X) + W)
+  \pz \Int_{\Sym}(X + W) \longrightarrow \pz \Int_{\Sym}(\Gad(X) + W)
 \]
-that preserves resolvents, up to variants. Every class that uses some $G_C$
+that keeps residuals up to variants. Every class that uses some $G_C$
 contains a link on $h_C$.
 \end{proposition}
-% status: by hand, proof below, written and checked on 2026-12-09; the
-% distinctness of the d_s, which the proof needs, is now in the statement.
-% Not in Lean.
+% status: by hand, proof in the paper
 
 \begin{proof}
-Let $L_{\Gad}$ be the clauses $G_C$, $M_C$ and $C^\circ$, each item labelled
-by itself, and $Y := (L_{\Gad}, \Sigma)$. By Theorem~\ref{thm:stubs},
-applied to $Y$ and $W$, the classes of $\Gad(X) + W$ are those of $Y + W$,
-so it suffices to compare $Y + W$ with $X + W$. For a labelled clause $C$
-with a gadget, write $e'_1, \ldots, e'_n$ for its labels,
-$e''_1, \ldots, e''_n$ for their renamings apart, $\bar x$ for the
-variables of the $e''_p$, and $e_p = \sigma(e''_p)$ for its values, so that
+We prove this by hand. Let $Y$ be the programme with the clauses $G_C$,
+$M_C$ and $V_C$, each item labelled by itself, with trivial groups and the
+obligations $\labels(Y) \cup S$. Then $Y^\circ + \Stub(S)$ is $\Gad(X)$, and
+by Theorem~\ref{thm:stubs}, applied to $Y$, $S$ and $W$ with $B := \Sym$,
+the groupoids $\Int_{\Sym}(\Gad(X) + W)$ and $\Int_{\Sym}(Y + W)$ have the
+same objects, isomorphisms and residuals; so it suffices to compare $Y + W$
+with $X + W$. For a labelled clause $C$ with a gadget, write
+$e'_1, \ldots, e'_n$ for its labels, $e''_1, \ldots, e''_n$ for their
+renamings apart, $\bar x$ for the variables of the $e''_p$, and
+$e_p = \sigma(e''_p)$ for its values, so that
 \[
   G_C = [e''_1, \ldots, e''_n, h_C^+(\bar x)], \qquad
   M_C = [h_C^-(\sigma(\bar x))].
 \]
 
-\emph{Matching.} Let $\delta$ be an accepted interaction over $Y + W$. Once
-renamed apart, $h_C^+(\bar x)$ and $h_C^-(\sigma(\bar x))$ are
-complementary, so each of these occurrences is required and is linked in
-$\delta$. An occurrence with symbol $h_C$ can only be linked to one with
-the same symbol and the opposite sign, and, as the $h_C$ are fresh and
-distinct, those are the occurrences of the instances of $M_C$, or of $G_C$.
-So the links on $h_C$ match the instances of $G_C$ with those of $M_C$, one
-to one. In particular every class that uses $G_C$ contains a link on $h_C$.
+\emph{Matching.} Let $\delta$ be an interaction over $Y + W$ accepted on
+$\Sym$. Once renamed apart, $h_C^+(\bar x)$ and $h_C^-(\sigma(\bar x))$ are
+complementary, and both are labels, hence obligations, of $Y$; so each of
+these occurrences is required and is linked in $\delta$. An occurrence with
+symbol $h_C$ can only be linked to one with the same symbol and the opposite
+sign, and, as the $h_C$ are fresh and distinct and $W$ is free of them,
+those are the occurrences of the instances of $M_C$, or of $G_C$. So the
+links on $h_C$ match the instances of $G_C$ with those of $M_C$, one to one.
+In particular every class that uses $G_C$ contains a link on $h_C$.
 
 \emph{Merging.} Replace each matched pair by one instance of $C$, whose
 occurrences are those of the instance of $G_C$ other than its last, and
-replace each instance of $C^\circ$ by an instance of $C$. A link at
-position $p$ of the instance of $G_C$ joins an occurrence with item
-$e''_p$, a renaming of $e'_p$, so after merging it joins complementary
-labels; so does a link at an instance of $C^\circ$, whose items are
-renamings of the labels of $C$. Conversely, splitting each instance of $C$
-into an instance of $G_C$ linked to a new instance of $M_C$, and replacing
-the others by instances of $C^\circ$, inverts merging. Two matchings of the
-same instances differ by a permutation of the instances of $M_C$, which are
-leaves with one literal, and such a permutation is an isomorphism.
-Isomorphisms preserve the index of each instance, hence the links on $h_C$,
-so merging and splitting are inverse on classes.
+replace each instance of $V_C$ by an instance of $C$. A link at position $p$
+of the instance of $G_C$ joins an occurrence with label $e''_p$, a renaming
+of $e'_p$, so after merging it joins complementary labels; so does a link at
+an instance of $V_C$, whose labels are its values, renamings of the labels
+of $C$. Conversely, splitting each instance of $C$ into an instance of $G_C$
+linked to a new instance of $M_C$, and replacing the others by instances of
+$V_C$, inverts merging, up to the names of the new instances. Two matchings
+of the same instances differ by a permutation of the instances of $M_C$,
+which are leaves with one literal, and such a permutation is an isomorphism.
+Isomorphisms keep the index of each instance of $X$ and of $Y$, whose groups
+are trivial, act alike on the instances of $W$, and keep the links on
+$h_C$; so merging and splitting are inverse on classes.
 
 \emph{Solvability.} Among the equations of $\delta$, the link on $h_C$ of a
 pair $(v, w)$ gives the equations $\bar x_v \eqd \sigma(\bar x)_w$, and the
@@ -185,104 +187,136 @@ occurrences of $v$. Eliminating them replaces each $(e''_p)_v$ by
 $\sigma(e''_p)_w = (e_p)_w$, the value $e_p$ renamed apart at $w$. What
 remains is the equations of the merged interaction, which read values, and
 the value at an unlinked occurrence $p$ of $v$ is that of the merged
-instance. At an instance of $C^\circ$ the items are the values. So the two
-sets of equations are solvable together, and the residual values agree.
+instance. At an instance of $V_C$ the items are the values. So the two sets
+of equations are solvable together, and the values of the residuals agree up
+to a renaming.
 
 \emph{Completeness.} Every occurrence with symbol $h_C$ is linked, so
-$\delta$ and its merge have the same unlinked occurrences, with items
-$e''_p$ or items of $C^\circ$, which are renamings of labels of $X$. The
-obligations of $Y + W$ are those of $X + W$ up to renaming, together with
-literals with symbol $h_C$, which are complementary only to literals with
-symbol $h_C$. So an unlinked occurrence is required in one if and only if
-it is in the other.
+$\delta$ and its merge have the same unlinked occurrences, with labels
+$e''_p$ or values of a clause $V_C$, which are renamings of labels of $X$,
+or labels of $W$. The obligations of $Y + W$ are those of $X + W$ up to
+renaming, together with literals with symbol $h_C$, which are complementary
+only to literals with symbol $h_C$. So an unlinked occurrence is required in
+one if and only if it is in the other. With the matching, merging and
+solvability, this gives the bijection of classes; the residuals of
+corresponding classes are variants, since their values agree up to a
+renaming and their labels at corresponding occurrences are renamings of each
+other.
 \end{proof}
 
 \begin{corollary}[Plain contexts suffice]\label{cor:plain-contexts}
-For a set $H$ of private symbols and enriched objects $X$ and $Y$, suppose
-that for every admissible context $W$ there are symbols outside $H$ that
-occur in none of $X$, $Y$ and $W$, as many as $\Gad(W)$ needs. Then
+Let $H$ be a set of symbols, and $X$ and $Y$ programmes. Suppose that for
+every context $W$ for $H$ there are symbols outside $H$ that occur in none
+of $X$, $Y$ and $W$, as many as $\Gad(W^\flat)$ needs. Then
 \[
-  X \cxs{H} Y \iff \ex{X + T} \eqs \ex{Y + T}
-  \quad \text{for every plain admissible context } T,
+  X \cxs{H} Y \iff
+  \Res\bigl((X + T)_{\Sym}\bigr) = \Res\bigl((Y + T)_{\Sym}\bigr)
+  \quad \text{for every plain context } T.
 \]
-and likewise for $\cxc{H}$ and $\eqc$.
+Likewise, $(X + W)_{\Sym}$ and $(Y + W)_{\Sym}$ have the same counts for
+every context $W$ for $H$ whose groups are trivial exactly when they have
+the same counts for every plain context $W$.
 \end{corollary}
-% status: by hand, proof below, written and checked on 2026-12-09, and
-% confirmed by an adversarial check, given the stubs and the gadget. Not in
-% Lean.
+% status: by hand, proof in the paper
 
 \begin{proof}
-Plain admissible contexts are admissible, which gives one direction.
-Conversely, let $W$ be admissible, and build $\Gad(W)$ with symbols outside
-$H$ that occur in none of $X$, $Y$ and $W$. The symbols of the literals of
-$\Gad(W)$ are those of $W$ and these, so $\Gad(W)$ is a plain admissible
-context. By Proposition~\ref{prop:gadget}, with $W$ in the role of $X$ and
-$X$, then $Y$, in that of $W$, the classes of $X + W$ and of
-$X + \Gad(W)$ are in a bijection that preserves resolvents, and so are those
-of $Y + W$ and of $Y + \Gad(W)$. The hypothesis at $\Gad(W)$ therefore
-gives the conclusion at $W$, on sets and on counts.
+We prove this by hand. Plain contexts are contexts with trivial groups,
+which gives one direction of each statement. Conversely, let $W$ be a
+context for $H$. The interactions over $X + W$ and over $X + W^\flat$ are
+the same, accepted under the same conditions and with the same residuals;
+only their isomorphisms differ (Lemma~\ref{lem:orbit-stabiliser}, whose
+change of weights plays no part here). So
+$\Res((X + W)_{\Sym}) = \Res((X + W^\flat)_{\Sym})$, and likewise for $Y$;
+and $W^\flat$, which has the obligations of $W$, is a context for $H$ with
+trivial groups. For counts, $W = W^\flat$ by hypothesis. Build
+$\Gad(W^\flat)$ with symbols outside $H$ that occur in none of $X$, $Y$ and
+$W$. The literals of $\Gad(W^\flat)$ are renamings of labels of $W$, values
+of $W$, which have the symbols of their labels, obligations of $W$, and
+literals with the new symbols; none of them is a literal on $H$, so
+$\Gad(W^\flat)$ is a plain context. By Proposition~\ref{prop:gadget}, with
+$W^\flat$ in the role of $X$ and $X$, then $Y$, in that of $W$, and since
+sums commute (Theorem~\ref{thm:algebra}(i)), the classes of
+$(X + W^\flat)_{\Sym}$ and of $(X + \Gad(W^\flat))_{\Sym}$ are in a
+bijection that keeps residuals up to variants, and so are those of
+$(Y + W^\flat)_{\Sym}$ and of $(Y + \Gad(W^\flat))_{\Sym}$. The hypothesis
+at $T := \Gad(W^\flat)$ therefore gives the conclusion at $W$: on sets for
+every context, and on counts when the groups of $W$ are trivial.
 \end{proof}
 
-\paragraph{(N1-obs).}
-Against an admissible context $W$, a link with a private symbol in an
-interaction over $P \hide H + W$ joins two occurrences of labelled clauses
-of $L$, since $W$ is free of $H$, whose labels are complementary. This
-contradicts \textup{(WF2)}, which $P \hide H$ satisfies for $H$, as
-$\labels(L) \subseteq \ob(P \hide H)$. The support of $P \hide H$, which
-holds all the items of $P$, creates no link: it only makes occurrences
-required. In the two stub encodings, no accepted interaction contains a
-stub, so no link is on $g$, and the other clauses are those of $P \hide H$,
-with their labels or, for a ground module, with their values, which are
-their labels; the same argument applies. A class that uses a gadget
-contains its link on $h_C$ (Proposition~\ref{prop:gadget}).
-% status: by hand, proof above, written and checked on 2026-12-09. Not in
-% Lean.
-% Under C2 (2026-12-10) it is stated for P \hide H, whose support holds all
-% the items of P; the support enters only requirement, so the argument is
-% unchanged.
+Whether plain contexts also decide $\cxc{H}$, whose contexts may carry
+groups, we leave open: a context with groups identifies interactions that
+its gadget, a plain programme, keeps apart.
 
-\begin{proposition}[Redundancy under the library's hypotheses]\label{prop:redundancy}
+\paragraph{(R1-obs).}
+We prove by hand the claims of Section~\ref{sec:reconstruction} about
+(R1-obs). Let $W$ be a context for $H$. By
+Corollary~\ref{cor:survivors}(2), with $X := P$ and $A := H$, no interaction
+over $P_H + W$ that is admissible on a set of symbols has a link on $H$, and
+neither has one over $(P_H)^\flat + W$, which has the same labels. The obligations of $P_H$, all the items of $P$, create
+no link: links read labels, and obligations only make occurrences required.
+In the two stub encodings, against a context free of $g$, no accepted
+interaction contains a stub (Theorem~\ref{thm:stubs}), so no link is on
+$g$, and the other labelled clauses are those of $(P_H)^\flat$, with their
+labels or, for a ground module, with their values, which are their labels;
+the same argument applies. A class that uses a gadget contains its link on
+the private symbol $h_C$ (Proposition~\ref{prop:gadget}), so the gadget
+fails (R1-obs) as soon as some class uses one.
+
+\begin{proposition}[Redundancy under the library's hypotheses]%
+\label{prop:redundancy}
 In the setting of Proposition~\ref{prop:H}, suppose that executing $P$ on
-$B$ only renames the unlinked literals with their symbol in $A$ (semantic
-separation), and that every clause of $P$ has an instance in some accepted
-interaction over $P$ on $B$ (normalisation). Each of
+$B$ only renames the unlinked literals with their symbol in $A$, by a
+one-to-one map of variables (semantic separation), and that every clause of
+$P$ has an instance in some interaction over $P$ accepted on $B$
+(normalisation). Each of
 \[
-  P \hide B + Q \qquad\text{and}\qquad \ex{P}_B + Q
+  (P_B)^\flat + Q \qquad\text{and}\qquad r(P_B) + Q
 \]
-has one clause for each class in $\Cl_B(P)$ and one for each clause of $Q$,
-and they have the same accepted interactions on $A \cup B$, with the same
-residual values. So Proposition~\ref{prop:H} gives
+has one labelled clause for each class of $\Int_B(P)$ and one for each
+clause of $Q$, and the two have the same interactions accepted on
+$A \cup B$, with the same isomorphisms and the same plain residuals. So
+Proposition~\ref{prop:H} gives
 \[
-  \exb{\ex{P}_B + Q}_{A \cup B} \eqs \ex{P + Q}_{A \cup B},
+  \Res\bigl(r((r(P_B) + Q)_{A \cup B})\bigr)
+  = \Res\bigl(r((P + Q)_{A \cup B})\bigr),
 \]
 which is the library's theorem (\leanref{F29}).
 \end{proposition}
-% status: by hand, proof below, written and checked on 2026-12-09. Not in
-% Lean; the library's theorem it recovers is F29.
+% status: partly Lean: the conclusion, Staging.sameResolvents_preExecution
+% (F29), at main 8438f77d; by hand: its derivation from Proposition prop:H,
+% proof in the paper
 
 \begin{proof}
-Consider an unlinked occurrence of the representative $\delta_\kappa$ of a
-class $\kappa \in \Cl_B(P)$, with item $e$ and value $\theta_\kappa(e)$. If
-$e$ is a literal with its symbol in $A$, then $\theta_\kappa(e)$ is a
-renaming of $e$, by semantic separation. If its symbol is in $B$, then $e$
-is complementary to no literal of $P$, by structural maximality, so by
-Fact~\ref{fact:descent} $\theta_\kappa(e)$ is complementary to no value of
-$\ex{P}_B$; and no literal of $Q$ has its symbol in $B$. Other occurrences
-are complementary to nothing with a symbol in $A \cup B$. So the same pairs
-of occurrences are complementary on both sides, and the two objects have
-the same admissible interactions. Equations read values, so solvability and
-residual values agree. The obligations are the items of $P$ and of $Q$ on
-the hiding side, since hiding keeps obligations, and the values of
-$\ex{P}_B$ and the items of $Q$ on the plain side. An unlinked occurrence
-with its symbol in $B$ is complementary to no obligation on either side, as
-above. Every literal $\ell$ of $P$ with its symbol in $A$ lies, by
-normalisation, at an instance of some $\delta_\kappa$, where its occurrence
-is unlinked, since a literal with its symbol in $A$ carries no link on $B$;
-so a renaming of $\ell$ is a value of $\ex{P}_B$, by semantic separation.
-Conversely, every value with its symbol in $A$ is a renaming of a literal
-of $P$. So the obligations with their symbol in $A$ agree up to renaming,
-and an unlinked occurrence is required on one side if and only if it is on
-the other. Proposition~\ref{prop:embedding} turns the plain side into the
+We prove this by hand. Let $\delta_\kappa$ be the representative of a class
+$\kappa$ of $\Int_B(P)$, and consider an unlinked occurrence of
+$\delta_\kappa$ with item $e$, the label of the corresponding position of
+$(P_B)^\flat$, and value $\theta_\kappa(e)$, the item of $r(P_B)$ there. If
+$e$ is a literal with its symbol in $B$, then $e$ is complementary to no
+literal of $P$, by structural maximality, so by Fact~\ref{fact:descent}
+$\theta_\kappa(e)$ is complementary to no value of $r(P_B)$; and no literal
+of $Q$ has its symbol in $B$. If its symbol is in $A \setminus B$, then
+$\theta_\kappa(e)$ is a renaming of $e$, by semantic separation. Other
+occurrences are complementary to nothing with a symbol in $A \cup B$, and the
+occurrences of $Q$ have the same labels on both sides. So the same pairs of
+occurrences with a symbol in $A \cup B$ have complementary labels on both
+sides, and the two programmes have the same interactions admissible on
+$A \cup B$.
+Equations read values, which are the same, so solvability and plain
+residuals agree; both programmes have trivial groups and the same indices,
+so they have the same isomorphisms. The obligations are the items of $P$
+and of $Q$ on the side of $(P_B)^\flat$, since execution keeps obligations
+(Proposition~\ref{prop:execution-programme}), and the values of $r(P_B)$ and
+the items of $Q$ on the plain side. An unlinked occurrence with its symbol
+in $B$ is required on neither side: its label is complementary to no
+obligation, as above. Every literal $\ell$ of $P$ with its symbol in
+$A \setminus B$ lies, by normalisation, at an instance of some
+$\delta_\kappa$, where its occurrence is unlinked, since every link of an
+interaction admissible on $B$ has its symbol in $B$; so a renaming of $\ell$
+is a value of $r(P_B)$, by semantic separation. Conversely, every value with
+its symbol in $A \setminus B$ is a renaming of a literal of $P$. So the
+obligations with their symbol in $A \setminus B$ agree up to renaming, and
+an unlinked occurrence is required on one side if and only if it is on the
+other. Proposition~\ref{prop:embedding} turns the plain side into the
 library's execution.
 \end{proof}
 
@@ -291,110 +325,119 @@ instantiation, and normalisation makes the support redundant, as it rules
 out drop-out.
 
 \paragraph{Proof of Remark~\ref{rem:B2prime}.}
-Let $X := P \hide \Sym$, the hiding of all symbols: $X$ has one labelled
-clause $\res_\kappa$ for each class $\kappa$ of $P$, with the items of $P$
-at its unlinked occurrences as labels, and its support is the set of items
-of $P$. By Theorem~\ref{thm:stubs}, whose proof uses only that $g$ occurs
-in neither object, the labelled staged execution of the Remark is
-$\ex{X + Q}$. No link of an interaction over $X + Q$ joins two residual
-instances: their labels are the items at unlinked occurrences of classes of
-$P$, complementary to no literal of $P$.
+We prove this by hand. Let $Y$ be a skeletal presentation of $P_{\Sym}$,
+with a representative $\delta_\kappa$ of each class $\kappa$ of
+$\Int_{\Sym}(P)$. Then $(P_{\Sym})^\flat = Y^\flat$ has the labelled clause
+$\res(\delta_\kappa)$ for each $\kappa$, with the items of $P$ at the
+unlinked occurrences of $\delta_\kappa$ as labels, and its obligations are
+the items of $P$ (Proposition~\ref{prop:private-execution}); and
+$S = (Q + Y^\flat)_{\Sym}$. No link of an interaction over $Y^\flat + Q$
+joins two residual instances, or two positions of one: their labels are
+items at unlinked occurrences of classes of $P$ on all symbols, which are
+complementary to no literal of $P$.
 
-\emph{Expansion.} Let $\delta'$ be an accepted interaction over $X + Q$, and
-replace each residual instance of $\res_\kappa$ by a fresh copy of
-$\delta_\kappa$, attaching each link at position $p$ to the unlinked
-occurrence $p$ of the copy. The links join occurrences with the same items
-as before, so the result is an interaction over $P + Q$. It is solvable,
-with the same residual, by Fact~\ref{fact:staged-unification}. Its unlinked
-occurrences are those of $\delta'$, with the same items, and the
-obligations of $X + Q$ are the items of $P + Q$, so it is complete for
-structural maximality (Definition~\ref{def:completion}). This gives a map
-from the labelled classes to the classes of $P + Q$ that preserves
-resolvents, under no hypothesis.
+\emph{Expansion.} Let $\Gamma \in \Int_{\Sym}(Y^\flat + Q)$, and glue a copy
+of $\delta_{\kappa(v)}$ at each residual instance $v$, leaving the instances
+of $Q$ as they are (Definition~\ref{def:gluing}). By
+Lemma~\ref{lem:stages}, the gluing $\Gamma[\delta]$ is an interaction over
+$P + Q$, connected, admissible on $\Sym$ and solvable, with a residual that
+is a variant of that of $\Gamma$, and it is complete relative to
+$\ob(Y^\flat + Q)$, the items of $P$ and of $Q$, which is $\ob(P + Q)$. An
+isomorphism of interactions over $Y^\flat + Q$ keeps the index of each
+instance, since the groups are trivial, and so induces one between the
+gluings. This gives a map from the classes of $S$ to those of
+$(Q + P)_{\Sym}$ that keeps residuals up to variants, under no hypothesis.
 
-\emph{Contraction, under \cond{separated}.} Let $\delta$ be an accepted
-interaction over $P + Q$, and $b$ one of its blocks
+\emph{Collapse, under \cond{separated}.} Let
+$\Delta \in \Int_{\Sym}(Q + P)$, and $b$ one of its blocks
 (Definition~\ref{def:blocks}). An unlinked occurrence of $b$ is either
-unlinked in $\delta$, and then not required in $P + Q$, or linked by a
-cross link, and then its item is complementary to a literal of $Q$, hence,
-by \cond{separated}, to no literal of $P$. So $b$ is accepted over $P$,
-and lies in a class $\kappa$. Replacing each block by an instance of
-$\res_\kappa$, through an isomorphism to $\delta_\kappa$, gives a solvable
-interaction over $X + Q$ by Fact~\ref{fact:staged-unification}, with the
-same unlinked occurrences and labels, hence complete, whose expansion is
-isomorphic to $\delta$. So the map is onto, and the sets of resolvents
-agree.
+unlinked in $\Delta$, and then not required relative to the items of
+$P + Q$, or linked by a cross link, and then its label is complementary to a
+literal of $Q$, hence, by \cond{separated}, to no literal of $P$. So $b$,
+with the links of $\Delta$ between its instances, is accepted over $P$ on
+$\Sym$, and lies in a class $\kappa$. Replacing each block by an instance of
+$\res(\delta_\kappa)$, through an isomorphism $b \to \delta_\kappa$, and
+attaching each cross link at the corresponding position gives an
+interaction $\Gamma$ over $Y^\flat + Q$ whose gluing is isomorphic to
+$\Delta$; by Lemma~\ref{lem:stages}, $\Gamma$ is connected, admissible,
+solvable and complete, since $\Delta$ is. So the map is onto, and
+$\Res(S) = \Res((Q + P)_{\Sym})$.
 
-\emph{Counts, under \cond{separated} and \cond{rigid}.} As in the proof of
-Theorem~\ref{thm:HA}, an isomorphism between two expansions preserves the
-index of each instance, hence the blocks, which are the inserted copies; on
-each copy it is an automorphism of $\delta_\kappa$, and it induces an
-isomorphism between the two labelled interactions after the reattachment of
-their links by these automorphisms. If every such automorphism fixes each
-unlinked occurrence, the reattachment changes nothing, and the map is
-injective. \cond{rigid} gives this for every class whose residual is the
-clause of an instance of an accepted labelled interaction. Indeed, such an
-interaction, with values in place of labels, is an accepted interaction
-over $Q + \ex{P}$: its links join values that unify, hence complementary
-ones, and an unlinked occurrence whose value were complementary to a
-literal of $Q$ or of $\ex{P}$ would, by Fact~\ref{fact:descent}, have a
-label complementary to a literal of $Q$ or of $P$. So under
-\cond{separated} and \cond{rigid} the map is a bijection that preserves
-resolvents. \cond{separated} cannot be dropped, since competition remains:
-for the triple $\mathcal{A}^*$ of Section~\ref{sec:public-links}, with
+\emph{Counts, under \cond{separated} and \cond{rigid}.} Since no link joins
+two residual instances, the blocks of a gluing $\Gamma[\delta]$ are the
+inserted copies. An isomorphism between two gluings keeps the index of each
+instance, hence the blocks; on each copy it is an automorphism $\alpha_v$ of
+$\delta_{\kappa(v)}$, and it induces an isomorphism onto the other
+interaction from the reattachment $\Gamma^\alpha$ of the first by these
+automorphisms, as in Definition~\ref{def:rigidity}. If every such
+automorphism fixes each unlinked occurrence of $\delta_{\kappa(v)}$, then
+$\Gamma^\alpha = \Gamma$, and the map is injective. \cond{rigid} gives this
+for every class whose plain residual is the clause of an instance of an
+interaction accepted over $Q + r(P_{\Sym})$. That covers every residual
+instance of an interaction $\Gamma$ accepted over $Y^\flat + Q$: $\Gamma$,
+with values in place of labels, is an interaction over $Q + r(P_{\Sym})$
+accepted on $\Sym$. Its links join values that unify, hence complementary
+ones; and an unlinked occurrence whose value were complementary to a
+literal of $Q$ or of $r(P_{\Sym})$ would, by Fact~\ref{fact:descent}, have a
+label complementary to a literal of $Q$ or of $P$, and would be required in
+$\Gamma$. So under \cond{separated} and \cond{rigid} the map is a bijection
+that keeps residuals up to variants. \cond{separated} cannot be dropped,
+since competition remains: for the triple $\mathcal{A}^*$ of
+Section~\ref{sec:public-links}, with
 \[
   P = [\sy c^+] + [\sy c^-] + G \qquad\text{and}\qquad
   Q = [\sy c^-, \sy d],
 \]
-the labelled staged execution gives $\{[\,], G\}$, as $\sy c^-$ is
-complementary to the obligation $\sy c^+$ and has no partner among the
-labels, while the union gives $\{[\sy d], [\,], G\}$.
-% status: by hand, proof above, written and checked on 2026-12-09. The
-% Remark said "on counts under Rig"; the proof needs Sep as well, which the
-% Remark now states. Not in Lean.
+$\Res(S) = \Res([\,] + G)$, since $\sy c^-$ is complementary to the
+obligation $\sy c^+$ and has no partner among the labels, while
+$\Res((Q + P)_{\Sym}) = \Res([\sy d] + [\,] + G)$.
 
 % ===========================================================================
 \subsection{The limit results}\label{app:limits}
 % ===========================================================================
 
-As in Section~\ref{sec:limits}, $\ex{P}$ is $\ex{P}^{\sm}$ on every symbol,
-and enriched objects are executed as in Section~\ref{sec:hiding-section}.
+As in Section~\ref{sec:limits}, every execution below is on all symbols,
+under structural maximality, and $\Lambda$, $P^\lambda$, $E_\lambda$ and
+$E^{\mathrm{lab}}_\lambda$ are those of Definition~\ref{def:executed-links}.
 
 \paragraph{Proof of Theorem~\ref{thm:C1star}.}
-Let $\theta_\kappa$ be the principal unifier of $\delta_\kappa$, so that
-$\ell'$ and $\opp{m'}$ are renamings of $\theta_\kappa(\ell)$, and
-$m' \dual \ell'$ (Lemma~\ref{lem:probes}(1)). The probes have the symbol of
-$\ell$ and $m$.
+We prove this by hand. Let $\delta_\kappa$, $\theta_\kappa$, $\ell_\kappa$
+and $m_\kappa$ be as in Lemma~\ref{lem:probes}, so that $\ell'$ and
+$\opp{m'}$ are renamings of $\ell_\kappa$, and $m' \dual \ell'$
+(Lemma~\ref{lem:probes}(1)). The probes have the symbol of $\ell$ and $m$.
 
 \emph{The side with stubs.} The clauses of $E_\lambda + T$ are those of
-$\ex{P^\lambda}$, the stubs, $[m', f]$ and $[\ell']$. A literal of
-$\ex{P^\lambda}$ is complementary to no probe (Lemma~\ref{lem:probes}(2)),
-to no literal of $\ex{P^\lambda}$ (Corollary~\ref{cor:exposed}), and to no
-literal of a stub. For the last, if it were complementary to the literal
-$\ell_1$ of a stub, then the literal $\ell_2$ whose value it is, an
-unlinked literal of a class of $P^\lambda$, would be complementary to
-$\ell_1$ by Fact~\ref{fact:descent}. If $\ell_1 \notin \Lambda$, then
-$\ell_1$ is a literal of $P^\lambda$, and $\ell_2$ would be required,
-against completeness. If $\ell_1 \in \Lambda$, then $\ell_2$, as a literal
-of $P$, is a partner of $\ell_1$, hence in $\Lambda$, so in $P^\lambda$ it
-has the symbol $h$, which $\ell_1$ does not have. So each clause of
-$\ex{P^\lambda}$ alone is a class, without $f$. No complete interaction
-contains a stub. The probe $m'$ is complementary to $\ell$, a literal of $P$
-with a public symbol, which has a stub, so $m'$ is required, and linked in
-every complete interaction that contains it; its only partner outside the
-stubs is $\ell'$, since no literal is complementary to itself
-(\leanref{F4}). The two probe clauses have one literal each, so the only
-accepted interaction that contains $[m', f]$ is the pair of $[m', f]$ linked
-to $[\ell']$. It is solvable, and complete since its only unlinked item is
-the term $f$. So exactly one class contains $f$, with resolvent $[f]$.
+$r((P^\lambda)_{\Sym})$, the stubs, $[m', f]$ and $[\ell']$. A literal of
+$r((P^\lambda)_{\Sym})$ is complementary to no probe
+(Lemma~\ref{lem:probes}(2)), to no literal of $r((P^\lambda)_{\Sym})$
+(Corollary~\ref{cor:exposed}), and to no literal of a stub. For the last, if
+it were complementary to the literal $\ell_1$ of a stub, then the literal
+$\ell_2$ whose value it is, an unlinked literal of a class of $P^\lambda$,
+would be complementary to $\ell_1$ by Fact~\ref{fact:descent}. If
+$\ell_1 \notin \Lambda$, then $\ell_1$ is a literal of $P^\lambda$, and
+$\ell_2$ would be required, against completeness. If $\ell_1 \in \Lambda$,
+then $\ell_2$ does not have the symbol $h$, which $\ell_1$ does not have, so
+it is a literal of $P$ outside $\Lambda$; being complementary to $\ell_1$,
+it is a partner of $\ell_1$ in $P$, hence in $\Lambda$, a contradiction.
+So each clause of $r((P^\lambda)_{\Sym})$ alone is a class, without
+$f$. No accepted interaction contains a stub. The probe $m'$ is
+complementary to $\ell$, a literal of $P$ with a public symbol, which has a
+stub, so $m'$ is required, and linked in every accepted interaction that
+contains it; its only partner outside the stubs is $\ell'$, since no
+literal is complementary to itself (\leanref{F4}). The two probe clauses
+have one literal each, so the only accepted interaction that contains
+$[m', f]$ is the pair of $[m', f]$ linked to $[\ell']$. It is solvable, and
+complete since its only unlinked item is the term $f$. So exactly one class
+contains $f$, with the plain residual $[f]$.
 
 \emph{The side with labels and support.} The labels of
 $E^{\mathrm{lab}}_\lambda$ are items of $P^\lambda$, so none is
-complementary to a probe (Lemma~\ref{lem:probes}(2)), and the support
+complementary to a probe (Lemma~\ref{lem:probes}(2)), and neither is any of
+its values, an instance of its label (Fact~\ref{fact:descent}); its support
 contains $\ell$ and $m$. So the label of $m'$, which is $m'$ itself, is
 complementary to an obligation, hence $m'$ is required, and it can be linked
-only to $\ell'$; as before, exactly one class contains $f$, with resolvent
-$[f]$.
+only to $\ell'$; as before, exactly one class contains $f$, with the plain
+residual $[f]$.
 
 \emph{The union.} The pair of $[m', f]$ linked to $[\ell']$ is a class of
 $P + T$. Let $\varepsilon$ be $\delta_\kappa$ without the link $\lambda$,
@@ -413,35 +456,35 @@ is not the pair. So at least two classes of the union contain $f$.
 \emph{Conclusion.} Against $T = [m', f] + [\ell']$,
 \begin{leftdisplay}
 &\rowlabel{executed} && \text{exactly one class contains } f\text{, with
-  resolvent } [f],\\
+  the plain residual } [f],\\
 &\rowlabel{union} && \text{at least two classes contain } f\text{: the pair
   and } \varepsilon.
 \end{leftdisplay}
-If the resolvent of $\varepsilon$ is $[f]$, then $[f]$ is the resolvent of
-at least two classes of the union and of one on each executed side.
-Otherwise the resolvent of $\varepsilon$ contains $f$ and another item, and
-no resolvent of an executed side does, so the sets of resolvents differ.
-When $\lambda$ lies on a cycle of $\delta_\kappa$ and $\delta_\kappa$ has an
-unlinked occurrence, $\varepsilon$ keeps that occurrence, so its resolvent
-contains $f$ and another item. For Theorem~\ref{thm:C1prime} with
-$E^{\mathrm{lab}}_\lambda$, take $T := [m', f]$: the union has the class of
-$\delta_\ell$ with $[m', f]$ linked to it, as above, whose resolvent
-contains $f$, while on the executed side $m'$ is required and has no
-partner, so no resolvent contains $f$.
-% status: by hand, proof above; written out in full and checked on
-% 2026-12-09, for Theorem thm:C1star and the extension of Theorem
-% thm:C1prime to E_lambda^lab.
+If the plain residual of $\varepsilon$ is $[f]$, then $[f]$ is the plain
+residual of at least two classes of the union and of one on each executed
+side. Otherwise the plain residual of $\varepsilon$ contains $f$ and another
+item, and no plain residual of an executed side does, so the sets of plain
+residuals differ. When $\lambda$ lies on a cycle of $\delta_\kappa$ and
+$\delta_\kappa$ has an unlinked occurrence, $\varepsilon$ keeps that
+occurrence, so its plain residual contains $f$ and another item. For
+Theorem~\ref{thm:C1prime} with $E^{\mathrm{lab}}_\lambda$, where $\lambda$
+is a bridge of $\delta_\kappa$, take $T := [m', f]$: the union has the
+class of $\delta_\ell$ with $[m', f]$ linked to it, as above, whose plain
+residual contains $f$, while on the executed side $m'$ is required, by
+$\ell$ in the support, and has no partner, so no plain residual contains
+$f$.
 
 \paragraph{The claims of Remark~\ref{rem:C2}.}
-Let $P = [\sy c^+] + [\sy c^-]$, with $\sy c$ public, and $T$ a context
-whose literals are negative, with public symbols and $\sy c$ only in the
-literal $\sy c^-$. No two literals of $T$ are complementary, and a
-literal of $T$ is complementary to a literal of $P$ exactly when it is
-$\sy c^-$. In $P + T$, each literal $\sy c^-$ of an instance of a clause $C$
-of $T$ is required, hence linked, to an instance of $[\sy c^+]$, which has
-no other occurrence; the other literals of $C$ are not required. In
-$P^\lambda = [h^+] + [h^-]$ with $T$, no literal of $T$ is required. So the
-classes are
+We prove these by hand. Let $P = [\sy c^+] + [\sy c^-]$, with $\sy c$
+public, and $T$ a plain context in which $h$ does not occur, whose literals
+are negative, and in which $\sy c$ occurs only in the literal $\sy c^-$.
+No two literals of $T$
+are complementary, and a literal of $T$ is complementary to a literal of $P$
+exactly when it is $\sy c^-$. In $P + T$, each literal $\sy c^-$ of an
+instance of a clause $C$ of $T$ is required, hence linked, to an instance of
+$[\sy c^+]$, which has no other occurrence; the other literals of $C$ are
+not required. In $P^\lambda = [h^+] + [h^-]$ with $T$, no literal of $T$ is
+required. So the classes are
 \begin{leftdisplay}
 &\rowlabel{union} && [\sy c^+] \lk{\sy c} [\sy c^-]\text{, and, for each
   clause } C \text{ of } T\text{, an instance of } C\\
@@ -450,42 +493,38 @@ classes are
 &\rowlabel{sealed} && [h^+] \lk{h} [h^-]\text{, and each clause of } T
   \text{ alone}.
 \end{leftdisplay}
-The numbers of classes agree, and the resolvents differ as soon as a clause
-of $T$ has a literal $\sy c^-$. For
+The numbers of classes agree, and the plain residuals differ as soon as a
+clause of $T$ has a literal $\sy c^-$. For
 $P = [\sy c^+] + [\sy c^+] + [\sy c^-]$, the set $\Lambda$ contains all
 three literals, so $P^\lambda = [h^+] + [h^+] + [h^-]$. Against
 $[\sy c^-]$, each of the four pairs of a $\sy c^+$ with a $\sy c^-$ is a
 class of the union, while the sealed module has its two pairs and
 $[\sy c^-]$ alone.
-% status: by hand, proof above; written out in full on 2026-12-09. The
-% remark's first claim was first computed by bounded enumeration (record
-% 7523996610); the second is a hand computation for the draft (no record).
-% On the context: see the comment after Remark rem:C2.
 
 \paragraph{The two wires.}
-For the identity wire $[\sy c^+, \sy c^-]$, against a context in which
-$\sy c$ occurs only in the literals $\sy c^+$ and $\sy c^-$, every literal
-of a wire is required, so in a complete interaction the wires form closed
-cycles, which are classes by themselves with resolvent $[\,]$, or chains
-that join a literal $\sy c^-$ of the context to a literal $\sy c^+$ of the
-context. Over $E^{\mathrm{lab}}_\lambda + T$, the support
-$\{\sy c^+, \sy c^-\}$ makes the literals $\sy c^+$ and $\sy c^-$ of the
-context required, hence linked, and only to each other, directly.
-Contracting each chain to a direct link maps the classes of the union that
-contain instances of clauses of $T$ onto those of the other side, and every
-class of the other side is itself a class of the union, with chains of
-length zero. As every literal with the symbol $\sy c$ is $\sy c^+$ or
-$\sy c^-$, a link on $\sy c$ adds only the equation $\nil \eqd \nil$, so
-solvability and resolvents are kept; the unlinked occurrences, all of $T$,
-are the same, and so are the requirements, since the obligations of the
-other side are $\sy c^+$, $\sy c^-$ and the literals of $T$. The closed
-cycles match the empty labelled clauses. For the swap wire, a copy of $P$,
-the interaction
+We prove these claims by hand. For the identity wire $[\sy c^+, \sy c^-]$,
+against a context in which $\sy c$ occurs only in the literals $\sy c^+$ and
+$\sy c^-$, every literal of a wire is required, so in an accepted
+interaction the wires form closed cycles, which are classes by themselves
+with the plain residual $[\,]$, or chains that join a literal $\sy c^-$ of
+the context to a literal $\sy c^+$ of the context. Over
+$E^{\mathrm{lab}}_\lambda + T$, the support $\{\sy c^+, \sy c^-\}$ makes the
+literals $\sy c^+$ and $\sy c^-$ of the context required, hence linked, and
+only to each other, directly. Replacing each chain by a direct link maps the
+classes of the union that contain instances of clauses of $T$ onto those of
+the other side, and every class of the other side is itself a class of the
+union, with chains of length zero. As every literal with the symbol $\sy c$
+is $\sy c^+$ or $\sy c^-$, a link on $\sy c$ adds only the equation
+$\nil \eqd \nil$, so solvability and plain residuals are kept; the unlinked
+occurrences, all of $T$, are the same, and so are the requirements, since
+the obligations of the other side are $\sy c^+$, $\sy c^-$ and the literals
+of $T$. The closed cycles match the empty labelled clauses. For the swap
+wire, a copy of $P$, the interaction
 \[
   [\sy c^-(x, y), \sy b^+(y, x)] \lk{\sy b}
   [\sy b^-(x', y'), \sy c^+(x', y')]
 \]
-gives $x' = y$ and $y' = x$, so its resolvent is
+gives $x' = y$ and $y' = x$, so its plain residual is
 $[\sy c^-(x, y), \sy c^+(y, x)]$; a chain of $k$ copies from
 $\sy c^+(z_1, z_2)$ to $\sy c^-(z_3, z_4)$ forces $(z_3, z_4)$ to be
 $(z_1, z_2)$ with its arguments exchanged $k$ times. On the executed sides,
@@ -493,150 +532,353 @@ $\Lambda$ consists of the two literals with the symbol $\sy c$, every class
 of $P^\lambda$ is a closed cycle and leaves an empty clause, and the
 literals of $T$, required through the stubs or the support, can only be
 linked to each other, which gives $z_3 = z_1$ and $z_4 = z_2$. So for odd
-$k$ the union has the resolvent $[\sy m(z_1, z_2), \sy n(z_2, z_1)]$, and
-the executed sides do not.
-% status: by hand, proof above; written out in full on 2026-12-09. The
-% identity wire is restricted to contexts in which c occurs
-% only as +c and -c: see the comment after the two wires in Section
-% sec:public-links.
+$k$ the union has the plain residual $[\sy m(z_1, z_2), \sy n(z_2, z_1)]$,
+and the executed sides do not.
+% The identity wire needs its restriction on contexts: against
+% [c+(x), m(x)] + [c-(y), n(y)], a chain through one wire forces x and y to
+% nil and gives the plain residual [m(nil), n(nil)], which the direct link,
+% with the plain residual [m(x), n(x)], does not give.
 
 % ===========================================================================
 \subsection{Explicit forms}\label{app:explicit-forms}
 % ===========================================================================
-% Written on 2026-12-12 for the claims of Section sec:explicit-forms.
 
 We prove here the claims of Section~\ref{sec:explicit-forms} about Girard's
-explicit forms transplanted to our calculus. In this subsection we write the
-completion of every execution. Fix a fresh constant $\sy k$, which occurs in
-none of the programmes below and is used only as a term. The
-\emph{catch-alls} on a set of symbols $A$ are the programme
+explicit forms transplanted to our calculus. In this subsection every
+programme is plain, and we write the completion of every execution. Fix a
+fresh constant $\sy k$, which occurs in none of the programmes below and is
+used only as a term. The \emph{catch-alls} on a set of symbols $A$ are the
+plain programme
 \[
   \mathrm{CA}_A := \bigl( [f^s(x), \sy k] \bigr)_{f \in A \setminus \{\sy k\},\
   s \in \{+, -\}}.
 \]
 Since $f^s(x)$ is complementary to every literal $f^{\bar s}(t)$, every
 literal whose symbol lies in $A$ has a partner in $\mathrm{CA}_A$. The
-\emph{projection} $\mathrm{pr}$ of an execution keeps its classes whose
-resolvent does not contain $\sy k$, and the \emph{explicit form} on $A$ of a
-programme $X$ in which $\sy k$ does not occur is
-$\mathrm{pr}\, \ex{X + \mathrm{CA}_A}^{\sm}_A$, a programme indexed by the
-classes that it keeps.
+\emph{projection} $\mathrm{pr}$ keeps, of the plain residuals $r(Z_A)$ of an
+execution, the clauses that do not contain $\sy k$, one for each class whose
+plain residual does not contain $\sy k$. The \emph{explicit form} on $A$ of a
+plain programme $X$ in which $\sy k$ does not occur is the plain programme
+\[
+  \mathrm{ef}_A(X) := \mathrm{pr}\, r\bigl((X + \mathrm{CA}_A)^{\sm}_A\bigr),
+\]
+indexed by the classes that it keeps.
 
-Let $X$ be a programme in which $\sy k$ does not occur, and $Z$ a programme
-of clauses $[e, \sy k]$, each with a literal $e$ in which $\sy k$ does not
-occur, such as $\mathrm{CA}_A$. A solvable interaction over $X + Z$ has an
-instance of a clause of $Z$ exactly when its resolvent contains $\sy k$. If
-it has one, the term $\sy k$ of that instance is unlinked, and its value is
-$\sy k$. If it has none, its equations do not contain $\sy k$, and neither
-do the values of their principal unifier $\theta$: otherwise, replacing
-$\sy k$ by a fresh variable in the values of $\theta$ would give another
-unifier, since the equations do not contain $\sy k$, and it would not factor
-through $\theta$, since a substitution leaves $\sy k$ in place. Its
-resolvent then does not contain $\sy k$, since the items of $X$ do not. In
-particular, $\sy k$ occurs in no execution of a programme in which it does
-not occur.
+Let $X$ be a plain programme in which $\sy k$ does not occur, and $Z$ a plain
+programme of clauses $[e, \sy k]$, each with a literal $e$ in which $\sy k$
+does not occur, such as $\mathrm{CA}_A$. A solvable interaction over $X + Z$
+has an instance of a clause of $Z$ exactly when its plain residual contains
+$\sy k$. If it has one, the term $\sy k$ of that instance is unlinked, and its
+value is $\sy k$. If it has none, its equations do not contain $\sy k$, and
+neither do the values of their principal unifier $\theta$: otherwise,
+replacing $\sy k$ by a fresh variable in the values of $\theta$ would give
+another unifier, since the equations do not contain $\sy k$, and it would not
+factor through $\theta$, since a substitution leaves $\sy k$ in place. Its
+plain residual then does not contain $\sy k$, since the items of $X$ do not.
+In particular, $\sy k$ occurs in no execution of a plain programme in which
+it does not occur.
 
 \begin{proposition}[Explicit forms]\label{prop:explicit-forms}
-Let $P$, $Q$ and $X$ be programmes in which $\sy k$ does not occur, and $A$
-and $B$ sets of symbols.
+Let $P$, $Q$ and $X$ be plain programmes in which $\sy k$ does not occur, and
+$A$ and $B$ sets of symbols.
 \begin{enumerate}
-\item \emph{Closed part.} The explicit form of $X$ on $A$ has the classes of
-  $\ex{X}^{\cl}_A$, with the same resolvents:
-  $\mathrm{pr}\, \ex{X + \mathrm{CA}_A}^{\sm}_A \eqc \ex{X}^{\cl}_A$. On all
-  symbols, an admissible solvable interaction is complete for closure exactly
-  when its resolvent has no literal, so $\ex{X}^{\cl}$ consists of the
-  classes of $\ex{X}^{\sm}$ whose resolvent has no literal.
+\item \emph{Closed part.} The explicit form of $X$ on $A$ is indexed by the
+  classes of $X^{\cl}_A$, with their plain residuals:
+  $\#(\mathrm{ef}_A(X)) = \#(r(X^{\cl}_A))$. On all symbols, an admissible
+  solvable interaction is complete for closure exactly when its plain
+  residual has no literal, so the classes of $X^{\cl}_{\Sym}$ are the
+  classes of $X^{\sm}_{\Sym}$ whose plain residual has no literal.
 \item \emph{Staging by symbols.} With explicit forms at each stage,
   \[
-    \mathrm{pr}\, \exb{\mathrm{pr}\, \ex{P + \mathrm{CA}_A}^{\sm}_A +
-    \mathrm{CA}_B}^{\sm}_B
-    \eqs
-    \mathrm{pr}\, \ex{P + \mathrm{CA}_{A \cup B}}^{\sm}_{A \cup B},
+    \Res\bigl(\mathrm{ef}_B(\mathrm{ef}_A(P))\bigr)
+    = \Res\bigl(\mathrm{ef}_{A \cup B}(P)\bigr),
   \]
-  and $\eqc$ holds under the condition of Theorem~\ref{thm:closure}(3) for
-  staging by symbols.
+  and the counts agree under the condition of Theorem~\ref{thm:closure}(3)
+  for staging by symbols.
 \item \emph{Staging by parts.} If no literal of $P$ has partners both in
   $P$ and in $Q$, that is, under \cond{separated} on all symbols, then
   \[
-    \mathrm{pr}\, \exb{Q + \ex{P}^{\sm} + \mathrm{CA}_{\Sym}}^{\sm}
-    \eqs
-    \mathrm{pr}\, \ex{Q + P + \mathrm{CA}_{\Sym}}^{\sm}.
+    \Res\bigl(\mathrm{ef}_{\Sym}(Q + r(P^{\sm}_{\Sym}))\bigr)
+    = \Res\bigl(\mathrm{ef}_{\Sym}(Q + P)\bigr).
   \]
 \item \emph{Stubs.} Let $\Lambda$ be a set of literals and $g \in B$, and let
-  neither $\sy k$ nor $g$ occur in $X$ or in $\Lambda$. With
-  $\mathrm{CA}_\Lambda := ([e, \sy k])_{e \in \Lambda}$, the executions
-  $\mathrm{pr}\, \ex{X + \mathrm{CA}_\Lambda}^{\sm}_B$ and
-  $\ex{X + \Stub(\Lambda)}^{\sm}_B$ have the same classes and resolvents:
-  those of the interactions over $X$, admissible on $B$ and solvable, that
-  link every occurrence of a literal whose symbol lies in $B$ and that has a
-  partner in $X$ or in $\Lambda$.
+  neither $\sy k$ nor $g$ occur in $X$ or in $\Lambda$, and let
+  $\mathrm{CA}_\Lambda := ([e, \sy k])_{e \in \Lambda}$. The classes of
+  $(X + \mathrm{CA}_\Lambda)^{\sm}_B$ that $\mathrm{pr}$ keeps and the
+  classes of $(X + \Stub(\Lambda))^{\sm}_B$ are the same, with the same
+  plain residuals: the classes of the interactions over $X$, connected,
+  admissible on $B$ and solvable, that link every occurrence of a literal
+  whose symbol lies in $B$ and that has a partner in $X$ or in $\Lambda$.
 \end{enumerate}
 \end{proposition}
-% status: by hand, proof below (2026-12-12). Not in Lean; item (2) uses
-% Theorem thm:closure (C2), item (3) Lemmas lem:expansion and
-% lem:contraction (F36), and item (4) Theorem thm:stubs and Proposition
-% prop:embedding.
+% status: by hand, proof in the paper; item (2) rests on Theorem
+% thm:closure and item (3) on Lemmas lem:expansion and lem:plain-collapse,
+% which Lean proves (C2, F36)
 
 \begin{proof}
-The proof is by hand.
+We prove this by hand.
 
 (1) Over $X + \mathrm{CA}_A$, every literal whose symbol lies in $A$ has a
 partner, so structural maximality on $A$ requires exactly the literals that
-closure on $A$ requires. By the remark above, the classes that $\mathrm{pr}$
-keeps are those with no instance of a catch-all: the classes of the
-interactions over $X$ that are admissible on $A$, solvable, and link every
-occurrence of a literal whose symbol lies in $A$. These are the classes of
-$\Acc^{\cl}_A(X)$, since isomorphisms keep indices, and choosing for
-$\ex{X}^{\cl}_A$ the representatives that the explicit form fixes gives the
-same resolvents. On all symbols, closure requires every literal, and a
-substitution keeps the sign and the symbol of a literal and never turns a
-term into one; so an admissible solvable interaction links every literal
-exactly when its resolvent has no literal. As
-$\Acc^{\cl}(X) \subseteq \Acc^{\sm}(X)$, the last claim follows.
+closure on $A$ requires. By the remark above, the classes whose plain
+residual does not contain $\sy k$ are those with no instance of a
+catch-all: the classes of the interactions over $X$ that are connected,
+admissible on $A$ and solvable, and that link every occurrence of a literal
+whose symbol lies in $A$. An isomorphism of interactions over a plain
+programme keeps the index of each instance, so these are the classes of
+$X^{\cl}_A$, with the same plain residuals. On all symbols, closure requires
+every literal, and a substitution keeps the sign and the symbol of a literal
+and never turns a term into one; so an admissible solvable interaction links
+every literal exactly when its plain residual has no literal. Every
+interaction accepted under closure is accepted under structural maximality,
+since $\ob(X^{\cl})$ contains $\ob(X)$ (Definition~\ref{def:completion}),
+and the last claim follows.
 
-(2) By~(1), we may take the explicit form of $P$ on $A$ to be
-$\ex{P}^{\cl}_A$, in which $\sy k$ does not occur. Applying~(1) to
-$X := \ex{P}^{\cl}_A$ on $B$, and to $X := P$ on $A \cup B$, the two sides
-are $\eqc$ to $\exb{\ex{P}^{\cl}_A}^{\cl}_B$ and to $\ex{P}^{\cl}_{A \cup B}$,
-which Theorem~\ref{thm:closure}(1) compares on sets, and
+(2) By~(1), $\mathrm{ef}_A(P)$ has, up to reindexing and variants, the
+clauses of $r(P^{\cl}_A)$, in which $\sy k$ does not occur, and two plain
+programmes related so have the same executions, up to variants of the plain
+residuals. Applying~(1) to $X := r(P^{\cl}_A)$ on $B$, and to $X := P$ on
+$A \cup B$, the two sides have the counts of
+$r((r(P^{\cl}_A))^{\cl}_B)$ and of $r(P^{\cl}_{A \cup B})$, which
+Theorem~\ref{thm:closure}(1) compares on sets, and
 Theorem~\ref{thm:closure}(3) on counts under its condition.
 
-(3) The constant $\sy k$ does not occur in $\ex{P}^{\sm}$, so by~(1) the two
-sides are $\eqc$ to $\exb{Q + \ex{P}^{\sm}}^{\cl}$ and to $\ex{Q + P}^{\cl}$.
-Let $\varepsilon \in \Acc^{\cl}(Q + \ex{P}^{\sm})$. By
+(3) The constant $\sy k$ does not occur in $r(P^{\sm}_{\Sym})$, so by~(1)
+the two sides have the counts of $r((Q + r(P^{\sm}_{\Sym}))^{\cl}_{\Sym})$
+and of $r((Q + P)^{\cl}_{\Sym})$. Let $\varepsilon$ be an interaction over
+$Q + r(P^{\sm}_{\Sym})$ accepted on $\Sym$ under closure. By
 Lemma~\ref{lem:expansion}(1), with all symbols in both stages,
-$\exp(\varepsilon)$ is an admissible solvable interaction over $Q + P$ whose
-resolvent is a variant of that of $\varepsilon$, and so has no literal; by
-the second claim of~(1), $\exp(\varepsilon) \in \Acc^{\cl}(Q + P)$.
-Conversely, let $\delta \in \Acc^{\cl}(Q + P)$, so that
-$\delta \in \Acc^{\sm}(Q + P)$. By Lemma~\ref{lem:contraction}, which uses
-\cond{separated}, $\con(\delta)$ is accepted over $Q + \ex{P}^{\sm}$, with a
-resolvent that is a variant of that of $\delta$, and so has no literal; by
-the second claim of~(1), $\con(\delta) \in \Acc^{\cl}(Q + \ex{P}^{\sm})$. So
-the two executions under closure have the same resolvents, up to variants.
+$\Expand(\varepsilon)$ is an admissible solvable interaction over $Q + P$
+whose plain residual is a variant of that of $\varepsilon$, and so has no
+literal; it is connected, since $\varepsilon$ and the copies that it inserts
+are; by the second claim of~(1), it is accepted under closure. Conversely,
+let $\delta$ be an interaction over $Q + P$ accepted on $\Sym$ under
+closure, hence under structural maximality. By
+Lemma~\ref{lem:plain-collapse}(2), which uses \cond{separated},
+$\Collapse(\delta)$ is an interaction over $Q + r(P^{\sm}_{\Sym})$ accepted
+on $\Sym$ under structural maximality, with a plain residual that is a
+variant of that of $\delta$, and so has no literal; by the second claim
+of~(1), it is accepted under closure. So the two executions under closure
+have the same plain residuals, up to variants.
 
 (4) The literals of $\mathrm{CA}_\Lambda$ are the elements of $\Lambda$, and
-$\sy k$ occurs only in its clauses. As in~(1), the classes that $\mathrm{pr}$
-keeps are those of the interactions over $X$, admissible on $B$ and solvable,
-that link every occurrence of a literal whose symbol lies in $B$ and that has
-a partner in $X + \mathrm{CA}_\Lambda$, that is, in $X$ or in $\Lambda$. On
-the other side, read $X$ as an enriched object by its embedding,
-$X = (L, \emptyset)$, and let $Y := (L, \Lambda)$. By
-Theorem~\ref{thm:stubs}, with $Y$ in place of its $X$, $W := 0$ and the same
-$B$, the accepted interactions over $(L, \emptyset) + \Stub(\Lambda)$ are the
-interactions over $X$, admissible on $B$, solvable and complete relative to
-$\ob(Y)$, the items of $X$ together with $\Lambda$, with the same residuals.
-A term is complementary to nothing, so completeness relative to $\ob(Y)$ is
-the condition above. Finally, $(L, \emptyset) + \Stub(\Lambda)$ is the
-embedding of the programme $X + \Stub(\Lambda)$, so by
-Proposition~\ref{prop:embedding} its classes and resolvents are those of
-$\ex{X + \Stub(\Lambda)}^{\sm}_B$.
+$\sy k$ occurs only in its clauses. As in~(1), the classes that
+$\mathrm{pr}$ keeps are those of the interactions over $X$, connected,
+admissible on $B$ and solvable, that link every occurrence of a literal
+whose symbol lies in $B$ and that has a partner in
+$X + \mathrm{CA}_\Lambda$, that is, in $X$ or in $\Lambda$. On the other
+side, let $Y$ be the programme $X$ with the obligations
+$\labels(X) \cup \Lambda$, the items of $X$ together with $\Lambda$. By
+Theorem~\ref{thm:stubs}, with $Y$ in place of its $X$, $S := \Lambda$,
+$W := 0$ and the same $B$,
+$\Int_B(Y^\circ + \Stub(\Lambda)) = \Int_B(Y)$, with the same residuals:
+the interactions over $X$, accepted on $B$ relative to $\ob(Y)$. A term is
+complementary to nothing, so completeness relative to $\ob(Y)$ is the
+condition above. Finally, $Y^\circ + \Stub(\Lambda)$ is the plain programme
+$X + \Stub(\Lambda)$, so these are the classes of
+$(X + \Stub(\Lambda))^{\sm}_B$, with their plain residuals.
 \end{proof}
 
 So stubs are catch-alls restricted to the literals of $\Lambda$, with the
 projection replaced by structural maximality, which keeps every stub out of
 every class. On counts, staging by parts can still differ:
-Example~\ref{ex:symmetry} satisfies \cond{separated}, and none of its
-resolvents has a literal, so by~(1) the two sides of~(3) have the classes and
-resolvents of its staged and direct executions, which differ on counts.
+Example~\ref{ex:symmetry} satisfies \cond{separated}, and none of its plain
+residuals has a literal, so by~(1) the two sides of~(3) have the classes and
+plain residuals of its staged and direct executions, which differ on counts.
 
+% ===========================================================================
+\subsection{The computed check of the staging theorem}\label{app:check}
+% ===========================================================================
+
+Theorem~\ref{thm:staging} is proved by hand for programmes with groups. As a
+check on the proof, and on our reading of the definitions, we computed both
+sides of the theorem, and of some of its consequences, on small ground
+programmes, by enumeration. The scripts use Python~3 and its standard
+library only. They are in the folder \texttt{checks} next to the source of
+this paper, in the repository \cite{TSRepo}, with the output of the five
+runs of Table~\ref{tab:check}; its file \texttt{README.md} says how to run
+them.
+
+\paragraph{What is computed.}
+The programmes are ground and given by skeletal presentations. An item is a
+literal on one of the symbols $\sy b$, $\sy c$ and $\sy e$, with the
+argument $\nil$, or one of the constants $\sy a$ and $\sy d$, used as terms.
+Each item is its own label and its own value, so links and requirement read
+the items, every admissible interaction is solvable, and the residual of an
+interaction is the list of the items at its unlinked occurrences. A clause
+carries a finite group, given by its order and by the permutations of
+positions through which it acts. Each permutation keeps the items, so it is
+a morphism of $\Rc$, and the order may exceed the number of permutations,
+which gives a kernel (Definition~\ref{def:presentation}). Every weight and
+degree is $1$. The obligations are the labels, with, in some programmes, one
+more literal.
+
+For each vector $t$ of multiplicities, $t_j$ instances of the clause $j$,
+the scripts list the sets of links between the occurrences that make an
+interaction accepted: admissible, complete and connected. The group
+\[
+  H_t := \prod_j G_j \wr S_{t_j}
+\]
+acts on these interactions; the classes are its orbits, and the automorphism
+group of an interaction is its stabiliser, so
+$|\Aut(\Gamma)| = |H_t| / |H_t \Gamma|$. The residual programme $X_A$ is
+computed as Definition~\ref{def:execution} gives it: one clause for each
+class, with the items at the unlinked occurrences of a representative and
+the automorphism group of the representative, kernel included, acting on
+them. Each clause of $X_A$ records the clauses of $X$ at the instances of
+its representative, its \emph{leaves}; the leaves of an interaction over
+$X_A + W$ are those of its residual instances and the clauses of $W$ at its
+other instances, so expansion keeps them. Every enumeration stops at $N$
+leaves in total, and each comparison is exact for the classes with at most
+$N$ leaves.
+
+Two sides are compared class by class: for each residual, a multiset of
+items, and each multiset of leaves, the sorted lists of the orders
+$|\Aut(\Gamma)|$ of the classes over them must be equal. This compares the
+classes, their residuals and the orders of their automorphism groups. The
+comparisons are:
+\begin{enumerate}
+\item \emph{staging}: $(X_A + W)_B$ against $(X + W)_{A \cup B}$, for $W$
+  free of $A$ (Theorem~\ref{thm:staging});
+\item \emph{inert survivors}: $(X_A + W)_B$ against $(X_A + W)_{A \cup B}$
+  (Corollary~\ref{cor:survivors}(4));
+\item \emph{three stages}: $((X_C)_A)_B$ against $X_{C \cup A \cup B}$
+  (Corollary~\ref{cor:laws}, (L1) twice);
+\item \emph{weights}: for a programme $Z$, the sums of
+  $1/|\Aut(\Gamma)|$ over the classes of $\Int_B(Z)$ against the sums of
+  $\prod_j |G_j|^{-t_j} / |\Aut(\Delta)|$ over the classes of the same
+  interactions with the groups of $Z$ made trivial, for each residual and
+  multiset of leaves, where $t_j$ is the number of instances of the clause
+  $j$ of $Z$ (Lemma~\ref{lem:orbit-stabiliser} and
+  Theorem~\ref{thm:weights}(1));
+\item \emph{(P1) alone}: $(X_A + Y)_{A \cup B}$ against
+  $(X + Y)_{A \cup B}$, with $X_A$ executed relative to $\ob(X)$, and $Y$
+  with no label on $A$ but with obligations on $A$
+  (Proposition~\ref{prop:privacy}(2)).
+\end{enumerate}
+
+\paragraph{The programmes.}
+Eight cases are chosen by hand. The first two split the programme of
+Example~\ref{ex:executing-twice} into $X := [\sy b^+, \sy b^-, \sy e^+]$ and
+the context $W := [\sy e^-, \sy a] + [\sy e^-, \sy d]$, with
+$A := \{\sy b\}$ and $B := \{\sy b, \sy e\}$ or $B := \{\sy e\}$. The third
+adds the clause $[\sy b^+, \sy b^-]$ to $X$, so that the cycles on $\sy b$
+mix two clauses, with $A := \{\sy b\}$ and $B := \{\sy e\}$. The fourth
+executes $[\sy b^+, \sy b^-, \sy e^+, \sy c^+] + [\sy e^-, \sy c^-] +
+[\sy c^-, \sy a]$ in three stages, on $\sy b$, on $\sy e$ and on $\sy c$.
+The fifth and sixth take
+$X := [\sy c^+, \sy c^+, \sy e^+] + [\sy c^-] + [\sy e^-, \sy a]$, whose
+first clause has a group of order $4$ that acts through the exchange of its
+two literals $\sy c^+$, so with a kernel of order $2$: they execute it on
+$\sy c$ and then on $\sy e$, and compare its weights on
+$\{\sy c, \sy e\}$, with $Z := X$. The last two check (P1) alone, with
+$X := [\sy c^+, \sy e^+] + [\sy e^+, \sy e^+]$, the second clause with the
+exchange of its positions as its group, $Y := [\sy e^-, \sy a]$, with the
+obligation $\sy c^-$ besides its labels, and $A := \{\sy c\}$. For
+$B := \{\sy c, \sy e\}$ the two sides agree. For $B := \{\sy e\}$, where
+$A \not\subseteq B$, the comparison of $(X_A + Y)_B$ with
+$(X + Y)_{A \cup B}$ fails, as Proposition~\ref{prop:privacy}(3) says: the
+staged side has one class with the plain residual $[\sy c^+, \sy a]$, whose
+leaves are $[\sy c^+, \sy e^+]$ and $[\sy e^-, \sy a]$, with a trivial
+automorphism group, and the direct side has none.
+
+In the random runs, $A$ is one or two of the symbols $\sy b$, $\sy c$ and
+$\sy e$, and $B$ one to three of them. The programme $X$ has one to three
+clauses, on all three symbols, and $W$ none to two, on the symbols not in
+$A$; each clause has one to three items, literals and constants. The
+obligations of $X$ are its labels and none or one random literal. Each
+clause has the cyclic group generated by a random permutation of its
+positions that keeps its items, with its order multiplied by $1$, $2$ or
+$3$, with probabilities $3/5$, $1/5$ and $1/5$; the factor is the order of
+the kernel. Each programme is checked by comparisons~1 and~2; by~3, with $C$
+one random symbol, and by~4, with $Z := X_A$ on $B$, both for $X$ with its
+labels as its only obligations; and by~5 on $A \cup B$, with $Y$ of one or
+two random clauses on the symbols not in $A$, and each literal on $A$ among
+its obligations with probability~$1/2$.
+
+In the targeted runs, the one to three clauses of $X$ are drawn from a list
+of thirteen clauses on $\sy b$, $\sy c$, $\sy e$ and $\sy a$, such as
+$[\sy b^+, \sy b^-, \sy e^+]$, $[\sy b^+, \sy b^+, \sy e^+]$ and
+$[\sy c^+, \sy c^+, \sy e^+]$, and the none to two clauses of $W$ from a
+list of six clauses on $\sy e$, $\sy a$ and $\sy d$; $A$ is $\{\sy b\}$,
+$\{\sy b, \sy c\}$ or $\{\sy c\}$, and $B$ is $\{\sy e\}$,
+$\{\sy b, \sy e\}$, $\{\sy c, \sy e\}$ or $\{\sy b, \sy c, \sy e\}$. So the
+classes formed in the first stage keep their literals on $\sy e$, which the
+second stage links again, and their automorphism groups can act on these
+literals. The obligations are the labels, the order of each kernel is $1$
+or $2$, and each programme is checked by comparisons~1 and~2, by~3 with the
+stages $\sy b$, $\sy c$ and $\sy e$, in this order, and by~4 with
+$Z := X_A + W$ on $B$.
+
+To see that comparison~1 notices a missing datum or a missing hypothesis, a
+fifth run breaks it in three ways, on $400$ random programmes as above,
+without the extra literal: it forgets the groups of $X_A$; it keeps their
+actions on positions but drops their kernels; and, when
+$A \not\subseteq B$, it executes the direct side on $B$ instead of
+$A \cup B$.
+
+\paragraph{The runs.}
+Table~\ref{tab:check} gives the five runs. Every comparison holds in every
+run, except where a hypothesis is broken: in the case of
+Proposition~\ref{prop:privacy}(3) among the cases chosen by hand, and in the
+mutations, where the unbroken comparison holds for all $400$ programmes and
+each broken one fails for some. In the targeted run with $N = 7$, $12$
+programmes were skipped, for which computing the action of an automorphism
+group on positions would enumerate more than $400{,}000$ elements.
+
+\begin{table}[tbp]
+\centering
+\small
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}p{0.17\textwidth}>{\raggedright\arraybackslash}Xr@{}}
+\toprule
+Run & Programmes & Classes and programmes counted & s \\
+\midrule
+random, $N = 5$ & $8$ by hand; $400$ random, seed $3$ &
+  by hand: $5$, $5$, $20$, $4$, $1$, $1$ and $2$ classes on the staged sides
+  of the cases other than the weights; random: $1{,}413$ classes compared
+  by~1 and~2, $909$ by~3 and $1{,}411$ by~5; $A \not\subseteq B$ in $185$
+  programmes, a nontrivial group in $X + W$ in $314$, a kernel in $292$,
+  obligations on $A$ for~5 in $351$ & $5$ \\
+random, $N = 6$ & $8$ by hand; $400$ random, seed $5$ &
+  by hand: $9$, $9$, $34$, $11$, $1$, $1$ and $2$; random: $1{,}764$,
+  $1{,}077$ and $2{,}162$ classes; $182$, $312$, $294$ and $341$
+  programmes & $19$ \\
+targeted, $N = 6$ & $200$, seed $11$ &
+  $3{,}322$ classes compared by~1 and~2, $2{,}005$ by~3; $1{,}447$ classes
+  with two or more instances, one of them of a clause of $X_A$ with two or
+  more leaves, of which $959$ have a nontrivial automorphism group and
+  $1{,}071$ such an instance whose clause has a nontrivial group;
+  $A \not\subseteq B$ in $114$ programmes & $41$ \\
+targeted, $N = 7$ & $150$, seed $23$; $138$ run &
+  $4{,}853$ and $3{,}430$ classes; $1{,}560$, of which $468$ and $1{,}162$;
+  $A \not\subseteq B$ in $91$ programmes & $202$ \\
+mutations, $N = 5$ & $400$, seed $7$ &
+  $1{,}504$ classes compared by~1, $961$ with a nontrivial automorphism
+  group, $27$ with two or more instances, one of them of a clause of $X_A$
+  with two or more leaves; comparison~1 fails with the groups of $X_A$
+  forgotten for $252$ programmes, with the kernels dropped for $229$ of the
+  $234$ whose $X_A$ has a kernel, and with the direct side on $B$ for $35$ of
+  the $179$ with $A \not\subseteq B$ & $2$ \\
+\bottomrule
+\end{tabularx}
+\caption{The five runs of the computed check, with Python~3.14.0. The cases
+by hand are the eight described above, in their order; the random and
+targeted runs count the classes of $(X_A + W)_B$, those on three stages,
+those of comparison~5, and the classes that link again a class of two or
+more leaves of the first stage. The last column gives the time in
+seconds.}
+\label{tab:check}
+\end{table}
+
+\paragraph{What is not compared.}
+The programmes are ground, so unification is never exercised: every
+admissible interaction is solvable, and the residuals are the items at
+unlinked occurrences. The parts of the proofs that solve equations, such as
+Lemma~\ref{lem:stages}(3), are not tested. The programmes are small: three
+symbols and two constants, at most three clauses in $X$ and two in the
+context, of at most four items, and at most $N = 7$ leaves in a class. Every weight and degree is $1$, so
+the weights compared are those that the groups induce. The comparisons
+concern classes, residuals and the orders of automorphism groups, not the
+groups themselves, nor the equivalences between the two sides: coherence
+(Proposition~\ref{prop:coherence}) is not tested. The checks are evidence on
+examples, not proofs.
