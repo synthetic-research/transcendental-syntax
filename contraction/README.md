@@ -43,6 +43,7 @@ branch `paper/contraction`, by statement number.
 | `Contraction/ExponentialFormula.lean` | The step of the proof of Theorem 6.4 that groups interactions by components, on labelled instances: `d F_d = ∑ d₁ G_{d₁} F_{d₂}`, and the solution `F = e^G` of this equation |
 | `Contraction/Orbits.lean` | The remark after Definition 6.2 (isomorphisms are relabellings and keep degree, weight, connectedness, closedness, solvability, residual and the number of automorphisms), Lemma 6.7 (orbits) in sequence form, with Mathlib's orbit–stabiliser theorem: the coefficients of the weighted execution as labelled sums |
 | `Contraction/Correspondence.lean` | Theorem 6.4 (correspondence, `Family.hide_programme`: `H_A(S_P) = Ex_A(P)`), with `E_A[e^{S_P}] = exp(Ex_A(P))` on the way, and Corollary 6.5 (presentation invariance) |
+| `Contraction/Measurement.lean` | Definition 9.1 (interaction measurement) with its second expression, the remark after it (the measurement of two families sums the symmetry weights of the classes of interactions of their sum, by Theorem 6.4) and Lemma 9.2 (free action) |
 
 Definition 2.3, Lemma 2.4 and Proposition 3.2 (components, factorisation and the polynomial
 algebra), Definition 4.3 (the fusion bracket) and Propositions 4.4 and 4.5 are not formalised:

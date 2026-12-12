@@ -551,6 +551,38 @@ theorem inv_factorial_smul_sequenceSum [DecidableEq (Quotient (Interaction.isoSe
   rw [← hcard, Nat.cast_mul]
   field_simp
 
+omit [Field k] [CharZero k] in
+/-- Every class of connected, solvable, closed interactions of degree `d` is the class of a
+labelled interaction with at most `d` instances. -/
+theorem exists_mem_labelledSet {d : ℕ} {q : Quotient (Interaction.isoSetoid P A)}
+    (h : q.out.Connected ∧ q.out.Solvable ∧ q.out.Closed ∧ q.out.degree = d) :
+    ∃ N < d + 1, ∃ x ∈ labelledSet P A N d, classOf P A x = q := by
+  obtain ⟨hc, hs, hcl, hd⟩ := h
+  obtain ⟨x, hx, ⟨f⟩⟩ := exists_labelled q.out
+    ((Interaction.mem_closedMatchings_iff _).2 ⟨hs, hcl⟩)
+  have hx₁ : x.seq ∈ P.sequences _ d := by
+    rw [P.mem_sequences, ← P.degreeOf_instancesOf]
+    exact f.degree_eq.trans hd
+  refine ⟨q.out.instances.card, ?_, x, mem_labelledSet.2 ⟨hx₁, hx, f.connected_iff.2 hc⟩, ?_⟩
+  · have := P.le_degree_sequence x.seq
+    rw [P.mem_sequences.1 hx₁] at this
+    omega
+  · rw [classOf_of_mem P A hx]
+    conv_rhs => rw [← Quotient.out_eq q]
+    exact Quotient.sound ⟨f.symm⟩
+
+omit [Field k] [CharZero k] in
+/-- Finitely many classes of connected, solvable, closed interactions have degree `d`. -/
+theorem finite_classes (d : ℕ) :
+    {q : Quotient (Interaction.isoSetoid P A) |
+      q.out.Connected ∧ q.out.Solvable ∧ q.out.Closed ∧ q.out.degree = d}.Finite := by
+  classical
+  refine ((Finset.range (d + 1)).biUnion fun N =>
+    (labelledSet P A N d).image (classOf P A)).finite_toSet.subset fun q hq => ?_
+  obtain ⟨N, hN, x, hx, rfl⟩ := exists_mem_labelledSet hq
+  exact Finset.mem_coe.2
+    (Finset.mem_biUnion.2 ⟨N, Finset.mem_range.2 hN, Finset.mem_image_of_mem _ hx⟩)
+
 /-- **Lemma 6.7, summed.** In degree `d`, the weighted execution is the labelled sum of the
 connected closed solvable matchings. -/
 theorem coeff_weightedExecution (d : ℕ) :
@@ -575,21 +607,9 @@ theorem coeff_weightedExecution (d : ℕ) :
       simp [instancesOf]
   have hsupp : ∀ q : Quotient (Interaction.isoSetoid P A),
       (q.out.Connected ∧ q.out.Solvable ∧ q.out.Closed ∧ q.out.degree = d) → q ∈ U := by
-    rintro q ⟨hc, hs, hcl, hd⟩
-    obtain ⟨x, hx, ⟨f⟩⟩ := exists_labelled q.out
-      ((Interaction.mem_closedMatchings_iff _).2 ⟨hs, hcl⟩)
-    have hx₁ : x.seq ∈ P.sequences _ d := by
-      rw [P.mem_sequences, ← P.degreeOf_instancesOf]
-      exact f.degree_eq.trans hd
-    have hxX : x ∈ labelledSet P A _ d := mem_labelledSet.2 ⟨hx₁, hx, f.connected_iff.2 hc⟩
-    refine Finset.mem_biUnion.2 ⟨q.out.instances.card, Finset.mem_range.2 ?_,
-      Finset.mem_image.2 ⟨x, hxX, ?_⟩⟩
-    · have := P.le_degree_sequence x.seq
-      rw [P.mem_sequences.1 hx₁] at this
-      omega
-    · rw [classOf_of_mem P A hx]
-      conv_rhs => rw [← Quotient.out_eq q]
-      exact Quotient.sound ⟨f.symm⟩
+    intro q h
+    obtain ⟨N, hN, x, hx, rfl⟩ := exists_mem_labelledSet h
+    exact Finset.mem_biUnion.2 ⟨N, Finset.mem_range.2 hN, Finset.mem_image_of_mem _ hx⟩
   have hdisj : (↑(Finset.range (d + 1)) : Set ℕ).PairwiseDisjoint
       fun N => (labelledSet P A N d).image (classOf P A) := by
     intro N _ N' _ hNN'
