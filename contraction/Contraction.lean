@@ -22,3 +22,4 @@ import Contraction.Translation.Automorphisms
 import Contraction.Translation.Occurrences
 import Contraction.Translation.Interactions
 import Contraction.Translation.Execution
+import Contraction.WeightedHiding.Weights
