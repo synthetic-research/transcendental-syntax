@@ -1,197 +1,293 @@
 % ===========================================================================
-\section{Hiding counts interactions}\label{sec:correspondence}
+\section{Execution counts interactions}\label{sec:correspondence}
 % ===========================================================================
 
-Hiding was defined by one formula in the algebra. This section shows that it
-is stellar resolution under closure, with each interaction weighted by the
-inverse of the order of its automorphism group. The proof combines two
-classical counting arguments: orbit--stabiliser for the copies of each
-clause, and the exponential formula for connected components.
+Execution was defined by one formula in the algebra. This section shows that
+it is execution in stellar resolution, for every set of obligations, with each
+interaction weighted by the inverse of the order of its automorphism group.
+The proof combines two classical counting arguments: orbit--stabiliser for
+the copies of each clause, and the exponential formula for connected
+components.
 
-\subsection{Interactions}
+\subsection{Programmes and interactions}
 
-A programme of the first paper is a family of clauses, and its interactions
-are built from copies of them \cite[Defs~2.5 and~2.6]{CIL}. We add degrees
-and weights to the family, so that every element of $z\series{\Alg}$ is
-presented by one.
+A programme is a family of labelled clauses, each with a weight, a degree
+and a finite group of symmetries, together with a set of obligations. The
+groups record how a clause may be turned round; they arise when the output of
+one execution is kept for the next.
 
-\begin{definition}[Families]\label{def:family}
-A \emph{family} $P = (C_i, n_i, w_i)_{i \in I}$ consists of configurations
-$C_i$, with a fixed representative $L_i$ of each, degrees $n_i \ge 1$ and
-weights $w_i \in \field$, with finitely many indices of each degree. It
-\emph{presents} the programme
+\begin{definition}[Programmes]\label{def:family}
+A \emph{symmetry} of a labelled list $L = [\lab{e_1}{e'_1}, \dots,
+\lab{e_n}{e'_n}]$ is a permutation $s$ of its positions such that, for one
+renaming $\rho$ of the values and a renaming $\rho_p$ of each label,
+$e_{s(p)} = \rho(e_p)$ and $e'_{s(p)} = \rho_p(e'_p)$ for every position
+$p$. A \emph{programme} $X$ consists of
+\begin{itemize}
+\item an index set $J$, and for each $j \in J$ a labelled list $L_j$ that
+  satisfies (W1), a \emph{degree} $n_j \ge 1$, a \emph{weight}
+  $w_j \in \field$, and a finite group $G_j$ with a homomorphism from $G_j$
+  to the symmetries of $L_j$, written $p \mapsto g \cdot p$;
+\item a set of obligations $\ob(X)$ that contains every label of every
+  $L_j$.
+\end{itemize}
+Its \emph{series} is $S_X := \sum_{j \in J} (w_j / |G_j|) \, z^{n_j} K_j$,
+where $K_j$ is the labelled configuration of $L_j$, and its \emph{weighted
+image} is the algebraic programme
 \[
-  S_P := \sum_{i \in I} w_i \, z^{n_i} \, C_i.
+  \mu(X) := \bigl(S_X, \ob(X)\bigr).
 \]
+The series is defined when $X$ has finitely many indices of each degree. The
+\emph{sum} $X + Y$ has the disjoint union of the index sets and the
+obligations $\ob(X) \cup \ob(Y)$, and $0$ is the empty programme.
 \end{definition}
 
-Every programme is presented by the family of its clauses, with one index for
-each clause $(n, C)$. A finite programme of the first paper is a finite family
-with degrees and weights $1$; with infinitely many clauses of one degree, a
-coefficient of hiding can be infinite (Remark~\ref{rem:infinite}).
+The homomorphism need not be injective: an element of $G_j$ may move no
+position, and it still counts. The condition that the obligations contain the
+labels is the \emph{representation invariant}; the obligations that are not
+labels form the \emph{support} of $X$. A programme has \emph{trivial groups}
+when every $G_j$ is trivial. A \emph{plain programme} labels each item by
+itself, and has trivial groups, degrees and weights $1$, and its items as
+obligations. Every series $S \in z\series{\Lam}$ of configurations that
+satisfy (W1) is the series of a programme with trivial groups: take one index
+for each clause $(n, K)$ of $S$, with a representative of $K$, the degree
+$n$ and the weight $s_{n, K}$, and the labels of $S$ as obligations. With
+infinitely many clauses of one degree a coefficient of an execution can be
+infinite (Remark~\ref{rem:infinite}).
 
 \begin{definition}[Interactions]\label{def:interaction}
-Let $P$ be a family and $A$ a set of symbols.
+Let $X$ be a programme, $B$ a set of symbols and $O$ a set of obligations.
 \begin{itemize}
-\item An \emph{instance} is a pair $v = (i, j)$ with $i \in I$ and
-  $j \ge 1$. It carries the list $L_v$, which is $L_i$ with each variable $x$
-  renamed $x_v$, so that different instances share no variable.
-\item An \emph{interaction} $\Gamma$ of $P$ on $A$ is a finite set
-  $V_\Gamma$ of instances with a matching $M_\Gamma$ on $A$ of the
+\item An \emph{instance} is a pair $v = (j, k)$ with $j \in J$ and $k \ge 1$,
+  of \emph{index} $j(v) := j$. It carries the labelled list $L_v$, which is
+  $L_j$ with each variable $x$ of its values renamed $x_v$, so that different
+  instances share no variable.
+\item An \emph{interaction} $\Gamma$ over $X$ on $B$ is a finite set
+  $V_\Gamma$ of instances with a matching $M_\Gamma$ on $B$ of the
   concatenation $L_\Gamma$ of their lists, in a fixed order. The pairs of
   $M_\Gamma$ are its \emph{links}. A position of $L_\Gamma$ is an
   \emph{occurrence} $(v, p)$: the position $p$ of $L_v$.
 \item $\Gamma$ is \emph{connected} when $V_\Gamma$ is nonempty and any two of
-  its instances are joined by a chain of links; and \emph{solvable}, or
-  \emph{closed}, when the matching $M_\Gamma$ is
-  (Definition~\ref{def:matching}). A solvable $\Gamma$
-  has the \emph{residual} $\res(\Gamma) := \ctr{L_\Gamma}{M_\Gamma}$, and
-  every $\Gamma$ has a \emph{degree} and a \emph{weight}:
+  its instances are joined by a chain of links; \emph{solvable} when the
+  matching $M_\Gamma$ is (Definition~\ref{def:matching}); and
+  \emph{complete} relative to $O$ when every occurrence required on $B$
+  relative to $O$ lies in a link. It is \emph{accepted} when it is connected,
+  solvable and complete. A solvable $\Gamma$ has the \emph{residual}
+  $\res(\Gamma) := \ctr{L_\Gamma}{M_\Gamma}$, which we also read as the
+  labelled list of the unlinked occurrences, in the order of $L_\Gamma$, with
+  a tidy principal unifier applied to their values. Every $\Gamma$ has a
+  \emph{degree} and a \emph{weight}:
   \[
-    \deg \Gamma := \sum_{(i, j) \in V_\Gamma} n_i, \qquad
-    w(\Gamma) := \prod_{(i, j) \in V_\Gamma} w_i.
+    \deg \Gamma := \sum_{v \in V_\Gamma} n_{j(v)}, \qquad
+    w(\Gamma) := \prod_{v \in V_\Gamma} w_{j(v)}.
   \]
-\item An \emph{isomorphism} $\Gamma \to \Gamma'$ is a bijection
-  $\alpha \colon V_\Gamma \to V_{\Gamma'}$ that keeps indices and carries
-  links onto links, positions included:
-  \begin{leftdisplay}
-  &\alpha(i, j) = (i, j') \text{ for some } j', \text{ and}\\
-  &\{(v, p), (v', p')\} \in M_\Gamma \iff
-    \{(\alpha v, p), (\alpha v', p')\} \in M_{\Gamma'}.
-  \end{leftdisplay}
-  The \emph{automorphisms} of $\Gamma$ form a finite group $\Aut\Gamma$.
+\item An \emph{isomorphism} $(\varphi, g) \colon \Gamma \to \Gamma'$ is a
+  bijection $\varphi \colon V_\Gamma \to V_{\Gamma'}$ that keeps indices,
+  with an element $g_v \in G_{j(v)}$ for each $v \in V_\Gamma$, such that
+  the \emph{occurrence map} $(v, p) \mapsto (\varphi(v), g_v \cdot p)$
+  carries the links of $\Gamma$ onto those of $\Gamma'$. Isomorphisms
+  compose by
+  \[
+    (\varphi', g') \, (\varphi, g) := \bigl(\varphi' \varphi,
+    (g'_{\varphi(v)} \, g_v)_{v \in V_\Gamma}\bigr),
+  \]
+  and the \emph{automorphisms} of $\Gamma$ form a finite group $\Aut\Gamma$.
+\item The \emph{interaction groupoid} $\Igr_{B,O}(X)$ has the accepted
+  interactions over $X$ on $B$ relative to $O$ as objects and their
+  isomorphisms as morphisms; $\Igr_B(X) := \Igr_{B,\ob(X)}(X)$.
 \end{itemize}
 \end{definition}
 
-An isomorphism renames the variables of the instances, $x_v \mapsto
-x_{\alpha v}$, and permutes the positions of $L_\Gamma$, carrying the
-matching along. So isomorphic interactions have the same degree, weight,
-connectedness, solvability, closedness and residual.
+When the groups are trivial, an isomorphism is a bijection of instances that
+keeps indices and carries links onto links, positions included. Disconnected
+interactions, and the empty one, appear only in the proofs.
 
-The connected, solvable interactions are those of the first paper that are
-admissible on $A$ and solvable, with the same isomorphisms
-\cite[Defs~2.6 and~2.7]{CIL}, listed by a set of instances instead of a
-sequence; the closed ones are those complete for closure
-\cite[Def.~2.8]{CIL}, and the residual is the resolvent. A link of a
-solvable interaction joins complementary literals, since a unifier of its
-equation gives a common instance. Disconnected interactions, and the empty
-one, appear only in the proofs.
-% status: Lean Contraction.Interaction.ofSequence,
-% Contraction.Interaction.toSequence,
-% Contraction.Interaction.accepted_iff_ofSequence,
-% Contraction.Interaction.isomorphic_toSequence_ofSequence,
-% Contraction.executionEquiv, Contraction.residual_executionEquiv,
-% Contraction.Family.coeff_weightedExecution_eq_sum (package Contraction, main
-% ba70603e)
-
-\begin{definition}[Weighted execution]\label{def:weighted-execution}
-The \emph{weighted execution} of a family $P$ on $A$ is
-\[
-  \Ex_A(P) := \sum_{[\Gamma]} \frac{w(\Gamma) \, z^{\deg \Gamma}}
-    {|\Aut \Gamma|} \, \res(\Gamma),
-\]
-summed over the isomorphism classes of connected, solvable, closed
-interactions of $P$ on $A$. The number $1/|\Aut\Gamma|$ is the
-\emph{symmetry weight} of $\Gamma$.
-\end{definition}
-
-In degree $n$ an interaction has at most $n$ instances, of indices of degree
-at most $n$, and finitely many matchings, so the sum is finite in each degree
-and $\Ex_A(P) \in z\series{\Free{A}}$.
-
-\begin{theorem}[Correspondence]\label{thm:correspondence}
-For every family $P$ and every set of symbols $A$,
-\[
-  \Hid_A(S_P) = \Ex_A(P).
-\]
-\end{theorem}
-% status: Lean Contraction.Family.hide_programme (package Contraction, main
-% ba70603e), by the labelled exponential formula in place of Lemma
-% lem:components(2) and (3); by hand, proof in the paper; computed, checks C1
-% to C3, C7 and C8 of Appendix A
-
-The proof occupies the next subsection. Its first consequence is that the
-weighted execution depends on the family only through the programme it
-presents.
-
-\begin{corollary}[Presentation invariance]\label{cor:presentation}
-Two families that present the same programme have the same weighted
-execution. In particular, listing a clause twice, with weights $a$ and $b$,
-is the same as listing it once with weight $a + b$; and a clause can be
-replaced by a variant.
-\end{corollary}
-% status: Lean Contraction.Family.weightedExecution_eq_of_programme_eq
-% (package Contraction, main ba70603e); by hand, from Theorem
-% thm:correspondence
+\begin{lemma}[Isomorphisms keep residuals]\label{lem:residual-functor}
+Let $(\varphi, g) \colon \Gamma \to \Gamma'$ be an isomorphism of
+interactions over $X$ on $B$. Then $\Gamma$ and $\Gamma'$ have the same
+degree and weight; one is connected, solvable, or complete relative to $O$,
+exactly when the other is; and when they are solvable, the occurrence map,
+restricted to the unlinked occurrences, carries $\res(\Gamma)$ to a variant
+of itself: the value at each image is the value at the occurrence under one
+renaming of all the values, and the label is the label under a renaming.
+\end{lemma}
+% status: by hand, proof in the paper
 
 \begin{proof}
-By Theorem~\ref{thm:correspondence}, both are $\Hid_A$ of that programme.
+Indices are kept, so degrees and weights are. For each instance $v$, the
+element $g_v$ acts on $L_{j(v)}$ by a symmetry $s_v$, with a renaming
+$\rho_v$ of its values. Since the instances of $\Gamma$ have their variables
+apart, the renamings $x_v \mapsto (\rho_v(x))_{\varphi(v)}$ for all $v$
+together define one renaming $\rho$ of the variables of the values of
+$L_\Gamma$ onto those of $L_{\Gamma'}$, and the value of $\Gamma'$ at
+$(\varphi(v), s_v(p))$ is $\rho$ applied to the value of $\Gamma$ at
+$(v, p)$; the label is the label of $L_{j(v)}$ at $p$, renamed. The occurrence
+map is a bijection, carries links onto links, and keeps labels up to
+renaming, so it keeps connectedness, admissibility, and the set of required
+occurrences; and the equations of $M_{\Gamma'}$ are $\rho$ applied to those of
+$M_\Gamma$. So $\Gamma'$ is solvable exactly when $\Gamma$ is, and if
+$\theta$ is a tidy principal unifier of the equations of $\Gamma$, then
+$\rho \theta \rho^{-1}$ is one of those of $\Gamma'$. The value of
+$\res(\Gamma')$ at the image of an unlinked occurrence is then $\rho$ applied
+to the value of $\res(\Gamma)$ there, and any other choice of unifier changes
+it by a renaming of all the values (Fact~\ref{fact:tidy}(2)).
 \end{proof}
 
-Presentation invariance is not visible in the definition of $\Ex_A$: listing
-a clause twice creates new interactions, which use both copies, and new
-isomorphism classes, since isomorphisms keep indices.
-Section~\ref{sec:staging} shows that presentation invariance determines the
-symmetry weights.
+So isomorphic interactions have the same residual, and occurrence maps
+compose: the residual is a functor from the interaction groupoid to the
+groupoid $\Rcat$ of labelled lists and their variant maps, the bijections of
+positions that carry a list to a variant of it. In particular
+$\Aut \Gamma$ acts on the positions of $\res(\Gamma)$ by symmetries, through
+the occurrence map. Execution keeps the result as a programme.
+
+\begin{definition}[Residual programme]\label{def:weighted-execution}
+Let $X$ be a programme and $B$ a set of symbols, and choose an interaction
+$\delta_\kappa$ in each class $\kappa$ of $\Igr_B(X)$. The \emph{residual
+programme} $X_B$ has one index for each class $\kappa$, with the labelled
+list $\res(\delta_\kappa)$, the degree $\deg \delta_\kappa$, the weight
+$w(\delta_\kappa)$ and the group $\Aut \delta_\kappa$, acting through the
+occurrence map; its obligations are $\ob(X)$. The \emph{groupoid weight} of
+an accepted interaction is
+\[
+  \mu(\delta) := \frac{w(\delta)}{|\Aut \delta|}.
+\]
+\end{definition}
+
+The residual programme is a programme. Its lists satisfy (W1), since
+contraction keeps it, and their labels are labels of $X$, hence obligations
+of $X$. It has finitely many indices of each degree when $X$ has: in degree
+$n$ an interaction has at most $n$ instances, of indices of degree at most
+$n$, and finitely many matchings. Another choice of the $\delta_\kappa$ gives
+the same programme up to an isomorphism of each clause, by
+Lemma~\ref{lem:residual-functor}, and the same weighted image:
+\[
+  \mu(X_B) = \Bigl(\sum_\kappa \mu(\delta_\kappa) \, z^{\deg
+  \delta_\kappa} \, \res(\delta_\kappa), \; \ob(X)\Bigr),
+\]
+over the classes of $\Igr_B(X)$. The coefficient of a configuration $K$ in
+$\mu(X_B)$ is the sum of the groupoid weights of the classes with residual
+$K$: the cardinality of the part of the interaction groupoid over $K$,
+weighted. This is the observation that the algebra computes.
+
+\begin{theorem}[Correspondence]\label{thm:correspondence}
+Let $X$ be a programme with finitely many indices of each degree, $B$ a set
+of symbols and $O$ a set of obligations. Then
+\[
+  \log \E_{B,O}\bigl[e^{S_X}\bigr] = \sum_{[\Gamma]}
+  \frac{w(\Gamma) \, z^{\deg \Gamma}}{|\Aut \Gamma|} \, \res(\Gamma),
+\]
+summed over the classes of $\Igr_{B,O}(X)$. In particular, with
+$O = \ob(X)$,
+\[
+  \mu(X_B) = \mu(X)_B.
+\]
+\end{theorem}
+% status: partly Lean: under closure, for unlabelled programmes with trivial
+% groups and their own clauses as labels, Contraction.Family.hide_programme,
+% at main 5614c167, by the labelled exponential formula in place of Lemma
+% lem:components(2) and (3); by hand: labelled programmes with groups and
+% every set of obligations, proof in the paper; computed, checks C1 to C3, C7,
+% C8 and L4 of Appendix A
+
+The theorem needs no condition relating the labels to $O$: requirement is
+read on labels, and contraction keeps them. The proof occupies the next
+subsection. Its first consequence is that the weighted image of an execution
+depends on the programme only through its series and its obligations.
+
+\begin{corollary}[Presentation invariance]\label{cor:presentation}
+Two programmes with the same series and the same obligations have the same
+$\mu(X_B)$ for every $B$. In particular, listing a clause twice, with weights
+$a$ and $b$, is the same as listing it once with weight $a + b$; a clause can
+be replaced by a variant; and a clause with group $G$ and weight $w$
+executes as one with the trivial group and weight $w / |G|$.
+\end{corollary}
+% status: partly Lean: under closure, for unlabelled programmes with trivial
+% groups, Contraction.Family.weightedExecution_eq_of_programme_eq, at main
+% 5614c167; by hand: the rest, from Theorem thm:correspondence
+
+\begin{proof}
+By Theorem~\ref{thm:correspondence}, $\mu(X_B) = (S_X, \ob(X))_B$, which
+depends only on $S_X$ and $\ob(X)$. The three changes keep both.
+\end{proof}
+
+Presentation invariance is not visible in the definition of the residual
+programme: listing a clause twice creates new interactions, which use both
+copies, and new isomorphism classes, since isomorphisms keep indices.
+Section~\ref{sec:composition} shows that presentation invariance determines
+the groupoid weights.
 
 \subsection{Proof of the correspondence}
 
-Fix a family $P$ and a set of symbols $A$. For a finitely supported family
-$m = (m_i)_{i \in I}$ of natural numbers, let
+Fix a programme $X$ with finitely many indices of each degree, a set of
+symbols $B$ and a set of obligations $O$. For a finitely supported family
+$m = (m_j)_{j \in J}$ of natural numbers, let
 \begin{leftdisplay}
-&V_m := \{(i, j) : 1 \le j \le m_i\}, \qquad L_m \text{ the concatenation
+&V_m := \{(j, k) : 1 \le k \le m_j\}, \qquad L_m \text{ the concatenation
   of their lists},\\
-&C_m \text{ the configuration of } L_m,\\
-&w^m := \prod_i w_i^{m_i}, \qquad n \cdot m := \sum_i n_i m_i, \qquad
-  m! := \prod_i m_i!.
+&K_m \text{ the labelled configuration of } L_m,\\
+&w^m := \prod_j w_j^{m_j}, \qquad n \cdot m := \sum_j n_j m_j, \qquad
+  |H_m| := \prod_j m_j! \, |G_j|^{m_j}.
 \end{leftdisplay}
 
 \begin{lemma}[Copies]\label{lem:copies}
 \[
-  e^{S_P} = \sum_m \frac{w^m \, z^{n \cdot m}}{m!} \, C_m .
+  e^{S_X} = \sum_m \frac{w^m \, z^{n \cdot m}}{|H_m|} \, K_m .
 \]
 \end{lemma}
-% status: Lean Contraction.Family.coeff_seriesExp_programme, in a form indexed
-% by sequences of indices (package Contraction, main ba70603e); by hand, proof
-% in the paper
+% status: partly Lean: for unlabelled programmes with trivial groups,
+% Contraction.Family.coeff_seriesExp_programme, in a form indexed by
+% sequences of indices, at main 5614c167; by hand: the rest, proof in the
+% paper
 
 \begin{proof}
 In each degree only finitely many indices contribute, so
-$e^{S_P} = \prod_i e^{w_i z^{n_i} C_i}$, and the product of the powers
-$C_i^{m_i}$ is $C_m$, since the instances share no variable.
+$e^{S_X} = \prod_j \exp\bigl((w_j / |G_j|) z^{n_j} K_j\bigr)$, and the term
+with the powers $K_j^{m_j}$ has the coefficient $\prod_j (w_j /
+|G_j|)^{m_j} / m_j!$. The product of these powers is $K_m$, since the
+instances share no variable.
 \end{proof}
 
 \begin{lemma}[Orbits]\label{lem:orbits}
-The group $G_m := \prod_i \mathfrak{S}_{m_i}$ acts on the interactions
-with set of instances $V_m$, by $g(i, j) := (i, g_i(j))$.
+The group $H_m := \prod_j (G_j \wr \mathfrak{S}_{m_j})$, whose elements are
+pairs $h = (\beta, g)$ of a permutation $\beta$ of $V_m$ that keeps indices
+and a family $(g_v)_{v \in V_m}$ with $g_v \in G_{j(v)}$, multiplied as
+isomorphisms are composed, acts on the interactions with set of instances
+$V_m$: $h \Gamma$ has the links of $\Gamma$ carried by the occurrence map
+$(v, p) \mapsto (\beta(v), g_v \cdot p)$.
 \begin{enumerate}
 \item Two interactions with set of instances $V_m$ are isomorphic exactly
   when they lie in one orbit, and the stabiliser of $\Gamma$ is
-  $\Aut\Gamma$.
+  $\Aut\Gamma$. The order of $H_m$ is $|H_m|$.
 \item Every interaction is isomorphic to one with set of instances $V_m$, for
-  exactly one $m$: $m_i$ is its number of instances of index $i$.
-\item For every function $\varphi$ on interactions that is constant on
+  exactly one $m$: $m_j$ is its number of instances of index $j$.
+\item For every function $\psi$ on interactions that is constant on
   isomorphism classes,
   \[
-    \frac{1}{m!} \sum_{V_\Gamma = V_m} \varphi(\Gamma)
-    = \sum_{[\Gamma]} \frac{\varphi(\Gamma)}{|\Aut\Gamma|},
+    \frac{1}{|H_m|} \sum_{V_\Gamma = V_m} \psi(\Gamma)
+    = \sum_{[\Gamma]} \frac{\psi(\Gamma)}{|\Aut\Gamma|},
   \]
-  where the right sum runs over the classes with $m_i$ instances of each
-  index $i$.
+  where the right sum runs over the classes with $m_j$ instances of each
+  index $j$.
 \end{enumerate}
 \end{lemma}
-% status: Lean Contraction.Labelled.card_stabilizer,
-% Contraction.Labelled.classOf_eq_iff (1),
-% Contraction.Labelled.exists_labelled (2),
+% status: partly Lean: for unlabelled programmes with trivial groups,
+% Contraction.Labelled.card_stabilizer, Contraction.Labelled.classOf_eq_iff
+% (1), Contraction.Labelled.exists_labelled (2) and
 % Contraction.Labelled.card_fibre_mul_autCard (3), for interactions indexed by
-% sequences, with the symmetric group on their positions (package Contraction,
-% main ba70603e); by hand, proof in the paper
+% sequences, with the symmetric group on their positions, at main 5614c167;
+% by hand: the rest, proof in the paper
 
 \begin{proof}
-(1) A bijection of $V_m$ that keeps indices is an element of $G_m$.
+The occurrence map of $h$ is a bijection, and it carries an admissible pair
+to an admissible pair, since symmetries rename labels; so $h \Gamma$ is an
+interaction, and $h$ is an isomorphism $\Gamma \to h \Gamma$. The action is
+an action because the product of $H_m$ is the composition of isomorphisms.
+(1) An isomorphism between interactions with set of instances $V_m$ is a
+bijection of $V_m$ that keeps indices with a family of group elements, that
+is, an element of $H_m$, and it maps $\Gamma$ to $\Gamma'$ exactly when
+$h \Gamma = \Gamma'$. The order of $H_m$ is $\prod_j m_j! \, |G_j|^{m_j}$.
 (2) Renumber the instances of each index. (3) By~(1) and~(2), the classes on
 the right correspond to the orbits on the left, and the orbit of $\Gamma$ has
-$|G_m| / |\Aut\Gamma| = m! / |\Aut\Gamma|$ elements.
+$|H_m| / |\Aut\Gamma|$ elements.
 \end{proof}
 
 \begin{lemma}[Components]\label{lem:components}
@@ -199,9 +295,9 @@ The \emph{components} of an interaction $\Gamma$ are the interactions on the
 classes of its instances under the equivalence generated by its links, each
 with the links among its instances.
 \begin{enumerate}
-\item $\Gamma$ is solvable, or closed, exactly when each of its components
-  is; then $\res(\Gamma)$ is the product of the residuals of its components.
-  Degrees add up and weights multiply.
+\item $\Gamma$ is solvable, or complete relative to $O$, exactly when each of
+  its components is; then $\res(\Gamma)$ is the product of the residuals of
+  its components. Degrees add up and weights multiply.
 \item If $\Gamma$ has $n_\kappa$ components in each class $\kappa$ of
   connected interactions, then
   \[
@@ -212,76 +308,95 @@ with the links among its instances.
   natural numbers indexed by the classes of connected interactions.
 \end{enumerate}
 \end{lemma}
-% status: (1) Lean Contraction.Family.closedSum_eq_sum_component,
-% Contraction.Family.degreeOf_smul_closedSum (package Contraction, main
-% ba70603e); (2) and (3) by hand; proof in the paper
+% status: partly Lean: (1) under closure, for unlabelled programmes with
+% trivial groups, Contraction.Family.closedSum_eq_sum_component and
+% Contraction.Family.degreeOf_smul_closedSum, at main 5614c167; by hand: the
+% rest, proof in the paper
 
 \begin{proof}
 (1) Different components have no instance, hence no variable, in common;
-apply Lemma~\ref{lem:separate} once for each component. Closedness is a
-condition on each literal. (2) An automorphism maps each component onto a
-component of the same class. It is determined by a permutation of the
-components of each class and an isomorphism from each component onto its
-image; for a class $\kappa$ there are $n_\kappa!$ permutations, and
-$|\Aut\kappa|$ isomorphisms between any two components in $\kappa$.
-(3) An isomorphism maps components onto components, so the family is an
-invariant. Interactions with the same family are isomorphic, component by
-component, and every family is realised by representatives placed side by
-side, with their instances renumbered.
+apply Lemma~\ref{lem:separate} once for each component. Completeness is a
+condition on each occurrence, and a link lies inside one component.
+(2) An automorphism maps each component onto a component of the same class,
+by its restriction, which is an isomorphism. It is determined by a permutation
+of the components of each class and an isomorphism from each component onto
+its image. For a class $\kappa$ there are $n_\kappa!$ permutations, and
+$|\Aut\kappa|$ isomorphisms between any two components in $\kappa$, since the
+isomorphisms from one to the other are the composites of one of them with the
+automorphisms of the first. (3) An isomorphism maps components onto
+components, so the family is an invariant. Interactions with the same family
+are isomorphic, component by component, and every family is realised by
+representatives placed side by side, with their instances renumbered.
 \end{proof}
 
 \begin{proof}[Proof of Theorem~\ref{thm:correspondence}]
 By Lemma~\ref{lem:copies} and Proposition~\ref{prop:expectation},
 \[
-  \E_A\bigl[e^{S_P}\bigr]
-  = \sum_m \frac{w^m z^{n \cdot m}}{m!}
-    \sum_{\substack{M \text{ closed solvable}\\ \text{matching of } L_m}}
-    \ctr{L_m}{M}.
+  \E_{B,O}\bigl[e^{S_X}\bigr]
+  = \sum_m \frac{w^m z^{n \cdot m}}{|H_m|}
+    \sum_M \ctr{L_m}{M},
 \]
-The pairs $(V_m, M)$ in this sum are the closed, solvable interactions with
-set of instances $V_m$, with residual $\ctr{L_m}{M}$, degree $n \cdot m$ and
-weight $w^m$. By Lemma~\ref{lem:orbits},
+over the solvable matchings $M$ on $B$ of $L_m$ that contain every occurrence
+required on $B$ relative to $O$. The pairs $(V_m, M)$ in this sum are the
+solvable interactions with set of instances $V_m$ that are complete relative
+to $O$, with residual $\ctr{L_m}{M}$, degree $n \cdot m$ and weight $w^m$. By
+Lemma~\ref{lem:orbits},
 \[
-  \E_A\bigl[e^{S_P}\bigr] = \sum_{[\Gamma]}
+  \E_{B,O}\bigl[e^{S_X}\bigr] = \sum_{[\Gamma]}
     \frac{w(\Gamma) \, z^{\deg\Gamma}}{|\Aut\Gamma|} \, \res(\Gamma),
 \]
-over all classes of closed, solvable interactions, the empty one included,
-whose term is $1$. For each class $\kappa$ of connected, closed, solvable
-interactions, let
+over all classes of solvable interactions complete relative to $O$, the
+empty one included, whose term is $1$. For each class $\kappa$ of
+$\Igr_{B,O}(X)$, let
 $x_\kappa := w(\kappa) \, z^{\deg\kappa} \res(\kappa) / |\Aut\kappa|$. By
-Lemma~\ref{lem:components}, an interaction is closed and solvable exactly
+Lemma~\ref{lem:components}, an interaction is solvable and complete exactly
 when its components are, so the classes in the sum correspond to the families
 $(n_\kappa)_\kappa$ indexed by these $\kappa$; and the term of the class with
 $n_\kappa$ components in each class $\kappa$ is
 $\prod_\kappa x_\kappa^{n_\kappa} / n_\kappa!$. So
 \[
-  \E_A\bigl[e^{S_P}\bigr]
+  \E_{B,O}\bigl[e^{S_X}\bigr]
   = \sum_{(n_\kappa)_\kappa} \prod_\kappa \frac{x_\kappa^{n_\kappa}}{n_\kappa!}
-  = \exp\Bigl(\sum_\kappa x_\kappa\Bigr) = \exp\bigl(\Ex_A(P)\bigr).
+  = \exp\Bigl(\sum_\kappa x_\kappa\Bigr).
 \]
 Every $x_\kappa$ has degree at least $1$, and only finitely many have a given
-degree, so each sum is finite in each degree. Take logarithms.
+degree, so each sum is finite in each degree. Take logarithms. With
+$O = \ob(X)$ the right side is the series of $X_B$, and its obligations are
+those of $X$.
 \end{proof}
+
+\begin{remark}[Kernels count]\label{rem:kernels}
+The group of a clause of $X_B$ is kept as a group, with its action, and not
+only as the permutations of positions it induces. Take the plain programme $X
+= [\sy b^+, \sy b^-]$. Both literals have a partner among its obligations, so
+both are required on $\sy b$, and the classes of $\Igr_{\sy b}(X)$ are the
+$k$-cycles, for $k \ge 1$: each has the empty residual and the rotation group
+of order $k$, which acts trivially on the positions of $[\,]$. The correspondence
+gives $\mu(X_{\sy b}) = -\log(1 - z) \, [\,]$, with the coefficient $1/k$ in
+degree $k$: it needs all $k$ elements of each group.
+\end{remark}
 
 \begin{remark}[Flattening]\label{rem:flattening}
 The residual of a connected interaction need not be a connected
-configuration. On $\{\sy c\}$, the clauses $[\sy a^+, \sy b^+, \sy c^+]$ and
-$[\sy c^-]$ form one connected interaction, with residual
-$[\sy a^+, \sy b^+] = [\sy a^+] \, [\sy b^+]$. So $\Hid_A(S)$ is not
+configuration. On $\{\sy c\}$, under closure, the clauses
+$[\sy a^+, \sy b^+, \sy c^+]$ and $[\sy c^-]$ form one connected interaction,
+with residual $[\sy a^+, \sy b^+] = [\sy a^+] \, [\sy b^+]$. So $S_B$ is not
 supported on connected configurations, and the logarithm does not select
 connected configurations: the proof splits interactions into components, not
-configurations into factors, and maps interactions into $\Alg$ only at the
-end. When $\Hid_A(S)$ is used again as a programme, each of its terms is one
+configurations into factors, and maps interactions into $\Lam$ only at the
+end. When $S_B$ is used again as a programme, each of its terms is one
 clause: here the clause $[\sy a^+, \sy b^+]$, of degree $2$.
 \end{remark}
 
 \begin{remark}[Infinitely many clauses of one degree]\label{rem:infinite}
-The first paper allows families indexed by any set. With infinitely many
-clauses of one degree a coefficient can be infinite: the clauses
+Programmes may be indexed by any set. With infinitely many clauses of one
+degree a coefficient can be infinite: the clauses
 $[\sy a^+(t), \sy a^-(t), \sy d]$, one for each closed term $t$, each give an
-interaction on $\{\sy a\}$ with residual $[\sy d]$. Such families are
-outside $z\series{\Alg}$. Giving each index its own grading variable instead
-of $z$ restores finiteness, and the proofs above go through unchanged.
+interaction on $\{\sy a\}$ with residual $[\sy d]$. Such programmes have no
+series in $z\series{\Lam}$. Giving each index its own grading variable instead
+of $z$ restores finiteness, and the proofs above go through unchanged; with
+nonnegative weights, Section~\ref{sec:composition} also evaluates at $z = 1$
+in $[0, \infty]$.
 \end{remark}
 
 \subsection{The flow, interaction by interaction}
@@ -290,65 +405,73 @@ The same counting identifies every term of the contraction flow of
 Section~\ref{sec:execution}.
 
 \begin{proposition}[What the flow counts]\label{prop:flow-interactions}
-For a family $P$, the solution of the contraction flow with $W(0) = S_P$ is
+For a programme $X$ with finitely many indices of each degree, a set of
+symbols $B$ and a formal parameter $\tau$, the flow of
+Theorem~\ref{thm:flow} on $B$ is
 \[
-  W(\tau) = \sum_{[\Gamma]} \tau^{|M_\Gamma|} \,
+  \Flow_\tau(S_X) = \sum_{[\Gamma]} \tau^{|M_\Gamma|} \,
     \frac{w(\Gamma) \, z^{\deg\Gamma}}{|\Aut\Gamma|} \, \res(\Gamma),
 \]
-summed over the classes of connected, solvable interactions of $P$ on $A$,
-closed or not. So $W_k$ sums the connected, solvable interactions with $k$
-links, and $\cp_A W(1) = \Ex_A(P)$ keeps the closed ones.
+summed over the classes of connected, solvable interactions over $X$ on $B$,
+complete or not. So $\Flow^{(k)}$ sums the connected, solvable interactions
+with $k$ links, whatever the obligations, and
+$\cp_{B,\Req(O)} \Flow_{1_B}(S_X)$ keeps those complete relative to $O$.
 \end{proposition}
-% status: by hand, proof in the paper; computed for cp_A W(1) only, checks
-% C3 and C6 of Appendix A
+% status: by hand, proof in the paper; computed under closure, for the value
+% at 1 only, checks C3 and C6 of Appendix A
 
 \begin{proof}
-As for Theorem~\ref{thm:correspondence}, without the closure projection:
-$e^{\tau \D_A} C = \sum_M \tau^{|M|} \ctr{C}{M}$ over the solvable matchings
-on $A$, by Proposition~\ref{prop:matching}, and the number of links is
-invariant under isomorphism and adds up over components.
+As for Theorem~\ref{thm:correspondence}, without the projection:
+$e^{\tau \D_B} K = \sum_M \tau^{|M|} \ctr{K}{M}$ over the solvable matchings
+on $B$, by Proposition~\ref{prop:matching}, and the number of links is
+invariant under isomorphism and adds up over components. A residual has an
+occurrence required relative to $O$ exactly when its interaction is not
+complete, since the unlinked occurrences keep their labels.
 \end{proof}
 
 \begin{remark}[One link at a time]\label{rem:flow-reading}
 Proposition~\ref{prop:flow-interactions} reads the recursion of
 Corollary~\ref{cor:recursion},
 \[
-  (k + 1) \, W_{k + 1} = \D_A W_k
-    + \tfrac12 \sum_{i + j = k} \fus{W_i}{W_j}_A,
+  (k + 1) \, \Flow^{(k + 1)} = \D_B \Flow^{(k)}
+    + \tfrac12 \sum_{i + j = k} \fus{\Flow^{(i)}}{\Flow^{(j)}}_B,
 \]
 on interactions. Mark one link of a connected interaction with $k + 1$
 links, in one of $k + 1$ ways, and remove it. If the link lies on a cycle or
 is a loop, one connected interaction with $k$ links remains, and restoring
-the link contracts a pair of its residual: the term $\D_A W_k$. If the link
-is a bridge, two connected interactions remain, with $i$ and $j$ links, and
-restoring the link fuses their residuals: the term
-$\frac12 \fus{W_i}{W_j}_A$, with $\frac12$ for the unordered pair. The
-identity is proved by the flow; this is its reading. Without weights the
-statement is known: evaluating a correct diagram one link at a time, in any
-order, reaches its actualisation \cite[Thm~2.25]{EngSeiller2022}. The flow
-adds the weights. The $k!$ orders in which $k$ links can be added cancel the
-$1/k!$ of the exponential (Proposition~\ref{prop:matching}), and what
-remains is the symmetry weight $1/|\Aut\Gamma|$.
+the link contracts a pair of its residual: the term $\D_B \Flow^{(k)}$. If
+the link is a bridge, two connected interactions remain, with $i$ and $j$
+links, and restoring the link fuses their residuals: the term
+$\frac12 \fus{\Flow^{(i)}}{\Flow^{(j)}}_B$, with $\frac12$ for the unordered
+pair. The identity is proved by the flow; this is its reading. Without weights
+the statement is known: evaluating a correct diagram one link at a time, in
+any order, reaches its actualisation \cite[Thm~2.25]{EngSeiller2022}. The
+flow adds the weights. The $k!$ orders in which $k$ links can be added cancel
+the $1/k!$ of the exponential (Proposition~\ref{prop:matching}), and what
+remains is the groupoid weight.
 \end{remark}
 
 \subsection{A reading in groupoids}
 
-The theorem has a reading in terms of groupoids, which we state as an
-interpretation and do not use. The \emph{cardinality} of a groupoid whose
-objects have finite automorphism groups is $\sum_{[x]} 1/|\Aut x|$, when the
-sum converges \cite{BaezDolan2001}. The interactions of $P$ on $A$ and their isomorphisms
-form a groupoid, and Theorem~\ref{thm:correspondence} says that hiding is
-the cardinality of its full subgroupoid of connected, solvable, closed
-interactions, with values in $\Alg$ through degrees, weights and residuals.
-In the terms of Baez, Hoffnung and Walker, hiding is the degroupoidification
-of the residual map, from these interactions to configurations
-\cite{BaezHoffnungWalker2010}. The two lemmas of the proof are two basic
-rules of groupoid cardinality. Lemma~\ref{lem:orbits} says that the action
-groupoid of a finite group on a finite set has the number of elements
-divided by the order of the group as its cardinality. Lemma~\ref{lem:components}
-says that the groupoid of all interactions is the free symmetric monoidal
-groupoid on the connected ones, whose cardinality is the exponential of
-theirs; this is the exponential formula of combinatorial species
-\cite{Joyal1981,BergeronLabelleLeroux1998}, \cite[Ch.~5]{StanleyEC2}. In
-this reading the symmetry weights are not a choice: they are what counting
-up to isomorphism means.
+The theorem has a reading in terms of groupoids, which we state as a reading
+and do not use. The \emph{cardinality} of a groupoid whose objects have
+finite automorphism groups is $\sum_{[x]} 1/|\Aut x|$, when the sum
+converges \cite{BaezDolan2001}. Theorem~\ref{thm:correspondence} says that
+$\mu(X_B)$ is the cardinality of the interaction groupoid $\Igr_B(X)$, with
+values in $\Lam$ through degrees, weights and residuals: the coefficient of
+each residual is the weighted cardinality of the part of the groupoid over
+it. In the terms of Baez, Hoffnung and Walker, it is the degroupoidification
+of the residual functor \cite{BaezHoffnungWalker2010}. The two lemmas of the
+proof are two basic rules of groupoid cardinality. Lemma~\ref{lem:orbits}
+says that the action groupoid of a finite group on a finite set has the
+number of elements divided by the order of the group as its cardinality.
+Lemma~\ref{lem:components} says that the groupoid of all interactions is the
+free symmetric monoidal groupoid on the connected ones, whose cardinality is
+the exponential of theirs; this is the exponential formula of combinatorial
+species \cite{Joyal1981,BergeronLabelleLeroux1998}, \cite[Ch.~5]{StanleyEC2}.
+We read a programme with groups in the same way: its clauses and their
+symmetries form a groupoid over $\Rcat$, as a stuff type is a groupoid over
+finite sets \cite{BaezDolan2001}, and $\mu$ is its cardinality.
+Corollary~\ref{cor:presentation} then says that execution commutes with
+taking cardinality. In this reading the groupoid weights are not a choice:
+they are what counting up to isomorphism means.

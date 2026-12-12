@@ -4,10 +4,13 @@
 
 Execution in transcendental syntax manipulates lists of first-order terms
 and signed literals, and solves equations between their arguments by
-unification. This section fixes the syntax, which is that of the first paper
-\cite[Def.~2.1]{CIL}, and introduces the one object the rest of the paper is
-built on: a list up to renaming of its variables and permutation of its
-positions, which we call a configuration.
+unification. This section fixes the syntax, which is that of the companion
+paper~\PaperI, and introduces the objects the rest of the paper is built on:
+lists up to renaming of their variables and permutation of their positions,
+which we call configurations, and their labelled form, in which each item
+carries a second item, its label.
+
+\subsection{Terms, literals and configurations}
 
 \begin{definition}[Syntax]\label{def:syntax}
 Fix a set $\Sym$ of \emph{symbols}, with a designated symbol $\nil$, and a
@@ -28,15 +31,19 @@ terms and acts on items and lists through their terms:
   \theta(f^s(t)) := f^s(\theta(t)), \qquad
   \theta([e_1, \dots, e_n]) := [\theta(e_1), \dots, \theta(e_n)].
 \]
-A \emph{renaming} is a substitution that is a bijection of $\Var$.
+A \emph{renaming} is a substitution that is a bijection of $\Var$. An item
+$e'$ is an \emph{instance} of $e$ when $e' = \theta(e)$ for a substitution
+$\theta$.
 \end{definition}
 
 Concrete symbols are set upright, as in $\sy c^+(\sy a)$ and $\sy d(x)$;
 letters that stand for any symbol are italic. A substitution never changes
-the sign or the symbol of a literal, and never turns a term into a literal. An item that is a term, not a literal, is a
-\emph{plain term}.
-Term variables are $x$ and $y$, with primes and indices; the letter $z$ is
-kept for the grading of Section~\ref{sec:algebra}.
+the sign or the symbol of a literal, and never turns a term into a literal;
+so an instance of a literal is a literal with the same sign and symbol, and
+an instance of a term is a term. An item that is a term, not a literal, is a
+\emph{plain term}. A literal is \emph{on} a set of symbols $B$ when its
+symbol lies in $B$. Term variables are $x$ and $y$, with primes and indices;
+the letter $z$ is kept for the grading of Section~\ref{sec:algebra}.
 
 \begin{definition}[Configurations]\label{def:configuration}
 Two lists are \emph{variants} when one is obtained from the other by a
@@ -52,8 +59,8 @@ configuration of the list. The \emph{product} of two configurations is the
 configuration of the concatenation of representatives with no variable in
 common, and the \emph{empty configuration} is the unit:
 \begin{leftdisplay}
-C D &:= \text{the configuration of } L \mathbin{+\!\!+} L', \quad
-  \text{for } L \in C \text{ and } L' \in D\\
+K K' &:= \text{the configuration of } L \mathbin{+\!\!+} L', \quad
+  \text{for } L \in K \text{ and } L' \in K'\\
   &\phantom{:=} \text{ with no variable in common},\\
 1 &:= [\,].
 \end{leftdisplay}
@@ -61,9 +68,9 @@ C D &:= \text{the configuration of } L \mathbin{+\!\!+} L', \quad
 
 The product does not depend on the representatives, and it is associative and
 commutative with unit $[\,]$. Within a configuration variables are shared;
-between the factors of a product they are kept apart. This is what the
-sources mean when they say that the variables of a clause are local to it
-\cite[Def.~2.5]{CIL}: each use of a clause is a new factor. For instance,
+between the factors of a product they are kept apart. This is what is meant
+when one says that the variables of a clause are local to it: each use of a
+clause is a new factor. For instance,
 \[
   [\sy c^+(x)] \, [\sy c^-(\sy f(x))] = [\sy c^+(x), \sy c^-(\sy f(y))]
   \ne [\sy c^+(x), \sy c^-(\sy f(x))].
@@ -87,9 +94,9 @@ order of the factors.
 \begin{proof}
 Components share no variable, so a representative is, up to a permutation,
 the concatenation of its components with no variable in common: the
-configuration is their product. Conversely, if $C = D_1 \cdots D_m$ with
-every $D_j$ connected, a representative of $C$ is, up to a permutation, a
-concatenation of representatives of the $D_j$ with no common variable.
+configuration is their product. Conversely, if $K = K_1 \cdots K_m$ with
+every $K_j$ connected, a representative of $K$ is, up to a permutation, a
+concatenation of representatives of the $K_j$ with no common variable.
 Positions from different factors are never joined, and the positions of one
 factor are all related, since the factor is connected; so the components are
 exactly the factors.
@@ -102,9 +109,9 @@ $[\sy a^+, \sy b^+] = [\sy a^+] \, [\sy b^+]$.
 A \emph{unifier} of a finite set $E$ of equations $t \eqd u$ is a
 substitution $\theta$ with $\theta(t) = \theta(u)$ for each of them, and $E$
 is \emph{solvable} when it has one. A unifier $\theta$ is \emph{principal}
-when every unifier is $\mu \circ \theta$ for a substitution $\mu$
-\cite[App.~A]{EngSeiller2022}, \cite[Def.~2.7]{CIL}. We apply only principal
-unifiers that leave alone the variables outside their equations.
+when every unifier is $\theta' \circ \theta$ for a substitution $\theta'$
+\cite[App.~A]{EngSeiller2022}. We apply only principal unifiers that leave
+alone the variables outside their equations.
 
 \begin{fact}[Tidy unifiers]\label{fact:tidy}
 Let $E$ be a solvable finite set of equations, and $V$ the set of its
@@ -118,76 +125,41 @@ variables.
   $\theta'(t) = \rho(\theta(t))$ for every term $t$.
 \end{enumerate}
 \end{fact}
-% status: Lean Contraction.exists_tidy_principal (1), Contraction.tidy_unique
-% (2) (package Contraction, main ba70603e); also (1) the unification
-% algorithm, cited, and (2) by hand, proof in the paper. The core's
-% FiniteUnification.Principal is the principal unifier above, with the
-% factorisation on all variables.
+% status: partly Lean: Contraction.exists_tidy_principal (1) and
+% Contraction.tidy_unique (2), at main 5614c167; by hand: (1) from the
+% unification algorithm, cited, and (2), proof in the paper
 
 \begin{proof}
 (1) The unification algorithm computes an idempotent principal unifier whose
 domain and values involve only variables of $E$ \cite{Robinson1965},
-\cite{BaaderSnyder2001}. (2) Write $\theta' = \mu \circ \theta$ and
-$\theta = \mu' \circ \theta'$. For $x \in V$, the substitution
-$\mu' \circ \mu$ fixes the term $\theta(x)$, hence each of its variables. So
-$\mu$ maps the set $W$ of variables of the terms $\theta(x)$, $x \in V$,
-injectively to variables, and these lie in $V$ because $\theta'$ is tidy.
-Since $W \subseteq V$ and $V$ is finite, $\mu$ restricted to $W$ extends to a
-renaming $\rho$ that permutes $V$ and fixes every other variable. Then
-$\theta'$ and $\rho \circ \theta$ agree on $V$, where $\theta(x)$ has its
-variables in $W$, and outside $V$, where all three substitutions are the
-identity.
+\cite{BaaderSnyder2001}. (2) Write $\theta' = \sigma \circ \theta$ and
+$\theta = \sigma' \circ \theta'$. For $x \in V$, the substitution
+$\sigma' \circ \sigma$ fixes the term $\theta(x)$, hence each of its
+variables. So $\sigma$ maps the set $W$ of variables of the terms
+$\theta(x)$, $x \in V$, injectively to variables, and these lie in $V$
+because $\theta'$ is tidy. Since $W \subseteq V$ and $V$ is finite, $\sigma$
+restricted to $W$ extends to a renaming $\rho$ that permutes $V$ and fixes
+every other variable. Then $\theta'$ and $\rho \circ \theta$ agree on $V$,
+where $\theta(x)$ has its variables in $W$, and outside $V$, where all three
+substitutions are the identity.
 \end{proof}
 
-\begin{definition}[Pairs, matchings and contraction]\label{def:matching}
-Let $L = [e_1, \dots, e_n]$ represent a configuration $C$, and let $A$ be a
-set of symbols.
-\begin{leftdisplay}
-&\text{pair on } A && \{p, q\}, \quad e_p = f^+(t), \quad e_q = f^-(u),
-  \quad f \in A,\\
-& && \text{with the equation } t \eqd u,\\
-&\text{matching on } A && \text{a set } M \text{ of pairwise disjoint pairs
-  on } A,\\
-& && \text{with the equations } E(M),\\
-&\text{solvable} && E(M) \text{ has a unifier};\
-  \theta_M \text{ is a tidy principal one},\\
-&\text{closed} && \text{every literal on } A \text{ lies in a pair of } M.
-\end{leftdisplay}
-The \emph{contraction of $C$ along} a solvable matching $M$ is the
-configuration of the items outside the pairs of $M$, with $\theta_M$ applied:
-\[
-  \ctr{C}{M} := \bigl[\, \theta_M(e_r) \,\bigr]_{r \notin \bigcup M}.
-\]
-For one pair $P$ we write $\ctr{C}{P} := \ctr{C}{\{P\}}$. We also call
-$\ctr{C}{M}$ the \emph{residual} of $M$.
-\end{definition}
-
-The equation of a pair uses the variables of the configuration as they are:
-inside a configuration nothing is renamed apart. A variant $\rho(L)$, with a
-permutation, carries pairs, matchings, equations and closedness to those of
-the variant, and $\rho \circ \theta_M \circ \rho^{-1}$ is a tidy principal
-unifier of the equations $\rho(E(M))$; by Fact~\ref{fact:tidy}(2), the
-residual changes only by a renaming. So $\ctr{C}{M}$ is a well-defined
-configuration. This is why the principal unifier is the right one to apply:
-the only freedom it leaves is the freedom configurations already have.
-
 \begin{fact}[Staged unification]\label{fact:staged}
-Let $E$ and $F$ be finite sets of equations, and $\theta$ a principal unifier
-of $E$.
+Let $E$ and $E'$ be finite sets of equations, and $\theta$ a principal
+unifier of $E$.
 \begin{enumerate}
-\item Every unifier of $E \cup F$ is $\mu \circ \theta$ for some
-  substitution $\mu$.
-\item If $\rho$ is a principal unifier of $\theta(F)$, then
-  $\rho \circ \theta$ is a principal unifier of $E \cup F$; and
+\item Every unifier of $E \cup E'$ is $\sigma \circ \theta$ for some
+  substitution $\sigma$.
+\item If $\rho$ is a principal unifier of $\theta(E')$, then
+  $\rho \circ \theta$ is a principal unifier of $E \cup E'$; and
   \[
-    E \cup F \text{ is solvable} \iff \theta(F) \text{ is solvable}.
+    E \cup E' \text{ is solvable} \iff \theta(E') \text{ is solvable}.
   \]
 \end{enumerate}
 \end{fact}
 % status: Lean FiniteUnification.Principal.factor_append (1),
 % FiniteUnification.Principal.compose_append and
-% FiniteUnification.Principal.solvable_append_iff (2), at main ed7bbe78;
-% the first paper's Fact 2.15.
+% FiniteUnification.Principal.solvable_append_iff (2), at main 5614c167
 \begin{leanline}
 \lean{FiniteUnification.Principal.factor\_append}{Terms/StagedUnification.lean},
 \lean{FiniteUnification.Principal.compose\_append}{Terms/StagedUnification.lean},
@@ -195,87 +167,259 @@ of $E$.
 for systems of equations as lists; principality depends only on which
 equations a system contains,
 \lean{FiniteUnification.principal\_congr\_mem}{Terms/StagedUnification.lean}.
-This is \cite[Fact~2.15]{CIL}.
 \end{leanline}
 
-\begin{lemma}[Contracting in stages]\label{lem:stages}
-Let $M = M_1 \sqcup M_2$ be a matching on $A$ of a configuration $C$, with
-$M_1$ solvable. The positions of $\ctr{C}{M_1}$ are those of $C$ outside the
-pairs of $M_1$, so $M_2$ is a matching on $A$ of $\ctr{C}{M_1}$, and
+Staged unification is the hinge of the paper. It says that solving some
+equations first and the rest afterwards, in the solved form, is the same as
+solving all of them at once. The laws of composition below rest on it.
+
+\subsection{Labelled configurations}
+
+Execution reads two things at each position: whether the position must be
+linked, and what its item has become. The first is decided on the item as it
+was written, the second on the item as substitution has made it. A labelled
+item keeps both.
+
+\begin{definition}[Complementarity]\label{def:complementary}
+Two literals $\ell$ and $m$ are \emph{complementary}, $\ell \comp m$, when
+they have the same symbol and opposite signs, and their arguments $t$ and $u$
+have a common instance once renamed apart: $\sigma(t) = \sigma'(u)$ for some
+substitutions $\sigma$ and $\sigma'$. A \emph{partner} of $\ell$ in a set of
+items $O$ is an element of $O$ complementary to $\ell$.
+\end{definition}
+
+Complementarity is symmetric, and invariant under renaming each literal on
+its own.
+
+\begin{lemma}[Descent]\label{lem:descent}
+If $\theta(\ell) \comp \theta'(m)$ for substitutions $\theta$ and
+$\theta'$, then $\ell \comp m$. In particular, a literal complementary to an
+instance of $m$ is complementary to $m$.
+\end{lemma}
+% status: by hand, proof in the paper
+
+\begin{proof}
+If $\ell = f^s(t)$ and $m = f^{-s}(u)$, a common instance
+$\sigma(\theta(t)) = \sigma'(\theta'(u))$ is a common instance of $t$ and
+$u$, by the substitutions $\sigma \circ \theta$ and $\sigma' \circ \theta'$.
+\end{proof}
+
+\begin{definition}[Labelled configurations]\label{def:labelled}
+A \emph{labelled item} $\lab{e}{e'}$ consists of an item $e$, its
+\emph{value}, and an item $e'$, its \emph{label}. A \emph{labelled list} is
+a list of labelled items. Two labelled lists are \emph{variants} when one is
+obtained from the other by
+\begin{itemize}
+\item a renaming of the values, one renaming for all of them;
+\item a renaming of each label, one renaming for each label;
+\item a permutation of positions.
+\end{itemize}
+A \emph{labelled configuration} is a class of labelled lists under this
+relation, and $\labels(K)$ is the set of the labels of $K$, each up to
+renaming. The \emph{product} of labelled configurations is the class of the
+concatenation of representatives whose values have no variable in common,
+with unit $[\,]$. The \emph{components} of a labelled configuration are those
+of its values (Definition~\ref{def:components}), and it is \emph{connected}
+when it has one.
+\begin{itemize}
+\item A labelled item satisfies \emph{(W1)} when its value is an instance of
+  its label, and a labelled configuration satisfies (W1) when each of its
+  items does.
+\item \emph{Forgetting the labels} sends a labelled configuration to the
+  configuration $\Forget(K)$ of its values.
+\item An unlabelled configuration $K = [e_1, \dots, e_n]$ is \emph{labelled
+  by itself} as $[\lab{e_1}{e_1}, \dots, \lab{e_n}{e_n}]$, which satisfies
+  (W1) and is sent back to $K$ by $\Forget$.
+\end{itemize}
+\end{definition}
+
+A label is never renamed together with anything else, so labels share no
+variable with each other or with the values: a label is an item up to
+renaming. Joining is read on values only, so the proof of
+Lemma~\ref{lem:factorisation} applies word for word: a labelled
+configuration is the product of its components, and this is its only
+factorisation into connected labelled configurations. Under (W1) a value is
+a literal exactly when its label is, with the same sign and symbol, since
+substitutions keep signs and symbols and never turn terms into literals. An
+\emph{occurrence on $B$} is a position whose label is a literal on $B$.
+
+\subsection{Pairs, matchings and contraction}
+
+\begin{definition}[Pairs, matchings and contraction]\label{def:matching}
+Let $L = [\lab{e_1}{e'_1}, \dots, \lab{e_n}{e'_n}]$ represent a labelled
+configuration $K$, and let $B$ be a set of symbols. A pair of positions
+$\{p, q\}$ is
 \begin{leftdisplay}
-&M \text{ is solvable in } C \iff M_2 \text{ is solvable in }
-  \ctr{C}{M_1},\\
-&\ctr{C}{M} = \ctr{(\ctr{C}{M_1})}{M_2} \quad \text{when they are}.
+&\text{admissible on } B && e'_p \text{ and } e'_q \text{ are complementary
+  literals on } B,\\
+&\text{solvable} && e_p \text{ and } e_q \text{ are literals, with
+  arguments } t \text{ and } u,\\
+& && \text{and the equation } t \eqd u \text{ has a unifier}.
+\end{leftdisplay}
+A \emph{matching on $B$} is a set $M$ of pairwise disjoint pairs, each
+admissible on $B$; it is \emph{solvable} when the values at its pairs are
+literals and the set $E(M)$ of the equations of its pairs has a unifier; and
+$\theta_M$ is then a tidy principal unifier of $E(M)$. The \emph{contraction
+of $K$ along} a solvable matching $M$ is the labelled configuration of the
+items outside the pairs of $M$, with $\theta_M$ applied to the values and the
+labels kept:
+\[
+  \ctr{K}{M} := \bigl[\, \lab{\theta_M(e_r)}{e'_r} \,\bigr]_{r \notin
+  \bigcup M}.
+\]
+For one pair $P$ we write $\ctr{K}{P} := \ctr{K}{\{P\}}$, and we also call
+$\ctr{K}{M}$ the \emph{residual} of $M$.
+\end{definition}
+
+So the labels decide which pairs may be linked, and the values decide which
+links can be solved. The equation of a pair uses the variables of the values
+as they are: inside a configuration nothing is renamed apart. A variant of
+$L$ carries pairs, admissibility, matchings and equations to those of the
+variant, since complementarity is invariant under renaming each label; and if
+$\rho$ renames the values, $\rho \circ \theta_M \circ \rho^{-1}$ is a tidy
+principal unifier of $\rho(E(M))$. By Fact~\ref{fact:tidy}(2) the residual
+changes only by a renaming of its values, so $\ctr{K}{M}$ is a well-defined
+labelled configuration. This is why the principal unifier is the right one
+to apply: the only freedom it leaves is the freedom configurations already
+have. Contraction keeps (W1): an instance of an instance of a label is an
+instance of the label.
+
+For an unlabelled configuration the labels are the items themselves. A
+\emph{pair on $B$} of an unlabelled configuration $K$ is a pair of positions
+holding $f^+(t)$ and $f^-(u)$ with $f \in B$, and it is \emph{solvable} when
+$t \eqd u$ has a unifier; matchings, their solvability and the contraction
+$\ctr{K}{M}$ are as above, with the items as values. A unifier of $t \eqd u$
+gives a common instance of the two literals, so a solvable pair is admissible
+in the configuration labelled by itself: the solvable matchings of $K$ and of
+$K$ labelled by itself are the same, and forgetting the labels of the
+contraction of the second gives the contraction of the first.
+
+\begin{lemma}[Contracting in stages]\label{lem:stages}
+Let $M = M_1 \sqcup M_2$ be a matching on $B$ of a labelled configuration
+$K$, with $M_1$ solvable. The positions of $\ctr{K}{M_1}$ are those of $K$
+outside the pairs of $M_1$, with the same labels, so $M_2$ is a matching on
+$B$ of $\ctr{K}{M_1}$, and
+\begin{leftdisplay}
+&M \text{ is solvable in } K \iff M_2 \text{ is solvable in }
+  \ctr{K}{M_1},\\
+&\ctr{K}{M} = \ctr{(\ctr{K}{M_1})}{M_2} \quad \text{when they are}.
 \end{leftdisplay}
 In particular every subset of a solvable matching is solvable, and the
 residual does not depend on the order in which the pairs are contracted.
 \end{lemma}
-% status: Lean Contraction.solvable_residualFamily_iff,
-% Contraction.residual_residualFamily (package Contraction, main ba70603e); by
-% hand from Fact fact:staged (Lean, core), proof in the paper
+% status: partly Lean: Contraction.solvable_residualFamily_iff and
+% Contraction.residual_residualFamily, for unlabelled configurations, at main
+% 5614c167; by hand: the labelled form, from Fact fact:staged (Lean), proof in
+% the paper
 
 \begin{proof}
-A pair of $M_2$ with equation $t \eqd u$ in $C$ has the equation
-$\theta_{M_1}(t) \eqd \theta_{M_1}(u)$ in $\ctr{C}{M_1}$, and the same sign
-and symbol at its two ends. So the equations of $M_2$ in $\ctr{C}{M_1}$ are
-$\theta_{M_1}(E(M_2))$, and Fact~\ref{fact:staged}(2) gives the equivalence.
-If $\rho$ is a tidy principal unifier of $\theta_{M_1}(E(M_2))$, then
-$\rho \circ \theta_{M_1}$ is a principal unifier of $E(M)$, by the same fact,
-and it is tidy: both substitutions fix the variables outside $E(M)$ and
-introduce only variables of $E(M)$. Applied to the items outside $M$, it
-gives the items of $\ctr{C}{M_1}$ outside $M_2$ with $\rho$ applied, which
-is $\ctr{(\ctr{C}{M_1})}{M_2}$. A unifier of $E(M)$ unifies every subset,
-and the order does not matter because $M_1$ may be any subset of $M$.
+Admissibility reads the labels, which $\ctr{K}{M_1}$ keeps, so $M_2$ is a
+matching on $B$ of $\ctr{K}{M_1}$. A substitution keeps literals literals, so
+the values at the pairs of $M_2$ are literals in $\ctr{K}{M_1}$ exactly when
+they are in $K$; and a pair of $M_2$ with equation $t \eqd u$ in $K$ has the
+equation $\theta_{M_1}(t) \eqd \theta_{M_1}(u)$ in $\ctr{K}{M_1}$. So the
+equations of $M_2$ in $\ctr{K}{M_1}$ are $\theta_{M_1}(E(M_2))$, and
+Fact~\ref{fact:staged}(2) gives the equivalence. If $\rho$ is a tidy
+principal unifier of $\theta_{M_1}(E(M_2))$, then $\rho \circ \theta_{M_1}$ is
+a principal unifier of $E(M)$, by the same fact, and it is tidy: both
+substitutions fix the variables outside $E(M)$ and introduce only variables
+of $E(M)$. Applied to the values outside $M$, it gives the values of
+$\ctr{K}{M_1}$ outside $M_2$ with $\rho$ applied, and the labels are kept on
+both sides; this is $\ctr{(\ctr{K}{M_1})}{M_2}$. A unifier of $E(M)$ unifies
+every subset, and the order does not matter because $M_1$ may be any subset
+of $M$.
 \end{proof}
 
 Contracting inside one factor of a product leaves the other factors alone,
 and matchings inside two factors are solved separately.
 
 \begin{lemma}[Separate factors]\label{lem:separate}
-Let $L_1$ and $L_2$ be lists with no variable in common, representing $C_1$
-and $C_2$, and let $M_j$ be a matching on $A$ of $L_j$. Then $M_1 \cup M_2$
-is a matching of $L_1 \mathbin{+\!\!+} L_2$, which represents $C_1 C_2$; it is
-solvable exactly when $M_1$ and $M_2$ are, and then
+Let $L_1$ and $L_2$ be labelled lists whose values have no variable in
+common, representing $K_1$ and $K_2$, and let $M_j$ be a matching on $B$ of
+$L_j$. Then $M_1 \cup M_2$ is a matching of $L_1 \mathbin{+\!\!+} L_2$, which
+represents $K_1 K_2$; it is solvable exactly when $M_1$ and $M_2$ are, and
+then
 \[
-  \ctr{(C_1 C_2)}{(M_1 \cup M_2)} = (\ctr{C_1}{M_1}) \, (\ctr{C_2}{M_2}).
+  \ctr{(K_1 K_2)}{(M_1 \cup M_2)} = (\ctr{K_1}{M_1}) \, (\ctr{K_2}{M_2}).
 \]
-In particular $\ctr{(C_1 C_2)}{M_1} = (\ctr{C_1}{M_1}) \, C_2$.
+In particular $\ctr{(K_1 K_2)}{M_1} = (\ctr{K_1}{M_1}) \, K_2$.
 \end{lemma}
-% status: Lean Contraction.isMatching_sumPairs, Contraction.solvable_sumPairs,
-% Contraction.residual_sumPairs (package Contraction, main ba70603e); by hand
+% status: partly Lean: Contraction.isMatching_sumPairs,
+% Contraction.solvable_sumPairs and Contraction.residual_sumPairs, for
+% unlabelled configurations, at main 5614c167; by hand: the labelled form,
 % from Facts fact:tidy and fact:staged, proof in the paper
 
 \begin{proof}
 A unifier of $E(M_1) \cup E(M_2)$ unifies each part. Conversely, if both
 parts are solvable, let $\theta_j$ be a tidy principal unifier of $E(M_j)$;
 for $M_2 = \emptyset$ it is the identity. The unifier $\theta_1$
-fixes the variables of $L_2$, so $\theta_1(E(M_2)) = E(M_2)$, and by
-Fact~\ref{fact:staged}(2) the composite $\theta_2 \circ \theta_1$ is a
+fixes the variables of the values of $L_2$, so $\theta_1(E(M_2)) = E(M_2)$,
+and by Fact~\ref{fact:staged}(2) the composite $\theta_2 \circ \theta_1$ is a
 principal unifier of $E(M_1) \cup E(M_2)$, tidy as in the proof of
-Lemma~\ref{lem:stages}. On an item of $L_1$ it acts as $\theta_1$, whose
-values have their variables in $L_1$, which $\theta_2$ fixes; on an item of
-$L_2$ it acts as $\theta_2$. So the residual is the concatenation of
-$\ctr{L_1}{M_1}$ and $\ctr{L_2}{M_2}$, whose variables lie in $L_1$ and in
-$L_2$ respectively: it represents the product.
+Lemma~\ref{lem:stages}. On a value of $L_1$ it acts as $\theta_1$, whose
+values have their variables in $L_1$, which $\theta_2$ fixes; on a value of
+$L_2$ it acts as $\theta_2$. The labels are kept. So the residual is the
+concatenation of $\ctr{L_1}{M_1}$ and $\ctr{L_2}{M_2}$, whose values have
+their variables in $L_1$ and in $L_2$ respectively: it represents the
+product.
 \end{proof}
 
 \begin{example}[Each pair, but not both]\label{ex:each-not-both}
 With constants $\sy c$ and $\sy d$, let
 \[
-  C := [\sy a^+(x), \sy b^+(x)] \, [\sy a^-(\sy c)] \, [\sy b^-(\sy d)]
+  K := [\sy a^+(x), \sy b^+(x)] \, [\sy a^-(\sy c)] \, [\sy b^-(\sy d)]
   = [\sy a^+(x), \sy b^+(x), \sy a^-(\sy c), \sy b^-(\sy d)].
 \]
 On $\{\sy a, \sy b\}$ it has the pairs
 $P = \{1, 3\}$, with equation $x \eqd \sy c$, and $Q = \{2, 4\}$, with
 equation $x \eqd \sy d$. Each is solvable:
 \[
-  \ctr{C}{P} = [\sy b^+(\sy c), \sy b^-(\sy d)], \qquad
-  \ctr{C}{Q} = [\sy a^+(\sy d), \sy a^-(\sy c)].
+  \ctr{K}{P} = [\sy b^+(\sy c), \sy b^-(\sy d)], \qquad
+  \ctr{K}{Q} = [\sy a^+(\sy d), \sy a^-(\sy c)].
 \]
-In $\ctr{C}{P}$ the pair $Q$ has the equation $\sy c \eqd \sy d$, so the
+In $\ctr{K}{P}$ the pair $Q$ has the equation $\sy c \eqd \sy d$, so the
 matching $\{P, Q\}$ is not solvable. Inside one configuration a pair can
 fail for a reason that renaming apart would remove: $[\sy c^+(x),
 \sy c^-(\sy f(x))]$ has a pair whose equation $x \eqd \sy f(x)$ has no
 unifier, while in the product $[\sy c^+(x)] \, [\sy c^-(\sy f(x))]$ the
-pair is solvable, by $x \mapsto \sy f(y)$.
+pair is solvable, by $x \mapsto \sy f(y)$. Labelled by itself, the first
+configuration still has an admissible pair, since $\sy c^+(x)$ and
+$\sy c^-(\sy f(x))$ are complementary once renamed apart; only its values
+fail to unify.
 \end{example}
+
+Under (W1) the labels add no constraint on what can be solved: they only
+decide, ahead of the values, which pairs are allowed.
+
+\begin{lemma}[Labels and values]\label{lem:labels-values}
+Let $K$ satisfy (W1). A pair of positions of $K$ is admissible on $B$ and
+solvable exactly when the two values form a solvable pair on $B$ of
+$\Forget(K)$, and the solvable matchings on $B$ of $K$ and of $\Forget(K)$
+are the same sets of pairs of positions. For each of them,
+$\Forget(\ctr{K}{M}) = \ctr{\Forget(K)}{M}$.
+\end{lemma}
+% status: by hand, proof in the paper
+
+\begin{proof}
+Let $\{p, q\}$ be admissible on $B$ and solvable. Its labels are
+complementary literals $f^+(t')$ and $f^-(u')$ with $f \in B$, so by (W1)
+its values are $f^+(t)$ and $f^-(u)$ with $t$ and $u$ instances of $t'$ and
+$u'$, and $t \eqd u$ has a unifier: the values form a solvable pair on $B$.
+Conversely, let the values be $f^+(t)$ and $f^-(u)$, with $f \in B$ and a
+unifier $\sigma$ of $t \eqd u$. By (W1) the labels are literals $f^+(t')$ and
+$f^-(u')$ with $t = \theta(t')$ and $u = \theta'(u')$, so
+$\sigma\theta(t') = \sigma\theta'(u')$ and the labels are complementary:
+the pair is admissible, and solvable. Now let $M$ be a set of disjoint
+pairs. If $M$ is a solvable matching on $B$ of $K$, the values at each pair
+are literals on $B$ with opposite signs, by (W1), so $M$ is a matching on $B$
+of $\Forget(K)$, with the same equations. If $M$ is a solvable matching on
+$B$ of $\Forget(K)$, a unifier of $E(M)$ solves each of its pairs, so each
+pair is admissible in $K$, by the first part, and the equations are again the
+same. The two contractions apply the same unifier to the same values, and the
+labelled one also keeps the labels, which $\Forget$ forgets.
+\end{proof}
+
+Without (W1) the lemma fails: in $K = [\lab{\sy c^+}{\sy c^+},
+\lab{\sy c^-}{\sy c^+}]$ the labels are not complementary, so the pair is
+not admissible, while the values $\sy c^+$ and $\sy c^-$ form a solvable pair
+of $\Forget(K) = [\sy c^+, \sy c^-]$.

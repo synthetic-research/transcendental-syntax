@@ -2,35 +2,40 @@
 \section{Contraction and fusion}\label{sec:contraction}
 % ===========================================================================
 
-One operator does all the work of execution: it removes one pair of literals
-with opposite signs and applies their principal unifier, in every possible
-way. We call it contraction, as in tensor calculus and in Wick's theorem,
-where two indices or two fields are paired and removed. It is not the
-structural rule of linear logic that bears the same name.
+One operator does all the work of execution: it removes one admissible pair
+of literals and applies their principal unifier, in every possible way. We
+call it contraction, as in tensor calculus and in Wick's theorem, where two
+indices or two fields are paired and removed. It is not the structural rule
+of linear logic that bears the same name.
 
 \begin{definition}[Contraction operator]\label{def:contraction}
-For a set of symbols $A$ and a configuration $C$, the \emph{contraction
-operator} sums the contractions of $C$ along its solvable pairs on $A$, in a
-representative:
+For a set of symbols $B$ and a labelled configuration $K$, the
+\emph{contraction operator} sums the contractions of $K$ along its pairs that
+are admissible on $B$ and solvable, in a representative:
 \[
-  \D_A C := \sum_{P \text{ solvable pair on } A} \ctr{C}{P}.
+  \D_B K := \sum_{\substack{P \text{ admissible on } B\\ \text{and
+  solvable}}} \ctr{K}{P}.
 \]
-It extends linearly to $\Alg$ and coefficientwise to $\series{\Alg}$.
+It extends linearly to $\Lam$ and coefficientwise to $\series{\Lam}$. On
+$\Alg$, $\D_B K$ sums $\ctr{K}{P}$ over the solvable pairs $P$ on $B$ of the
+configuration $K$.
 \end{definition}
 
 The sum does not depend on the representative
-(Definition~\ref{def:matching}), so $\D_A$ is well defined, and
+(Definition~\ref{def:matching}), so $\D_B$ is well defined, and
 \begin{leftdisplay}
-&\D_A 1 = 0, \quad \D_A C = 0 \text{ for } A\text{-free } C,
-  \qquad \D_\emptyset = 0,\\
-&\D_{A \cup B} = \D_A + \D_B \qquad (A \cap B = \emptyset).
+&\D_B 1 = 0, \quad \D_B K = 0 \text{ when } K \text{ has no occurrence on }
+  B, \qquad \D_\emptyset = 0,\\
+&\D_{B \cup B'} = \D_B + \D_{B'} \qquad (B \cap B' = \emptyset).
 \end{leftdisplay}
-Each contraction removes two literals on $A$, so $\D_A^k C = 0$ once $2k$
-exceeds the number of literals on $A$ in $C$: the operator is locally
-nilpotent.
+Each contraction removes two occurrences on $B$, so $\D_B^k K = 0$ once $2k$
+exceeds the number of occurrences on $B$ in $K$: the operator is locally
+nilpotent. It keeps every label it does not remove, so it maps $\Lam_L$ into
+itself for every set of labels $L$; and it keeps (W1).
 
 \begin{example}[Contractions]\label{ex:contractions}
-Below, $\sy d(x, y)$ and $\sy f(x)$ are terms.
+Below, $\sy d(x, y)$ and $\sy f(x)$ are terms, and unlabelled configurations
+are contracted in $\Alg$.
 \begin{leftdisplay}
 \D_{\sy b} [\sy b^+, \sy b^-, \sy e^+] &= [\sy e^+],\\
 \D_{\sy b} [\sy b^+(x), \sy b^-(y), \sy d(x, y)] &= [\sy d(x, x)]
@@ -43,7 +48,13 @@ Below, $\sy d(x, y)$ and $\sy f(x)$ are terms.
   4 \, [\sy b^+, \sy b^-, \sy e^+, \sy e^+].
 \end{leftdisplay}
 In the last line the four pairs are the two inside the factors and the two
-that join them.
+that join them. In $\Lam$ the labels stay as they were written while the
+values are instantiated:
+\[
+  \D_{\sy c} \, [\lab{\sy c^-(x)}{\sy c^-(x)}, \lab{\sy e^+(x)}{\sy e^+(x)},
+    \lab{\sy c^+(\sy a)}{\sy c^+(\sy a)}]
+  = [\lab{\sy e^+(\sy a)}{\sy e^+(x)}].
+\]
 \end{example}
 
 A pair inside a connected configuration contracts it; a pair whose ends lie
@@ -51,138 +62,183 @@ in two factors of a product joins them. The second kind deserves its own
 name.
 
 \begin{definition}[Fusion bracket]\label{def:fusion}
-The \emph{fusion bracket} of $F, G \in \series{\Alg}$ is
+The \emph{fusion bracket} of $F, G \in \series{\Lam}$ is
 \[
-  \fus{F}{G}_A := \D_A(F G) - \D_A(F) \, G - F \, \D_A(G).
+  \fus{F}{G}_B := \D_B(F G) - \D_B(F) \, G - F \, \D_B(G),
 \]
+and the same formula defines it on $\series{\Alg}$.
 \end{definition}
 
 \begin{proposition}[Fusion is binary resolution]\label{prop:fusion}
-For configurations $C$ and $D$, $\fus{C}{D}_A$ is the sum of
-$\ctr{(C D)}{P}$ over the solvable pairs $P$ on $A$ of $C D$ with one end in
-$C$ and the other in $D$. Each term is a binary resolvent of $C$ and $D$ in
-the sense of Robinson \cite{Robinson1965}, without factoring.
+For labelled configurations $K_1$ and $K_2$, $\fus{K_1}{K_2}_B$ is the sum of
+$\ctr{(K_1 K_2)}{P}$ over the pairs $P$ of $K_1 K_2$ that are admissible on
+$B$ and solvable, with one end in $K_1$ and the other in $K_2$. For
+unlabelled configurations each term is a binary resolvent of $K_1$ and $K_2$
+in the sense of Robinson \cite{Robinson1965}, without factoring.
 \end{proposition}
 % status: by hand, proof in the paper
 
 \begin{proof}
-The solvable pairs of $C D$ lie in $C$, in $D$, or across. A pair in $C$
-is solvable in $C D$ exactly when it is in $C$, and its contraction is
-$(\ctr{C}{P}) D$, by Lemma~\ref{lem:separate}; these terms make
-$\D_A(C) D$, and those in $D$ make $C \D_A(D)$. Resolution on the literals
-$f^+(t)$ of $C$ and $f^-(u)$ of $D$, renamed apart, removes them and applies
-a principal unifier of $t \eqd u$ to the rest \cite{Robinson1965}.
+The admissible pairs of $K_1 K_2$ lie in $K_1$, in $K_2$, or across. A pair
+in $K_1$ is admissible and solvable in $K_1 K_2$ exactly when it is in $K_1$,
+and its contraction is $(\ctr{K_1}{P}) K_2$, by Lemma~\ref{lem:separate};
+these terms make $\D_B(K_1) K_2$, and those in $K_2$ make $K_1 \D_B(K_2)$.
+Resolution on the literals $f^+(t)$ of $K_1$ and $f^-(u)$ of $K_2$, renamed
+apart, removes them and applies a principal unifier of $t \eqd u$ to the rest
+\cite{Robinson1965}.
 \end{proof}
 
 \begin{proposition}[Contraction is of order two]\label{prop:order-two}
 \leavevmode
 \begin{enumerate}
-\item For configurations $C$, $D$ and $K$, the pairs of $C D K$ lie inside
-  one factor or join two, and
+\item For labelled configurations $K_1$, $K_2$ and $K_3$, the admissible
+  pairs of $K_1 K_2 K_3$ lie inside one factor or join two, and
   \begin{align*}
-    \D_A(C D K) &= \D_A(C) D K + C \D_A(D) K + C D \D_A(K)\\
-    &\quad + \fus{C}{D}_A K + \fus{C}{K}_A D + \fus{D}{K}_A C.
+    \D_B(K_1 K_2 K_3) &= \D_B(K_1) K_2 K_3 + K_1 \D_B(K_2) K_3
+      + K_1 K_2 \D_B(K_3)\\
+    &\quad + \fus{K_1}{K_2}_B K_3 + \fus{K_1}{K_3}_B K_2
+      + \fus{K_2}{K_3}_B K_1.
   \end{align*}
 \item The fusion bracket is symmetric and a derivation in each argument:
-  for $F, G, K \in \series{\Alg}$,
+  for $F, G, H \in \series{\Lam}$,
   \[
-    \fus{F}{G}_A = \fus{G}{F}_A, \qquad
-    \fus{F}{G K}_A = \fus{F}{G}_A K + G \fus{F}{K}_A.
+    \fus{F}{G}_B = \fus{G}{F}_B, \qquad
+    \fus{F}{G H}_B = \fus{F}{G}_B H + G \fus{F}{H}_B.
   \]
 \end{enumerate}
-So $\D_A$ is a differential operator of order at most two in
-Grothendieck's sense \cite[\S16.8]{EGAIV4}, with $\D_A(1) = 0$.
+So $\D_B$ is a differential operator of order at most two in
+Grothendieck's sense \cite[\S16.8]{EGAIV4}, with $\D_B(1) = 0$. The same
+holds on $\series{\Alg}$.
 \end{proposition}
-% status: by hand, proof in the paper; computed, check C5 of Appendix A
+% status: by hand, proof in the paper; computed, check C5 of Appendix A for
+% unlabelled configurations
 
 \begin{proof}
-(1) The variables of $C$, $D$ and $K$ are apart. By
-Lemma~\ref{lem:separate}, a pair inside $C$ contracts $C D K$ to
-$(\ctr{C}{P}) D K$, and a pair with one end in $C$ and the other in $D$
-contracts it to $(\ctr{(C D)}{P}) K$; by Proposition~\ref{prop:fusion} the
-latter terms sum to $\fus{C}{D}_A K$. The other cases are the same.
+(1) The values of $K_1$, $K_2$ and $K_3$ are apart. By
+Lemma~\ref{lem:separate}, a pair inside $K_1$ contracts $K_1 K_2 K_3$ to
+$(\ctr{K_1}{P}) K_2 K_3$, and a pair with one end in $K_1$ and the other in
+$K_2$ contracts it to $(\ctr{(K_1 K_2)}{P}) K_3$; by
+Proposition~\ref{prop:fusion} the latter terms sum to $\fus{K_1}{K_2}_B K_3$.
+The other cases are the same.
 (2) Symmetry is clear. By~(1), and by Proposition~\ref{prop:fusion} for
-the two factors $D$ and $K$,
+the two factors $K_2$ and $K_3$,
 \begin{align*}
-  \fus{C}{D K}_A &= \D_A(C D K) - \D_A(C) D K - C \D_A(D K)\\
-  &= \D_A(C) D K + C \D_A(D) K + C D \D_A(K)\\
-  &\quad + \fus{C}{D}_A K + \fus{C}{K}_A D + \fus{D}{K}_A C\\
-  &\quad - \D_A(C) D K
-    - C \bigl(\D_A(D) K + D \D_A(K) + \fus{D}{K}_A\bigr)\\
-  &= \fus{C}{D}_A K + D \fus{C}{K}_A.
+  \fus{K_1}{K_2 K_3}_B &= \D_B(K_1 K_2 K_3) - \D_B(K_1) K_2 K_3
+    - K_1 \D_B(K_2 K_3)\\
+  &= \D_B(K_1) K_2 K_3 + K_1 \D_B(K_2) K_3 + K_1 K_2 \D_B(K_3)\\
+  &\quad + \fus{K_1}{K_2}_B K_3 + \fus{K_1}{K_3}_B K_2
+    + \fus{K_2}{K_3}_B K_1\\
+  &\quad - \D_B(K_1) K_2 K_3
+    - K_1 \bigl(\D_B(K_2) K_3 + K_2 \D_B(K_3) + \fus{K_2}{K_3}_B\bigr)\\
+  &= \fus{K_1}{K_2}_B K_3 + K_2 \fus{K_1}{K_3}_B.
 \end{align*}
 Both sides are bilinear and continuous, which gives~(2). A linear operator
 $\D$ with $\D(1) = 0$ is of order at most two exactly when its bracket is a
-derivation in each argument, which is~(2).
+derivation in each argument, which is~(2). The proof on $\Alg$ is the same,
+with solvable pairs on $B$ in place of admissible solvable ones.
 \end{proof}
 
 \begin{proposition}[Laws of contraction]\label{prop:laws}
-For sets of symbols $A$ and $B$, and $F, G \in \series{\Alg}$:
+For sets of symbols $B$ and $B'$, a requirement set $R$, and
+$F, G \in \series{\Lam}$:
 \begin{leftdisplay}
-&\textup{(1)} && \D_A \D_B = \D_B \D_A,\\
-&\textup{(2)} && \cp_A \D_B = \D_B \cp_A && \text{if } A \cap B =
-  \emptyset,\\
-&\textup{(3)} && \D_A(F G) = \D_A(F) \, G, \quad \fus{F}{G}_A = 0
-  && \text{if } G \in \series{\Free{A}}.
+&\textup{(1)} && \D_B \D_{B'} = \D_{B'} \D_B,\\
+&\textup{(2)} && \cp_{B,R} \, \D_{B'} = \D_{B'} \, \cp_{B,R} && \text{if }
+  B \cap B' = \emptyset,\\
+&\textup{(3)} && \D_B(F G) = \D_B(F) \, G, \quad \fus{F}{G}_B = 0
+  && \text{if } G \text{ has no occurrence on } B.
 \end{leftdisplay}
+The same laws hold on $\series{\Alg}$, with the closure projection in~(2) and
+$G \in \series{\Free{B}}$ in~(3).
 \end{proposition}
-% status: Lean Contraction.contraction_comm (1),
-% Contraction.closure_comp_contraction (2),
-% Contraction.contraction_mul_of_mem_free (3, the first identity; fusion is
-% not in Lean) (package Contraction, main ba70603e); by hand, proof in the
-% paper; computed, check C5 of Appendix A
+% status: partly Lean: on the unlabelled algebra, Contraction.contraction_comm
+% (1), Contraction.closure_comp_contraction (2, closure) and
+% Contraction.contraction_mul_of_mem_free (3, the first identity), at main
+% 5614c167; by hand: the labelled forms and the fusion identity, proof in the
+% paper; computed, check C5 of Appendix A for unlabelled configurations
 
 \begin{proof}
-(1) Let $C$ be a configuration. By Lemma~\ref{lem:stages}, a pair $Q$ of
-$\ctr{C}{P}$ is a pair of $C$ disjoint from $P$, solvable in $\ctr{C}{P}$
-exactly when $\{P, Q\}$ is solvable in $C$, and then
-$\ctr{(\ctr{C}{P})}{Q} = \ctr{C}{\{P, Q\}}$. So
+(1) Let $K$ be a labelled configuration. By Lemma~\ref{lem:stages}, a pair
+$Q$ of $\ctr{K}{P}$ is a pair of $K$ disjoint from $P$, with the same labels,
+solvable in $\ctr{K}{P}$ exactly when $\{P, Q\}$ is solvable in $K$, and then
+$\ctr{(\ctr{K}{P})}{Q} = \ctr{K}{\{P, Q\}}$. So
 \[
-  \D_B \D_A C = \sum_{(P, Q)} \ctr{C}{\{P, Q\}},
+  \D_{B'} \D_B K = \sum_{(P, Q)} \ctr{K}{\{P, Q\}},
 \]
-over the ordered pairs with $P$ a pair on $A$, $Q$ a pair on $B$, $P \cap Q
-= \emptyset$ and $\{P, Q\}$ solvable. The same set of terms gives
-$\D_A \D_B C$. (2) A contraction on $B$ removes two literals with symbol in
-$B$ and substitutes into arguments; it keeps every literal with symbol in
-$A$, and creates none. So $\D_B$ maps $A$-free configurations to
-combinations of $A$-free ones, and the others to combinations of others.
-(3) For configurations $C$ and $A$-free $G$, every pair on $A$ of $C G$
-lies in $C$, and contracts $C G$ to $(\ctr{C}{P}) G$, by
-Lemma~\ref{lem:separate}.
+over the ordered pairs with $P$ admissible on $B$, $Q$ admissible on $B'$,
+$P \cap Q = \emptyset$ and $\{P, Q\}$ solvable. The same set of terms gives
+$\D_B \D_{B'} K$. (2) A contraction on $B'$ removes two occurrences on
+$B'$, hence none on $B$, and keeps the labels of the others. So the
+occurrences required on $B$ relative to $R$ are the same before and after,
+and $\D_{B'}$ maps the configurations kept by $\cp_{B,R}$ to combinations of
+such configurations, and the others to combinations of others. (3) For
+labelled configurations $K$ and $K'$, with no occurrence on $B$ in $K'$,
+every admissible pair on $B$ of $K K'$ lies in $K$, and contracts $K K'$ to
+$(\ctr{K}{P}) K'$, by Lemma~\ref{lem:separate}. On $\Alg$ the same arguments
+apply to literals in place of occurrences.
 \end{proof}
 
 The factorials of the exponential count orders of contraction, and nothing
 else.
 
 \begin{proposition}[Matching identity]\label{prop:matching}
-For a configuration $C$ and $k \ge 0$, and hence in total,
+For a labelled configuration $K$ and $k \ge 0$, and hence in total,
 \begin{leftdisplay}
-\frac{\D_A^k}{k!} C &= \sum_{\substack{M \text{ solvable matching on } A\\
-  |M| = k}} \ctr{C}{M},\\
-e^{\D_A} C &= \sum_{M \text{ solvable matching on } A} \ctr{C}{M}.
+\frac{\D_B^k}{k!} K &= \sum_{\substack{M \text{ solvable matching on } B\\
+  |M| = k}} \ctr{K}{M},\\
+e^{\D_B} K &= \sum_{M \text{ solvable matching on } B} \ctr{K}{M}.
 \end{leftdisplay}
+The same holds on $\Alg$.
 \end{proposition}
-% status: Lean Contraction.contraction_pow_ofFamily,
-% Contraction.locExp_contraction_ofFamily (package Contraction, main
-% ba70603e); by hand, proof in the paper; computed indirectly, through checks
-% C1 to C3 of Appendix A
+% status: partly Lean: on the unlabelled algebra,
+% Contraction.contraction_pow_ofFamily and
+% Contraction.locExp_contraction_ofFamily, at main 5614c167; by hand: the
+% labelled form, proof in the paper; computed indirectly, through checks C1 to
+% C3 and L1 of Appendix A
 
 \begin{proof}
-By induction on $k$, with Lemma~\ref{lem:stages} at each step, $\D_A^k C$ is
-the sum of $\ctr{C}{\{P_1, \dots, P_k\}}$ over the sequences of pairwise
-disjoint pairs on $A$ of $C$ whose set is solvable: $P_j$ is a solvable pair
-of the configuration reached after $P_1, \dots, P_{j-1}$ exactly when it is a
-pair of $C$ disjoint from them and $\{P_1, \dots, P_j\}$ is solvable. A
-solvable matching with $k$ pairs arises from each of its $k!$ orderings,
-since every subset of a solvable matching is solvable.
+By induction on $k$, with Lemma~\ref{lem:stages} at each step, $\D_B^k K$ is
+the sum of $\ctr{K}{\{P_1, \dots, P_k\}}$ over the sequences of pairwise
+disjoint pairs of $K$, admissible on $B$, whose set is solvable: $P_j$ is an
+admissible, solvable pair of the configuration reached after
+$P_1, \dots, P_{j-1}$ exactly when it is an admissible pair of $K$ disjoint
+from them and $\{P_1, \dots, P_j\}$ is solvable. A solvable matching with $k$
+pairs arises from each of its $k!$ orderings, since every subset of a
+solvable matching is solvable.
 \end{proof}
 
 \begin{example}[Two copies]\label{ex:two-copies}
-For $C = [\sy b^+, \sy b^-]^2$ the solvable matchings on $\sy b$ are the
-empty one, four single pairs, and two perfect matchings, so
+For $K = [\sy b^+, \sy b^-]^2$ in $\Alg$ the solvable matchings on $\sy b$
+are the empty one, four single pairs, and two perfect matchings, so
 \[
-  e^{\D_{\sy b}} C = C + 4 \, [\sy b^+, \sy b^-] + 2 \, [\,],
+  e^{\D_{\sy b}} K = K + 4 \, [\sy b^+, \sy b^-] + 2 \, [\,],
 \]
-in agreement with $\D_{\sy b} C = 4 \, [\sy b^+, \sy b^-]$ and
-$\D_{\sy b}^2 C / 2! = 4 \, [\,] / 2$.
+in agreement with $\D_{\sy b} K = 4 \, [\sy b^+, \sy b^-]$ and
+$\D_{\sy b}^2 K / 2! = 4 \, [\,] / 2$.
 \end{example}
+
+The labelled and unlabelled operators agree once the labels are forgotten,
+provided the values are instances of the labels.
+
+\begin{proposition}[Forgetting the labels]\label{prop:forget}
+Let $\Lam^{\mathrm{W1}}$ be the span of the labelled configurations that
+satisfy (W1). Then $\D_B$ maps $\Lam^{\mathrm{W1}}$ into itself, and on it
+\[
+  \Forget \circ \D_B = \D_B \circ \Forget, \qquad
+  \Forget \fus{F}{G}_B = \fus{\Forget F}{\Forget G}_B,
+\]
+for every set of symbols $B$, with no condition on any obligations.
+\end{proposition}
+% status: by hand, proof in the paper; computed, check L6 of Appendix A
+% (with uncolouring)
+
+\begin{proof}
+By Lemma~\ref{lem:labels-values}, the pairs of a configuration $K$ that
+satisfies (W1) that are admissible on $B$ and solvable are the solvable pairs
+on $B$ of $\Forget(K)$, with $\Forget(\ctr{K}{P}) = \ctr{\Forget(K)}{P}$.
+Contraction keeps (W1). The bracket follows, since $\Forget$ is an algebra
+homomorphism (Proposition~\ref{prop:polynomial}).
+\end{proof}
+
+Without (W1) this fails, as the example after Lemma~\ref{lem:labels-values}
+shows: there $\D_{\sy c} K = 0$, while $\D_{\sy c} \Forget(K) = [\,]$.

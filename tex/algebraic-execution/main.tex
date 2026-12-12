@@ -1,25 +1,20 @@
-% Execution in Transcendental Syntax as an Algebra of Contraction. Draft,
-% started on 11 December 2026 on branch paper/contraction. Working title.
+% Algebraic Execution in Transcendental Syntax.
 %
-% Conventions of this draft.
+% Conventions.
 % - It compiles with LuaLaTeX and BibTeX (fontspec, unicode-math, TeX Gyre
-%   Pagella and Pagella Math), as the first paper does. The files are plain
-%   ASCII.
-% - Names follow the categorical reframe: where they collide
-%   with the names of Eng's thesis, of the repository or of the first paper,
-%   the new names win. The older names appear only in Table 1 and in
-%   quotations.
-% - After each theorem, proposition, lemma and corollary, a comment gives its
-%   status:
-%     % status: Lean <declarations>, at main ba70603e for the package
-%       Contraction and at main ed7bbe78 for the core library
+%   Pagella and Pagella Math). The files are plain ASCII.
+% - After each theorem, proposition, lemma, corollary and fact, a comment
+%   gives its status, in one of these forms:
+%     % status: Lean <declarations>, at main 5614c167
 %     % status: by hand, proof in the paper
-%     % status: computed, <check in Appendix A>
-%     % status: reading (an interpretation, not a theorem)
-% - The first paper is cited as \cite{CIL}, with its numbering at commit
-%   18cff2c3 of branch paper/compositionality (the same numbers as at
-%   f4bcd4dd, with Definition 6.32 to Corollary 6.36 added; f4bcd4dd has the
-%   numbers of 6f0e07a7, with Section 6.7 and Appendix C.3 added).
+%     % status: computed, <the check in Appendix A>
+%     % status: partly Lean: <what>; by hand: <what>
+%     % status: conjecture, or % status: open
+%   Lean declarations are those of the package Contraction (folder
+%   contraction/Contraction) and of the core library (folder
+%   TranscendentalSyntax) of the repository, at main 5614c167.
+% - The companion papers are cited as [I] and [III], by the names of their
+%   results.
 
 \input{preamble}
 
@@ -36,14 +31,12 @@
 \input{sections/contraction}
 \input{sections/execution}
 \input{sections/correspondence}
-\input{sections/staging}
+\input{sections/composition}
 \input{sections/goi}
-\input{sections/tests}
-\input{sections/types}
-\input{sections/comparison}
 \input{sections/related}
 \input{sections/conclusion}
 
+\nocite{PaperI,PaperIII}
 \bibliographystyle{plain}
 \bibliography{references}
 

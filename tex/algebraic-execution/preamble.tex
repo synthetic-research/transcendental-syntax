@@ -1,4 +1,4 @@
-% Preamble of the paper on the algebra of contraction; main.tex inputs it.
+% Preamble of the paper; main.tex inputs it.
 \documentclass[11pt,a4paper]{article}
 
 \usepackage{amsmath}
@@ -39,11 +39,11 @@
 \setlength{\emergencystretch}{2em}
 
 % ---------------------------------------------------------------------------
-% Lean declarations: the text links only the staged unification fact, at
-% main ed7bbe78; each name links to its file. The package Contraction is
-% cited by statement in the status comments, at main ba70603e.
+% Lean declarations: the text links only the staged unification fact; each
+% name links to its file. The other declarations are cited by statement in the
+% status comments. All are at main 5614c167.
 % ---------------------------------------------------------------------------
-\newcommand{\leanurl}{https://github.com/synthetic-research/transcendental-syntax/blob/ed7bbe78/TranscendentalSyntax/}
+\newcommand{\leanurl}{https://github.com/synthetic-research/transcendental-syntax/blob/5614c167/TranscendentalSyntax/}
 \newcommand{\lean}[2]{\href{\leanurl #2}{\texttt{#1}}}
 \newenvironment{leanline}
   {\par\smallskip\noindent\begingroup\footnotesize\raggedright
@@ -69,7 +69,7 @@
 \newtheorem{remark}[theorem]{Remark}
 
 % ---------------------------------------------------------------------------
-% Notation (NOTATION.md of the draft)
+% Notation
 % ---------------------------------------------------------------------------
 % Concrete symbols are upright; nil is the designated symbol.
 \newcommand{\sy}[1]{\mathrm{#1}}
@@ -79,27 +79,40 @@
 \newcommand{\field}{\Bbbk}                   % the field of weights
 \newcommand{\eqd}{\doteq}                    % an equation
 \newcommand{\var}{\sim}                      % variants of lists
+\newcommand{\comp}{\bowtie}                  % complementary literals
 \newcommand{\sym}{\operatorname{sym}}
 \newcommand{\lit}{\operatorname{lit}}
 \newcommand{\pos}{\operatorname{pos}}
 \newcommand{\Aut}{\operatorname{Aut}}
 \newcommand{\iso}{\cong}
-% The configuration algebra, its A-free subalgebra and the ideal of A.
-\newcommand{\Alg}{\mathcal{A}}
+\newcommand{\lab}[2]{(#1 \mathbin{|} #2)}     % a labelled item (value | label)
+\newcommand{\labels}{\operatorname{lab}}     % the labels of a configuration
+\newcommand{\ob}{\operatorname{ob}}          % the obligations of a programme
+\newcommand{\Req}{\operatorname{Req}}        % requirement
+% The configuration algebras.
+\newcommand{\Alg}{\mathcal{A}}               % unlabelled configurations
+\newcommand{\Lam}{\Lambda}                   % labelled configurations
 \newcommand{\Free}[1]{\mathcal{A}_{\setminus #1}}
 \newcommand{\Ideal}[1]{\mathcal{I}_{#1}}
+\newcommand{\Img}{\mathfrak{F}}              % image of a requirement projection
 \newcommand{\series}[1]{#1[\![z]\!]}
+\newcommand{\Forget}{\mathsf{F}}             % forgetting labels
+\newcommand{\Unc}{\operatorname{Unc}}        % uncolouring
 % The operators.
 \newcommand{\D}{\mathsf{D}}                  % contraction operator D_A
 \newcommand{\fus}[2]{\{#1, #2\}}             % fusion bracket {F,G}_A
-\newcommand{\cp}{\pi}                        % closure projection pi_A
-\newcommand{\E}{\mathbb{E}}                  % expectation E_A[F]
-\newcommand{\Hid}{\mathsf{H}}                % hiding H_A(S)
-\newcommand{\Ex}{\operatorname{Ex}}          % weighted execution Ex_A(S)
+\newcommand{\cp}{\pi}                        % projections pi_{B,R}, pi_B
+\newcommand{\E}{\mathbb{E}}                  % expectation
 \newcommand{\aug}{\varepsilon}               % augmentation
-\newcommand{\Meas}{\mathcal{I}}              % interaction measurement
-\newcommand{\res}{R}                         % residual of an interaction
-% Contraction of a configuration along a matching: C/M.
+\newcommand{\Flow}{\Psi}                     % the contraction flow
+\newcommand{\res}{\operatorname{res}}        % residual of an interaction
+% Interactions and programmes.
+\newcommand{\Igr}{\mathbfcal{I}}             % the interaction groupoid
+\newcommand{\Rcat}{\mathcal{R}}              % the groupoid of labelled clauses
+\newcommand{\Graph}{\mathcal{G}}             % the contraction graph
+\newcommand{\Expand}{\operatorname{Expand}}
+\newcommand{\Collapse}{\operatorname{Collapse}}
+% Contraction of a configuration along a matching: K/M.
 \newcommand{\ctr}[2]{#1/#2}
 % Left-aligned displays, for grammars, declarations and derivations.
 \newenvironment{leftdisplay}
@@ -120,16 +133,13 @@
 \newcommand{\trace}{\operatorname{tr}}    % trace
 \newcommand{\symd}{\mathbin{\triangle}}   % symmetric difference
 \newcommand{\out}{\circ}                  % the outside of a vertex
-% Section 10: the category of programmes and its types.
-\newcommand{\Prog}{\mathbf{Prog}}        % the category of programmes
-\newcommand{\Progp}{\mathbf{Prog}_{+}}   % its positive part
-\newcommand{\Tight}{\mathbf{T}}          % tight orthogonality category
-\newcommand{\swap}{\mathrm{swap}}        % the symmetry
-\newcommand{\parr}{\mathbin{\rotatebox[origin=c]{180}{\(\&\)}}}
+% Companion papers, cited as [I] and [III]; the entries are in the
+% bibliography (\nocite in main.tex).
+\newcommand{\PaperI}{\hyperlink{cite.PaperI}{[I]}}
+\newcommand{\PaperIII}{\hyperlink{cite.PaperIII}{[III]}}
 
-\newcommand{\papertitle}{Execution in Transcendental Syntax as an Algebra of
-  Contraction}
+\newcommand{\papertitle}{Algebraic Execution in Transcendental Syntax}
 \title{\papertitle}
 \author{Rin Arakaki}
-\date{Draft of 12 December 2026}
+\date{December 2026}
 
