@@ -71,8 +71,12 @@ jobs:
   # core library by path. Its build also builds the core, in the root's `.lake`.
   contraction:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@v7
+      - name: Check that the package's modules are where the library expects them and reachable from its root
+        run: python3 .github/scripts/check_import_boundary.py --library Contraction contraction
       - uses: leanprover/lean-action@v1
         with:
           lake-package-directory: contraction

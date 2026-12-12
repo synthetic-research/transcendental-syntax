@@ -22,7 +22,8 @@ The contraction paper at a38b294d, Section 6: Definition 6.1 (families), Definit
 * **Definition 6.3.** The weighted execution (`Family.weightedExecution`) sums
   `w(Γ) z^{deg Γ} res(Γ) / |Aut Γ|` over the isomorphism classes of connected, solvable, closed
   interactions; in degree `d` it is a sum over the classes of degree `d`, evaluated at a
-  representative of each class.
+  representative of each class. The field has characteristic `0`, so that `|Aut Γ|` is not `0`
+  in it.
 -/
 
 namespace Contraction
@@ -234,7 +235,8 @@ open Classical in
 /-- **Definition 6.3.** The *weighted execution* of a family on `A`: in degree `d`, the sum over
 the isomorphism classes of connected, solvable, closed interactions of degree `d` of
 `w(Γ) res(Γ) / |Aut Γ|`, at a representative `Γ` of each class. -/
-noncomputable def Family.weightedExecution [Field k] [DecidableEq I] (P : Family k Symbol I)
+noncomputable def Family.weightedExecution [Field k] [CharZero k] [DecidableEq I]
+    (P : Family k Symbol I)
     (A : Set Symbol) : PowerSeries (ConfigurationAlgebra k Symbol) :=
   PowerSeries.mk fun d => ∑ᶠ q : Quotient (isoSetoid P A),
     if q.out.Connected ∧ q.out.Solvable ∧ q.out.Closed ∧ q.out.degree = d then

@@ -66,10 +66,12 @@ lake build --wfail
 lake env lean --run ../.github/scripts/CheckImports.lean --library Contraction \
   --dependency TranscendentalSyntax
 lake env lean --run ../.github/scripts/CheckAxioms.lean --library Contraction
+python3 ../.github/scripts/check_import_boundary.py --library Contraction .
 ```
 
 The build also builds the core library, in the repository root's `.lake`. CI runs these steps in
-the job `contraction` of `.github/workflows/lean.yaml`: the build with warnings as errors, the
-check that every import of a package module or of a core module is used (imports of Mathlib are
+the job `contraction` of `.github/workflows/lean.yaml`: the check that every module of the
+package is under `Contraction/` and reachable from `Contraction.lean` (so that Lake builds it),
+the build with warnings as errors, the check that every import of a package module or of a core module is used (imports of Mathlib are
 not checked), the audit of the axioms of every declaration of the package (only `propext`,
 `Classical.choice` and `Quot.sound`), and a self-test of the audit on planted declarations.
