@@ -855,15 +855,20 @@ must leave $[\sy b_1^-(y)]$, and conversely. Let
 \end{leftdisplay}
 Then $A$ is a slack type, and $M \colon A \to B$ and $N \colon B \to A$ are
 maps. Interpret every atom of $F$ by $A$. Composing the point $P$ with a
-copy of $M$ at each leaf $X$ and a copy of $N$ at each leaf $X^\perp$ gives
-a point $P'$ of $F'$ in the free interpretation, because $\otimes$ and
-$\parr$ are functors. Each wire of a clause of $P$ can be linked to the
-clauses with $c_0$ at both of its ends, or to those with $c_1$, so that
-it joins a leaf $X_0$ to a leaf $X_0^\perp$, or a leaf $X_1$ to a leaf
-$X_1^\perp$. If a clause of $P$ had two wires, two choices that differ for
-one of them only would give two clauses of $P'$ whose sets of leaves meet
-without being equal, against~(b) for $P'$ and $F'$, which uses only the free
-interpretation.
+copy of $M$ at each leaf $X$ and a copy of the dual map $N^\perp$ at
+each leaf $X^\perp$ gives a point $P'$ of $F'$ in the free interpretation,
+because $\otimes$ and $\parr$ are functors. Each wire of a clause of $P$
+can be linked to the clauses with $c_0$ at both of its ends, or to those
+with $c_1$. These choices are independent for different wires, whose
+variables are distinct. Each choice gives a connected, solvable
+interaction, closed on the old leaves, with one new literal at each of
+the chosen leaves $X_0, X_0^\perp$ or $X_1, X_1^\perp$. The interaction
+has positive weight, and no other contribution can cancel it. The
+arguments of the new literals need not share a variable: only their
+sets of leaves matter here. If a clause of $P$ had at least two wires,
+two choices that differ for one of them only would give two clauses of
+$P'$ whose sets of leaves meet without being equal, against~(b) for
+$P'$ and $F'$, which uses only the free interpretation.
 
 By (b), (c) and~(e), $P$ is the programme of a linking of $F$. By~(a), its
 wires and the block tests of any switching form a tree, so the linking is a
@@ -891,8 +896,12 @@ hypothesis \cite[Thm.~4.24]{SchalkSteele2015}, and Haghverdi, for
 multiplicative linear logic with the mix rule, over categories obtained by
 $\mathrm{Int}$ from partially additive ones \cite{Haghverdi2000}. Schalk and
 Steele's theorem does not cover $\Prog$, which has no finite products
-(Remark~\ref{rem:types-scope}); and here the mix rule fails because scalars
-add: a linking with two components meets the block tests in $2 \cdot [\,]$.
+(Remark~\ref{rem:types-scope}); and here the mix rule fails. A linking
+with two components in a switching meets its block tests in
+$2 \cdot [\,]$, whereas Lemma~\ref{lem:block-tests}(3) forces $[\,]$ for
+a selected point. This is a consequence of the chosen points and tests
+and their tensor and par operations, not a restriction on the focus:
+it holds even when the focus contains $2 \cdot [\,]$.
 Other models that characterise the proofs by uniformity are Loader's
 totality spaces \cite{Loader1994} and Chu spaces
 \cite{DevarajanHughesPrattPlotkin1999}; Girard claims the case of the
