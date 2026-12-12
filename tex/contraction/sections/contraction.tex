@@ -126,7 +126,11 @@ For sets of symbols $A$ and $B$, and $F, G \in \series{\Alg}$:
   && \text{if } G \in \series{\Free{A}}.
 \end{leftdisplay}
 \end{proposition}
-% status: by hand, proof in the paper; computed, check C5 of Appendix A
+% status: Lean Contraction.contraction_comm (1),
+% Contraction.closure_comp_contraction (2),
+% Contraction.contraction_mul_of_mem_free (3, the first identity; fusion is
+% not in Lean) (package Contraction, main bf1bcf3b); by hand, proof in the
+% paper; computed, check C5 of Appendix A
 
 \begin{proof}
 (1) Let $C$ be a configuration. By Lemma~\ref{lem:stages}, a pair $Q$ of
@@ -158,7 +162,9 @@ For a configuration $C$ and $k \ge 0$, and hence in total,
 e^{\D_A} C &= \sum_{M \text{ solvable matching on } A} \ctr{C}{M}.
 \end{leftdisplay}
 \end{proposition}
-% status: by hand, proof in the paper; computed indirectly, through checks
+% status: Lean Contraction.contraction_pow_ofFamily,
+% Contraction.locExp_contraction_ofFamily (package Contraction, main
+% bf1bcf3b); by hand, proof in the paper; computed indirectly, through checks
 % C1 to C3 of Appendix A
 
 \begin{proof}

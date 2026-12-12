@@ -37,7 +37,11 @@ $z$, satisfies $\E_A[1] = 1$, and for a configuration $C$
 So $\E_A[e^S] \in 1 + z\series{\Alg}$, and $\Hid_A(S)$ is a well-defined
 element of $z\series{\Free{A}}$.
 \end{proposition}
-% status: by hand, proof in the paper
+% status: Lean Contraction.expectationMap_ofFamily,
+% Contraction.coeff_expectation, Contraction.expectation_map_mul,
+% Contraction.expectation_one, Contraction.isFreeSeries_hide and the lemmas
+% beside them (package Contraction, main bf1bcf3b); by hand, proof in the
+% paper
 
 \begin{proof}
 By Proposition~\ref{prop:matching}, $e^{\D_A} C$ is the sum of
@@ -55,7 +59,11 @@ For sets of symbols $A$ and $B$ and $F \in \series{\Alg}$:
 &\textup{(3)} && \E_B\bigl[\E_A[F]\bigr] = \E_{A \cup B}[F].
 \end{leftdisplay}
 \end{theorem}
-% status: by hand, proof in the paper; computed, checks C4 and C5 of
+% status: Lean Contraction.expectation_of_isFreeSeries,
+% Contraction.isFreeSeries_expectation (1),
+% Contraction.expectation_mul_of_isFreeSeries (2),
+% Contraction.expectation_expectation (3) (package Contraction, main
+% bf1bcf3b); by hand, proof in the paper; computed, checks C4 and C5 of
 % Appendix A
 
 \begin{proof}

@@ -52,7 +52,9 @@ The automorphism group of a connected interaction acts freely on its
 instances. So $|\Aut\Gamma|$ is at most the number of instances of $\Gamma$
 of any one index.
 \end{lemma}
-% status: by hand, proof in the paper
+% status: Lean Contraction.Interaction.Iso.eq_refl_of_apply_eq,
+% Contraction.Interaction.autCard_le (package Contraction, main bf1bcf3b); by
+% hand, proof in the paper
 
 \begin{proof}
 An automorphism that fixes an instance fixes its positions, hence the links
@@ -205,7 +207,8 @@ $1$, the graph has exactly one cycle, possibly a loop or two parallel links,
 and every other link is a \emph{bridge}: removing it disconnects the graph.
 
 \begin{proposition}[Values of the measurement]\label{prop:values}
-Let $P + T$ satisfy \textup{(H)} on $A$.
+Items~\textup{(1)} and~\textup{(3)} assume that $P + T$ satisfies
+\textup{(H)} on $A$; item~\textup{(2)} does not.
 \begin{enumerate}
 \item If every class is a tree, the classes are finitely many; so $\Meas$ is
   finite, and rational when the weights are.
@@ -522,10 +525,15 @@ has one positive end $(v, p)$. A family $\sigma$ of permutations
 $\sigma_{v, p}$ of $\{1, \dots, h\}$, one for each link, defines an
 interaction $\Gamma_\sigma$ with set of instances $V_{hm}$: for each link
 $\{(v, p), (v', p')\}$ of $\Gamma$ with $p$ positive, and each $j$, it links
-$(\beta(v, j), p)$ to $(\beta(v', \sigma_{v, p}(j)), p')$. It is closed;
-it is solvable by (H), since its links join the same positions as those of
-$\Gamma$; and it determines $\sigma$. For permutations $g_v$ of $\{1, \dots,
-h\}$, $v \in V_m$, the bijection $\beta(v, j) \mapsto \beta(v, g_v(j))$ keeps
+$(\beta(v, j), p)$ to $(\beta(v', \sigma_{v, p}(j)), p')$. It is closed.
+It is solvable: if $\theta$ unifies the equations of $\Gamma$, the
+substitution that sends each variable of the instance $\beta(v, j)$ to the
+value of $\theta$ at the corresponding variable of $v$ unifies those of
+$\Gamma_\sigma$, since each link of $\Gamma_\sigma$ asks for the equation
+of a link of $\Gamma$, with the variables of each end renamed in this way.
+This needs no (H). And $\Gamma_\sigma$ determines $\sigma$. For
+permutations $g_v$ of $\{1, \dots, h\}$, $v \in V_m$, the bijection
+$\beta(v, j) \mapsto \beta(v, g_v(j))$ keeps
 indices and maps $\Gamma_\sigma$ onto $\Gamma_{\sigma'}$, where
 $\sigma'_{v, p} = g_{v'} \sigma_{v, p} g_v^{-1}$ for the link $\{(v, p),
 (v', p')\}$. Fix a spanning tree of the graph of $\Gamma$, that is,

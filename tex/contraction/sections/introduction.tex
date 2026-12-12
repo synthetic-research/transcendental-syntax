@@ -25,7 +25,9 @@ connected, and join every literal on $A$.
 The first paper of this series \cite{CIL} asked what is lost when an
 execution is performed in two stages, first on $A$ and then on $B$, rather
 than on $A \cup B$ at once. Under closure, nothing is lost on sets of
-results, given a condition on symbols \cite[Thm~4.1]{CIL}. On counts, which
+results \cite[Thm~4.1]{CIL}: with no condition when the whole programme is
+executed first on $A$, and under a condition on symbols when one part of it
+is executed first and the rest is added for the second stage. On counts, which
 record how many interactions produce each result, information is lost
 whenever an interaction has symmetries, and the remedy there is a rigidity
 hypothesis \cite[Thms~4.1(3), 4.2 and~6.11]{CIL}. The simplest witness
@@ -215,9 +217,17 @@ Theorem~\ref{thm:exponential} on Kelly's doctrinal adjunction
 \cite{Kelly1974} and on lemmas of Benton \cite[Lemmas~2 to~7 and
 Cor.~8]{Benton1994}, and Proposition~\ref{prop:values} on Tarski's decision
 method \cite{Tarski1951} and the Hermite--Lindemann theorem
-\cite{Lindemann1882}. Only the staged unification fact
-(Fact~\ref{fact:staged}) is proved in Lean, in the library that accompanies
-the first paper \cite{TSRepo}; the other proofs are by hand. A reference
+\cite{Lindemann1882}. The algebra and the correspondence are proved in Lean,
+in a package of the library that accompanies the first paper
+\cite{TSRepo}: Fact~\ref{fact:tidy}, Lemmas~\ref{lem:stages}
+and~\ref{lem:separate}, Propositions~\ref{prop:closure}, \ref{prop:laws}
+(apart from the fusion bracket in~(3)), \ref{prop:matching}
+and~\ref{prop:expectation}, Theorems~\ref{thm:tower}
+and~\ref{thm:correspondence}, Corollary~\ref{cor:presentation},
+Lemmas~\ref{lem:copies} and~\ref{lem:orbits} in a form indexed by sequences
+of indices, Lemma~\ref{lem:components}(1) and Lemma~\ref{lem:free-action},
+with the definitions they use. Staged unification (Fact~\ref{fact:staged})
+is a result of the library itself. The other proofs are by hand. A reference
 implementation in Python computes both sides of the main identities on
 examples and on random programmes (Appendix~\ref{app:checks}).
 

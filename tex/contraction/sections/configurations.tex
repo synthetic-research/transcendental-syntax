@@ -118,9 +118,11 @@ variables.
   $\theta'(t) = \rho(\theta(t))$ for every term $t$.
 \end{enumerate}
 \end{fact}
-% status: (1) the unification algorithm, cited; (2) by hand, proof in the
-% paper. Lean's FiniteUnification.Principal is the principal unifier above,
-% with the factorisation on all variables; tidiness is not in Lean.
+% status: Lean Contraction.exists_tidy_principal (1), Contraction.tidy_unique
+% (2) (package Contraction, main bf1bcf3b); also (1) the unification
+% algorithm, cited, and (2) by hand, proof in the paper. The core's
+% FiniteUnification.Principal is the principal unifier above, with the
+% factorisation on all variables.
 
 \begin{proof}
 (1) The unification algorithm computes an idempotent principal unifier whose
@@ -208,7 +210,9 @@ pairs of $M_1$, so $M_2$ is a matching on $A$ of $\ctr{C}{M_1}$, and
 In particular every subset of a solvable matching is solvable, and the
 residual does not depend on the order in which the pairs are contracted.
 \end{lemma}
-% status: by hand from Fact fact:staged (Lean), proof in the paper
+% status: Lean Contraction.solvable_residualFamily_iff,
+% Contraction.residual_residualFamily (package Contraction, main bf1bcf3b); by
+% hand from Fact fact:staged (Lean, core), proof in the paper
 
 \begin{proof}
 A pair of $M_2$ with equation $t \eqd u$ in $C$ has the equation
@@ -237,7 +241,9 @@ solvable exactly when $M_1$ and $M_2$ are, and then
 \]
 In particular $\ctr{(C_1 C_2)}{M_1} = (\ctr{C_1}{M_1}) \, C_2$.
 \end{lemma}
-% status: by hand from Facts fact:tidy and fact:staged, proof in the paper
+% status: Lean Contraction.isMatching_sumPairs, Contraction.solvable_sumPairs,
+% Contraction.residual_sumPairs (package Contraction, main bf1bcf3b); by hand
+% from Facts fact:tidy and fact:staged, proof in the paper
 
 \begin{proof}
 A unifier of $E(M_1) \cup E(M_2)$ unifies each part. Conversely, if both

@@ -18,9 +18,13 @@ class: its symmetry weight, carried as the coefficient of its residual
 themselves give every class the weight $1$, and by
 Proposition~\ref{prop:forced} no weights other than the symmetry weights are
 invariant under the presentation, or stage on the witness. Repairing the
-counts therefore needs more than a number per class, such as the action of
-each automorphism group on the unlinked occurrences, which the first paper
-suggests.
+counts therefore needs more than a number per class. The action of each
+automorphism group on the unlinked occurrences suffices for one hiding under
+structural maximality: counted up to the isomorphisms that this action
+allows, the classes after hiding correspond one to one to those of direct
+execution, with no rigidity hypothesis \cite[Thm~6.33]{CIL}. Hiding again with this data is
+open \cite[Rem.~6.35]{CIL}, and we have not studied the same repair under
+closure.
 
 \paragraph{Competition and stranding remain.}
 Executing a part of a programme first can lose the partners that a literal
@@ -35,9 +39,10 @@ would have had in the rest. With weights:
   \Hid_{\sy c}(S + T) = w_1 w_2 z^2.
 \end{leftdisplay}
 The algebra locates the failure: Theorem~\ref{thm:tower}(2) moves only an
-$A$-free factor out of the expectation, and $\E_A[F G]$ differs from
-$\E_A[F] \, G$ as soon as $G$ has literals on $A$, through the pairs between
-$F$ and $G$. This is the first paper's condition \cond{private}, and the
+$A$-free factor out of the expectation, and $\E_A[F G]$ need not equal
+$\E_A[F] \, G$ when $G$ has literals on $A$: the first joins the literals of
+$G$ on $A$, among themselves and with those of $F$, and the second leaves
+them as they are. This is the first paper's condition \cond{private}, and the
 weights do not weaken it.
 
 \paragraph{Lost eligibility is outside the algebra.}
@@ -115,9 +120,10 @@ Theorem~\ref{thm:prog} requires.
 
 \paragraph{What is proved where.}
 The first paper's results under closure are proved in Lean
-\cite{TSRepo}; this paper's are proved by hand, except staged unification,
-which is the first paper's Lean result
-(Fact~\ref{fact:staged}). Appendix~\ref{app:checks} computes both sides of
+\cite{TSRepo}. This paper's algebra, up to the tower property, and its
+correspondence with stellar resolution are proved in Lean too, in a package
+of the same library; the introduction lists the statements, and the other
+results are proved by hand. Appendix~\ref{app:checks} computes both sides of
 the main identities on examples. The two papers meet at the results on
 sets and on rigid classes (Corollaries~\ref{cor:staging-sets}
 and~\ref{cor:staging-counts}).

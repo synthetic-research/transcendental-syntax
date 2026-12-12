@@ -31,10 +31,12 @@ With them, staging needs no hypothesis on symmetries.
 
 Several questions remain open.
 \begin{itemize}
-\item \emph{Counts.} The weights repair weighted counts, not counts. Whether
-  counts of classes can be staged with more data than one number per class,
-  such as the action of each automorphism group on the unlinked occurrences,
-  is the first paper's open problem, unchanged.
+\item \emph{Counts.} The weights repair weighted counts, not counts. With
+  more data than one number per class, the action of each automorphism group
+  on the unlinked occurrences, the first paper repairs the counts for one
+  hiding under structural maximality \cite[Thm~6.33]{CIL}. Hiding again with
+  this data is open there \cite[Rem.~6.35]{CIL}, and we have not studied the
+  same repair under closure.
 \item \emph{Structural maximality.} Its requirement depends on the
   programme, so it defines no projection of $\Alg$. An algebraic account of
   it would need an operator that sees the programme, and we do not know one.
@@ -44,9 +46,10 @@ Several questions remain open.
   support keeps the weighted counts with no rigidity hypothesis
   \cite[Thm~6.27]{CIL}, by a count of orbits rather than through an
   operator.
-\item \emph{Lean.} The algebra, contraction, tidy unifiers and the two
-  counting lemmas of Section~\ref{sec:correspondence} are not yet formalised;
-  the first paper's library proves staged unification, on which they rest.
+\item \emph{Lean.} The statements listed in the introduction are proved in
+  Lean. The others are proved by hand only, among them fusion, staging and
+  the flow, and the results of Sections~\ref{sec:staging}
+  to~\ref{sec:comparison} apart from the free action.
 \item \emph{Grounding.} Replacing each clause by its closed instances turns
   the calculus into the ground case, where hiding is Wick's theorem; but the
   grounded programme has infinitely many clauses of each degree, and one
@@ -68,9 +71,11 @@ Several questions remain open.
   (Theorem~\ref{thm:closed-proofs}), but the atoms are still interpreted by
   chosen pairs, which are not types. For $\mathcal{F}_1$, finitely many
   tests together with the switching tests single out the proofs of a
-  sequent (Proposition~\ref{prop:finite-tests}). Types characterise the
-  proofs of the sequents $X_1^\perp, \dots, X_n^\perp, Y_1 \otimes \dots
-  \otimes Y_m$ (Proposition~\ref{prop:tensors-of-atoms}).
+  sequent among its points without plain terms
+  (Proposition~\ref{prop:finite-tests}). Among programmes without plain
+  terms, types characterise the proofs of the sequents $X_1^\perp, \dots,
+  X_n^\perp, Y_1 \otimes \dots \otimes Y_m$
+  (Proposition~\ref{prop:tensors-of-atoms}).
   There are no finite products; once idempotents are split, there is a
   linear exponential comonad, which lifts to the types for every focus
   (Subsection~\ref{sec:exponentials}). Several
