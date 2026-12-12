@@ -45,12 +45,67 @@ The first paper's other completion, structural maximality, which is the
 saturation of Eng and Seiller, requires a literal to be linked when it has a
 partner in the programme. Whether a literal must be linked then depends on
 the rest of the programme, not on the configuration it sits in, so no
-projection of $\Alg$ expresses it (Section~\ref{sec:algebra}), and nothing
-in this paper applies to it. The mechanism that the first paper finds only
+projection of $\Alg$ expresses it (Section~\ref{sec:algebra}), and the
+algebra does not apply to it. The mechanism that the first paper finds only
 under structural maximality, lost eligibility, is therefore out of reach
 here, as are its Sections~5 to~7: composition under structural maximality,
 its hiding with labels and support, and the limits of reconstruction, which
 are proved under structural maximality.
+
+\paragraph{Wires are not identities.}
+Nor can composites recover structural maximality. In $\Prog$ the wires are
+the identities (Theorem~\ref{thm:prog}), but under structural maximality
+inserting a wire can change the number of classes.
+
+\begin{proposition}[Wires under structural maximality]\label{prop:wires}
+Let $s$ and $t$ be different closed terms and $\sy a$ and $\sy b$ different
+symbols, and let
+\[
+  P := [\sy a^+(s)] + [\sy a^-(t)], \qquad
+  P' := [\sy a^+(s)] + [\sy a^-(y), \sy b^+(y)] + [\sy b^-(t)].
+\]
+\begin{enumerate}
+\item Under structural maximality on all symbols \cite[Def.~2.8]{CIL},
+  $P$ has two classes, with the resolvents $[\sy a^+(s)]$ and
+  $[\sy a^-(t)]$, and $P'$ has none.
+\item Let $Y$ be the interface $\{\sy a\}$ with the sign $+$, and $Y'$
+  its relabelled copy $\{\sy b\}$. Then $P = F + G$ and $P' = F +
+  \mathrm{id}_Y + G'$, for $F := [\sy a^+(s)] \in \Prog(I, Y)$, $G :=
+  [\sy a^-(t)] \in \Prog(Y, I)$ and its relabelling $G' := [\sy b^-(t)]$.
+  In every category that has these programmes as morphisms between these
+  interfaces, with $\mathrm{id}_Y$ the identity of $Y$ and $G'$ identified
+  with $G$, as in $\Prog$, the composites $G' \circ \mathrm{id}_Y \circ F$
+  and $G \circ F$ are equal. So no function of the composite gives the
+  number of classes under structural maximality.
+\end{enumerate}
+\end{proposition}
+% status: by hand, proof in the paper
+
+\begin{proof}
+(1) Closed terms unify only when they are equal, so $\sy a^+(s)$ and
+$\sy a^-(t)$ are not complementary, and neither literal of $P$ has a
+partner in $P$. So no literal of $P$ is required, and no link is possible,
+since links join complementary literals: the accepted interactions are the
+single instances, and there are two classes. In $P'$, the literal
+$\sy a^+(s)$ is complementary to $\sy a^-(y)$, and $\sy b^+(y)$ to
+$\sy b^-(t)$, so every literal has a partner and is required. An accepted
+interaction links every occurrence, and every instance of $[\sy a^+(s)]$ or
+of $[\sy b^-(t)]$ is linked to an instance of the wire, the only clause
+with literals of the opposite signs. So it contains an instance $v$ of the
+wire, with both literals linked: $\sy a^-(y_v)$ to an instance of
+$[\sy a^+(s)]$ and $\sy b^+(y_v)$ to one of $[\sy b^-(t)]$. Its
+equations then contain $y_v \eqd s$ and $y_v \eqd t$, which have no common
+solution. So no interaction over $P'$ is accepted.
+
+(2) By Definition~\ref{def:prog}, $F$, $G$ and $G'$ lie on the stated
+interfaces, and $\mathrm{id}_Y = [\sy a^-(y), \sy b^+(y)]$ when $\sy b$ is
+the symbol of $\sy a$ in $Y'$. In a category as stated, $G' \circ
+\mathrm{id}_Y \circ F = G \circ \mathrm{id}_Y \circ F = G \circ F$, yet
+by~(1) the two programmes have two classes and none.
+\end{proof}
+
+Under closure both programmes have no class, and both composites are $0$, as
+Theorem~\ref{thm:prog} requires.
 
 \paragraph{What is proved where.}
 The first paper's results under closure are proved in Lean

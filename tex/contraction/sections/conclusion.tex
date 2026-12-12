@@ -38,16 +38,8 @@ Several questions remain open.
 \item \emph{Structural maximality.} Its requirement depends on the
   programme, so it defines no projection of $\Alg$. An algebraic account of
   it would need an operator that sees the programme, and we do not know one.
-  Nor can such an operator make wires identities. For different closed
-  terms $s$ and $t$, the
-  programme $[\sy a^+(s)] + [\sy a^-(t)]$ has two classes under structural
-  maximality, one for each clause, since neither literal has a partner.
-  Insert the wire $[\sy a^-(y), \sy b^+(y)]$, and relabel the second clause
-  to $[\sy b^-(t)]$: every literal now has a partner, and the only
-  interaction that links them all, the path through the wire, asks for $s =
-  y = t$, so there is no class. If wires are identities, the two networks
-  have the same composite, so no function of composites gives the number of
-  classes under structural maximality.
+  Nor can such an operator make wires identities: inserting a wire can turn
+  two classes into none (Proposition~\ref{prop:wires}).
 \item \emph{Lean.} The algebra, contraction, tidy unifiers and the two
   counting lemmas of Section~\ref{sec:correspondence} are not yet formalised;
   the first paper's library proves staged unification, on which they rest.
