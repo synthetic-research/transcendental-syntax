@@ -936,10 +936,10 @@ def check_C7(with_three=True):
         len(checks), time.perf_counter() - start)
 
 
-# ===================================================== C8: linearity
+# ======================================= C8: presentation invariance
 
 def check_C8(rng, random_cases=60, N=5):
-    print('C8. Linearity in the clause weights')
+    print('C8. Presentation invariance: a clause split into two labels')
     start = time.perf_counter()
     x, y = var('x'), var('y')
     C = canonical([lit('b', '+', x), lit('b', '-', x)])
@@ -977,7 +977,8 @@ def check_C8(rng, random_cases=60, N=5):
           'plain class counts differ in %d' % (done, broken))
     row('C8', 'Ex(split labels) = Ex(merged clause)', ok, 'z^1..z^%d' % N,
         2 + done, time.perf_counter() - start)
-    row('C8', 'plain class counts break linearity', all(lines), 'z^1..z^%d' % N,
+    row('C8', 'plain class counts break presentation invariance', all(lines),
+        'z^1..z^%d' % N,
         '2 shown; random: %d/%d differ' % (broken, done), 0.0, 'breaks, as it should')
 
 

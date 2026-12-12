@@ -223,15 +223,15 @@ of
 \subsection{The weights are forced}
 
 Could other weights do the same? Weights that count every class once are
-not linear, as the smallest case shows. Hide the clause $w z [\sy b^+,
-\sy b^-]$ on $\sy b$, and give each class $\Gamma$ the weight
-$\varphi(\Gamma)$ in place of $1/|\Aut\Gamma|$. The $2$-cycle, of two
+not invariant under the presentation, as the smallest case shows. Hide the
+clause $w z [\sy b^+, \sy b^-]$ on $\sy b$, and give each class $\Gamma$ the
+weight $\varphi(\Gamma)$ in place of $1/|\Aut\Gamma|$. The $2$-cycle, of two
 instances joined in a ring, contributes $\varphi \, w^2 z^2$. Split the clause
 into two indices with weights $a$ and $b$, where $a + b = w$. The $2$-cycles
 on two instances of one index contribute $\varphi \, (a^2 + b^2) z^2$, and
 the $2$-cycle through one instance of each index, which is rigid,
 contributes $a b z^2$.
-Linearity asks for
+Presentation invariance asks for
 \[
   \varphi \, (a + b)^2 = \varphi \, (a^2 + b^2) + a b,
 \]
@@ -273,7 +273,7 @@ with $\varphi(\Gamma)$ in place of $1/|\Aut\Gamma|$.
 \end{proposition}
 % status: by hand, proof in the paper; computed: the symmetry weights pass
 % staging on the witness with m = 2 (check C2), and plain counts break
-% linearity (check C8) of Appendix A
+% presentation invariance (check C8) of Appendix A
 
 \begin{proof}
 (1) Let $\Gamma$ be a connected, solvable, closed interaction of $P$ on $A$,
@@ -331,5 +331,6 @@ $\varphi(\kappa_m) = (m - 1)!/m! = 1/m$.
 
 Item~(2) is the witness read backwards: the first paper's counts fail
 staging exactly because they give the cycles the weight $1$. Item~(1) needs
-no staging at all. Linearity alone forces the symmetry weights, and
-Theorem~\ref{thm:weighted-staging} then shows that the forced weights stage.
+no staging at all. Presentation invariance alone forces the symmetry
+weights, and Theorem~\ref{thm:weighted-staging} then shows that the forced
+weights stage.
