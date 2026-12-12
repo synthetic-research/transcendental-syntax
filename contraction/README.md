@@ -35,6 +35,8 @@ branch `paper/contraction`, by statement number.
 | `Contraction/Exponential.lean` | The exponential of a locally nilpotent operator, and `e^{D + D'} = e^D e^{D'}` for commuting ones (used in Section 4 and in the proof of Theorem 5.3) |
 | `Contraction/Operator.lean` | Definition 4.1 (contraction operator) and the facts after it, Proposition 4.6 (laws of contraction), Proposition 4.7 (matching identity) |
 | `Contraction/Expectation.lean` | Definition 5.1 (expectation and hiding), Proposition 5.2 (expectation of a configuration), Theorem 5.3 (a conditional expectation: items (1), (2) and the tower property (3)) |
+| `Contraction/MatchingOn.lean` | Definition 2.6, Lemma 2.9 and Proposition 5.2 restated for the positions of a finite set inside a family indexed by any type, as Section 6 uses them |
+| `Contraction/Interaction.lean` | Definition 6.1 (families and the programmes they present), Definition 6.2 (instances, occurrences, interactions, isomorphisms), Definition 6.3 (weighted execution) |
 
 Definition 2.3, Lemma 2.4 and Proposition 3.2 (components, factorisation and the polynomial
 algebra), Definition 4.3 (the fusion bracket) and Propositions 4.4 and 4.5 are not formalised:

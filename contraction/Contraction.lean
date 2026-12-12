@@ -6,3 +6,5 @@ import Contraction.Matching
 import Contraction.Exponential
 import Contraction.Operator
 import Contraction.Expectation
+import Contraction.MatchingOn
+import Contraction.Interaction
