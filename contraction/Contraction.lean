@@ -25,3 +25,7 @@ import Contraction.Translation.Execution
 import Contraction.WeightedHiding.Weights
 import Contraction.WeightedHiding.Frames
 import Contraction.WeightedHiding.Adequacy
+import Contraction.SymmetricHiding.Decomposition
+import Contraction.SymmetricHiding.Isomorphisms
+import Contraction.SymmetricHiding.Adequacy
+import Contraction.SymmetricHiding.Selection
