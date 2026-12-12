@@ -2360,22 +2360,6 @@ of $\mathbf{K}$, and $(I, 0)$ is terminal. The structure maps are those of
 $\mathbf{K}$ composed with idempotents, as in $\mathrm{Kar}(\Prog)$.
 \end{proof}
 
-We use Benton's definition of a linear exponential comonad on a symmetric
-monoidal category \cite[Def.~10]{Benton1994}. It consists of a symmetric
-monoidal comonad $(!, \mathrm{der}, \mathrm{dig}, m)$, that is a counit
-$\mathrm{der}_A \colon !A \to A$, a comultiplication $\mathrm{dig}_A \colon
-!A \to {!!A}$ and a monoidal structure $m_I \colon I \to !I$, $m_{A,A'}
-\colon !A \otimes !A' \to !(A \otimes A')$, and of monoidal natural
-transformations $\mathrm{weak}_A \colon !A \to I$ and $\mathrm{dup}_A
-\colon !A \to !A \otimes !A$. Each $(!A, \mathrm{weak}_A, \mathrm{dup}_A)$
-must be a commutative comonoid, $\mathrm{weak}_A$ and $\mathrm{dup}_A$
-morphisms of coalgebras, and every morphism of coalgebras between free
-coalgebras a morphism of comonoids. We call $\mathrm{dup}$
-\emph{duplication}, since contraction here means contraction along a
-matching. As $\mathrm{der}$ and $\mathrm{weak}$ are monoidal,
-$\mathrm{der}_I \circ m_I = \mathrm{id}_I$ and $\mathrm{weak}_I \circ m_I =
-\mathrm{id}_I$.
-
 \begin{lemma}[Bijective matrices]\label{lem:bijective-matrices}
 Let $M \colon \mathcal{C} \times \mathcal{Z} \to [0, \infty]$, for sets
 $\mathcal{C}$ and $\mathcal{Z}$, and let $\Theta(g)(Z) := \sum_{C \in
@@ -2398,18 +2382,13 @@ $C = c(Z_0)$ for some $Z_0$, and $M(C, Z) = v(c(Z)) \, M(c(Z), Z) = 0$ for
 $Z \ne Z_0$. So $M(C, Z) \ne 0$ exactly when $C = c(Z)$.
 \end{proof}
 
-\begin{theorem}[No exponential without splitting]\label{thm:no-adjoint}
-\leavevmode
-\begin{enumerate}
-\item The inclusion of $\mathbf{K}$ in $\Prog$ has no right adjoint.
-\item Neither $\Prog$ nor $\mathrm{Kar}(\Prog)$ has a linear exponential
-  comonad $!$ with $!I \iso I$.
-\end{enumerate}
+\begin{theorem}[No right adjoint without splitting]\label{thm:no-adjoint}
+The inclusion of $\mathbf{K}$ in $\Prog$ has no right adjoint.
 \end{theorem}
 % status: by hand, proof in the paper
 
 \begin{proof}
-(1) Suppose that it has one. Its counit at $I$ is a test $d$ of an interface
+Suppose that it has one. Its counit at $I$ is a test $d$ of an interface
 $D$, with signs $\sigma$, such that for every interface $X$ the map
 $\Theta_X(h) := d \circ h$ is a bijection from $\mathbf{K}(X, D)$ onto
 $\Prog(X, I)$. For a morphism $G$, $G \circ 0$ is the sum of the clauses of
@@ -2472,20 +2451,9 @@ a variable, and $C_2 := [a^{\sigma(a)}(s_0)]$, where $s_0$ is $s$ with
 $\nil$ in place of each variable, are different, and both have with $E$ a
 solvable link with residual $[\,]$. So $M(C_1, [\,]) \ne 0 \ne M(C_2,
 [\,])$, against Lemma~\ref{lem:bijective-matrices}.
-
-(2) Let $!$ be one, on $\Prog$ or on $\mathrm{Kar}(\Prog)$, and $\varphi
-\colon !I \to I$ an isomorphism. Scalars compose by addition, with
-$\mathrm{id}_I = 0$ (Theorem~\ref{thm:prog} and Lemma~\ref{lem:karoubi}). The
-scalars $\mathrm{der}_I \circ \varphi^{-1}$ and $\varphi \circ m_I$ add up
-to $\mathrm{der}_I \circ m_I = 0$; weights are nonnegative, so both are
-$0$, and $\mathrm{der}_I = \varphi$. In the same way $\mathrm{weak}_I =
-\varphi$. For a scalar $s$, naturality of $\mathrm{weak}$ and of
-$\mathrm{der}$ gives $\varphi \circ {!s} = \varphi$ and $\varphi \circ {!s}
-= s \circ \varphi$. So $s = 0$ for every scalar $s$, which fails for $s =
-[\,]$.
 \end{proof}
 
-The proof of~(1) uses infinite weights and infinitely many clauses, through
+The proof uses infinite weights and infinitely many clauses, through
 $h_\infty$ and $f$, and one closed term. Splitting idempotents changes the
 picture. In what follows, $Y = \{y_1, \dots, y_k\}$ is an interface, with
 its symbols in a fixed order and the signs $\sigma_i := \sigma_Y(y_i)$, and
@@ -2584,6 +2552,26 @@ decoded by $d_Y$ to $f \circ g$, by~(3) and~(1). By~(3), it is
 $\mathrm{pk}_Y(f \circ g)$.
 \end{proof}
 
+We use Benton's definition of a linear category \cite[Def.~10]{Benton1994},
+on a symmetric monoidal closed category, as $\Prog$ and
+$\mathrm{Kar}(\Prog)$ are (Theorem~\ref{thm:prog} and
+Lemma~\ref{lem:karoubi}). Following Hyland and Schalk
+\cite[Def.~2]{HylandSchalk2003}, we call the structure that it adds a
+\emph{linear exponential comonad}. It consists of a symmetric
+monoidal comonad $(!, \mathrm{der}, \mathrm{dig}, m)$, that is a counit
+$\mathrm{der}_A \colon !A \to A$, a comultiplication $\mathrm{dig}_A \colon
+!A \to {!!A}$ and a monoidal structure $m_I \colon I \to !I$, $m_{A,A'}
+\colon !A \otimes !A' \to !(A \otimes A')$, and of monoidal natural
+transformations $\mathrm{weak}_A \colon !A \to I$ and $\mathrm{dup}_A
+\colon !A \to !A \otimes !A$. Each $(!A, \mathrm{weak}_A, \mathrm{dup}_A)$
+must be a commutative comonoid, $\mathrm{weak}_A$ and $\mathrm{dup}_A$
+morphisms of coalgebras, and every morphism of coalgebras between free
+coalgebras a morphism of comonoids. We call $\mathrm{dup}$
+\emph{duplication}, since contraction here means contraction along a
+matching. As $\mathrm{der}$ and $\mathrm{weak}$ are monoidal,
+$\mathrm{der}_I \circ m_I = \mathrm{id}_I$ and $\mathrm{weak}_I \circ m_I =
+\mathrm{id}_I$.
+
 \begin{theorem}[An exponential after splitting]\label{thm:exponential}
 \leavevmode
 \begin{enumerate}
@@ -2626,8 +2614,8 @@ $\mathrm{der}_{(Y, e)} \circ h = f$: by Lemma~\ref{lem:packing}(4)
 and~(1), $r_e \circ h = \mathrm{pk}_Y(e \circ f) = h$ and $h \circ q =
 \mathrm{pk}_Y(f \circ q) = h$, and $e \circ d_Y \circ h = e \circ f = f$.
 It is the only one: if $e \circ d_Y \circ h' = f$ for a morphism $h'
-\colon (X, q) \to (B, r_e)$, then $h' = r_e \circ h' = \mathrm{pk}_Y(e
-\circ d_Y \circ h') = \mathrm{pk}_Y(f)$. So $\mathrm{der}$ is the counit of
+\colon (X, q) \to (B, r_e)$ of $\mathrm{Kar}(\mathbf{K})$, then $h' = r_e
+\circ h' = \mathrm{pk}_Y(e \circ d_Y \circ h') = \mathrm{pk}_Y(f)$. So $\mathrm{der}$ is the counit of
 an adjunction $J \dashv N$, which sends $f$ to $\mathrm{pk}_Y(f)$. Then
 $N(g)$ and $\eta_{(X, q)}$ are the images under it of $g \circ
 \mathrm{der}_{(Y, e)} = g \circ d_Y$ and of $\mathrm{id}_{J(X, q)} = q$.
@@ -2670,10 +2658,55 @@ hides nothing. Composing with $m_I = 0$ keeps the clauses without literals
 on the source, which are those of $\mathrm{pk}_Y(u)$.
 \end{proof}
 
-By Theorem~\ref{thm:no-adjoint}(2), $!(I, 0) = (B, p_\emptyset)$, with
-$p_\emptyset = [\sy b^-(\nil), \sy b'^{\,+}(\nil)]$, is not isomorphic to
-$(I, 0)$. The exponential lifts to types; the points of $!A$ are generated
-by the packings of the points of $A$.
+At the unit, $!(I, 0) = (B, p_\emptyset)$, with $p_\emptyset = [\sy
+b^-(\nil), \sy b'^{\,+}(\nil)]$.
+
+\begin{proposition}[No exponential with $!I \iso I$]\label{prop:unit-exponential}
+\leavevmode
+\begin{enumerate}
+\item Neither $\Prog$ nor $\mathrm{Kar}(\Prog)$ has a linear exponential
+  comonad $!$ with $!I \iso I$.
+\item The idempotent $p_\emptyset$ does not split in $\Prog$. So $(B,
+  p_\emptyset)$ is isomorphic to no object of $\Prog$, and the comonad of
+  Theorem~\ref{thm:exponential} does not restrict to $\Prog$.
+\end{enumerate}
+\end{proposition}
+% status: by hand, proof in the paper
+
+\begin{proof}
+(1) Let $!$ be one, on $\Prog$ or on $\mathrm{Kar}(\Prog)$, and $\varphi
+\colon !I \to I$ an isomorphism. Scalars compose by addition, with
+$\mathrm{id}_I = 0$ (Theorem~\ref{thm:prog} and Lemma~\ref{lem:karoubi}). The
+scalars $\mathrm{der}_I \circ \varphi^{-1}$ and $\varphi \circ m_I$ add up
+to $\mathrm{der}_I \circ m_I = 0$; weights are nonnegative, so both are
+$0$, and $\mathrm{der}_I = \varphi$. In the same way $\mathrm{weak}_I =
+\varphi$. For a scalar $s$, naturality of $\mathrm{weak}$ and of
+$\mathrm{der}$ gives $\varphi \circ {!s} = \varphi$ and $\varphi \circ {!s}
+= s \circ \varphi$. So $s = 0$ for every scalar $s$, which fails for $s =
+[\,]$.
+
+(2) Suppose that $f \colon B \to Z$ and $g \colon Z \to B$ in $\Prog$ have
+$g \circ f = p_\emptyset$ and $f \circ g = \mathrm{id}_Z$. If $Z$ is
+empty, nothing is hidden and $g \circ f = f + g$, whose clauses have
+literals on $\sy b$ only or on $\sy b'$ only, unlike the clause of
+$p_\emptyset$. Otherwise $p_\emptyset \circ g = g \circ f \circ g = g$
+and $f \circ p_\emptyset = f$. The literals on $\sy b'$ of $p_\emptyset
+\circ g$ are those of instances of $p_\emptyset$, so every literal on $\sy
+b'$ of $g$ is $\sy b'^{\,+}(\nil)$; likewise every literal on $\sy b$ of
+$f$ is $\sy b^-(\nil)$. So the links of $f \circ g$ equate $\nil$ with
+$\nil$ and bind no variable. Its literals on $Z$ come from instances of
+$g$ and those on $Z'$ from instances of $f$, which share no variable, so
+none of its clauses has a variable on both $Z$ and $Z'$; but the wires of
+$\mathrm{id}_Z$ have one. An isomorphism between $(B, p_\emptyset)$ and
+$Z$ in $\mathrm{Kar}(\Prog)$ would be such a pair. And $(I, 0)$ is an
+object of $\Prog$ with $!(I, 0) = (B, p_\emptyset)$.
+\end{proof}
+
+Whether $\Prog$ has a linear exponential comonad is open:
+Proposition~\ref{prop:unit-exponential}(1) excludes only those with $!I
+\iso I$, and the one of Theorem~\ref{thm:exponential} lives on
+$\mathrm{Kar}(\Prog)$. The exponential lifts to types; the points of $!A$
+are generated by the packings of the points of $A$.
 
 \begin{theorem}[Exponential types]\label{thm:exponential-types}
 Let $\mathcal{F}$ be a focus. For a type $A = (P, U, X)$ of
@@ -2689,8 +2722,9 @@ forgetful functor to $\mathrm{Kar}(\Prog)$ preserves it. So
 $\Tight_{\mathcal{F}}(\mathrm{Kar}(\Prog))$ is a $*$-autonomous category
 with a linear exponential comonad.
 \end{theorem}
-% status: by hand, proof in the paper; it is the case of Hyland and
-% Schalk's Prop. 5.13 for focussed orthogonalities
+% status: by hand, proof in the paper; it is Hyland and Schalk's Prop. 5.13
+% for focussed orthogonalities, with their monoidal condition on kappa read
+% as a unit condition (the paragraph after the proof)
 
 \begin{proof}
 By Lemma~\ref{lem:packing}(4) and~(1), $r_e \circ \mathrm{pk}_R(u) =
@@ -2733,15 +2767,20 @@ $\mathrm{Kar}(\Prog)$, hence a morphism of comonoids.
 
 The generators $\mathrm{pk}_R(u) = {!u} \circ m_I$ play the part of Hyland
 and Schalk's linear distribution $\kappa_R(u)$ \cite[\S4.2]{HylandSchalk2003},
-and Theorem~\ref{thm:exponential-types} is the case of their Proposition~5.13
-for
+and Theorem~\ref{thm:exponential-types} is their Proposition~5.13 for
 focussed orthogonalities, under which every map is positive (their remark
-after Definition~9). We do not apply their proposition as it stands: their
+after Definition~9), with one of their conditions read as follows. Their
 condition that $\kappa$ be monoidal is drawn as $\kappa_I(s) = m_I \circ s$
-for every scalar $s$, and with their condition $\mathrm{weak}_I \circ
-\kappa_I(s) = \mathrm{id}_I$ it would give $s = \mathrm{weak}_I \circ m_I
-\circ s = \mathrm{id}_I$ for every scalar $s$. The proof above uses only
-$\kappa_I(\mathrm{id}_I) = m_I$.
+for every scalar $s$. With their condition $\mathrm{weak}_I \circ
+\kappa_I(s) = \mathrm{id}_I$, it would give $s = \mathrm{weak}_I \circ m_I
+\circ s = \mathrm{id}_I$ for every scalar $s$. That fails here, and
+already for relations, to which their Examples~5.15(2) apply the
+proposition: the empty relation is a scalar other than $\mathrm{id}_I$. So
+we read it as the unit condition of a monoidal transformation,
+$\kappa_I(\mathrm{id}_I) = m_I$, which holds here (take $u =
+\mathrm{id}_I$ in Theorem~\ref{thm:exponential}(2)) and is all that the
+proof above uses. We proved the theorem directly rather than check their
+proof under this reading.
 
 \begin{remark}[Symmetrisers]\label{rem:symmetrisers}
 On the codes of shape $n$, $p_Y$ averages over the permutations of the
@@ -2782,8 +2821,14 @@ Section~6 in the third item, which the first paper proves
   (Proposition~\ref{prop:no-products}); splitting them gives a linear
   exponential comonad, which lifts to the types for every focus
   (Theorems~\ref{thm:exponential} and~\ref{thm:exponential-types}). The
-  additives, and Girard's exponential by addresses
-  \cite[\S1.1]{Girard2016TS2}, are open.
+  comonad lives on $\mathrm{Kar}(\Prog)$: $!I$ is isomorphic to no
+  interface, so the exponential of the unit type is isomorphic to no type
+  over $\Prog$ (Proposition~\ref{prop:unit-exponential}). The following
+  are open: whether $\Prog$ itself has a linear exponential comonad;
+  whether types characterise the proofs of multiplicative exponential
+  linear logic, as slack types do those of multiplicative linear logic; the
+  additives; and Girard's exponential by addresses
+  \cite[\S1.1]{Girard2016TS2}.
 \item \emph{Finite tests}: whether such a type is $T^\circ$ for a finite set
   $T$ of tests. This is the conjunction of $T^\circ \subseteq B$, passing
   the tests suffices, and $T \subseteq B^\circ$, which says $B \subseteq
