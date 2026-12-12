@@ -312,9 +312,8 @@ vertices, encoded as in Corollary~\ref{cor:goi-projects}, the two encodings
 are a point and a test of the interface of the cut, and their orthogonality
 is $\perp_{\mathcal{F}_{\mathrm{GoI}}}$. The test $\perp^{R}$ is not of
 this form: it compares $x \circ u$ with the roots of $u + x$, which depend
-on $u$ and $x$ and not only on $x \circ u$. For instance
-\cite[note~XII]{Notes658}, let $s$ be a closed term and $x := [\sy a^-(s)]$,
-a test of the interface $\{\sy a\}$ with the sign $+$. The points $u :=
+on $u$ and $x$ and not only on $x \circ u$. For instance, let $s$ be a
+closed term and $x := [\sy a^-(s)]$, a test of the interface $\{\sy a\}$ with the sign $+$. The points $u :=
 [\sy a^+(y), \sy r(y)]$ and $u' := [\sy a^+(s), \sy r(s)]$, whose second
 items are plain terms, give the same scalar, $x \circ u = x \circ u' =
 [\sy r(s)]$, from one link. The roots of $u' + x$ are $[\sy r(s)]$, but
@@ -579,10 +578,7 @@ Do types characterise the proofs of multiplicative linear logic? For the
 three foci of Definition~\ref{def:focus}, the types of
 Theorem~\ref{thm:types} do not (Proposition~\ref{prop:tight-proofs}), but
 the types of another construction of Hyland and Schalk, \emph{slack}
-orthogonality, do (Theorem~\ref{thm:slack-proofs}). Both results were found
-in the notes on issue~658 of the repository \cite[notes~XXVII, XXVIII and
-XXXIII to XXXV]{Notes658}. We prove them here, the second with fewer
-assumptions.
+orthogonality, do (Theorem~\ref{thm:slack-proofs}).
 
 In this subsection a \emph{formula} is built from atoms $X, Y, \dots$ and
 their duals $X^\perp, Y^\perp, \dots$ with $\otimes$ and $\parr$, without
@@ -665,8 +661,111 @@ for the same reason. In both cases every programme on the interface is a map
 $D \to D$.
 \end{proof}
 
-In~(2) the closure of the points of a tensor product under biorthogonality
-adds so many points that no test is left. Slack types are not closed.
+Proposition~\ref{prop:tight-proofs} extends to many other foci; parts~(1)
+and~(3) below extend its two parts.
+
+\begin{proposition}[Other foci]\label{prop:other-foci}
+Let $\mathcal{F}$ be a focus. With the types of Theorem~\ref{thm:types}, a
+uniform point need not be the programme of a proof net in each of the
+following cases.
+\begin{enumerate}
+\item Some scalar $c \ne 0$ has $c + \mathcal{F} \subseteq \mathcal{F}$.
+  Then $P + c$ is a uniform point of a formula whenever $P$ is one; for
+  instance, the wire of $X^\perp \parr X$ plus $c$.
+\item $\mathcal{F}$ is closed under lowering coefficients: $s' \in
+  \mathcal{F}$ whenever $s \in \mathcal{F}$ and $s'(C) \le s(C)$ for every
+  configuration $C$, as for $\mathcal{F}_{\mathrm{fin}}$ and $\{0\}$. Then
+  $0$ is a uniform point of every formula that has one, for instance of
+  $X^\perp \parr X$.
+\item $\mathcal{F}$ has a scalar other than $0$, and $M_C := \sup_{s \in
+  \mathcal{F}} s(C)$ is finite for each configuration $C$ without literals.
+  Then every programme on the interface of $D^\perp \parr D$ is a uniform
+  point, with $D$ as in Proposition~\ref{prop:tight-proofs}(2).
+\end{enumerate}
+\end{proposition}
+% status: by hand, proof in the paper
+
+\begin{proof}
+Two facts from the proof of Proposition~\ref{prop:tight-proofs} serve
+throughout. Hiding keeps the clauses without literals, with their weights,
+so the coefficient of such a clause $C$ in $g \circ f$ is at least $f(C) +
+g(C)$. And a programme that lies on an interface has one sign on each
+symbol, so none of its literals can be linked: a test $x$ meets a scalar $c$
+in $c + x_0$, where $x_0$ is the sum of the clauses of $x$ without literals.
+The wire of $X^\perp \parr X$ is $\mathrm{id}_{\{\sy a\}}$, relabelled, a
+map $A \to A$ for every type $A$ on $\{\sy a\}$; so it is a uniform point,
+and the programme of the only proof net of $X^\perp \parr X$.
+
+(1) Let $P$ be a point of a type $(R, V, Y)$. For $y \in Y$,
+Lemma~\ref{lem:at-one}(2) gives $y \circ (P + c) = y \circ P + c$, since $c$
+has no literal, and $y \circ P + c \in c + \mathcal{F} \subseteq
+\mathcal{F}$. So $P + c \in Y^\circ = V$. The wire plus $c$ is not the wire.
+
+(2) Let $(R, U, X)$ be a type with a point $u$. For $x \in X$, the
+coefficients of $x \circ 0 = x_0$ are at most those of $x \circ u$, by the
+first fact, and $x \circ u \in \mathcal{F}$; so $x \circ 0 \in \mathcal{F}$.
+Hence $0 \in X^\circ = U$: $0$ is a point of every type that has one. And
+$0$ is not the wire.
+
+(3) We follow the proof of Proposition~\ref{prop:tight-proofs}(2), which
+uses $\mathcal{F} \subseteq \mathcal{F}_1$ in three places. First, let $A$
+be a type with a point $u$ and a test $x$, and $f$ a map $A \to A$. For a
+configuration $C$ without literals, the coefficient of $C$ in $x \circ f^n
+\circ u$ is at least $n f(C)$, by the first fact, and at most $M_C$, since
+$f^n \circ u \in U$; so $f(C) = 0$. The tests of $A \otimes A^\perp$ are the
+maps $A \to A$, up to relabelling, and by the second fact such a test $f$
+meets $c \in \mathcal{F}$ in $c + f_0 = c$. So every scalar of $\mathcal{F}$
+is a point of $A \otimes A^\perp$.
+
+Second, let $A$ and $B$ interpret $X$ and $Y$, and suppose that both have a
+point and a test. As $\mathcal{F}$ has a scalar other than $0$, some
+configuration $C$ without literals has $0 < M_C < \infty$, and some $c \in
+\mathcal{F}$ has $c(C) > M_C / 2$. By the first step, applied to $A$ and to
+$B$, $c + c$ is a point of $D$; every test $t$ of $D$ meets it in $c + c +
+t_0$, whose coefficient of $C$ exceeds $M_C$. So $D$ has no test.
+
+Third, otherwise $A \otimes A^\perp$, say, has a factor without points, so
+every programme on its dual interface is a test, $\infty \cdot [\,]$ among
+them. By Lemma~\ref{lem:at-one}(2), this test meets every programme in a
+scalar whose coefficient of $[\,]$ is $\infty > M_{[\,]}$. So $A \otimes
+A^\perp$ has no point, and neither has $D$, for the same reason. In both
+cases every programme on the interface of $D^\perp \parr D$ is a map $D \to
+D$.
+\end{proof}
+
+\begin{corollary}[Intervals and finitely many
+coefficients]\label{cor:intervals}
+A uniform point need not be the programme of a proof net when the focus is
+$\{s : \aug(s) \in P\}$ for an interval $P \subseteq [0, \infty]$, or when
+whether a scalar $s$ lies in the focus depends only on its coefficients
+$s(C)$ for $C$ in a finite set $K$.
+\end{corollary}
+% status: by hand, proof in the paper
+
+\begin{proof}
+In the second case, since $K$ is finite, one of the configurations
+$[\nil]$, $[\nil, \nil]$, \dots, which have no literals, is not in $K$;
+adding it keeps the focus, and Proposition~\ref{prop:other-foci}(1) applies.
+In the first case, let $\mathcal{F}$ be the focus, and recall that $\aug(s
++ s') = \aug(s) + \aug(s')$, and that $\aug(s) = 0$ only for $s = 0$. If $P
+\subseteq \{0\}$, then $\mathcal{F} \subseteq \{0\}$, and part~(2) applies.
+If $P$ has an element $p > 0$ and an upper bound $M < \infty$, then $p \,
+[\,] \in \mathcal{F}$, and $s(C) \le \aug(s) \le M$ for $s \in
+\mathcal{F}$; part~(3) applies. If $\infty \in P$, adding $\infty \cdot
+[\,]$ keeps $\mathcal{F}$. Otherwise $P$ is an interval of real numbers
+without an upper bound, so it contains every real number above any of its
+elements, and adding $[\,]$ keeps $\mathcal{F}$. In these two cases
+part~(1) applies.
+\end{proof}
+
+The three foci of Definition~\ref{def:focus} are among these:
+$\mathcal{F}_{\mathrm{fin}}$ and $\mathcal{F}_1$ come from the intervals $[0,
+\infty[$ and $\{1\}$, and $\mathcal{F}_{\mathrm{GoI}}$ depends only on the
+coefficient of $[\,]$.
+
+In Proposition~\ref{prop:tight-proofs}(2) and in
+Proposition~\ref{prop:other-foci}(3), the closure of the points of a tensor
+product under biorthogonality adds so many points that no test is left. Slack types are not closed.
 
 \begin{definition}[Slack types]\label{def:slack}
 Let $\mathcal{F}$ be a focus. A \emph{slack type} $A = (R, U, T)$ consists
@@ -889,8 +988,14 @@ says it is, and nothing is generated by tests. So they are not the
 behaviours of Girard and of Eng and Seiller, which are closed under
 biorthogonality. The focus hardly matters: it may contain every scalar,
 which gives the double glueing of Hyland and Tan \cite{Tan1997}. For types,
-whether some other focus characterises the proofs is open; notes~XXVIII
-to~XXXII rule out many \cite{Notes658}. For $\mathcal{F}_1$, types
+Proposition~\ref{prop:other-foci} and Corollary~\ref{cor:intervals} rule out every focus kept by adding a scalar
+$c \ne 0$, every focus closed under lowering coefficients, and every focus
+on which each coefficient $s(C)$ is bounded. Whether some other focus
+characterises the proofs is open. The set of the scalars whose augmentation
+is a power of $2$ is none of these: it contains $2^k \, [\,]$ for every $k$
+but not $3 \, [\,]$, and no scalar $c \ne 0$ keeps it, since $\infty$ is not
+a power of $2$, and $2^k < 2^k + \aug(c) < 2^{k + 1}$ when $0 < \aug(c) <
+2^k$. For $\mathcal{F}_1$, types
 characterise them for one family of sequents: under the assumptions of
 Remark~\ref{rem:types-scope},
 the uniform points of $X_1^\perp, \dots, X_n^\perp, Y_1 \otimes \dots
@@ -936,7 +1041,8 @@ one in~(e). So a programme that is a point of the formula in these
 interpretations is the programme of a proof net. Binary codes bring the
 number down to $8 + \lceil \log_2 k \rceil$: number the atoms from $0$ to
 $k - 1$, and for each binary digit give $c_1$ to the atoms whose number has
-the digit $1$ there, and $c_0$ to the others \cite[note~XXXVI]{Notes658}.
+the digit $1$ there, and $c_0$ to the others. Two different atoms differ
+at some digit, which is all that the second item of~(d) uses.
 
 For the focus $\{[\,]\}$, the points of each slack type used by these
 interpretations are closed under biorthogonality, and so are its tests,

@@ -199,20 +199,11 @@ Theorem~\ref{thm:types} also rests on Hyland and Schalk's tight
 construction \cite{HylandSchalk2003}, and Theorem~\ref{thm:slack-proofs}
 on their slack construction \cite[Props~4.17 and~5.3]{HylandSchalk2003}
 and on Danos and Regnier's theorem that proof nets come from proofs
-\cite{DanosRegnier1989}. Proposition~\ref{prop:tight-proofs} and
-Theorem~\ref{thm:slack-proofs} were found in notes on issue~658 of the
-repository \cite{Notes658}; we prove them here, the theorem with fewer
-assumptions. Remarks~\ref{rem:values}, \ref{rem:slack}
-and~\ref{rem:types-scope} also report results of these notes
-\cite{Notes658, Note658ES61}, which we have checked but do not reproduce.
-Only the staged unification fact
+\cite{DanosRegnier1989}. Only the staged unification fact
 (Fact~\ref{fact:staged}) is proved in Lean, in the library that accompanies
 the first paper \cite{TSRepo}; the other proofs are by hand. A reference
 implementation in Python computes both sides of the main identities on
-examples and on random programmes (Appendix~\ref{app:checks}), and our
-check of the notes tests the steps of the proof of
-Theorem~\ref{thm:slack-proofs} on formulas with up to four leaves
-\cite{Notes658}.
+examples and on random programmes (Appendix~\ref{app:checks}).
 
 Section~\ref{sec:configurations} introduces configurations and contraction
 along a matching, and Section~\ref{sec:algebra} the algebra.
