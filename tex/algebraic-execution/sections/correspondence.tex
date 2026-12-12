@@ -90,15 +90,15 @@ Let $X$ be a programme, $B$ a set of symbols and $O$ a set of obligations.
     \deg \Gamma := \sum_{v \in V_\Gamma} n_{j(v)}, \qquad
     w(\Gamma) := \prod_{v \in V_\Gamma} w_{j(v)}.
   \]
-\item An \emph{isomorphism} $(\varphi, g) \colon \Gamma \to \Gamma'$ is a
-  bijection $\varphi \colon V_\Gamma \to V_{\Gamma'}$ that keeps indices,
+\item An \emph{isomorphism} $(\alpha, g) \colon \Gamma \to \Gamma'$ is a
+  bijection $\alpha \colon V_\Gamma \to V_{\Gamma'}$ that keeps indices,
   with an element $g_v \in G_{j(v)}$ for each $v \in V_\Gamma$, such that
-  the \emph{occurrence map} $(v, p) \mapsto (\varphi(v), g_v \cdot p)$
+  the \emph{occurrence map} $(v, p) \mapsto (\alpha(v), g_v \cdot p)$
   carries the links of $\Gamma$ onto those of $\Gamma'$. Isomorphisms
   compose by
   \[
-    (\varphi', g') \, (\varphi, g) := \bigl(\varphi' \varphi,
-    (g'_{\varphi(v)} \, g_v)_{v \in V_\Gamma}\bigr),
+    (\alpha', g') \, (\alpha, g) := \bigl(\alpha' \alpha,
+    (g'_{\alpha(v)} \, g_v)_{v \in V_\Gamma}\bigr),
   \]
   and the \emph{automorphisms} of $\Gamma$ form a finite group $\Aut\Gamma$.
 \item The \emph{interaction groupoid} $\Igr_{B,O}(X)$ has the accepted
@@ -112,7 +112,7 @@ keeps indices and carries links onto links, positions included. Disconnected
 interactions, and the empty one, appear only in the proofs.
 
 \begin{lemma}[Isomorphisms keep residuals]\label{lem:residual-functor}
-Let $(\varphi, g) \colon \Gamma \to \Gamma'$ be an isomorphism of
+Let $(\alpha, g) \colon \Gamma \to \Gamma'$ be an isomorphism of
 interactions over $X$ on $B$. Then $\Gamma$ and $\Gamma'$ have the same
 degree and weight; one is connected, solvable, or complete relative to $O$,
 exactly when the other is; and when they are solvable, the occurrence map,
@@ -126,10 +126,10 @@ renaming of all the values, and the label is the label under a renaming.
 Indices are kept, so degrees and weights are. For each instance $v$, the
 element $g_v$ acts on $L_{j(v)}$ by a symmetry $s_v$, with a renaming
 $\rho_v$ of its values. Since the instances of $\Gamma$ have their variables
-apart, the renamings $x_v \mapsto (\rho_v(x))_{\varphi(v)}$ for all $v$
+apart, the renamings $x_v \mapsto (\rho_v(x))_{\alpha(v)}$ for all $v$
 together define one renaming $\rho$ of the variables of the values of
 $L_\Gamma$ onto those of $L_{\Gamma'}$, and the value of $\Gamma'$ at
-$(\varphi(v), s_v(p))$ is $\rho$ applied to the value of $\Gamma$ at
+$(\alpha(v), s_v(p))$ is $\rho$ applied to the value of $\Gamma$ at
 $(v, p)$; the label is the label of $L_{j(v)}$ at $p$, renamed. The occurrence
 map is a bijection, carries links onto links, and keeps labels up to
 renaming, so it keeps connectedness, admissibility, and the set of required

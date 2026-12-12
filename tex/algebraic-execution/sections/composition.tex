@@ -309,12 +309,13 @@ Fix $R$, and let $S, T \in z\series{\Lam}$.
   \[
     (S + T)_{A \cup B} = S_A + T_B.
   \]
+\item Under closure, (1) and (2) hold for $S, T \in z\series{\Alg}$, with
+  ``no literal on'' in place of ``no occurrence on''.
 \end{enumerate}
 \end{corollary}
-% status: partly Lean: under closure on the unlabelled algebra,
-% Contraction.hide_empty, Contraction.hide_add_of_isFreeSeries (1) and
-% Contraction.hide_union_add (2), at main 5614c167; by hand: the labelled
-% form for every requirement set, proof in the paper
+% status: partly Lean: (3), Contraction.hide_empty,
+% Contraction.hide_add_of_isFreeSeries and Contraction.hide_union_add, at main
+% 5614c167; by hand: (1) and (2), proof in the paper
 
 \begin{proof}
 (1) $\D_\emptyset = 0$, and $\cp_{\emptyset,R}$ is the identity, since no
@@ -325,7 +326,9 @@ B}[L]$ has no edge, and $L$ is in the covering regime for $A \cap B$. By
 Corollary~\ref{cor:series-laws}(1), $(S + T)_{A \cup B} = (S_A + T)_B$. The
 labels of $S_A$ are labels of $S$, so $S_A$ has no occurrence on $B$, and
 the module law gives $(T + S_A)_B = T_B + S_A$. The sets $A$ and $B$ need not
-be disjoint.
+be disjoint. (3) Apply (1) and (2) to $\iota S$ and $\iota T$, which have no
+occurrence where $S$ and $T$ have no literal, and map back by $\Forget$, by
+Corollary~\ref{cor:closure-forgets}.
 \end{proof}
 
 Under closure on $\Alg$ these are the familiar laws.
@@ -837,20 +840,20 @@ the two new links. Repeating gives accepted interactions of degree
 $2^m \deg \Gamma$ for every $m$, and $\deg \Gamma \ge 1$. Isomorphisms keep
 degrees, so these lie in infinitely many classes.
 
-(2) Let $\varphi$ be an automorphism; with trivial groups, it maps each
-occurrence $(v, p)$ to $(\varphi(v), p)$. It is an automorphism of the link
+(2) Let $\alpha$ be an automorphism; with trivial groups, it maps each
+occurrence $(v, p)$ to $(\alpha(v), p)$. It is an automorphism of the link
 graph, so it fixes the centre of the tree, which is a vertex or an edge:
 removing all the leaves of a finite tree repeatedly ends with one vertex or
-one edge, and automorphisms map leaves to leaves. Suppose that $\varphi$
+one edge, and automorphisms map leaves to leaves. Suppose that $\alpha$
 exchanges the two ends $u \ne u'$ of a link $\{(u, p), (u', p')\}$, the only
 link between them. Its image $\{(u', p), (u, p')\}$ is a link between the
-same instances, so it is the same link, and $p = p'$. Since $\varphi$ keeps
+same instances, so it is the same link, and $p = p'$. Since $\alpha$ keeps
 indices, $u$ and $u'$ carry the same list, so the link joins two items with
 the same label, which have the same sign. A link joins labels of opposite
-signs, so this is impossible. So $\varphi$ fixes an instance $u$. For each
-link $\{(u, p), (v, q)\}$ at $u$, its image $\{(u, p), (\varphi(v), q)\}$ is a
+signs, so this is impossible. So $\alpha$ fixes an instance $u$. For each
+link $\{(u, p), (v, q)\}$ at $u$, its image $\{(u, p), (\alpha(v), q)\}$ is a
 link at the occurrence $(u, p)$, which lies in only one link; so
-$\varphi(v) = v$. The link graph is connected, so $\varphi$ fixes every
+$\alpha(v) = v$. The link graph is connected, so $\alpha$ fixes every
 instance, and it is the identity.
 \end{proof}
 
@@ -954,7 +957,7 @@ executed under closure on $\{\sy b, \sy e\}$, first on $\sy b$ and then on
 $\sy e$.
 
 \begin{example}[Executing twice]\label{ex:witness}
-By Example~\ref{ex:cycle} and Corollary~\ref{cor:independent},
+By Example~\ref{ex:cycle} and Corollary~\ref{cor:independent}(3),
 \[
   S_{\sy b} = -\log\bigl(1 - w z \, [\sy e^+]\bigr)
     + w_{\sy a} z \, [\sy e^-, \sy a] + w_{\sy d} z \, [\sy e^-, \sy d].

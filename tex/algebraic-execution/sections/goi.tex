@@ -2,6 +2,27 @@
 \section{Gaussian integration and the geometry of interaction}\label{sec:goi}
 % ===========================================================================
 
+This section works under closure on the unlabelled algebra $\Alg$, where
+$\E_A = \cp_A e^{\D_A}$ and $S_A = \log \E_A[e^S]$
+(Definition~\ref{def:execution}). A series $S$ of $\Alg$ is executed as its
+closure programme (Section~\ref{sec:correspondence}): one index for each
+clause $(n, K)$ of $S$, with a representative of $K$ labelled by itself, the
+degree $n$ and the weight $s_{n, K}$. By Theorem~\ref{thm:correspondence}
+and Corollary~\ref{cor:closure-forgets}, $S_A$ is the sum of
+$w(\Gamma) \, z^{\deg \Gamma} \res(\Gamma) / \lvert\Aut\Gamma\rvert$ over the
+classes of the accepted interactions of this programme on $A$, with the
+residuals read on values. Accepted means connected, solvable and complete,
+and under closure complete means that every literal on $A$ is linked.
+
+In the ground case the expectation is a Gaussian integral
+(Section~\ref{sec:goi-wick}). On configurations with two literals, execution
+computes determinants and the execution formula of the geometry of
+interaction (Section~\ref{sec:goi-det}), and Seiller's interaction graphs
+encode into series whose execution is his execution of graphs
+(Section~\ref{sec:goi-ig}). The physics is a reading of the algebra and stays
+subordinate to it: the dictionary at the end of
+Section~\ref{sec:goi-wick} says which identifications are theorems here.
+
 % ---------------------------------------------------------------------------
 \subsection{Ground configurations: Wick's theorem}\label{sec:goi-wick}
 % ---------------------------------------------------------------------------
@@ -45,13 +66,13 @@ independent indeterminates.
 (1) An item without variables is a component on its own
 (Definition~\ref{def:components}), so the connected ground configurations
 are the $[e]$; apply Proposition~\ref{prop:polynomial}. (2) A pair on $A$ of
-a ground configuration $C$ joins $f^+(t)$ to $f^-(t')$ with $f \in A$, and
+a ground configuration $K$ joins $f^+(t)$ to $f^-(t')$ with $f \in A$, and
 its equation $t \eqd t'$ is solvable exactly when $t = t'$, with the identity
-as principal unifier. So if $C$ has $a_\lambda$ occurrences of
+as principal unifier. So if $K$ has $a_\lambda$ occurrences of
 $\lambda^+$ and $b_\lambda$ of $\lambda^-$, it has $a_\lambda b_\lambda$
 solvable pairs at each location $\lambda$ on $A$, and each removes one
-$\lambda^+$ and one $\lambda^-$: this is $\partial^2 C / \partial\phi_\lambda
-\partial\bar\phi_\lambda$. And $C$ is $A$-free exactly when no
+$\lambda^+$ and one $\lambda^-$: this is $\partial^2 K / \partial\phi_\lambda
+\partial\bar\phi_\lambda$. And $K$ is free of $A$ exactly when no
 $\phi_\lambda$ or $\bar\phi_\lambda$ with $\lambda$ on $A$ divides it.
 \end{proof}
 
@@ -63,12 +84,12 @@ On $\series{\Alg_\gr}$, the expectation is the formal Gaussian expectation
     \Bigr) F\Bigr)
     \Big|_{\phi_\lambda = \bar\phi_\lambda = 0 \ (\lambda \text{ on } A)}.
 \]
-For a finite set $U$ of locations on $A$ and an $A$-free ground
-configuration $D$,
+For a finite set $U$ of locations on $A$ and a ground configuration $K$
+free of $A$,
 \[
-  \E_A\Bigl[D \prod_{\lambda \in U} \phi_\lambda^{a_\lambda}
+  \E_A\Bigl[K \prod_{\lambda \in U} \phi_\lambda^{a_\lambda}
     \bar\phi_\lambda^{b_\lambda}\Bigr]
-  = D \prod_{\lambda \in U} \delta_{a_\lambda b_\lambda} \, a_\lambda!.
+  = K \prod_{\lambda \in U} \delta_{a_\lambda b_\lambda} \, a_\lambda!.
 \]
 If $\field \subseteq \mathbb{C}$, then for $F \in \Alg_\gr$ whose locations on
 $A$ lie in $U$, integrating coefficientwise in the other indeterminates,
@@ -87,12 +108,13 @@ d\mathcal{N}_U = 0$.
 \begin{proof}
 The first formula is Definition~\ref{def:execution} with
 Proposition~\ref{prop:goi-ground}(2). By Proposition~\ref{prop:expectation},
-$\E_A[C]$ is the sum of $\ctr{C}{M}$ over the closed solvable matchings $M$
-on $A$; by the proof of Proposition~\ref{prop:goi-ground}, these join, at
-each $\lambda \in U$, the $a_\lambda$ occurrences of $\lambda^+$ bijectively
-to the $b_\lambda$ occurrences of $\lambda^-$, and each leaves the residual
-$D$. There are $\prod_\lambda \delta_{a_\lambda b_\lambda} a_\lambda!$ of
-them. For the integral, by linearity and Fubini's theorem it suffices that
+$\E_A$ of the configuration on the left is the sum of its residuals over the
+closed solvable matchings on $A$; by the proof of
+Proposition~\ref{prop:goi-ground}, these join, at each $\lambda \in U$, the
+$a_\lambda$ occurrences of $\lambda^+$ bijectively to the $b_\lambda$
+occurrences of $\lambda^-$, and each leaves the residual $K$. There are
+$\prod_\lambda \delta_{a_\lambda b_\lambda} a_\lambda!$ of them. For the
+integral, by linearity and Fubini's theorem it suffices that
 $\int_{\mathbb{C}} \phi^a \bar\phi^b \, d\mathcal{N}_1 = \delta_{ab} \, a!$.
 Under $\mathcal{N}_1$, the variable $\lvert\phi\rvert^2$ has the density
 $e^{-r}$ on $[0, \infty[$, and $\phi/\lvert\phi\rvert$ is uniform on the
@@ -102,20 +124,60 @@ unless $a = b$, and then it is $\int_0^\infty r^a e^{-r} \, dr = a!$.
 
 Theorem~\ref{thm:goi-wick} is Wick's theorem \cite{Wick1950} for complex
 pairs; Polyak states it for real Gaussian integrals \cite[Sec.~2.3,
-Thms~2.7 and~2.8]{Polyak2005}. So hiding is the logarithm of a Gaussian
-integral, which physicists call the free energy, and
+Thms~2.7 and~2.8]{Polyak2005}. So execution under closure is the logarithm
+of a Gaussian integral, which physicists call the free energy, and
 Theorem~\ref{thm:correspondence} is its expansion over the connected Feynman
 graphs, each weighted by the inverse order of its group of automorphisms
-\cite[Sec.~2.10, Prop.~2.20]{Polyak2005}: instances are the vertices, pairs
-the propagators and the items of the residual the external legs, and $1 /
-\lvert\Aut\Gamma\rvert$ is the contribution of $\Gamma$ to the cardinality
-of a groupoid \cite{BaezDolan2001}. Staging is Fubini's theorem: for
-disjoint $A$ and $B$, Theorem~\ref{thm:tower}(3) integrates over the
+\cite[Sec.~2.10, Prop.~2.20]{Polyak2005}: instances are the vertices, links
+the propagators and the items of the residual the external legs, and
+$1 / \lvert\Aut\Gamma\rvert$ is the contribution of $\Gamma$ to the
+cardinality of a groupoid \cite{BaezDolan2001}. Staging is Fubini's theorem:
+for disjoint $A$ and $B$, Corollary~\ref{thm:tower}(3) integrates over the
 locations on $A$ and then over those on $B$. With variables a matching no
 longer contributes a product over its pairs, since two solvable pairs can
 form an unsolvable matching (Example~\ref{ex:each-not-both}), and the
 expectation is a Gaussian integral only in the ground case.
-% status: reading
+
+\paragraph{A dictionary.}
+The table lists what corresponds to what. In its first nine rows the
+correspondence is a theorem of this paper for ground configurations under
+closure: Theorem~\ref{thm:goi-wick} identifies the expectation with a
+Gaussian integral, and Theorem~\ref{thm:correspondence} identifies the terms
+of the execution with the weighted connected diagrams. The next three rows
+are readings of the physics literature, which we do not prove; the last two
+have no counterpart.
+
+\begin{center}
+\begin{tabular}{@{}L{0.32\linewidth}L{0.4\linewidth}L{0.2\linewidth}@{}}
+\toprule
+here & physics & status\\
+\midrule
+clause & vertex & theorem\\
+weight of a clause & coupling constant & theorem\\
+occurrence & half-edge & theorem\\
+link & propagator line, a Wick contraction & theorem\\
+accepted interaction & connected Feynman diagram & theorem\\
+residual & external legs & theorem\\
+$1 / \lvert\Aut\Gamma\rvert$ & symmetry factor & theorem\\
+logarithm & sum over connected diagrams & theorem\\
+$\E_A$, ground, under closure & Gaussian integral & theorem\\
+\midrule
+$S_A$ & effective action in Wilson's sense: the fields on $A$ integrated
+  out, up to sign conventions & reading\\
+staging & integrating out in stages & reading\\
+the flow $\Flow_\tau$ & Polchinski's equation & reading for constant
+  coefficients; an analogy beyond\\
+\midrule
+obligations, partial requirement & none & --\\
+substitution by unification & none & --\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent The flow is discussed after Corollary~\ref{cor:recursion}.
+Substitution by unification has no counterpart in Wick's formalism: index
+identification in matrix and tensor models may be a partial one, and
+function symbols go beyond it. We have not pursued this.
 
 % ---------------------------------------------------------------------------
 \subsection{Configurations with two literals: determinants}\label{sec:goi-det}
@@ -125,7 +187,7 @@ expectation is a Gaussian integral only in the ground case.
 The \emph{edge} from a location $\lambda$ to a location $\mu$ is
 $[\lambda^-, \mu^+] = \bar\phi_\lambda \phi_\mu$; its \emph{tail} is the
 occurrence of $\lambda^-$, its \emph{head} that of $\mu^+$, and it is a
-\emph{loop} when $\lambda = \mu$. A \emph{programme of edges} on a finite set
+\emph{loop} when $\lambda = \mu$. A \emph{series of edges} on a finite set
 $U$ of locations, and its blocks for a set of symbols $A$, are
 \begin{leftdisplay}
 &S = \sum_{\lambda, \mu \in U} \Omega_{\lambda\mu} \, [\lambda^-, \mu^+],
@@ -136,7 +198,7 @@ $U$ of locations, and its blocks for a set of symbols $A$, are
     \Omega_{\partial A} & \Omega_{\partial\partial} \end{pmatrix}.
 \end{leftdisplay}
 Rows are tails and columns heads: $\Omega_{\lambda\mu}$ is the weight of the
-edge from $\lambda$ to $\mu$. A \emph{finite} programme of edges
+edge from $\lambda$ to $\mu$. A \emph{finite} series of edges
 $\sum_{\lambda, \mu} \omega_{\lambda\mu} \, z \, [\lambda^-, \mu^+]$ has
 $\Omega = z \omega$.
 \end{definition}
@@ -147,33 +209,32 @@ $(1 - \Omega_{AA})^{-1} = \sum_{m \ge 0} \Omega_{AA}^m$ and $\log\det(1 -
 \Omega_{AA})$ are well defined.
 
 \begin{theorem}[Determinant and execution formula]\label{thm:goi-det}
-For a programme of edges $S$ and a set of symbols $A$,
+For a series of edges $S$ and a set of symbols $A$,
 \begin{gather*}
-  \Hid_A(S) = -\log\det(1 - \Omega_{AA}) \, [\,]
+  S_A = -\log\det(1 - \Omega_{AA}) \, [\,]
   + \sum_{\lambda, \mu \in U_\partial} \Omega^\partial_{\lambda\mu} \,
     [\lambda^-, \mu^+],\\
   \Omega^\partial := \Omega_{\partial\partial}
     + \Omega_{\partial A} (1 - \Omega_{AA})^{-1} \Omega_{A\partial}.
 \end{gather*}
-For a finite programme of edges, $\Omega = z\omega$ gives $-\log\det(1 -
+For a finite series of edges, $\Omega = z\omega$ gives $-\log\det(1 -
 z\omega_{AA})$ and $\Omega^\partial = z\omega_{\partial\partial} + z^2
 \omega_{\partial A}(1 - z\omega_{AA})^{-1}\omega_{A\partial}$.
 \end{theorem}
 % status: by hand, proof in the paper; computed, check C7 of Appendix A
 
-The matrix $\Omega^\partial$ is the execution formula of the geometry of
-interaction, the solution of the feedback equation that Seiller computes for
-operator graphs \cite[Prop.~63]{Seiller2012IGM}.
-% status: reading
+We read the matrix $\Omega^\partial$ as the execution formula of the
+geometry of interaction: it has the form of the solution of the feedback
+equation that Seiller computes for operator graphs
+\cite[Prop.~63]{Seiller2012IGM}.
 
 A finite sequence is \emph{primitive} when it is not $\nu^d$, the
 concatenation of $d \ge 2$ copies of a sequence $\nu$.
 
 \begin{lemma}[Cycles and paths]\label{lem:goi-cycles-paths}
-A connected, solvable interaction $\Gamma$ of a programme of edges, closed on
-$A$, is of one of the following two kinds: its instances can be numbered
-$u_1, \dots, u_k$, with clauses $c_1, \dots, c_k$, so that its pairs, all at
-locations on $A$, are
+An accepted interaction $\Gamma$ on $A$ of a series of edges is of one of the
+following two kinds: its instances can be numbered $u_1, \dots, u_k$, with
+clauses $c_1, \dots, c_k$, so that its links, all at locations on $A$, are
 \begin{leftdisplay}
 &\text{a cycle:} && \{\text{head of } u_j,\ \text{tail of }
   u_{j+1}\} \quad (j \in \mathbb{Z}/k), && \res(\Gamma) = [\,],\\
@@ -192,20 +253,21 @@ rotation, for cycles.
 % status: by hand, proof in the paper
 
 \begin{proof}
-A pair joins a positive literal to a negative one, hence a head to a tail,
-possibly of the same instance, and it is solvable exactly when both are at
-one location, which is on $A$ (proof of Proposition~\ref{prop:goi-ground}).
-Put $u \to u'$ when the head of $u$ is paired with the tail of $u'$. Each
-occurrence lies in at most one pair, so $\to$ is a partial injection whose
-arrows are the pairs; since $\Gamma$ is connected, it is one cycle or one
-maximal chain $u_1 \to \dots \to u_k$. A cycle pairs every occurrence, and
+A link joins a positive literal to a negative one, hence a head to a tail,
+possibly of the same instance. The arguments are ground, so the interaction
+is solvable exactly when each link joins two occurrences at one location,
+which is on $A$ (proof of Proposition~\ref{prop:goi-ground}). Put
+$u \to u'$ when the head of $u$ is linked to the tail of $u'$. Each
+occurrence lies in at most one link, so $\to$ is a partial injection whose
+arrows are the links; since $\Gamma$ is connected, it is one cycle or one
+maximal chain $u_1 \to \dots \to u_k$. A cycle links every occurrence, and
 its residual is $[\,]$. A chain leaves exactly the tail of $u_1$ and the head
-of $u_k$, which are not on $A$ since $\Gamma$ is closed; the unifier is the
+of $u_k$, which are not on $A$ since $\Gamma$ is complete; the unifier is the
 identity, and the residual is $[\lambda^-, \mu^+]$.
 
-An automorphism $\alpha$ keeps positions and pairs, so $\alpha(u) \to
+An automorphism $\alpha$ keeps positions and links, so $\alpha(u) \to
 \alpha(u')$ whenever $u \to u'$. In a chain, $\alpha$ fixes $u_1$, the only
-instance with an unpaired tail, and then every instance. In a cycle,
+instance with an unlinked tail, and then every instance. In a cycle,
 $\alpha(u_1) = u_{1 + r}$ forces $\alpha(u_j) = u_{j + r}$, and $\alpha$
 keeps clauses exactly when $c_{j + r} = c_j$ for all $j$. The rotations that
 fix $c := (c_1, \dots, c_k)$ form a subgroup of $\mathbb{Z}/k$, generated by
@@ -221,9 +283,9 @@ and the clauses, which gives the last statement.
 \begin{proof}[Proof of Theorem~\ref{thm:goi-det}]
 Write $\Omega_{\lambda\mu} = \sum_n s_{n, \lambda\mu} z^n$: the clauses of
 $S$ are the $(n, [\lambda^-, \mu^+])$ with $s_{n, \lambda\mu} \ne 0$
-(Definition~\ref{def:series}). By Theorem~\ref{thm:correspondence},
-$\Hid_A(S)$ is the sum of $w(\Gamma) z^{\deg \Gamma} \res(\Gamma) /
-\lvert\Aut\Gamma\rvert$ over the classes of the interactions of
+(Definition~\ref{def:series}). By Theorem~\ref{thm:correspondence}, as at
+the start of this section, $S_A$ is the sum of $w(\Gamma) z^{\deg \Gamma}
+\res(\Gamma) / \lvert\Aut\Gamma\rvert$ over the classes of the interactions of
 Lemma~\ref{lem:goi-cycles-paths}.
 \emph{Cycles.} The cycles with $k$ instances have the sequences of clauses
 $(n_j, [\lambda_j^-, \lambda_{j+1}^+])_{j \in \mathbb{Z}/k}$ with all
@@ -247,7 +309,7 @@ formula on the right.
 \begin{example}[Loops and a two-cycle]\label{ex:goi-loop}
 A loop at a location on $A$ contracts inside itself: for a ground term $t$,
 \[
-  \Hid_{\sy a}\bigl(w z \, [\sy a^-(t), \sy a^+(t)]\bigr)
+  \bigl(w z \, [\sy a^-(t), \sy a^+(t)]\bigr)_{\sy a}
   = -\log(1 - w z) \, [\,] = \sum_{k \ge 1} \frac{(w z)^k}{k} \, [\,],
 \]
 the $k$-th term being the cycle of $k$ instances of the loop, with its $k$
@@ -255,17 +317,16 @@ rotations; Example~\ref{ex:cycle} adds a boundary item. For
 $A = \{\sy a, \sy b\}$ and
 $S = z \bigl(w_1 [\sy a^-, \sy b^+] + w_2 [\sy b^-, \sy a^+]
   + w_3 [\sy c^-, \sy a^+] + w_4 [\sy b^-, \sy d^+]\bigr)$,
-the hidden block is $z \bigl(\begin{smallmatrix} 0 & w_1\\ w_2 & 0
+the executed block is $z \bigl(\begin{smallmatrix} 0 & w_1\\ w_2 & 0
 \end{smallmatrix}\bigr)$, and
 \[
-  \Hid_A(S) = -\log\bigl(1 - z^2 w_1 w_2\bigr) \, [\,]
+  S_A = -\log\bigl(1 - z^2 w_1 w_2\bigr) \, [\,]
   + \frac{z^3 \, w_3 w_1 w_4}{1 - z^2 w_1 w_2} \, [\sy c^-, \sy d^+].
 \]
 The cycle that goes $n$ times around $\sy a$ and $\sy b$ has $n$
 automorphisms, and a path from $\sy c$ to $\sy d$ may go around $n$ times
 before it leaves, with the weight $z^{3 + 2n} w_3 w_1 (w_2 w_1)^n w_4$.
 \end{example}
-% status: by hand, proof in the paper
 
 % ---------------------------------------------------------------------------
 \subsection{Interaction graphs}\label{sec:goi-ig}
@@ -273,9 +334,11 @@ before it leaves, with the weight $z^{3 + 2n} w_3 w_1 (w_2 w_1)^n w_4$.
 
 In this subsection a number such as (Def.~14) refers to
 \cite{Seiller2012IGM}, numbered as in its only arXiv version, 1205.6558v1;
-\cite{Seiller2016IGA} is cited with the numbering of arXiv:1205.6557v5. As
-in Seiller's papers, $F$, $G$ and $K$ denote graphs, $e$ edges, $v$ and $v'$
-vertices and $\xi$ paths, and weights are real.
+\cite{Seiller2016IGA} is cited with the numbering of arXiv:1205.6557v5. The
+letters $F$, $G$, $H$, $X$, $Y$ and $Z$ denote graphs here, not series or
+programmes; $e$ denotes edges, $v$ and $v'$ vertices and $\xi$ paths, and
+weights are real. Seiller calls his operation on graphs execution; we call it
+\emph{graph execution}, to keep execution for $S_A$.
 
 \begin{definition}[Interaction graphs]\label{def:goi-seiller}
 Following Seiller:
@@ -301,7 +364,7 @@ Following Seiller:
   has its last and first edges in different graphs (Defs.~5 and~8).
   $\Circ(F, G)$, written $C(F, G)$ in Def.~9, is ``the quotient of the set
   of alternating 1-cycles by cyclic permutations''.
-\item The \emph{execution} $F \exe G$, called reduction in Def.~11 and
+\item The \emph{graph execution} $F \exe G$, called reduction in Def.~11 and
   execution in \cite[Def.~9]{Seiller2016IGA}, has the vertices $V_F \symd
   V_G$, and as edges from $v$ to $v'$ the alternating paths from $v$ to
   $v'$, with their weights (Def.~11).
@@ -344,7 +407,7 @@ For graded graphs $F$ and $G$, only finitely many alternating paths and
 and $\widehat G$ are graded graphs, and $\sm FG_z$ converges. If the weights
 of $F$ and $G$ are nonzero series with nonnegative coefficients, so are
 those of $F \exe G$ and $\widehat G$, and taking values at $1$ commutes with
-execution and merging. Then $\sm FG_z(1) = \sum_{\xi \in \Circ(F, G)}
+graph execution and merging. Then $\sm FG_z(1) = \sum_{\xi \in \Circ(F, G)}
 \sum_{d \ge 1} \omega(\xi)(1)^d / d \in [0, \infty]$ is Seiller's
 measurement of the graphs with the weights at $1$: by Def.~14 when these lie
 in $]0, 1]$, and by its extension before Prop.~16 when some exceed $1$.
@@ -366,42 +429,42 @@ or $\omega(e) z$ if it is finite; so the statements at $z = 1$ below hold
 for all of Seiller's graphs.
 
 \begin{definition}[Encoding]\label{def:goi-encoding}
-A finite family $\mathfrak{F}$ of graded graphs with disjoint sets of edges
-is \emph{without triple vertices} when no vertex lies in three of its
-graphs. The \emph{sides} of a vertex $v$ are the graphs of $\mathfrak{F}$
-that contain it, and the \emph{outside} $\out$ when there is only one: every
-vertex has two sides, and $X'_v$ is the side of $v$ other than $X$. An
-\emph{encoding} of $\mathfrak{F}$ gives each vertex $v$ and ordered pair
+A finite set $\mathfrak{D}$ of graded graphs with disjoint sets of edges is
+\emph{without triple vertices} when no vertex lies in three of its graphs.
+The \emph{sides} of a vertex $v$ are the graphs of $\mathfrak{D}$ that
+contain it, and the \emph{outside} $\out$ when there is only one: every
+vertex has two sides, and $X^v$ is the side of $v$ other than $X$. An
+\emph{encoding} of $\mathfrak{D}$ gives each vertex $v$ and ordered pair
 $(X, Y)$ of its sides a symbol $v_{XY}$, read ``at $v$, from $X$ to $Y$'',
 distinct triples $(v, X, Y)$ receiving distinct symbols; all arguments are
 $\nil$, and $v_{XY}^s := v_{XY}^s(\nil)$ (Definition~\ref{def:syntax}).
 \begin{leftdisplay}
 &\text{edge } e \in E_X \text{ from } v \text{ to } v'
-  && \langle e \rangle := [\, v_{X'_v X}^-,\ {v'}_{X X'_{v'}}^+ \,]\\
-&\text{graph } X \in \mathfrak{F}
+  && \langle e \rangle := [\, v_{X^v X}^-,\ {v'}_{X X^{v'}}^+ \,]\\
+&\text{graph } X \in \mathfrak{D}
   && \enc X := \textstyle\sum_{e \in E_X} \omega_X(e) \, \langle e \rangle\\
 &\text{cut of } X \ne Y
   && A_{XY} := \{ v_{XY},\ v_{YX} : v \in V_X \cap V_Y \}
 \end{leftdisplay}
-For $X \ne Y$ in $\mathfrak{F}$, the family $\mathfrak{F}_{XY} :=
-(\mathfrak{F} \setminus \{X, Y\}) \cup \{X \exe Y\}$ is again without triple
+For $X \ne Y$ in $\mathfrak{D}$, the set $\mathfrak{D}_{XY} :=
+(\mathfrak{D} \setminus \{X, Y\}) \cup \{X \exe Y\}$ is again without triple
 vertices, and it \emph{inherits} the encoding: a vertex $v$ of $X \exe Y$
-lies in exactly one $X_v \in \{X, Y\}$, its sides are $X \exe Y$ and the
-side $Z$ of $v$ other than $X_v$, and $v_{(X \exe Y) Z} := v_{X_v Z}$ and
-$v_{Z (X \exe Y)} := v_{Z X_v}$, with the symbols of $\mathfrak{F}$ at the
-other vertices.
+lies in exactly one graph $h(v) \in \{X, Y\}$, its sides are $X \exe Y$ and
+the side $Z$ of $v$ other than $h(v)$, and $v_{(X \exe Y) Z} := v_{h(v) Z}$
+and $v_{Z (X \exe Y)} := v_{Z h(v)}$, with the symbols of $\mathfrak{D}$ at
+the other vertices.
 \end{definition}
 
-A vertex $v$ of $X \exe Y$ lies in $X_v$ and in at most one other graph of
-$\mathfrak{F}$; its inherited symbols are old symbols at $v$, and distinct
+A vertex $v$ of $X \exe Y$ lies in $h(v)$ and in at most one other graph of
+$\mathfrak{D}$; its inherited symbols are old symbols at $v$, and distinct
 triples still receive distinct symbols, so they form an encoding of
-$\mathfrak{F}_{XY}$. By Definition~\ref{def:series}, $\enc X$ adds the
+$\mathfrak{D}_{XY}$. By Definition~\ref{def:series}, $\enc X$ adds the
 weights of parallel edges: $\enc X = \enc \widehat X$.
 
 \begin{lemma}[Junctions]\label{lem:goi-junctions}
-For an encoding of a family $\mathfrak{F}$ without triple vertices, edges
-$e$ of $X_1 \in \mathfrak{F}$ and $e'$ of $X_2 \in \mathfrak{F}$, and
-$X \ne Y$ in $\mathfrak{F}$:
+For an encoding of a set $\mathfrak{D}$ without triple vertices, edges $e$
+of $X_1 \in \mathfrak{D}$ and $e'$ of $X_2 \in \mathfrak{D}$, and $X \ne Y$
+in $\mathfrak{D}$:
 \begin{enumerate}
 \item the head symbol of $\langle e \rangle$ is the tail symbol of $\langle
   e' \rangle$ exactly when $e$ ends where $e'$ starts and $X_1 \ne X_2$; it
@@ -419,8 +482,8 @@ a common vertex.
 
 \begin{proof}
 (1) The head symbol of $\langle e\rangle$ is $v_{X_1 Z}$, with $v$ the end of
-$e$ and $Z := (X_1)'_v$; the tail symbol of $\langle e'\rangle$ is
-${v'}_{Z' X_2}$, with $v'$ the start of $e'$ and $Z' := (X_2)'_{v'}$. They
+$e$ and $Z := X_1^v$; the tail symbol of $\langle e'\rangle$ is
+${v'}_{Z' X_2}$, with $v'$ the start of $e'$ and $Z' := X_2^{v'}$. They
 are equal exactly when $v = v'$, $X_1 = Z'$ and $Z = X_2$: when $X_1 \ne
 X_2$ both contain $v = v'$, since a vertex in two graphs has these two as
 sides. (2) The tail symbol $v_{Z X_1}$ is in $A_{XY}$ exactly when $Z$ is the
@@ -429,11 +492,11 @@ same. (3) A pair joins literals with the same symbol, and $v_{Z X_1} \ne
 {v'}_{X_1 Z'}$ since $Z \ne X_1$.
 \end{proof}
 
-\begin{theorem}[Execution and measurement by hiding]\label{thm:goi-execution}
-For an encoding of a family $\mathfrak{F}$ of graded graphs without triple
-vertices, and $X \ne Y$ in $\mathfrak{F}$,
+\begin{theorem}[Graph execution and measurement]\label{thm:goi-execution}
+For an encoding of a set $\mathfrak{D}$ of graded graphs without triple
+vertices, and $X \ne Y$ in $\mathfrak{D}$,
 \[
-  \Hid_{A_{XY}}\bigl(\enc X + \enc Y\bigr)
+  \bigl(\enc X + \enc Y\bigr)_{A_{XY}}
   = \sm XY_z \, [\,] + \enc(X \exe Y),
 \]
 with $X \exe Y$ encoded by the inherited symbols. An edge $\xi$ of $X \exe
@@ -445,9 +508,9 @@ edge.
 
 \begin{proof}
 Put $A := A_{XY}$. All arguments are $\nil$, so the locations are the
-symbols, and $\enc X + \enc Y = \sum_{f, g} \Omega_{fg} \, [f^-, g^+]$ with
-$\Omega_{fg}$ the sum of the weights of the edges $e$ of $X$ and $Y$ with
-$\langle e\rangle = [f^-, g^+]$, a convergent sum. Apply
+symbols, finitely many, and $\enc X + \enc Y = \sum_{f, g} \Omega_{fg} \,
+[f^-, g^+]$ with $\Omega_{fg}$ the sum of the weights of the edges $e$ of $X$
+and $Y$ with $\langle e\rangle = [f^-, g^+]$, a convergent sum. Apply
 Theorem~\ref{thm:goi-det}.
 \emph{The determinant.} $\trace(\Omega_{AA}^k)$ is the sum of $\omega(e_1)
 \cdots \omega(e_k)$ over the sequences of edges of $X$ and $Y$ in which the
@@ -473,44 +536,44 @@ $e_{j+1}$ and lies in $A$. By Lemma~\ref{lem:goi-junctions} these are the
 alternating paths that start and end in $V_X \symd V_Y$, the edges $\xi$ of
 $X \exe Y$ (Def.~11), with $f = f_\xi$ and $g = g_\xi$.
 \emph{The inherited symbols.} If $\xi$ starts at $v$, its first edge is an
-edge of $X_v$, with the tail symbol $v_{Z X_v} = v_{Z (X \exe Y)}$, $Z$
+edge of $h(v)$, with the tail symbol $v_{Z h(v)} = v_{Z (X \exe Y)}$, $Z$
 being the other side of $v$; heads are the same. So the boundary part is
 $\enc(X \exe Y)$.
 \end{proof}
 
-A wager is a clause $[\,]$ of degree one, and hiding lets it through.
+A wager is a clause $[\,]$ of degree one, and execution lets it through.
+Encode a project $\proj f = (a, F)$ as $\enc \proj f := a z \, [\,] + \enc
+F$.
 
 \begin{corollary}[Projects and the cut]\label{cor:goi-projects}
 For projects $\proj f = (a, F)$ and $\proj g = (b, G)$ with graded graphs,
-an encoding of $\{F, G\}$, $S_{\proj f} := a z \, [\,] + \enc F$ and
-$S_{\proj g} := b z \, [\,] + \enc G$,
+and an encoding of $\{F, G\}$,
 \[
-  \Hid_{A_{FG}}\bigl(S_{\proj f} + S_{\proj g}\bigr)
+  \bigl(\enc \proj f + \enc \proj g\bigr)_{A_{FG}}
   = \bigl((a + b) \, z + \sm FG_z\bigr) \, [\,] + \enc(F \exe G).
 \]
 For graphs in Seiller's sense, graded as above, the coefficient of $[\,]$
 has the value $\sm{\proj f}{\proj g}$ at $1$, and the coefficient of the
 edge from $v$ to $v'$ has as value the weight of that edge in the merged
-graph of $F \exe G$: when $\sm{\proj f}{\proj g} < \infty$, hiding gives the
-cut $\proj f \exe \proj g$ with its parallel edges merged. If $V_F = V_G$,
-only the empty configuration remains, the interaction measurement
-$\Meas_{A_{FG}}(S_{\proj f}, S_{\proj g}) = \aug(\Hid_{A_{FG}}(S_{\proj f}
-+ S_{\proj g}))$ has the value $\sm{\proj f}{\proj g}$ at $1$, and $\proj f$
-and $\proj g$ are orthogonal exactly when this value is neither $0$ nor
-$\infty$.
+graph of $F \exe G$: when $\sm{\proj f}{\proj g} < \infty$, execution gives
+the cut $\proj f \exe \proj g$ with its parallel edges merged. If
+$V_F = V_G$, only the empty configuration remains, the augmentation
+$\aug\bigl((\enc \proj f + \enc \proj g)_{A_{FG}}\bigr)$ has the value
+$\sm{\proj f}{\proj g}$ at $1$, and $\proj f$ and $\proj g$ are orthogonal
+exactly when this value is neither $0$ nor $\infty$.
 \end{corollary}
 % status: by hand, proof in the paper
 
 \begin{proof}
 The clause $(a + b) z \, [\,]$ has no literal, so
-Corollary~\ref{cor:independent}(1) and Theorem~\ref{thm:goi-execution} give
+Corollary~\ref{cor:independent}(3) and Theorem~\ref{thm:goi-execution} give
 the identity; Lemma~\ref{lem:goi-graded} and Defs.~3, 19, 20 and 24 give the
 rest. If $V_F = V_G$, then $F \exe G$ has no vertex, and $\aug(c \, [\,]) =
 c$ (Definition~\ref{def:augmentation}).
 \end{proof}
 
 \begin{corollary}[Merging]\label{cor:goi-merging}
-For graded graphs $X \ne Y$ in a family without triple vertices, $\sm XY_z
+For graded graphs $X \ne Y$ in a set without triple vertices, $\sm XY_z
 = \sm X{\widehat Y}_z$, and $X \exe Y$ and $X \exe \widehat Y$ have the same
 total weight from $v$ to $v'$, for all vertices $v$ and $v'$. For graphs in
 Seiller's sense, at $z = 1$, the identity is his Proposition~16.
@@ -519,16 +582,16 @@ Seiller's sense, at $z = 1$, the identity is his Proposition~16.
 
 \begin{proof}
 $\widehat Y$ has the vertices of $Y$, so it takes the place of $Y$ in the
-family and the encoding, and $\enc \widehat Y = \enc Y$;
-Theorem~\ref{thm:goi-execution} gives the same hiding for both. Compare the
-coefficients, and apply Lemma~\ref{lem:goi-graded} at $1$, where the merged
-weights may exceed $1$.
+set and the encoding, and $\enc \widehat Y = \enc Y$;
+Theorem~\ref{thm:goi-execution} gives the same execution for both. Compare
+the coefficients, and apply Lemma~\ref{lem:goi-graded} at $1$, where the
+merged weights may exceed $1$.
 \end{proof}
 
-\begin{lemma}[Cuts after an execution]\label{lem:goi-inherited}
-For an encoding of a family $\mathfrak{F}$ without triple vertices, distinct
-$X, Y, Z \in \mathfrak{F}$, and the inherited encoding of
-$\mathfrak{F}_{XY}$, we have $A_{(X \exe Y) Z} = A_{XZ} \cup A_{YZ}$, and
+\begin{lemma}[Cuts after a graph execution]\label{lem:goi-inherited}
+For an encoding of a set $\mathfrak{D}$ without triple vertices, distinct
+$X, Y, Z \in \mathfrak{D}$, and the inherited encoding of
+$\mathfrak{D}_{XY}$, we have $A_{(X \exe Y) Z} = A_{XZ} \cup A_{YZ}$, and
 $\enc Z$ is the same in both encodings.
 \end{lemma}
 % status: by hand, proof in the paper
@@ -537,75 +600,73 @@ $\enc Z$ is the same in both encodings.
 No vertex lies in $X$, $Y$ and $Z$, so $V_{X \exe Y} \cap V_Z = (V_X \cap
 V_Z) \cup (V_Y \cap V_Z)$; at $v \in V_X \cap V_Z$ the inherited symbols are
 $v_{(X \exe Y) Z} = v_{XZ}$ and $v_{Z (X \exe Y)} = v_{ZX}$, and likewise
-for $Y$.
+for $Y$. At the other vertices of $Z$ the symbols do not change.
 \end{proof}
 
 \begin{theorem}[Trefoil and associativity]\label{thm:goi-trefoil}
-For graded graphs $F$, $G$ and $K$ with $V_F \cap V_G \cap V_K = \emptyset$,
-an encoding of $\{F, G, K\}$, $S := \enc F + \enc G + \enc K$ and $A :=
-A_{FG} \cup A_{GK} \cup A_{KF}$,
+For graded graphs $F$, $G$ and $H$ with $V_F \cap V_G \cap V_H = \emptyset$,
+an encoding of $\{F, G, H\}$, $S := \enc F + \enc G + \enc H$ and $A :=
+A_{FG} \cup A_{GH} \cup A_{HF}$,
 \begin{align*}
-  \Hid_A(S)
-  &= \bigl(\sm FG_z + \sm{F \exe G}{K}_z\bigr) \, [\,]
-     + \enc\bigl((F \exe G) \exe K\bigr)\\
-  &= \bigl(\sm GK_z + \sm{G \exe K}{F}_z\bigr) \, [\,]
-     + \enc\bigl((G \exe K) \exe F\bigr)\\
-  &= \bigl(\sm KF_z + \sm{K \exe F}{G}_z\bigr) \, [\,]
-     + \enc\bigl((K \exe F) \exe G\bigr),
+  S_A
+  &= \bigl(\sm FG_z + \sm{F \exe G}{H}_z\bigr) \, [\,]
+     + \enc\bigl((F \exe G) \exe H\bigr)\\
+  &= \bigl(\sm GH_z + \sm{G \exe H}{F}_z\bigr) \, [\,]
+     + \enc\bigl((G \exe H) \exe F\bigr)\\
+  &= \bigl(\sm HF_z + \sm{H \exe F}{G}_z\bigr) \, [\,]
+     + \enc\bigl((H \exe F) \exe G\bigr),
 \end{align*}
 with the inherited symbols. Hence the \emph{trefoil identity}
 \[
-  \sm FG_z + \sm{F \exe G}{K}_z = \sm GK_z + \sm{G \exe K}{F}_z
-  = \sm KF_z + \sm{K \exe F}{G}_z,
+  \sm FG_z + \sm{F \exe G}{H}_z = \sm GH_z + \sm{G \exe H}{F}_z
+  = \sm HF_z + \sm{H \exe F}{G}_z,
 \]
-and the three iterated executions have the same total weights. For graphs in
-Seiller's sense the identity holds at $z = 1$, in $[0, \infty]$.
+and the three iterated graph executions have the same total weights. For
+graphs in Seiller's sense the identity holds at $z = 1$, in $[0, \infty]$.
 \end{theorem}
 % status: by hand, proof in the paper; computed, check C7 of Appendix A
 
-Only the sums agree: if $G$ has a loop at a vertex it shares with $K$, the
+Only the sums agree: if $G$ has a loop at a vertex it shares with $H$, the
 loop is also an edge of $F \exe G$, and the alternating circuits through it
-and $K$ count in $\sm{F \exe G}{K}_z$ on the left and in $\sm GK_z$ on the
+and $H$ count in $\sm{F \exe G}{H}_z$ on the left and in $\sm GH_z$ on the
 right. Seiller's associativity is an equality of graphs (Proposition~12).
-% status: reading
 
 \begin{proof}
-No vertex of $K$ is in $V_F \cap V_G$, so $\enc K$ has no literal on
+No vertex of $H$ is in $V_F \cap V_G$, so $\enc H$ has no literal on
 $A_{FG}$. By Corollary~\ref{cor:staging}, Theorem~\ref{thm:goi-execution},
-Corollary~\ref{cor:independent}(1) and Lemma~\ref{lem:goi-inherited},
+Corollary~\ref{cor:independent}(3) and Lemma~\ref{lem:goi-inherited},
 \begin{align*}
-  \Hid_A(S)
-  &= \Hid_{A_{FK} \cup A_{GK}}\bigl(\Hid_{A_{FG}}(\enc F + \enc G)
-     + \enc K\bigr)\\
+  S_A
+  &= \bigl((\enc F + \enc G)_{A_{FG}} + \enc H\bigr)_{A_{FH} \cup A_{GH}}\\
   &= \sm FG_z \, [\,]
-     + \Hid_{A_{(F \exe G) K}}\bigl(\enc(F \exe G) + \enc K\bigr),
+     + \bigl(\enc(F \exe G) + \enc H\bigr)_{A_{(F \exe G) H}},
 \end{align*}
-and Theorem~\ref{thm:goi-execution} in $\mathfrak{F}_{FG}$ gives the first
+and Theorem~\ref{thm:goi-execution} in $\mathfrak{D}_{FG}$ gives the first
 line. Staging in the other two orders gives the others. In each iterated
-execution a vertex $v$ lies in exactly one graph $X_v$ of $\{F, G, K\}$,
-and its inherited symbols are $v_{\out X_v}$ for tails and $v_{X_v \out}$
-for heads, whatever the order. So the three encodings use the same symbols,
-and none contains $[\,]$; compare the coefficients. At $z = 1$ all
-coefficients are nonnegative, and Lemma~\ref{lem:goi-graded} applies.
+graph execution a vertex $v$ lies in exactly one graph $h(v)$ of
+$\{F, G, H\}$, and its inherited symbols are $v_{\out\, h(v)}$ for tails and
+$v_{h(v) \out}$ for heads, whatever the order. So the three encodings use the
+same symbols, and none contains $[\,]$; compare the coefficients. At $z = 1$
+all coefficients are nonnegative, and Lemma~\ref{lem:goi-graded} applies.
 \end{proof}
 
-When $V_G \cap V_K = \emptyset$, the set $\Circ(G, K)$ is empty and $G \exe
-K$ is the union $G \cup K$ (remark after Def.~11).
+When $V_G \cap V_H = \emptyset$, the set $\Circ(G, H)$ is empty and $G \exe
+H$ is the union $G \cup H$ (remark after Def.~11).
 
 \begin{corollary}[Adjunction]\label{cor:goi-adjunction}
-For graded graphs $F$, $G$ and $K$ with $V_G \cap V_K = \emptyset$,
+For graded graphs $F$, $G$ and $H$ with $V_G \cap V_H = \emptyset$,
 \[
-  \sm{F}{G \cup K}_z = \sm FG_z + \sm{F \exe G}{K}_z.
+  \sm{F}{G \cup H}_z = \sm FG_z + \sm{F \exe G}{H}_z.
 \]
 For graphs in Seiller's sense, at $z = 1$, this is his Theorem~15, without
-its hypothesis $V_G \cup V_K \subseteq V_F$, as in
+its hypothesis $V_G \cup V_H \subseteq V_F$, as in
 \cite[Cor.~15]{Seiller2016IGA}.
 \end{corollary}
 % status: by hand, proof in the paper
 
 \begin{proof}
-The first two lines of Theorem~\ref{thm:goi-trefoil}, with $\sm GK_z = 0$,
-$G \exe K = G \cup K$, and the symmetry of the measurement.
+The first two lines of Theorem~\ref{thm:goi-trefoil}, with $\sm GH_z = 0$,
+$G \exe H = G \cup H$, and the symmetry of the measurement.
 \end{proof}
 
 \begin{proposition}[The determinant is forced]\label{prop:goi-forced}
@@ -681,10 +742,10 @@ $\omega_{\widehat F}$ vanishes outside $V_F \times V_F$ and
 $\omega_{\widehat G}$ outside $V_G \times V_G$, the product
 $\omega_{\widehat F} \omega_{\widehat G}$ is the product of the columns of
 $\omega_{\widehat F}$ in $c$ with the rows of $\omega_{\widehat G}$ in $c$,
-and $\det(1 - XY) = \det(1 - YX)$ gives the first equality; the second is in
-the proof of Theorem~\ref{thm:goi-det}. If the eigenvalues $\kappa$ of
-$\omega_{\widehat F} \omega_{\widehat G}$ satisfy $\lvert\kappa\rvert < 1$,
-the series converges at $z = 1$ to the real number $\sum_\kappa -\log(1 -
-\kappa) = -\log\det(1 - \omega_{\widehat F}\omega_{\widehat G})$, which is
+and $\det(1 - M N) = \det(1 - N M)$ gives the first equality; the second is
+in the proof of Theorem~\ref{thm:goi-det}. If the eigenvalues $\eta$ of
+$\omega_{\widehat F} \omega_{\widehat G}$ satisfy $\lvert\eta\rvert < 1$,
+the series converges at $z = 1$ to the real number $\sum_\eta -\log(1 -
+\eta) = -\log\det(1 - \omega_{\widehat F}\omega_{\widehat G})$, which is
 $\sm FG$ by Lemma~\ref{lem:goi-graded}.
 \end{proof}
